@@ -36,6 +36,7 @@ session_start();
 <body class="hzl-body">
 <?php
 include(__DIR__ . '/lib/library.php');
+require_once __DIR__ . '/settings/admin_guard.php'; // medisoft_is_admin(): gates the Medisoft Admin tile
 
 $hzx_post = isset($_SESSION['post']) ? $_SESSION['post'] : '';
 
@@ -218,7 +219,7 @@ if ($hzx_post == 'nurse' || $hzx_post == 'pharmacist' || $hzx_post == 'midwife' 
     hzx_card('PRICING',        'pricingx.php');
     hzx_card('CLIENT DIRECTORY',     'clientsx.php');
     hzx_card('REPORTS',        'applications-fichex.php');
-    hzx_card('Medisoft Admin', 'settings/index.php');
+    if (medisoft_is_admin()) { hzx_card('Medisoft Admin', 'settings/index.php'); } // Settings: admin only (server-side check, settings/admin_guard.php)
     hzx_card('USERS',          'usercontrolx.php');
     hzx_card('CONSUMABLES',    'consum-recx.php');
     hzx_card('CONSULTATION',   'applications1x.php');

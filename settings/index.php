@@ -83,6 +83,47 @@ $hz_settings_crumb = 'Overview';
             </div>
           </section>
         </div>
+
+        <h2 class="hz-set-label">Deployments</h2>
+
+        <div class="hz-set-grid">
+          <section class="hz-set-card" aria-labelledby="hzSetDep_pf">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-notes-medical"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_pf">Family Planning (PF)</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the Family Planning module: files, database tables, migrations and billing rules.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/dashboard.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_ncd">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-heartbeat"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_ncd">NCDs (HEARTS360)</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the NCD module: files, ncd_ tables and views, migrations and the nightly job.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/ncd_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_et">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-exchange-alt"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_et">E-transfer (RHIE)</h3>
+            </div>
+            <p class="hz-set-card-desc">Check the e-transfer tables, HIE upload service, transfer IDs and staff licences.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/etransfer_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   </div>

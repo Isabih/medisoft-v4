@@ -41,6 +41,41 @@ foreach ($eps as $ep) {
     if ($lvl === 'PASS' && $ms > 4000) { $lvl = 'WARN'; $note .= ' - SLOW'; }
     $rows[] = [$lvl, sprintf('%-46s %3d %5dms  %s', $ep, $code, $ms, $note)];
 }
+/* One rule set (2026-09-30): the HTN facility dashboard and the register's Hypertension tab
+   must give the same figures for the same concepts. */
+$get = static function (string $ep) use ($base, $cookie) {
+    $ctx = stream_context_create(['http' => ['timeout' => 90, 'ignore_errors' => true, 'header' => "Cookie: $cookie\r\nAccept: application/json\r\n"]]);
+    $j = json_decode((string) @file_get_contents($base . $ep, false, $ctx), true);
+    return is_array($j) ? $j : [];
+};
+foreach (['all', 'htn', 'dm'] as $dx) {
+    $fd = $get('facility-dashboard.php?fresh=1&dx=' . $dx); $reg = $get('patients.php?summary=1&dx=' . $dx . '&fresh=1');
+    $k = $fd['kpis'] ?? []; $r = $reg['data'] ?? [];
+    if ($k && $r) {
+        $pairs = [
+            ['registered', (int) ($k['registered'] ?? -1), (int) ($r['total'] ?? -2)],
+            ['under care', (int) ($k['uc'] ?? -1), (int) ($r['active'] ?? -2)],
+            ['lost to follow-up (12 mo)', (int) ($k['ltfu_n'] ?? -1), (int) ($r['lost'] ?? -2)],
+            ['controlled', (int) ($k['ctrl_n'] ?? -1), (int) ($r['controlled'] ?? -2)],
+            ['uncontrolled', (int) ($k['unc_n'] ?? -1), (int) ($r['uncontrolled'] ?? -2)],
+            ['no reading 3+ months', (int) ($k['nv_n'] ?? -1), (int) ($r['no_recent_reading'] ?? -2)],
+            ['missed appointments', (int) ($k['overdue_n'] ?? -1), (int) ($r['missed_appt'] ?? -2)],
+            ['not seen 6+ months', (int) ($k['preltfu_n'] ?? -1), (int) ($r['not_seen_6m'] ?? -2)],
+        ];
+        foreach ($pairs as [$what, $a, $b]) {
+            $rows[] = [$a === $b ? 'PASS' : 'FAIL', sprintf('%-46s dashboard %5d  register %-6s %5d', "consistency [$dx]: $what", $a, $dx, $b)];
+        }
+    } else {
+        $rows[] = ['FAIL', "consistency [$dx]: could not load facility-dashboard.php and patients.php?summary=1 to compare"];
+    }
+    /* the disease-tab badge (cohort_counts, read by both pages' tabs) must equal that tab's own registered total */
+    $cc = $reg['cohort_counts'][$dx] ?? null;
+    if ($cc !== null && $r) {
+        $rows[] = [(int) $cc === (int) ($r['total'] ?? -1) ? 'PASS' : 'FAIL', sprintf('%-46s tab %5d  cards %-6s %5d', "consistency [$dx]: tab badge = registered", (int) $cc, $dx, (int) ($r['total'] ?? -1))];
+    } else {
+        $rows[] = ['FAIL', "consistency [$dx]: patients.php?summary=1 did not return cohort_counts"];
+    }
+}
 $counts = array_count_values(array_column($rows, 0)) + ['PASS' => 0, 'WARN' => 0, 'FAIL' => 0];
 if (($_GET['format'] ?? '') === 'json') { header('Content-Type: application/json'); echo json_encode(['ok' => $counts['FAIL'] === 0, 'counts' => $counts, 'patient_id' => $pid, 'lines' => $rows], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES); exit; }
 header('Content-Type: text/html; charset=utf-8');

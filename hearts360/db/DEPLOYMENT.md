@@ -35,7 +35,7 @@ http://localhost/hie/medisoft/hearts360/db/migrate.php
 It changes nothing; it reports. Check the first line says the **centre's** database name. Then it tells you which case you are in:
 
 **A — the centre never ran HEARTS360** (no "legacy stand-alone schema" line). Open
-`…/db/migrate.php?action=up`. Migration 001 creates 53 `ncd_` tables + views; 002 copies the centre's existing NCD appointments (Medisoft `appointement`, service 10) into the module. Takes seconds.
+`…/db/migrate.php?action=up`. Migrations 001–005: 001 creates 53 `ncd_` tables + views; 002 copies the centre's existing NCD appointments (Medisoft `appointement`, service 10) into the module; 003 creates the centre's own row in `ncd_facilities`, named after the database (`zaza_445` → *Zaza Health Center*; set `'facility'` in `api\facility-config.php` first if you want another name). Takes seconds.
 
 **B — the centre ran the old stand-alone HEARTS360** (a "legacy stand-alone schema(s)" line, e.g. `hearts360_v2`). First take a copy: `…/db/backup.php?schema=hearts360_v2` (file lands in `hearts360\db\backups\`). Then
 `…/db/migrate.php?action=up&legacy=hearts360_v2`. The old tables are **moved** into the Medisoft database (no copying, ~10 s), foreign keys renamed, the old local user ids blanked (they never matched Medisoft users), the old users table kept as `ncd_legacy_users`. If several legacy schemas are listed you *must* name one; `&legacy=none` installs fresh and ignores them.
@@ -59,6 +59,7 @@ Expect **0 FAIL**. What the lines mean when they are not green:
 | `vitals snapshot … never` (WARN) | Normal on day one — clears after the nightly job (step 6) has run. |
 | `N Medisoft NCD client(s) not yet enrolled` (INFO) | Normal before the first open (step 5): the login sync enrols them. If it is still there after a nurse has opened the module, report it. |
 | `anonymous … -> 200` when 401 expected | The module is answering without a login. Report it. |
+| `this centre is '…'` | Shows the facility name the module will use everywhere (register, dashboard, referrals). Wrong name → edit `api\facility-config.php` and rename it in Settings. |
 
 ## 4. Endpoint sweep and write test
 
@@ -67,7 +68,7 @@ http://localhost/hie/medisoft/hearts360/db/sweep.php
 http://localhost/hie/medisoft/hearts360/db/writetest.php
 ```
 
-`…/db/sweep.php` calls every screen's data source as you and must show **0 FAIL**. A line marked **DEGRADED** means a query failed against this centre's Medisoft (usually a view whose columns are named differently here); open `…/db/errorlog.php` — it shows the exact column — and report it.
+`…/db/sweep.php` calls every screen's data source as you and must show **0 FAIL**. Its last `consistency […]` lines compare the facility dashboard with the Patients register for the All / Hypertension / Diabetes tabs (registered, under care, lost to follow-up, controlled, uncontrolled, no reading 3+ months, missed appointments, and each tab badge against its own registered total) — they must all PASS: the two pages are computed by one rule set and a difference means a broken install. A line marked **DEGRADED** means a query failed against this centre's Medisoft (usually a view whose columns are named differently here); open `…/db/errorlog.php` — it shows the exact column — and report it.
 
 `…/db/writetest.php` performs a whole consultation on a clearly-marked test patient (check-in, vitals, complaints, diagnosis, labs, prescription, appointment, screening, follow-up, transfer, close, voids, exit) through the real screens' endpoints, then deletes everything it created. Expect **0 FAIL, 2 WARN** (the two warnings are normal: the fake patient has no Medisoft file, so billing to the queue and the patient overview refuse it).
 
@@ -85,11 +86,11 @@ The very first open is slower (a few seconds to a minute at a big centre): the m
 
 ## 6. Nightly job
 
-Right-click `C:\xampp\htdocs\hie\medisoft\hearts360\bin\install_daily_task.bat` → **Run as administrator**. It creates the Task Scheduler job *"Hearts360 NCD Recompute Status"* (daily 01:00): missed appointments, lost-to-follow-up, the follow-up queue and the vitals snapshot. The job runs `bin\run_recompute.bat`, which expects PHP at `C:\xampp\php\php.exe` — if this centre's XAMPP is elsewhere, edit that one line first. Next morning check `bin\recompute_status.log` has a line for today, and that `…/db/selftest.php` no longer warns about the snapshot. To test without waiting: double-click `bin\run_recompute.bat` and read the log.
+Right-click `C:\xampp\htdocs\hie\medisoft\hearts360\bin\install_daily_task.bat` → **Run as administrator**. It creates the Task Scheduler job *"Hearts360 NCD Recompute Status"* (daily 01:00): missed appointments, lost-to-follow-up (no contact in 12 months — the same rule every screen uses), the follow-up queue and the vitals snapshot. The job runs `bin\run_recompute.bat`, which expects PHP at `C:\xampp\php\php.exe` — if this centre's XAMPP is elsewhere, edit that one line first. Next morning check `bin\recompute_status.log` has a line for today, and that `…/db/selftest.php` no longer warns about the snapshot. To test without waiting: double-click `bin\run_recompute.bat` and read the log.
 
 ## 7. Facility dashboard (optional)
 
-The HTN dashboard names the facility and its catchment target. Ngoma district facilities are built in. For another centre, edit `api\facility-config.php`:
+The facility dashboard names the facility and, on its Hypertension tab, the catchment target. Ngoma district facilities are built in. For another centre, edit `api\facility-config.php`:
 
 ```php
 return ['facility' => 'Kibungo HC', 'target' => 1450];   // target = hypertension catchment estimate; null hides the bar

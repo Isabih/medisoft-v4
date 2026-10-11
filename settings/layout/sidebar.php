@@ -8,8 +8,9 @@
  * folder holds unrelated legacy files (sidenav.html, reports-header.php)
  * from an older, never-finished settings screen.
  *
- * Expects $hz_settings_page (set by the including page) to be 'overview'
- * or 'insurance-billing', used only to highlight the current item.
+ * Expects $hz_settings_page (set by the including page) to be 'overview',
+ * 'insurance-billing', 'pf', 'ncd' or 'etransfer', used only to highlight
+ * the current item.
  * Links are relative to the page's <base> (the Medisoft root).
  */
 $hz_settings_page = $hz_settings_page ?? 'overview';
@@ -30,6 +31,25 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
     <li>
       <a class="<?= $hz_settings_page === 'insurance-billing' ? 'active' : '' ?>" href="settings/insurance-billing.php">
         <i class="fas fa-shield-alt"></i> Insurance Billing
+      </a>
+    </li>
+  </ul>
+
+  <div class="hz-menu-label">Deployments</div>
+  <ul class="hz-nav">
+    <li>
+      <a class="<?= $hz_settings_page === 'pf' ? 'active' : '' ?>" href="settings/dashboard.php">
+        <i class="fas fa-notes-medical"></i> PF Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'ncd' ? 'active' : '' ?>" href="settings/ncd_deployment.php">
+        <i class="fas fa-heartbeat"></i> NCDs Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'etransfer' ? 'active' : '' ?>" href="settings/etransfer_deployment.php">
+        <i class="fas fa-exchange-alt"></i> E-transfer Deployment
       </a>
     </li>
   </ul>

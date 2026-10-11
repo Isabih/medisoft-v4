@@ -47,10 +47,15 @@
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="5.5" width="14.4" height="9" rx="1.5"/><circle cx="10" cy="10" r="2"/><path d="M5.6 8.2v3.6M14.4 8.2v3.6"/></svg> Billing
       </a>
     </li>
-    <?php
-    /* Settings: the Admin-only settings/ module (settings/index.php).
+    <?php /* Settings link HIDDEN from the Reception sidebar (2026-10-11, requested).
+       Admins still reach Settings from Applications > Medisoft Admin, or at settings/.
+       To show the link again, remove the comment markers around this block
+       (open: slash-star after the php tag; close: star-slash before the final php close tag)
+       and put back a php open tag where the original code begins.
+    ----- original code -----
+       Settings: the Admin-only settings/ module (settings/index.php).
        Printed server-side for Admin only - never in the markup for anyone
-       else - and every Settings page enforces the same check itself. */
+       else - and every Settings page enforces the same check itself.
     require_once __DIR__ . '/../../settings/admin_guard.php';
     if (medisoft_is_admin()): ?>
     <li>
@@ -59,6 +64,7 @@
       </a>
     </li>
     <?php endif; ?>
+    ----- end original code ----- */ ?>
   </ul>
 
   <div class="hz-sidebar-foot">Medisoft &middot; Reception</div>
