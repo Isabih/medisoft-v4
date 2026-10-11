@@ -311,7 +311,10 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
 
           <!-- ===================== WORKLIST ===================== -->
           <div class="tab-pane fade show active" id="worklistPane" role="tabpanel" aria-labelledby="worklist-tab">
+            <!-- 2026-10-11: page title hidden on request (the "Worklist" label inside the Actions group below stays).
+                 Restore by removing this comment wrapper:
             <div class="hz-recp-head"><h1>Worklist</h1></div>
+            -->
 
             <!-- Actions, in two labelled groups. Every button opens the
                  EXISTING corresponding feature; none of the included files
