@@ -112,7 +112,7 @@ $v = '20260927a';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var ic = function (n) { return Icons.svg(n); };
   if (window.self !== window.top) document.body.classList.add('framed');
-  var NS = 'live:' + 'received:'; // live Medisoft namespace (page is always served by Medisoft PHP)
+  var NS = (location.pathname.indexOf('/hie/') > -1 ? 'live:' : 'demo:') + 'received:';
 
   var nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
   function money(v) { return nf.format(Math.round((+v || 0) * 100) / 100); }

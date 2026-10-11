@@ -28,8 +28,7 @@
 
     $apiBaseUrl = $isHttps . '://' . $serverName;
 
-    require_once __DIR__ . '/../config/app_paths.php';
-    $apiRoot = app_url('app/api/');
+    $apiRoot = $apiBaseUrl . '/hie/medisoft/app/api/';
     $receiptprintBase = $apiRoot . 'cashier/analysis/';
 
     $receiptprinturl = $receiptprintBase . 'receipt_print_api.php';

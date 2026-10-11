@@ -215,7 +215,7 @@ $v = '20260926b';
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function human(s) { if (!s) return ''; var d = parse(s); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
   function today() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
-  var NS = 'live:' + 'finder:'; // live Medisoft namespace (page is always served by Medisoft PHP)
+  var NS = (location.pathname.indexOf('/hie/') > -1 ? 'live:' : 'demo:') + 'finder:';
 
   /* ---------- fetch ---------- */
   function request(params, opts) {
