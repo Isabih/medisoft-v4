@@ -1,0 +1,98 @@
+/* =============================================================================
+   reports.css - Reports module (loaded last). Tokens only - no hard-coded
+   colours except where the kit itself uses them.
+   ============================================================================= */
+
+/* Sidebar items are links here */
+a.nav-item, a.nav-item:hover, a.btn:hover { text-decoration: none; }
+
+/* Filters row */
+.rep-filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.rep-filters .seg-tabs { margin-bottom: 0; }
+.rep-scope { margin-left: auto; }
+
+/* KPI tweaks */
+.kpi-card.clickable { cursor: pointer; transition: box-shadow .12s, border-color .12s; }
+.kpi-card.clickable:hover { border-color: var(--k); box-shadow: var(--shadow-sm); }
+.kpi-value { font-size: 22px; white-space: nowrap; }
+.kpi-value small { font-size: 11px; }
+@media (max-width: 1180px) { .kpi-grid.cols-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px)  { .kpi-grid.cols-4 { grid-template-columns: 1fr; } }
+[tabindex="0"]:focus-visible { outline: none; box-shadow: var(--focus-ring), 0 0 0 1px var(--primary); border-radius: var(--r-sm); }
+.kpi-card .skel.line { margin: 8px 0; }
+
+/* Chart */
+.rep-chart svg { display: block; }
+
+/* Clickable insurer bars */
+.rep-bars { display: flex; flex-direction: column; max-height: 300px; overflow-y: auto; }
+.rep-bar { width: 100%; border: 0; background: transparent; text-align: left; font: inherit; color: inherit; cursor: pointer; border-radius: var(--r-sm); padding: 7px 6px; grid-template-columns: 150px 1fr 92px; }
+.rep-bar:hover { background: var(--gray-bg); }
+.rep-bar.is-on { background: var(--primary-light); }
+.rep-bar.is-dim { opacity: .45; }
+.rep-bar .bar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rep-bar .bar-track { display: block; }
+.rep-bar .bar-fill { display: block; }
+.rep-bar .bar-val small { color: var(--muted); font-weight: 500; margin-left: 2px; }
+
+/* Insurer table */
+.rep-table tbody tr { cursor: pointer; }
+.rep-table tbody tr.rep-unknown td:first-child { color: var(--warning); font-weight: 600; }
+.rep-ins { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.rep-spark { width: 110px; }
+.rep-spark svg { display: block; }
+
+/* ===== Monthly invoices (factures.php) ===== */
+.inv-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.inv-table th, .inv-table td { padding: 8px 7px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.inv-table thead th { background: var(--surface-alt); font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 600; text-align: right; position: sticky; top: 0; z-index: 1; }
+.inv-table thead th.l { text-align: left; }
+.inv-table thead th abbr { text-decoration: none; cursor: help; }
+.inv-table td { text-align: right; font-variant-numeric: tabular-nums; }
+.inv-table td.l { text-align: left; }
+.inv-table tbody tr:hover { background: var(--primary-light); }
+.inv-table .inv-month { font-weight: 600; color: var(--text); }
+.inv-table a.inv-cell { color: var(--primary-dark); text-decoration: none; padding: 2px 6px; border-radius: var(--r-sm); }
+.inv-table a.inv-cell:hover { background: var(--primary-light); text-decoration: underline; }
+.inv-table .inv-zero { color: var(--muted-2); }
+.inv-table .inv-total { font-weight: 700; background: var(--surface-alt); }
+/* Keep month and total visible while scrolling sideways */
+.inv-table th:nth-child(2), .inv-table td.inv-month { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.inv-table thead th:nth-child(2) { background: var(--surface-alt); z-index: 2; }
+.inv-table th:last-child, .inv-table td:last-child { position: sticky; right: 0; background: var(--surface-alt); box-shadow: -1px 0 0 var(--border); }
+.inv-table thead th:last-child { z-index: 2; }
+.inv-table tfoot td:last-child, .inv-table tfoot td:first-child { background: var(--primary-light); }
+.inv-table tfoot td { font-weight: 700; background: var(--primary-light); border-top: 2px solid var(--border); }
+.inv-scroll { overflow: auto; max-height: calc(100vh - 260px); }
+.inv-note { font-size: 11px; color: var(--muted); }
+.inv-note b { color: var(--text); }
+.inv-flag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 8px; font-size: 10px; font-weight: 700; background: var(--warning-bg); color: var(--warning); }
+
+@media (max-width: 900px) {
+  .topbar { padding: 8px 12px; gap: 10px; }
+  .topbar .ctx-chip, .topbar .logo-divider, .topbar .crumbs, .topbar > a.btn.small, .user-chip .name, .user-chip .role { display: none; }
+}
+@media (max-width: 640px) {
+  .kpi-value { font-size: 18px; }
+  .rep-scope { margin-left: 0; width: 100%; }
+  .rep-bar { grid-template-columns: 100px 1fr 80px; }
+}
+@media print {
+  .rep-pane.hidden { display: none !important; }
+  .inv-scroll { max-height: none; overflow: visible; }
+  .kpi-spark { display: none; }
+}
+
+/* ===== Revenues by service (revenues.php) ===== */
+.period-picker select { border: 0; background: transparent; font: inherit; font-size: var(--fs-base); font-weight: 600; padding: 4px 6px; min-width: 130px; cursor: pointer; }
+.period-picker .pp-btn { width: 28px; height: 28px; border-radius: 5px; color: var(--muted); display: grid; place-items: center; }
+.period-picker a.pp-btn:hover { background: var(--gray-bg); color: var(--primary); }
+.period-picker .pp-btn.is-off { opacity: .35; }
+.rev-table th:nth-child(2) { position: static; }
+.rev-table thead th:first-child, .rev-table td.inv-month, .rev-table tfoot td:first-child { position: sticky; left: 0; z-index: 1; }
+.rev-table thead th:first-child { background: var(--surface-alt); z-index: 2; }
+.rev-table td.inv-month { background: var(--surface); }
+.rev-table td.rev-sum { font-weight: 700; background: var(--surface-alt); }
+.rev-table th.rev-tm, .rev-table td.rev-tm { color: var(--warning); }
+.rev-table tbody tr.rep-unknown td.inv-month { color: var(--warning); }
+.rev-pane + .rev-pane { margin-top: 0; }

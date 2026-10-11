@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json');
 require_once  __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../logics/musa_insurance_billing.php';
 
 function calculateLineTotal($quantity, $price)
 {
@@ -113,7 +114,7 @@ if (!$client_id || !$date || !$insu) {
 }
 
 try {
-  $stmtAddress = $pdo->prepare("SELECT percentage FROM address WHERE address_id = 1");
+  $stmtAddress = $pdo->prepare("SELECT * FROM address WHERE address_id = 1");
   $stmtAddress->execute();
   //assign percentage
   $address = $stmtAddress->fetch(PDO::FETCH_ASSOC);
@@ -121,6 +122,8 @@ try {
     throw new Exception("Address not found");
   }
   $percentage = $address['percentage'];
+  // MUSA Percentage mode patient share, Settings > Insurance Billing
+  $musa_patient_percentage = musa_patient_percentage($address);
   // Fetch insured orders
   $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 'finished');
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
@@ -200,7 +203,9 @@ try {
   } elseif ($insu === 'MUSA') {
 
     if ($percentage == 1) {
-      $tm_amount = $total_insured;   // Patient pays insured part
+      // Patient pays the configured share of the insured orders - the same
+      // rule and rounding as the Billing summary (make_tot_invoice.php).
+      $tm_amount = musa_patient_share_total($ordersInsured, $musa_patient_percentage);
     } else {
       $tm_amount = $tmOrder ? calculateLineTotal($tmOrder['quantity'], $tmOrder['unityp']) : 0;
     }

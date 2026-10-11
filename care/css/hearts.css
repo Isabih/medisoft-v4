@@ -21,6 +21,10 @@
   --hz-warning-bg: #FEF3E2;
   --hz-info: #2C7BE5;
   --hz-info-bg: #E1ECF9;
+  /* clinical-trends: no existing token fit "glucose" (every other slot here is
+     already claimed by a clinical meaning - danger/warning/success/etc), so a
+     new one was added rather than reusing an unrelated color for it. */
+  --hz-purple: #8B5CF6;
   --hz-radius: 10px;
   --hz-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
   --hz-shadow-lg: 0 10px 30px rgba(16, 24, 40, .12);
@@ -114,8 +118,35 @@ html, body.hz-body {
   display: inline-flex; align-items: center; justify-content: center; color: var(--hz-muted); background: #fff;
 }
 .hz-topbar .hz-icon-btn:hover { color: var(--hz-primary); border-color: var(--hz-primary); }
+/* 2026-09-25: the user badge is now a link to My Account (care/myaccount.php,
+   sections/navbar.php) - keep its text colors as they were (the global
+   ".hz-app a" rule further up would otherwise tint the name/role blue like any
+   other link) and add a subtle hover so it still reads as clickable. */
+.hz-topbar a.hz-user { color: inherit; border-radius: 8px; padding: 4px 6px; margin: -4px -6px; }
+.hz-topbar a.hz-user:hover, .hz-topbar a.hz-user:hover .hz-user-name, .hz-topbar a.hz-user:hover .hz-user-role { background: var(--hz-gray-bg); color: inherit; }
 
 .hz-content { padding: 20px 24px 40px; }
+
+/* ---------- My Account (care/myaccount.php) ---------- */
+.hz-acct-wrap { max-width: 680px; }
+.hz-acct-card {
+  background: #fff; border: 1px solid var(--hz-border); border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow); padding: 20px 22px; margin-bottom: 16px;
+}
+.hz-acct-card h2 { font-size: 15px; margin: 0 0 4px; }
+.hz-acct-sub { font-size: 12.5px; color: var(--hz-muted); margin: 0 0 16px; }
+.hz-acct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.hz-acct-f label {
+  display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .4px; color: var(--hz-muted); margin-bottom: 5px;
+}
+.hz-acct-f .form-control { height: 42px; border-radius: 10px !important; font-size: 14px; }
+.hz-acct-f .form-control:disabled { background: var(--hz-gray-bg); color: var(--hz-muted); }
+.hz-acct-foot { margin-top: 4px; }
+.hz-acct-msg { border-radius: 8px; padding: 9px 12px; font-size: 13px; margin-bottom: 16px; }
+.hz-acct-msg.is-ok { background: var(--hz-success-bg); color: #1e7d38; }
+.hz-acct-msg.is-err { background: var(--hz-danger-bg); color: var(--hz-danger); }
+@media (max-width: 640px) { .hz-acct-grid { grid-template-columns: 1fr; } }
 
 /* ---------- buttons ---------- */
 .hz-btn {
@@ -500,6 +531,16 @@ body.hz-care-open { overflow: hidden; }
 .hz-care-stepper #nav-tab .nav-link:hover .hz-ico { opacity: 1; }
 .hz-care-stepper #nav-tab .nav-link.active .hz-ico { color: var(--hz-primary); opacity: 1; }
 .hz-care-stepper #nav-tab .nav-link .hz-step-l { white-space: nowrap; }
+/* "tab 3 to 10 can't be open before entering vital sign" (care-modal.js's
+   applyVitalsGate(), added 2026-09-27): a locked step is a plain disabled
+   button (native disabled - Bootstrap's own tab/modal click handling never
+   even sees the click), styled dim with a not-allowed cursor and its step
+   number/icon further muted, so it visibly reads as "not yet available"
+   rather than merely unstyled. Its title attribute carries the reason as a
+   native tooltip. */
+.hz-care-stepper #nav-tab .nav-link.hz-tab-gate:disabled { opacity: .45; cursor: not-allowed; }
+.hz-care-stepper #nav-tab .nav-link.hz-tab-gate:disabled .hz-step { background: var(--hz-gray-bg); color: var(--hz-muted); }
+.hz-care-stepper #nav-tab .nav-link.hz-tab-gate:disabled .hz-ico { opacity: .5; }
 .hz-care-body { flex: 1; overflow-y: auto; padding: 18px 20px; background: var(--hz-bg); }
 .hz-care-body #nav-tabContent {
   background: transparent !important; border: 0 !important; padding: 0 !important; min-height: 0;
@@ -691,6 +732,17 @@ body .modal-backdrop { z-index: 1060; }
 .hz-delta { font-weight: 700; font-size: 11.5px; padding: 1px 6px; border-radius: 999px; }
 .hz-delta.up { background: var(--hz-success-bg); color: #1e7d38; }
 .hz-delta.down { background: var(--hz-danger-bg); color: var(--hz-danger); }
+/* clinical-trends: legend row under a .hz-chart-head (Systolic/Diastolic/
+   Target on the Blood pressure card, Glucose on the Blood sugar card) - a
+   small colored dot per series, reusing the theme's existing semantic colors
+   plus the new --hz-purple for glucose (nothing else in the palette fit). */
+.hz-ctrends-legend { display: flex; flex-wrap: wrap; align-items: center; font-size: 10.5px; color: var(--hz-muted); margin-bottom: 8px; }
+.hz-ctrends-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin: 0 4px 0 10px; }
+.hz-ctrends-dot:first-child { margin-left: 0; }
+.hz-ctd-sys { background: var(--hz-danger); }
+.hz-ctd-dia { background: var(--hz-primary); }
+.hz-ctd-target { background: var(--hz-success); }
+.hz-ctd-glucose { background: var(--hz-purple); }
 .hz-readings > summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--hz-navy); text-transform: uppercase; letter-spacing: .5px; padding: 6px 0; }
 /* vitals list modal (moved to body) */
 body > #vitalsModal .modal-dialog { max-width: 900px; }
@@ -861,7 +913,7 @@ body > #vitalsModal .modal-body.border-bottom { border: 0 !important; padding: 8
 /* ---------- Medication step ---------- */
 .hz-rx { background: #fff; border: 1px solid var(--hz-border); border-radius: var(--hz-radius); box-shadow: var(--hz-shadow); padding: 16px 18px; }
 .hz-rx > form { border: 0 !important; padding: 0 !important; box-shadow: none !important; background: transparent !important; }
-.hz-rx-grid { display: grid; grid-template-columns: minmax(260px, 2.2fr) .8fr 1fr .8fr 1fr auto; gap: 12px; align-items: end; }
+.hz-rx-grid { display: grid; grid-template-columns: minmax(260px, 2.2fr) 1fr .8fr .8fr 1fr auto; gap: 12px; align-items: end; }   /* 2026-09-23: columns reordered to match the field order in care-modal.js's hzMedPolish() - Medicine, Posology, Duration, Quantity, Total, Action (was Medicine, Quantity, Posology, Duration, Total, Action) */
 .hz-rx-f { position: relative; }
 .hz-rx-f label, .hz-rx-total label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--hz-muted); margin-bottom: 5px; }
 .hz-rx-f label small { text-transform: none; font-weight: 500; letter-spacing: 0; }
@@ -870,7 +922,7 @@ body > #vitalsModal .modal-body.border-bottom { border: 0 !important; padding: 8
 .hz-rx-total b { display: flex; align-items: center; height: 44px; padding: 0 12px; background: var(--hz-primary-light); color: var(--hz-navy); border-radius: 10px; font-size: 15px; white-space: nowrap; }
 .hz-rx-act button { height: 44px; border-radius: 10px; padding: 0 16px; margin: 0 !important; white-space: nowrap; background: var(--hz-primary); border-color: var(--hz-primary); }
 .hz-rx-act button:disabled { opacity: .5; }
-.hz-rx-search .suggestions-box { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; width: auto !important; margin: 4px 0 0 !important; }
+.hz-rx-search .suggestions-box { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; width: auto !important; max-width: none !important; margin: 4px 0 0 !important; }   /* 2026-09-23: the box still carried Bootstrap 4's "col-5" class (max-width: 41.666667%, vendored in bootstrap/css/bootstrap.css) which this rule never reset - only width was, so the dropdown was capped to ~42% of the Medicine field no matter how wide that field was. See also the classList fix in care-modal.js's hzMedPolish(), which now strips col-N/ml-N off the box directly so this cannot recur even if the CSS override is ever dropped. */
 .hz-rx-search .list-group-item { border: 0; border-bottom: 1px solid var(--hz-border); padding: 7px 10px; display: flex; align-items: center; }
 .hz-rx-stock { font-weight: 700; border-radius: 999px; padding: 2px 9px; font-size: 12px; }
 .hz-rx-stock.is-ok { background: var(--hz-success-bg); color: #1e7d38; }
@@ -894,7 +946,7 @@ body > #vitalsModal .modal-body.border-bottom { border: 0 !important; padding: 8
 .hz-rx-gate { display: flex; align-items: center; gap: 10px; background: var(--hz-warning-bg); border: 1px solid #f5d9a8; border-left: 4px solid var(--hz-warning); color: #7c3d00; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 13px; }
 .hz-rx-gate .hz-btn { margin-left: auto; }
 /* medication: wider fields, posology select */
-.hz-rx-grid { grid-template-columns: minmax(280px, 2fr) minmax(110px, .7fr) minmax(230px, 1.4fr) minmax(110px, .7fr) minmax(130px, .9fr) auto; }
+.hz-rx-grid { grid-template-columns: minmax(280px, 2fr) minmax(230px, 1.4fr) minmax(110px, .7fr) minmax(110px, .7fr) minmax(130px, .9fr) auto; }   /* 2026-09-23: this rule wins over the earlier .hz-rx-grid above (same specificity, later in file) - reordered the same way: Medicine, Posology (wide, holds the preset select), Duration, Quantity, Total, Action */
 .hz-rx-f .form-control, .hz-rx-f select.form-control { width: 100% !important; min-width: 0; flex: none !important; max-width: none !important; }
 .hz-rx-f select.hz-rx-posel { height: 44px; border-radius: 10px; font-size: 14px; padding: 0 10px; }
 .hz-rx-f input[name="posologie"]:not([hidden]) { margin-top: 6px !important; }
@@ -982,6 +1034,12 @@ body > #referralModal.hz-ref .btn-close.btn-close-white { background: rgba(255,2
 .hz-care-body .hz-notes .card-body { padding: 16px 18px; }
 .hz-care-body .hz-notes .hz-cs-sub { margin-bottom: 12px; }
 .hz-care-body .hz-notes .mb-3 { margin-bottom: 12px !important; }
+/* "Client ID:" / "Doctor:" on one line (2026-09-27) - care-modal.js's
+   hzNotesStep() wraps those two existing .mb-3 rows in this container;
+   the rows themselves keep their own classes, so this only overrides the
+   spacing/layout, not the fields or values inside them. */
+.hz-care-body .hz-notes .hz-note-meta { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: baseline; }
+.hz-care-body .hz-notes .hz-note-meta > .mb-3 { margin-bottom: 0 !important; flex: 0 0 auto; }
 .hz-care-body .hz-notes label.fw-bold { font-size: 11px; font-weight: 700 !important; text-transform: uppercase; letter-spacing: .4px; color: var(--hz-muted); display: block; margin-bottom: 5px; }
 .hz-care-body .hz-notes .text-primary { color: var(--hz-text) !important; font-weight: 600; }
 .hz-care-body .hz-notes textarea { width: 100%; border: 1px solid var(--hz-border) !important; border-radius: 10px !important; padding: 10px 12px !important; font-size: 13.5px; }
@@ -1813,6 +1871,57 @@ body.hz-apps-open { overflow: hidden; }
   .hz-apps-note { width: 100%; margin: 0 0 6px; }
 }
 
+/* ===== My Account modal (topbar user badge) ===============================
+   2026-09-25: "Display the profile in pop up" - the account badge now opens
+   this instead of navigating away. The body is an <iframe> (myaccount.php /
+   change-password.php, both with ?embed=1) rather than markup fetched and
+   spliced in the way the services modal above works - see the comments in
+   js/account-modal.js and in navbar.php for why. Structure/naming mirrors
+   .hz-apps-* above for visual consistency between the two popups. */
+.hz-acctmodal {
+  position: fixed; inset: 0; z-index: 1080;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(16, 28, 48, .55);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.hz-acctmodal[hidden] { display: none !important; }
+body.hz-acctmodal-open { overflow: hidden; }
+
+.hz-acctmodal-box {
+  width: min(760px, 100%); height: min(88vh, 720px);
+  display: flex; flex-direction: column;
+  background: var(--hz-bg); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(16, 28, 48, .34);
+}
+.hz-acctmodal-head {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 16px 20px; background: var(--hz-navy); color: #fff;
+}
+.hz-acctmodal-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .2px; }
+.hz-acctmodal-sub { margin: 3px 0 0; font-size: 12.5px; color: rgba(255,255,255,.72); }
+.hz-acctmodal-x {
+  margin-left: auto; width: 30px; height: 30px; flex: 0 0 30px;
+  border: 0; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer;
+  background: rgba(255,255,255,.16); color: #fff;
+}
+.hz-acctmodal-x:hover { background: rgba(255,255,255,.3); }
+
+.hz-acctmodal-body { flex: 1; position: relative; background: #fff; }
+.hz-acctmodal-body iframe { width: 100%; height: 100%; border: 0; display: block; }
+.hz-acctmodal-msg {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 20px; text-align: center; font-size: 13.5px; color: var(--hz-muted);
+  background: #fff;
+}
+.hz-acctmodal-msg.is-err { color: var(--hz-danger); font-weight: 600; }
+.hz-acctmodal-msg[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .hz-acctmodal { padding: 10px; }
+  .hz-acctmodal-box { height: min(92vh, 100%); }
+}
+
 /* ===== OPD Adults page (11 Sep 2026) ===== */
 /* which triage limits apply: a neutral chip beside the name, where PCIME shows the band pill */
 .hz-care-rules { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); }
@@ -1974,9 +2083,16 @@ body.hz-apps-open { overflow: hidden; }
 .hz-cmp-st { margin-left: auto; font-size: 11px; color: var(--hz-muted); white-space: nowrap; }
 .hz-cmp-st.is-busy { color: var(--hz-primary); }
 .hz-cmp-st.is-err { color: var(--hz-danger); font-weight: 700; white-space: normal; }
-.hz-cmp-x { border: 0; background: transparent; color: #b6bdc9; font-size: 19px; line-height: 1; width: 26px; height: 26px;
+/* delete-button color pass (2026-09-23): this "x" removes a saved complaint
+   from the visit -- a real delete, just phrased as "remove" in the UI. It
+   used to sit muted gray (#b6bdc9) at rest and only turn red on hover, so a
+   destructive action looked no different from any other icon button until
+   you touched it. Now it's red (--hz-danger) at rest, like the rest of the
+   theme's destructive controls (.hz-cmp-retry, .hz-btn-danger), and the
+   hover state just adds a light red background wash for feedback. */
+.hz-cmp-x { border: 0; background: transparent; color: var(--hz-danger); font-size: 19px; line-height: 1; width: 26px; height: 26px;
   border-radius: 6px; cursor: pointer; flex: 0 0 26px; }
-.hz-cmp-x:hover { background: var(--hz-danger-bg); color: var(--hz-danger); }
+.hz-cmp-x:hover { background: var(--hz-danger-bg); }
 .hz-cmp-x[disabled] { opacity: .4; cursor: default; }
 .hz-cmp-retry { border: 1px solid var(--hz-danger); background: #fff; color: var(--hz-danger); border-radius: 7px;
   padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }

@@ -186,7 +186,7 @@ include __DIR__ . '/../link_base_url.php';
     function confirmVitals() {
       if (!confirm('Confirm and save these vital signs?')) return;
 
-      fetch('http://localhost/hie/medisoft/app/api/zakhealth/confirm_zakhealth_vital_api.php', {
+      fetch('../app/api/zakhealth/confirm_zakhealth_vital_api.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
@@ -207,7 +207,7 @@ include __DIR__ . '/../link_base_url.php';
     function cancelVitals() {
       if (!confirm('Cancel these vital signs?')) return;
 
-      fetch('http://localhost/hie/medisoft/app/api/zakhealth/cancel_zakhealth_vital_api.php', {
+      fetch('../app/api/zakhealth/cancel_zakhealth_vital_api.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded'

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../../config/app_paths.php'; ?>
 <div
     x-data="dataTableTwo()"
     class="overflow-hidden rounded-xl border border-gray-200 bg-white pt-4 dark:border-gray-800 dark:bg-white/[0.03]"
@@ -624,7 +625,7 @@
 
             // Fetch users from our new API:
             init() {
-                fetch('/medisoftV2/api/users/getUsers.php')
+                fetch('<?= app_href('cashier/api/users/getUsers.php') ?>')
                     .then(res => res.json())
                     .then(json => {
                         if (json.status === 'success') {

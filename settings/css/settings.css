@@ -1,0 +1,123 @@
+/*
+ * settings/css/settings.css
+ *
+ * Settings module styles. Loaded AFTER care/css/hearts.css, which already
+ * provides the shell (.hz-app/.hz-sidebar/.hz-topbar), page header
+ * (.hz-rp-head/.hz-rp-h1), buttons (.hz-btn*), badges (.hz-badge-*) and
+ * empty states (.hz-rp-state). This file only adds the Settings-specific
+ * pieces hearts.css has no class for, using its tokens - no new colors,
+ * radii, shadows or spacing values (MEDISOFT_DESIGN_SYSTEM.md §2).
+ */
+
+.hz-st-sub { font-size: 13px; color: var(--hz-muted); margin: 0 0 18px; }
+
+/* section label above a group of cards (same voice as .hz-menu-label) */
+.hz-app .hz-st-group {
+  font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase;
+  color: var(--hz-muted); margin: 0 0 10px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--hz-border);
+}
+
+/* grid of configuration-area cards */
+.hz-st-grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  margin-bottom: 24px;
+}
+
+/* canonical card recipe (§3.8) */
+.hz-st-card {
+  background: var(--hz-surface);
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow);
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 8px;
+  min-width: 0;
+}
+.hz-st-card-head { display: flex; align-items: center; gap: 10px; }
+.hz-st-card-icon {
+  width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto;
+  background: var(--hz-primary-light); color: var(--hz-primary-dark);
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.hz-st-card .hz-st-card-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--hz-text); }
+.hz-st-card-text { margin: 0; font-size: 13px; color: var(--hz-muted); line-height: 1.5; }
+.hz-st-card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin-top: auto; padding-top: 8px;
+}
+
+/* inline contextual notice (§3.16 left-accent-bar, info) */
+.hz-st-notice {
+  background: var(--hz-info-bg); color: var(--hz-primary-dark);
+  border-left: 4px solid var(--hz-primary); border-radius: 6px;
+  padding: 10px 14px; font-size: 13px; margin-bottom: 18px;
+}
+.hz-st-notice i { margin-right: 6px; }
+
+.hz-st-notice.is-warn {
+  background: var(--hz-warning-bg); color: var(--hz-warning); border-left-color: var(--hz-warning);
+}
+.hz-st-notice code { color: inherit; font-size: 12px; word-break: break-all; }
+
+/* ---------- Insurance Billing form (insurance-coverage.php) ----------
+   Card, labels, controls and banners are My Account's (.hz-acct-card,
+   .hz-acct-f, .hz-acct-msg in hearts.css); only the method picker is new. */
+.hz-st-form { max-width: 680px; }
+.hz-st-options { border: 0; padding: 0; margin: 0 0 4px; min-width: 0; }
+
+.hz-st-option {
+  display: flex; align-items: flex-start; gap: 10px;
+  border: 1px solid var(--hz-border); border-radius: 8px;
+  padding: 12px 14px; margin: 0 0 8px; cursor: pointer;
+  transition: border-color .12s, background .12s;
+}
+.hz-st-option:hover { border-color: var(--hz-primary); }
+.hz-st-option:has(input:checked) { border-color: var(--hz-primary); background: var(--hz-primary-light); }
+.hz-st-option .form-check-input { margin-top: 3px; flex: 0 0 auto; }
+.hz-st-option .form-check-input:focus { box-shadow: 0 0 0 3px var(--hz-primary-light); border-color: var(--hz-primary); }
+.hz-st-option-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hz-st-option-title { font-size: 14px; font-weight: 700; color: var(--hz-text); }
+.hz-st-option-text { font-size: 12.5px; color: var(--hz-muted); }
+
+.hz-st-option-detail { margin: 0 0 12px; padding: 4px 14px 4px 38px; }
+.hz-st-percent { max-width: 160px; }
+.hz-st-percent .form-control { border-color: var(--hz-border); border-radius: 8px 0 0 8px !important; }
+.hz-st-percent .form-control:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); }
+.hz-st-percent .input-group-text { background: var(--hz-gray-bg); border-color: var(--hz-border); color: var(--hz-muted); font-weight: 600; }
+.hz-st-help { font-size: 12px; color: var(--hz-muted); margin-top: 6px; }
+.hz-st-field-err { font-size: 12px; color: var(--hz-danger); margin-top: 6px; }
+
+.hz-st-rules { width: 100%; max-width: 360px; border-collapse: collapse; font-size: 13px; }
+.hz-st-rules th {
+  text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--hz-border);
+  font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #7b8494;
+}
+.hz-st-rules td { padding: 8px 10px; border-bottom: 1px solid var(--hz-border); }
+
+.hz-st-form-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  border-top: 1px solid var(--hz-border); padding-top: 14px; margin-top: 4px;
+}
+.hz-st-form-foot .hz-st-help { margin: 0; }
+
+/* the empty state inside a card needs less padding than a full table area */
+.hz-st-card .hz-rp-state { padding: 18px 8px; }
+
+/* hearts.css declares ".hz-app a.hz-btn" after ".hz-app a.hz-btn-primary",
+   so a link-styled primary button gets dark text on the blue fill. Restore
+   the documented white text (§3.6) on Settings pages only - care/ untouched. */
+.hz-app a.hz-btn.hz-btn-primary, .hz-app a.hz-btn.hz-btn-primary:hover { color: #fff; }
+
+/* small screens: the sidebar is hidden at <=992px (hearts.css), and the
+   topbar must not push the page sideways at phone width */
+@media (max-width: 640px) {
+  .hz-st-topbar { padding: 0 14px; gap: 8px; }
+  .hz-st-topbar .hz-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .hz-st-user-text { display: none; }
+  .hz-st-grid { grid-template-columns: 1fr; }
+  .hz-st-option-detail { padding-left: 14px; }
+  .hz-st-form-foot { flex-direction: column; align-items: stretch; }
+  .hz-st-form-foot .hz-btn { justify-content: center; }
+}

@@ -13,7 +13,8 @@ if (!$client_id || !$date || !$service) {
 	die("Missing parameters.");
 }
 
-$apiUrl = "http://localhost/hie/medisoft/app/api/forms/nurse_form_api.php?client_id={$client_id}&date={$date}&service={$service}";
+require_once __DIR__ . '/../../../config/app_paths.php';
+$apiUrl = app_local_url("app/api/forms/nurse_form_api.php?client_id={$client_id}&date={$date}&service={$service}");
 $response = file_get_contents($apiUrl);
 
 if ($response === false) {

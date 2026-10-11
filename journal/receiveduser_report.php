@@ -15,7 +15,10 @@
     $serverName = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost';
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
     $apiBaseUrl = $isHttps . '://' . $serverName;
-    $apiRoot = $apiBaseUrl . '/hie/medisoft/app/api/';
+    // App root derived from the request instead of hardcoded (journal/ is a
+    // direct child of the install root), so it still resolves after a move.
+    $appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
+    $apiRoot = $apiBaseUrl . $appRoot . '/app/api/';
     $receivedApi = $apiRoot . 'cashier/analysis/receiveduser_report_api.php';
     ?>
 </head>

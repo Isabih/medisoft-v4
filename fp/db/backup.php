@@ -1,7 +1,8 @@
 <?php
 /* =============================================================================
    fp/db/backup.php - Phase 0 (T0.2) full backup of the database before any
-   FP schema work. Writes to C:\xampp\backups (outside the web root).
+   FP schema work. Writes to a "backups" folder next to the web root (outside it;
+   C:\xampp\backups on XAMPP-Windows), or to MEDISOFT_BACKUP_DIR if that is set.
 
    Strategy: try native mysqldump builds that can talk to this server
    (XAMPP's MariaDB client cannot authenticate against MySQL 8 /
@@ -32,9 +33,10 @@ if (($_GET['run'] ?? '') !== 'yes') {
     exit;
 }
 
-$dir = 'C:\\xampp\\backups';
+$docRoot = rtrim((string) realpath($_SERVER['DOCUMENT_ROOT'] ?? ''), '/\\');
+$dir = getenv('MEDISOFT_BACKUP_DIR') ?: ($docRoot !== '' ? dirname($docRoot) : sys_get_temp_dir()) . DIRECTORY_SEPARATOR . 'backups';
 if (!is_dir($dir) && !mkdir($dir, 0777, true)) { exit("FAIL: could not create $dir</pre>"); }
-$file = $dir . '\\' . DB_NAME . '-' . date('Ymd-His') . '.sql';
+$file = $dir . DIRECTORY_SEPARATOR . DB_NAME . '-' . date('Ymd-His') . '.sql';
 
 /* ---- 1) try native dump tools that support caching_sha2_password ---- */
 $candidates = [

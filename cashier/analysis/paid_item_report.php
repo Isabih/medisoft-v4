@@ -16,7 +16,8 @@
     $apiBaseUrl = $isHttps . '://' . $serverName;
 
     // Base API root
-    $apiRoot = $apiBaseUrl . '/hie/medisoft/app/api/';
+    require_once __DIR__ . '/../../config/app_paths.php';
+    $apiRoot = app_url('app/api/');
 
     // Cashier Analysis Base
     $cashierAnalysisBase = $apiRoot . 'cashier/analysis/';

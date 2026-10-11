@@ -1,3 +1,6 @@
+// Project root URL, resolved from this script's own location (app/views/js/), so it works wherever Medisoft is installed.
+var SEARCH_APP_ROOT = (document.currentScript && document.currentScript.src) ? new URL('../../../', document.currentScript.src).href : '';
+
 const insuranceSelect = document.getElementById('insurance');
 const searchInput = document.getElementById('searchInput');
 const resultsDiv = document.getElementById('results');
@@ -17,7 +20,7 @@ searchInput.addEventListener('input', () => {
     }
 
     fetch(
-      `/hie/medisoft/app/api/patients/patient_search_api.php?insurance=${insurance}&keyword=${keyword}`
+      `${SEARCH_APP_ROOT}app/api/patients/patient_search_api.php?insurance=${insurance}&keyword=${keyword}`
     )
       .then(res => res.json())
       .then(data => renderResults(data))

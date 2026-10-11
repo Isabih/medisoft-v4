@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/app_paths.php';
 header("Content-Type: application/json");
 
 $patientId = $_POST['patient_id'] ?? null;
@@ -12,13 +13,13 @@ if (empty($patientId) || empty($encounterId)) {
 }
 // 1. Validate consent
 $check = json_decode(file_get_contents(
-  "http://localhost/api/consent_validate_api.php?patient_id=$patientId"
+  app_local_url("rhie-local/api/consent_validate_api.php?patient_id=$patientId")
 ), true);
 
 // 2. Auto-create if missing
 if (!$check['valid']) {
   $create = json_decode(file_get_contents(
-    "http://localhost/api/consent_create_api.php",
+    app_local_url('rhie-local/api/consent_create_api.php'),
     false,
     stream_context_create([
       'http' => [

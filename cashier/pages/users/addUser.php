@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../../config/app_paths.php'; ?>
 <div
     @click.outside="isModalOpen = false"
     class="relative w-full max-w-[584px] rounded-3xl bg-white p-6 dark:bg-gray-900 lg:p-10"
@@ -157,7 +158,7 @@
             }
 
             try {
-                const response = await fetch('/medisoftV2/api/users/addUser.php', {
+                const response = await fetch('<?= app_href('cashier/api/users/addUser.php') ?>', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'

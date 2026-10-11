@@ -23,6 +23,19 @@ try {
         }
 
     } elseif ($method === 'POST') {
+        // address.percentage is the insurance billing method (Settings >
+        // Insurance Billing) - only an Admin may change it, same rule as the
+        // Settings page (settings/admin_guard.php).
+        require_once __DIR__ . '/../../../settings/admin_guard.php';
+        if (!medisoft_is_admin()) {
+            http_response_code(403);
+            echo json_encode([
+                "status" => "error",
+                "message" => "Access denied"
+            ]);
+            exit;
+        }
+
         // Read JSON body
         $data = json_decode(file_get_contents("php://input"), true);
 

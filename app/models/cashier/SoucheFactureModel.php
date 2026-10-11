@@ -13,13 +13,17 @@ final class SoucheFactureModel
     }
 
     // 1) Get all receipt headers by selected date
+    //    receipts holds one row per order line, so headers are grouped per receipt
+    //    (2026-09-26: without this each receipt was returned once per line — duplicate copies).
     public function fetchReceiptsByDate(string $date): array
     {
         $sql = "
-            SELECT receipt_id, client_id, receipt_date, active
+            SELECT receipt_id, client_id, receipt_date
             FROM receipts
             WHERE receipt_date = :d
               AND active NOT IN (0,2)
+              AND deleted = 0
+            GROUP BY receipt_id, client_id, receipt_date
             ORDER BY receipt_id ASC
         ";
         $st = $this->pdo->prepare($sql);

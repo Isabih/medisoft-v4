@@ -45,19 +45,28 @@
     $dbpass   = getenv('DB_PASS');
     $baseUrl  = getenv('BASE_URL');
 
-    // 3) Validate BASE_URL
+    // 3) BASE_URL = URL path of the folder holding the .env, detected at runtime so the
+    //    project can be moved. A BASE_URL in .env is still honoured as an explicit override.
+    require_once dirname(__DIR__, 2) . '/config/app_paths.php';
+    $detectedBaseUrl = app_dir_href(dirname(__DIR__, 2));
+    if (empty($baseUrl)) {
+        $baseUrl = $detectedBaseUrl;
+    }
     define('BASE_URL', $baseUrl);
-    function validateBaseUrl(string $url): void
+    function validateBaseUrl(string $url, string $detected): void
     {
         if (empty($url) || $url[0] !== '/') {
             throw new Exception("BASE_URL must start with a slash. Provided: {$url}");
         }
+        if (rtrim($url, '/') === rtrim($detected, '/')) {
+            return;
+        }
         $fullPath = $_SERVER['DOCUMENT_ROOT'] . $url;
         if (! is_dir($fullPath)) {
-            throw new Exception("BASE_URL directory not found: {$fullPath}");
+            throw new Exception("BASE_URL directory not found: {$fullPath} (remove BASE_URL from .env to auto-detect it)");
         }
     }
-    validateBaseUrl(BASE_URL);
+    validateBaseUrl(BASE_URL, $detectedBaseUrl);
 
     // 4) Create PDO
     $dsn = "mysql:host={$dbhost};dbname={$dbname};charset=utf8";

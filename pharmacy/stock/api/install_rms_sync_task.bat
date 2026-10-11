@@ -1,9 +1,11 @@
 @echo off
 REM Installs the Windows scheduled task that runs the Medisoft -> RMS automatic sync
 REM every 15 minutes, whether or not anyone is logged in. Run this file once as Administrator.
-set PHP=C:\xampp\php\php.exe
-set SCRIPT=C:\xampp\htdocs\hie\medisoft\pharmacy\stock\api\rms_sync_run.php
-set LOG=C:\xampp\htdocs\hie\medisoft\pharmacy\stock\api\rms_sync.log
+REM PHP can be overridden: set PHP=D:\path\to\php.exe before running this file.
+if not defined PHP set PHP=C:\xampp\php\php.exe
+REM The runner and its log sit next to this file, wherever Medisoft is installed.
+set SCRIPT=%~dp0rms_sync_run.php
+set LOG=%~dp0rms_sync.log
 
 if not exist "%PHP%" ( echo PHP not found at %PHP% & pause & exit /b 1 )
 if not exist "%SCRIPT%" ( echo Runner not found at %SCRIPT% & pause & exit /b 1 )

@@ -113,27 +113,10 @@ function getDiseaseData($link, $from, $to, $diseaseId)
     }
     mysqli_stmt_close($stmt);
 
-    // Get deaths for this disease
-    // Assuming you have a deaths table or a status field in patients table
-    $deathsQuery = "
-        SELECT COUNT(DISTINCT dc.client_id) as total_deaths
-        FROM diag_client dc
-        INNER JOIN patients p ON dc.client_id = p.patient_id
-        WHERE dc.diag_id = ?
-        AND dc.date BETWEEN ? AND ?
-        AND dc.deleted = 0
-    ";
-
-    $stmt = mysqli_prepare($link, $deathsQuery);
-    mysqli_stmt_bind_param($stmt, 'iss', $diseaseId, $from, $to);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-    $deaths = 0;
-
-    if ($row = mysqli_fetch_assoc($result)) {
-        $deaths = (int)$row['total_deaths'];
-    }
-    mysqli_stmt_close($stmt);
+    // Deaths: Medisoft does not record patient deaths for OPD diagnoses (verified 2026-09-26:
+    // no death/outcome column on patients, diag_client or any visit table). The previous query
+    // counted diagnosed patients, i.e. it repeated the case count. Report "not recorded" (null).
+    $deaths = null;
 
     return [
         'cases' => $cases,
@@ -181,34 +164,8 @@ function getDiseaseDataByName($link, $from, $to, $diseaseName)
     }
     mysqli_stmt_close($stmt);
 
-    /* ===================== DEATHS ===================== */
-    $deathsQuery = "
-        SELECT COUNT(DISTINCT dc.client_id) AS total_deaths
-        FROM diag_client dc
-        INNER JOIN diags d ON dc.diag_id = d.id
-        INNER JOIN patients p ON dc.client_id = p.patient_id
-        WHERE (d.english LIKE ? OR d.french LIKE ?)
-        AND dc.date BETWEEN ? AND ?
-        AND dc.deleted = 0
-    ";
-
-    $stmt = mysqli_prepare($link, $deathsQuery);
-    mysqli_stmt_bind_param(
-        $stmt,
-        'ssss',
-        $searchTerm,
-        $searchTerm,
-        $from,
-        $to
-    );
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-
-    $deaths = 0;
-    if ($row = mysqli_fetch_assoc($result)) {
-        $deaths = (int)$row['total_deaths'];
-    }
-    mysqli_stmt_close($stmt);
+    /* Deaths: not recorded in Medisoft for OPD diagnoses — see getDiseaseData(). */
+    $deaths = null;
 
     return [
         'cases' => $cases,
@@ -218,75 +175,40 @@ function getDiseaseDataByName($link, $from, $to, $diseaseName)
 
 
 /**
- * Get maternal deaths
+ * Maternal, perinatal and under-5 deaths.
+ *
+ * The previous versions counted every woman aged 15-49, every newborn and every child under 5
+ * in the patients table, ignoring the reporting period. They were not death counts.
+ * Until a verified death source is wired in (maternity.maternal_outcome, newborn_details),
+ * these return null so the form shows "not recorded" instead of a false number.
  */
-function getMaternalDeaths($link)
+function getMaternalDeaths($link, $from = null, $to = null)
 {
-    $query = "
-        SELECT COUNT(DISTINCT p.patient_id) AS total_deaths
-        FROM patients p
-        WHERE p.sex = 2
-        AND p.age BETWEEN 15 AND 49
-    ";
-
-    $stmt = mysqli_prepare($link, $query);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-
-    if ($row = mysqli_fetch_assoc($result)) {
-        return (int)$row['total_deaths'];
-    }
-
-    mysqli_stmt_close($stmt);
-    return 0;
+    return null;
 }
 
-
-/**
- * Get perinatal deaths (newborns 0-7 days)
- */
-function getPerinatalDeaths($link)
+function getPerinatalDeaths($link, $from = null, $to = null)
 {
-    $query = "
-        SELECT COUNT(DISTINCT p.patient_id) AS total_deaths
-        FROM patients p
-        WHERE p.age <= 0.02
-    ";
-
-    $stmt = mysqli_prepare($link, $query);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-
-    if ($row = mysqli_fetch_assoc($result)) {
-        return (int)$row['total_deaths'];
-    }
-
-    mysqli_stmt_close($stmt);
-    return 0;
+    return null;
 }
 
+function getUnder5Deaths($link, $from = null, $to = null)
+{
+    return null;
+}
 
 /**
- * Get under-5 deaths
+ * SQL expression: patient's age in whole years on the diagnosis date.
+ * patients.age is VARCHAR and holds a date of birth (YYYY-MM-DD) at this site, sometimes a plain
+ * number of years. Anything else yields NULL (excluded), instead of being compared as a string.
  */
-function getUnder5Deaths($link)
+function sqlAgeAtDiagnosis($ageCol = 'p.age', $dateCol = 'dc.date')
 {
-    $query = "
-        SELECT COUNT(DISTINCT p.patient_id) as total_deaths
-        FROM patients p
-        WHERE p.age < 5
-    ";
-
-    $stmt = mysqli_prepare($link, $query);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-
-    if ($row = mysqli_fetch_assoc($result)) {
-        return (int)$row['total_deaths'];
-    }
-
-    mysqli_stmt_close($stmt);
-    return 0;
+    return "(CASE
+        WHEN $ageCol REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND $ageCol > '1900-01-01'
+            THEN TIMESTAMPDIFF(YEAR, STR_TO_DATE($ageCol, '%Y-%m-%d'), $dateCol)
+        WHEN $ageCol REGEXP '^[0-9]{1,3}$' THEN CAST($ageCol AS UNSIGNED)
+        ELSE NULL END)";
 }
 
 /**
@@ -302,7 +224,7 @@ function getDiarrheaUnder5($link, $from, $to)
         WHERE (d.english LIKE '%diarr%' OR d.french LIKE '%diarrh%')
         AND d.english NOT LIKE '%bloody%'
         AND d.french NOT LIKE '%sang%'
-        AND p.age < 5
+        AND " . sqlAgeAtDiagnosis() . " < 5
         AND dc.date BETWEEN ? AND ?
         AND dc.deleted = 0
     ";
@@ -333,7 +255,7 @@ function getSeverePneumoniaUnder5($link, $from, $to)
         INNER JOIN patients p ON dc.client_id = p.patient_id
         WHERE (d.english LIKE '%pneumonia%' OR d.french LIKE '%pneumonie%')
         AND (d.english LIKE '%severe%' OR d.french LIKE '%grave%' OR d.english LIKE '%sever%')
-        AND p.age < 5
+        AND " . sqlAgeAtDiagnosis() . " < 5
         AND dc.date BETWEEN ? AND ?
         AND dc.deleted = 0
     ";
@@ -383,27 +305,32 @@ function td_four($num, $diseaseName, $from, $to, $searchName = '', $diseaseId = 
     // Handle special cases
     if ($diseaseName === 'Non bloody Diarrhoea under 5yrs') {
         $cases = getDiarrheaUnder5($link, $from, $to);
-        $data = ['cases' => $cases, 'deaths' => 0];
+        $data = ['cases' => $cases, 'deaths' => null];
     } elseif ($diseaseName === 'Severe pneumonia under 5yrs') {
         $cases = getSeverePneumoniaUnder5($link, $from, $to);
-        $data = ['cases' => $cases, 'deaths' => 0];
+        $data = ['cases' => $cases, 'deaths' => null];
     } elseif ($diseaseName === 'Maternal death') {
         $deaths = getMaternalDeaths($link, $from, $to);
-        $data = ['cases' => 0, 'deaths' => $deaths];
+        $data = ['cases' => null, 'deaths' => $deaths];
     } elseif ($diseaseName === 'Perinatal death') {
         $deaths = getPerinatalDeaths($link, $from, $to);
-        $data = ['cases' => 0, 'deaths' => $deaths];
+        $data = ['cases' => null, 'deaths' => $deaths];
     } elseif ($diseaseName === 'Under 5 death') {
         $deaths = getUnder5Deaths($link, $from, $to);
-        $data = ['cases' => 0, 'deaths' => $deaths];
+        $data = ['cases' => null, 'deaths' => $deaths];
     }
 
-    // Display row
+    // Display row. null = not recorded in Medisoft (shown as "–"), never as 0.
+    $cell = function ($v) {
+        return $v === null
+            ? '<td style="width: 20%; text-align: center;" class="nr" title="Not recorded in Medisoft">–</td>'
+            : '<td style="width: 20%; text-align: center;"><strong>' . (int) $v . '</strong></td>';
+    };
     echo '<tr>';
     echo '<td style="width: 5%;">' . htmlspecialchars($num) . '</td>';
     echo '<td style="width: 55%;">' . htmlspecialchars($diseaseName) . '</td>';
-    echo '<td style="width: 20%; text-align: center;"><strong>' . $data['cases'] . '</strong></td>';
-    echo '<td style="width: 20%; text-align: center;"><strong>' . $data['deaths'] . '</strong></td>';
+    echo $cell($data['cases']);
+    echo $cell($data['deaths']);
     echo '</tr>';
 }
 
@@ -471,4 +398,4 @@ function findDiseaseId($link, $keywords)
 
     mysqli_stmt_close($stmt);
     return 0;
-}
+}

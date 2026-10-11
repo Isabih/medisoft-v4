@@ -1,0 +1,118 @@
+<?php
+// 2026-09-26: one-off admin utility, requested directly ("Check those: Name,
+// role, phone, email, gender, license number and qualification. if these are
+// missing display in percentage what is missing"). Shows ONLY aggregate
+// percentages for the `users` table - no names, no per-user data - so it is
+// safe to view without exposing any staff member's own record. Not linked
+// from any menu; reached by typing this file's URL directly. Guarded the
+// same way usercontrolx.php (the existing "Staff & RHIE Profiles" panel) is,
+// since it reads the same table and the same fields.
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+session_start();
+
+require_once __DIR__ . '/link2.php';
+
+if (empty($_SESSION['name'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$post = $_SESSION['post'] ?? '';
+if (!in_array($post, ['accountant', 'titulaire', 'admin'], true)) {
+    header('Location: no.php');
+    exit;
+}
+
+$conn = (new Database())->connect();
+
+// Same information_schema check UserRhieModel::columnExists() already uses -
+// the RHIE profile columns (email/gender/license_number/qualification_code)
+// are not guaranteed to exist on every facility DB (see
+// MEDISOFT_CODEBASE_SKILL.md §15). fullname/post/contact are the always-
+// present columns per that same model, so they are not gated behind this
+// check.
+function hz_dc_column_exists(PDO $conn, string $column): bool
+{
+    static $cache = [];
+    if (isset($cache[$column])) {
+        return $cache[$column];
+    }
+    $stmt = $conn->prepare(
+        'SELECT COUNT(*) FROM information_schema.columns
+         WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?'
+    );
+    $stmt->execute(['users', $column]);
+
+    return $cache[$column] = (int) $stmt->fetchColumn() > 0;
+}
+
+$totalUsers = (int) $conn->query('SELECT COUNT(*) FROM users')->fetchColumn();
+
+$fields = [
+    'fullname'           => 'Name',
+    'post'               => 'Role',
+    'contact'            => 'Phone',
+    'email'              => 'Email',
+    'gender'             => 'Gender',
+    'license_number'     => 'License number',
+    'qualification_code' => 'Qualification',
+];
+$alwaysPresent = ['fullname', 'post', 'contact'];
+
+$rows = [];
+foreach ($fields as $column => $label) {
+    if (!in_array($column, $alwaysPresent, true) && !hz_dc_column_exists($conn, $column)) {
+        $rows[] = ['label' => $label, 'tracked' => false];
+        continue;
+    }
+
+    $missing = (int) $conn->query(
+        "SELECT SUM(CASE WHEN {$column} IS NULL OR TRIM({$column}) = '' THEN 1 ELSE 0 END) FROM users"
+    )->fetchColumn();
+    $pct = $totalUsers > 0 ? round(($missing / $totalUsers) * 100, 1) : 0.0;
+    $rows[] = ['label' => $label, 'tracked' => true, 'missing' => $missing, 'pct' => $pct];
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff data completeness — Medisoft</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  body { background:#f4f6f8; padding:2.5rem 1rem; }
+  .hzdc-card { max-width:640px; margin:0 auto; background:#fff; border-radius:.75rem;
+               box-shadow:0 1px 4px rgba(0,0,0,.08); padding:2rem; }
+  .hzdc-bar { height:8px; border-radius:4px; background:#e9ecef; overflow:hidden; }
+  .hzdc-bar > div { height:100%; background:#dc3545; }
+  .hzdc-bar.hzdc-ok > div { background:#198754; }
+  .hzdc-row { padding:.85rem 0; border-bottom:1px solid #eee; }
+  .hzdc-row:last-child { border-bottom:none; }
+  .hzdc-pct { font-variant-numeric: tabular-nums; font-weight:600; }
+</style>
+</head>
+<body>
+  <div class="hzdc-card">
+    <h1 class="h4 mb-1">Staff profile completeness</h1>
+    <p class="text-muted small mb-4"><?= $totalUsers ?> staff account<?= $totalUsers === 1 ? '' : 's' ?> checked. Shows only the percentage missing for each field — no individual records.</p>
+
+    <?php foreach ($rows as $r): ?>
+      <div class="hzdc-row d-flex align-items-center justify-content-between gap-3">
+        <div class="flex-shrink-0" style="width:9.5rem;"><?= htmlspecialchars($r['label']) ?></div>
+        <?php if (!$r['tracked']): ?>
+          <div class="flex-grow-1 text-muted small fst-italic">not tracked on this facility's database</div>
+        <?php else: ?>
+          <div class="flex-grow-1 hzdc-bar<?= $r['pct'] == 0 ? ' hzdc-ok' : '' ?>">
+            <div style="width: <?= max($r['pct'], $r['pct'] > 0 ? 3 : 0) ?>%;"></div>
+          </div>
+          <div class="hzdc-pct flex-shrink-0" style="width:4rem; text-align:right;"><?= $r['pct'] ?>%</div>
+        <?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+
+    <a href="usercontrolx.php" class="btn btn-sm btn-outline-secondary mt-4">&larr; Back to Staff &amp; RHIE Profiles</a>
+  </div>
+</body>
+</html>

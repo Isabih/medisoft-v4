@@ -1,0 +1,34 @@
+/* =============================================================================
+   manager.css — shared layer for all Manager pages (loaded after the kit)
+   Tokens only.
+   ============================================================================= */
+
+/* Sidebar items and topbar buttons are real links here */
+a.nav-item, a.nav-item:hover,
+.topbar a.btn, .topbar a.icon-btn, .user-chip a { text-decoration: none; }
+
+@media (max-width: 900px) {
+  .topbar { padding: 8px 12px; gap: 8px; }
+  .hide-sm { display: none !important; }
+}
+
+/* Period bar: presets + custom range in one line */
+.period-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.period-bar .btn-group .btn { height: 32px; }
+.range-label { font-size: 12px; color: var(--muted); }
+.range-label b { color: var(--text); font-weight: 600; }
+
+.table-wrap { overflow-x: auto; }
+
+/* Screenshot mode: hide controls inside a capture */
+.capturing .no-capture { visibility: hidden; }
+
+@media (max-width: 640px) {
+  .page-actions .btn { flex: 1; justify-content: center; }
+  .date-wrap { flex-wrap: wrap; }
+  .date-wrap input[type="date"] { flex: 1; min-width: 0; }
+}
+
+@media print {
+  .print-only.print-header { display: flex !important; }
+}

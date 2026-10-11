@@ -178,7 +178,8 @@ function probe(string $url): array {
     foreach ($http_response_header ?? [] as $h) { if (preg_match('#^HTTP/\S+\s+(\d+)#', $h, $m)) $code = (int)$m[1]; }
     return [$code, (string)$body];
 }
-$base = 'http://127.0.0.1/hie/medisoft/fp/api';
+require_once __DIR__ . '/../../config/app_paths.php';
+$base = 'http://127.0.0.1' . APP_BASE_PATH . 'fp/api';
 [$code, $body] = probe("$base/worklist.php?view=today");
 line($code === 401 && strpos($body, '"auth"') !== false ? 'PASS' : 'FAIL',
      'Anonymous request to worklist.php is rejected', "HTTP $code");

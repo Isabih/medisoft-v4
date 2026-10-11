@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../config/app_paths.php';
 // Pull reference hospitals and reasons
 if (!isset($link)) {
     require_once __DIR__ . '/../../../link.php';
@@ -84,11 +85,8 @@ if (isset($link)) {
         if (typeof base_url === 'string' && base_url.length > 0) {
             return base_url + "../app/api/opd/reference/sendReference.php";
         }
-        const parts = window.location.pathname.split('/').filter(Boolean);
-        const idx = parts.indexOf('medisoft');
-        if (idx === -1) return null;
-        const base = '/' + parts.slice(0, idx + 1).join('/');
-        return window.location.origin + base + '/app/api/opd/reference/sendReference.php';
+        const base = <?= json_encode(APP_BASE_PATH) ?>; // detected server-side (config/app_paths.php)
+        return window.location.origin + base + 'app/api/opd/reference/sendReference.php';
     }
 
     form.addEventListener('submit', async function (e) {

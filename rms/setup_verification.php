@@ -230,9 +230,14 @@ foreach ($expectedPhpFiles as $expectedFile) {
     }
 }
 
+// App root derived from the request instead of hardcoded (rms/ is a direct
+// child of the install root), so the info/commands shown below stay correct
+// after the app is moved to a different vhost/directory.
+$appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
+
 $configInfo = [
     'Base URL' => 'http://' . $_SERVER['HTTP_HOST'],
-    'RMS Path' => '/hie/medisoft/rms/',
+    'RMS Path' => $appRoot . '/rms/',
     'Database' => DB_NAME ?? 'Unknown',
     'Database Host' => DB_HOST ?? 'Unknown',
     'Timezone' => date_default_timezone_get(),
@@ -241,7 +246,7 @@ $configInfo = [
     'Current Date' => date('Y-m-d')
 ];
 
-$sampleCronUrl = "http://" . $_SERVER['HTTP_HOST'] . "/hie/medisoft/rms/cron_daily_product_fetch.php?token=YOUR_JWT_TOKEN";
+$sampleCronUrl = "http://" . $_SERVER['HTTP_HOST'] . $appRoot . "/rms/cron_daily_product_fetch.php?token=YOUR_JWT_TOKEN";
 $sampleCronCommand = "0 2 * * * curl -s \"" . $sampleCronUrl . "\" > /dev/null 2>&1";
 
 

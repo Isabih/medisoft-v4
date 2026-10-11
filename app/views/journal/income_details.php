@@ -11,7 +11,7 @@ if (!$_SESSION['valid_user']) {
 ini_set('memory_limit', '5000M');
 ini_set('max_execution_time', 0);
 
-include(__DIR__ . '../../../../link.php');
+include(__DIR__ . '/../../../link.php');
 
 $p1 = $_GET['p1'];
 $p2 = $_GET['p2'];

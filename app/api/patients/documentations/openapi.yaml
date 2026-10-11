@@ -4,7 +4,8 @@ info:
   version: 1.0.0
   description: APIs for patient metrics and service-based filtering.
 servers:
-  - url: http://localhost/hie/medisoft
+  # Relative to this file's URL (app/api/patients/documentations/) = the project root, wherever it is installed.
+  - url: ../../../..
 paths:
   /app/api/patients/patientMetrics.php:
     get:

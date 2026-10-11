@@ -1,0 +1,55 @@
+/* =============================================================================
+   dashboard.css — Manager usage dashboard (page layer, after manager.css)
+   Tokens only; everything else comes from the template kit.
+   ============================================================================= */
+
+/* Headline strip */
+.stats.cols-4 { margin-bottom: 16px; }
+.stat .value.is-loading { color: var(--muted-2); }
+.stat .stat-sub b { color: var(--text); font-weight: 600; }
+
+/* Service activity table */
+.svc-table .svc { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.svc-ico { width: 28px; height: 28px; border-radius: var(--r-sm); display: grid; place-items: center; background: var(--g-bg, var(--gray-bg)); color: var(--g, var(--muted)); flex-shrink: 0; }
+.svc-ico .h-icon { width: 15px; height: 15px; }
+.svc-table .share { width: 34%; min-width: 140px; }
+.share-wrap { display: flex; align-items: center; gap: 8px; }
+.share-wrap .bar-track { flex: 1; }
+.share-wrap .bar-fill { background: var(--g, var(--primary)); }
+.share-wrap .pct { width: 38px; text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.svc-table tr.grp td { background: var(--surface-alt); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); padding: 7px 16px; }
+.svc-table tr.grp:hover td { background: var(--surface-alt); }
+.svc-table tr.is-muted .svc-ico { opacity: .55; }
+.svc-table td.today { color: var(--muted); }
+.svc-table td.today b { color: var(--text); }
+
+/* Group colours (share bar + icon) */
+.g-clinical  { --g: var(--primary); --g-bg: var(--info-bg); }
+.g-mch       { --g: var(--purple);  --g-bg: var(--purple-bg); }
+.g-diag      { --g: var(--teal);    --g-bg: var(--teal-bg); }
+.g-finance   { --g: var(--success); --g-bg: var(--success-bg); }
+.g-referral  { --g: var(--warning); --g-bg: var(--warning-bg); }
+.g-other     { --g: var(--muted);   --g-bg: var(--gray-bg); }
+
+/* Right rail */
+.rail-big { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.rail-big .n { font-size: var(--fs-kpi); font-weight: 700; font-variant-numeric: tabular-nums; }
+.rail-big .l { font-size: 12px; color: var(--muted); }
+.kv { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 12px; }
+.kv:last-child { border-bottom: 0; }
+.kv .k { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.kv .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.kv .v small { font-weight: 500; color: var(--muted); margin-left: 4px; }
+.idle-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+@media (max-width: 1180px) { .stats.cols-4 { grid-template-columns: repeat(2, 1fr); } }
+#groupFilter { max-width: 100%; overflow-x: auto; }
+.svc-table tbody td { padding-top: 7px; padding-bottom: 7px; }
+@media (max-width: 640px)  {
+  .svc-table .share-wrap .pct { display: none; }
+  .stats.cols-4 { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat .icon-pill { display: none; }
+  .svc-table .share { display: none; }
+  .svc-table .share { min-width: 90px; }
+  .svc-table th.grp-col, .svc-table td.grp-col { display: none; }
+}
