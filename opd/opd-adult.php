@@ -176,7 +176,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
-	<link rel="stylesheet" href="../care/css/hearts.css?v=106">
+	<link rel="stylesheet" href="../care/css/hearts.css?v=120"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
@@ -421,24 +421,31 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						<button class="nav-link mb-1" id="v-GroupName0Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName0Div" type="button" role="tab" aria-controls="v-GroupName0Div"
 							aria-selected="false"><span class="hz-step">2</span> History of fever within 48 hours</button>
+						<!-- Outcome result: 2026-10-11 (ported from medisoftn, 2026-09-23). The A/H/R/C/D outcome
+						     block (care/sections/outcome-opd.php, saved by care/js/host-outcome.js) is shown here as the
+						     second screening step instead of as its own top-level care step. See the matching pane below and the
+						     imciSections entry, which turns this into an entry in the care modal's "Screening" list. -->
+						<button class="nav-link mb-1" id="v-GroupNameOutcomeDiv-tab" data-bs-toggle="pill"
+							data-bs-target="#v-GroupNameOutcomeDiv" type="button" role="tab" aria-controls="v-GroupNameOutcomeDiv"
+							aria-selected="false"><span class="hz-step">3</span> Outcome result</button>
 						<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName1Div" type="button" role="tab" aria-controls="v-GroupName1Div"
-							aria-selected="false"><span class="hz-step">3</span> Dépistage TB, TB Screening</button>
+							aria-selected="false"><span class="hz-step">4</span> Dépistage TB, TB Screening</button>
 						<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName2Div" type="button" role="tab" aria-controls="v-GroupName2Div"
-							aria-selected="false"><span class="hz-step">4</span> Dépistage VIH /HIV Screening</button>
+							aria-selected="false"><span class="hz-step">5</span> Dépistage VIH /HIV Screening</button>
 						<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName3Div" type="button" role="tab" aria-controls="v-GroupName3Div"
-							aria-selected="false"><span class="hz-step">5</span> Dépistage OEIL /EYE Screening</button>
+							aria-selected="false"><span class="hz-step">6</span> Dépistage OEIL /EYE Screening</button>
 						<button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName4Div" type="button" role="tab" aria-controls="v-GroupName4Div"
-							aria-selected="false"><span class="hz-step">6</span> Dépistage IST, Nutrition</button>
+							aria-selected="false"><span class="hz-step">7</span> Dépistage IST, Nutrition</button>
 						<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName5Div" type="button" role="tab" aria-controls="v-GroupName5Div"
-							aria-selected="false"><span class="hz-step">7</span> Depistage NCDs/Screening NCDs</button>
+							aria-selected="false"><span class="hz-step">8</span> Depistage NCDs/Screening NCDs</button>
 						<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName6Div" type="button" role="tab" aria-controls="v-GroupName6Div"
-							aria-selected="false"><span class="hz-step">8</span> Statut d'enregistrement, Etat Gravidique, Ex Parasitologique</button>
+							aria-selected="false"><span class="hz-step">9</span> Statut d'enregistrement, Etat Gravidique, Ex Parasitologique</button>
 					</div>
 				</div>
 				<script>
@@ -471,6 +478,16 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 								[35, 'O = Oui', 'Fever in the last 48 h: yes'],
 								[36, 'N = Non', 'Fever in the last 48 h: no'],
 							]); ?>
+						</div></div></section>
+					</div>
+
+					<!-- Outcome result: 2026-10-11 (ported from medisoftn). The block itself is the shared
+					     care/sections/outcome-opd.php (same radios pcm21-25 / outcome_selection, same host-outcome.js
+					     save and restore) - only wrapped in the same section/row/col shell the other screening
+					     tabs use, and moved here from its old standalone spot below the tab-content. -->
+					<div class="tab-pane fade" id="v-GroupNameOutcomeDiv" role="tabpanel" aria-labelledby="v-GroupNameOutcomeDiv-tab">
+						<section class="questions"><div class="row"><div class="col-md-4">
+							<?php require __DIR__ . '/../care/sections/outcome-opd.php'; ?>
 						</div></div></section>
 					</div>
 
@@ -619,8 +636,8 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				})();
 				</script>
 
-				<!-- ===== Outcome (A/H/R/C/D): care/sections/outcome-opd.php + care/js/host-outcome.js; required. ===== -->
-				<?php require __DIR__ . '/../care/sections/outcome-opd.php'; ?>
+				<!-- ===== Outcome (A/H/R/C/D): care/sections/outcome-opd.php + care/js/host-outcome.js; required. =====
+				     2026-10-11: moved into the Screening stepper as the "Outcome result" tab (v-GroupNameOutcomeDiv, above). -->
 
 				<!-- ===== Orders / invoice ===== -->
 				<div class="hz-invoice">
@@ -703,6 +720,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					'worklist'    => '../care/worklist.php',
 					'imciSections' => [
 						'v-GroupName0Div-tab' => ['Fever in the last 48 h', 'Required'],
+						'v-GroupNameOutcomeDiv-tab' => ['Outcome result', 'Required'],
 						'v-GroupName1Div-tab' => ['TB', 'Dépistage TB'],
 						'v-GroupName2Div-tab' => ['HIV', 'Dépistage VIH'],
 						'v-GroupName3Div-tab' => ['Eye', 'Dépistage œil'],
@@ -715,7 +733,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
 				<script src="../care/js/care-rules.js?v=1"></script>
 				<script src="../care/js/care-profiles.js?v=1"></script>
-				<script src="../care/js/care-modal.js?v=31"></script>
+				<script src="../care/js/care-modal.js?v=32"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->

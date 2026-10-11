@@ -8,6 +8,16 @@ include_once __DIR__ . '/../link_base_url.php';
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 session_start();
+
+// 2026-09-25: initials for the "My Account" badge added below (see the body
+// comment near it) - same computation care/sections/navbar.php already uses
+// for its own badge. This page has no HEARTS-shell top bar of its own (it
+// predates that shell - see the badge comment), so this is added here
+// specifically rather than reused from there.
+$hz_user_name = isset($_SESSION['name']) ? $_SESSION['name'] : '';
+$hz_initials  = strtoupper(substr(trim($hz_user_name), 0, 1));
+if (preg_match('/\s([A-Za-z])/', trim($hz_user_name), $hz_m)) { $hz_initials .= strtoupper($hz_m[1]); }
+
 $services = $_GET['service'];
 if ($services == 1)
     $consltation = "OPD";
@@ -59,6 +69,7 @@ elseif ($services == 2) {
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
     <link rel="stylesheet" href="../css/triage.css">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- 2026-09-25: only for .hz-acctmodal-* (the My Account popup) - this page has no other HEARTS-shell styling -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 
@@ -76,6 +87,48 @@ elseif ($services == 2) {
 </head>
 
 <body>
+    <!-- 2026-09-25: "My Account" entry point added to this page specifically (it has
+         no HEARTS-shell top bar/badge like care/sections/navbar.php's pages do) so
+         Maternity/ARV/Surgery/NCDs/Ultra-sound - the five services that all share
+         this one triage/consultation page - get the same popup. Self-contained:
+         reuses care/js/account-modal.js and the .hz-acctmodal-* classes from
+         care/css/hearts.css (linked above just for this), but the button itself is
+         a small fixed circle in the corner rather than part of a shared topbar,
+         since this page doesn't have one. -->
+    <a class="hz-acct-fab" id="hzAcctBtn" href="../care/myaccount.php" title="My account" aria-haspopup="dialog" aria-controls="hzAcctModal">
+        <span class="hz-avatar"><?= htmlspecialchars($hz_initials) ?></span>
+    </a>
+    <div class="hz-acctmodal" id="hzAcctModal" hidden>
+        <div class="hz-acctmodal-box" role="dialog" aria-modal="true" aria-labelledby="hzAcctModalTitle">
+            <div class="hz-acctmodal-head">
+                <div>
+                    <h2 id="hzAcctModalTitle">My Account</h2>
+                    <p class="hz-acctmodal-sub">Profile, password and security questions.</p>
+                </div>
+                <button type="button" class="hz-acctmodal-x" data-acct-close aria-label="Close">&times;</button>
+            </div>
+            <div class="hz-acctmodal-body">
+                <div class="hz-acctmodal-msg" id="hzAcctMsg">Loading your account&hellip;</div>
+                <iframe id="hzAcctFrame" title="My Account" src="about:blank"></iframe>
+            </div>
+        </div>
+    </div>
+    <style>
+    .hz-acct-fab {
+        position: fixed; top: 14px; right: 18px; z-index: 1070;
+        display: flex; align-items: center; justify-content: center;
+        width: 40px; height: 40px; border-radius: 50%;
+        background: #fff; box-shadow: 0 2px 10px rgba(16,28,48,.22);
+        text-decoration: none;
+    }
+    .hz-acct-fab .hz-avatar {
+        width: 34px; height: 34px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #2C7BE5, #35c2a8); color: #fff;
+        font-size: 13px; font-weight: 700;
+    }
+    </style>
+    <script src="../care/js/account-modal.js?v=1"></script>
     <div class="d-flex">
         <?php include __DIR__ . "/sections/sidenav.php"; ?>
 

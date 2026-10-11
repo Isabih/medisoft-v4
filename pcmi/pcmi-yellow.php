@@ -139,7 +139,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <link rel="stylesheet" href="css/accordion.css">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=106">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=120"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="js/pcmi.js"></script>
     <script src="../app/views/js/manage_consult.js"></script>
@@ -1558,7 +1558,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
                 <script src="../care/js/care-rules.js?v=1"></script>
                 <script src="../care/js/care-profiles.js?v=1"></script>
-                <script src="../care/js/care-modal.js?v=31"></script>
+                <script src="../care/js/care-modal.js?v=32"></script>
 
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->

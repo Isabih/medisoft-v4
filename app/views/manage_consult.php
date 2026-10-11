@@ -186,6 +186,14 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 data-bs-target="#vitalsModal">View All Vitals</button>
             <!-- </div> -->
 
+            <!-- Previous Vital Signs, shown inline right under the buttons (not just
+                 inside the "View All Vitals" popup), so staff can see past readings
+                 without an extra click. hzVitalsSummary() in care/js/care-modal.js
+                 already builds this exact table for the modal; it now fills this box
+                 too and leaves it empty when the patient has no earlier vitals, so
+                 nothing takes up space for nothing. -->
+            <div class="hz-vsum" id="hzVsumInline"></div>
+
             <!-- Hidden fields -->
             <input type="hidden" name="patient_id" id="vital-patient-id" value="<?= $code ?>">
             <input type="hidden" name="user_id" value="<?= $_SESSION['user_id'] ?? '' ?>">

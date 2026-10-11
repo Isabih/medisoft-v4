@@ -500,6 +500,16 @@ body.hz-care-open { overflow: hidden; }
 .hz-care-stepper #nav-tab .nav-link:hover .hz-ico { opacity: 1; }
 .hz-care-stepper #nav-tab .nav-link.active .hz-ico { color: var(--hz-primary); opacity: 1; }
 .hz-care-stepper #nav-tab .nav-link .hz-step-l { white-space: nowrap; }
+/* "tab 3 to 10 can't be open before entering vital sign" (care-modal.js's
+   applyVitalsGate(), added 2026-09-27): a locked step is a plain disabled
+   button (native disabled - Bootstrap's own tab/modal click handling never
+   even sees the click), styled dim with a not-allowed cursor and its step
+   number/icon further muted, so it visibly reads as "not yet available"
+   rather than merely unstyled. Its title attribute carries the reason as a
+   native tooltip. */
+.hz-care-stepper #nav-tab .nav-link.hz-tab-gate:disabled { opacity: .45; cursor: not-allowed; }
+.hz-care-stepper #nav-tab .nav-link.hz-tab-gate:disabled .hz-step { background: var(--hz-gray-bg); color: var(--hz-muted); }
+.hz-care-stepper #nav-tab .nav-link.hz-tab-gate:disabled .hz-ico { opacity: .5; }
 .hz-care-body { flex: 1; overflow-y: auto; padding: 18px 20px; background: var(--hz-bg); }
 .hz-care-body #nav-tabContent {
   background: transparent !important; border: 0 !important; padding: 0 !important; min-height: 0;
@@ -982,6 +992,12 @@ body > #referralModal.hz-ref .btn-close.btn-close-white { background: rgba(255,2
 .hz-care-body .hz-notes .card-body { padding: 16px 18px; }
 .hz-care-body .hz-notes .hz-cs-sub { margin-bottom: 12px; }
 .hz-care-body .hz-notes .mb-3 { margin-bottom: 12px !important; }
+/* "Client ID:" / "Doctor:" on one line (2026-09-27) - care-modal.js's
+   hzNotesStep() wraps those two existing .mb-3 rows in this container;
+   the rows themselves keep their own classes, so this only overrides the
+   spacing/layout, not the fields or values inside them. */
+.hz-care-body .hz-notes .hz-note-meta { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: baseline; }
+.hz-care-body .hz-notes .hz-note-meta > .mb-3 { margin-bottom: 0 !important; flex: 0 0 auto; }
 .hz-care-body .hz-notes label.fw-bold { font-size: 11px; font-weight: 700 !important; text-transform: uppercase; letter-spacing: .4px; color: var(--hz-muted); display: block; margin-bottom: 5px; }
 .hz-care-body .hz-notes .text-primary { color: var(--hz-text) !important; font-weight: 600; }
 .hz-care-body .hz-notes textarea { width: 100%; border: 1px solid var(--hz-border) !important; border-radius: 10px !important; padding: 10px 12px !important; font-size: 13.5px; }
@@ -1956,9 +1972,10 @@ body.hz-apps-open { overflow: hidden; }
 .hz-cmp-st { margin-left: auto; font-size: 11px; color: var(--hz-muted); white-space: nowrap; }
 .hz-cmp-st.is-busy { color: var(--hz-primary); }
 .hz-cmp-st.is-err { color: var(--hz-danger); font-weight: 700; white-space: normal; }
-.hz-cmp-x { border: 0; background: transparent; color: #b6bdc9; font-size: 19px; line-height: 1; width: 26px; height: 26px;
+/* 2026-10-11 (ported from medisoftn, 2026-09-23 "make all delete buttons red"): red at rest, like the other destructive controls; hover only adds the light-red wash. */
+.hz-cmp-x { border: 0; background: transparent; color: var(--hz-danger); font-size: 19px; line-height: 1; width: 26px; height: 26px;
   border-radius: 6px; cursor: pointer; flex: 0 0 26px; }
-.hz-cmp-x:hover { background: var(--hz-danger-bg); color: var(--hz-danger); }
+.hz-cmp-x:hover { background: var(--hz-danger-bg); }
 .hz-cmp-x[disabled] { opacity: .4; cursor: default; }
 .hz-cmp-retry { border: 1px solid var(--hz-danger); background: #fff; color: var(--hz-danger); border-radius: 7px;
   padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -2105,3 +2122,55 @@ body.hz-ref-open { overflow: hidden; }
 .hz-pagetab-hint { font-weight: 400; font-size: 11.5px; color: var(--hz-muted); }
 .hz-pagetab.is-on .hz-pagetab-hint { color: var(--hz-primary); opacity: .8; }
 @media (max-width: 700px) { .hz-pagetab-hint { display: none; } }
+
+/* v120 2026-10-11: merged from medisoftn (25 Sep) - the .hz-acctmodal-* popup rules below only add new classes; nothing above was changed. */
+/* ===== My Account modal (topbar user badge) ===============================
+   2026-09-25: "Display the profile in pop up" - the account badge now opens
+   this instead of navigating away. The body is an <iframe> (myaccount.php /
+   change-password.php, both with ?embed=1) rather than markup fetched and
+   spliced in the way the services modal above works - see the comments in
+   js/account-modal.js and in navbar.php for why. Structure/naming mirrors
+   .hz-apps-* above for visual consistency between the two popups. */
+.hz-acctmodal {
+  position: fixed; inset: 0; z-index: 1080;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(16, 28, 48, .55);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.hz-acctmodal[hidden] { display: none !important; }
+body.hz-acctmodal-open { overflow: hidden; }
+
+.hz-acctmodal-box {
+  width: min(760px, 100%); height: min(88vh, 720px);
+  display: flex; flex-direction: column;
+  background: var(--hz-bg); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(16, 28, 48, .34);
+}
+.hz-acctmodal-head {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 16px 20px; background: var(--hz-navy); color: #fff;
+}
+.hz-acctmodal-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .2px; }
+.hz-acctmodal-sub { margin: 3px 0 0; font-size: 12.5px; color: rgba(255,255,255,.72); }
+.hz-acctmodal-x {
+  margin-left: auto; width: 30px; height: 30px; flex: 0 0 30px;
+  border: 0; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer;
+  background: rgba(255,255,255,.16); color: #fff;
+}
+.hz-acctmodal-x:hover { background: rgba(255,255,255,.3); }
+
+.hz-acctmodal-body { flex: 1; position: relative; background: #fff; }
+.hz-acctmodal-body iframe { width: 100%; height: 100%; border: 0; display: block; }
+.hz-acctmodal-msg {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 20px; text-align: center; font-size: 13.5px; color: var(--hz-muted);
+  background: #fff;
+}
+.hz-acctmodal-msg.is-err { color: var(--hz-danger); font-weight: 600; }
+.hz-acctmodal-msg[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .hz-acctmodal { padding: 10px; }
+  .hz-acctmodal-box { height: min(92vh, 100%); }
+}
