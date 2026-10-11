@@ -7,8 +7,11 @@
    Layout follows /template (NCD canonical look): topbar · navy sidebar ·
    page header · list panel. Styles/icons: assets/ui/ (private copy of the kit).
 
-   BACKEND UNCHANGED. Every add / price change / delete is POSTed with the
-   exact same field names to the existing endpoints:
+   BACKEND: add / price change / delete are POSTed with the exact same field
+   names to the existing endpoints (2026-10-11: their DELETE branch now only
+   accepts admin / accountant / titulaire). Renaming (small pencil beside the name) goes to pricing-rename.php, the
+   Insured Yes/No change (small pencil beside it) to pricing-insured.php.
+   Existing endpoints:
        medicines   → tarifxy.php      (description, insured, unit_price, code, type | tarif, pid | mid)
        consumables → tarif-consox.php (item, medical, insured, unityp | tarif, pid | mid)
        acts        → tarif-actsx.php  (act, cat, insured, ta..te | tta, tb..te, pid | mid)
@@ -97,6 +100,8 @@ $_SESSION['timeout'] = time();
 $userName = (string)($_SESSION['name'] ?? $_SESSION['valid_user'] ?? '');
 $userPost = (string)($_SESSION['post'] ?? '');
 $isAdmin  = ($userPost === 'admin');
+/* Who may delete price-list items (button hidden for others; the endpoints also refuse) */
+$canDelete = in_array(strtolower(trim($userPost)), ['admin', 'accountant', 'titulaire'], true);
 
 $facility = '';
 try {
@@ -191,6 +196,15 @@ $v = '20260926q';
   .tbl tbody tr:hover td.ed:not(.editing) { box-shadow: inset 0 -1px 0 var(--primary); }
   .tbl td.ed.editing { padding: 3px 6px; }
   .cell-in { width: 92px; height: 26px; border: 1px solid var(--primary); border-radius: var(--r-sm); padding: 2px 7px; font: inherit; font-variant-numeric: tabular-nums; text-align: right; outline: none; box-shadow: var(--focus-ring); background: #fff; }
+  .tbl td.name.editing { padding: 3px 6px; }
+  .tbl .nm-edit { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 4px; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); cursor: pointer; vertical-align: -3px; opacity: .45; transition: opacity .12s, background .12s, color .12s; }
+  .tbl .nm-edit .h-icon { width: 13px; height: 13px; display: inline-flex; }
+  .tbl .nm-edit .h-icon svg { width: 13px; height: 13px; }
+  .tbl tbody tr:hover .nm-edit, .tbl .nm-edit:focus-visible { opacity: 1; }
+  .tbl .nm-edit:hover { background: var(--primary-light); color: var(--primary-dark); }
+  .cell-in.cell-name { width: 100%; min-width: 260px; max-width: 460px; text-align: left; font-weight: 600; font-variant-numeric: normal; }
+  .cell-in.cell-ins { width: auto; min-width: 74px; text-align: left; padding-right: 4px; }
+  .tbl td.ins-td.editing { padding: 3px 6px; }
   .cell-in.dirty { background: var(--warning-bg); }
   .cell-in.bad { border-color: var(--danger); background: var(--danger-bg); }
   .tbl tr.row-edit { background: var(--primary-light) !important; }
@@ -348,7 +362,7 @@ $v = '20260926q';
 
       <div class="pz-foot no-print">
         <span id="pageInfo"></span>
-        <span class="hint">Click a price to change it · <kbd>Enter</kbd> save · <kbd>Esc</kbd> cancel</span>
+        <span class="hint">Click a price to change it, or the small pencil beside a name or Insured to change it · <kbd>Enter</kbd> save · <kbd>Esc</kbd> cancel</span>
         <span class="grow"></span>
         <div class="pager" id="pager"></div>
       </div>
@@ -401,6 +415,7 @@ $v = '20260926q';
 <script>
 (function () {
   'use strict';
+  var CAN_DELETE = <?= $canDelete ? 'true' : 'false' ?>;
   var $ = function (id) { return document.getElementById(id); };
   var NS = 'live:'; // localStorage namespace of the live Medisoft copy (this page is always served by Medisoft PHP)
   var STORE = NS + 'pricingx-last', COLLAPSE = NS + 'pricingx-collapsed', PSIZE = NS + 'pricingx-psize2';
@@ -491,6 +506,7 @@ $v = '20260926q';
       .then(function (r) {
         return r.text().then(function (t) {
           if (/(^|>)\s*Unauthorized\s*$/.test(t)) { sessionEnded(); throw new Error('session'); }
+          if (/(^|>)\s*Forbidden\s*$/.test(t)) throw new Error('forbidden');
           if (!r.ok || /Error In The|Error:\s|Fatal error|mysqli_sql_exception/i.test(t)) throw new Error('server');
           return t;
         });
@@ -545,7 +561,8 @@ $v = '20260926q';
   }
   function cellHtml(r, c) {
     var V = VIEWS[st.view], v = valueOf(r, c.k);
-    if (c.k === 'ins') return '<td class="' + c.cls + '"><span class="ins ' + (r.ins ? 'y">Yes' : 'n">No') + '</span></td>';
+    if (c.k === 'ins') return '<td class="ins-td ' + c.cls + '" data-k="ins"><span class="ins ' + (r.ins ? 'y">Yes' : 'n">No') + '</span>' +
+      '<button type="button" class="nm-edit ins-edit no-print" title="Change insured" aria-label="Change insured of ' + esc(r.name) + '"><span class="h-icon" data-icon="edit"></span></button></td>';
     if (c.k === 'type') return '<td class="' + c.cls + '"><span class="badge ' + (/^non/i.test(r.type || '') ? 'b-outline' : 'b-info') + '" style="padding:1px 8px">' + esc(V.typeLabel(r.type)) + '</span></td>';
     return '<td class="' + c.cls + '" data-k="' + c.k + '"' + (c.cls.indexOf('ed') > -1 ? ' title="Click to change"' : '') + '>' + money(v) + '</td>';
   }
@@ -553,11 +570,12 @@ $v = '20260926q';
     var V = VIEWS[st.view];
     return '<tr data-id="' + r.id + '"><td class="idx hide-sm">' + n + '</td>' +
       '<td class="name" title="' + esc(r.name) + '">' + (r.today ? '<span class="new" title="Changed today"></span>' : '') + '<span class="nm">' + hl(r.name) + '</span>' +
+      '<button type="button" class="nm-edit no-print" title="Rename" aria-label="Rename ' + esc(r.name) + '"><span class="h-icon" data-icon="edit"></span></button>' +
       (st.view === 'act' && r.type ? '<span class="cat">' + esc(r.type) + '</span>' : '') + '</td>' +
       V.cols.map(function (c) { return cellHtml(r, c); }).join('') +
       '<td class="acts no-print"><div class="row-actions">' +
       '<button type="button" class="edit" title="Change price" aria-label="Change price of ' + esc(r.name) + '"><span class="h-icon" data-icon="edit"></span></button>' +
-      '<button type="button" class="del" title="Delete" aria-label="Delete ' + esc(r.name) + '"><span class="h-icon" data-icon="trash"></span></button>' +
+      (CAN_DELETE ? '<button type="button" class="del" title="Delete" aria-label="Delete ' + esc(r.name) + '"><span class="h-icon" data-icon="trash"></span></button>' : '') +
       '</div></td></tr>';
   }
   function render() {
@@ -629,26 +647,55 @@ $v = '20260926q';
      the editable cells. Enter / ✓ saves, Esc / ✕ cancels. Clicking elsewhere saves if changed. */
   function rowById(id) { return (data[st.view] || []).filter(function (r) { return String(r.id) === String(id); })[0]; }
   function startEdit(tr, focusKey) {
-    if (edit && edit.tr === tr) { var f = tr.querySelector('.cell-in[data-k="' + focusKey + '"]'); if (f) { f.focus(); f.select(); } return; }
-    if (edit) { if (!finishEdit(true)) return; tr = $('tbody').querySelector('tr[data-id="' + tr.dataset.id + '"]'); if (!tr) return; }
+    // same row already open: just move focus, unless the wanted field (name vs prices) is not open yet
+    if (edit && edit.tr === tr) {
+      var f = tr.querySelector('.cell-in[data-k="' + (focusKey || '') + '"]');
+      if (f) { f.focus(); if (f.select) f.select(); return; }
+      if (focusKey) { if (!finishEdit(true)) return; tr = $('tbody').querySelector('tr[data-id="' + tr.dataset.id + '"]'); if (!tr) return; }
+      else return;
+    } else if (edit) { if (!finishEdit(true)) return; tr = $('tbody').querySelector('tr[data-id="' + tr.dataset.id + '"]'); if (!tr) return; }
     var V = VIEWS[st.view], r = rowById(tr.dataset.id); if (!r) return;
-    edit = { id: r.id, tr: tr };
+    var nameMode = focusKey === 'name';             // small pencil beside the name → rename only
+    var insMode = focusKey === 'ins';               // small pencil beside Insured → Yes/No only
+    edit = { id: r.id, tr: tr, mode: nameMode ? 'name' : (insMode ? 'ins' : 'price') };
     tr.classList.add('row-edit');
-    V.edit.forEach(function (k) {
-      var td = tr.querySelector('td[data-k="' + k + '"]'); if (!td) return;
-      td.classList.add('editing');
-      td.innerHTML = '<input class="cell-in" type="number" min="0" step="any" inputmode="decimal" data-k="' + k + '" value="' + r2(r[k]) + '" data-orig="' + r2(r[k]) + '" aria-label="' + esc(colOf(k).label) + '">';
-    });
+    if (insMode) {
+      var itd = tr.querySelector('td[data-k="ins"]');
+      if (itd) {
+        itd.classList.add('editing');
+        itd.innerHTML = '<select class="cell-in cell-ins" data-k="ins" data-orig="' + (r.ins ? '1' : '0') + '" aria-label="Insured"><option value="1"' + (r.ins ? ' selected' : '') + '>Yes</option><option value="0"' + (r.ins ? '' : ' selected') + '>No</option></select>';
+      }
+    } else if (nameMode) {
+      var ntd = tr.querySelector('td.name');
+      if (ntd) {
+        ntd.classList.add('editing');
+        ntd.innerHTML = '<input class="cell-in cell-name" type="text" maxlength="250" autocomplete="off" data-k="name" value="' + esc(r.name) + '" data-orig="' + esc(r.name) + '" aria-label="Name">';
+      }
+    } else {
+      V.edit.forEach(function (k) {
+        var td = tr.querySelector('td[data-k="' + k + '"]'); if (!td) return;
+        td.classList.add('editing');
+        td.innerHTML = '<input class="cell-in" type="number" min="0" step="any" inputmode="decimal" data-k="' + k + '" value="' + r2(r[k]) + '" data-orig="' + r2(r[k]) + '" aria-label="' + esc(colOf(k).label) + '">';
+      });
+    }
     tr.querySelector('.row-actions').innerHTML =
       '<button type="button" class="ok" title="Save (Enter)" aria-label="Save"><span class="h-icon" data-icon="check"></span></button>' +
       '<button type="button" class="cancel" title="Cancel (Esc)" aria-label="Cancel"><span class="h-icon" data-icon="close"></span></button>';
     Icons.hydrate(tr);
-    var first = tr.querySelector('.cell-in[data-k="' + (focusKey || V.edit[0]) + '"]') || tr.querySelector('.cell-in');
-    first.focus(); first.select();
+    var first = tr.querySelector('.cell-in[data-k="' + (nameMode ? 'name' : (insMode ? 'ins' : (focusKey || V.edit[0]))) + '"]') || tr.querySelector('.cell-in');
+    first.focus(); if (first.select) first.select();
   }
   function readEdit() {
-    var out = { vals: {}, changed: false, bad: null };
+    var out = { vals: {}, changed: false, bad: null, name: null, nameChanged: false, ins: null, insChanged: false };
     edit.tr.querySelectorAll('.cell-in').forEach(function (inp) {
+      if (inp.dataset.k === 'ins') { out.ins = inp.value; if (inp.value !== inp.dataset.orig) out.insChanged = true; return; }
+      if (inp.dataset.k === 'name') {
+        var nv = inp.value.trim(), nbad = nv === '';
+        inp.classList.toggle('bad', nbad);
+        if (nbad && !out.bad) out.bad = inp;
+        out.name = nv; if (!nbad && nv !== inp.dataset.orig) out.nameChanged = true;
+        return;
+      }
       var s = inp.value.trim(), n = parseFloat(s), bad = s === '' || isNaN(n) || n < 0;
       inp.classList.toggle('bad', bad);
       if (bad && !out.bad) out.bad = inp;
@@ -670,30 +717,55 @@ $v = '20260926q';
   function finishEdit(auto) {
     if (!edit) return true;
     var got = readEdit();
-    if (got.bad) { got.bad.focus(); got.bad.select(); if (auto) RUI.toast('Check the price', 'Enter 0 or more.', { type: 'warning' }); return false; }
-    if (!got.changed) { cancelEdit(); return true; }
+    if (got.bad) {
+      got.bad.focus(); got.bad.select();
+      if (auto) { if (got.bad.dataset.k === 'name') RUI.toast('Name is required', 'Type a name, or press Esc to cancel.', { type: 'warning' }); else RUI.toast('Check the price', 'Enter 0 or more.', { type: 'warning' }); }
+      return false;
+    }
+    if (!got.changed && !got.nameChanged && !got.insChanged) { cancelEdit(); return true; }
     var V = VIEWS[st.view], kind = st.view, r = rowById(edit.id), tr = edit.tr, before = JSON.parse(JSON.stringify(r));
-    var payload = V.body(r, got.vals);
+    if (got.nameChanged && edit.dupFor !== norm(got.name).trim()) {
+      var dupRow = (data[kind] || []).some(function (x) { return String(x.id) !== String(r.id) && norm(x.name).trim() === norm(got.name).trim(); });
+      if (dupRow) {
+        edit.dupFor = norm(got.name).trim();
+        RUI.toast('Already in the list', '“' + got.name + '” exists. Press Enter again to use the name anyway.', { type: 'warning' });
+        var nin = tr.querySelector('.cell-in[data-k="name"]'); if (nin) { nin.focus(); nin.select(); }
+        return false;
+      }
+    }
+    var jobs = [];
+    if (got.changed) jobs.push(post(V.endpoint, V.body(r, got.vals)));
+    if (got.nameChanged) jobs.push(post('pricing-rename.php', { kind: kind, id: r.id, name: got.name }));
+    if (got.insChanged) jobs.push(post('pricing-insured.php', { kind: kind, id: r.id, insured: got.ins }));
     edit = null;
-    V.apply(r, got.vals); r.today = 1;             // optimistic
+    if (got.changed) { V.apply(r, got.vals); r.today = 1; }   // optimistic
+    if (got.nameChanged) r.name = got.name;
+    if (got.insChanged) r.ins = got.ins === '1' ? 1 : 0;
     var n = tr.querySelector('.idx') ? tr.querySelector('.idx').textContent : '';
     var tmp = document.createElement('tbody'); tmp.innerHTML = rowHtml(r, n);
     var fresh = tmp.firstChild; fresh.classList.add('saving'); tr.parentNode.replaceChild(fresh, tr); Icons.hydrate(fresh);
-    post(V.endpoint, payload).then(function () {
+    Promise.all(jobs).then(function () {
       fresh.classList.remove('saving'); fresh.classList.add('flash');
-      RUI.toast('Price saved', r.name + (kind === 'med' ? ' · selling ' + plain(r.sell) : ''), { type: 'success', ms: 2500 });
+      var what = [got.nameChanged && 'Name', got.changed && 'price', got.insChanged && 'insured'].filter(Boolean);
+      RUI.toast(what.join(' + ').replace(/^./, function (c) { return c.toUpperCase(); }) + ' saved',
+                r.name + (got.insChanged ? ' · ' + (r.ins ? 'insured' : 'not insured') : '') + (got.changed && kind === 'med' ? ' · selling ' + plain(r.sell) : ''), { type: 'success', ms: 2500 });
       load(kind, true);                            // reconcile with the database quietly
     }).catch(function (err) {
       Object.keys(before).forEach(function (k) { r[k] = before[k]; });
       if (kind === st.view && !edit) render();
+      if (jobs.length > 1) load(kind, true);       // one of the two may have been saved
       if (err.message !== 'session') RUI.toast('Not saved', r.name + ' — the server refused the change.', { type: 'danger' });
     });
     return true;
   }
+  // Choosing Yes / No saves straight away
+  $('tbody').addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('cell-ins')) finishEdit(false); });
   // Live selling price while typing a medicine's buying price
   $('tbody').addEventListener('input', function (e) {
     var inp = e.target.closest('.cell-in'); if (!inp) return;
     inp.classList.remove('bad');
+    if (inp.dataset.k === 'ins') return;
+    if (inp.dataset.k === 'name') { inp.classList.toggle('dirty', inp.value.trim() !== inp.dataset.orig); return; }
     inp.classList.toggle('dirty', parseFloat(inp.value) !== parseFloat(inp.dataset.orig));
     if (st.view === 'med') {
       var pa = parseFloat(inp.value), tr = inp.closest('tr');
@@ -705,7 +777,7 @@ $v = '20260926q';
     if (!e.target.classList.contains('cell-in')) return;
     if (e.key === 'Enter') { e.preventDefault(); var tr = edit && edit.tr, next = tr && tr.nextElementSibling; if (finishEdit(false) && e.shiftKey === false && next && e.ctrlKey) startEdit(next); }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); var f = cancelEdit(); if (f) { var b = f.querySelector('.edit'); if (b) b.focus(); } }
-    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target.tagName !== 'SELECT') {
       // move to the same price in the next / previous row (saves this one first)
       e.preventDefault();
       var k = e.target.dataset.k, cur = edit.tr, sib = e.key === 'ArrowDown' ? cur.nextElementSibling : cur.previousElementSibling;
@@ -807,6 +879,7 @@ $v = '20260926q';
   /* ---------- Delete ---------- */
   var toDelete = null;
   function openDelete(r) {
+    if (!CAN_DELETE) return;
     toDelete = { row: r, view: st.view };
     $('delTitle').textContent = 'Delete ' + VIEWS[st.view].noun + '?';
     $('delText').innerHTML = '<b style="color:var(--text)">' + esc(r.name) + '</b> will be removed from the price list. This cannot be undone.';
@@ -822,7 +895,8 @@ $v = '20260926q';
       return load(t.view);
     }).catch(function (err) {
       $('delGo').classList.remove('loading');
-      if (err.message !== 'session') RUI.toast('Not deleted', 'The server refused the request.', { type: 'danger' });
+      if (err.message === 'forbidden') { RUI.modal.close('#delModal'); RUI.toast('Not allowed', 'Only admin, accountant or titulaire can delete.', { type: 'danger' }); }
+      else if (err.message !== 'session') RUI.toast('Not deleted', 'The server refused the request.', { type: 'danger' });
     });
   });
 
@@ -834,7 +908,9 @@ $v = '20260926q';
       if (btn.classList.contains('ok')) finishEdit(false);
       else if (btn.classList.contains('cancel')) cancelEdit();
       else if (btn.classList.contains('edit')) startEdit(tr);
-      else if (btn.classList.contains('del')) { var r = rowById(tr.dataset.id); if (edit) cancelEdit(); if (r) openDelete(r); }
+      else if (btn.classList.contains('ins-edit')) startEdit(tr, 'ins');
+      else if (btn.classList.contains('nm-edit')) startEdit(tr, 'name');
+      else if (btn.classList.contains('del') && CAN_DELETE) { var r = rowById(tr.dataset.id); if (edit) cancelEdit(); if (r) openDelete(r); }
       return;
     }
     var td = e.target.closest('td.ed');
