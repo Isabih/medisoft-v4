@@ -15,6 +15,7 @@ $hz_parts = preg_split('/\s+/', trim((string) $hz_name));
 $hz_init  = strtoupper(substr($hz_parts[0] ?? '', 0, 1) . substr($hz_parts[1] ?? '', 0, 1));
 if ($hz_init === '') { $hz_init = '--'; }
 $hz_facility = $section['fosaid'] ?? '';
+$hz_hc = isset($hz_hc) ? (string) $hz_hc : '';
 ?>
 <header class="hz-topbar">
   <?php /* Opens the sidebar as a drawer below 992px, where hearts.css hides it
@@ -29,7 +30,7 @@ $hz_facility = $section['fosaid'] ?? '';
   <div class="hz-title">Reception</div>
 
   <?php if ($hz_facility !== ''): ?>
-    <span class="hz-chip"><i class="fas fa-hospital"></i> <?= htmlspecialchars($hz_facility) ?></span>
+    <span class="hz-chip"><i class="fas fa-hospital"></i> <?= htmlspecialchars($hz_hc !== '' ? $hz_hc . ' · ' . $hz_facility : $hz_facility) ?></span>
   <?php endif; ?>
 
   <div class="hz-spacer"></div>

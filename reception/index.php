@@ -77,6 +77,9 @@ $stations   = $link->query("SELECT sector_id, sector FROM sectors_client");
 
 $sections   = $link->query("SELECT fosaid FROM address");
 $section    = $sections ? ($sections->fetch_assoc() ?: []) : [];
+/* 2026-10-11: the health center's name (address.hc) for the topbar chip; never blocks the page if it cannot be read. */
+$hz_hc = '';
+try { $hz_r = $link->query("SELECT hc FROM address WHERE address_id = 1 LIMIT 1"); if ($hz_r && ($hz_row = $hz_r->fetch_assoc())) { $hz_hc = trim((string) ($hz_row['hc'] ?? '')); } } catch (Throwable $e) { $hz_hc = ''; }
 
 $user       = $_SESSION['user_id'] ?? '';
 $offline    = getOffline();
