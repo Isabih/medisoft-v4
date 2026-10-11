@@ -1,4 +1,10 @@
 <?php 
+/* Admin only - the same server-side gate as every settings/ page
+   (settings/admin_guard.php): not logged in -> login, logged in but not
+   admin -> no.php ("Access denied"). Must run before anything else: this
+   script changes data. */
+require_once __DIR__ . '/../admin_guard.php';
+medisoft_require_admin();
 // update rhie_status to 2 (uploaded) for all encounters that were successfully uploaded to HIE in all tables consern
 
 require_once __DIR__ . '/../../link2.php';

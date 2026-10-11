@@ -45,9 +45,13 @@
 		</tr>
 	</tbody>
 </table>
+<!-- Summary cards: Assurance (total), Assurance (insurer), Ticket
+     moderateur, Total to be paid. The hz-bl-sum* hooks (header colours in
+     billing/css/billing.css) are presentation only - every id below is the
+     one app/views/js/manage_orders_details.js fills. -->
 <div class="container-fluid mt-4">
 	<div class="row justify-content-center text-center">
-		<div class="col-md-3">
+		<div class="col-md-3 hz-bl-sum hz-bl-sum-total">
 			<table class="table table-bordered table-sm text-center align-middle">
 				<thead>
 					<tr bgcolor="#f9b2b1">
@@ -68,7 +72,7 @@
 			</table>
 		</div>
 
-		<div class="col-md-3">
+		<div class="col-md-3 hz-bl-sum hz-bl-sum-insu">
 			<table class="table table-bordered table-sm text-center align-middle">
 				<thead>
 					<tr bgcolor="#D2E9FF">
@@ -87,7 +91,7 @@
 			</table>
 		</div>
 
-		<div class="col-md-3">
+		<div class="col-md-3 hz-bl-sum hz-bl-sum-tm">
 			<table class="table table-bordered table-sm text-center align-middle">
 				<thead>
 					<tr bgcolor="#a3f099">
@@ -106,7 +110,7 @@
 			</table>
 		</div>
 
-		<div class="col-md-3">
+		<div class="col-md-3 hz-bl-sum hz-bl-sum-due">
 			<table class="table table-bordered table-sm text-center align-middle">
 				<thead>
 					<tr bgcolor="#14f300">

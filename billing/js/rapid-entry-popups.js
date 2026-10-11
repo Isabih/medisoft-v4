@@ -25,6 +25,9 @@
  *     same one its own popups use - turns into open / close / Escape /
  *     backdrop-click, focus restore and the body scroll lock.
  *
+ *   - On every load, a screen-only stylesheet (theme() below) gives both
+ *     pages the Medisoft page background and button recipe - look only.
+ *
  * manage_reception.php itself is not edited: the legacy medisoft/reception.php
  * prototype includes it too and keeps its tabs.
  */
@@ -64,6 +67,7 @@
        document, so the iframe's own keydown forwards it to the same close
        button. Same origin (detail/sections/*), re-attached on every reload. */
     frame.addEventListener('load', function () {
+      try { theme(frame.contentWindow.document); } catch (err) { /* look only */ }
       try {
         frame.contentWindow.document.addEventListener('keydown', function (e) {
           if (e.key !== 'Escape' && e.key !== 'Esc') return;
@@ -72,6 +76,35 @@
         });
       } catch (err) { /* not reachable: the x button and backdrop still close it */ }
     });
+  }
+
+  /* Screen-only look of the two pages inside the popups, so Facture and
+     Irembo sit on the same surface with the same buttons as the rest of
+     Medisoft (docs/MEDISOFT_DESIGN_SYSTEM.md: --hz-bg page, §3.6 buttons -
+     the iframes do not load care/css/hearts.css, so its token values are
+     written out). Only colours, type and shape of #payerBtn / #printBtn:
+     no position, no display (manage_orders_bill.js still decides which
+     button shows), and nothing inside @media print, so the printed receipt
+     is unchanged. detail/sections/bill.php and irembo.php are not edited. */
+  var FRAME_CSS = '@media screen {' +
+    'html, body { background: #F5F7FA !important; }' +
+    '#payerBtn, #printBtn { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif !important;' +
+    ' font-size: 13px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: 0 !important;' +
+    ' padding: 7px 12px !important; border-radius: 8px !important; box-shadow: none !important; cursor: pointer;' +
+    ' transition: background .12s, border-color .12s, color .12s; }' +
+    '#payerBtn { background: #2C7BE5 !important; border: 1px solid #2C7BE5 !important; color: #fff !important; }' +
+    '#payerBtn:hover { background: #1B5DB8 !important; border-color: #1B5DB8 !important; }' +
+    '#printBtn { background: #fff !important; border: 1px solid #E4E7EC !important; color: #1F2A37 !important; }' +
+    '#printBtn:hover { background: #F1F3F6 !important; }' +
+    '#payerBtn:focus-visible, #printBtn:focus-visible { outline: 2px solid #2C7BE5; outline-offset: 2px; }' +
+    '#payerBtn:disabled, #printBtn:disabled { opacity: .45; cursor: default; }' +
+    '}';
+  function theme(doc) {
+    if (!doc || !doc.head || doc.getElementById('hzBlFrameTheme')) return;
+    var st = doc.createElement('style');
+    st.id = 'hzBlFrameTheme';
+    st.textContent = FRAME_CSS;
+    doc.head.appendChild(st);
   }
 
   function init() { PAIRS.forEach(setUp); }

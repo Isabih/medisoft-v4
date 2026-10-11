@@ -59,6 +59,7 @@ $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' :
 $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $ORIGIN = $scheme . '://' . $host;
 $hz_billing_page = 'insurance-eligibility';
+$hz_b_root = '';      // this page's <base> is the app root - sections/sidebar.php
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -71,7 +72,7 @@ $hz_billing_page = 'insurance-eligibility';
   <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="care/css/hearts.css">
-  <link rel="stylesheet" href="billing/css/billing.css">
+  <link rel="stylesheet" href="billing/css/billing.css?v=29">
 
   <script>
     (function () {
@@ -150,8 +151,14 @@ $hz_billing_page = 'insurance-eligibility';
       <?php include __DIR__ . '/sections/topbar.php'; ?>
 
       <div class="hz-content">
-        <div class="hz-rp-head"><h1>Insurance Eligibility</h1></div>
-        <div class="hz-billing-panel">
+        <!-- page header: the same .hz-wl-head as Rapid Entry (§3.5) -->
+        <div class="hz-wl-head">
+          <div>
+            <h1 class="hz-wl-h1">Insurance Eligibility</h1>
+            <div class="hz-wl-sub">Billing &middot; check a patient's RSSB / RAMA / CBHI or MMI coverage</div>
+          </div>
+        </div>
+        <div class="hz-billing-panel hz-bl-elig">
           <?php
           if (function_exists('renderInsuranceTab')) {
             renderInsuranceTab($section);
@@ -183,5 +190,6 @@ $hz_billing_page = 'insurance-eligibility';
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="reception/js/reception-nav.js"></script> <!-- sidebar drawer below 992px, shared with Reception -->
 </body>
 </html>

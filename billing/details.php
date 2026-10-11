@@ -97,6 +97,7 @@ $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' :
 $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $ORIGIN = $scheme . '://' . $host;
 $hz_billing_page = 'rapid-entry';
+$hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sections/sidebar.php
 ?>
 
 <head>
@@ -120,7 +121,7 @@ $hz_billing_page = 'rapid-entry';
 	<link rel="stylesheet" href="../reception/css/modal.css?v=4"> <!-- the shared .hz-modal popup (Facture / Irembo / Waiting List) -->
 	<link rel="stylesheet" href="../reception/css/popup-worklist.css?v=2"> <!-- the shared Waiting List: worklist-in-a-popup layout -->
 	<link rel="stylesheet" href="../reception/css/waiting-list.css?v=1"> <!-- the shared Waiting List: its columns -->
-	<link rel="stylesheet" href="../billing/css/billing.css?v=10"> <!-- v10: summary cards back in their original order/layout, coloured headers only; v9: Receipt hidden; v8: Not Completed removed (Billing opens the shared Waiting List); v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
+	<link rel="stylesheet" href="../billing/css/billing.css?v=29"> <!-- v10: summary cards back in their original order/layout, coloured headers only; v9: Receipt hidden; v8: Not Completed removed (Billing opens the shared Waiting List); v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
 
 	<title>Medisoft Billing &middot; Rapid Entry</title>
 
@@ -303,12 +304,13 @@ $hz_billing_page = 'rapid-entry';
 					</div>
 				</div>
 
-				<!-- The Receipt is no longer shown on this page, but it is still
+				<!-- The Receipt is not shown on this page, but it is still
 				     included (hidden): it carries the #code / #date / #insu /
 				     #percentage / #categorie inputs and the #orders-body,
 				     #total-amount, #tm-amount, #tot-due-amount... nodes that
 				     app/views/js/manage_orders_details.js and
-				     manage_tot_insurance.js read and write for every total. -->
+				     manage_tot_insurance.js read and write for every total
+				     (including the four summary cards). -->
 				<div class="hz-bl-receipt" hidden>
 					<?php
 					require_once __DIR__ . '/../detail/sections/receipt_on_right.php';
@@ -358,12 +360,13 @@ $hz_billing_page = 'rapid-entry';
 	     exactly as on Reception (reception/sections/waiting-list.php) -->
 	<?php include __DIR__ . '/../reception/sections/waiting-list.php'; ?>
 </body>
-<script src="js/navbar.js"></script>
+<script src="js/navbar.js?v=<?= @filemtime(__DIR__ . '/../detail/js/navbar.js') ?: '1' ?>"></script>
 <script src="../app/views/js/manage_orders_details.js?v=<?= @filemtime(__DIR__ . '/../app/views/js/manage_orders_details.js') ?: '1' ?>"></script>
 <script src="../app/views/js/manage_tot_insurance.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/detail_btns.js"></script>
 <script src="../reception/js/reception-modals.js?v=2"></script>
-<script src="../billing/js/rapid-entry-popups.js"></script>
+<script src="../billing/js/rapid-entry-popups.js?v=2"></script>
+<script src="../reception/js/reception-nav.js"></script> <!-- sidebar drawer below 992px, shared with Reception -->
 
 </html>
