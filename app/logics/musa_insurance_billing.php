@@ -16,7 +16,8 @@
  *                                   the share Billing used to hardcode.
  * Percentage mode only applies to MUSA patients whose patients.insurance_id is 1, 2
  * or 3 (insurance_patients: MUSA categories 1-3), and only to orders.insured = 1
- * lines. orders.client_id = patients.patient_id (as in ClientController::readById).
+ * lines; category 1 (insurance_id 1) pays a 0% share of them.
+ * orders.client_id = patients.patient_id (as in ClientController::readById).
  * Ticket Moderateur mode is untouched: the existing TM-MUSA order stays the TM.
  */
 
@@ -34,7 +35,14 @@ if (!function_exists('musa_insurance_billing')) {
 
     $stmt = $pdo->prepare("SELECT insurance_id FROM patients WHERE patient_id = :client_id LIMIT 1");
     $stmt->execute(['client_id' => $client_id]);
-    $eligible = in_array((int) $stmt->fetchColumn(), [1, 2, 3], true);
+    $category = (int) $stmt->fetchColumn();
+    $eligible = in_array($category, [1, 2, 3], true);
+
+    // MUSA category 1 is fully covered: the patient pays nothing on insured lines
+    // (not-insured lines are still billed in full by the callers).
+    if ($category === 1) {
+      $patient_share = 0;
+    }
 
     return [
       'patient_share'   => $patient_share,

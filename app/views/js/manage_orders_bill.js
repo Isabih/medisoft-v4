@@ -24,14 +24,15 @@ async function fetchOrders(code, date, insu, cat) {
   try {
     if (msgEl)
       msgEl.innerHTML = `<div class="alert alert-info">Loading orders...</div>`;
-    if (tableBody) tableBody.innerHTML = "";
-
     const response = await fetch(
       base_url +
         `../../app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`,
     );
 
     const result = await response.json();
+    // Cleared here, not before the fetch, so two overlapping calls (irembo.php
+    // and detail/js/irembo.js both load the lines) never render the rows twice.
+    if (tableBody) tableBody.innerHTML = "";
     const hasItems =
       (Array.isArray(result.orders_insured) &&
         result.orders_insured.length > 0) ||

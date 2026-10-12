@@ -89,6 +89,20 @@ class NurseFormModel
     return $stmt->fetch(PDO::FETCH_ASSOC);
   }
 
+  // Settings > Insurance Billing rule (the same one the Facture / Irembo receipts use):
+  // ['patient_share' => %, 'percentage_mode' => bool]
+  public function getMusaBilling($client_id, $insu)
+  {
+    require_once __DIR__ . '/../../logics/musa_insurance_billing.php';
+
+    // (SELECT * so a facility DB without address.musa_patient_percentage still works)
+    $stmt = $this->db->prepare("SELECT * FROM address WHERE address_id = 1");
+    $stmt->execute();
+    $address = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['percentage' => 0];
+
+    return musa_insurance_billing($this->db, $address, $client_id, $insu);
+  }
+
   // Get receiver name
   public function getReceiverName($client_id, $date)
   {

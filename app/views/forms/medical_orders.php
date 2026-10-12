@@ -61,7 +61,7 @@
       </tr>
 
       <tr>
-        <td colspan="2" style="border:2px solid #000;">Patient Contribution</td>
+        <td colspan="2" style="border:2px solid #000;">Patient Contribution<?= !empty($musaBilling['percentage_mode']) ? ' (' . (int) $musaBilling['patient_share'] . '%)' : '' ?></td>
         <td style="border:2px solid #000;"><?= number_format($tm_frw, 2) ?> Frw</td>
       </tr>
 
