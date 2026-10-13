@@ -132,6 +132,7 @@ try {
   require_once __DIR__ . '/../logics/musa_insurance_billing.php';
   $musa_billing = musa_insurance_billing($pdo, $address, $client_id, $insu);
   $musa_patient_total = 0; // patient's share of the insured lines, Percentage mode only
+  $musa_insured_gross = 0; // full price of those same lines (no TM, no ambulance), Percentage mode only
   // Fetch insured orders
   $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 'finished');
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
@@ -161,6 +162,7 @@ try {
       // same lines as the summary's insured total (it never counts TM rows)
       if ($musa_billing['percentage_mode'] && $order['type'] !== 'TM') {
         $musa_patient_total += musa_patient_line_share($order['line_total_insured'], $musa_billing['patient_share']);
+        $musa_insured_gross += $order['line_total_insured'];
       }
     } else {
       $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']); // keep for display
@@ -285,6 +287,9 @@ try {
     "insu" => $insu,
     "categorie" => $categorie,
     "percentage" => $percentage,
+    "musa_percentage_mode" => $musa_billing['percentage_mode'],
+    "musa_patient_percentage" => $musa_billing['patient_share'],
+    "musa_insured_gross" => round($musa_insured_gross, 2),
     "paid" => $paid,
     "has_receipt" => $hasReceipt
   ]);

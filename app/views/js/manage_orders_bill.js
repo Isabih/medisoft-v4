@@ -1,3 +1,15 @@
+// Receipt totals: rounded to 2 decimals, shown only when there are any
+// (1069 -> "1069", 74.5 -> "74.50", 1068.678 -> "1068.68").
+function formatBillAmount(value) {
+  const n = Math.round((Number(value) || 0) * 100) / 100;
+  return Number.isInteger(n) ? n.toFixed(0) : n.toFixed(2);
+}
+
+// Reads a receipt amount back ("1068.68 RWF" -> 1068.68), keeping the decimals.
+function parseBillAmount(text) {
+  return parseFloat(String(text || "").replace(/[^\d.]/g, "")) || 0;
+}
+
 async function fetchOrders(code, date, insu, cat) {
   // console.log("fetchOrders CALLED");
   // console.log("FETCH ORDERS");
@@ -76,7 +88,19 @@ async function fetchOrders(code, date, insu, cat) {
     // RENDER BASED ON INSURANCE
     // ===============================
 
-    if (insu === "MUSA") {
+    // MUSA Percentage mode (Settings > Insurance Billing, decided by make_receipt.php):
+    // the receipt lists the insured lines too and splits them RSSB-CBHI / Copayment.
+    const musaPercentageMode =
+      insu === "MUSA" && result.musa_percentage_mode === true;
+
+    if (musaPercentageMode) {
+      // insured lines (ambulance included, its own row) but not the TM order itself
+      renderOrders(
+        (result.orders_insured || []).filter((o) => o.type !== "TM"),
+        "insured",
+      );
+      renderOrders(result.orders_not_insured, "not_insured");
+    } else if (insu === "MUSA") {
       // 🔥 For MUSA → show ONLY NOT INSURED items
       renderOrders(result.orders_not_insured, "not_insured");
     } else {
@@ -109,17 +133,40 @@ async function fetchOrders(code, date, insu, cat) {
     }
 
     const totalDue = totalNotInsured + tm + tmAmbulance;
+
+    if (musaPercentageMode) {
+      // TOTAL = full price of everything listed; RSSB-CBHI pays the rest of it after
+      // what the patient owes (TOTAL DUE).
+      const ambulanceGross = (result.orders_ambulance || []).reduce(
+        (sum, o) => sum + (Number(o.line_total_ambulance) || 0),
+        0,
+      );
+      totalAmount =
+        (Number(result.musa_insured_gross) || 0) +
+        ambulanceGross +
+        totalNotInsured;
+      const insurerEl = document.querySelector("#insurer-amount");
+      if (insurerEl)
+        insurerEl.textContent = `${formatBillAmount(totalAmount - totalDue)} RWF`;
+      // TM-Ambulance / not-insured lines only when there is something on them
+      const showIf = (el, value) => {
+        const row = el?.closest(".musa-optional");
+        if (row) row.style.display = value > 0 ? "" : "none";
+      };
+      showIf(elements.ambulance, tmAmbulance);
+      showIf(elements.notInsured, totalNotInsured);
+    }
     // alert(totalAmount);
     if (elements.total)
-      elements.total.textContent = `${totalAmount.toFixed(0)} RWF`;
+      elements.total.textContent = `${formatBillAmount(totalAmount)} RWF`;
     if (elements.insured)
-      elements.insured.textContent = `${totalInsured.toFixed(0)} RWF`;
+      elements.insured.textContent = `${formatBillAmount(totalInsured)} RWF`;
     if (elements.notInsured)
-      elements.notInsured.textContent = `${totalNotInsured.toFixed(0)} RWF`;
-    if (elements.tm) elements.tm.textContent = `${tm.toFixed(0)} RWF`;
+      elements.notInsured.textContent = `${formatBillAmount(totalNotInsured)} RWF`;
+    if (elements.tm) elements.tm.textContent = `${formatBillAmount(tm)} RWF`;
     if (elements.ambulance)
-      elements.ambulance.textContent = `${tmAmbulance.toFixed(0)} RWF`;
-    if (elements.due) elements.due.textContent = `${totalDue.toFixed(0)} RWF`;
+      elements.ambulance.textContent = `${formatBillAmount(tmAmbulance)} RWF`;
+    if (elements.due) elements.due.textContent = `${formatBillAmount(totalDue)} RWF`;
 
     // ===============================
     // BUTTON VISIBILITY LOGIC
