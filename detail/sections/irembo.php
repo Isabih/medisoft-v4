@@ -93,6 +93,35 @@ $borderColor = $borderColor ?? '#22c55e';
             <hr>
 
             <div class="mini" style="text-align:left;">
+                <?php if ($musa_billing['percentage_mode']) : ?>
+                <!-- MUSA Percentage mode: TOTAL (100%) split RSSB-CBHI / Copayment.
+                     Ids tm-amount / tm-ambulance-amount / tot-due-amount are what payment posts. -->
+                <div class="line-row">
+                    <strong>TOTAL:</strong>
+                    <span class="money" id="total-amount">0 RWF</span>
+                </div>
+                <div class="line-row">
+                    <strong>Amount paid by RSSB-CBHI:</strong>
+                    <span class="money" id="insurer-amount">0 RWF</span>
+                </div>
+                <div class="line-row">
+                    <strong>Copayment (Patient) <?= (int) $musa_billing['patient_share'] ?>%:</strong>
+                    <span class="money" id="tm-amount">0 RWF</span>
+                </div>
+                <div class="line-row musa-optional">
+                    <strong>TM-Ambulance:</strong>
+                    <span class="money" id="tm-ambulance-amount">0 RWF</span>
+                </div>
+                <div class="line-row musa-optional">
+                    <strong>Total (not insured):</strong>
+                    <span class="money" id="total-not-insured">0 RWF</span>
+                </div>
+                <hr>
+                <div class="line-row">
+                    <strong>TOTAL DUE:</strong>
+                    <span class="money" id="tot-due-amount">0 RWF</span>
+                </div>
+                <?php else : ?>
                 <div class="line-row">
                     <strong>TOTAL:</strong>
                     <span class="money" id="total-amount">0 RWF</span>
@@ -109,7 +138,7 @@ $borderColor = $borderColor ?? '#22c55e';
                 </div>
                 <?php endif; ?>
 
-                <?php if (!in_array($insu, ['PRIVE', 'MUSA']) || $musa_billing['percentage_mode']) : ?>
+                <?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
                 <div class="line-row">
                     <strong>Total (insured):</strong>
                     <span class="money" id="total-insured">0 RWF</span>
@@ -123,6 +152,7 @@ $borderColor = $borderColor ?? '#22c55e';
                     <span class="money" id="tot-due-amount">0 RWF</span>
                 </div>
                 <?php endif; ?>
+                <?php endif; ?>
             </div>
 
             <hr>
@@ -134,7 +164,7 @@ $borderColor = $borderColor ?? '#22c55e';
         </div>
     </div>
 
-    <script src="../../app/views/js/manage_orders_bill.js"></script>
+    <script src="../../app/views/js/manage_orders_bill.js?v=20261013b"></script>
     <script src="../js/irembo.js"></script>
     <script>
     // Load the lines here too, as bill.php does, so the receipt fills even when
