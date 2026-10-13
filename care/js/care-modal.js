@@ -153,9 +153,12 @@
        so this alone stops both a data-bs-toggle="tab" step and the Referral
        button, which opens its own modal instead of a tab pane - no separate
        click-interception needed for either case. */
+    var HZ_VITALS_GATE = false;   /* false = steps 3-10 open without vitals (2026-10-13) */
     function applyVitalsGate() {
         var nav = document.getElementById('nav-tab'); if (!nav) return;
-        var unlocked = hzVitalsRecorded();
+        /* 2026-10-13 (requested): vital signs are NOT mandatory any more -- every step is open
+           whether or not vitals were recorded. Set HZ_VITALS_GATE = true to bring the old lock back. */
+        var unlocked = !HZ_VITALS_GATE || hzVitalsRecorded();
         nav.querySelectorAll('.nav-link.hz-tab-gate').forEach(function (b) {
             b.disabled = !unlocked;
             b.title = unlocked ? '' : 'Record vital signs for this visit first';

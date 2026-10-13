@@ -733,7 +733,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
 				<script src="../care/js/care-rules.js?v=1"></script>
 				<script src="../care/js/care-profiles.js?v=1"></script>
-				<script src="../care/js/care-modal.js?v=35"></script>
+				<script src="../care/js/care-modal.js?v=36"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->
