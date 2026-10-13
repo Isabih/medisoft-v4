@@ -15,6 +15,12 @@ $date      = htmlspecialchars($_GET['date'] ?? date('Y-m-d'));
 $user      = $_SESSION['user_id'] ?? '';
 $paid      = isset($_POST['paid']) ? 1 : 0;
 
+// Settings > Insurance Billing: in Percentage mode (address.musa_patient_percentage) a MUSA
+// receipt keeps the TOTAL -> TOTAL DUE lines (make_receipt.php puts the patient share in TM).
+require_once __DIR__ . '/../../app/logics/musa_insurance_billing.php';
+$musaAddress  = $pdo->query("SELECT * FROM address WHERE address_id = 1")->fetch(PDO::FETCH_ASSOC) ?: ['percentage' => 0];
+$musa_billing = musa_insurance_billing($pdo, $musaAddress, $client_id, $insu);
+
 // Fallbacks
 $district    = $district ?? ($ds ?? '');
 $hc          = $hc ?? '';
@@ -103,7 +109,7 @@ $borderColor = $borderColor ?? '#22c55e';
                 </div>
                 <?php endif; ?>
 
-                <?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
+                <?php if (!in_array($insu, ['PRIVE', 'MUSA']) || $musa_billing['percentage_mode']) : ?>
                 <div class="line-row">
                     <strong>Total (insured):</strong>
                     <span class="money" id="total-insured">0 RWF</span>
@@ -130,6 +136,18 @@ $borderColor = $borderColor ?? '#22c55e';
 
     <script src="../../app/views/js/manage_orders_bill.js"></script>
     <script src="../js/irembo.js"></script>
+    <script>
+    // Load the lines here too, as bill.php does, so the receipt fills even when
+    // detail/js/irembo.js (untracked, per-facility keys) is missing.
+    document.addEventListener("DOMContentLoaded", () => {
+        fetchOrders(
+            document.getElementById("code")?.value?.trim(),
+            document.getElementById("date")?.value?.trim(),
+            document.getElementById("insu")?.value?.trim(),
+            document.getElementById("categorie")?.value?.trim()
+        );
+    });
+    </script>
 </body>
 
 </html>

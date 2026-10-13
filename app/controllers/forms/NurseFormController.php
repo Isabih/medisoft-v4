@@ -38,6 +38,9 @@ class NurseFormController
     // Get address
     $address = $this->model->getAddress();
 
+    // MUSA Percentage mode (patient pays address.musa_patient_percentage of the insured lines)
+    $musaBilling = $this->model->getMusaBilling($client_id, $patientInfo['insurance'] ?? '');
+
     // Get receiver name
     $receiverName = $this->model->getReceiverName($client_id, $date);
 
@@ -96,6 +99,7 @@ class NurseFormController
       "order" => $orderInfo,
       "patient" => $patientInfo,
       "address" => $address,
+      "musaBilling" => $musaBilling,
       "receiverName" => $receiverName,
       "hasHospitalisation" => $hasHospitalisation,
       "hasNewOldCase" => $hasNewOldCase,

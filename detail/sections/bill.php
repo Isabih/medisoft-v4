@@ -14,6 +14,11 @@ $perc = $_GET['percentage'] ?? 0; // Escape special characters
 $cat = $_GET['cat'] ?? 0; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
 $user = $_SESSION['user_id'];
+// Settings > Insurance Billing: in Percentage mode (address.musa_patient_percentage) a MUSA
+// receipt keeps the TOTAL -> TOTAL DUE lines (make_receipt.php puts the patient share in TM).
+require_once __DIR__ . '/../../app/logics/musa_insurance_billing.php';
+$musaAddress = $pdo->query("SELECT * FROM address WHERE address_id = 1")->fetch(PDO::FETCH_ASSOC) ?: ['percentage' => 0];
+$musa_billing = musa_insurance_billing($pdo, $musaAddress, $client_id, $insu);
 $paid = 0;
 if (isset($_POST['paid'])) {
 	$paid = 1;
@@ -80,7 +85,7 @@ if (isset($_POST['paid'])) {
 						<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
 						<div><strong>TM:</strong> <span id="tm-amount">0 RWF</span></div>
 					<?php endif; ?>
-					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
+					<?php if (!in_array($insu, ['PRIVE', 'MUSA']) || $musa_billing['percentage_mode']) : ?>
 						<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
 						<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
 						<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>

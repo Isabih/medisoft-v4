@@ -123,7 +123,13 @@ if (!empty($billingDetails['tm'])) {
 }
 
 $balance = 0;
-if ($patient['categorie'] != 1) {
+// MUSA Percentage mode (Settings > Insurance Billing): the patient pays the configured
+// share of the insured total (0% for category 1), the insurer the rest.
+$musaBilling = $data['musaBilling'] ?? ['percentage_mode' => false, 'patient_share' => 0];
+if (!empty($musaBilling['percentage_mode'])) {
+	$tm_frw = round($tot_frw * ($musaBilling['patient_share'] / 100), 2);
+	$balance = $tot_frw - $tm_frw;
+} elseif ($patient['categorie'] != 1) {
 	$balance = $tot_frw - $tm_frw;
 } else {
 	$tm_frw = 0;
