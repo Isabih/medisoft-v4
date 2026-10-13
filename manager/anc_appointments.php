@@ -78,6 +78,7 @@ include "../link2.php";
       color: #fff;
     }
   </style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 
 <body>

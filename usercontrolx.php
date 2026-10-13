@@ -29,6 +29,7 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="users/css/user-control.css">
+<?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 <body class="uc-standalone">
 

@@ -41,6 +41,7 @@ require __DIR__ . '/php/insert_upids.php';
 			font-size: 0.9em;
 		}
 	</style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 
 <body>

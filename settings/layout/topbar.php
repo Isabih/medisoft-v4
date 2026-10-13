@@ -31,3 +31,4 @@ if ($hz_s_init === '') { $hz_s_init = '--'; }
 
   <a href="logout.php" class="hz-btn hz-btn-primary hz-btn-sm">Logout</a>
 </header>
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>

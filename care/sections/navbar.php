@@ -88,3 +88,4 @@ if (preg_match('/\s([A-Za-z])/', trim($hz_user_name), $hz_m)) { $hz_initials .= 
 </div>
 <script src="<?= isset($hz_shell) ? $hz_shell : (isset($hz_pcmi) ? $hz_pcmi : '') ?>js/account-modal.js?v=1"></script>
 
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>

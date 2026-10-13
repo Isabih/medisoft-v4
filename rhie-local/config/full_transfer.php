@@ -83,4 +83,8 @@ return [
     'endpoint' => '/shr/Encounter/transfer',
     'payload_size_warn_bytes' => 262144,
     'payload_size_max_bytes'  => 524288,
+
+    /* Independent FULL_E_TRANSFER: patient → transfer, same MoH preview. */
+    'require_visit_for_upload' => false,
+    'include_partof_in_payload' => true,
 ];

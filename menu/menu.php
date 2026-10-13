@@ -4,6 +4,7 @@
 
 <head>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 
 <body id="home" class="text-dark" onload="startTime()">
@@ -102,6 +103,7 @@
 			</button>
 			<div class="collapse navbar-collapse" id="navbarCollapse">
 				<ul class="navbar-nav ml-auto">
+					<li class="nav-item ml-auto d-flex align-items-center"><span data-ms-lang-slot></span></li>
 					<li class="nav-item ml-auto">
 						<?php
 						if ($_SESSION['post'] != 'nurse' && $_SESSION['post'] != 'pharmacist' && $_SESSION['post'] != 'laboratin' && $_SESSION['post'] != 'babyl') {

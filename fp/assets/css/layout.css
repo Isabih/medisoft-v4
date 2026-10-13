@@ -149,3 +149,8 @@
 .topbar .user-chip > div:not(.avatar) > div:last-child { color: rgba(255,255,255,.68) !important; }
 .topbar .lang-switch button + button { border-left-color: rgba(255,255,255,.2); }
 .topbar .lang-switch button:not(.active):hover { background: rgba(255,255,255,.16); color: #fff; }
+
+/* Home + Clinical Services shortcuts (top bar) */
+.topbar a.nav-icon-btn { width: 36px; height: 36px; border-radius: 10px; text-decoration: none; display: grid; place-items: center; transition: background .15s; }
+.topbar a.nav-icon-btn:hover { background: rgba(255,255,255,.24); }
+.topbar a.nav-icon-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

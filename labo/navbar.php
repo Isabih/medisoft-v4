@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body id="home" class="text-dark" style="background:url('../img/31.jpg');">
    <nav class="navbar navbar-expand-sm bg-primary navbar-dark fixed-top show">

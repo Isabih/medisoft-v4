@@ -277,6 +277,7 @@ $v = '20261011a';
     .pz .tbl thead th { position: static; }
   }
 </style>
+<?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 <body>
 

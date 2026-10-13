@@ -175,7 +175,7 @@
   });
 
   var current = 'en';
-  try { current = localStorage.getItem('fp-lang') || 'en'; } catch (e) {}
+  try { current = localStorage.getItem('ms-lang') || localStorage.getItem('fp-lang') || 'en'; } catch (e) {}   /* ms-lang = the shared choice (lang/i18n.js) */
   if (LANGS.indexOf(current) < 0) current = 'en';
   var applying = false;
 
@@ -231,7 +231,8 @@
   function setLanguage(lang) {
     if (LANGS.indexOf(lang) < 0) return;
     current = lang;
-    try { localStorage.setItem('fp-lang', lang); } catch (e) {}
+    try { localStorage.setItem('fp-lang', lang); localStorage.setItem('ms-lang', lang); } catch (e) {}
+    try { document.cookie = 'ms_lang=' + lang + ';path=/;max-age=31536000;SameSite=Lax'; } catch (e) {}
     applyLanguage();
   }
 

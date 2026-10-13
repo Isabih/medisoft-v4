@@ -473,6 +473,7 @@ while ($row = mysqli_fetch_assoc($trend_res)) {
         /* Quick Action Modal-like handling */
         .qa-form { display: none; }
     </style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
     <div class="sidebar">
@@ -487,6 +488,7 @@ while ($row = mysqli_fetch_assoc($trend_res)) {
             <?= cbhi_nav_links('dashboard') ?>
         </div>
         <div class="sidebar-footer">
+            <span data-ms-lang-slot></span>
             <a href="../logout.php" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
     </div>

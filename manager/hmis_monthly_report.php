@@ -209,6 +209,7 @@ $monthYearDisplay = date('F Y', strtotime($toDate)); // Use current month/year
       .tab-pane-custom { display: block !important; }
     }
   </style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 
 <body>

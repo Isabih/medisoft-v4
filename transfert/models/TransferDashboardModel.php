@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../../rhie-local/lib/RhieUploadDuration.php';
+require_once __DIR__ . '/../../rhie-local/lib/RhieTransferUploadPolicy.php';
 
 final class TransferDashboardModel
 {
@@ -45,12 +47,47 @@ final class TransferDashboardModel
     /**
      * @return array<string, int|float>
      */
-    public function getSummary(string $from, string $to): array
+    public function getSummary(
+        string $from,
+        string $to,
+        ?int $type = null,
+        ?int $status = null,
+        ?int $rhieStatus = null,
+        ?string $upid = null
+    ): array
     {
         $missingIdSql = $this->tableHasColumn('referral', 'transfer_id')
             ? "SUM(CASE WHEN r.transfer_id IS NULL OR TRIM(r.transfer_id) = '' THEN 1 ELSE 0 END)"
             : '0';
-        $joins = $this->encounterJoinSql();
+        $upidJoin = ($upid !== null && trim($upid) !== '')
+            ? 'LEFT JOIN upid_patients up ON up.patient_id = r.client_id'
+            : '';
+        $toExclusive = date('Y-m-d', strtotime($to . ' +1 day'));
+        // Summary only needs FULL_E_TRANSFER (not visit/legacy) — one bounded aggregate join.
+        $encJoin = "
+                LEFT JOIN (
+                    SELECT client_id, `date` AS visit_date,
+                           SUBSTRING_INDEX(GROUP_CONCAT(encount_id ORDER BY FIELD(rhie_status, 1, 2, 3, 0)), ',', 1) AS encount_id,
+                           CASE
+                             WHEN SUM(rhie_status = 1) > 0 THEN 1
+                             WHEN SUM(rhie_status = 2) > 0 THEN 2
+                             WHEN SUM(rhie_status = 3) > 0 THEN 3
+                             ELSE MAX(rhie_status)
+                           END AS rhie_status,
+                           MAX(CASE WHEN rhie_status = 1 THEN rhie_uploaded_at END) AS rhie_uploaded_at
+                    FROM encounter_main
+                    WHERE type = 'FULL_E_TRANSFER'
+                      AND `date` BETWEEN :enc_from AND :enc_to
+                    GROUP BY client_id, `date`
+                ) ft ON ft.client_id = r.client_id AND ft.visit_date = DATE(r.referral_date)";
+
+        $durationExpr = "CASE
+            WHEN ft.rhie_status = 1
+             AND ft.rhie_uploaded_at IS NOT NULL
+             AND ft.rhie_uploaded_at >= r.referral_date
+            THEN TIMESTAMPDIFF(MINUTE, r.referral_date, ft.rhie_uploaded_at)
+            ELSE NULL
+        END";
 
         $sql = "SELECT
                     COUNT(*) AS total,
@@ -62,18 +99,39 @@ final class TransferDashboardModel
                     SUM(CASE WHEN r.referral_status = 3 THEN 1 ELSE 0 END) AS cancelled,
                     SUM(CASE WHEN r.transport_required = 1 OR r.transport_type IN (1,3,4) THEN 1 ELSE 0 END) AS with_transport,
                     {$missingIdSql} AS missing_transfer_id,
-                    SUM(CASE WHEN COALESCE(ft.rhie_status, et.rhie_status) = 1 THEN 1 ELSE 0 END) AS rhie_uploaded,
-                    SUM(CASE WHEN COALESCE(ft.rhie_status, et.rhie_status) = 2 THEN 1 ELSE 0 END) AS rhie_pending,
-                    SUM(CASE WHEN COALESCE(ft.rhie_status, et.rhie_status) = 3 THEN 1 ELSE 0 END) AS rhie_error,
-                    SUM(CASE WHEN ft.encount_id IS NULL AND et.encount_id IS NULL THEN 1 ELSE 0 END) AS rhie_not_queued
+                    SUM(CASE WHEN ft.rhie_status = 1 THEN 1 ELSE 0 END) AS rhie_uploaded,
+                    SUM(CASE WHEN ft.rhie_status = 2 THEN 1 ELSE 0 END) AS rhie_pending,
+                    SUM(CASE WHEN ft.rhie_status = 3 THEN 1 ELSE 0 END) AS rhie_error,
+                    SUM(CASE WHEN ft.encount_id IS NULL THEN 1 ELSE 0 END) AS rhie_not_queued,
+                    AVG({$durationExpr}) AS avg_upload_minutes,
+                    MIN({$durationExpr}) AS min_upload_minutes,
+                    MAX({$durationExpr}) AS max_upload_minutes,
+                    SUM(CASE WHEN ({$durationExpr}) IS NOT NULL THEN 1 ELSE 0 END) AS upload_duration_sample
                 FROM referral r
-                {$joins}
+                {$upidJoin}
+                {$encJoin}
                 WHERE r.deleted = 0
-                  AND DATE(r.referral_date) BETWEEN :from_date AND :to_date";
+                  AND r.referral_date >= :from_dt
+                  AND r.referral_date < :to_exclusive";
+
+        $params = [
+            ':from_dt' => $from . ' 00:00:00',
+            ':to_exclusive' => $toExclusive . ' 00:00:00',
+            ':enc_from' => $from,
+            ':enc_to' => $to,
+        ];
+        $this->applyListFilters($sql, $params, $type, $status, $rhieStatus, $upid);
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute([':from_date' => $from, ':to_date' => $to]);
+        $stmt->execute($params);
         $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        $timing = RhieUploadDuration::summarizeStats([
+            'avg' => $row['avg_upload_minutes'] ?? null,
+            'min' => $row['min_upload_minutes'] ?? null,
+            'max' => $row['max_upload_minutes'] ?? null,
+            'sample' => (int) ($row['upload_duration_sample'] ?? 0),
+        ]);
 
         return [
             'total'               => (int) ($row['total'] ?? 0),
@@ -89,14 +147,34 @@ final class TransferDashboardModel
             'rhie_pending'        => (int) ($row['rhie_pending'] ?? 0),
             'rhie_error'          => (int) ($row['rhie_error'] ?? 0),
             'rhie_not_queued'     => (int) ($row['rhie_not_queued'] ?? 0),
+            'avg_upload_minutes'  => $timing['avg_minutes'],
+            'min_upload_minutes'  => $timing['min_minutes'],
+            'max_upload_minutes'  => $timing['max_minutes'],
+            'upload_duration_sample' => $timing['sample'],
+            'avg_upload_label'    => $timing['avg_label'],
+            'min_upload_label'    => $timing['min_label'],
+            'max_upload_label'    => $timing['max_label'],
         ];
     }
 
     /**
      * @return list<array<string, mixed>>
      */
-    public function listTransfers(string $from, string $to, ?int $type = null, ?int $status = null, ?int $rhieStatus = null): array
+    public function listTransfers(
+        string $from,
+        string $to,
+        ?int $type = null,
+        ?int $status = null,
+        ?int $rhieStatus = null,
+        ?string $upid = null,
+        int $limit = 25,
+        int $offset = 0
+    ): array
     {
+        $limit = max(1, min(100, $limit));
+        $offset = max(0, $offset);
+        $toExclusive = date('Y-m-d', strtotime($to . ' +1 day'));
+
         $transferIdCol = $this->tableHasColumn('referral', 'transfer_id')
             ? 'r.transfer_id'
             : 'NULL AS transfer_id';
@@ -107,6 +185,37 @@ final class TransferDashboardModel
             ? 'up.status AS upid_status'
             : 'NULL AS upid_status';
 
+        // Page referral IDs first, then enrich — keeps encounter joins on ~25 rows.
+        $idSql = "SELECT r.id
+                  FROM referral r
+                  " . (($upid !== null && trim($upid) !== '') || $rhieStatus !== null
+                        ? (($upid !== null && trim($upid) !== '') ? 'LEFT JOIN upid_patients up ON up.patient_id = r.client_id ' : '')
+                          . ($rhieStatus !== null ? $this->encounterJoinSqlBounded() : '')
+                        : '') . "
+                  WHERE r.deleted = 0
+                    AND r.referral_date >= :from_dt
+                    AND r.referral_date < :to_exclusive";
+
+        $params = [
+            ':from_dt' => $from . ' 00:00:00',
+            ':to_exclusive' => $toExclusive . ' 00:00:00',
+        ];
+        if ($rhieStatus !== null) {
+            $params[':enc_from'] = $from;
+            $params[':enc_to'] = $to;
+        }
+        $this->applyListFilters($idSql, $params, $type, $status, $rhieStatus, $upid);
+        $idSql .= " ORDER BY r.referral_date DESC, r.id DESC LIMIT {$limit} OFFSET {$offset}";
+
+        $idStmt = $this->conn->prepare($idSql);
+        $idStmt->execute($params);
+        $ids = array_map('intval', $idStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+        if ($ids === []) {
+            return [];
+        }
+
+        $in = implode(',', $ids);
+        // Lightweight page join — attach encounter RHIE status in one bounded batch (no correlated subqueries).
         $sql = "SELECT
                     r.id,
                     {$transferIdCol},
@@ -119,53 +228,42 @@ final class TransferDashboardModel
                     r.transport_required,
                     r.receiving_clinician_name,
                     p.beneficiary AS patient_name,
+                    p.nida,
                     up.upid,
                     {$upidStatusCol},
                     rh.name AS destination_facility,
                     u.fullname AS caregiver_name,
-                    rr.name AS referral_reason,
-                    ft.encount_id AS ft_encount_id,
-                    ft.rhie_status AS ft_rhie_status,
-                    et.encount_id AS et_encount_id,
-                    et.rhie_status AS et_rhie_status,
-                    ve.encount_id AS visit_encount_id,
-                    ve.rhie_status AS visit_rhie_status
+                    rr.name AS referral_reason
                 FROM referral r
                 LEFT JOIN patients p ON p.patient_id = r.client_id
                 LEFT JOIN upid_patients up ON up.patient_id = r.client_id
                 LEFT JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
                 LEFT JOIN users u ON u.id = r.caregiver_id
                 LEFT JOIN reference_reasons rr ON rr.id = r.referral_reason_id
-                {$this->encounterJoinSql()}
-                WHERE r.deleted = 0
-                  AND DATE(r.referral_date) BETWEEN :from_date AND :to_date";
+                WHERE r.id IN ({$in})
+                ORDER BY r.referral_date DESC, r.id DESC";
 
-        $params = [':from_date' => $from, ':to_date' => $to];
+        $stmt = $this->conn->query($sql);
+        $rows = $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+        $rows = $this->attachEncounterStatuses($rows);
 
-        if ($type !== null && $type > 0) {
-            $sql .= ' AND COALESCE(r.rhie_transfer_type, 2) = :type';
-            $params[':type'] = $type;
-        }
-        if ($status !== null && $status > 0) {
-            $sql .= ' AND r.referral_status = :status';
-            $params[':status'] = $status;
-        }
-        if ($rhieStatus !== null) {
-            if ($rhieStatus === -1) {
-                $sql .= ' AND ft.encount_id IS NULL AND et.encount_id IS NULL';
-            } else {
-                $sql .= ' AND COALESCE(ft.rhie_status, et.rhie_status) = :rhie_status';
-                $params[':rhie_status'] = $rhieStatus;
-            }
-        }
+        return array_map(
+            fn (array $row): array => $this->formatListRow($row, false),
+            $rows
+        );
+    }
 
-        $sql .= ' ORDER BY r.referral_date DESC, r.id DESC LIMIT 500';
+    public function countTransfers(
+        string $from,
+        string $to,
+        ?int $type = null,
+        ?int $status = null,
+        ?int $rhieStatus = null,
+        ?string $upid = null
+    ): int {
+        $summary = $this->getSummary($from, $to, $type, $status, $rhieStatus, $upid);
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute($params);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-        return array_map(fn (array $row): array => $this->formatListRow($row), $rows);
+        return (int) ($summary['total'] ?? 0);
     }
 
     /**
@@ -177,6 +275,7 @@ final class TransferDashboardModel
                     r.*,
                     p.beneficiary AS patient_name,
                     p.tel AS patient_phone,
+                    p.nida,
                     up.upid,
                     rh.name AS destination_facility,
                     rh.ref_fosaid AS destination_fosaid,
@@ -196,6 +295,7 @@ final class TransferDashboardModel
                     up.status AS upid_status,
                     ft.encount_id AS ft_encount_id,
                     ft.rhie_status AS ft_rhie_status,
+                    ft.rhie_uploaded_at AS ft_rhie_uploaded_at,
                     et.encount_id AS et_encount_id,
                     et.rhie_status AS et_rhie_status,
                     ve.encount_id AS visit_encount_id,
@@ -243,17 +343,22 @@ final class TransferDashboardModel
         $normal = array_fill(0, $daysInMonth, 0);
         $counter = array_fill(0, $daysInMonth, 0);
 
+        $toExclusive = date('Y-m-d', strtotime($to . ' +1 day'));
         $sql = "SELECT
                     DAY(r.referral_date) AS day_num,
                     COALESCE(r.rhie_transfer_type, 2) AS rhie_type,
                     COUNT(*) AS cnt
                 FROM referral r
                 WHERE r.deleted = 0
-                  AND DATE(r.referral_date) BETWEEN :from_date AND :to_date
+                  AND r.referral_date >= :from_dt
+                  AND r.referral_date < :to_exclusive
                 GROUP BY DAY(r.referral_date), COALESCE(r.rhie_transfer_type, 2)";
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute([':from_date' => $from, ':to_date' => $to]);
+        $stmt->execute([
+            ':from_dt' => $from . ' 00:00:00',
+            ':to_exclusive' => $toExclusive . ' 00:00:00',
+        ]);
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             $idx = (int) $row['day_num'] - 1;
@@ -295,12 +400,19 @@ final class TransferDashboardModel
      * @param array<string, mixed> $row
      * @return array<string, mixed>
      */
-    private function formatListRow(array $row): array
+    private function formatListRow(array $row, bool $deepExplain = true): array
     {
         $typeId = (int) ($row['rhie_transfer_type'] ?? 2);
         $statusId = (int) ($row['referral_status'] ?? 0);
         $transportId = (int) ($row['transport_type'] ?? 0);
-        $statusInfo = $this->resolveStatusInfo($row);
+        $statusInfo = $this->resolveStatusInfo($row, $deepExplain);
+        $uploadedAt = $row['ft_rhie_uploaded_at'] ?? $row['rhie_uploaded_at'] ?? null;
+        $isUploaded = ((int) ($statusInfo['rhie_status'] ?? 0)) === 1;
+        $duration = RhieUploadDuration::fromTimestamps(
+            isset($row['referral_date']) ? (string) $row['referral_date'] : null,
+            $uploadedAt !== null ? (string) $uploadedAt : null,
+            $isUploaded
+        );
 
         return [
             'id'                     => (int) $row['id'],
@@ -317,6 +429,10 @@ final class TransferDashboardModel
             'rhie_status_label'      => $statusInfo['rhie_status_label'],
             'status_cause'           => $statusInfo['cause'],
             'status_cause_code'      => $statusInfo['cause_code'],
+            'rhie_uploaded_at'       => $uploadedAt,
+            'upload_minutes'         => $duration['minutes'],
+            'upload_duration_label'  => $duration['label'],
+            'upload_duration_state'  => $duration['state'],
             'transport_label'        => self::TRANSPORT[$transportId] ?? '—',
             'patient_name'           => trim((string) ($row['patient_name'] ?? '')) ?: 'Unknown',
             'upid'                   => $row['upid'] ?? null,
@@ -324,6 +440,9 @@ final class TransferDashboardModel
             'caregiver_name'         => $row['caregiver_name'] ?? '—',
             'referral_reason'        => $row['referral_reason'] ?? '—',
             'receiving_clinician'    => $row['receiving_clinician_name'] ?? '',
+            'ft_encount_id'          => $row['ft_encount_id'] ?? null,
+            'et_encount_id'          => $row['et_encount_id'] ?? null,
+            'nida'                   => $row['nida'] ?? null,
         ];
     }
 
@@ -331,7 +450,7 @@ final class TransferDashboardModel
      * @param array<string, mixed> $row
      * @return array{rhie_status: int|null, rhie_status_label: string, cause: string, cause_code: string}
      */
-    private function resolveStatusInfo(array $row): array
+    private function resolveStatusInfo(array $row, bool $deepExplain = true): array
     {
         $referralStatus = (int) ($row['referral_status'] ?? 0);
         $transferId = trim((string) ($row['transfer_id'] ?? ''));
@@ -385,13 +504,31 @@ final class TransferDashboardModel
         if ($upidStatus !== null && $upidStatus !== 2) {
             return $this->pendingCause($effectiveStatus, 'Patient not uploaded to HIE registry', 'patient_not_uploaded');
         }
-        if ($visitEncountId === '') {
+
+        $requireVisit = RhieTransferUploadPolicy::requireVisitForUpload();
+
+        // Visit-first only: do not block "Not queued" on visit when independent mode
+        // (patient → transfer). Otherwise dashboard blames visit while sync can stage transfer.
+        if ($requireVisit && $visitEncountId === '') {
             return $this->pendingCause(null, 'Visit encounter not created yet — RHIE generate batch has not staged this visit', 'no_visit_encounter');
         }
         if (!$hasTransferEncounter) {
-            return $this->pendingCause(null, 'Transfer encounter not created yet — run generate-encounters batch (needs same-day visit, diagnosis and vitals)', 'no_encounter');
+            if ($deepExplain) {
+                $gap = $this->explainMissingFullTransfer(
+                    (int) ($row['client_id'] ?? 0),
+                    (string) ($row['referral_date'] ?? '')
+                );
+
+                return $this->pendingCause(null, $gap['cause'], $gap['code']);
+            }
+
+            return $this->pendingCause(
+                null,
+                'Transfer encounter not queued yet — waiting for generate / sync (patient → transfer)',
+                'no_encounter'
+            );
         }
-        if ($visitStatus !== 1) {
+        if ($requireVisit && $visitStatus !== 1) {
             return $this->pendingCause($effectiveStatus, 'Visit encounter not uploaded to HIE yet', 'visit_not_uploaded');
         }
         if ($effectiveStatus === 3) {
@@ -420,6 +557,71 @@ final class TransferDashboardModel
         ];
     }
 
+    /**
+     * Explain why FULL_E_TRANSFER is not staged yet (diagnosis / vitals / pending generate).
+     *
+     * @return array{cause: string, code: string}
+     */
+    private function explainMissingFullTransfer(int $clientId, string $referralDate): array
+    {
+        $date = date('Y-m-d', strtotime($referralDate));
+        if ($clientId <= 0 || $date === '1970-01-01') {
+            return [
+                'cause' => 'Transfer encounter not created yet — run generate-encounters batch',
+                'code' => 'no_encounter',
+            ];
+        }
+
+        try {
+            $diagStmt = $this->conn->prepare(
+                "SELECT COUNT(*) FROM diag_client dc
+                 INNER JOIN diags d ON d.id = dc.diag_id
+                 WHERE dc.client_id = ?
+                   AND DATE(dc.date) = ?
+                   AND dc.deleted = 0
+                   AND dc.diag_id > 0
+                   AND d.english IS NOT NULL
+                   AND TRIM(d.english) != ''"
+            );
+            $diagStmt->execute([$clientId, $date]);
+            $hasDiag = (int) $diagStmt->fetchColumn() > 0;
+
+            $vitalStmt = $this->conn->prepare(
+                "SELECT COUNT(*) FROM vital_sign
+                 WHERE patient_id = ?
+                   AND DATE(date) = ?
+                   AND vital_id IN (2, 3, 5, 8, 9, 11, 12, 20, 27, 29, 30)"
+            );
+            $vitalStmt->execute([$clientId, $date]);
+            $hasVitals = (int) $vitalStmt->fetchColumn() > 0;
+
+            if (!$hasDiag && !$hasVitals) {
+                return [
+                    'cause' => 'Transfer not queued — add same-day diagnosis and vitals/complaint, then save again',
+                    'code' => 'missing_diag_and_vitals',
+                ];
+            }
+            if (!$hasDiag) {
+                return [
+                    'cause' => 'Transfer not queued — same-day diagnosis missing',
+                    'code' => 'missing_diagnosis',
+                ];
+            }
+            if (!$hasVitals) {
+                return [
+                    'cause' => 'Transfer not queued — same-day vitals or complaint missing',
+                    'code' => 'missing_vitals',
+                ];
+            }
+        } catch (Throwable $ignored) {
+        }
+
+        return [
+            'cause' => 'Transfer encounter not created yet — waiting for generate-encounters (will retry ASAP)',
+            'code' => 'no_encounter',
+        ];
+    }
+
     private function tableHasColumn(string $table, string $column): bool
     {
         $stmt = $this->conn->prepare(
@@ -432,13 +634,128 @@ final class TransferDashboardModel
     }
 
     /**
-     * Match encounters on calendar date so DATETIME times do not hide queued transfers.
+     * Batch-attach FT / E_TRANSFER / visit statuses for a page of referral rows.
+     * Avoids correlated subqueries that re-scan encounter_main per list row.
+     *
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<string, mixed>>
+     */
+    private function attachEncounterStatuses(array $rows): array
+    {
+        if ($rows === []) {
+            return $rows;
+        }
+
+        $clientIds = [];
+        $dates = [];
+        foreach ($rows as $row) {
+            $cid = (int) ($row['client_id'] ?? 0);
+            $date = date('Y-m-d', strtotime((string) ($row['referral_date'] ?? '')));
+            if ($cid > 0 && $date !== '' && $date !== '1970-01-01') {
+                $clientIds[$cid] = $cid;
+                $dates[$date] = $date;
+            }
+        }
+        if ($clientIds === [] || $dates === []) {
+            foreach ($rows as &$row) {
+                $row['ft_encount_id'] = null;
+                $row['ft_rhie_status'] = null;
+                $row['ft_rhie_uploaded_at'] = null;
+                $row['et_encount_id'] = null;
+                $row['et_rhie_status'] = null;
+                $row['visit_encount_id'] = null;
+                $row['visit_rhie_status'] = null;
+            }
+            unset($row);
+
+            return $rows;
+        }
+
+        $inClients = implode(',', array_map('intval', $clientIds));
+        $quotedDates = [];
+        foreach ($dates as $d) {
+            $quotedDates[] = $this->conn->quote($d);
+        }
+        $inDates = implode(',', $quotedDates);
+
+        $map = [];
+        $stmt = $this->conn->query(
+            "SELECT client_id, `date` AS visit_date, type, encount_id, rhie_status, rhie_uploaded_at
+             FROM encounter_main
+             WHERE type IN ('FULL_E_TRANSFER', 'E_TRANSFER', 'VISIT_ENCOUNTER')
+               AND client_id IN ({$inClients})
+               AND `date` IN ({$inDates})
+             ORDER BY FIELD(rhie_status, 1, 2, 3, 0), encount_id"
+        );
+        foreach (($stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : []) as $em) {
+            $key = ((int) $em['client_id']) . '|' . $em['visit_date'] . '|' . $em['type'];
+            if (!isset($map[$key])) {
+                $map[$key] = $em;
+            }
+        }
+
+        foreach ($rows as &$row) {
+            $cid = (int) ($row['client_id'] ?? 0);
+            $date = date('Y-m-d', strtotime((string) ($row['referral_date'] ?? '')));
+            $ft = $map[$cid . '|' . $date . '|FULL_E_TRANSFER'] ?? null;
+            $et = $map[$cid . '|' . $date . '|E_TRANSFER'] ?? null;
+            $ve = $map[$cid . '|' . $date . '|VISIT_ENCOUNTER'] ?? null;
+            $row['ft_encount_id'] = $ft['encount_id'] ?? null;
+            $row['ft_rhie_status'] = isset($ft['rhie_status']) ? (int) $ft['rhie_status'] : null;
+            $row['ft_rhie_uploaded_at'] = $ft['rhie_uploaded_at'] ?? null;
+            $row['et_encount_id'] = $et['encount_id'] ?? null;
+            $row['et_rhie_status'] = isset($et['rhie_status']) ? (int) $et['rhie_status'] : null;
+            $row['visit_encount_id'] = $ve['encount_id'] ?? null;
+            $row['visit_rhie_status'] = isset($ve['rhie_status']) ? (int) $ve['rhie_status'] : null;
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    /**
+     * Per-row indexed lookups for a detail row only.
      */
     private function encounterJoinSql(): string
     {
         return "
+                LEFT JOIN encounter_main ft
+                  ON ft.encount_id = (
+                    SELECT em.encount_id FROM encounter_main em
+                    WHERE em.client_id = r.client_id
+                      AND em.date = DATE(r.referral_date)
+                      AND em.type = 'FULL_E_TRANSFER'
+                    ORDER BY FIELD(em.rhie_status, 1, 2, 3, 0), em.encount_id
+                    LIMIT 1
+                  )
+                LEFT JOIN encounter_main et
+                  ON et.encount_id = (
+                    SELECT em.encount_id FROM encounter_main em
+                    WHERE em.client_id = r.client_id
+                      AND em.date = DATE(r.referral_date)
+                      AND em.type = 'E_TRANSFER'
+                    ORDER BY FIELD(em.rhie_status, 1, 2, 3, 0), em.encount_id
+                    LIMIT 1
+                  )
+                LEFT JOIN encounter_main ve
+                  ON ve.encount_id = (
+                    SELECT em.encount_id FROM encounter_main em
+                    WHERE em.client_id = r.client_id
+                      AND em.date = DATE(r.referral_date)
+                      AND em.type = 'VISIT_ENCOUNTER'
+                    ORDER BY FIELD(em.rhie_status, 1, 2, 3, 0), em.encount_id
+                    LIMIT 1
+                  )";
+    }
+
+    /**
+     * Date-bounded aggregates for summary / RHIE filters (params :enc_from, :enc_to).
+     */
+    private function encounterJoinSqlBounded(): string
+    {
+        return "
                 LEFT JOIN (
-                    SELECT client_id, DATE(`date`) AS visit_date,
+                    SELECT client_id, `date` AS visit_date,
                            SUBSTRING_INDEX(GROUP_CONCAT(encount_id ORDER BY FIELD(rhie_status, 1, 2, 3, 0)), ',', 1) AS encount_id,
                            CASE
                              WHEN SUM(rhie_status = 1) > 0 THEN 1
@@ -448,10 +765,11 @@ final class TransferDashboardModel
                            END AS rhie_status
                     FROM encounter_main
                     WHERE type = 'FULL_E_TRANSFER'
-                    GROUP BY client_id, DATE(`date`)
+                      AND `date` BETWEEN :enc_from AND :enc_to
+                    GROUP BY client_id, `date`
                 ) ft ON ft.client_id = r.client_id AND ft.visit_date = DATE(r.referral_date)
                 LEFT JOIN (
-                    SELECT client_id, DATE(`date`) AS visit_date,
+                    SELECT client_id, `date` AS visit_date,
                            SUBSTRING_INDEX(GROUP_CONCAT(encount_id ORDER BY FIELD(rhie_status, 1, 2, 3, 0)), ',', 1) AS encount_id,
                            CASE
                              WHEN SUM(rhie_status = 1) > 0 THEN 1
@@ -461,10 +779,11 @@ final class TransferDashboardModel
                            END AS rhie_status
                     FROM encounter_main
                     WHERE type = 'E_TRANSFER'
-                    GROUP BY client_id, DATE(`date`)
+                      AND `date` BETWEEN :enc_from AND :enc_to
+                    GROUP BY client_id, `date`
                 ) et ON et.client_id = r.client_id AND et.visit_date = DATE(r.referral_date)
                 LEFT JOIN (
-                    SELECT client_id, DATE(`date`) AS visit_date,
+                    SELECT client_id, `date` AS visit_date,
                            SUBSTRING_INDEX(GROUP_CONCAT(encount_id ORDER BY FIELD(rhie_status, 1, 2, 3, 0)), ',', 1) AS encount_id,
                            CASE
                              WHEN SUM(rhie_status = 1) > 0 THEN 1
@@ -474,7 +793,8 @@ final class TransferDashboardModel
                            END AS rhie_status
                     FROM encounter_main
                     WHERE type = 'VISIT_ENCOUNTER'
-                    GROUP BY client_id, DATE(`date`)
+                      AND `date` BETWEEN :enc_from AND :enc_to
+                    GROUP BY client_id, `date`
                 ) ve ON ve.client_id = r.client_id AND ve.visit_date = DATE(r.referral_date)";
     }
 
@@ -522,8 +842,39 @@ final class TransferDashboardModel
             'visit_rhie_status'        => $row['visit_rhie_status'] !== null && $row['visit_rhie_status'] !== ''
                 ? (int) $row['visit_rhie_status']
                 : null,
-            'ft_encount_id'            => $row['ft_encount_id'] ?? null,
-            'et_encount_id'            => $row['et_encount_id'] ?? null,
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    private function applyListFilters(
+        string &$sql,
+        array &$params,
+        ?int $type,
+        ?int $status,
+        ?int $rhieStatus,
+        ?string $upid
+    ): void {
+        if ($type !== null && $type > 0) {
+            $sql .= ' AND COALESCE(r.rhie_transfer_type, 2) = :type';
+            $params[':type'] = $type;
+        }
+        if ($status !== null && $status > 0) {
+            $sql .= ' AND r.referral_status = :status';
+            $params[':status'] = $status;
+        }
+        if ($rhieStatus !== null) {
+            if ($rhieStatus === -1) {
+                $sql .= ' AND ft.encount_id IS NULL';
+            } else {
+                $sql .= ' AND ft.rhie_status = :rhie_status';
+                $params[':rhie_status'] = $rhieStatus;
+            }
+        }
+        if ($upid !== null && trim($upid) !== '') {
+            $sql .= ' AND up.upid LIKE :upid';
+            $params[':upid'] = '%' . trim($upid) . '%';
+        }
     }
 }

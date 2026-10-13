@@ -50,8 +50,35 @@ if ($documentType !== 'TEMPID' && $documentNumber === '') {
   exit;
 }
 
+function hieGetCitizen($hieUrl, $user, $pass, $documentType, $documentNumber, $fosaid)
+{
+  $payload = json_encode([
+    'documentType'   => $documentType,
+    'documentNumber' => $documentNumber,
+    'fosaid'         => $fosaid,
+  ]);
+  $ch = curl_init(rtrim((string) $hieUrl, '/') . '/api/v1/citizens/getCitizen');
+  curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POST           => true,
+    CURLOPT_POSTFIELDS     => $payload,
+    CURLOPT_HTTPHEADER     => [
+      'Authorization: Basic ' . base64_encode($user . ':' . $pass),
+      'Content-Type: application/json',
+    ],
+    CURLOPT_CONNECTTIMEOUT => 3,
+    CURLOPT_TIMEOUT        => 5,
+    CURLOPT_SSL_VERIFYPEER => false,
+    CURLOPT_SSL_VERIFYHOST => false,
+  ]);
+  $response = curl_exec($ch);
+  curl_close($ch);
+  $decoded = json_decode((string) $response, true);
+  return is_array($decoded) ? $decoded : null;
+}
+
 // ===============================
-// 4. UPI → CLIENT REGISTRY
+// 4. UPI → CLIENT REGISTRY, then getCitizen by UPID
 // ===============================
 if ($documentType === 'UPI') {
 
@@ -79,10 +106,78 @@ if ($documentType === 'UPI') {
   $decoded = json_decode($response, true);
 
   if ($httpCode === 200 && isset($decoded['entry'][0]['resource'])) {
-    echo json_encode([
+    $resource = $decoded['entry'][0]['resource'];
+    $photo = null;
+
+    // Prefer FHIR photo if present
+    if (!empty($resource['photo'][0]['data'])) {
+      $photo = $resource['photo'][0]['data'];
+    } else {
+      // Enrich with getCitizen photo using NID from registry identifiers
+      $nidFromCr = '';
+      foreach ($resource['identifier'] ?? [] as $id) {
+        $system = strtoupper((string) ($id['system'] ?? ''));
+        $value = trim((string) ($id['value'] ?? ''));
+        if (($system === 'NID' || str_contains($system, 'NATIONAL')) && strlen($value) === 16) {
+          $nidFromCr = $value;
+          break;
+        }
+      }
+      if ($nidFromCr !== '') {
+        $photoPayload = json_encode([
+          'documentType'   => 'NID',
+          'documentNumber' => $nidFromCr,
+          'fosaid'         => $fosaid,
+        ]);
+        $chPhoto = curl_init($hie_url . '/api/v1/citizens/getCitizen');
+        curl_setopt_array($chPhoto, [
+          CURLOPT_RETURNTRANSFER => true,
+          CURLOPT_POST           => true,
+          CURLOPT_POSTFIELDS     => $photoPayload,
+          CURLOPT_HTTPHEADER     => [
+            'Authorization: Basic ' . base64_encode($hie_username . ':' . $hie_password),
+            'Content-Type: application/json',
+          ],
+          CURLOPT_CONNECTTIMEOUT => 3,
+          CURLOPT_TIMEOUT        => 5,
+          CURLOPT_SSL_VERIFYPEER => false,
+          CURLOPT_SSL_VERIFYHOST => false,
+        ]);
+        $photoResponse = curl_exec($chPhoto);
+        curl_close($chPhoto);
+        $photoDecoded = json_decode((string) $photoResponse, true);
+        if (($photoDecoded['status'] ?? '') === 'ok' && !empty($photoDecoded['data']['photo'])) {
+          $photo = $photoDecoded['data']['photo'];
+        }
+      }
+      // UPID itself can return the photo from getCitizen
+      if (!$photo && $documentNumber !== '') {
+        $upiCitizen = hieGetCitizen($hie_url, $hie_username, $hie_password, 'UPI', $documentNumber, $fosaid);
+        if (($upiCitizen['status'] ?? '') === 'ok' && !empty($upiCitizen['data']['photo'])) {
+          $photo = $upiCitizen['data']['photo'];
+        }
+      }
+    }
+
+    $out = [
       'status' => 'ok',
       'source' => 'CLIENT_REGISTRY',
-      'data'   => $decoded['entry'][0]['resource']
+      'data'   => $resource,
+    ];
+    if ($photo) {
+      $out['photo'] = $photo;
+    }
+    echo json_encode($out);
+    exit;
+  }
+
+  // Registry miss: the UPID can still pull the citizen photo from getCitizen
+  $upiCitizen = hieGetCitizen($hie_url, $hie_username, $hie_password, 'UPI', $documentNumber, $fosaid);
+  if (($upiCitizen['status'] ?? '') === 'ok' && !empty($upiCitizen['data'])) {
+    echo json_encode([
+      'status' => 'ok',
+      'source' => 'HIE',
+      'data'   => $upiCitizen['data'],
     ]);
     exit;
   }
