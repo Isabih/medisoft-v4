@@ -6,6 +6,8 @@ if (empty($_SESSION['name'])) {
 }
 $fromDefault = date('Y-m-d');
 $toDefault = date('Y-m-d');
+$tdCssVer = @filemtime(__DIR__ . '/css/transfers-dashboard.css') ?: time();
+$tdJsVer = @filemtime(__DIR__ . '/js/transfers-dashboard.js') ?: time();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -15,7 +17,8 @@ $toDefault = date('Y-m-d');
     <title>Transfers Dashboard — Medisoft</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="css/transfers-dashboard.css">
+    <link rel="stylesheet" href="css/transfers-dashboard.css?v=<?= (int) $tdCssVer ?>">
+    <link rel="stylesheet" href="../rhie-local/assets/css/upload-manager.css?v=<?= (int) (@filemtime(__DIR__ . '/../rhie-local/assets/css/upload-manager.css') ?: time()) ?>">
 </head>
 <body class="td-page">
 <div class="container-fluid px-3 px-lg-4">
@@ -28,6 +31,9 @@ $toDefault = date('Y-m-d');
             <div class="td-actions">
                 <a href="../applications1x.php" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-grid"></i> Services
+                </a>
+                <a href="../rhie-local/upload-manager.php" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-cloud-upload"></i> HIE Upload Manager
                 </a>
                 <a href="transfer_metrics.php" class="btn btn-primary btn-sm">
                     <i class="bi bi-bar-chart-line"></i> View Metrics
@@ -67,6 +73,14 @@ $toDefault = date('Y-m-d');
             <div class="td-card" style="--card-accent:#198754">
                 <div class="td-card-label">RHIE Uploaded</div>
                 <div class="td-card-value" id="cardRhieUploaded">0</div>
+            </div>
+            <div class="td-card" style="--card-accent:#0d6efd">
+                <div class="td-card-label">Avg time to HIE</div>
+                <div class="td-card-value" id="cardAvgUpload">—</div>
+            </div>
+            <div class="td-card" style="--card-accent:#6610f2">
+                <div class="td-card-label">Fastest / Slowest</div>
+                <div class="td-card-value" id="cardMinMaxUpload" style="font-size:1.1rem">—</div>
             </div>
             <div class="td-card" style="--card-accent:#d39e00">
                 <div class="td-card-label">RHIE Pending</div>
@@ -128,6 +142,10 @@ $toDefault = date('Y-m-d');
                 </select>
             </div>
             <div>
+                <label for="filterUpid">Search UPID</label>
+                <input type="text" id="filterUpid" class="form-control form-control-sm" placeholder="e.g. 123456-1234-1234">
+            </div>
+            <div>
                 <button type="button" id="applyFiltersBtn" class="btn btn-primary btn-sm">
                     <i class="bi bi-funnel"></i> Apply
                 </button>
@@ -155,6 +173,8 @@ $toDefault = date('Y-m-d');
                         <th>UPID</th>
                         <th>Type</th>
                         <th>Status</th>
+                        <th>RHIE Status</th>
+                        <th>Time to HIE</th>
                         <th>Destination</th>
                         <th>Provider</th>
                         <th class="no-print">Action</th>
@@ -165,6 +185,11 @@ $toDefault = date('Y-m-d');
             <div id="transfersEmpty" class="td-empty d-none">
                 <i class="bi bi-inbox display-4 d-block mb-2"></i>
                 No transfers found for the selected range.
+            </div>
+            <div id="transfersPager" class="td-pager no-print d-none">
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="btnTdPrev">Prev</button>
+                <span id="tdPageLabel" class="td-pager-label">Page 1</span>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="btnTdNext">Next</button>
             </div>
         </div>
     </div>
@@ -179,14 +204,47 @@ $toDefault = date('Y-m-d');
             </div>
             <div class="modal-body" id="transferDetailBody"></div>
             <div class="modal-footer no-print">
+                <button type="button" class="btn btn-outline-primary d-none" id="detailPreviewBtn">
+                    <i class="bi bi-eye me-1"></i>Preview form
+                </button>
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
 </div>
 
-<script>window.TRANSFER_DASHBOARD_BASE = "api/";</script>
+<div class="modal fade" id="transferPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="bi bi-file-earmark-medical me-2"></i>Transfer Preview</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="transferPreviewMeta" class="small text-muted mb-2"></div>
+                <div id="transferPreviewForm" class="xfer-paper" aria-label="External Transfer Form"></div>
+                <div id="transferPreviewPhotoWrap" class="d-none mt-4 text-center">
+                    <div class="d-inline-block p-3 border rounded bg-white shadow-sm">
+                        <img id="transferPreviewPhoto" alt="Citizen photo"
+                             style="width:220px;height:280px;object-fit:cover;background:#eee;display:block;border-radius:4px;">
+                        <div class="small text-muted mt-2">Citizen photo (National ID Registry)</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer no-print">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+  window.TRANSFER_DASHBOARD_BASE = "api/";
+  window.RHIE_UPLOAD_API = "../rhie-local/api/upload_manager_api.php";
+  window.FETCH_CITIZEN_URL = "../app/views/forms/fetch_citizen.php";
+  window.MOH_SEAL_URL = "../rhie-local/assets/img/moh.png";
+</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="js/transfers-dashboard.js"></script>
+<script src="js/transfers-dashboard.js?v=<?= (int) $tdJsVer ?>"></script>
 </body>
 </html>

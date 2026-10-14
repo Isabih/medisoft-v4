@@ -84,13 +84,19 @@ try {
         'transfert/api/collect_transfer_id.php', 'transfert/api/collect_all_transfer_ids.php',
         'rhie-local/config/full_transfer.php', 'rhie-local/config/services.php',
         'rhie-local/lib/RhieTransferCodeMaps.php', 'rhie-local/lib/RhieTransferIdHelper.php',
-        'rhie-local/lib/RhieFullTransferPayloadBuilder.php', 'rhie-local/lib/RhieFullTransferFormatter.php', 'rhie-local/lib/RhieHieClient.php',
+        'rhie-local/lib/RhieTransferUploadPolicy.php', 'rhie-local/lib/RhieExternalTransferFormView.php',
+        'rhie-local/lib/RhieFullTransferPayloadBuilder.php', 'rhie-local/lib/RhieFullTransferFormatter.php', 'rhie-local/lib/RhieFullTransferValidator.php', 'rhie-local/lib/RhieHieClient.php',
         'rhie-local/models/GetFullTransferEncounterModel.php', 'rhie-local/models/FullTransferEncounterUploadModel.php', 'rhie-local/models/UploadManagerModel.php',
         'rhie-local/controllers/UploadFullTransferEncounterController.php', 'rhie-local/controllers/UploadManagerController.php',
+        'rhie-local/services/RealtimeTransferService.php',
         'rhie-local/batches/master_batch.php', 'rhie-local/batches/upload_full_transfer_encounters_batch.php',
         'rhie-local/upload-manager.php', 'rhie-local/api/upload_manager_api.php',
         'rhie-local/assets/css/upload-manager.css', 'rhie-local/assets/js/upload-manager.js',
         'rhie-local/scripts/test_transfer_details_payload.php', 'rhie-local/scripts/audit_full_transfer_business_values.php',
+        'rhie-local/scripts/verify_transfer_independence.php',
+        'transfert/js/transfers-dashboard.js', 'app/views/forms/fetch_citizen.php', 'app/views/js/registration.js',
+        'transfert/deploy/setup.php', 'rhie-local/deploy/setup-etransfer.sh',
+        '.env.example',
         'usercontrolx.php', 'applications1x.php',
     ];
     $missingFiles = array_values(array_filter($files, fn($f) => !is_file($ROOT . '/' . $f)));
@@ -125,6 +131,27 @@ try {
             $data['hie']['needs_resync'] = $q("SELECT COUNT(*) FROM encounter_main WHERE type = 'FULL_E_TRANSFER' AND rhie_needs_resync = 1");
         }
     }
+
+    /* Transfer upload policy — project .env + full_transfer.php */
+    require_once $ROOT . '/rhie-local/lib/RhieTransferUploadPolicy.php';
+    $ftCfg = require $ROOT . '/rhie-local/config/full_transfer.php';
+    $envPath = $ROOT . '/.env';
+    $envText = is_readable($envPath) ? (string) file_get_contents($envPath) : '';
+    $envHasRequireVisit = (bool) preg_match('/^\s*RHIE_TRANSFER_REQUIRE_VISIT\s*=/m', $envText);
+    $envRequireVisitZero = (bool) preg_match('/^\s*RHIE_TRANSFER_REQUIRE_VISIT\s*=\s*0\b/m', $envText);
+    $envHasPartOf = (bool) preg_match('/^\s*RHIE_TRANSFER_INCLUDE_PARTOF\s*=/m', $envText);
+    $transferPolicy = [
+        'mode' => RhieTransferUploadPolicy::modeLabel(),
+        'require_visit' => RhieTransferUploadPolicy::requireVisitForUpload(),
+        'include_partof' => RhieTransferUploadPolicy::includePartOfInPayload(),
+        'independent' => !RhieTransferUploadPolicy::requireVisitForUpload(),
+        'config_require_visit' => (bool) ($ftCfg['require_visit_for_upload'] ?? true),
+        'config_include_partof' => (bool) ($ftCfg['include_partof_in_payload'] ?? true),
+        'project_env' => is_file($envPath),
+        'env_has_require_visit' => $envHasRequireVisit,
+        'env_independent' => $envRequireVisitZero || (!$envHasRequireVisit && empty($ftCfg['require_visit_for_upload'])),
+        'env_has_partof' => $envHasPartOf,
+    ];
 
     /* Linux service install */
     $server = ['os' => PHP_OS_FAMILY];
@@ -167,6 +194,7 @@ try {
         'tile'       => ['hie_uploads' => strpos($appSrc, 'rhie-local/upload-manager.php') !== false,
                          'transfers'   => strpos($appSrc, 'transfert/transfers_dashboard.php') !== false],
         'data'       => $data,
+        'transfer_policy' => $transferPolicy,
         'server'     => $server,
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $e) {

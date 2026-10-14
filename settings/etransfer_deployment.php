@@ -42,6 +42,7 @@ if (!$IS_WIN && function_exists('posix_geteuid') && function_exists('posix_getpw
 }
 $PHP_CLI = (!$IS_WIN && is_executable('/opt/lampp/bin/php')) ? '/opt/lampp/bin/php' : 'php';
 $DEPLOY  = $ROOT . '/rhie-local/deploy';
+$SETUP_ALL_SH = 'sudo bash ' . $DEPLOY . '/setup-etransfer.sh';
 $INSTALL = 'cd ' . $DEPLOY . ' && sudo RHIE_SERVICE_USER=' . $WEB_USER . ' RHIE_SERVICE_GROUP=' . $WEB_USER
          . ' RHIE_PHP_BINARY=' . $PHP_CLI . ' ./install-services.sh && sudo ./enable-services.sh';
 $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
@@ -79,6 +80,21 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
         </div>
 
         <div class="hz-dep">
+  <style>
+    #et .way-card { border: 1px solid var(--hz-border, #e5e7eb); border-radius: 12px; padding: 1rem 1.1rem; height: 100%; background: #fff; }
+    #et .way-card.primary { border-color: #2563eb; background: #f8fbff; }
+    #et .way-card h5 { margin-bottom: .35rem; }
+    #et .step-item { display: flex; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid #f3f4f6; }
+    #et .step-item:last-child { border-bottom: 0; }
+    #et .step-badge { flex: 0 0 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; background: #e5e7eb; color: #374151; }
+    #et .step-badge.ok { background: #dcfce7; color: #166534; }
+    #et .step-badge.todo { background: #fee2e2; color: #991b1b; }
+    #et .step-badge.warn { background: #fef3c7; color: #92400e; }
+    #et .step-body { flex: 1; min-width: 0; }
+    #et .step-body .st-title { font-weight: 600; font-size: 15px; }
+    #et .step-body .st-detail { font-size: 13px; color: #4b5563; margin-top: 2px; }
+    #et code.cmd { display: inline-block; background: #f3f4f6; color: #111827; padding: 2px 6px; border-radius: 4px; user-select: all; word-break: break-all; }
+  </style>
 
   <div id="et" class="pb-4">
 
@@ -99,6 +115,7 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
           <?php foreach ([
             ['db', 'Database', 'fa-server'], ['schema', 'New columns', 'fa-columns'], ['tables', 'New tables', 'fa-table'],
             ['migr', 'Migrations', 'fa-list-ol'], ['transfers', 'Transfers', 'fa-ambulance'], ['hie', 'Sent to HIE', 'fa-cloud-upload-alt'],
+            ['policy', 'Upload mode', 'fa-route'],
           ] as [$k, $label, $icon]): ?>
             <div class="col-6 col-md-4 col-lg-2 mb-3">
               <div class="tile wait" data-tile="<?= $k ?>">
@@ -111,6 +128,59 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
         </div>
 
         <pre id="et-log" class="bg-light border rounded p-2 mt-2 mb-0 d-none"></pre>
+      </div>
+    </div>
+
+    <div class="card shadow mb-3">
+      <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-magic"></i> Two easy ways to set up</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6 mb-3 mb-md-0">
+            <div class="way-card primary">
+              <h5><span class="badge badge-primary">Way 1</span> Setup all (safe)</h5>
+              <p class="small mb-2">
+                One click from this page. Applies database migrations (with backup),
+                writes independent-transfer flags to the project <code>.env</code>,
+                and creates log folders. <strong>No sudo.</strong>
+              </p>
+              <button type="button" id="et-setup-all" class="btn btn-primary btn-block">
+                <i class="fas fa-play-circle"></i> Setup all (safe)
+              </button>
+              <p class="small text-muted mb-0 mt-2">After this, finish Way 2 if sync services are not installed yet.</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="way-card">
+              <h5><span class="badge badge-dark">Way 2</span> One terminal command</h5>
+              <?php if ($IS_WIN): ?>
+                <p class="small mb-2">Windows: use Upload Manager to run batches (no systemd).</p>
+                <a class="btn btn-outline-dark btn-block" href="rhie-local/upload-manager.php" target="_blank" rel="noopener">Open Upload Manager</a>
+              <?php else: ?>
+                <p class="small mb-2">
+                  On the server, run once as root. Installs systemd units, starts
+                  <code>rhie-sync</code>, sets transfer flags, and creates logs.
+                </p>
+                <div class="mb-2">
+                  <code class="cmd"><?= $e($SETUP_ALL_SH) ?></code>
+                  <button type="button" class="btn btn-sm btn-link p-0 et-copy">copy</button>
+                </div>
+                <p class="small text-muted mb-0">Run Way 1 first so migrations have a database backup, then this command for services only.</p>
+              <?php endif; ?>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow mb-3">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-list-ol"></i> Guided steps</h5>
+        <span id="et-step-progress" class="small text-muted">—</span>
+      </div>
+      <div class="card-body" id="et-wizard">
+        <p class="text-muted mb-0"><i class="fas fa-spinner fa-spin"></i> Loading steps&hellip;</p>
       </div>
     </div>
 
@@ -143,7 +213,9 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
           <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="transfert/transfers_dashboard.php">Transfers dashboard (collect IDs)</a>
           <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="usercontrolx.php">User Control (staff licences)</a>
           <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="rhie-local/scripts/test_transfer_details_payload.php">Payload test (JSON)</a>
+          <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="rhie-local/scripts/verify_transfer_independence.php">Independence check</a>
           <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="transfert/deploy/summary.php">Summary (JSON)</a>
+          <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="transfert/deploy/setup.php?action=status">Setup status JSON</a>
           <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="transfert/deploy/migrate.php">Migrations - what would run</a>
           <?php if (!$IS_WIN): ?>
             <p class="small mb-1 mt-2">Sync services on this server (XAMPP for Linux: runs as <code><?= $e($WEB_USER) ?></code> with <code><?= $e($PHP_CLI) ?></code>):</p>
@@ -163,10 +235,15 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
   (function () {
     var SUMMARY = 'transfert/deploy/summary.php';
     var MIGRATE = 'transfert/deploy/migrate.php';
+    var SETUP = 'transfert/deploy/setup.php';
     var UPLOAD_API = 'rhie-local/api/upload_manager_api.php';
     var PAYLOAD_TEST = 'rhie-local/scripts/test_transfer_details_payload.php';
     var IS_WIN = <?= $IS_WIN ? 'true' : 'false' ?>;
-    var CMD = { install: <?= json_encode($INSTALL) ?>, restart: <?= json_encode($RESTART) ?>,
+    var CMD = { setupAll: <?= json_encode($SETUP_ALL_SH) ?>, install: <?= json_encode($INSTALL) ?>, restart: <?= json_encode($RESTART) ?>,
+                medisoftEnv: <?= json_encode(
+                    '(grep -q "^RHIE_TRANSFER_REQUIRE_VISIT=" ' . $ROOT . '/.env 2>/dev/null && sed -i.bak "s/^RHIE_TRANSFER_REQUIRE_VISIT=.*/RHIE_TRANSFER_REQUIRE_VISIT=0/" ' . $ROOT . '/.env) || echo "RHIE_TRANSFER_REQUIRE_VISIT=0" >> ' . $ROOT . '/.env; '
+                    . '(grep -q "^RHIE_TRANSFER_INCLUDE_PARTOF=" ' . $ROOT . '/.env 2>/dev/null && sed -i.bak "s/^RHIE_TRANSFER_INCLUDE_PARTOF=.*/RHIE_TRANSFER_INCLUDE_PARTOF=1/" ' . $ROOT . '/.env) || echo "RHIE_TRANSFER_INCLUDE_PARTOF=1" >> ' . $ROOT . '/.env'
+                ) ?>,
                 env: <?= json_encode('sudo mkdir -p /etc/rhie && sudo cp ' . $ROOT . '/rhie-local/systemd/rhie.env.example /etc/rhie/rhie.env') ?>,
                 locks: <?= json_encode('sudo mkdir -p ' . $ROOT . '/rhie-local/logs/locks && sudo chown -R ' . $WEB_USER . ':' . $WEB_USER . ' ' . $ROOT . '/rhie-local/logs'
                                       . ' && (grep -q "^RHIE_LOCK_DIR=" /etc/rhie/rhie.env || echo "RHIE_LOCK_DIR=' . $ROOT . '/rhie-local/logs/locks" | sudo tee -a /etc/rhie/rhie.env)'
@@ -176,6 +253,7 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
     var logEl = document.getElementById('et-log');
     var fixesEl = document.getElementById('et-fixes');
     var checksEl = document.getElementById('et-checks');
+    var wizardEl = document.getElementById('et-wizard');
     var autoDone = false, busy = false;
 
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -207,6 +285,57 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
     function list(a) { return a.slice(0, 6).join(', ') + (a.length > 6 ? ' +' + (a.length - 6) + ' more' : ''); }
     function n(v) { return Number(v || 0).toLocaleString(); }
 
+    function renderWizard(setupStatus, summary) {
+      var steps = (setupStatus && setupStatus.steps) || [];
+      if (!steps.length) {
+        wizardEl.innerHTML = '<p class="text-muted mb-0">Could not load setup steps.</p>';
+        return;
+      }
+      if (summary) {
+        steps.forEach(function (st) {
+          if (st.id === 'migrations') {
+            st.done = summary.state === 'ready';
+            st.detail = st.done ? 'All transfer migrations applied' : 'Click Setup all (safe) to apply with backup';
+          }
+        });
+      }
+      var doneN = 0, total = steps.length, html = '';
+      steps.forEach(function (st, i) {
+        var badge = 'todo', icon = String(i + 1);
+        if (st.done === true) { badge = 'ok'; icon = '<i class="fas fa-check"></i>'; doneN++; }
+        else if (st.done === null && st.id === 'verify') { badge = 'warn'; }
+        else if (st.done === null) { badge = ''; }
+        var actionHtml = '';
+        if (st.done === false && st.auto) {
+          actionHtml = '<button type="button" class="btn btn-sm btn-outline-primary mt-1 et-run-safe">Fix with Setup all</button>';
+        }
+        if (st.done === false && st.needs_sudo && !IS_WIN) {
+          actionHtml = cmd(CMD.setupAll);
+        }
+        if (st.id === 'hie_config' && st.done === false) {
+          actionHtml = '<span class="small">Edit <code>config/hie.php</code> on the server.</span>';
+        }
+        if (st.id === 'verify') {
+          actionHtml = link('rhie-local/upload-manager.php', 'Upload Manager') + ' · ' + link('transfert/transfers_dashboard.php', 'Transfers');
+        }
+        html += '<div class="step-item" data-step="' + esc(st.id) + '">'
+          + '<div class="step-badge ' + badge + '">' + icon + '</div>'
+          + '<div class="step-body"><div class="st-title">' + esc(st.title) + '</div>'
+          + '<div class="st-detail">' + esc(st.detail || '') + '</div>' + actionHtml + '</div></div>';
+      });
+      wizardEl.innerHTML = html;
+      document.getElementById('et-step-progress').textContent = doneN + ' / ' + total + ' complete';
+    }
+
+    function loadSetupStatus(summary) {
+      return getJSON(SETUP + '?action=status').then(function (st) {
+        renderWizard(st, summary);
+        return st;
+      }).catch(function (e) {
+        wizardEl.innerHTML = '<p class="text-danger mb-0">Setup status failed: ' + esc(e.message) + '</p>';
+      });
+    }
+
     /* ---------- database summary ---------- */
     function render(s) {
       fixesEl.innerHTML = ''; checksEl.innerHTML = '';
@@ -224,6 +353,11 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
       var h = d.hie || { uploaded: 0, pending: 0, error: 0 };
       tile('hie', h.error ? 'bad' : (h.pending || h.needs_resync ? 'mid' : 'ok'), n(h.uploaded), n(h.pending) + ' pending &middot; ' + n(h.error) + ' error' + (h.needs_resync ? ' &middot; ' + n(h.needs_resync) + ' resync' : ''));
 
+      var tp = s.transfer_policy || {};
+      if (tp.independent) tile('policy', 'ok', 'Independent', 'patient → transfer' + (tp.include_partof ? ' · partOf on' : ' · no partOf'));
+      else if (tp.mode) tile('policy', 'mid', 'Visit-first', 'patient → visit → transfer');
+      else tile('policy', 'wait', '&hellip;', 'checking');
+
       /* checks + fixes from the database */
       s.migrations.forEach(function (m) {
         check(m.done ? 'done' : 'todo', m.file.replace(/\.sql$/, ''), m.done ? 'applied' : 'missing: ' + esc(list(m.missing)));
@@ -240,6 +374,14 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
       if (d.no_transfer_id) fix('warn', '<strong>Transfer IDs:</strong> ' + n(d.no_transfer_id) + ' referral(s) have no transfer ID.', link('transfert/transfers_dashboard.php', 'Transfers dashboard &rarr; Collect all missing IDs'));
       if (h.error) fix('todo', '<strong>HIE uploads:</strong> ' + n(h.error) + ' transfer(s) failed to upload.', link('rhie-local/upload-manager.php', 'Open the Upload Manager (Preview, then Upload)'));
       if (h.needs_resync) fix('warn', '<strong>HIE uploads:</strong> ' + n(h.needs_resync) + ' transfer(s) changed since they were sent and need a resync.', link('rhie-local/upload-manager.php', 'Upload Manager &rarr; Upload pending now'));
+
+      if (tp.mode) {
+        check(tp.independent ? 'done' : 'warn', 'Transfer upload mode', esc(tp.mode));
+        check(tp.include_partof ? 'done' : 'warn', 'MoH payload partOf', tp.include_partof ? 'included' : 'omitted');
+        check(tp.project_env ? 'done' : 'warn', 'Project .env', tp.project_env ? (tp.env_has_require_visit ? 'RHIE_TRANSFER_* set' : 'present · using config defaults') : 'missing');
+        if (!tp.independent) fix('todo', '<strong>Still visit-first.</strong> Click Setup all (safe), or set:', cmd(CMD.medisoftEnv));
+        else if (!tp.env_has_require_visit && tp.project_env) fix('warn', '<strong>Pin independent mode in .env</strong> so it survives restarts:', cmd(CMD.medisoftEnv));
+      }
 
       if (!IS_WIN && s.server) {
         var units = s.server.units || {}, missing = Object.keys(units).filter(function (u) { return !units[u]; });
@@ -296,15 +438,22 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
     /* ---------- decide ---------- */
     function decide(s) {
       if (s.state === 'ready') {
-        setBanner('success', '<i class="fas fa-check-circle"></i> <strong>Database ready for E-transfer.</strong> All 5 transfer migrations are applied in <strong>' + esc(s.database) + '</strong>.');
-        loadLive(s); return;
+        var tp = s.transfer_policy || {};
+        var modeNote = tp.independent
+          ? ' Mode: <strong>independent</strong> (patient → transfer).'
+          : ' Mode: <strong>visit-first</strong> — click <em>Setup all (safe)</em>.';
+        setBanner('success', '<i class="fas fa-check-circle"></i> <strong>Database ready for E-transfer.</strong> All transfer migrations are applied in <strong>' + esc(s.database) + '</strong>.' + modeNote);
+        loadLive(s);
+        loadSetupStatus(s);
+        return;
       }
       if (s.state === 'blocked') {
         setBanner('danger', '<i class="fas fa-times-circle"></i> <strong>Medisoft tables are missing</strong> (' + esc(s.missing_base.join(', ')) + '). Nothing was changed.');
+        loadSetupStatus(s);
         return;
       }
       /* migrate - automatic, once per page load */
-      if (autoDone) { setBanner('danger', '<i class="fas fa-times-circle"></i> <strong>The migrations did not finish.</strong> See the log below.'); loadLive(s); return; }
+      if (autoDone) { setBanner('danger', '<i class="fas fa-times-circle"></i> <strong>The migrations did not finish.</strong> See the log below.'); loadLive(s); loadSetupStatus(s); return; }
       autoDone = true; busy = true;
       setBanner('info', '<i class="fas fa-spinner fa-spin"></i> ' + (s.migrations.length - s.migrations.filter(function (m) { return m.done; }).length) + ' transfer migration(s) not applied - backing up, then applying them&hellip;');
       logEl.innerHTML = ''; log('backing up referral, referral_feedback, users and applying the migrations…');
@@ -317,6 +466,35 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
         .then(function () { busy = false; load(); });
     }
 
+    function runSetupAll() {
+      if (busy) return;
+      busy = true;
+      var btn = document.getElementById('et-setup-all');
+      if (btn) btn.disabled = true;
+      setBanner('info', '<i class="fas fa-spinner fa-spin"></i> <strong>Setup all (safe)</strong> running&hellip;');
+      logEl.classList.remove('d-none'); logEl.innerHTML = '';
+      log('1/2 Migrations…');
+      getJSON(MIGRATE + '?run=yes').then(function (r) {
+        if (r.backup) log('  backup: ' + (r.backup.file || 'ok'), 'done');
+        (r.files || []).forEach(function (f) { log('  ' + f.file + ' - ' + (f.ok ? 'OK' : 'FAIL'), f.ok ? 'done' : 'todo'); });
+        if (!r.ok) throw new Error(r.error || 'migrate failed');
+        log('2/2 .env flags + log folders…');
+        return getJSON(SETUP + '?action=run_safe&confirm=yes');
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.error || 'setup failed');
+        if (r.results && r.results.env) log('  .env: ' + ((r.results.env.changed || []).join(', ') || 'unchanged'), 'done');
+        if (r.results && r.results.logs) log('  logs: ' + (r.results.logs.created && r.results.logs.created.length ? 'created' : 'already present'), 'done');
+        log('Policy: ' + (r.policy || ''), 'done');
+        log('Done. If sync services are missing, run Way 2 (terminal).', 'done');
+        setBanner('success', '<i class="fas fa-check-circle"></i> <strong>Safe setup finished.</strong> ' + esc(r.next || 'Refresh and complete Way 2 if needed.'));
+      }).catch(function (e) {
+        log('FAILED: ' + e.message, 'todo');
+        setBanner('danger', '<i class="fas fa-times-circle"></i> Setup failed: ' + esc(e.message));
+      }).then(function () {
+        busy = false; if (btn) btn.disabled = false; autoDone = false; load();
+      });
+    }
+
     function load() {
       if (busy) return;
       getJSON(SUMMARY).then(function (s) {
@@ -327,11 +505,15 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
 
     root.addEventListener('click', function (ev) {
       var c = ev.target.closest('.et-copy');
-      if (!c) return;
-      var txt = c.previousElementSibling.textContent;
-      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
-        .then(function () { c.textContent = 'copied'; }).catch(function () { window.prompt('Copy this command:', txt); });
+      if (c) {
+        var txt = c.previousElementSibling.textContent;
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+          .then(function () { c.textContent = 'copied'; }).catch(function () { window.prompt('Copy this command:', txt); });
+        return;
+      }
+      if (ev.target.closest('.et-run-safe')) runSetupAll();
     });
+    document.getElementById('et-setup-all').addEventListener('click', runSetupAll);
     document.getElementById('et-refresh').addEventListener('click', function () { autoDone = false; logEl.classList.add('d-none'); load(); });
     load();
   })();
