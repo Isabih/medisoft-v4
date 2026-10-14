@@ -66,6 +66,11 @@ if ($hz_sb_maternity) {           // 6 Oct 2026: one Maternity menu, one page pe
         ],
         'links' => ['kwivuza'],
     ];
+    /* Dentistry (14 Oct 2026): the read-only tariff gap list for management (PLANS/08-dental §2.2, D1) */
+    if ($hz_sb_adult && function_exists('hz_is_dental_service') && hz_is_dental_service($service)) {
+        $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'dn-tarif-gap.php?service=' . (int) $service, 'icon' => 'report',
+            'text' => 'Dental tariff gap', 'active' => $hz_page === 'dn-tarif-gap.php'];
+    }
 }
 
 /* ---- the icons (20×20 line icons from css/hearts.css .hz-nav svg) and the links out --------- */

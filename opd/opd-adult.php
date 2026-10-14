@@ -131,6 +131,14 @@ $hz_rules_label = $hz_years === null ? 'Age unknown: HR, RR, BP not graded'
 
 $hz_shell = '../care/';   // the shared shell (worklist, care modal, styles, APIs) lives in care/
 $hz_adult = true;
+/* Dentistry (PLANS/08-dental, 14 Oct 2026): same page, care-modal profile 'dental' -- the adult profile
+   plus the dental delta (markup sections/dental.php, behaviour ../care/js/dental-modal.js). */
+$hz_dental = hz_is_dental_service($service);
+$hz_dn_catalogue = null;
+if ($hz_dental) {
+	$hz_dn_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/dn-catalogue.json'), true);
+	if (!is_array($hz_dn_catalogue)) $hz_dental = false;   // no catalogue: fall back to the adult profile rather than half a dental one
+}
 $hz_module = 'OPD Module';
 $hz_wl = ['title' => ($hz_svc_url_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_url_name))) : 'OPD') . ' worklist'];
 $date_opd = $date;
@@ -177,6 +185,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
 	<link rel="stylesheet" href="../care/css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=1"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
@@ -684,6 +693,8 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					})();
 				</script>
 
+				<?php if ($hz_dental) require __DIR__ . '/sections/dental.php'; ?>
+
 				<!-- ===== Care modal ===== -->
 				<div class="hz-care" id="hzCare" hidden>
 					<div class="hz-care-dialog" role="dialog" aria-modal="true" aria-labelledby="hzCareTitle">
@@ -701,7 +712,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</div>
 				<?php
 				$hz_care = [
-					'profile'     => 'adult',
+					'profile'     => $hz_dental ? 'dental' : 'adult',
 					'clientId'    => (int) $code,
 					'service'     => (int) $service,
 					'serviceName' => $hz_svc_url_name !== '' ? $hz_svc_url_name : $service_name,
@@ -731,9 +742,13 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				];
 				?>
 				<script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
-				<script src="../care/js/care-rules.js?v=1"></script>
-				<script src="../care/js/care-profiles.js?v=1"></script>
-				<script src="../care/js/care-modal.js?v=36"></script>
+				<?php if ($hz_dental): ?>
+				<script>window.HZ_DN_CATALOGUE = <?= json_encode($hz_dn_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+				<?php endif; ?>
+				<script src="../care/js/care-rules.js?v=2"></script>
+				<script src="../care/js/care-profiles.js?v=2"></script>
+				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=1"></script><?php endif; ?>
+				<script src="../care/js/care-modal.js?v=37"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->

@@ -115,5 +115,46 @@
         }
     };
 
-    window.HZ_RULES = { bands: HZ_BANDS, bandForDays: hzBandForDays, limits: HZ_VITAL_LIMITS, iitt: HZ_IITT, anc: HZ_ANC, maternity: HZ_MAT };
+    /* Dentistry (14 Oct 2026, PLANS/08-dental §2.1). Built from care/config/dn-catalogue.json, which the
+       page inlines as window.HZ_DN_CATALOGUE (opd/opd-adult.php, Dentistry only) and which PHP also reads
+       (app/models/dental/DentalRules.php): FDI lists with all four quadrants, eBuzima's age bands (pending
+       the dentist), the dental-act / per-quadrant / per-arch / filling rules. The SERVER re-validates every
+       save; these only drive the selector. null when the page did not inline the catalogue. */
+    var HZ_DENTAL = (function (cat) {
+        if (!cat || !cat.fdi || !cat.act_rules) return null;
+        var flat = function (d) { var o = []; Object.keys(cat.fdi[d] || {}).forEach(function (q) { o = o.concat(cat.fdi[d][q]); }); return o; };
+        var re = function (p) { return new RegExp(p, 'i'); };
+        var R = cat.act_rules;
+        return {
+            catalogue: cat,
+            fdi: cat.fdi,
+            permanent: flat('permanent'), primary: flat('primary'),
+            isValidTooth: function (t) { t = Number(t); return this.permanent.indexOf(t) !== -1 || this.primary.indexOf(t) !== -1; },
+            /* 'primary' | 'mixed' | 'permanent' | 'unknown'; bands unconfirmed → the other dentition stays one click away */
+            bandForAge: function (y) {
+                if (y === null || y === undefined || y === '' || isNaN(y) || y < 0) return 'unknown';
+                var b = cat.age_bands.bands.filter(function (x) { return y >= x.min_years && (x.max_years_exclusive === null || y < x.max_years_exclusive); })[0];
+                return b ? b.code : 'unknown';
+            },
+            bandsConfirmed: !!(cat.age_bands && cat.age_bands.confirmed),
+            isDentalAct: function (name, speciality) {
+                var sp = String(speciality || '').trim();
+                if (sp) return R.dental_specialities.some(function (d) { return d.toLowerCase() === sp.toLowerCase(); });
+                return re(R.dental_name_pattern).test(name || '');
+            },
+            unitOf: function (name) { return re(R.per_quadrant_pattern).test(name) ? 'quadrant' : (re(R.per_arch_pattern).test(name) ? 'arch' : 'tooth'); },
+            takesSurface: function (name) { return this.unitOf(name) === 'tooth' && re(R.filling_pattern).test(name); },
+            surfaces: R.surfaces, arches: R.arches,
+            /* "36 MO, 46" · "Q1, Q4" · "upper, lower" — same text as ToothModel::label() */
+            label: function (items) {
+                return (items || []).map(function (i) {
+                    if (i.tooth !== null && i.tooth !== undefined) return i.tooth + (i.surface ? ' ' + i.surface : '');
+                    if (i.quadrant !== null && i.quadrant !== undefined) return 'Q' + i.quadrant;
+                    return Number(i.arch) === 1 ? 'upper' : 'lower';
+                }).join(', ');
+            }
+        };
+    })(window.HZ_DN_CATALOGUE);
+
+    window.HZ_RULES = { bands: HZ_BANDS, bandForDays: hzBandForDays, limits: HZ_VITAL_LIMITS, iitt: HZ_IITT, anc: HZ_ANC, maternity: HZ_MAT, dental: HZ_DENTAL };
 })();

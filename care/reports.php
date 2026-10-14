@@ -16,7 +16,7 @@ if (isset($_SESSION['timeout']) && (time() - $_SESSION['timeout']) > $idletime) 
 $_SESSION['timeout'] = time();
 
 $date = date('Y-m-d');
-$tab  = isset($_GET['tab']) && in_array($_GET['tab'], ['daily', 'hmis', 'diag'], true) ? $_GET['tab'] : 'daily';
+$tab  = isset($_GET['tab']) && in_array($_GET['tab'], ['daily', 'hmis', 'diag', 'dental'], true) ? $_GET['tab'] : 'daily';
 
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
@@ -58,6 +58,16 @@ $hz_rp = $hz_adult ? [
     'scope'    => 'PCIME visits',
     'file'     => 'pcime',
 ];
+/* Dentistry (14 Oct 2026, PLANS/08-dental §6 phase 5): one more tab, the Dental register. No dental
+   HMIS tab: the Dentistry HMIS section is not established (decision D8). */
+$hz_dental = $hz_adult && hz_is_dental_service($service);
+if ($hz_dental) {
+    $hz_rp['dental'] = true;
+    $hz_rp['sub']['dental'] = 'Dental register: acts with teeth, follow-up and next RDV';
+    $hz_rp['tabtitle']['dental'] = 'Every dental visit with the dental acts and the teeth they were done on';
+} elseif ($tab === 'dental') {
+    $tab = 'daily';
+}
 $hz_wl = ['title' => $hz_adult ? $hz_svc_pretty . ' worklist' : 'IMCI worklist'];   // sidebar link title
 $hz_module = $hz_adult ? 'OPD Module' : 'PCIME Module';                            // navbar / sidebar
 $hz_nav_title = 'Reports';                                                          // navbar page name
@@ -104,6 +114,10 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9M8 16V5M12 16v-6M16 16V7"/><path d="M3 17h14"/></svg><span>HMIS</span></button>
                         <button type="button" data-t="diag" role="tab" aria-selected="false" title="<?= htmlspecialchars($hz_rp['tabtitle']['diag']) ?>">
                             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h8M4 14h5"/><circle cx="14.5" cy="13.5" r="2.6"/><path d="m16.4 15.4 1.6 1.6"/></svg><span>By diagnosis</span></button>
+                        <?php if ($hz_dental): ?>
+                        <button type="button" data-t="dental" role="tab" aria-selected="false" title="<?= htmlspecialchars($hz_rp['tabtitle']['dental']) ?>">
+                            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5c-1.7 0-3 1.4-3 3.4 0 2.5 1 4.2 1.7 6.7.4 1.7.8 3.4 1.9 3.4 1.3 0 1.2-2.8 1.9-4.2.3-.7 1.3-.7 1.7 0 .7 1.4.6 4.2 1.9 4.2 1.1 0 1.5-1.7 1.9-3.4.7-2.5 1.7-4.2 1.7-6.7 0-2-1.3-3.4-3-3.4-1.5 0-2.4.8-4.2.8S7.5 3.5 6 3.5z"/></svg><span>Dental register</span></button>
+                        <?php endif; ?>
                     </nav>
                     <p class="hz-rp-h1-sub" id="hzRpSub" hidden></p>
                     <div class="hz-rp-head-a">
@@ -176,6 +190,38 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                         <div class="hz-rp-reg" id="hzDReg" hidden></div>
                     </div>
                 </section>
+
+                <?php if ($hz_dental): ?>
+                <section class="hz-rp-panel" data-p="dental" hidden>
+                    <div class="hz-rp-bar">
+                        <div class="hz-rp-fld">
+                            <span class="hz-rp-fld-l">Period</span>
+                            <div class="hz-rp-fld-c">
+                                <label class="hz-wl-date"><span>From</span><input type="date" id="hzNFrom" value="<?= $date ?>"></label>
+                                <span class="hz-rp-to">to</span>
+                                <label class="hz-wl-date"><span>To</span><input type="date" id="hzNTo" value="<?= $date ?>"></label>
+                                <div class="hz-rp-quick" id="hzNQuick">
+                                    <button type="button" class="hz-chip" data-q="today">Today</button>
+                                    <button type="button" class="hz-chip" data-q="week">This week</button>
+                                    <button type="button" class="hz-chip" data-q="month">This month</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="hz-btn hz-btn-primary hz-rp-run" id="hzNRun"><i class="fas fa-play"></i> Run report</button>
+                    </div>
+                    <div class="hz-wl-panel hz-rp-block">
+                        <div class="hz-wl-listhead">
+                            <div class="hz-rp-kpis" id="hzNKpis"></div>
+                            <span class="hz-rp-cap" id="hzNCaption">Choose a period, then run the register</span>
+                            <div class="hz-rp-head-r">
+                                <div class="hz-wl-searchwrap hz-rp-find" id="hzNFindWrap" hidden><svg class="hz-wl-searchico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.4"/><path d="m12.8 12.8 4 4"/></svg><input type="search" id="hzNFind" class="hz-wl-search" autocomplete="off" spellcheck="false" placeholder="Find a patient, act, tooth, diagnosis…" aria-label="Filter the dental register"><kbd class="hz-wl-kbd">/</kbd><button type="button" class="hz-wl-clear" id="hzNFindClear" hidden aria-label="Clear the filter">&times;</button></div>
+                            </div>
+                        </div>
+                        <div class="hz-rp-scroll" id="hzNBody"></div>
+                    </div>
+                    <p class="hz-rp-note">One line per visit in the <?= htmlspecialchars($hz_rp['label']) ?> queue. Patient, age, catchment, final diagnosis, medicines and outcome are the daily register's; New / follow-up comes from the queue (an earlier <?= htmlspecialchars($hz_rp['label']) ?> visit); dental acts are the act lines on the visit's bill, with the teeth recorded on each (removed lines are struck through). A dash means not recorded or not known, never zero. There is no dental HMIS tab yet: the Dentistry HMIS section has not been established.</p>
+                </section>
+                <?php endif; ?>
 
                 <section class="hz-rp-panel" data-p="hmis" hidden>
                     <div class="hz-rp-bar">
@@ -311,6 +357,6 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
     </div>
 
     <script>window.HZ_RP = { user: <?= json_encode($hz_user, JSON_UNESCAPED_UNICODE) ?>, profile: <?= json_encode($hz_rp, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, tab: <?= json_encode($tab) ?> };</script>
-    <script src="js/reports.js?v=1"></script>
+    <script src="js/reports.js?v=2"></script>
 </body>
 </html>
