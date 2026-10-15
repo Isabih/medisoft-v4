@@ -12,6 +12,7 @@ $umJsVer = @filemtime(__DIR__ . '/assets/js/upload-manager.js') ?: time();
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HIE Transfer Upload Manager</title>
   <link rel="stylesheet" href="assets/css/upload-manager.css?v=<?= (int) $umCssVer ?>">
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
   <div class="um-app">
@@ -21,6 +22,7 @@ $umJsVer = @filemtime(__DIR__ . '/assets/js/upload-manager.js') ?: time();
         <p class="um-sub">Track FULL_E_TRANSFER create/update · today’s queue · start sync</p>
       </div>
       <div class="um-topbar-actions">
+          <span data-ms-lang-slot></span>
         <a class="um-link" href="ops-dashboard.php">Ops Dashboard</a>
         <a class="um-link" href="../transfert/transfers_dashboard.php">Transfers</a>
         <span id="connBadge" class="um-badge offline">Checking…</span>

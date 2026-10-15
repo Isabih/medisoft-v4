@@ -48,6 +48,7 @@ if (isset($_SESSION['timeout'])) {
       font-size: 1.2em;
     }
   </style>
+<?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 <!-- style="background-color: red;" -->
 

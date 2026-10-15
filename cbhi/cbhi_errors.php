@@ -313,6 +313,7 @@ $total_errors = $missing_consult_count + $lab_without_consult_count + $duplicate
         .summary-label { font-size: 14px; color: #94a3b8; margin-bottom: 8px; font-weight: 500; }
         .summary-value { font-size: 36px; font-weight: 800; }
     </style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
     <div class="sidebar">
@@ -327,6 +328,7 @@ $total_errors = $missing_consult_count + $lab_without_consult_count + $duplicate
             <?= cbhi_nav_links('errors') ?>
         </div>
         <div class="sidebar-footer">
+            <span data-ms-lang-slot></span>
             <a href="../logout.php" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
     </div>

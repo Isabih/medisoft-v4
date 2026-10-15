@@ -8,5 +8,6 @@
     <link rel="icon" href="favicon.ico">
     <script defer src="assets/js/s.js"></script>
     <link href="assets/css/style.css" rel="stylesheet">
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 <body>

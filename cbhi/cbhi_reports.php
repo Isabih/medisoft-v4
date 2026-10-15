@@ -345,6 +345,7 @@ $top_providers_res = mysqli_query($link, $top_providers_sql);
         .badge-success { background: #f0fdf4; color: #15803d; }
         .badge-danger { background: #fee2e2; color: #991b1b; }
     </style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
     <div class="sidebar">
@@ -359,6 +360,7 @@ $top_providers_res = mysqli_query($link, $top_providers_sql);
             <?= cbhi_nav_links('reports') ?>
         </div>
         <div class="sidebar-footer">
+            <span data-ms-lang-slot></span>
             <a href="../logout.php" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
     </div>

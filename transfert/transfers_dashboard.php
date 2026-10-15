@@ -19,6 +19,7 @@ $tdJsVer = @filemtime(__DIR__ . '/js/transfers-dashboard.js') ?: time();
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="css/transfers-dashboard.css?v=<?= (int) $tdCssVer ?>">
     <link rel="stylesheet" href="../rhie-local/assets/css/upload-manager.css?v=<?= (int) (@filemtime(__DIR__ . '/../rhie-local/assets/css/upload-manager.css') ?: time()) ?>">
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body class="td-page">
 <div class="container-fluid px-3 px-lg-4">
@@ -38,6 +39,7 @@ $tdJsVer = @filemtime(__DIR__ . '/js/transfers-dashboard.js') ?: time();
                 <a href="transfer_metrics.php" class="btn btn-primary btn-sm">
                     <i class="bi bi-bar-chart-line"></i> View Metrics
                 </a>
+                <span data-ms-lang-slot></span>
             </div>
         </header>
 
