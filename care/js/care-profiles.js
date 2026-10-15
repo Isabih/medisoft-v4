@@ -179,5 +179,26 @@
     return P;
     };
 
+    /* Dentistry (service 9, 14 Oct 2026, PLANS/08-dental §6 phase 3). The adult profile unchanged (same
+       screening, IITT limits, fever todo, outcome), plus the dental delta. The dental steps themselves —
+       History (shared), Oral examination, Presumptive diagnosis, Follow-up & next visit, the tooth selector
+       under Acts, HIV detail under Screening, action taken / education — are built by care/js/dental-modal.js
+       (window.HZ_DENTAL_UI) from the markup in opd/sections/dental.php, through the engine's optional hooks.
+       The vitals gate keeps the adult rule: every step but the first two and the last two. */
+    PROFILES.dental = function (ctx) {
+        var P = PROFILES.adult(ctx);
+        var UI = window.HZ_DENTAL_UI;
+        if (!UI || !ctx.rules.dental) throw new Error('care-profiles.js: the dental profile needs js/dental-modal.js and the dental catalogue (window.HZ_DN_CATALOGUE).');
+        var adultTodo = P.todo;
+        P.doneText = 'Vitals, complaint, fever history, diagnosis, outcome and the dental follow-up are recorded.';
+        P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
+        P.extend = function (x) { UI.extend(x, ctx); };
+        P.stepIcons = UI.stepIcons;
+        P.gateRange = function (total) { return [3, total - 2]; };
+        P.invoiceNote = function (line) { return UI.invoiceNote(line); };
+        P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
+        return P;
+    };
+
     window.HZ_CARE_PROFILES = PROFILES;
 })();

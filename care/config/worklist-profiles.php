@@ -10,12 +10,22 @@
  * js/worklist.js never tests a service id.
  *
  * Keys: title · label · one/many (wording) · care (consultation page) · fiche (nurse form) ·
- *       groups[] {k, label, hint, dot?} · vitals[] [label, key, unit] · clear / clearHint (optional).
+ *       groups[] {k, label, hint, dot?} · vitals[] [label, key, unit] · clear / clearHint (optional) ·
+ *       extra / extraLabel (optional: per-patient chips merged client-side; Dentistry).
  * Reads/writes: nothing.
  */
 
-function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty): array
+function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false): array
 {
+    /* Dentistry (14 Oct 2026, PLANS/08-dental §6 phase 4): the adult profile unchanged (adult triage
+       kept) + 'extra', a read-only endpoint whose per-patient chips (new / follow-up, next RDV) the
+       worklist merges client-side, so api/worklist.php is untouched. */
+    if ($dental && $adult) {
+        return hz_worklist_profile(false, false, true, $svcPretty) + [
+            'extra'      => 'api/dn_worklist_extra.php',
+            'extraLabel' => 'dental follow-up',
+        ];
+    }
     return $maternity ? [
         'title'   => 'Maternity worklist',
         'label'   => 'Maternity · labour & delivery',

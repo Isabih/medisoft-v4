@@ -319,7 +319,7 @@
                     '<td class="hz-wl-tok">' + queueCell(r) + '</td>' +
                     '<td class="hz-wl-p"><b>' + esc(r.name) + '</b>' +
                         '<em>' + esc(r.upid || ('Code ' + r.client_id)) + (r.sex ? ' · ' + esc(r.sex) : '') +
-                        (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em></td>' +
+                        (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em>' + extraCell(r) + '</td>' +
                     '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                         '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
                     '<td>' + vitalsCell(r) + '</td>' +
@@ -386,6 +386,39 @@
         if (document.visibilityState === 'visible') { clearTimeout(poll.timer); tick(); }
     });
 
+    /* Profile 'extra' (Dentistry, 14 Oct 2026): per-patient chips from a read-only endpoint, merged here so
+       api/worklist.php is untouched. A failed or partial read shows no chip -- never a made-up one. */
+    var extra = { date: null, rows: {}, available: false, sig: '' };
+    function loadExtra(date) {
+        if (!WL.extra) return;
+        fetch(base_url + WL.extra + '?service=' + SERVICE + '&date=' + encodeURIComponent(date))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (!d || d.status !== 'success') throw new Error(d && d.message ? d.message : 'bad');
+                var sig = JSON.stringify(d.rows) + d.available;
+                if (extra.date === date && extra.sig === sig) return;
+                extra = { date: date, rows: d.rows || {}, available: !!d.available, sig: sig };
+                var y = window.scrollY; draw(); window.scrollTo(0, y);
+            })
+            .catch(function (e) {
+                extra = { date: date, rows: {}, available: false, sig: '' };
+                if (window.console) console.warn('worklist: ' + (WL.extraLabel || 'extra') + ' chips not loaded (' + e.message + ')');
+            });
+    }
+    function extraCell(r) {
+        if (!WL.extra || extra.date !== dateEl.value) return '';
+        var x = extra.rows[r.client_id]; if (!x) return '';
+        var out = x.kind === 'followup'
+            ? '<span class="hz-badge hz-badge-info" title="Last ' + esc(WL.label) + ' visit ' + esc(x.previous_visit || '') + '">Follow-up</span>'
+            : '<span class="hz-badge hz-badge-muted" title="No earlier ' + esc(WL.label) + ' visit on record">New</span>';
+        if (x.rdv_expected) {
+            var st = { on_time: ['hz-badge-success', 'on time'], late: ['hz-badge-warning', 'came late'], early: ['hz-badge-info', 'came early'] }[x.rdv_expected_state] || ['hz-badge-muted', ''];
+            out += '<span class="hz-badge ' + st[0] + '" title="RDV given at the last visit">RDV ' + esc(x.rdv_expected) + (st[1] ? ' · ' + st[1] : '') + '</span>';
+        }
+        if (x.rdv_set) out += '<span class="hz-badge hz-badge-muted" title="Next RDV recorded today">Next RDV ' + esc(x.rdv_set) + '</span>';
+        return '<span class="hz-wl-xchips">' + out + '</span>';
+    }
+
     function load(opts) {
         opts = opts || {};
         if (!opts.silent) {
@@ -403,7 +436,7 @@
 
                 var sig = sigOf(d);
                 if (opts.silent) {
-                    if (sig === poll.sig) { refreshWaits(); return; }   // nothing moved
+                    if (sig === poll.sig) { refreshWaits(); loadExtra(dateEl.value); return; }   // nothing moved (extra chips can still change)
                     if (busy()) { poll.pending = true; return; }        // wait for them to finish
                 }
                 poll.sig = sig;
@@ -429,6 +462,7 @@
                 } else {
                     draw();
                 }
+                loadExtra(dateEl.value);
             })
             .catch(function () {
                 if (opts.silent) {

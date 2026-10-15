@@ -14,6 +14,7 @@
 <link href="assets/css/pages.css?v=20260903k" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=20260903g" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260901a" rel="stylesheet"/>
+<link href="assets/css/registry.css?v=20261014a" rel="stylesheet"/>
 </head>
 <body>
 <!-- ===== Topbar ===== -->
@@ -54,6 +55,10 @@
 <div class="nav-item" data-page="FpList">
 <span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path><circle cx="2.5" cy="6" r="0.6"></circle><circle cx="2.5" cy="12" r="0.6"></circle><circle cx="2.5" cy="18" r="0.6"></circle></svg></span>
       FP List
+    </div>
+<div class="nav-item" data-page="FpRegistrations">
+<span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6s4.9 1.6 5.5 4.6"></path><path d="M18 8v6"></path><path d="M15 11h6"></path></svg></span>
+      FP Registrations
     </div>
 <div class="nav-item" data-page="Appointments">
 <span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 10h18"></path><path d="M8 2v4"></path><path d="M16 2v4"></path></svg></span>
@@ -446,6 +451,75 @@
 <div class="pagination">
 <div></div>
 <div class="pager" id="fpl-pager"></div>
+</div>
+</div>
+</div>
+<!-- =============== FP REGISTRATIONS ================== -->
+<div class="page hidden" id="page-fp-registrations">
+<div class="page-header">
+<div class="page-title">
+<h1>FP Registrations</h1>
+<p>Clients registered directly in the Family Planning module · click a card to filter the list.</p>
+</div>
+<div class="page-actions">
+<button class="btn btn-blue" id="open-register-client" type="button"><span class="icon" data-icon="plus"></span> Register new client</button>
+</div>
+</div>
+<div class="method-chip-strip" id="fpr-cards"></div>
+<div class="panel">
+<div class="panel-header">
+<h2>Registered clients</h2>
+<span class="panel-chip" id="fpr-summary">-</span>
+</div>
+<div class="toolbar">
+<div class="search">
+<span class="icon" data-icon="search"></span>
+<input id="fpr-search" placeholder="Search name, code, ID, UPID, phone..."/>
+</div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpr-status" style="padding-right:30px;">
+<option value="all">Status: All</option>
+<option value="Active">Active</option>
+<option value="Discharged">Discharged</option>
+</select>
+</div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpr-period" style="padding-right:30px;">
+<option value="">Period: All time</option>
+<option value="1">Today</option>
+<option value="7">Last 7 days</option>
+<option value="30">Last 30 days</option>
+</select>
+</div>
+<div style="flex:1;"></div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpr-pagesize" style="padding-right:30px;">
+<option value="10">10 / page</option>
+<option value="25">25 / page</option>
+<option value="50">50 / page</option>
+</select>
+</div>
+</div>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Registered</th>
+<th>Client</th>
+<th>Age</th>
+<th>Sex</th>
+<th>ID / UPID</th>
+<th>Phone</th>
+<th>Address</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="fpr-body"></tbody>
+</table>
+</div>
+<div class="pagination">
+<div></div>
+<div class="pager" id="fpr-pager"></div>
 </div>
 </div>
 </div>
@@ -1460,12 +1534,14 @@
 <script src="assets/js/api.js?v=20260904b"></script>
 <script src="assets/js/integration.js?v=20260903k"></script>
 <script src="assets/js/helpers.js?v=20260903d"></script>
-<script src="assets/js/navigation.js?v=20260901a"></script>
+<script src="assets/js/navigation.js?v=20261014a"></script>
 <script src="assets/js/modals.js?v=20260903j"></script>
 <script src="assets/js/followup-actions.js?v=20260901g"></script>
 <script src="assets/js/worklist.js?v=20260901f"></script>
 <script src="assets/js/dashboard.js?v=20260903b"></script>
-<script src="assets/js/fp-list.js?v=20260901f"></script>
+<script src="assets/js/fp-list.js?v=20261014a"></script>
+<script src="assets/js/fp-register.js?v=20261014a"></script>
+<script src="assets/js/fp-registrations.js?v=20261014a"></script>
 <script src="assets/js/reports.js?v=20260905a"></script>
 <script src="assets/js/eligibility.js?v=20260901a"></script>
 <script src="assets/js/consultation.js?v=20260904b"></script>

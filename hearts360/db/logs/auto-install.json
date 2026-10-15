@@ -1,4 +1,23 @@
 {
+    "appointments_recopied": true,
+    "appointments_note": "3023 Medisoft NCD appointment(s) copied into ncd_appointments (0 -> 3023 rows)",
+    "installed_at": "2026-10-14T10:13:18+02:00",
+    "failed_at": 0,
+    "error": "",
+    "done": [
+        "Medisoft view ncd_diagnoses repaired: re-created from its own definition (was: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist)",
+        "Medisoft view view_ncd_clients repaired: re-created from its own definition (was: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist)",
+        "Medisoft view view_ncd_vital_signs repaired: re-created from its own definition (was: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist)",
+        "Medisoft view view_ncd_lab_orders repaired: re-created from its own definition (was: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist)",
+        "Medisoft view view_ncd_medications repaired: re-created from its own definition (was: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist)",
+        "ledger created",
+        "001 baseline_ncd_schema applied in 4.93s - 53 tables + 2 views created (fresh install)",
+        "002 import_medisoft_ncd_appointments applied in 0.02s - 0 Medisoft NCD appointment(s) copied into ncd_appointments (0 -> 0 rows)",
+        "005 followup_issue_no_reading applied in 0.22s - issue_type now accepts no_reading (was: enum('ltfu','missed','uncontrolled','transfer','other'))",
+        "006 name_module_foreign_keys applied in 0.01s - every module foreign key is already named ncd_fk_* - nothing to do",
+        "facility KIBUNGO added to ncd_facilities (a fresh install has none)"
+    ],
+    "fresh": true,
     "nightly_kicked_at": 1791715804,
     "nightly_kick": "started",
     "owns": [

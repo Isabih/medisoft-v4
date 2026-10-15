@@ -100,7 +100,7 @@
 
     // tabs
     var current = window.HZ_RP.tab;
-    var exports = { daily: null, hmis: null, diag: null };
+    var exports = { daily: null, hmis: null, diag: null, dental: null };
     function showTab(t) {
         current = t;
         document.querySelectorAll('#hzRpTabs button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t ? 'true' : 'false'); });
@@ -551,6 +551,136 @@
                 + (q ? ' · filtered on “' + q + '”' : '')
         };
         refreshExport();
+    }
+
+    // ---------- Dental register (Dentistry only: RP.dental, 14 Oct 2026, PLANS/08-dental §6 phase 5) ----------
+    /* The daily register's rows (api/report_register.php, unchanged) merged with the dental half
+       (api/dn_register.php) on "client_id|date". A value the dental half could not read is shown as
+       "–" / "not known", never as none or 0. */
+    var nRows = [], nFrom = '', nTo = '', nAvail = true, nTrunc = false;
+    function dnActsHtml(acts, avail) {
+        if (!acts || !acts.length) return '<span class="hz-wl-none">no dental act</span>';
+        return acts.map(function (a) {
+            var t = !avail ? '<small class="hz-muted">teeth not known</small>'
+                  : (a.label ? '<b>' + esc(a.label) + '</b>' : '<small class="hz-muted">no tooth recorded</small>');
+            var line = esc(a.act) + ' <small>×' + esc(a.quantity) + '</small>: ' + t + (a.note ? ' <small class="hz-muted">(' + esc(a.note) + ')</small>' : '');
+            return a.removed ? '<s title="Removed from the bill; teeth kept for the record">' + line + '</s>' : line;
+        }).join('<br>');
+    }
+    function dnActsText(acts, avail) {
+        return (acts || []).map(function (a) {
+            return (a.removed ? '[removed] ' : '') + a.act + ' x' + a.quantity + ': ' + (!avail ? 'teeth not known' : (a.label || 'no tooth recorded')) + (a.note ? ' (' + a.note + ')' : '');
+        }).join('; ');
+    }
+    function dnHay(r) {
+        if (r._nh) return r._nh;
+        var x = r.dn || {};
+        r._nh = norm([r.name, '#' + r.client_id, r.client_id, r.upid, r.sex, r.age_years != null ? r.age_years + ' y' : '', r.zone,
+            r.residence ? [r.residence.district, r.residence.sector, r.residence.cell, r.residence.village].join(' ') : '',
+            x.kind === 'followup' ? 'follow-up followup' : (x.kind === 'new' ? 'new' : ''), (x.presumptive || []).join(' '),
+            r.diagnosis.map(function (d) { return d.name; }).join(' '), dnActsText(x.acts, nAvail),
+            r.medicines.map(function (m) { return m.description; }).join(' '), x.next_rdv || '', r.outcome ? OUT[r.outcome] : '', r.date, fmtD(r.date)].join(' '));
+        return r._nh;
+    }
+    function runDental() {
+        var from = $('hzNFrom').value, to = $('hzNTo').value;
+        if (!from || !to) return msg($('hzNBody'), 'Choose both dates.', true);
+        if (from > to) return msg($('hzNBody'), 'The start date is after the end date.', true);
+        loading($('hzNBody'), 'Reading the dental register'); $('hzNKpis').innerHTML = ''; exports.dental = null; refreshExport();
+        $('hzNCaption').textContent = 'Running…'; busy($('hzNRun'), true); $('hzNFindWrap').hidden = true;
+        var qs = '?service=' + RP.service + '&date_from=' + from + '&date_to=' + to;
+        Promise.all([getJSON(API_MOD + 'report_register.php' + qs), getJSON(API_MOD + 'dn_register.php' + qs)])
+            .then(function (res) {
+                var j = res[0], d = res[1];
+                if (j.status !== 'success') throw new Error(j.message || 'Register failed');
+                if (d.status !== 'success') throw new Error(d.message || 'Dental register failed');
+                var dn = d.rows || {};
+                nAvail = !!d.available; nTrunc = !!j.truncated;
+                nRows = (j.rows || []).map(function (r) {
+                    ['diagnosis', 'diagnosis_sec', 'medicines'].forEach(function (k) { if (!Array.isArray(r[k])) r[k] = []; });
+                    r.dn = dn[r.client_id + '|' + r.date] || null;
+                    return r;
+                });
+                nFrom = from; nTo = to;
+                $('hzNFindWrap').hidden = !nRows.length;
+                paintDental();
+            })
+            .catch(function (e) { state($('hzNBody'), 'err', 'Could not load the dental register', e.message + '. Nothing is shown rather than a partial list.'); $('hzNCaption').textContent = 'Failed'; })
+            .then(function () { busy($('hzNRun'), false); });
+    }
+    function paintDental() {
+        var q = $('hzNFind').value.trim(), ts = terms(q);
+        var shown = ts.length ? nRows.filter(function (r) { return hit(dnHay(r), ts); }) : nRows;
+        var period = nFrom === nTo ? fmtD(nFrom) : fmtD(nFrom) + ' to ' + fmtD(nTo);
+        var c = { nw: 0, fu: 0, unk: 0, acts: 0, full: 0, part: 0, rdv: 0, out: 0, ref: 0 };
+        nRows.forEach(function (r) {
+            var x = r.dn;
+            if (!x) c.unk++; else if (x.kind === 'followup') c.fu++; else c.nw++;
+            if (x) x.acts.forEach(function (a) { if (a.removed) return; c.acts++; if (nAvail) { if (a.items && a.items.length >= a.quantity) c.full++; else c.part++; } });
+            if (x && x.next_rdv) c.rdv++;
+            if (r.outcome) { c.out++; if (r.outcome === 'R') c.ref++; }
+        });
+        $('hzNKpis').innerHTML = kpiHero('Visits', nRows.length)
+            + group('Patients', stat('New', c.nw) + stat('Follow-up', c.fu) + (c.unk ? stat('Not known', c.unk, { tone: 'warn' }) : ''))
+            + group('Dental acts', c.acts ? stat('On the bill', c.acts) + (nAvail ? stat('Teeth complete', c.full) + stat('Teeth missing', c.part, { tone: c.part ? 'warn' : '' }) : note('teeth not known')) : note('No dental act billed'))
+            + group('Follow-up', nAvail ? stat('Next RDV set', c.rdv) : note('RDV not known'))
+            + group('Outcome', c.out ? stat('Referred', c.ref, { tone: c.ref ? 'danger' : '' }) + stat('Not recorded', nRows.length - c.out, { tone: (nRows.length - c.out) ? 'warn' : '' }) : note('Outcome not recorded'));
+        if (!nRows.length) {
+            $('hzNCaption').innerHTML = '<b>0</b> visits · ' + esc(period);
+            state($('hzNBody'), 'empty', 'No dental visits in this period', 'Nothing was recorded in the ' + RP.label + ' queue between these dates.');
+            exports.dental = null; refreshExport(); return;
+        }
+        $('hzNCaption').innerHTML = (ts.length ? 'showing <b>' + shown.length + '</b> of ' + nRows.length : '<b>' + nRows.length + '</b> visits · ' + esc(period))
+            + (nTrunc ? ' · <span class="hz-badge hz-badge-warning">list cut at ' + nRows.length + '</span>' : '')
+            + (nAvail ? '' : ' · <span class="hz-badge hz-badge-warning" title="The dental tables are not installed on this database">teeth, presumptive and RDV not known</span>');
+        if (!shown.length) { state($('hzNBody'), 'empty', 'No visit matches “' + q + '”', 'Nothing in this period matches.'); exports.dental = null; refreshExport(); return; }
+        var h = '<table class="hz-rp-t hz-rp-t-reg"><thead><tr><th>#</th><th>Date</th><th>Patient</th><th>Sex / age</th><th>Catchment</th><th>New / FU</th><th>Presumptive</th><th>Diagnosis</th><th>Dental acts &amp; teeth</th><th>Medicines</th><th>Next RDV</th><th>Outcome</th></tr></thead><tbody>';
+        shown.forEach(function (r, i) {
+            var x = r.dn, res = r.residence ? [r.residence.sector, r.residence.cell, r.residence.village].filter(Boolean).join(', ') : '';
+            var age = r.age_years != null ? r.age_years + ' y' : null;
+            var kind = !x ? n('') : (x.kind === 'followup' ? '<span class="hz-badge hz-badge-info" title="Last visit ' + esc(x.previous_visit || '') + '">Follow-up</span>' : '<span class="hz-badge hz-badge-muted">New</span>');
+            var px = !x || x.presumptive === null ? n('') : (x.presumptive.length ? esc(x.presumptive.join('; ')) : '<span class="hz-wl-none">none</span>');
+            var meds = r.medicines.map(function (m) { return esc(m.description) + (m.quantity ? ' <small>×' + esc(m.quantity) + '</small>' : ''); }).join('<br>');
+            var oc = r.outcome ? '<span class="hz-rp-oc is-' + r.outcome + '">' + esc(OUT[r.outcome] || r.outcome) + '</span>' : n('');
+            h += '<tr><td class="hz-rp-n">' + (i + 1) + '</td><td class="hz-rp-nowrap">' + esc(fmtD(r.date)) + '</td>'
+               + '<td><span class="hz-rp-kid">' + esc(r.name) + '</span><span class="hz-rp-kid-id">#' + r.client_id + (r.upid ? ' · ' + esc(r.upid) : '') + '</span></td>'
+               + '<td class="hz-rp-nowrap">' + n(r.sex) + (age ? ' · ' + esc(age) : (r.age_days === null ? ' <small class="hz-muted">age unknown</small>' : '')) + '</td>'
+               + '<td>' + (r.zone ? '<b>' + esc(r.zone) + '</b>' : '') + (res ? (r.zone ? '<br>' : '') + '<small class="hz-muted">' + esc(res) + '</small>' : (r.zone ? '' : n(''))) + '</td>'
+               + '<td class="hz-rp-nowrap">' + kind + '</td><td>' + px + '</td>'
+               + '<td>' + (r.diagnosis.length ? esc(r.diagnosis.map(function (d) { return d.name; }).join('; ')) : n('')) + '</td>'
+               + '<td>' + (x ? dnActsHtml(x.acts, nAvail) : n('')) + '</td>'
+               + '<td>' + clampHtml(meds, r.medicines.map(function (m) { return m.description; }).join('; ')) + '</td>'
+               + '<td class="hz-rp-nowrap">' + (x && x.next_rdv ? esc(fmtD(x.next_rdv)) : n('')) + '</td>'
+               + '<td class="hz-rp-nowrap">' + oc + '</td></tr>';
+        });
+        $('hzNBody').innerHTML = h + '</tbody></table>';
+        var csv = [['#', 'Date', 'Patient ID', 'UPID', 'Name', 'Sex', 'Age (years)', 'Zone', 'District', 'Sector', 'Cell', 'Village', 'New / follow-up', 'Previous dental visit',
+                    'Presumptive diagnosis', 'Diagnosis', 'Secondary diagnosis', 'Dental acts with teeth', 'Oral exam', 'Action taken', 'Conclusion of exam', 'Medicines', 'Next RDV', 'Outcome']];
+        shown.forEach(function (r, i) {
+            var x = r.dn || {};
+            csv.push([i + 1, r.date, r.client_id, r.upid, r.name, r.sex, r.age_years, r.zone,
+                r.residence ? r.residence.district : '', r.residence ? r.residence.sector : '', r.residence ? r.residence.cell : '', r.residence ? r.residence.village : '',
+                x.kind === 'followup' ? 'follow-up' : (x.kind || ''), x.previous_visit || '', x.presumptive ? x.presumptive.join('; ') : '',
+                r.diagnosis.map(function (d) { return d.name; }).join('; '), r.diagnosis_sec.map(function (d) { return d.name; }).join('; '),
+                dnActsText(x.acts, nAvail), x.exam || '', x.action || '', x.conclusion || '',
+                r.medicines.map(function (m) { return m.description + (m.quantity ? ' x' + m.quantity : ''); }).join('; '), x.next_rdv || '', r.outcome ? OUT[r.outcome] : '']);
+        });
+        exports.dental = { file: RP.file + '-dental-register-' + nFrom + (nFrom === nTo ? '' : '_' + nTo) + (q ? '-filtered' : '') + '.csv', rows: csv,
+            title: RP.label + ' dental register', meta: 'Service ' + RP.label + ' · ' + period + ' · ' + shown.length + (q ? ' of ' + nRows.length : '') + ' visit' + (shown.length === 1 ? '' : 's') + (q ? ' · filtered on “' + q + '”' : '') };
+        refreshExport();
+    }
+    if (RP.dental) {
+        document.querySelector('[data-p="dental"] .hz-rp-quick').addEventListener('click', function (e) {
+            var b = e.target.closest('button'); if (!b) return;
+            var d = new Date(), from = new Date();
+            if (b.dataset.q === 'week') { var dow = (d.getDay() + 6) % 7; from.setDate(d.getDate() - dow); }
+            if (b.dataset.q === 'month') from.setDate(1);
+            $('hzNFrom').value = localISO(from); $('hzNTo').value = localISO(d);
+            runDental();
+        });
+        $('hzNRun').addEventListener('click', runDental);
+        wireFind('hzNFind', function () { if (nRows.length) paintDental(); });
+        state($('hzNBody'), 'idle', 'Choose a period, then run', 'The dental register lists every ' + RP.label + ' visit with the dental acts, the teeth they were done on, the follow-up and the next RDV.');
     }
 
     // ---------- HMIS ----------
@@ -1051,4 +1181,5 @@
     state($('hzXBody'), 'idle', 'Choose what to count, then run', 'Pick an HMIS indicator, or search for the diagnoses you want.');
     showTab(current);
     if (current === 'daily') runDaily();
+    if (current === 'dental' && RP.dental) runDental();
 })();

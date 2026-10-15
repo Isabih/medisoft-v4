@@ -1,8 +1,11 @@
 // Lives in care/js/ since 13 Sep 2026 (was pcmi/js/). Shared care modal for pcmi.php, pcmi-red.php, pcmi-yellow.php and, since 11 Sep
 // 2026, opd/opd-adult.php. Config comes from window.HZ_CARE.
 //
-// Four profiles, chosen by HZ.profile — 'imci' (default, the three PCIME pages), 'adult' (opd-adult.php),
-// 'anc' (cpn.php), 'maternity' (maternity.php). Since 7 Oct 2026 (code quality pass) the profiles live in
+// Five profiles, chosen by HZ.profile — 'imci' (default, the three PCIME pages), 'adult' (opd-adult.php),
+// 'anc' (cpn.php), 'maternity' (maternity.php), 'dental' (opd-adult.php for Dentistry, 14 Oct 2026).
+// Optional profile hooks, all absent on the first four (so they behave exactly as before):
+// P.extend(ctx) adds steps after the shared ones exist · P.stepIcons · P.gateRange(total) ·
+// P.invoiceNote(line) · P.overviewRows(dl, none). Since 7 Oct 2026 (code quality pass) the profiles live in
 // js/care-profiles.js and the clinical limits in js/care-rules.js; both load before this file. Everything
 // that differs between the profiles is looked up through the P object; nothing else in this file tests
 // the profile.
@@ -130,7 +133,7 @@
         'Consumables':     '<path d="M3 8.2L12 3.5l9 4.7v7.6L12 20.5 3 15.8z"/><path d="M3 8.2l9 4.7 9-4.7"/><path d="M12 12.9v7.6"/>'
     };
     var stepIcon = function (label) {
-        var d = stepPaths[label] || (label === HZ.assessTitle ? stepPaths['IMCI assessment'] : null); if (!d) return '';
+        var d = stepPaths[label] || (P.stepIcons && P.stepIcons[label]) || (label === HZ.assessTitle ? stepPaths['IMCI assessment'] : null); if (!d) return '';
         return '<svg class="hz-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
     };
@@ -153,9 +156,12 @@
        so this alone stops both a data-bs-toggle="tab" step and the Referral
        button, which opens its own modal instead of a tab pane - no separate
        click-interception needed for either case. */
+    var HZ_VITALS_GATE = false;   /* false = steps 3-10 open without vitals (2026-10-13) */
     function applyVitalsGate() {
         var nav = document.getElementById('nav-tab'); if (!nav) return;
-        var unlocked = hzVitalsRecorded();
+        /* 2026-10-13 (requested): vital signs are NOT mandatory any more -- every step is open
+           whether or not vitals were recorded. Set HZ_VITALS_GATE = true to bring the old lock back. */
+        var unlocked = !HZ_VITALS_GATE || hzVitalsRecorded();
         nav.querySelectorAll('.nav-link.hz-tab-gate').forEach(function (b) {
             b.disabled = !unlocked;
             b.title = unlocked ? '' : 'Record vital signs for this visit first';
@@ -356,8 +362,11 @@
         hzVitalsPanel();
         hzInvoiceStep(nav, content);
         hzOverviewStep(nav, content);
+        if (P.extend) P.extend({ nav: nav, content: content, esc: hzEsc });   // profile-specific steps (dental)
         // relabel + number the steps (text only) - after every step exists
         var n = 0;
+        var gateTotal = nav.querySelectorAll('.nav-link:not([hidden])').length;
+        var gate = P.gateRange ? P.gateRange(gateTotal) : ((HZ.profile === 'adult' || HZ.profile === 'imci') ? [3, 10] : null);
         nav.querySelectorAll('.nav-link:not([hidden])').forEach(function (b) {
             n++;
             var label = stepLabels[b.id] || (b.getAttribute('data-bs-target') === '#referralModal' ? 'Referral' : b.textContent.trim());
@@ -369,7 +378,7 @@
                so this stays correct automatically if the step count ever
                changes. Steps 1-2 (Overview, Vital signs) and 11+ (Clinical
                notes, Invoice) are deliberately left open. */
-            if (n >= 3 && n <= 10 && (HZ.profile === 'adult' || HZ.profile === 'imci')) b.classList.add('hz-tab-gate');   // 2026-10-11: gated only on the OPD Adults + PCIME pages in this tree (the maternity/ANC steppers here differ - not verified)
+            if (gate && n >= gate[0] && n <= gate[1]) b.classList.add('hz-tab-gate');   // 2026-10-11: gated only on the OPD Adults + PCIME pages in this tree (the maternity/ANC steppers here differ - not verified)
         });
         applyVitalsGate();
         nav.querySelectorAll('.nav-link').forEach(function (b) { if (b.__hzCount) b.__hzCount(); });
@@ -893,7 +902,7 @@
                 var tot = Number(d.total_insured || 0) + Number(d.total_not_insured || 0) + Number(d.tm_ambulance || 0);
                 var pc = function (v) { return tot > 0 ? (Number(v || 0) / tot * 100).toFixed(1) : 0; };
                 var line = function (o, key, who) {
-                    return '<tr class="is-' + who + '"><td class="hz-inv-n">' + esc(o.item_name) +
+                    return '<tr class="is-' + who + '"><td class="hz-inv-n">' + esc(o.item_name) + (P.invoiceNote ? P.invoiceNote(o) : '') +
                            '<em>' + esc(o.type || '') + '</em></td>' +
                            '<td class="hz-inv-q">' + o.quantity + ' × ' + hzFr(o.unityp) + '</td>' +
                            '<td class="hz-inv-a">' + hzFr(o[key]) + '</td></tr>';
@@ -1145,6 +1154,7 @@
                     dl(P.assessRow, imci.length ? imci.slice(0, 8).map(esc2).join(dot) + (imci.length > 8 ? ' <span class="hz-ov-none">+' + (imci.length - 8) + ' more</span>' : '')
                                            : none(P.assessHint)) +
                     dl('Orders', anyOrder ? ordersLine + '<span class="hz-ov-sum">' + fr(grand) + '</span>' : none('nothing billed')) +
+                    (P.overviewRows ? P.overviewRows(dl, none) : '') +
                     dl('Outcome', outcome.length ? '<b>' + esc2(outcome.join(', ')) + '</b>' : none('not chosen')) +
                     dl('Notes', notes ? notes + ' clinical note' + (notes > 1 ? 's' : '') : none('none')) +
                   '</dl>' +

@@ -258,6 +258,19 @@ function hz_is_adult_service($service)
 }
 
 /**
+ * Dentistry (service 9, added 14 Oct 2026): still an adult-page service (above) -- same page,
+ * same adult triage -- but with the care modal's 'dental' profile, the dental worklist chips, the
+ * Dental register tab and the tariff-gap link (PLANS/08-dental). One definition, read by
+ * opd/opd-adult.php, care/worklist.php, care/reports.php and sections/sidebar.php.
+ */
+const HZ_DENTAL_SERVICES = [9];
+
+function hz_is_dental_service($service)
+{
+    return in_array((int) $service, HZ_DENTAL_SERVICES, true);
+}
+
+/**
  * Antenatal care (CPN, service 2): its consultation page is cpn/cpn.php. The
  * worklist shows the queue with ANC wording and the ANC record's own age bands
  * (the record asks "age < 18 or > 35"); the vitals are graded with the general
