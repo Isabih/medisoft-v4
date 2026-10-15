@@ -1,0 +1,138 @@
+/* care/css/nut.css — the Nutrition pages (15 Oct 2026). Sits on hearts.css and uses its --hz-* tokens only.
+   Degree colour (red Severe, amber Moderate, green Normal) is used in one place: the .nut-deg pill. */
+
+.nut-app { display: flex; flex-direction: column; gap: 16px; }
+.nut-empty { padding: 28px; text-align: center; color: var(--hz-muted); font-size: 13px; background: #fff;
+    border: 1px dashed var(--hz-border); border-radius: var(--hz-radius); }
+.nut-card { background: #fff; border: 1px solid var(--hz-border); border-radius: var(--hz-radius); box-shadow: var(--hz-shadow); padding: 16px 18px; }
+.nut-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.nut-card-title { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--hz-navy); margin: 0; }
+.nut-card-sub { font-size: 12px; color: var(--hz-muted); }
+.nut-spacer { flex: 1 1 auto; }
+.nut-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .nut-grid2 { grid-template-columns: 1fr; } }
+
+/* KPI strip */
+.nut-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.nut-kpi { background: #fff; border: 1px solid var(--hz-border); border-radius: var(--hz-radius); box-shadow: var(--hz-shadow);
+    padding: 12px 14px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.nut-kpi:hover, .nut-kpi.is-on { border-color: var(--hz-primary); background: var(--hz-primary-light); }
+.nut-kpi b { display: block; font-size: 24px; color: var(--hz-navy); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.nut-kpi span { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--hz-muted); }
+.nut-kpi.is-alert b { color: var(--hz-danger); }
+
+/* tabs (segmented) */
+.nut-tabs { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--hz-gray-bg); border-radius: 10px; padding: 3px; }
+.nut-tab { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+    color: var(--hz-muted); cursor: pointer; }
+.nut-tab:hover { color: var(--hz-navy); }
+.nut-tab.is-on { background: #fff; color: var(--hz-navy); box-shadow: var(--hz-shadow); }
+.nut-tab[disabled] { opacity: .45; cursor: not-allowed; }
+.nut-tab i { font-style: normal; margin-left: 5px; padding: 0 6px; border-radius: 999px; background: var(--hz-border); font-size: 11px; }
+
+/* search */
+.nut-search { position: relative; display: flex; align-items: center; gap: 8px; flex: 1 1 300px; max-width: 460px; }
+.nut-search input { width: 100%; border: 1px solid var(--hz-border); border-radius: 999px; padding: 8px 14px; font-size: 13px; }
+.nut-search input:focus { outline: none; border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); }
+.nut-results { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 50; background: #fff; border: 1px solid var(--hz-border);
+    border-radius: 10px; box-shadow: var(--hz-shadow-lg); max-height: 360px; overflow-y: auto; }
+.nut-result { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-bottom: 1px solid var(--hz-gray-bg);
+    text-decoration: none; color: var(--hz-text); font-size: 13px; }
+.nut-result:hover { background: var(--hz-primary-light); color: var(--hz-text); text-decoration: none; }
+.nut-result small { color: var(--hz-muted); }
+
+/* tables */
+.nut-table-wrap { overflow-x: auto; }
+.nut-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.nut-table th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--hz-muted); font-weight: 800;
+    text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hz-border); white-space: nowrap; background: #fafbfc; }
+.nut-table td { padding: 8px 10px; border-bottom: 1px solid var(--hz-gray-bg); vertical-align: top; }
+.nut-table td.num, .nut-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.nut-table tr.is-link { cursor: pointer; }
+.nut-table tr.is-link:hover td { background: var(--hz-primary-light); }
+.nut-table tr.is-sev td:first-child { box-shadow: inset 3px 0 0 var(--hz-danger); }
+.nut-table tr.is-mod td:first-child { box-shadow: inset 3px 0 0 var(--hz-accent); }
+.nut-table tfoot td { font-weight: 800; border-top: 1px solid var(--hz-border); }
+
+/* the degree pill: the one place degree is coloured */
+.nut-deg { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.nut-deg-Severe { background: var(--hz-danger-bg); color: var(--hz-danger); }
+.nut-deg-Moderate { background: var(--hz-warning-bg); color: var(--hz-warning); }
+.nut-deg-Normal { background: var(--hz-success-bg); color: #1e7d38; }
+.nut-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--hz-gray-bg); color: var(--hz-navy); white-space: nowrap; }
+.nut-pill-blue { background: var(--hz-info-bg); color: var(--hz-primary-dark); }
+.nut-pill-red { background: var(--hz-danger-bg); color: var(--hz-danger); }
+.nut-dash { color: var(--hz-muted); }
+
+/* patient banner */
+.nut-banner { background: var(--hz-navy); color: #fff; border-radius: var(--hz-radius); padding: 16px 20px; display: flex; gap: 16px;
+    align-items: center; flex-wrap: wrap; }
+.nut-banner h2 { font-size: 20px; font-weight: 700; margin: 0; color: #fff; }
+.nut-banner-meta { font-size: 13px; color: rgba(255,255,255,.85); margin-top: 3px; }
+.nut-banner .nut-pill { background: rgba(255,255,255,.16); color: #fff; }
+
+/* forms */
+.nut-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; }
+.nut-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nut-f.is-wide { grid-column: 1 / -1; }
+.nut-f[hidden] { display: none; }
+.nut-f label { font-size: 11px; font-weight: 800; color: var(--hz-navy); text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+.nut-f label em { color: var(--hz-danger); font-style: normal; margin-left: 2px; }
+.nut-f input, .nut-f select, .nut-f textarea { border: 1px solid var(--hz-border); border-radius: 8px; padding: 7px 10px; font-size: 13px;
+    background: #fff; width: 100%; }
+.nut-f textarea { min-height: 64px; resize: vertical; }
+.nut-f input:focus, .nut-f select:focus, .nut-f textarea:focus { outline: none; border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); }
+.nut-f small { color: var(--hz-muted); font-size: 11px; }
+.nut-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 4px; }
+.nut-checks label { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 13px; color: var(--hz-text); display: inline-flex; gap: 6px; align-items: center; }
+.nut-section-label { grid-column: 1 / -1; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--hz-muted);
+    border-top: 1px solid var(--hz-gray-bg); padding-top: 10px; margin-top: 4px; }
+.nut-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+.nut-msg { margin-right: auto; font-size: 12.5px; }
+.nut-msg.is-bad { color: var(--hz-danger); font-weight: 700; }
+.nut-msg.is-ok { color: #1e7d38; font-weight: 700; }
+
+/* live assessment */
+.nut-assess { border: 1px solid #dbe7f5; background: #f8fbff; border-radius: 10px; padding: 10px 12px; grid-column: 1 / -1; }
+.nut-assess-for { font-size: 11.5px; color: var(--hz-muted); margin-bottom: 6px; }
+.nut-assess table { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+.nut-assess td, .nut-assess th { padding: 4px 6px; text-align: left; }
+.nut-assess th { font-size: 10.5px; color: var(--hz-muted); text-transform: uppercase; letter-spacing: .05em; }
+.nut-flags { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.nut-flags li { padding: 5px 8px; border-radius: 6px; background: var(--hz-gray-bg); }
+.nut-flags li.is-severe { background: var(--hz-danger-bg); color: var(--hz-danger); font-weight: 700; }
+.nut-flags li.is-moderate { background: var(--hz-warning-bg); color: var(--hz-warning); font-weight: 700; }
+.nut-flags li.is-check { background: #fff7d6; color: #8a6100; }
+
+/* note */
+.nut-note { font-size: 12px; color: var(--hz-muted); background: var(--hz-gray-bg); border-radius: 8px; padding: 8px 12px; }
+.nut-note.is-warn { background: var(--hz-warning-bg); color: #8a4b00; }
+
+/* chart */
+.nut-chart svg { width: 100%; height: auto; display: block; }
+.nut-chart .ax { stroke: #c4ccd8; stroke-width: 1; }
+.nut-chart .grid { stroke: #eef1f5; stroke-width: 1; }
+.nut-chart .tick { font-size: 10px; fill: var(--hz-muted); }
+.nut-chart .lbl { font-size: 11px; fill: var(--hz-navy); font-weight: 700; }
+.nut-chart .l3 { stroke: var(--hz-danger); stroke-width: 1.4; fill: none; }
+.nut-chart .l2 { stroke: var(--hz-accent); stroke-width: 1.4; fill: none; stroke-dasharray: 5 3; }
+.nut-chart .l0 { stroke: var(--hz-success); stroke-width: 1.8; fill: none; }
+.nut-chart .pt { fill: var(--hz-navy); stroke: #fff; stroke-width: 1.5; }
+.nut-chart .ptl { stroke: var(--hz-navy); stroke-width: 1.6; fill: none; }
+.nut-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--hz-muted); margin-top: 6px; }
+.nut-legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+
+/* toast */
+.nut-toast { position: fixed; right: 20px; bottom: 20px; z-index: 2000; background: var(--hz-navy); color: #fff; padding: 10px 16px;
+    border-radius: 10px; box-shadow: var(--hz-shadow-lg); font-size: 13px; font-weight: 600; max-width: 420px; }
+.nut-toast.is-bad { background: var(--hz-danger); }
+
+/* selftest */
+.nut-st-pass { color: #1e7d38; font-weight: 800; }
+.nut-st-warn { color: var(--hz-warning); font-weight: 800; }
+.nut-st-fail { color: var(--hz-danger); font-weight: 800; }
+
+@media print {
+    .hz-sidebar, .hz-topbar, .nut-noprint { display: none !important; }
+    .hz-content { padding: 0; }
+}

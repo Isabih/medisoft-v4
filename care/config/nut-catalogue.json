@@ -1,0 +1,132 @@
+{
+  "_about": "Nutrition programme catalogue (15 Oct 2026). Everything a nutritionist may need to correct lives here, not in code: arms, lists, and the classification thresholds. Read by care/api/lib/nut.php (server) and handed to care/js/nut-app.js (display only). Thresholds marked pending_signoff must be confirmed by the centre's nutritionist before go-live (requirements D3/D4).",
+  "version": "2026-10-15.1",
+
+  "arms": {
+    "1": "Malnutrition",
+    "2": "FBF Children",
+    "3": "FBF Women"
+  },
+  "arm_rules": {
+    "_about": "When each arm's follow-up is offered (eBuzima tab visibility).",
+    "fbf_women_min_years": 9,
+    "fbf_children_max_months": 24,
+    "fbf_children_max_months_disability": 59,
+    "disability_question_max_months": 59
+  },
+  "discharge_status": {
+    "1": "Phase out",
+    "2": "Transferred",
+    "3": "Lost of support",
+    "4": "Dead"
+  },
+  "funders": {
+    "1": "HIV",
+    "2": "MCCH",
+    "3": "TB",
+    "4": "Other"
+  },
+  "criteria": {
+    "1": "Any other case",
+    "2": "Severe acute malnutrition",
+    "3": "Moderate acute malnutrition",
+    "4": "PLHIV on third line ARVs",
+    "5": "Children 6-59 months born to non-suppressed HIV+ mothers",
+    "6": "Any adults malnourished (TB, HIV, or Other) >= 19 years",
+    "7": "Any women give birth",
+    "8": "Any pregnant and lactating women",
+    "9": "HIV+ Children >= 5 to 19 years",
+    "10": ">= 5 to 19 years",
+    "11": "HIV+ Children 6-59 months",
+    "12": "Children with 6-59 months",
+    "13": "Severe underweight for children 6-59 months",
+    "14": "Moderate underweight for children 6-59 months"
+  },
+  "oedema": {
+    "0": "0",
+    "1": "+",
+    "2": "++",
+    "3": "+++"
+  },
+  "breastfed": {
+    "1": "Single",
+    "2": "Twins"
+  },
+  "foods": {
+    "ongera": "Ongera (MNP)",
+    "rutf": "RUTF",
+    "csb": "CSB+",
+    "milk": "Milk"
+  },
+  "special_conditions": {
+    "1": "Cerebral Palsy",
+    "2": "Down Syndrome",
+    "3": "Turner Syndrome",
+    "4": "Premature",
+    "5": "None"
+  },
+  "gmfcs": ["I", "II", "III", "IV", "V"],
+  "fp_methods": ["Pills", "Injectable", "Implant", "IUD", "Condom", "Natural method", "Tubal ligation", "Vasectomy", "Other"],
+  "product_keywords": {
+    "_about": "Gap list (requirements D6): the host products that count as nutrition products are found by these words in products.description. None exist on this site as of 15 Oct 2026.",
+    "words": ["RUTF", "PLUMPY", "FBF", "CSB", "ONGERA", "MNP", "MILK", "LAIT", "F-75", "F-100", "F75", "F100", "RESOMAL", "SOSOMA"]
+  },
+
+  "thresholds": {
+    "_about": "eBuzima client-script logic (requirements Appendix C), verbatim, for HIE parity. A band applies when z <= max (the first band whose max the value does not exceed wins); max null = no upper limit.",
+    "source": "eBuzima Nutrition Followup client script, read 7 Oct 2026",
+    "pending_signoff": true,
+    "wh": [
+      {"max": -4,   "dx": "Very Severe Acute Malnutrition", "deg": "Severe"},
+      {"max": -3,   "dx": "Severe Acute Malnutrition",      "deg": "Severe"},
+      {"max": -2,   "dx": "Moderate Acute Malnutrition",    "deg": "Moderate"},
+      {"max": -1.5, "dx": "Discharge Acute Malnutrition",   "deg": "Normal"},
+      {"max": -1,   "dx": "Discharge",                      "deg": "Normal"},
+      {"max": null, "dx": "Median",                         "deg": "Normal"}
+    ],
+    "ha": [
+      {"max": -4,   "dx": "Very Severe Stunting",  "deg": "Severe"},
+      {"max": -3,   "dx": "Severe Stunting",       "deg": "Severe"},
+      {"max": -2,   "dx": "Moderate Stunting",     "deg": "Moderate"},
+      {"max": -1.5, "dx": "Discharge Stunting",    "deg": "Normal"},
+      {"max": -1,   "dx": "Discharge",             "deg": "Normal"},
+      {"max": null, "dx": "Median",                "deg": "Normal"}
+    ],
+    "wa": [
+      {"max": -3,   "dx": "Severe Underweight",    "deg": "Severe"},
+      {"max": -2,   "dx": "Moderate Underweight",  "deg": "Moderate"},
+      {"max": -1,   "dx": "Moderate Underweight",  "deg": "Normal", "flag": "D3: eBuzima labels -2 < z <= -1 'Moderate Underweight' but degree 'Normal' - confirm with the nutritionist"},
+      {"max": null, "dx": "Normal",                "deg": "Normal"}
+    ],
+    "adult_bmi": {
+      "_about": "Adults (>= 19 years) and when no age is known. eBuzima client calculateBMI table, which matches WHO; its server returned 'Normal' for BMI 15.6 (D4) - the client table is used.",
+      "bands": [
+        {"max": 16,   "dx": "Underweight", "deg": "Severe",   "strict": true},
+        {"max": 18.5, "dx": "Underweight", "deg": "Moderate", "strict": true},
+        {"max": 25,   "dx": "Normal",      "deg": "Normal",   "strict": true},
+        {"max": 30,   "dx": "Overweight",  "deg": "Normal",   "strict": true},
+        {"max": null, "dx": "Obese",       "deg": "Normal"}
+      ]
+    },
+    "bmi_age_5_19": {
+      "_about": "BMI-for-age z, 5-19 years. WHO 2007 reference cut-offs (de Onis et al., Bull WHO 2007): < -3 severe thinness, < -2 thinness, > +1 overweight, > +2 obesity. Not in eBuzima's script; pending sign-off.",
+      "bands": [
+        {"max": -3,   "dx": "Severe Thinness", "deg": "Severe",   "strict": true},
+        {"max": -2,   "dx": "Thinness",        "deg": "Moderate", "strict": true},
+        {"max": 1,    "dx": "Normal",          "deg": "Normal"},
+        {"max": 2,    "dx": "Overweight",      "deg": "Normal"},
+        {"max": null, "dx": "Obese",           "deg": "Normal"}
+      ]
+    },
+    "muac_6_59m": {
+      "_about": "MUAC (cm), 6-59 months. Same bands as care/api/hz_clinical.php hz_flags() and care/js/care-rules.js (IMCI); change all three together.",
+      "severe_below": 11.5,
+      "moderate_below": 12.5
+    },
+    "oedema_note": "eBuzima does not use oedema in its classification; WHO counts bilateral pitting oedema as SAM. Shown as a flag only until the nutritionist decides (D3).",
+    "plausible": {
+      "_about": "WHO flags for biologically implausible values (WHO Anthro manual).",
+      "whz": [-5, 5], "waz": [-6, 5], "haz": [-6, 6], "bmiz": [-5, 5], "hcz": [-5, 5]
+    }
+  }
+}

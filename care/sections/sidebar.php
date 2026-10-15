@@ -20,9 +20,23 @@ $hz_pcmi  = $hz_shell;   // old name, still read by a few pages
 $hz_sb_adult     = isset($hz_adult) && $hz_adult;
 $hz_sb_anc       = isset($hz_anc) && $hz_anc;
 $hz_sb_maternity = isset($hz_maternity) && $hz_maternity;
+$hz_sb_nutrition = isset($hz_nutrition) && $hz_nutrition;
 
 /* ---- the menu, per module ---------------------------------------------------------------- */
-if ($hz_sb_maternity) {           // 6 Oct 2026: one Maternity menu, one page per job (Festus)
+if ($hz_sb_nutrition) {           // 15 Oct 2026: the nutrition programme (requirements doc, Phase 3)
+    $hz_sb = [
+        'brand'    => 'Nutrition',
+        'sections' => [[
+            'label' => 'Nutrition', 'id' => 'hzNutNav',
+            'items' => [
+                ['href' => $hz_pcmi . 'nut-programme.php', 'icon' => 'worklist',  'text' => 'Programme',              'active' => in_array($hz_page, ['nut-programme.php', 'nut-patient.php'], true)],
+                ['href' => $hz_pcmi . 'nut-growth.php',    'icon' => 'dashboard', 'text' => 'Growth monitoring',      'active' => $hz_page === 'nut-growth.php'],
+                ['href' => $hz_pcmi . 'nut-reports.php',   'icon' => 'report',    'text' => 'Register &amp; reports', 'active' => $hz_page === 'nut-reports.php'],
+            ],
+        ]],
+        'links' => ['services', 'reception', 'kwivuza'],
+    ];
+} elseif ($hz_sb_maternity) {           // 6 Oct 2026: one Maternity menu, one page per job (Festus)
     $hz_sb_link = isset($hz_wl_link) ? $hz_wl_link : ($hz_pcmi . 'worklist.php?service=5');
     $hz_sb = [
         'brand'    => 'Maternity',
