@@ -190,7 +190,7 @@
 
   function toast(t, s, type) { if (global.UI) UI.toast(t, s, { type: type }); }
 
-  var ordTable = null, ordRows = [], ordFilter = '', ordBuilt = false, ordLoaded = false, ordRole = '';
+  var ordTable = null, ordRows = [], ordFilter = '', ordBuilt = false, ordLoaded = false, ordRole = '', ordFacility = '';
   var fmt = function (v) { return global.H ? H.n(v) : v; };
   var esc = function (v) { return global.H ? H.esc(v) : String(v == null ? '' : v); };
   function fdate(v) { return (v && v !== '0000-00-00' && global.H) ? H.fmtDate(v) : (v || '-'); }
@@ -295,7 +295,7 @@
     if (!global.Api) return;
     Api.get('rms_orders').then(function (r) {
       if (!r.ok) { toast('Could not load orders', r.error || '', 'danger'); return; }
-      ordRows = r.data || []; ordRole = r.role || '';
+      ordRows = r.data || []; ordRole = r.role || ''; ordFacility = r.facility || '';
       ordLoaded = true;
       setOrdCounts();
       applyOrdFilter();
@@ -326,16 +326,103 @@
       '</table>' +
       '</div></div>' +
       '<div class="modal-footer"><div class="left">' + ordStatusBadge(o.status) + '</div>' +
-        '<button class="btn" data-close>Close</button>' + approve +
+        '<button class="btn" data-close>Close</button>' +
+        '<button class="btn" data-ord-slip="' + o.id + '" title="Download this order as a PDF slip">' + icon('download') + ' Download slip</button>' + approve +
       '</div></div>';
     document.body.appendChild(ov);
     if (global.Icons) Icons.hydrate(ov);
     ov.addEventListener('click', function (e) {
+      var sl = e.target.closest('[data-ord-slip]');
+      if (sl) { downloadOrderSlip(o, sl); return; }
       var a = e.target.closest('[data-ord-approve]');
       if (a) { UI.closeModal(ov); ov.remove(); approveOrder(+a.dataset.ordApprove); }
     });
     ov.addEventListener('modal:close', function () { setTimeout(function () { if (ov.parentNode) ov.remove(); }, 220); });
     UI.openModal(ov);
+  }
+
+  /* ---------- purchase-order slip (PDF download) ---------- */
+  var pdfLibP = null;
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script'); s.src = src; s.onload = resolve;
+      s.onerror = function () { reject(new Error('Could not load ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  /* jsPDF is only fetched the first time someone asks for a slip, so opening the page costs nothing extra */
+  function loadPdfLib() {
+    if (global.jspdf && global.jspdf.jsPDF && typeof global.jspdf.jsPDF.API.autoTable === 'function') return Promise.resolve();
+    if (!pdfLibP) pdfLibP = loadScriptOnce('../assets/js/vendor/jspdf.umd.min.js').then(function () { return loadScriptOnce('../assets/js/vendor/jspdf.plugin.autotable.min.js'); })
+      .catch(function (e) { pdfLibP = null; throw e; });
+    return pdfLibP;
+  }
+  function pdfNum(v, dec) { v = Number(v); return isNaN(v) ? '-' : v.toLocaleString('en-US', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec == null ? 2 : dec }); }
+  function pdfDate(v) { return (v && v !== '0000-00-00') ? String(v).slice(0, 10) : '-'; }
+
+  function buildOrderSlipPdf(JsPDF, o, facility) {
+    var doc = new JsPDF({ unit: 'mm', format: 'a4' });
+    var W = doc.internal.pageSize.getWidth(), H_ = doc.internal.pageSize.getHeight(), M = 14, y = 18;
+    var ink = [33, 37, 41], mute = [108, 117, 125];
+
+    doc.setTextColor(ink[0], ink[1], ink[2]);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(facility || 'Health facility', M, y);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(mute[0], mute[1], mute[2]);
+    doc.text('Purchase order slip', M, y + 6);
+    doc.setTextColor(ink[0], ink[1], ink[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
+    doc.text(String(o.order_number || ''), W - M, y, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(mute[0], mute[1], mute[2]);
+    doc.text('Order number', W - M, y + 6, { align: 'right' });
+    y += 11; doc.setDrawColor(200); doc.line(M, y, W - M, y); y += 6;
+
+    var meta = [
+      ['Order date', pdfDate(o.order_date)], ['Expected delivery', pdfDate(o.delivery_date)],
+      ['Program', o.program || '-'], ['Status', o.status || '-'],
+      ['Prepared by', o.fullname || '-'], ['Lines / units', (o.lines || 0) + ' / ' + pdfNum(o.units || 0)]
+    ];
+    doc.setFontSize(9);
+    meta.forEach(function (m, i) {
+      var x = M + (i % 2) * ((W - 2 * M) / 2), yy = y + Math.floor(i / 2) * 6;
+      doc.setTextColor(mute[0], mute[1], mute[2]); doc.text(m[0], x, yy);
+      doc.setTextColor(ink[0], ink[1], ink[2]); doc.setFont('helvetica', 'bold'); doc.text(String(m[1]), x + 32, yy); doc.setFont('helvetica', 'normal');
+    });
+    y += Math.ceil(meta.length / 2) * 6 + 2;
+
+    var items = o.items || [];
+    doc.autoTable({
+      startY: y, margin: { left: M, right: M, bottom: 18 },
+      head: [['#', 'NPC code', 'Item', 'Qty', 'Price (RWF)', 'Total (RWF)']],
+      body: items.length ? items.map(function (it, i) { return [i + 1, it.npc_code || '', it.item_name || '', pdfNum(it.quantity), pdfNum(it.price, 2), pdfNum(it.total, 2)]; }) : [[{ content: 'No items', colSpan: 6, styles: { halign: 'center', textColor: mute } }]],
+      foot: [[{ content: 'Total', colSpan: 5, styles: { halign: 'right' } }, pdfNum(o.total_amount, 2)]],
+      showFoot: 'lastPage', theme: 'grid',
+      styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.8, lineColor: [210, 214, 218], lineWidth: 0.1, textColor: ink },
+      headStyles: { fillColor: [241, 243, 245], textColor: ink, fontStyle: 'bold' },
+      footStyles: { fillColor: [241, 243, 245], textColor: ink, fontStyle: 'bold' },
+      columnStyles: { 0: { cellWidth: 9, halign: 'right' }, 1: { cellWidth: 32, font: 'courier' }, 3: { halign: 'right', cellWidth: 16 }, 4: { halign: 'right', cellWidth: 28 }, 5: { halign: 'right', cellWidth: 30 } }
+    });
+
+    var sy = doc.lastAutoTable.finalY + 22;
+    if (sy > H_ - 30) { doc.addPage(); sy = 40; }
+    doc.setDrawColor(120); doc.setFontSize(9); doc.setTextColor(mute[0], mute[1], mute[2]);
+    doc.line(M, sy, M + 70, sy); doc.text('Prepared by (name, signature, date)', M, sy + 5);
+    doc.line(W - M - 70, sy, W - M, sy); doc.text('Approved by (name, signature, date)', W - M - 70, sy + 5);
+
+    var pages = doc.getNumberOfPages(), stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    for (var p = 1; p <= pages; p++) {
+      doc.setPage(p); doc.setFontSize(8); doc.setTextColor(mute[0], mute[1], mute[2]);
+      doc.text('Generated ' + stamp + ' from Medisoft', M, H_ - 8);
+      doc.text('Page ' + p + ' of ' + pages, W - M, H_ - 8, { align: 'right' });
+    }
+    return doc;
+  }
+
+  function downloadOrderSlip(o, btn) {
+    if (btn) btn.disabled = true;
+    loadPdfLib().then(function () {
+      var doc = buildOrderSlipPdf(global.jspdf.jsPDF, o, ordFacility);
+      doc.save('purchase-order-' + String(o.order_number || o.id).replace(/[^A-Za-z0-9_-]+/g, '_') + '.pdf');
+    }).catch(function (e) { toast('Could not create the slip', (e && e.message) || '', 'danger'); })
+      .then(function () { if (btn) btn.disabled = false; });
   }
 
   function approveOrder(id) { RMS.pendingApproveOrder = id; goToView('po'); }
@@ -1294,6 +1381,26 @@
     el('dvOrder').focus();
   }
 
+  /* Turns the server's {applied:[...], skipped:[...], alreadyApplied} into the one line shown
+     next to "Delivery confirmed" - the confirmation itself always went through by this point,
+     this is only reporting what happened to the stock ledger, good or incomplete. */
+  function stockApplyMessage(ls) {
+    if (!ls) return ' Record the accepted stock under Manual entry.';
+    if (ls.alreadyApplied) return ' Stock for this delivery was already applied earlier - nothing more to do.';
+    var applied = ls.applied || [], skipped = ls.skipped || [];
+    if (applied.length && !skipped.length) {
+      return ' Stock updated automatically for ' + applied.length + ' item(s) - no manual entry needed.';
+    }
+    if (applied.length && skipped.length) {
+      var codes = skipped.map(function (s) { return s.npc_code; }).slice(0, 3).join(', ') + (skipped.length > 3 ? ', ...' : '');
+      return ' Stock updated automatically for ' + applied.length + ' item(s); ' + skipped.length + ' still need manual entry (' + codes + ').';
+    }
+    if (skipped.length) {
+      return ' Nothing was applied automatically - enter all ' + skipped.length + ' accepted item(s) under Manual entry (' + (skipped[0].reason || '') + (skipped.length > 1 ? ', among other reasons' : '') + ').';
+    }
+    return ' Record the accepted stock under Manual entry.';
+  }
+
   function submitDelivery() {
     if (!dvBuilt) return;
     var orderNo = el('dvOrder').value, deliveryId = el('dvDeliveryId').value.trim(), customer = el('dvCustomer').value.trim(), date = el('dvDate').value;
@@ -1333,12 +1440,14 @@
         .then(function (r) {
           btn.classList.remove('loading');
           if (r.status === 200) {
+            var parsed = null; try { parsed = JSON.parse(r.body); } catch (e) { parsed = null; }
+            var stockMsg = stockApplyMessage(parsed && parsed.localStock);
             RMS.fetch('update_po_status.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order_number: orderNo, status: 'delivered' }) })
               .then(function (x) { return x.json(); }).catch(function () { return null; })
               .then(function (po) {
                 ordLoaded = false;
                 el('dvDoneTitle').textContent = 'Delivery ' + (deliveryId || '') + ' confirmed';
-                el('dvDoneText').textContent = ' ' + orderNo + ' · ' + fmt(accepted) + ' accepted' + (rejected ? ', ' + fmt(rejected) + ' rejected' : '') + (po && po.success ? ' · order marked delivered.' : ' · sent to RMS (status update pending).') + ' Record the accepted stock under Manual entry.';
+                el('dvDoneText').textContent = ' ' + orderNo + ' · ' + fmt(accepted) + ' accepted' + (rejected ? ', ' + fmt(rejected) + ' rejected' : '') + (po && po.success ? ' · order marked delivered.' : ' · sent to RMS (status update pending).') + stockMsg;
                 el('dvDone').classList.remove('hidden');
                 dvOrder = null; el('dvOrder').value = ''; el('dvDeliveryId').value = ''; el('dvNotes').value = ''; el('dvOrderInfo').classList.add('hidden');
                 clearDvLines(); loadDeliveryPOs();
@@ -1926,6 +2035,7 @@
   function loadSyncHistory() {
     Api.get('rms_consumption', { action: 'history' }, { silent: true }).then(function (r) {
       if (!r.ok) return;
+      if (!el('syLastCons')) return;   // panel not built yet - e.g. called from the background autoTick() on page load
       hiRows = r.data || []; syLast = r.last || {};
       if (hiTable) hiTable.setRows(hiRows);
       el('syLastCons').innerHTML = '<div class="section-title">Last accepted</div>' + lastLine(syLast.consumption, 'Consumption');
@@ -1975,7 +2085,7 @@
     el('auToggle').textContent = on ? 'Switch off' : 'Switch on';
     el('auRun').disabled = !!st.lock && (Date.now() / 1000 - parseInt(st.lock, 10)) < 600;
     el('auNote').textContent = on
-      ? (lr && lr.trigger_by === 'scheduler' ? 'The Windows scheduled task is running every 15 minutes.' : '')
+      ? (lr && lr.trigger_by === 'scheduler' ? 'A scheduled task also runs the sync daily at 00:00.' : '')
       : 'Switched off: nothing is sent to RMS automatically.';
   }
   function loadAutoStatus() { return Api.get('rms_consumption', { action: 'auto_status' }, { silent: true }).then(function (r) { if (r.ok) renderAuto(r.data); return r; }); }
@@ -2067,6 +2177,11 @@
     wireTabs();
     wireConn();
     renderConn();
+    /* 2026-09-28: run the daily RMS catch-up check once per page load, regardless of which tab is
+       open - previously this only fired when someone opened Receive > RMS > Sync, so a day nobody
+       visited that specific tab meant no automatic sync at all. auto_tick is self-throttled server
+       side (see rms_auto_tick() in _rms_sync_lib.php), so calling it unconditionally here is safe. */
+    autoTick();
   }
 
   var restored = false;
