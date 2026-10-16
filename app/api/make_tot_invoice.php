@@ -148,7 +148,7 @@ try {
       } else {
         $order['line_total_insured'] = round($lineTotal, 2);
       }
-    } elseif ($insu === 'PRIVE' || $insu === 'GBV') {
+    } elseif ($insu === 'PRIVE') {
       $order['line_total_insured'] = round($lineTotal, 2);
     } else {
       $order['line_total_insured'] = round($lineTotal, 2); //= round($lineTotal * ($categorie / 100), 2);
@@ -174,7 +174,7 @@ try {
       $tm_ambulance_amount += $line_total_ambulance * 0.00; // 100% discount
     } elseif ($insu === 'MUSA' && $categorie > 1) {
       $tm_ambulance_amount += $line_total_ambulance * 0.10; // 10% discount
-    } elseif ($insu === 'PRIVE' || $insu === 'GBV') {
+    } elseif ($insu === 'PRIVE') {
       $tm_ambulance_amount += $line_total_ambulance; // No charge for private insurance
     } elseif ($insu !== 'MUSA' && $insu !== 'PRIVE') {
       $tm_ambulance_amount += round($line_total_ambulance * ($categorie / 100), 2);
