@@ -71,7 +71,16 @@ Where the spec and the code disagreed, the code was followed:
 ## 5. Migrations and registration, per centre
 
 Files: `db/migrations/nutrition/001_nut_core.php` … `005_nut_growth.php` (ledger `nut_schema_migrations`, backup
-before each step written to `db/`). After `git pull`, from the centre's own machine (writes need localhost or an
+before each step written to `db/`). An update is a new numbered file (`006_…`), never an edit of an applied one.
+
+**The usual way (as PF / NCDs / E-transfer / HIV Care):** after `git pull`, an admin opens
+**Settings → Nutrition Deployment** (`settings/nutrition_deployment.php`). It reads
+`app/api/nutrition/deploy_summary.php`, applies pending migrations automatically (backup first), registers the
+NUTRITION service when it is missing (refuses when id 18 belongs to another service), offers Adopt for tables
+installed before the runner, and lists what to fix (products, sign-offs, selftest FAILs). Revert-latest is under
+Advanced tools.
+
+**By hand,** from the centre's own machine (writes need localhost or an
 admin/titulaire session, `POST`, `?confirm=yes`, `Content-Type: application/json`, body `{}`):
 
 1. `GET app/api/nutrition/migrate.php` → five `pending`

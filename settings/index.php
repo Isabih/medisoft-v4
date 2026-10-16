@@ -135,6 +135,18 @@ $hz_settings_crumb = 'Overview';
               </a>
             </div>
           </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_nut">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-apple-alt"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_nut">Nutrition</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the Nutrition module: files, nut_ tables and migrations, the Nutrition service (18) and the nutrition products.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/nutrition_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
         </div>
       </main>
     </div>
