@@ -119,8 +119,6 @@ node_modules
 /vendor/
 
 # Local configuration
-.env
-.env.*
 !.env.example
 
 # Temporary backups
@@ -134,7 +132,6 @@ node_modules
 
 # Development tools
 /.idea/
-/.vscode/
 
 # Operating system files
 .DS_Store
@@ -146,8 +143,6 @@ Thumbs.db
 /app/config/irembo.local.php.backup
 
 # Medisoft private configuration
-.env
-.env.*
 !.env.example
 app/config/irembo.local.php
 app/config/private/
