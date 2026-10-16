@@ -1,5 +1,5 @@
 {
-  "_about": "Nutrition programme catalogue (15 Oct 2026). Everything a nutritionist may need to correct lives here, not in code: arms, lists, and the classification thresholds. Read by care/api/lib/nut.php (server) and handed to care/js/nut-app.js (display only). Thresholds marked pending_signoff must be confirmed by the centre's nutritionist before go-live (requirements D3/D4).",
+  "_about": "Nutrition programme catalogue (15 Oct 2026). Everything a nutritionist may need to correct lives here, not in code: arms, lists, and the classification thresholds. Read by app/models/nutrition/NutritionRules.php (server) and handed to care/js/nut-app.js and nut-modal.js (display only). Thresholds marked pending_signoff must be confirmed by the centre's nutritionist before go-live (requirements D3/D4).",
   "version": "2026-10-15.1",
 
   "arms": {
@@ -13,6 +13,12 @@
     "fbf_children_max_months": 24,
     "fbf_children_max_months_disability": 59,
     "disability_question_max_months": 59
+  },
+  "programme_rules": {
+    "_about": "Worklist definitions (requirements Phase 3/4). A defaulter is an active episode whose next appointment passed more than defaulter_after_days ago with no visit since. 14 days = two missed weekly OTP visits (CMAM definition of a defaulter: absent for two consecutive visits). PENDING sign-off by the nutritionist; change it here only.",
+    "due_soon_days": 7,
+    "defaulter_after_days": 14,
+    "pending_signoff": true
   },
   "discharge_status": {
     "1": "Phase out",
@@ -101,7 +107,7 @@
     "adult_bmi": {
       "_about": "Adults (>= 19 years) and when no age is known. eBuzima client calculateBMI table, which matches WHO; its server returned 'Normal' for BMI 15.6 (D4) - the client table is used.",
       "bands": [
-        {"max": 16,   "dx": "Underweight", "deg": "Severe",   "strict": true},
+        {"max": 16,   "dx": "Underweight", "deg": "Severe"},
         {"max": 18.5, "dx": "Underweight", "deg": "Moderate", "strict": true},
         {"max": 25,   "dx": "Normal",      "deg": "Normal",   "strict": true},
         {"max": 30,   "dx": "Overweight",  "deg": "Normal",   "strict": true},

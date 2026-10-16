@@ -46,12 +46,15 @@
     function api(path, body) {
         var init = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' }
                         : { credentials: 'same-origin' };
-        return fetch((path.indexOf('patient_search.php') === 0 ? 'api/' : 'api/nutrition/') + path, init)
+        /* the nutrition endpoints live in app/api/nutrition/ ({ok, error}); patient search is the shell's (care/api/, {status}) */
+        var url = path.indexOf('patient_search.php') === 0 ? base_url + 'api/' + path : base_url + '../app/api/nutrition/' + path;
+        return fetch(url, init)
             .then(function (r) {
-                return r.json().catch(function () { return { status: 'error', message: 'The server answered ' + r.status }; });
-            })
+                if (r.status === 401) throw new Error('Your session has expired: sign in again');
+                return r.json().catch(function () { return { ok: false, error: 'The server did not answer properly (HTTP ' + r.status + ')' }; });
+            }, function () { throw new Error('The server could not be reached'); })
             .then(function (j) {
-                if (!j || j.status !== 'success') throw new Error((j && j.message) || 'Request failed');
+                if (!j || j.ok === false || (j.status && j.status !== 'success')) throw new Error((j && (j.error || j.message)) || 'Request failed');
                 return j;
             });
     }
@@ -185,7 +188,7 @@
         var run = debounce(function () {
             var v = readFormAll(form);
             if (!v.weight && !v.height && !v.muac) { box.innerHTML = '<div class="nut-assess-for">Enter weight and height to see the z-scores.</div>'; return; }
-            api('assess.php', { patient_id: cfg.patientId, date: v[cfg.dateKey] || N.today, weight: v.weight, height: v.height,
+            api('anthro.php', { patient_id: cfg.patientId, date: v[cfg.dateKey] || N.today, weight: v.weight, height: v.height,
                                 recumbent: v.recumbent, muac: v.muac, head_circ: v.head_circ, oedema: v.oedema })
                 .then(function (j) {
                     box.innerHTML = assessHtml(j.assessment, j.patient);
@@ -285,7 +288,7 @@
             if (tr && !e.target.closest('a,button')) window.location.href = tr.dataset.href;
         });
     }
-    function sevClass(r) { return (r.deg_overall === 'Severe' || parseInt(r.oedema, 10) > 0) ? 'is-link is-sev' : r.deg_overall === 'Moderate' ? 'is-link is-mod' : 'is-link'; }
+    function sevClass(r) { return (r.severe || r.deg_overall === 'Severe' || parseInt(r.oedema, 10) > 0) ? 'is-link is-sev' : r.deg_overall === 'Moderate' ? 'is-link is-mod' : 'is-link'; }
 
     /* ================================================================ view: programme */
     function viewProgramme() {
@@ -300,17 +303,18 @@
             searchBox(document.getElementById('nutFind'));
             var c = d.counts;
             var kpis = [['arm1', c.arm['1'], CAT.arms['1']], ['arm2', c.arm['2'], CAT.arms['2']], ['arm3', c.arm['3'], CAT.arms['3']],
-                        ['referred', c.referred, 'Referred, not enrolled'], ['overdue', c.overdue, 'Overdue appointment'], ['severe', c.severe, 'Severe / oedema']];
+                        ['referred', c.referred, 'Referred, not enrolled'], ['due', c.due, 'Due within ' + d.rules.due_soon_days + ' days'], ['overdue', c.overdue, 'Overdue'],
+                        ['defaulters', c.defaulters, 'Defaulters (> ' + d.rules.defaulter_after_days + ' d late)'], ['severe', c.severe, 'Severe / oedema / MUAC']];
             var kEl = document.getElementById('nutKpis');
             kEl.innerHTML = kpis.map(function (k) {
-                return '<button type="button" class="nut-kpi' + ((k[0] === 'overdue' || k[0] === 'severe') && k[1] > 0 ? ' is-alert' : '') + '" data-k="' + k[0] + '"><b>' + k[1] + '</b><span>' + esc(k[2]) + '</span></button>';
+                return '<button type="button" class="nut-kpi' + ((k[0] === 'overdue' || k[0] === 'defaulters' || k[0] === 'severe') && k[1] > 0 ? ' is-alert' : '') + '" data-k="' + k[0] + '"><b>' + k[1] + '</b><span>' + esc(k[2]) + '</span></button>';
             }).join('');
             kEl.addEventListener('click', function (e) {
                 var b = e.target.closest('[data-k]'); if (!b) return;
                 var k = b.dataset.k;
                 if (k.indexOf('arm') === 0) { state.tab = 'active'; state.arm = k.slice(3); }
                 else if (k === 'referred') { state.tab = 'referred'; }
-                else if (k === 'overdue') { state.tab = 'due'; }
+                else if (k === 'due' || k === 'overdue' || k === 'defaulters') { state.tab = k; }
                 else { state.tab = 'active'; state.arm = 'severe'; }
                 draw();
             });
@@ -323,13 +327,13 @@
             bindRowLinks(document.getElementById('nutList'));
 
             function draw() {
-                var due = d.active.filter(function (r) { return r.due === 'overdue' || r.due === 'today'; })
-                    .sort(function (a, b) { return (b.days_overdue || 0) - (a.days_overdue || 0); });
-                document.getElementById('nutTabs').innerHTML = [['active', 'Active', d.active.length], ['due', 'Due & overdue', due.length], ['referred', 'Referred', d.referred.length]]
+                var byDue = function (k) { return d.active.filter(function (r) { return r.due === k; }).sort(function (a, b) { return (b.days_overdue || 0) - (a.days_overdue || 0) || String(a.next_rdv).localeCompare(String(b.next_rdv)); }); };
+                var lists = { due: byDue('due'), overdue: byDue('overdue'), defaulters: byDue('defaulter') };
+                document.getElementById('nutTabs').innerHTML = [['active', 'Active', d.active.length], ['due', 'Due', lists.due.length], ['overdue', 'Overdue', lists.overdue.length], ['defaulters', 'Defaulters', lists.defaulters.length], ['referred', 'Referred', d.referred.length]]
                     .map(function (t) { return '<button type="button" class="nut-tab' + (state.tab === t[0] ? ' is-on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '<i>' + t[2] + '</i></button>'; }).join('');
                 var arms = document.getElementById('nutArms');
                 arms.hidden = state.tab !== 'active';
-                arms.innerHTML = [['', 'All arms']].concat(opt(CAT.arms)).concat([['severe', 'Severe / oedema']]).map(function (a) {
+                arms.innerHTML = [['', 'All arms']].concat(opt(CAT.arms)).concat([['severe', 'Severe / oedema / MUAC']]).map(function (a) {
                     return '<button type="button" class="nut-tab' + (state.arm === a[0] ? ' is-on' : '') + '" data-arm="' + a[0] + '">' + esc(a[1]) + '</button>';
                 }).join('');
                 var list = document.getElementById('nutList');
@@ -345,8 +349,8 @@
                     ], d.referred, { href: href, rowClass: function (r) { return r.degree === 'Severe' ? 'is-link is-sev' : 'is-link'; }, empty: 'No referral is waiting for enrolment.' });
                     return;
                 }
-                var rows = state.tab === 'due' ? due : d.active.filter(function (r) {
-                    if (state.arm === 'severe') return r.deg_overall === 'Severe' || parseInt(r.oedema, 10) > 0;
+                var rows = lists[state.tab] ? lists[state.tab] : d.active.filter(function (r) {
+                    if (state.arm === 'severe') return r.severe;
                     return !state.arm || String(r.arm) === state.arm;
                 });
                 list.innerHTML = table([
@@ -358,12 +362,13 @@
                     { h: 'W kg', num: true, v: function (r) { return dv(r.weight); } },
                     { h: 'MUAC', num: true, v: function (r) { return dv(r.muac); } },
                     { h: 'W/H z', num: true, v: function (r) { return zt(r.whz); } },
+                    { h: 'Last visit', v: function (r) { return fmtDate(r.last_visit); } },
                     { h: 'Degree', v: function (r) { return degPill(r.deg_overall) + (parseInt(r.oedema, 10) > 0 ? ' <span class="nut-pill nut-pill-red">oedema</span>' : ''); } },
                     { h: 'Next appointment', v: function (r) {
                         if (!r.next_rdv) return DASH;
-                        return fmtDate(r.next_rdv) + (r.due === 'overdue' ? ' <span class="nut-pill nut-pill-red">' + r.days_overdue + ' d overdue</span>' : r.due === 'today' ? ' <span class="nut-pill nut-pill-blue">today</span>' : '');
+                        return fmtDate(r.next_rdv) + (r.due === 'defaulter' ? ' <span class="nut-pill nut-pill-red">defaulter &middot; ' + r.days_overdue + ' d</span>' : r.due === 'overdue' ? ' <span class="nut-pill nut-pill-red">' + r.days_overdue + ' d overdue</span>' : r.due === 'due' ? ' <span class="nut-pill nut-pill-blue">due</span>' : '');
                     } }
-                ], rows, { href: href, rowClass: sevClass, empty: state.tab === 'due' ? 'No appointment is due or overdue.' : 'No active episode. Find a patient above to enrol.' });
+                ], rows, { href: href, rowClass: sevClass, empty: lists[state.tab] ? 'Nobody in this list.' : 'No active episode. Find a patient above to enrol.' });
             }
             draw();
         }).catch(function (e) { fail(app, e); });
@@ -505,7 +510,7 @@
                 note: (pend.length && !o ? 'Pending referral: ' + pend.map(function (r) { return esc(r.referral_date) + ' from ' + esc(r.from_service || '?') + ', ' + esc(r.diagnosis) + ' (' + esc(r.degree) + ')'; }).join('; ') + '. Enrolling links it. ' : '') +
                       (hints.length ? 'Eligibility: ' + esc(hints.join(' · ')) + '.' : ''),
                 specs: specs, values: o || {}, button: o ? 'Save changes' : 'Enrol',
-                onSubmit: function (v) { v.patient_id = pid; v.action = 'save'; if (o) v.id = o.id; return api('enrolment.php', v); },
+                onSubmit: function (v) { v.patient_id = pid; if (o) v.id = o.id; return api('enrolment.php?action=save', v); },
                 after: saved(o ? 'Episode updated' : 'Patient enrolled')
             });
             if (o) {
@@ -518,7 +523,7 @@
                         { k: 'discharge_diagnosis', l: 'Diagnosis', req: true, dflt: last ? last.dx_overall || '' : '', w: true },
                         { k: 'discharge_degree', l: 'Degree', t: 'select', o: DEGREES.map(function (d) { return [d, d]; }), req: true, dflt: last ? last.deg_overall || '' : '' }
                     ],
-                    onSubmit: function (v) { v.action = 'discharge'; v.id = o.id; return api('enrolment.php', v); },
+                    onSubmit: function (v) { v.id = o.id; return api('enrolment.php?action=discharge', v); },
                     after: saved('Patient discharged from the programme')
                 });
             }
@@ -630,17 +635,20 @@
                 { h: 'Purchased under', v: function (d) { return label(CAT.funders, d.funder); } },
                 { h: 'Met criteria', v: function (d) { return label(CAT.criteria, d.criteria_code); } },
                 { h: 'TRACnet', v: function (d) { return dv(d.tracnet); } },
-                { h: 'Host order', v: function (d) { return '#' + esc(d.order_id); } }
+                { h: 'Host order', v: function (d) { return '#' + esc(d.order_id) + (String(d.order_deleted) === '1' ? ' <span class="nut-pill nut-pill-red">cancelled</span>' : ''); } },
+                { h: 'Dispensed', v: function (d) { return d.dispensed === null ? DASH : (String(d.dispensed) === '1' ? 'Yes' : 'Not yet'); } },
+                { h: 'Invoiced', v: function (d) { return d.invoiced === null ? DASH : (String(d.invoiced) === '1' ? 'Yes' : 'Not yet'); } }
             ], D.distributions, { empty: 'Nothing distributed yet.' }) + '</div>';
             var f = document.getElementById('nutDForm');
             f.innerHTML = '<div class="nut-empty">Looking for dispensed nutrition products…</div>';
             api('distribution.php?' + qs({ patient_id: pid })).then(function (j) {
+                var free = j.orders.filter(function (x) { return !x.ledger_id; });
                 if (!PRODUCTS.length) {
                     f.innerHTML = '<div class="nut-note is-warn">No nutrition product (RUTF, FBF / CSB+, Ongera, milk) exists in the host product list yet. ' +
                         'A distribution is recorded against a dispensing made through Treatment, so the products must be added to the stock first (requirements D6).</div>';
                     return;
                 }
-                if (!j.orders.length) {
+                if (!free.length) {
                     f.innerHTML = '<div class="nut-note">No dispensing of a nutrition product for this patient in the last 90 days that is not already in the ledger. ' +
                         'Dispense the product through Treatment (that moves the stock), then record it here.</div>';
                     return;
@@ -648,7 +656,7 @@
                 formCard(f, {
                     title: 'Record a distribution', sub: 'One hand-out = one host dispensing = one ledger row',
                     specs: [
-                        { k: 'order_id', l: 'Dispensing (host order)', t: 'select', req: true, w: true, o: j.orders.map(function (x) { return [String(x.order_id), x.d + ' · ' + x.product + ' × ' + x.quantity]; }) },
+                        { k: 'order_id', l: 'Dispensing (host order)', t: 'select', req: true, w: true, o: free.map(function (x) { return [String(x.order_id), x.d + ' · ' + x.product + ' × ' + (+x.quantity) + (String(x.dispensed) === '1' ? ' · dispensed' : ' · not yet dispensed')]; }) },
                         { k: 'funder', l: 'Purchased under', t: 'select', o: opt(CAT.funders), req: true },
                         { k: 'criteria_code', l: 'Met criteria', t: 'select', o: opt(CAT.criteria), req: true },
                         { k: 'tracnet', l: 'TRACnet number' }
@@ -678,7 +686,7 @@
                 title: g ? 'Growth monitoring record' : 'Register for growth monitoring', sub: g ? 'Registered ' + esc(String(g.created_at).slice(0, 10)) : 'Well-child register, children under 5',
                 note: 'Special-condition charts (Brooks CP, Down, Turner, Fenton preterm) are not built until the centre confirms it follows such children (D8); the WHO standard is used for every child.',
                 specs: regSpecs, values: g || {}, button: g ? 'Save record' : 'Register',
-                onSubmit: function (v) { v.action = 'register'; v.patient_id = pid; return api('growth.php', v); },
+                onSubmit: function (v) { v.patient_id = pid; return api('growth.php', v); },
                 after: saved(g ? 'Record saved' : 'Child registered')
             });
             if (!g) return;
@@ -697,7 +705,7 @@
                         yes('vitamin_a', 'Vitamin A'), yes('mebendazole', 'Mebendazole'), yes('mnp', 'MNP / Ongera'),
                         { k: 'observation', l: 'Observation', t: 'textarea', w: true }]),
                 values: {}, button: 'Save visit', anthro: { patientId: pid, dateKey: 'visit_date', prefill: D.host_vitals },
-                onSubmit: function (v) { v.growth_id = g.id; return api('growth.php', v); },
+                onSubmit: function (v) { v.growth_id = g.id; return api('growth_visit.php', v); },
                 after: saved('Growth visit saved')
             });
             document.getElementById('nutGList').innerHTML = '<div class="nut-card"><div class="nut-card-head"><h3 class="nut-card-title">Visits</h3></div>' + table([
@@ -796,7 +804,7 @@
 
     /* ================================================================ view: growth register */
     function viewGrowth() {
-        Promise.all([loadCatalogue(), api('programme.php')]).then(function (r) {
+        Promise.all([loadCatalogue(), api('growth.php')]).then(function (r) {
             var d = r[1];
             app.innerHTML = '<div class="nut-card"><div class="nut-card-head"><h3 class="nut-card-title">Child growth monitoring</h3><span class="nut-card-sub">' + d.growth.length +
                 ' children registered</span><span class="nut-spacer"></span><div id="nutFind" style="flex:1 1 320px;display:flex;justify-content:flex-end"></div></div>' +
@@ -912,14 +920,13 @@
             }));
         }
         function selftest(el) {
-            api('selftest.php').then(function (j) {
+            api('selftest.php?format=json').then(function (j) {
                 var s = j.summary;
-                el.innerHTML = '<div class="nut-card-head"><h3 class="nut-card-title">Self-test</h3><span class="nut-card-sub"><span class="nut-st-pass">' + s.pass + ' pass</span> &middot; <span class="nut-st-warn">' +
-                    s.warn + ' to review</span> &middot; <span class="nut-st-fail">' + s.fail + ' fail</span></span></div>' + table([
-                    { h: 'Area', v: function (c) { return esc(c.group); } }, { h: 'Check', v: function (c) { return esc(c.name); } },
-                    { h: 'Result', v: function (c) { return '<span class="nut-st-' + c.status + '">' + esc(c.status) + '</span>'; } },
-                    { h: 'Detail', v: function (c) { return esc(c.detail); } }
-                ], j.checks);
+                el.innerHTML = '<div class="nut-card-head"><h3 class="nut-card-title">Self-test</h3><span class="nut-card-sub"><span class="nut-st-pass">' + s.PASS + ' pass</span> &middot; <span class="nut-st-warn">' +
+                    s.WARN + ' to review</span> &middot; <span class="nut-st-fail">' + s.FAIL + ' fail</span></span></div>' + table([
+                    { h: 'Result', v: function (c) { return '<span class="nut-st-' + c[0].toLowerCase() + '">' + esc(c[0]) + '</span>'; } },
+                    { h: 'Check', v: function (c) { return esc(c[1]); } }
+                ], j.lines);
             }).catch(function (e) { fail(el, e); });
         }
     }

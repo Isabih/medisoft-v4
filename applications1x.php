@@ -268,13 +268,20 @@ hzl_service_card('DENTISTRY',        'care/worklist.php?service=9',           'c
 // hzl_service_card('NCDs',             'vitals/triage-consult.php?service=10',  'clinic');
 hzl_service_card('NCDs',             'hearts360/sso_bridge.php',              'clinic');
 hzl_service_card('MENTAL HEALTH',    'care/worklist.php?service=11',          'clinic');
-// 15 Oct 2026: the nutrition programme module (care/nut-*.php). Direct link: there is no NUTRITION row in
-// `services` yet (requirements D1, Festus to decide), so there is no queue to count.
-hzl_service_card('NUTRITION',        'care/nut-programme.php',                'clinic');
+// 16 Oct 2026 (PLANS/09-nutrition D1): Nutrition is a queue service. Its id is read BY NAME from `services`
+// (app/models/nutrition/NutritionService.php), so the tile opens its worklist and counts who is waiting. A centre
+// whose catalogue has no NUTRITION row yet (app/api/nutrition/register_service.php adds it) gets the programme page.
+require_once __DIR__ . '/app/models/nutrition/NutritionService.php';
+$hzl_nut_id = null;
+try { $hzl_nut_id = NutritionService::id($pdo); } catch (Throwable $e) { /* falls back to the programme page */ }
+hzl_service_card('NUTRITION', $hzl_nut_id ? 'care/worklist.php?service=' . $hzl_nut_id : 'care/nut-programme.php', 'clinic');
 hzl_service_card('EMERGENCY',        'care/worklist.php?service=13',          'clinic');
 hzl_service_card('ULTRA-SOUND',      'vitals/triage-consult.php?service=14',  'other');
 hzl_service_card('PHYSIOTHERAPY',    'care/worklist.php?service=15',          'other');
-hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=18',          'other');
+// INTER-TRANSFER tile hidden 16 Oct 2026: it pointed at service id 18, which no centre's `services` held and which
+// is now NUTRITION (PLANS/09-nutrition §1; no visit was ever queued under 18). Pending Festus: give inter-transfer
+// its own id, or retire it -- the TRANSFERS tile below is the transfer entry point.
+// hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=18',          'other');
 hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers');
 
 /* Summary across the whole board, so the first thing on screen answers

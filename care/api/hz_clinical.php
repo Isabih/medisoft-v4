@@ -271,6 +271,28 @@ function hz_is_dental_service($service)
 }
 
 /**
+ * Nutrition (16 Oct 2026, PLANS/09-nutrition): an adult-page service (above: id 18 is already routed to
+ * opd/opd-adult.php) with the care modal's 'nutrition' profile, the nutrition worklist chips and the
+ * programme pages. Unlike the constants above, its id is read BY NAME from the host catalogue
+ * (services.service = 'NUTRITION', app/models/nutrition/NutritionService.php), never typed: this is the
+ * one function that reads the database in this file. $db defaults to the page's $dbh (link.php).
+ * Null when the centre has no Nutrition row yet (app/api/nutrition/register_service.php adds it).
+ */
+function hz_nutrition_service_id($db = null)
+{
+    require_once __DIR__ . '/../../app/models/nutrition/NutritionService.php';
+    $db = $db ?: ($GLOBALS['dbh'] ?? null);
+    if (!$db instanceof PDO) return null;
+    try { return NutritionService::id($db); } catch (Throwable $e) { return null; }
+}
+
+function hz_is_nutrition_service($service, $db = null)
+{
+    $id = hz_nutrition_service_id($db);
+    return $id !== null && (int) $service === $id;
+}
+
+/**
  * Antenatal care (CPN, service 2): its consultation page is cpn/cpn.php. The
  * worklist shows the queue with ANC wording and the ANC record's own age bands
  * (the record asks "age < 18 or > 35"); the vitals are graded with the general

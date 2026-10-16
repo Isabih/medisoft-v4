@@ -27,6 +27,7 @@ $_SESSION['timeout'] = time();
 $date = date('Y-m-d');
 include __DIR__ . '/../../link.php';
 include __DIR__ . '/../../link_base_url.php';
+require_once __DIR__ . '/../api/hz_clinical.php';   // hz_nutrition_service_id(): the sidebar links today's queue
 
 $hz_nutrition = true;                           // read by sections/sidebar.php: the nutrition menu
 $hz_module    = 'Nutrition';                    // read by sections/navbar.php
@@ -70,7 +71,7 @@ $nut_cfg = [
         </div>
     </div>
     <div class="nut-toast" id="nutToast" role="status" aria-live="polite" hidden></div>
-    <script src="js/nut-app.js?v=1"></script>
+    <script src="js/nut-app.js?v=2"></script>
 </body>
 
 </html>

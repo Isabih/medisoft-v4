@@ -50,7 +50,14 @@ function redirectIfNotSame($target, $currentFile)
 	}
 }
 
-if ($client['age_group'] == 'White') {
+/* Nutrition (PLANS/09-nutrition Phase 3, 16 Oct 2026): a nutrition visit opens this page with the nutrition
+   profile regardless of age -- the under-5 redirect to PCIME below applies to the other services only. The
+   service id is read by name from `services` (hz_is_nutrition_service), never typed. */
+$hz_nutrition_page = hz_is_nutrition_service($service, $dbh);
+
+if ($hz_nutrition_page) {
+	/* stays here: routing for this service is the 'else' branch's case 18 / adult-page rule */
+} elseif ($client['age_group'] == 'White') {
 	redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date", $currentFile);
 } elseif ($client['age_group'] == 'Yellow') {
 	redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
@@ -127,7 +134,7 @@ $hz_in_queue = isset($hz_queued[$service]);
 $hz_years = hz_age_years($client['age'] ?? '', $date);
 $hz_rules_label = $hz_years === null ? 'Age unknown: HR, RR, BP not graded'
                 : ($hz_years >= HZ_IITT_ADULT_MIN_YEARS ? 'Adult limits, 12 and over'
-                : ($hz_years >= HZ_IITT_CHILD_MIN_YEARS ? 'Child limits, 5 to 11' : 'Under 5: belongs in PCIME'));
+                : ($hz_years >= HZ_IITT_CHILD_MIN_YEARS ? 'Child limits, 5 to 11' : ($hz_nutrition_page ? 'Under 5: WHO growth standards' : 'Under 5: belongs in PCIME')));
 
 $hz_shell = '../care/';   // the shared shell (worklist, care modal, styles, APIs) lives in care/
 $hz_adult = true;
@@ -186,6 +193,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="../css/consultation.css">
 	<link rel="stylesheet" href="../care/css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
 	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=1"><?php endif; ?>
+	<?php if ($hz_nutrition_page): ?><link rel="stylesheet" href="../care/css/nut-modal.css?v=1"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
@@ -712,7 +720,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</div>
 				<?php
 				$hz_care = [
-					'profile'     => $hz_dental ? 'dental' : 'adult',
+					'profile'     => $hz_nutrition_page ? 'nutrition' : ($hz_dental ? 'dental' : 'adult'),
 					'clientId'    => (int) $code,
 					'service'     => (int) $service,
 					'serviceName' => $hz_svc_url_name !== '' ? $hz_svc_url_name : $service_name,
@@ -746,9 +754,10 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script>window.HZ_DN_CATALOGUE = <?= json_encode($hz_dn_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<?php endif; ?>
 				<script src="../care/js/care-rules.js?v=2"></script>
-				<script src="../care/js/care-profiles.js?v=2"></script>
+				<script src="../care/js/care-profiles.js?v=3"></script>
 				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=1"></script><?php endif; ?>
-				<script src="../care/js/care-modal.js?v=37"></script>
+				<?php if ($hz_nutrition_page): ?><script src="../care/js/nut-modal.js?v=2"></script><?php endif; ?>
+				<script src="../care/js/care-modal.js?v=39"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->

@@ -67,6 +67,13 @@ $required_vitals = [1, 2, 3, 27, 28, 29, 20, 11, 12, 30]; // list of all require
  * still demanded them regardless.
  * ---------------------------------------------------------------------- */
 $isPcimeService = ((string)$service === '7');
+/* 16 Oct 2026 (PLANS/09-nutrition): a child seen on a NUTRITION visit opens the adult page with the nutrition
+   profile (no PCIME redirect), and that profile omits BP under 5 like PCIME (care-profiles.js bpOptionalUnder5).
+   The Nutrition id is read by name from `services`, never typed. */
+if (!$isPcimeService) {
+  require_once __DIR__ . '/../../models/nutrition/NutritionService.php';
+  try { $isPcimeService = NutritionService::is($conn, $service); } catch (Throwable $e) { /* no services read: PCIME rule only */ }
+}
 $isUnder5       = $age !== null && $age !== '' && is_numeric($age) && floatval($age) < 5;
 
 if ($isPcimeService && $isUnder5) {
