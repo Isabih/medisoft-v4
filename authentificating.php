@@ -18,9 +18,26 @@ $conn = $database->connect();
 
 if ($username != NULL && $password != NULL) {
 
-	$stmt = $conn->prepare("SELECT * FROM users WHERE username = ? AND password = ?");
-	$stmt->execute([$username, $hash]);
-	$result = $stmt->fetch(PDO::FETCH_ASSOC);
+	$stmt = $conn->prepare("SELECT * FROM users WHERE username = ? LIMIT 1");
+        $stmt->execute([$username]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($result) {
+            $storedPassword = $result['password'];
+
+            $validPassword = password_verify($password, $storedPassword);
+
+            if (!$validPassword && preg_match('/^[a-f0-9]{32}$/i', $storedPassword)) {
+                $validPassword = hash_equals(
+                    strtolower($storedPassword),
+                    md5($password)
+                );
+            }
+
+            if (!$validPassword) {
+                $result = false;
+            }
+        }
 	
 	if ($result) {
 		$user_id = $result['id'];

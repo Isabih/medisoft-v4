@@ -1000,8 +1000,8 @@
                 else if (paid) payBox = '<div class="hz-inv-paid"><b>Settled</b><span>These lines are closed and can no longer be edited.</span></div>';
                 else payBox = '<div class="hz-inv-pay" id="hzInvPay">' +
                         '<button type="button" class="hz-btn hz-btn-primary hz-inv-paybtn" id="hzInvPayBtn">' +
-                          '<i class="fas fa-money-bill-alt"></i> Pay ' + hzFr(due) + ' Frw</button>' +
-                        '<span class="hz-inv-payhint">Issues the receipt for the whole visit.</span></div>';
+                          '<i class="fas fa-arrow-right"></i> Proceed to Cashier</button>' +
+                        '<span class="hz-inv-payhint">Outstanding: ' + hzFr(due) + ' Frw. Payment is completed by the Cashier.</span></div>';
 
                 var tot = Number(d.total_insured || 0) + Number(d.total_not_insured || 0) + Number(d.tm_ambulance || 0);
                 var pc = function (v) { return tot > 0 ? (Number(v || 0) / tot * 100).toFixed(1) : 0; };
@@ -1070,7 +1070,12 @@
                         pb.disabled = true;
                         pb.title = 'The amount due could not be read, so no receipt can be issued from here.';
                     } else {
-                        pb.addEventListener('click', function () { confirmPay(due); });
+                        pb.addEventListener('click', function () {
+                            var url = base_url + '../cashiers/payment-review.php'
+                                + '?client_id=' + encodeURIComponent(HZ.clientId)
+                                + '&date=' + encodeURIComponent(HZ.date);
+                            window.location.href = url;
+                        });
                     }
                 }
               })
@@ -1081,48 +1086,6 @@
               });
         }
 
-        function confirmPay(due) {
-            var box = document.getElementById('hzInvPay'); if (!box || busy) return;
-            if (due === null || due === undefined || isNaN(due)) return;   // no figure, no receipt
-            box.innerHTML =
-              '<div class="hz-inv-confirm"><b>Issue the receipt for ' + hzFr(due) + ' Frw?</b>' +
-              '<span>Every line billed today is marked as settled and can no longer be edited or removed.</span>' +
-              '<div class="hz-inv-cbtns"><button type="button" class="hz-btn" id="hzInvNo">Cancel</button>' +
-              '<button type="button" class="hz-btn hz-btn-primary" id="hzInvYes">Confirm payment</button></div></div>';
-            document.getElementById('hzInvNo').addEventListener('click', render);
-            document.getElementById('hzInvYes').addEventListener('click', function () { doPay(this); });
-        }
-        function doPay(el) {
-            if (busy) return; busy = true;
-            el.disabled = true; el.innerHTML = 'Issuing receipt…';
-            fetch(base_url + '../app/api/insert_receipt.php', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ client_id: '' + HZ.clientId + '', receipt_date: '' + HZ.date + '', all: 1 })
-            })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-                busy = false;
-                var box = document.getElementById('hzInvPay');
-                if (res && res.status === 'success') {
-                    if (box) box.innerHTML = '<div class="hz-inv-paid"><b>Receipt ' + esc(res.receipt_id) + ' issued</b>' +
-                        '<span>' + esc(res.total_items) + ' line' + (res.total_items > 1 ? 's' : '') + ' settled.</span></div>';
-                    setTimeout(render, 900);
-                } else if (box) {
-                    box.innerHTML = '<div class="hz-inv-fail"><b>Not paid</b><span>' +
-                        esc((res && res.message) || 'The server did not confirm the payment.') + '</span>' +
-                        '<button type="button" class="hz-btn" id="hzInvBack">Back</button></div>';
-                    document.getElementById('hzInvBack').addEventListener('click', render);
-                }
-            })
-            .catch(function () {
-                busy = false;
-                var box = document.getElementById('hzInvPay');
-                if (box) box.innerHTML = '<div class="hz-inv-fail"><b>Not paid</b>' +
-                    '<span>The server could not be reached. Nothing was charged. Check with the cashier.</span>' +
-                    '<button type="button" class="hz-btn" id="hzInvBack">Back</button></div>';
-                var b = document.getElementById('hzInvBack'); if (b) b.addEventListener('click', render);
-            });
-        }
         btn.addEventListener('click', render);
         render();
     }
