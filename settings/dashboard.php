@@ -27,6 +27,8 @@ $hz_settings_crumb = 'PF Deployment';
           - a migration is pending     -> backs up, then applies it
           - an FP table / view is gone -> re-creates ONLY what is missing
                                           (fp/db/heal.php - never touches an existing table)
+          - the GBV insurance is missing -> adds it (app/api/insurance/gbv.php,
+                                          db/migrations/2026_10_16_insurance_gbv.sql)
         A database that has FP tables but no ledger is never "fixed" by itself:
         the page asks a person to Adopt (that is what the runbook says).
    Same backend pages as before; they still answer only on this machine.
@@ -413,8 +415,56 @@ $FP_CHANGE = [
       }).catch(function (e) { tile('test', 'mid', '?', esc(e.message)); });
     }
 
+    /* ---------- GBV insurance (host insurances / insurance_patients rows) ----------
+       Not an fp_ migration, so not in fp/db/migrate.php (which may only touch fp_ objects):
+       app/api/insurance/gbv.php applies db/migrations/2026_10_16_insurance_gbv.sql, guarded
+       by NOT EXISTS, automatically once per page load when GBV is missing - like a pending
+       migration. Its rows carry .gbv-js, so render()'s clearJs() leaves them alone. */
+    var GBV = 'app/api/insurance/gbv.php';
+    function gbvRow(fn, args) {
+      fn.apply(null, args);
+      var n = (fn === addCheck ? checksEl : fixesEl).lastElementChild;
+      n.classList.remove('fp-js'); n.classList.add('gbv-js');
+    }
+    function gbvShow(g) {
+      root.querySelectorAll('.gbv-js').forEach(function (n) { n.remove(); });
+      if (!fixesEl.children.length) document.getElementById('fp-nofix').classList.remove('d-none');
+      if (g.registered) {
+        gbvRow(addCheck, ['done', 'GBV insurance', 'insurance ' + g.insurance_id + ', patient share 0% on insured items (insurance_patients ' + g.patient_share_id + ')']);
+      } else {
+        gbvRow(addCheck, ['todo', 'GBV insurance', 'not in this database (' + esc(g.migration) + ')']);
+      }
+      if (g.other_shares && g.other_shares.length) {
+        gbvRow(addFix, ['<strong>GBV insurance:</strong> extra insurance_patients row(s) with patient share ' + esc(g.other_shares.join(', ')) + '% - patients saved with them pay part of insured items.', 'warn']);
+      }
+    }
+    function gbvLoad() {
+      fetch(GBV, { cache: 'no-store', credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (g) {
+          if (!g.ok) throw new Error(g.error || 'GBV status failed');
+          gbvShow(g);
+          if (g.registered || autoDone.gbv) return;
+          autoDone.gbv = true;
+          log('adding the GBV insurance (' + g.migration + ')…');
+          return fetch(GBV + '?action=up&confirm=yes', { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+            .then(function (r) { return r.json(); })
+            .then(function (u) {
+              if (!u.ok || !u.registered) throw new Error(u.error || 'GBV was not added');
+              log('  GBV insurance ' + u.insurance_id + ' with patient share 0% (insurance_patients ' + u.patient_share_id + ')', 'done');
+              gbvShow(u);
+            });
+        })
+        .catch(function (e) {
+          root.querySelectorAll('.gbv-js').forEach(function (n) { n.remove(); });
+          gbvRow(addCheck, ['todo', 'GBV insurance', esc(e.message)]);
+          gbvRow(addFix, ['<strong>GBV insurance:</strong> ' + esc(e.message) + '. Press Refresh to try again.', 'todo']);
+        });
+    }
+
     function load() {
       if (busy) return;
+      gbvLoad();
       getJSON('summary.php').then(function (s) {
         if (!s.ok) throw new Error(s.error || 'summary failed');
         render(s); decide(s);

@@ -77,7 +77,7 @@ function tm($insu, $total_in, $cat, $total, $total_not, $client_id, $date, $user
 
 	$due_client = $ticket + $total_not + $tamb;
 
-	if ($insu == 'PRIVE' || $insu == 'GBV') {
+	if ($insu == 'PRIVE') {
 		$due_client = $total;
 	} elseif ($insu == 'INDIGENT') {
 		$due_client = 0;
