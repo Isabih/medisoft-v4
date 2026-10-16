@@ -506,9 +506,15 @@ $(document).ready(function () {
         );
         fetchOrders($("#code").val(), $("#date").val(), $("#insu").val());
       },
-      error: function () {
-        feedback.html(
-          `<div class="alert alert-danger">❌ Error submitting consumable order!</div>`,
+      error: function (xhr) {
+        const result = xhr.responseJSON || {};
+        const message = result.error || result.message ||
+          "Consumable order request failed (HTTP " + xhr.status + ")";
+
+        console.error("Consumable order API error:", xhr.status, message);
+
+        feedback.empty().append(
+          $("<div>").addClass("alert alert-danger").text(message)
         );
       },
     });

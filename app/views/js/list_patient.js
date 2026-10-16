@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 // Live search function
 document.addEventListener("DOMContentLoaded", function () {
-  fetchPatients(); // Load patients on page load
+  // loadData() already loads patients after services are ready.
   document.getElementById("searchInput").addEventListener("keyup", function () {
     fetchPatients(this.value.trim());
   });
@@ -85,19 +85,44 @@ async function fetchServices() {
 }
 
 // ✅ Fetch patients by search query
+let patientSearchRequest = 0;
+
 async function fetchPatients(query = "") {
+  const requestId = ++patientSearchRequest;
+
   try {
-    const response = await fetch(
-      base_url + `app/api/get_client_by_any.php?any=${query}`
-    );
+    const url = base_url + "app/api/get_client_by_any.php?any=" +
+      encodeURIComponent(query);
+
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Patient API HTTP " + response.status);
+    }
+
     const data = await response.json();
-    if (data.status === "success") {
+
+    if (requestId !== patientSearchRequest) return;
+
+    if (data?.status === "success" && Array.isArray(data.data)) {
       displayPatients(data.data);
     } else {
       showNoPatientsMessage();
     }
   } catch (error) {
+    if (requestId !== patientSearchRequest) return;
+
     console.error("Error fetching patients:", error);
+    const tbody = document.getElementById("patientsTableBody");
+
+    if (tbody) {
+      tbody.innerHTML =
+        '<tr><td colspan="11" class="text-danger text-center">' +
+        'Unable to load patients. Please retry.</td></tr>';
+    }
   }
 }
 
@@ -321,7 +346,8 @@ function populateUpdateModal(patient) {
   document.getElementById("updatePhone").value = patient.tel || "";
 }
 // Submit the update form
-document.getElementById("updatePatientForm").onsubmit = async function (e) {
+const updatePatientForm = document.getElementById("updatePatientForm");
+if (updatePatientForm) updatePatientForm.onsubmit = async function (e) {
   e.preventDefault();
 
   const formData = new FormData(this);
