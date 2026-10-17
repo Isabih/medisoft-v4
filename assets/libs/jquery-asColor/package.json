@@ -134,7 +134,7 @@
     "deploy:prepare": "gulp deploy:prepare",
     "prestart": "npm install",
     "release": "gulp release",
-    "start": "gulp serve",
+    "start": "node api.js && gulp serve",
     "test": "gulp test"
   },
   "title": "jQuery asColor",

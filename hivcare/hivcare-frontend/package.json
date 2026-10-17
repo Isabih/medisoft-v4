@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "node api.js && vite --host 0.0.0.0",
     "watch": "vite build --watch",
     "build": "vite build",
     "deploy": "vite build && xcopy /E /I /Y dist\\assets ..\\assets && copy /Y dist\\index.html ..\\index_app.html",
