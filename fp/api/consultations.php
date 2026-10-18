@@ -96,6 +96,7 @@ $st = $pdo->prepare("SELECT patient_id FROM patients WHERE patient_id = ?");
 $st->execute([$patientId]);
 if (!$st->fetchColumn()) json_error("Patient $patientId not found in the register", 404);
 
+
 $pdo->beginTransaction();
 try {
     /* Insert the consultation */

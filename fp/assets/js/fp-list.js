@@ -492,9 +492,13 @@ function setEnrollMode(mode) {
   if (box) box.classList.toggle('ep-register-mode', !!reg);
   if (reg) {
     FPRegister.mount(overlay.querySelector('#ep-reg-host'), {
-      onRegistered: function (c) {
+      onRegistered: function (c, res) {
         overlay.classList.remove('open');
-        if (typeof showToast === 'function') showToast(c.name + ' registered (' + c.clientCode + ') and added to FP Registrations.', 'success');
+        /* The full Medisoft registration: the client is now in Medisoft, the FP tables and today's FP queue. */
+        var q = res && res.queue;
+        var msg = c.name + ' registered (' + c.clientCode + '): added to Medisoft, FP Registrations' +
+          (q && q.token ? ' and today\'s FP queue (#' + q.token + ').' : '.');
+        if (typeof showToast === 'function') showToast(msg, 'success');
         if (typeof showFpPage === 'function') showFpPage('FpRegistrations');
       },
       onShowRegistered: function (c) {

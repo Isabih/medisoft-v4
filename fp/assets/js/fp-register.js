@@ -1,31 +1,42 @@
 /* =============================================================================
    fp-register.js - "Register new patient" form for the FP module
    -----------------------------------------------------------------------------
-   The FP counterpart of the NCD module's registration form
-   (hearts360/assets/js/screening.js, "Register new patient"). Same mechanism:
+   The FULL Medisoft registration, inside the FP module: saving creates the
+   client in the Medisoft patients register AND in the FP tables AND in today's
+   FP queue in one go (api/registry.php). So it asks for everything Medisoft's
+   own registration form requires, with the same rules (app/views/forms/
+   registration.php + registration.js):
 
-     1. Pick the ID document: National ID / Passport / Other.
+     0. INSURANCE first. MUSA and RSSB ask for the household identifier / card
+        ID and check eligibility with the insurance gateway
+        (api/insurance-lookup.php - the same call as Medisoft's form). The
+        members it returns are picked from a list and fill the names, sex, date
+        of birth, chef of household and card number; a member without a National
+        ID is registered with a temporary ID, like Medisoft does. The category /
+        percentage list depends on the insurance; the card number is required.
+     1. ID document: National ID / Passport / Other.
      2. National ID: typing 16 digits reads birth year + sex from the number,
         then checks whether the person is ALREADY on file (this FP register and
         the Medisoft register). Someone on file is shown in a confirmation card
         and is never registered twice. Someone new is looked up in the national
         registry (api/citizen-lookup.php), which supplies the UPID, names, sex,
         date of birth and address - only into fields still empty, so anything
-        typed by hand survives.
+        typed by hand (or filled from the insurance member) survives.
      3. Passport / Other: no registry record exists, so a clearly-marked
         temporary UPID (YYMMDD-NNNN-NNNN, the Medisoft temp-ID format) is
         generated; "Other" also gets a temporary ID number. Both can be
         overwritten by hand.
-     4. Address: district > sector > cell > village from the database lists
+     4. Phone number is required, like in Medisoft.
+     5. Address: district > sector > cell > village from the database lists
         (api/locations.php); the province follows the district.
-     5. Save -> api/registry.php (POST). The client lands in the
-        "FP Registrations" page.
+     6. Save -> api/registry.php (POST). The client lands in the Medisoft
+        register, the FP List / FP Registrations and today's FP queue.
 
    Self-contained: builds its own DOM inside the host element it is given.
    Styles live in assets/css/registry.css.
 
      FPRegister.mount(hostEl, {
-       onRegistered(client),      // after a successful save
+       onRegistered(client, res), // after a successful save; res.client = what the consultation needs, res.queue = today's queue entry
        onShowRegistered(client),  // "View in FP Registrations" on a known client
        onUseMedisoft(patient),    // "Enroll from search" on a Medisoft match
        onBack()                   // "Back to search"
@@ -35,7 +46,13 @@
 (function (global) {
   'use strict';
 
-  var S = { host: null, opts: {}, saving: false, upidToken: 0, existToken: 0 };
+  var S = { host: null, opts: {}, saving: false, upidToken: 0, existToken: 0, eligToken: 0,
+            cbhiNida: '', fatherName: '' };
+
+  /* The insurances Medisoft's registration form offers (the server checks them
+     against the install's own `insurances` table). */
+  var INSURANCES = ['musa', 'rssb', 'mmi', 'prive', 'sanlam', 'radiant', 'eden care', 'ubf',
+    'MIS.UR', 'prime', 'indigent', 'ALIGHT/UNHCR', 'prisoner'];
   var LOC_CACHE = {};
 
   function el(id) { return document.getElementById(id); }
@@ -60,6 +77,138 @@
         return { status: r.status, ok: r.ok && !!j && j.ok !== false, body: j };
       });
     }).catch(function () { return { status: 0, ok: false, body: null }; });
+  }
+
+
+  /* ------------------------------------------------------------ insurance */
+  function insKey() { return String((el('rgIns') && el('rgIns').value) || '').toLowerCase(); }
+  /* category / percentage choices per insurance - same lists as Medisoft's form */
+  function pctOptions(ins) {
+    switch (ins) {
+      case 'musa': return { list: [1, 2, 3], def: null };
+      case 'rssb': case 'mmi': return { list: [15], def: 15 };
+      case 'indigent': case 'prisoner': return { list: [100], def: 100 };
+      case 'prive': return { list: [0], def: 0 };
+      default: return ins ? { list: [0, 5, 10, 15, 20, 25, 50, 100], def: null } : { list: [], def: null };
+    }
+  }
+  function show(id, on) { var n = el(id); if (n) n.style.display = on ? '' : 'none'; }
+  function setStatus(msg, kind) {
+    var b = el('rgInsStatus'); if (!b) return;
+    b.textContent = msg || '';
+    b.className = 'rg-status' + (kind ? ' ' + kind : '');
+    b.style.display = msg ? 'block' : 'none';
+  }
+  function applyInsurance() {
+    var ins = insKey(), musa = ins === 'musa', rssb = ins === 'rssb';
+    S.eligToken++;                               /* abandon any in-flight eligibility check */
+    el('rgIdent').value = ''; el('rgMembers').innerHTML = '';
+    show('rgMembersWrap', false); setStatus('');
+    show('rgIdentWrap', musa || rssb);
+    el('rgIdentLabel').firstChild.nodeValue = musa ? 'Head of household identifier ' : 'RSSB card ID ';
+    el('rgIdent').placeholder = musa ? 'Enter head of household identifier' : 'Enter RSSB card ID';
+    show('rgChefWrap', musa); show('rgZoneWrap', musa);
+    show('rgDeptWrap', rssb); show('rgStationWrap', ins === 'prisoner');
+    if (!musa) el('rgChef').value = '';
+    S.cbhiNida = '';
+    el('rgPctLabel').firstChild.nodeValue = (musa ? 'Category' : 'Percentage') + ' ';
+    var po = pctOptions(ins), sel = el('rgPct');
+    sel.disabled = !po.list.length;
+    sel.innerHTML = po.list.length
+      ? (po.def === null ? '<option value="">— select —</option>' : '') +
+        po.list.map(function (v) {
+          return '<option value="' + v + '"' + (po.def === v ? ' selected' : '') + '>' + (musa ? v : v + '%') + '</option>';
+        }).join('')
+      : '<option value="">— select insurance first —</option>';
+    el('rgInsNo').placeholder = rssb || ins === 'mmi' ? "Num d'affiliation" : 'Card number';
+    if (ins === 'prisoner') fillStations();
+  }
+  /* police stations are sectors (Medisoft stores the sector id): offer the
+     sectors of the client's district */
+  function fillStations() {
+    var st = el('rgStation'), src = el('rgSector'), keep = st.value, html = '<option value="">— select station —</option>';
+    for (var i = 0; src && i < src.options.length; i++) {
+      var o = src.options[i], id = o.getAttribute('data-id');
+      if (o.value && id) html += '<option value="' + id + '">' + esc(o.value) + '</option>';
+    }
+    st.innerHTML = html;
+    if (keep) st.value = keep;
+  }
+  function genderOf(v) { return /^m/i.test(v || '') ? 'Male' : (/^f/i.test(v || '') ? 'Female' : ''); }
+  function setDobFrom(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str || '');
+    if (!m) return;
+    el('rgDobY').value = m[1]; el('rgDobM').value = m[2]; el('rgDobD').value = m[3];
+    syncDob();
+  }
+  function checkEligibility() {
+    var ins = insKey(), ident = el('rgIdent').value.trim();
+    if (!ident || (ins !== 'musa' && ins !== 'rssb')) return;
+    var scheme = ins === 'musa' ? 'cbhi' : 'rama', token = ++S.eligToken;
+    show('rgMembersWrap', false); el('rgMembers').innerHTML = '';
+    setStatus('Checking eligibility…');
+    api('GET', 'insurance-lookup.php?scheme=' + scheme + '&identifier=' + encodeURIComponent(ident)).then(function (res) {
+      if (token !== S.eligToken) return;
+      if (!res.ok) {
+        var msg = (res.body && res.body.error) || 'Eligibility check failed';
+        if (res.status === 404) setStatus('Not found. Verify the ' + (scheme === 'cbhi' ? 'head of household identifier' : 'card ID') + '.', 'warn');
+        else if (res.status === 0 || res.status === 504 || res.status === 502) setStatus('Unable to reach the insurance service.', 'bad');
+        else setStatus(msg, 'bad');
+        return;
+      }
+      var d = res.body.data || {};
+      if (!d.is_eligible) { setStatus('Patient is not eligible', 'bad'); return; }
+      var members = scheme === 'cbhi' ? ((d.details && d.details.members) || []) : (d.details ? [d.details] : []);
+      var sel = el('rgMembers');
+      sel.innerHTML = '<option value="">-- Select member --</option>';
+      members.forEach(function (m, i) {
+        var o = document.createElement('option');
+        o.value = String(i);
+        if (scheme === 'cbhi') {
+          o.textContent = (m.firstName || '') + ' ' + (m.lastName || '') + ' (' + (m.type || '') + ')';
+          o.dataset.type = m.type || ''; o.dataset.document = m.documentNumber || '';
+          if (m.type === 'HEAD') o.dataset.insno = m.documentNumber || '';
+        } else {
+          o.textContent = (m.firstName || '') + ' ' + (m.lastName || '') + ' (RSSB)';
+          o.dataset.document = m.nationalId || ''; o.dataset.insno = m.mainAffiliateId || '';
+        }
+        o.dataset.first = m.firstName || ''; o.dataset.last = m.lastName || '';
+        o.dataset.gender = m.gender || ''; o.dataset.dob = m.dateOfBirth || '';
+        sel.appendChild(o);
+      });
+      show('rgMembersWrap', true);
+      setStatus((scheme === 'cbhi' ? 'CBHI' : 'RSSB') + ' eligibility confirmed', 'ok');
+    });
+  }
+  /* A member picked from the eligibility answer fills the client in, as in Medisoft */
+  function onMemberChange() {
+    var sel = el('rgMembers'), o = sel.options[sel.selectedIndex];
+    if (!o || !o.value) return;
+    var ins = insKey();
+    el('rgFirst').value = o.dataset.first || ''; el('rgLast').value = o.dataset.last || '';
+    var sex = genderOf(o.dataset.gender); if (sex) setSeg('rgSex', sex);
+    setDobFrom(o.dataset.dob);
+    if (ins === 'musa') {
+      var head = null;
+      Array.prototype.forEach.call(sel.options, function (x) { if (!head && x.dataset && x.dataset.type === 'HEAD') head = x; });
+      el('rgChef').value = head ? ((head.dataset.last || '') + ' ' + (head.dataset.first || '')).trim() : '';
+      el('rgInsNo').value = head ? (head.dataset.insno || '') : '';
+    } else if (ins === 'rssb') {
+      el('rgInsNo').value = o.dataset.insno || '';
+    }
+    var docNo = String(o.dataset.document || '').replace(/\D/g, '');
+    S.cbhiNida = docNo;
+    clearInvalid(); err('');
+    if (docNo.length === 16) {
+      /* NID present: switch to National ID - the existing-client check and the NIDA lookup run from there */
+      setSeg('rgDocType', 'nid'); onDocTypeChange('nid');
+      el('rgNid').value = docNo; applyNida();
+      setStatus('Member selected - details filled from the insurance record.', 'ok');
+    } else {
+      /* no NID: temporary ID, as Medisoft does */
+      setSeg('rgDocType', 'other'); onDocTypeChange('other');
+      setStatus('No National ID on record - the client is registered with a temporary ID.', 'warn');
+    }
   }
 
   /* ------------------------------------------------------------ ID helpers */
@@ -187,6 +336,7 @@
     locPlaceholder('rgVillage', '— select cell first —');
     return locFetch('sectors', 'district_id', districtId).then(function (rows) {
       var sid = locFill('rgSector', rows, '— select —', sName);
+      if (insKey() === 'prisoner') fillStations();
       if (sid) return loadCells(sid, cName, vName);
     });
   }
@@ -365,6 +515,7 @@
         var chip = el('rgUpidState'); if (chip) chip.title = msg || ('HTTP ' + res.status);
         return;
       }
+      if (d.father_name) S.fatherName = d.father_name;
       setIfEmpty('rgFirst', d.post_names);
       setIfEmpty('rgLast', d.surname);
       var sex = /^f/i.test(d.sex || '') ? 'Female' : (/^m/i.test(d.sex || '') ? 'Male' : '');
@@ -395,6 +546,16 @@
   /* ---------------------------------------------------------------- save */
   function register() {
     err(''); clearInvalid();
+    var ins = insKey(), insName = el('rgIns').value;
+    if (!insName) { err('Select the insurance.'); mark('rgIns'); return; }
+    if ((ins === 'musa' || ins === 'rssb') && !el('rgIdent').value.trim()) {
+      err(ins === 'musa' ? 'Head of household identifier is required.' : 'RSSB card ID is required.'); mark('rgIdent'); return;
+    }
+    if (!el('rgPct').value) { err('Select the ' + (ins === 'musa' ? 'category' : 'percentage') + '.'); mark('rgPct'); return; }
+    if (!el('rgInsNo').value.trim()) { err('Insurance / card number is required.'); mark('rgInsNo'); return; }
+    if (ins === 'musa' && !el('rgChef').value.trim()) { err('Chef of household is required for MUSA.'); mark('rgChef'); return; }
+    if (ins === 'prisoner' && !el('rgStation').value) { err('Select the police station.'); mark('rgStation'); return; }
+
     var fn = el('rgFirst').value.trim(), ln = el('rgLast').value.trim();
     var sex = el('rgSex').value, doc = el('rgDocType').value || 'nid';
     var nid = el('rgNid').value.replace(/\D/g, '');
@@ -420,6 +581,7 @@
     syncDob();
     var dob = el('rgDob').value;
     if (new Date(dob) > new Date()) { err('Date of birth cannot be in the future.'); mark('rgDobY'); return; }
+    if (!el('rgPhone').value.trim()) { err('Phone number is required.'); mark('rgPhone'); return; }
 
     if (!el('rgCountry').value.trim()) { err('Country of residence is required.'); mark('rgCountry'); return; }
     if (!el('rgNat').value.trim()) { err('Nationality is required.'); mark('rgNat'); return; }
@@ -437,8 +599,19 @@
 
     var payload = {
       full_name: (fn + ' ' + ln).replace(/\s+/g, ' '),
+      given_name: fn.replace(/\s+/g, ' ').trim() || undefined,
+      family_name: ln.replace(/\s+/g, ' ').trim() || undefined,
       sex: sex, date_of_birth: dob,
-      phone: el('rgPhone').value.trim() || undefined,
+      phone: el('rgPhone').value.trim(),
+      insurance: insName, percentage: el('rgPct').value,
+      insurance_number: el('rgInsNo').value.trim(),
+      identifier: (ins === 'musa' || ins === 'rssb') ? el('rgIdent').value.trim() : undefined,
+      chef: ins === 'musa' ? el('rgChef').value.trim() : undefined,
+      zone: ins === 'musa' ? (el('rgZone').value || 'Z') : undefined,
+      department: ins === 'rssb' ? (el('rgDept').value.trim() || undefined) : undefined,
+      station: ins === 'prisoner' ? el('rgStation').value : undefined,
+      cbhi_nida: (ins === 'musa' && S.cbhiNida) ? S.cbhiNida : undefined,
+      father_name: S.fatherName || undefined,
       doc_type: doc,
       national_id: doc === 'nid' ? nid : undefined,
       passport_no: doc === 'passport' ? el('rgPassport').value.trim() : undefined,
@@ -457,7 +630,7 @@
     api('POST', 'registry.php', payload).then(function (res) {
       S.saving = false; btn.disabled = false; btn.textContent = '✚ Register client';
       var b = res.body || {};
-      if (res.status === 201 && b.data) { if (S.opts.onRegistered) S.opts.onRegistered(b.data); return; }
+      if (res.status === 201 && b.data) { if (S.opts.onRegistered) S.opts.onRegistered(b.data, b); return; }
       if (res.status === 409 && b.existing) {
         err('');
         showExisting(b.code === 'medisoft_exists' ? 'medisoft' : 'fp', b.existing);
@@ -472,6 +645,21 @@
   function build() {
     S.host.innerHTML =
       '<div class="rg-form" id="rgForm">' +
+        '<div class="form-section-title">Insurance</div>' +
+        '<div class="form-grid cols-3">' +
+          '<div class="field"><label class="req" for="rgIns">Insurance</label><select id="rgIns"><option value="">-- Select insurance --</option>' +
+            INSURANCES.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field" id="rgIdentWrap" style="display:none"><label class="req" for="rgIdent" id="rgIdentLabel">Identifier </label>' +
+            '<input type="text" id="rgIdent" maxlength="50" autocomplete="off"></div>' +
+          '<div class="field" id="rgMembersWrap" style="display:none"><label for="rgMembers">Select member</label><select id="rgMembers"></select></div>' +
+          '<div class="field"><label class="req" for="rgPct" id="rgPctLabel">Percentage </label><select id="rgPct" disabled><option value="">— select insurance first —</option></select></div>' +
+          '<div class="field"><label class="req" for="rgInsNo">Insurance / card number</label><input type="text" id="rgInsNo" maxlength="80" autocomplete="off"></div>' +
+          '<div class="field" id="rgChefWrap" style="display:none"><label class="req" for="rgChef">Chef of household</label><input type="text" id="rgChef" maxlength="150" autocomplete="off"></div>' +
+          '<div class="field" id="rgZoneWrap" style="display:none"><label for="rgZone">Zone</label><select id="rgZone"><option value="Z">Zone</option><option value="HZ">Hors Zone</option><option value="HD">Hors District</option></select></div>' +
+          '<div class="field" id="rgDeptWrap" style="display:none"><label for="rgDept">Departement</label><input type="text" id="rgDept" maxlength="80" autocomplete="off"></div>' +
+          '<div class="field" id="rgStationWrap" style="display:none"><label class="req" for="rgStation">Police station</label><select id="rgStation"><option value="">— select district and sector first —</option></select></div>' +
+        '</div>' +
+        '<div class="rg-status" id="rgInsStatus" style="display:none"></div>' +
         '<div class="form-section-title">Client identification</div>' +
         '<div class="form-grid cols-3">' +
           seg('rgDocType', 'Identification document', [['nid', 'National ID'], ['passport', 'Passport'], ['other', 'Other']], 'nid') +
@@ -495,7 +683,7 @@
             '<select id="rgDobM" aria-label="Month of birth">' + dobMonths() + '</select>' +
             '<select id="rgDobD" aria-label="Day of birth">' + dobDays() + '</select></div>' +
             '<input type="hidden" id="rgDob"></div>' +
-          '<div class="field"><label for="rgPhone">Phone number</label><input type="text" id="rgPhone" placeholder="07…" autocomplete="off"></div>' +
+          '<div class="field"><label class="req" for="rgPhone">Phone number</label><input type="text" id="rgPhone" placeholder="07…" autocomplete="off"></div>' +
           '<div class="field"><label class="req" for="rgCountry">Country of residence</label><input type="text" id="rgCountry" value="Rwanda"></div>' +
           '<div class="field"><label class="req" for="rgNat">Nationality</label><input type="text" id="rgNat" value="Rwanda"></div>' +
         '</div>' +
@@ -527,6 +715,10 @@
         setSeg(id, val); onDocTypeChange(val);
       } else { setSeg(id, val); }
     });
+    el('rgIns').addEventListener('change', applyInsurance);
+    el('rgIdent').addEventListener('blur', checkEligibility);
+    el('rgIdent').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); checkEligibility(); } });
+    el('rgMembers').addEventListener('change', onMemberChange);
     el('rgNid').addEventListener('input', function () {
       this.value = this.value.replace(/\D/g, '');
       applyNida();
@@ -563,7 +755,11 @@
 
   function reset() {
     if (!S.host) return;
-    S.upidToken++; S.existToken++;
+    S.upidToken++; S.existToken++; S.eligToken++;
+    S.cbhiNida = ''; S.fatherName = '';
+    ['rgIns', 'rgInsNo', 'rgChef', 'rgDept'].forEach(function (id) { var f = el(id); if (f) f.value = ''; });
+    el('rgZone').value = 'Z';
+    applyInsurance();
     ['rgNid', 'rgPassport', 'rgOther', 'rgUpid', 'rgFirst', 'rgLast', 'rgPhone', 'rgDob'].forEach(function (id) {
       var f = el(id); if (f) { f.value = ''; delete f.dataset.temp; }
     });
@@ -577,7 +773,7 @@
     S.saving = false;
     hideExisting(); setUpidState(''); err(''); clearInvalid(); applyDocType();
     loadDistricts();
-    setTimeout(function () { var f = el('rgNid'); if (f) f.focus(); }, 30);
+    setTimeout(function () { var f = el('rgIns'); if (f) f.focus(); }, 30);
   }
 
   global.FPRegister = {

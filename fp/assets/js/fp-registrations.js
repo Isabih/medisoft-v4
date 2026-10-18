@@ -7,6 +7,11 @@
    status / period filters and client-side pagination.
 
    Data: api/registry.php  ->  { stats: {...}, rows: [...] }  (fp_registry_clients)
+   Each row shows the client's insurance and a "Start consultation" button
+   (fp-link.js): queues her for today (if she is not queued yet) and opens the
+   consultation. Clients are created in Medisoft at registration, so there is
+   nothing to link; only an older entry that never reached Medisoft shows a
+   "Not in Medisoft" badge.
    Markup lives in index.html (#page-fp-registrations); navigation.js calls
    renderFpRegistrationsPage() when the page is shown.
    ============================================================================= */
@@ -47,7 +52,7 @@ function fprLoad() {
   FPR_STATE.loading = true;
   var body = document.getElementById('fpr-body');
   if (body && !FPR_STATE.rows.length) {
-    body.innerHTML = '<tr><td colspan="8" style="padding:26px;text-align:center;color:var(--muted);">Loading registrations…</td></tr>';
+    body.innerHTML = '<tr><td colspan="9" style="padding:26px;text-align:center;color:var(--muted);">Loading registrations…</td></tr>';
   }
   fetch('api/registry.php', { credentials: 'same-origin' })
     .then(function (r) {
@@ -144,7 +149,7 @@ function fprRenderTable() {
   if (!tbody) return;
 
   if (FPR_STATE.error) {
-    tbody.innerHTML = '<tr><td colspan="8" style="padding:30px;text-align:center;color:var(--danger);">' +
+    tbody.innerHTML = '<tr><td colspan="9" style="padding:30px;text-align:center;color:var(--danger);">' +
       'Could not load the registrations: ' + fpEsc(FPR_STATE.error) + '</td></tr>';
     fprSummary(0, 0, 0); fprPager(1);
     return;
@@ -159,11 +164,18 @@ function fprRenderTable() {
 
   if (!slice.length) {
     tbody.innerHTML = (typeof fpEmptyRow === 'function')
-      ? fpEmptyRow(8, 'users', FPR_STATE.rows.length ? 'No registrations match the current filters' : 'No clients registered yet',
+      ? fpEmptyRow(9, 'users', FPR_STATE.rows.length ? 'No registrations match the current filters' : 'No clients registered yet',
           FPR_STATE.rows.length ? 'Reset the search or pick a different card.' : 'Use "Register new client" to add the first one.')
-      : '<tr><td colspan="8" style="padding:26px;text-align:center;color:var(--muted);">No clients</td></tr>';
+      : '<tr><td colspan="9" style="padding:26px;text-align:center;color:var(--muted);">No clients</td></tr>';
   } else {
     tbody.innerHTML = slice.map(fprRowHtml).join('');
+    Array.prototype.forEach.call(tbody.querySelectorAll('.fpr-start'), function (btn) {
+      btn.addEventListener('click', function () {
+        var id = parseInt(btn.getAttribute('data-id'), 10);
+        var row = FPR_STATE.rows.filter(function (x) { return x.id === id; })[0];
+        if (row && window.FPLink) FPLink.start(row, btn);
+      });
+    });
   }
   fprSummary(start, slice.length, total);
   fprPager(pages);
@@ -185,8 +197,16 @@ function fprRowHtml(r) {
       '<div class="rgp-sub' + (r.upidTemporary ? ' rgp-upid-temp' : '') + '">UPID ' + fprCell(r.upid) + (r.upidTemporary ? ' (temporary)' : '') + '</div></td>' +
     '<td>' + fprCell(r.phone) + '</td>' +
     '<td>' + fprCell(r.address) + '</td>' +
-    '<td><span class="badge ' + statusCls + '">' + fpEsc(r.status) + '</span></td>' +
+    '<td><span class="badge ' + statusCls + '">' + fpEsc(r.status) + '</span> ' + fprLinkBadge(r) + '</td>' +
+    '<td><button type="button" class="btn btn-sm btn-blue fpr-start" data-id="' + r.id + '">Start consultation</button></td>' +
   '</tr>';
+}
+
+/* insurance name under the status; an older entry that never reached Medisoft is flagged */
+function fprLinkBadge(r) {
+  if (!r.linked) return '<span class="lk-badge off" title="Registered before the full Medisoft registration existed - register the client again with the full form to complete it">Not in Medisoft</span>';
+  if (r.insurance) return '<span class="lk-badge ok" title="Medisoft patient #' + fpEsc(r.patientId) + '">' + fpEsc(r.insurance) + '</span>';
+  return '';
 }
 
 function fprSummary(start, shown, total) {
