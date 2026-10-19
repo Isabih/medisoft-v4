@@ -151,7 +151,7 @@
 
   <script>
     // const BASE_URL = 'http://197.243.23.190:8089'; //Testing
-    const BASE_URL = 'http://197.243.23.190:9099'; //Production
+    const BASE_URL = 'https://api.rms.rw/emr'; //Production
     let products = [];
 
     function checkAuth() {

@@ -40,7 +40,7 @@ foreach ($groups as $g) {
     $p = patient_row($pdo, $client);
     if (!$p) $p = ['patient_id' => $client, 'name' => 'Patient #' . $client, 'sex' => '', 'age' => '', 'tel' => '', 'insurance' => '', 'insurance_label' => 'Unknown patient', 'is_musa' => false, 'categorie' => null];
     $waiting = (int) $g['waiting_lines'] > 0;
-    $unpaid = unpaid_lines($pdo, $client, $date, $p['insurance']);
+    $unpaid = unpaid_lines($pdo, $client, $date);
     $since = null; $minutes = null;
     if ($g['last_time'] && $g['last_time'] !== '0000-00-00 00:00:00') {
         try { $t = new DateTime($g['last_time']); $since = $t->format('H:i'); if ($waiting && $isToday) { $minutes = max(0, (int) floor(($now->getTimestamp() - $t->getTimestamp()) / 60)); } } catch (Exception $e) {}
