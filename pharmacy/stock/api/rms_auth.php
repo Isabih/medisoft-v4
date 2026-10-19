@@ -2,7 +2,7 @@
 
 require __DIR__ . '/_bootstrap.php';
 
-$ORDER_AUTH_URL = 'http://197.243.23.190:9099/api/authenticate';
+$ORDER_AUTH_URL = 'https://api.rms.rw/emr/api/authenticate';
 $TOKEN_VALIDITY_MS = 9 * 60 * 60 * 1000;
 
 $pdo->exec("CREATE TABLE IF NOT EXISTS rms_settings (

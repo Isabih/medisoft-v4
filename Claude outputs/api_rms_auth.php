@@ -16,7 +16,7 @@
 require __DIR__ . '/_bootstrap.php';
 
 /* Ordering API host — same one the legacy proxies in /rms use. */
-$ORDER_AUTH_URL = 'http://197.243.23.190:9099/api/authenticate';   // production
+$ORDER_AUTH_URL = 'https://api.rms.rw/emr/api/authenticate';   // production
 $TOKEN_VALIDITY_MS = 9 * 60 * 60 * 1000;                           // 9 h, as in rms_api_login.php
 
 $pdo->exec("CREATE TABLE IF NOT EXISTS rms_settings (
