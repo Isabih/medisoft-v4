@@ -85,6 +85,7 @@ postman/
 crosscheck/
 opd01/
 kwivuza01/
+pharmacy2/
 
 app/api/debug_diagnostic.txt
 app/batch/batch_log.txt
