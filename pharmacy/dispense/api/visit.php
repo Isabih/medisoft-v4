@@ -75,7 +75,7 @@ $fv->execute([$client, $date]);
 $f = $fv->fetch();
 $names = service_names($pdo);
 $db = current_db($pdo);
-$unpaid = unpaid_lines($pdo, $client, $date, $p['insurance'] ?? null);
+$unpaid = unpaid_lines($pdo, $client, $date);
 
 ok([
     'patient'   => $p,

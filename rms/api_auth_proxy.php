@@ -10,7 +10,7 @@ if (!isset($input['username']) || !isset($input['password'])) {
 }
 
 // $baseUrl = 'http://197.243.23.190:8089'; //testing
-$baseUrl = 'http://197.243.23.190:9099'; //production
+$baseUrl = 'https://api.rms.rw/emr'; //production
 $url = $baseUrl . '/api/authenticate';
 
 $options = [

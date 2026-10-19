@@ -54,8 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         ok($rows, ['last' => $last]);
     }
     if ($action === 'mappings') {
-        $rows = $pdo->query("SELECT p.prod_id, p.description, p.code, p.qtty, m.npc_code, r.material_description AS npc_name, m.mapped_at
-                             FROM products p LEFT JOIN rms_product_map m ON m.prod_id = p.prod_id LEFT JOIN rms_products r ON r.npc_code = m.npc_code
+        $rows = $pdo->query("SELECT p.prod_id, p.description, p.code, p.qtty, m.rms_npc_code AS npc_code, m.rssb_npc_code, r.material_description AS npc_name, m.mapped_at
+                             FROM products p LEFT JOIN rms_product_map m ON m.prod_id = p.prod_id LEFT JOIN rms_products r ON r.npc_code = m.rms_npc_code
                              WHERE p.type = 'med' OR p.type IS NULL OR p.type = '' ORDER BY p.description")->fetchAll();
         ok($rows);
     }
@@ -63,14 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         ok(rms_auto_status($pdo));
     }
     if ($action === 'auto_tick') {
-
-        $last = rms_setting_get($pdo, 'auto_last_run');
-        $enabled = rms_setting_get($pdo, 'auto_sync_enabled'); $enabled = $enabled === null || $enabled === '1';
-        if (!$enabled) ok(['ran' => false, 'reason' => 'disabled']);
-        if ($last && time() - strtotime($last) < 3600) ok(['ran' => false, 'reason' => 'recent', 'last_run' => $last]);
         ignore_user_abort(true); set_time_limit(300);
-        $r = rms_auto_run($pdo, $CFG, 'page');
-        ok(array_merge(['ran' => !isset($r['skipped'])], $r));
+        ok(rms_auto_tick($pdo, $CFG, 'page'));
     }
     if ($action === 'result') {
         $st = $pdo->prepare('SELECT * FROM rms_consumption_log WHERE id = ?'); $st->execute([(int) param('id', 0)]); $r = $st->fetch();
@@ -90,7 +84,10 @@ if ($action === 'map' || $action === 'unmap') {
     $npc = trim((string) param('npc_code', '')); if ($npc === '') fail('Choose an NPC code');
     $st = $pdo->prepare('SELECT material_description FROM rms_products WHERE npc_code = ?'); $st->execute([$npc]); $name = $st->fetchColumn();
     if ($name === false) fail('That NPC code is not in the catalogue - sync the catalogue first', 404);
-    $pdo->prepare('INSERT INTO rms_product_map (prod_id, npc_code, mapped_by) VALUES (?,?,?) ON DUPLICATE KEY UPDATE npc_code = VALUES(npc_code), mapped_by = VALUES(mapped_by), mapped_at = CURRENT_TIMESTAMP')->execute([$id, $npc, $ME['id'] ?: null]);
+    /* rssb_npc_code is looked up server-side from the product's own record (never trusted from the
+       client) so it always reflects this facility's own catalogue code at the time of mapping. */
+    $st2 = $pdo->prepare('SELECT code FROM products WHERE prod_id = ?'); $st2->execute([$id]); $rssb = $st2->fetchColumn();
+    $pdo->prepare('INSERT INTO rms_product_map (prod_id, rssb_npc_code, rms_npc_code, mapped_by) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE rssb_npc_code = VALUES(rssb_npc_code), rms_npc_code = VALUES(rms_npc_code), mapped_by = VALUES(mapped_by), mapped_at = CURRENT_TIMESTAMP')->execute([$id, $rssb !== false ? $rssb : null, $npc, $ME['id'] ?: null]);
     ok(['prod_id' => $id, 'npc_code' => $npc, 'npc_name' => $name], ['message' => 'Mapped']);
 }
 
@@ -107,15 +104,27 @@ if ($action === 'auto_toggle') {
 }
 if ($action === 'automap_apply') {
     $items = param('items', []); if (!is_array($items) || !$items) fail('Nothing to map');
+
+    /* rssb_npc_code (this facility's own catalogue code) is looked up server-side for every
+       product in one batch query, never trusted from the client's selection payload. */
+    $ids = array_values(array_unique(array_filter(array_map(function ($it) { return (int) ($it['prod_id'] ?? 0); }, $items), function ($v) { return $v > 0; })));
+    $rssbByProd = [];
+    if ($ids) {
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        $st = $pdo->prepare("SELECT prod_id, code FROM products WHERE prod_id IN ($in)");
+        $st->execute($ids);
+        foreach ($st->fetchAll() as $r) $rssbByProd[(int) $r['prod_id']] = $r['code'];
+    }
+
     $chk = $pdo->prepare('SELECT 1 FROM rms_products WHERE npc_code = ?');
-    $ins = $pdo->prepare('INSERT INTO rms_product_map (prod_id, npc_code, mapped_by) VALUES (?,?,?) ON DUPLICATE KEY UPDATE npc_code = VALUES(npc_code), mapped_by = VALUES(mapped_by), mapped_at = CURRENT_TIMESTAMP');
+    $ins = $pdo->prepare('INSERT INTO rms_product_map (prod_id, rssb_npc_code, rms_npc_code, mapped_by) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE rssb_npc_code = VALUES(rssb_npc_code), rms_npc_code = VALUES(rms_npc_code), mapped_by = VALUES(mapped_by), mapped_at = CURRENT_TIMESTAMP');
     $n = 0; $bad = 0;
     $pdo->beginTransaction();
     foreach ($items as $it) {
         $pid = (int) ($it['prod_id'] ?? 0); $npc = trim((string) ($it['npc_code'] ?? ''));
         if ($pid <= 0 || $npc === '') { $bad++; continue; }
         $chk->execute([$npc]); if (!$chk->fetchColumn()) { $bad++; continue; }
-        $ins->execute([$pid, $npc, $ME['id'] ?: null]); $n++;
+        $ins->execute([$pid, $rssbByProd[$pid] ?? null, $npc, $ME['id'] ?: null]); $n++;
     }
     $pdo->commit();
     ok(['mapped' => $n, 'skipped' => $bad], ['message' => $n . ' medicine' . ($n === 1 ? '' : 's') . ' mapped']);

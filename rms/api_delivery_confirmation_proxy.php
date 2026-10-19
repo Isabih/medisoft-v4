@@ -46,7 +46,7 @@ if (!$input || !is_array($input)) {
 }
 
 // $baseUrl = 'http://197.243.23.190:8089'; //Testing
-$baseUrl = 'http://197.243.23.190:9099';
+$baseUrl = 'https://api.rms.rw/emr';
 $url = $baseUrl . '/api/integration/delivery-confirmation';
 
 $options = [

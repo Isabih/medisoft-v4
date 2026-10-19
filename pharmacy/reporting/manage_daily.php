@@ -86,7 +86,6 @@ error_reporting(E_ALL);
       font-size: 16px;
     }
   </style>
-<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 
 <body>
