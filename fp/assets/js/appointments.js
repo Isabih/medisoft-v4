@@ -353,7 +353,8 @@ function apRowHtml(r, aggregate) {
         '<div class="pat" data-appt-client="' + apEsc(r.upid) + '" style="cursor:pointer;">' +
           '<div class="ava">' + apEsc(ini) + '</div>' +
           '<div class="info"><div class="name">' + apEsc(r.name) + '</div>' +
-          '<div class="id">' + apEsc(r.upid) + ' · ' + apEsc(r.phone || 'no phone') + '</div></div>' +
+          '<div class="id">' + (window.fpPidTag ? fpPidTag(r.patientId) : '') +
+            apEsc(r.upid) + ' · ' + apEsc(r.phone || 'no phone') + '</div></div>' +
         '</div>' +
         '<div class="ap-row-badges">' + method + status + '</div>' +
       '</div>' +

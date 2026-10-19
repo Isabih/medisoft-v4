@@ -35,7 +35,9 @@ switch ($view) {
         $missed = (int)$mi->fetch()['missed'];
 
         $enrolled = (int)db()->query(
-            "SELECT COUNT(*) FROM fp_enrollments WHERE status <> 'Discharged'")->fetchColumn();
+            /* enrolled_date IS NOT NULL excludes details-only rows - see api/clients.php. */
+            "SELECT COUNT(*) FROM fp_enrollments
+              WHERE status <> 'Discharged' AND enrolled_date IS NOT NULL")->fetchColumn();
 
         $den = (int)$p['den']; $num = (int)$p['num'];
         json_ok([
@@ -131,6 +133,10 @@ switch ($view) {
         $rows = [];
         foreach ($st as $r) {
             $rows[] = [
+                /* patientId travels with every list row now: the interface shows
+                   it beside the UPID so a screen can be checked against the
+                   database without translating an identifier by hand. */
+                'patientId' => (int)$r['patientId'],
                 'upid' => $r['upid'] ?: ('PID-' . $r['patientId']),
                 'name' => patient_name($r), 'age' => age_int($r['raw_age']),
                 'nextVisit' => $r['nextVisit'], 'methodKey' => $r['methodKey'],
@@ -162,6 +168,7 @@ switch ($view) {
         $rows = [];
         foreach ($st as $r) {
             $rows[] = [
+                'patientId' => (int)$r['patientId'],
                 'upid' => $r['upid'] ?: ('PID-' . $r['patientId']),
                 'name' => patient_name($r), 'age' => age_int($r['raw_age']),
                 'missedDate' => $r['missedDate'], 'methodKey' => $r['methodKey'],
