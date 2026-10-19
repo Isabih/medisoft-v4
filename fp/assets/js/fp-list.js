@@ -56,6 +56,9 @@ function renderFpListPage() {
 
 function renderFpListSections() {
   renderMethodCards();
+  /* Ask once per page visit. The whole value of the chip is that the nurse sees
+     there are three unfinished visits WITHOUT having to go looking. */
+  if (FPL_UNFINISHED === null && window.FP_API && FP_API.mode === 'php') loadUnfinished();
   populateMethodFilter();
   wireFpListControls();
   wireNewClientModal();
@@ -105,6 +108,10 @@ function renderMethodCards() {
     grid.appendChild(buildMethodCard(m, counts[m.key] || 0));
   });
 
+  /* Started, not finished. Not a method - a different QUESTION - so it is set
+     apart and switches the panel below rather than filtering the register. */
+  grid.appendChild(buildUnfinishedChip());
+
   applyActiveCard();
 }
 
@@ -120,6 +127,7 @@ function buildMethodCard(m, count) {
   card.addEventListener('click', function(){
     FPL_STATE.method = m.key;
     FPL_STATE.page = 1;
+    showUnfinishedPanel(false);
     /* Keep the method-filter dropdown in sync with the chip click */
     var sel = document.getElementById('fpl-method');
     if (sel) sel.value = m.key;
@@ -127,6 +135,133 @@ function buildMethodCard(m, count) {
     renderClientTable();
   });
   return card;
+}
+
+/* ----------------------------------------------------------------------------
+   Started, not finished
+   ----------------------------------------------------------------------------
+   Everything in the consultation form now saves as it is answered, so a visit
+   that was abandoned leaves a real record behind - and that client is invisible
+   in the register on purpose (see api/unfinished.php). This is where she is.
+---------------------------------------------------------------------------- */
+var FPL_UNFINISHED = null;      /* null = not asked yet */
+
+function buildUnfinishedChip() {
+  var chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'mstrip-chip mstrip-unfinished';
+  chip.setAttribute('data-method', '__unfinished');
+  var n = FPL_UNFINISHED ? FPL_UNFINISHED.length : 0;
+  chip.innerHTML =
+    '<span class="mstrip-icon">' + fpIcon('clock', 15) + '</span>' +
+    '<span class="mstrip-name">Unfinished</span>' +
+    '<span class="mstrip-count">' + (FPL_UNFINISHED === null ? '-' : n) + '</span>';
+  chip.addEventListener('click', function () {
+    FPL_STATE.method = '__unfinished';
+    applyActiveCard();
+    showUnfinishedPanel(true);
+    loadUnfinished();
+  });
+  return chip;
+}
+
+function showUnfinishedPanel(on) {
+  document.getElementById('fpl-unfinished-panel')?.classList.toggle('hidden', !on);
+  document.getElementById('fpl-registry-panel')?.classList.toggle('hidden', !!on);
+}
+
+function loadUnfinished(force) {
+  var body = document.getElementById('fpl-unfinished-body');
+  if (!body) return;
+  if (!window.FP_API || FP_API.mode === 'static') {
+    body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted);">' +
+      'The demo copy has no database behind it.</td></tr>';
+    return;
+  }
+  if (FPL_UNFINISHED && !force) { renderUnfinished(); return; }
+  body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted);">Reading...</td></tr>';
+  FP_API.getUnfinished()
+    .then(function (res) {
+      FPL_UNFINISHED = (res && res.clients) || [];
+      FPL_UNFINISHED_MISSING = (res && res.tablesMissing) || [];
+      renderUnfinished();
+      renderMethodCards();          /* the chip's count */
+      applyActiveCard();
+    })
+    .catch(function (err) {
+      /* Same rule as the register: show the failure rather than an empty list
+         that reads as "nothing to finish". */
+      body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--danger);">' +
+        'Could not read unfinished consultations: ' + fpEsc((err && err.message) || 'unknown error') +
+        '<br><span style="color:var(--muted);font-weight:400;">This is not the same as none.</span></td></tr>';
+    });
+}
+var FPL_UNFINISHED_MISSING = [];
+
+function renderUnfinished() {
+  var body = document.getElementById('fpl-unfinished-body');
+  var sum  = document.getElementById('fpl-unfinished-summary');
+  if (!body) return;
+  var rows = FPL_UNFINISHED || [];
+  if (sum) sum.textContent = rows.length === 0 ? 'Nothing open'
+         : rows.length + (rows.length === 1 ? ' client' : ' clients') + ' to finish';
+
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted);">' +
+      'Every consultation that was started has been completed.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = '';
+  rows.forEach(function (c) {
+    var tr = document.createElement('tr');
+    var parts = (c.parts || []).map(function (p) {
+      return '<span class="unf-part">' + fpEsc(p) + '</span>';
+    }).join('');
+    tr.innerHTML =
+      '<td><div class="pat"><div class="ava">' + initials(c.name) + '</div>' +
+        '<div class="info"><div class="name">' + fpEsc(c.name) + '</div>' +
+        '<div class="id">' + fpPidTag(c.patientId) + fpEsc(c.id) + '</div></div></div></td>' +
+      '<td>' + fplCell(c.age) + '</td>' +
+      '<td><div class="unf-parts">' + (parts || '<span style="color:var(--muted);">&mdash;</span>') + '</div></td>' +
+      '<td>' + fpEsc(fplWhen(c.lastActivity)) +
+        (c.visitDate ? '<div class="unf-visit">visit ' +
+           fpEsc(typeof fmtDate === 'function' ? fmtDate(c.visitDate) : c.visitDate) + '</div>' : '') +
+      '</td>' +
+      '<td>' + fplCell(c.phone) + '</td>' +
+      '<td><div class="row-actions-cell">' +
+        '<button class="btn btn-sm btn-blue row-resume" type="button">Continue consultation</button>' +
+      '</div></td>';
+    tr.querySelector('.row-resume').addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (typeof openConsultationFor === 'function') {
+        /* consultDate reopens the visit on ITS day - the vitals, diagnoses,
+           lab request and the 33 eligibility answers are all stored against
+           that date, and today's form would show none of them. */
+        openConsultationFor({ patientId: c.patientId, upid: c.id, name: c.name,
+                              age: c.age, sex: c.sex, contact: c.phone,
+                              consultDate: c.visitDate || null });
+      }
+    });
+    body.appendChild(tr);
+  });
+}
+
+/* "2 hours ago" beats a timestamp here: the question this list answers is how
+   stale the abandoned visit is, not exactly when it happened. */
+function fplWhen(ts) {
+  if (!ts) return '-';
+  var t = String(ts).replace(' ', 'T');
+  var then = new Date(t);
+  if (isNaN(then.getTime())) return String(ts);
+  var mins = Math.round((Date.now() - then.getTime()) / 60000);
+  if (mins < 1)    return 'just now';
+  if (mins < 60)   return mins + ' min ago';
+  var hrs = Math.round(mins / 60);
+  if (hrs < 24)    return hrs + (hrs === 1 ? ' hour ago' : ' hours ago');
+  var days = Math.round(hrs / 24);
+  if (days < 30)   return days + (days === 1 ? ' day ago' : ' days ago');
+  return (typeof fmtDate === 'function') ? fmtDate(String(ts).slice(0, 10)) : String(ts).slice(0, 10);
 }
 
 function applyActiveCard() {
@@ -170,6 +305,7 @@ function wireFpListControls() {
   });
   bindOnce('fpl-method', 'change', function(e){
     FPL_STATE.method = e.target.value;
+    showUnfinishedPanel(false);
     FPL_STATE.page = 1;
     applyActiveCard();
     renderClientTable();
@@ -218,7 +354,10 @@ function renderClientTable() {
 
   var search = fplNorm(FPL_STATE.search);
   var rows = FP_CLIENTS.filter(function(c){
-    var methodOk = FPL_STATE.method === 'all' || c.method === FPL_STATE.method;
+    /* '__unfinished' is a panel switch, not a method - the register behind it
+       stays on "all" so it is correct the moment the panel closes again. */
+    var methodOk = FPL_STATE.method === 'all' || FPL_STATE.method === '__unfinished' ||
+                   c.method === FPL_STATE.method;
     var statusOk = FPL_STATE.status === 'all' || c.status === FPL_STATE.status;
     var searchOk = !search ||
       fplNorm(c.name).indexOf(search) > -1 ||
@@ -306,7 +445,7 @@ function buildClientRow(c) {
         '<div class="ava">' + initials(c.name) + '</div>' +
         '<div class="info">' +
           '<div class="name">' + fpEsc(c.name) + '</div>' +
-          '<div class="id">' + fpEsc(c.id) + '</div>' +
+          '<div class="id">' + fpPidTag(c.patientId) + fpEsc(c.id) + '</div>' +
         '</div>' +
       '</div>' +
     '</td>' +
@@ -323,7 +462,12 @@ function buildClientRow(c) {
   tr.querySelector('.row-start-consult').addEventListener('click', function(e){
     e.stopPropagation();
     if (typeof openConsultationFor === 'function') {
-      openConsultationFor({ upid: c.id, name: c.name, age: c.age, sex: c.sex, contact: c.phone });
+      /* patientId matters: FP_CURRENT_PATIENT_ID is what every autosave in the
+         consultation is keyed by, and what loads her record. Without it the
+         form opens looking normal and saves nothing. */
+      openConsultationFor({ patientId: c.patientId, upid: c.id, name: c.name,
+                            age: c.age, sex: c.sex, contact: c.phone,
+                            residence: c.residence || null });
     }
   });
   tr.addEventListener('click', function(e){
@@ -418,7 +562,7 @@ function openNewClientModal() {
 /* ----------------------------------------------------------------------------
    Enroll-existing-patient modal (php mode only; built once, on demand)
 ---------------------------------------------------------------------------- */
-function openEnrollPatientModal(opts) {
+function openEnrollPatientModal() {
   var overlay = document.getElementById('enrollPatientModal');
   if (!overlay) {
     overlay = document.createElement('div');
@@ -428,28 +572,20 @@ function openEnrollPatientModal(opts) {
       '<div class="modal wide">' +
       '<div class="modal-header">' +
       '<div class="ava-lg">' + (typeof fpIcon === 'function' ? fpIcon('users', 20) : '') + '</div>' +
-      '<div><div class="pat-name" id="ep-title">Enroll a patient into Family Planning</div>' +
-      '<div class="pat-sub" id="ep-sub">Search the Medisoft register and enroll, or register a new client.</div></div>' +
+      '<div><div class="pat-name">Enroll a patient into Family Planning</div>' +
+      '<div class="pat-sub">Patients are registered at reception. Search the Medisoft register and enroll.</div></div>' +
       '<button class="close-btn" id="ep-close" type="button">✕</button>' +
       '</div>' +
       '<div class="modal-body"><div class="modal-content">' +
-      '<div class="ep-switch"><span></span>' +
-      '<button class="ep-link" id="ep-toggle" type="button">➕ Register new patient</button></div>' +
-      '<div id="ep-search-wrap">' +
       '<div class="field field-wide"><label>Search by name, UPID or phone</label>' +
       '<input id="ep-search" autocomplete="off" placeholder="Type at least 2 characters..." type="text"/></div>' +
       '<div id="ep-results" style="margin-top:10px;max-height:340px;overflow-y:auto;"></div>' +
-      '</div>' +
-      '<div id="ep-reg-host" style="display:none;"></div>' +
       '</div></div>' +
       '</div>';
     document.body.appendChild(overlay);
 
     overlay.addEventListener('click', function (e) {
       if (e.target === overlay || e.target.closest('#ep-close')) overlay.classList.remove('open');
-      if (e.target.closest('#ep-toggle')) {
-        setEnrollMode(overlay.dataset.mode === 'register' ? 'search' : 'register');
-      }
     });
 
     var timer = null;
@@ -470,57 +606,7 @@ function openEnrollPatientModal(opts) {
   overlay.classList.add('open');
   var s = overlay.querySelector('#ep-search');
   s.value = '';
-  setEnrollMode(opts && opts.register ? 'register' : 'search');
-}
-
-/* The popup has two faces: search the Medisoft register and enroll, or
-   register a brand-new client (fp-register.js - the NCD registration mechanism).
-   Registered clients are listed on the "FP Registrations" page. */
-function setEnrollMode(mode) {
-  var overlay = document.getElementById('enrollPatientModal');
-  if (!overlay) return;
-  var reg = mode === 'register' && window.FPRegister;
-  overlay.dataset.mode = reg ? 'register' : 'search';
-  overlay.querySelector('#ep-search-wrap').style.display = reg ? 'none' : '';
-  overlay.querySelector('#ep-reg-host').style.display = reg ? '' : 'none';
-  overlay.querySelector('#ep-toggle').textContent = reg ? '🔍 Search instead' : '➕ Register new patient';
-  overlay.querySelector('#ep-title').textContent = reg ? 'Register new FP client' : 'Enroll a patient into Family Planning';
-  overlay.querySelector('#ep-sub').textContent = reg
-    ? 'Capture identity, ID document and address. The client is added to FP Registrations.'
-    : 'Search the Medisoft register and enroll, or register a new client.';
-  var box = overlay.querySelector('.modal');
-  if (box) box.classList.toggle('ep-register-mode', !!reg);
-  if (reg) {
-    FPRegister.mount(overlay.querySelector('#ep-reg-host'), {
-      onRegistered: function (c, res) {
-        overlay.classList.remove('open');
-        /* The full Medisoft registration: the client is now in Medisoft, the FP tables and today's FP queue. */
-        var q = res && res.queue;
-        var msg = c.name + ' registered (' + c.clientCode + '): added to Medisoft, FP Registrations' +
-          (q && q.token ? ' and today\'s FP queue (#' + q.token + ').' : '.');
-        if (typeof showToast === 'function') showToast(msg, 'success');
-        if (typeof showFpPage === 'function') showFpPage('FpRegistrations');
-      },
-      onShowRegistered: function (c) {
-        overlay.classList.remove('open');
-        if (typeof FPR_STATE !== 'undefined') { FPR_STATE.search = c.clientCode || ''; FPR_STATE.card = 'all'; FPR_STATE.status = 'all'; FPR_STATE.days = ''; FPR_STATE.page = 1; }
-        if (typeof showFpPage === 'function') showFpPage('FpRegistrations');
-        var si = document.getElementById('fpr-search'); if (si) si.value = c.clientCode || '';
-        var ss = document.getElementById('fpr-status'); if (ss) ss.value = 'all';
-        var sp = document.getElementById('fpr-period'); if (sp) sp.value = '';
-      },
-      onUseMedisoft: function (p) {
-        setEnrollMode('search');
-        var inp = overlay.querySelector('#ep-search');
-        inp.value = p.upid || p.name || '';
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-      },
-      onBack: function () { setEnrollMode('search'); }
-    });
-  } else {
-    var s = overlay.querySelector('#ep-search');
-    setTimeout(function () { s.focus(); }, 30);
-  }
+  setTimeout(function () { s.focus(); }, 30);
 }
 
 function renderEnrollResults(rows, q, err) {
@@ -528,7 +614,7 @@ function renderEnrollResults(rows, q, err) {
   if (!host) return;
   if (err) { host.innerHTML = '<div class="fu-none">Search failed: ' + fpEsc(err.message) + '</div>'; return; }
   if (!q) { host.innerHTML = '<div class="fu-none">Results appear here. Enrolled patients show a check.</div>'; return; }
-  if (!rows.length) { host.innerHTML = '<div class="fu-none">No patient matches "' + fpEsc(q) + '". Use "Register new patient" above to add them.</div>'; return; }
+  if (!rows.length) { host.innerHTML = '<div class="fu-none">No patient matches "' + fpEsc(q) + '". Register new patients at reception first.</div>'; return; }
   host.innerHTML = rows.map(function (c, i) {
     var enrolled = !!c.enrolled;
     return '<div class="fu-row" style="align-items:center;">' +

@@ -231,29 +231,3 @@ Changing the rule = editing the lists in `fp_role()` in `api/config.php` and
 `deepwl.js` (33), `clienttest.js` (13), `fu-test.js` (15), `fu-pp-test.js` (10) run the
 static demo; `phpmode-test.js` (31) runs the integrated mode against a mock backend.
 Run all five after any change to the module's JS or API contracts.
-
-## FP registrations = the full Medisoft registration (migration 018)
-
-FP List > New Client > "Register new patient" is the FULL Medisoft registration (insurance, card
-number, phone ... with the MUSA / RSSB eligibility lookup). One save writes, in ONE transaction:
-the Medisoft `patients` row + `upid_patients`, the `fp_registry_clients` row, `fp_enrollments`
-and today's FP queue entry (`clientts`, service 4). A failure rolls everything back. This is the
-one place the module writes the host tables `patients`, `upid_patients` and `clientts` (besides
-`orders` for billing); code in `api/_registry_link.php`, endpoints `api/registry.php` (register),
-`api/registry-link.php` (Start consultation), `api/insurance-lookup.php` (eligibility).
-
-- Rules mirror Medisoft's own form (`app/views/forms/registration.php` + `registration.js`):
-  insurance first; category (MUSA) / percentage lists; card number and phone required; MUSA needs
-  the head-of-household identifier, chef of household (zone defaults to Z); prisoner needs a police
-  station. `patients.section` = the facility FOSA id (`address.fosaid`).
-- `api/insurance-lookup.php` calls the insurance gateway like `app/api/rssb_lookup.php`, with the
-  RHIP_API_KEY / RHIP_BASE / RHIP_ORIGIN values of the root `.env` (never echoed).
-- Older entries: registrations linked with placeholder insurance by the previous version are left
-  as they are (nothing checks `profile_complete` any more; the 409 guards are removed from
-  consultations / billing / labs). Entries that were never linked (`patient_id` NULL) answer
-  "Start consultation" with a clear message; registering the same National ID again completes the
-  old row instead of duplicating it.
-- Apply the columns with `db/migrate.php?action=up` (018, idempotent, adds patient_id, insurance,
-  insurance_number ...); the API also adds them on first use. Nothing to undo.
-- Entries registered with placeholders: `SELECT client_code, full_name, patient_id FROM fp_registry_clients WHERE patient_id IS NOT NULL AND profile_complete = 0;`
-- Entries never linked: `... WHERE patient_id IS NULL;`

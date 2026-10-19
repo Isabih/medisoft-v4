@@ -4,17 +4,16 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="medisoft-app" content="live"/>
 <title>Medisoft - Family Planning Module</title>
 <link href="data:," rel="icon"/>
 <link href="assets/css/variables.css?v=20260901a" rel="stylesheet"/>
 <link href="assets/css/base.css?v=20260901a" rel="stylesheet"/>
-<link href="assets/css/layout.css?v=20261011a" rel="stylesheet"/>
+<link href="assets/css/layout.css?v=20260901a" rel="stylesheet"/>
 <link href="assets/css/components.css?v=20260903g" rel="stylesheet"/>
 <link href="assets/css/pages.css?v=20260903k" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=20260903g" rel="stylesheet"/>
+<link href="assets/css/vitals-trends.css?v=20260906f" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260901a" rel="stylesheet"/>
-<link href="assets/css/registry.css?v=20261014a" rel="stylesheet"/>
 </head>
 <body>
 <!-- ===== Topbar ===== -->
@@ -55,10 +54,6 @@
 <div class="nav-item" data-page="FpList">
 <span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path><circle cx="2.5" cy="6" r="0.6"></circle><circle cx="2.5" cy="12" r="0.6"></circle><circle cx="2.5" cy="18" r="0.6"></circle></svg></span>
       FP List
-    </div>
-<div class="nav-item" data-page="FpRegistrations">
-<span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6s4.9 1.6 5.5 4.6"></path><path d="M18 8v6"></path><path d="M15 11h6"></path></svg></span>
-      FP Registrations
     </div>
 <div class="nav-item" data-page="Appointments">
 <span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 10h18"></path><path d="M8 2v4"></path><path d="M16 2v4"></path></svg></span>
@@ -454,75 +449,6 @@
 </div>
 </div>
 </div>
-<!-- =============== FP REGISTRATIONS ================== -->
-<div class="page hidden" id="page-fp-registrations">
-<div class="page-header">
-<div class="page-title">
-<h1>FP Registrations</h1>
-<p>Clients registered directly in the Family Planning module · click a card to filter the list.</p>
-</div>
-<div class="page-actions">
-<button class="btn btn-blue" id="open-register-client" type="button"><span class="icon" data-icon="plus"></span> Register new client</button>
-</div>
-</div>
-<div class="method-chip-strip" id="fpr-cards"></div>
-<div class="panel">
-<div class="panel-header">
-<h2>Registered clients</h2>
-<span class="panel-chip" id="fpr-summary">-</span>
-</div>
-<div class="toolbar">
-<div class="search">
-<span class="icon" data-icon="search"></span>
-<input id="fpr-search" placeholder="Search name, code, ID, UPID, phone..."/>
-</div>
-<div class="filter-wrap">
-<select class="filter-chip" id="fpr-status" style="padding-right:30px;">
-<option value="all">Status: All</option>
-<option value="Active">Active</option>
-<option value="Discharged">Discharged</option>
-</select>
-</div>
-<div class="filter-wrap">
-<select class="filter-chip" id="fpr-period" style="padding-right:30px;">
-<option value="">Period: All time</option>
-<option value="1">Today</option>
-<option value="7">Last 7 days</option>
-<option value="30">Last 30 days</option>
-</select>
-</div>
-<div style="flex:1;"></div>
-<div class="filter-wrap">
-<select class="filter-chip" id="fpr-pagesize" style="padding-right:30px;">
-<option value="10">10 / page</option>
-<option value="25">25 / page</option>
-<option value="50">50 / page</option>
-</select>
-</div>
-</div>
-<div class="table-scroll">
-<table>
-<thead>
-<tr>
-<th>Registered</th>
-<th>Client</th>
-<th>Age</th>
-<th>Sex</th>
-<th>ID / UPID</th>
-<th>Phone</th>
-<th>Address</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody id="fpr-body"></tbody>
-</table>
-</div>
-<div class="pagination">
-<div></div>
-<div class="pager" id="fpr-pager"></div>
-</div>
-</div>
-</div>
 <!-- ===== FP List: New Client registration modal ===== -->
 <div class="modal-overlay" id="newClientModal">
 <div class="modal wide fp-new-client-modal">
@@ -828,34 +754,105 @@
 <button class="btn btn-sm" id="changeConsultClientBtn" type="button">Change client</button>
 </div>
 <div class="consult-stepper" id="consult-stepper" role="tablist" aria-label="Consultation stages">
-<button class="stage active" data-stage="client" role="tab" type="button">
+<button class="stage active" data-stage="vitals" role="tab" type="button">
 <span class="stage-num">1</span>
+<span class="stage-info"><b>Vitals &amp; Trends</b><span class="stage-sub">Measure &amp; review history</span></span>
+<span class="stage-state" data-stage-state="vitals"></span>
+</button>
+<span class="stage-connector"></span>
+<button class="stage" data-stage="client" role="tab" type="button">
+<span class="stage-num">2</span>
 <span class="stage-info"><b>Client &amp; Visit</b><span class="stage-sub">Identity &amp; context</span></span>
 <span class="stage-state" data-stage-state="client"></span>
 </button>
 <span class="stage-connector"></span>
 <button class="stage" data-stage="clinical" role="tab" type="button">
-<span class="stage-num">2</span>
+<span class="stage-num">3</span>
 <span class="stage-info"><b>Clinical</b><span class="stage-sub">Screening &amp; investigations</span></span>
 <span class="stage-state" data-stage-state="clinical"></span>
 </button>
 <span class="stage-connector"></span>
 <button class="stage" data-stage="decision" role="tab" type="button">
-<span class="stage-num">3</span>
+<span class="stage-num">4</span>
 <span class="stage-info"><b>Decision</b><span class="stage-sub">Eligibility &amp; method</span></span>
 <span class="stage-state" data-stage-state="decision"></span>
 </button>
 <span class="stage-connector"></span>
 <button class="stage" data-stage="care" role="tab" type="button">
-<span class="stage-num">4</span>
+<span class="stage-num">5</span>
 <span class="stage-info"><b>Care &amp; Close</b><span class="stage-sub">Treatment · Follow-up · Discharge</span></span>
 <span class="stage-state" data-stage-state="care"></span>
 </button>
 </div>
 <div class="clinical-subnav hidden" id="clinical-subnav"></div>
 <div class="fp-form-body">
+<!-- 1. VITALS & TRENDS -->
+<div class="fp-form-pane active" data-tab="vitals">
+<div class="form-section-title" id="sec-vitals">Vitals &amp; Trends</div><div class="section-helper">Record today's vitals while checking this client's blood-pressure and blood-sugar history. BMI is computed automatically and feeds the eligibility matrix, together with blood pressure.</div>
+<div class="fp-vitals-head">
+<span class="vitals-context-chip" id="vitals-last-recorded">No previous vitals</span>
+<span class="spacer"></span>
+<button class="btn btn-sm" id="vitals-pull-btn" type="button" title="Copy today's triage reading into these fields">Get latest vital signs</button>
+</div>
+<div class="fp-vitals-layout">
+<div class="fp-vitals-entry">
+<!-- Field set and order mirror Medisoft's triage "Vital Signs" tab -->
+<div class="form-grid cols-3 smart-grid fp-vitals-grid">
+<div class="field field-sm"><label class="req" title="Required field">Height (cm)</label><div class="with-unit"><input id="vs-height" type="number"/><span class="unit">cm</span></div></div>
+<div class="field field-sm"><label class="req" title="Required field">Weight (kg)</label><div class="with-unit"><input id="vs-weight" step="0.1" type="number"/><span class="unit">kg</span></div></div>
+<div class="field field-sm"><label>BMI (auto)</label><input id="vs-bmi" placeholder="-" readonly="" type="text"/></div>
+<div class="field field-sm"><label>MUAC (cm)</label><div class="with-unit"><input id="vs-muac" step="0.1" type="number"/><span class="unit">cm</span></div></div>
+<div class="field field-sm"><label>Pain (0-10)</label><div class="with-unit"><input id="vs-pain" min="0" max="10" step="1" type="number"/><span class="unit">/10</span></div></div>
+<div class="field field-sm"><label class="req" title="Required field">Temperature</label><div class="with-unit"><input id="vs-temp" step="0.1" type="number"/><span class="unit">°C</span></div></div>
+<div class="field field-sm"><label class="req" title="Required field">Oxygen / SpO₂</label><div class="with-unit"><input id="vs-spo2" type="number"/><span class="unit">%</span></div></div>
+<div class="field field-sm"><label class="req" title="Required field">Systolic</label><div class="with-unit"><input id="vs-bp-sys" type="number"/><span class="unit">mmHg</span></div></div>
+<div class="field field-sm"><label class="req" title="Required field">Diastolic</label><div class="with-unit"><input id="vs-bp-dia" type="number"/><span class="unit">mmHg</span></div></div>
+<div class="field field-sm"><label class="req" title="Required field">Heart rate</label><div class="with-unit"><input id="vs-pulse" type="number"/><span class="unit">bpm</span></div></div>
+<div class="field field-sm"><label class="req" title="Required field">Respiration rate</label><div class="with-unit"><input id="vs-rr" type="number"/><span class="unit">/min</span></div></div>
+<div class="fp-vitals-actions">
+<span class="vitals-status" id="vitals-save-status">Ready</span>
+<span class="spacer"></span>
+<button class="btn btn-blue" id="vitals-save-btn" type="button" title="Save these vital signs to the client's Medisoft file"><span class="icon" data-icon="check"></span> Save vital signs</button>
+</div>
+</div>
+</div>
+<div class="fp-vitals-trends">
+<div class="fp-trends-panel">
+<div class="fp-trends-head">
+<div>
+<div class="fp-trends-title">Clinical trends</div>
+<div class="fp-trends-sub">Blood pressure: 12 months · Blood sugar: 6 months</div>
+</div>
+</div>
+<section class="fp-trend-card">
+<div class="fp-trend-card-head">
+<div class="fp-trend-card-title"><b>Blood pressure</b><span>Last 12 months · systolic / diastolic</span></div>
+<div class="fp-trend-stat" id="fp-bp-stat"></div>
+</div>
+<div class="fp-trend-legend">
+<span><i class="swatch" style="background:#E63946"></i>Systolic</span>
+<span><i class="swatch" style="background:#2C7BE5"></i>Diastolic</span>
+<span><i class="swatch" style="background:#28A745"></i>Target &lt; 140/90</span>
+</div>
+<svg class="fp-trend-svg" id="fp-bp-chart" height="170" viewBox="0 0 760 170" width="100%" preserveAspectRatio="none" aria-label="Blood pressure trend"></svg>
+</section>
+<section class="fp-trend-card">
+<div class="fp-trend-card-head">
+<div class="fp-trend-card-title"><b>Blood sugar</b><span>Last 6 months · glucose</span></div>
+<div class="fp-trend-stat" id="fp-bs-stat"></div>
+</div>
+<div class="fp-trend-legend">
+<span><i class="swatch" style="background:#7C3AED"></i>Glucose</span>
+<span><i class="swatch" style="background:#28A745"></i>Target &lt; 126 mg/dL</span>
+</div>
+<svg class="fp-trend-svg" id="fp-bs-chart" height="150" viewBox="0 0 760 150" width="100%" preserveAspectRatio="none" aria-label="Blood sugar trend"></svg>
+</section>
+</div>
+</div>
+</div>
+</div>
 <!-- 1. GENERAL INFORMATION -->
-<div class="fp-form-pane active" data-tab="general">
+<div class="fp-form-pane" data-tab="general">
 <div class="form-section-title">1. Visit details</div><div class="section-helper">Client identity is shown in the bar above - complete the visit details below.</div>
 <div class="visit-compact-row">
 <div class="field"><label class="req" title="Required field">Consultation date</label><input id="consult-date" type="date" value="2026-05-17"/></div>
@@ -863,13 +860,14 @@
 <div class="field"><label class="req" title="Required field">Profession</label><select data-placeholder="-- Select --" id="profession"></select></div>
 <div class="field"><label>Phone number</label><input id="visit-phone" type="tel" value="0788 765 434"/></div>
 </div>
-<div class="form-section-title">Address and contact</div><div class="section-helper">Keep address fields compact while preserving enough detail for follow-up and catchment reporting.</div>
+<div class="form-section-title">Address and contact</div><div class="section-helper">Residence is read from the client's Medisoft record - it is maintained at reception, not here. Catchment area is the FP register's own field.</div>
+<div class="address-source-note hidden" id="consult-address-note"></div>
 <div class="visit-compact-row">
-<div class="field"><label>Province</label><input type="text" value="Northern Province"/></div>
-<div class="field"><label>District</label><input type="text" value="Gicumbi"/></div>
-<div class="field"><label>Sector</label><input type="text" value="Giti"/></div>
-<div class="field"><label>Cell</label><input type="text" value="Tanda"/></div>
-<div class="field"><label>Village</label><input type="text" value="Nganwa"/></div>
+<div class="field"><label>Province</label><input id="addr-province" type="text" value="Northern Province"/></div>
+<div class="field"><label>District</label><input id="addr-district" type="text" value="Gicumbi"/></div>
+<div class="field"><label>Sector</label><input id="addr-sector" type="text" value="Giti"/></div>
+<div class="field"><label>Cell</label><input id="addr-cell" type="text" value="Tanda"/></div>
+<div class="field"><label>Village</label><input id="addr-village" type="text" value="Nganwa"/></div>
 <div class="field"><label class="req" title="Required field">Catchment area</label><select data-placeholder="-- Select --" id="catchment"></select></div>
 </div>
 <div class="form-section-title">Household and partner context</div><div class="section-helper">Partner details appear only when the client is accompanied.</div>
@@ -992,7 +990,7 @@
 <div class="field field-sm"><label class="req" title="Required field">Gravidity</label><input id="obs-gravidity" min="0" placeholder="0" type="number"/></div>
 <div class="field field-sm"><label class="req" title="Required field">Parity</label><input id="obs-parity" min="0" placeholder="0" type="number"/></div>
 <div class="field field-sm"><label>Children in life</label><input id="obs-children-alive" min="0" type="number"/></div>
-<div class="field field-sm"><label class="req" title="Required field">Children died</label><input id="obs-children-died" min="0" type="number" value="0"/></div>
+<div class="field field-sm"><label class="req" title="Required field">Children died</label><input id="obs-children-died" min="0" placeholder="0" type="number"/></div>
 <div class="field field-sm"><label>Desired children</label><input id="obs-desired-children" min="0" type="number"/></div>
 <div class="field"><label>Pregnancy complications</label><select id="obs-complications"><option>-</option><option>None</option><option>HTN</option><option>Diabetes</option><option>Other</option></select></div>
 <div class="mini-group">Current status</div>
@@ -1034,19 +1032,10 @@
 <div class="form-grid cols-1 smart-grid">
 <div class="field field-wide"><label>General condition</label><textarea placeholder="Describe the client's overall state."></textarea></div>
 </div>
-<button class="btn btn-sm" style="margin-bottom:14px;">Get latest vital signs</button>
-<div class="form-section-title" id="sec-vitals">Vital signs</div><div class="section-helper">BMI is computed automatically and feeds the eligibility matrix, together with blood pressure.</div>
-<div class="form-grid cols-3 smart-grid">
-<div class="field field-sm"><label>Weight (kg)</label><div class="with-unit"><input id="vs-weight" step="0.1" type="number"/><span class="unit">kg</span></div></div>
-<div class="field field-sm"><label>Height (cm)</label><div class="with-unit"><input id="vs-height" type="number"/><span class="unit">cm</span></div></div>
-<div class="field field-sm"><label>BMI (auto)</label><input id="vs-bmi" placeholder="-" readonly="" type="text"/></div>
-<div class="field field-sm"><label>BP systolic</label><div class="with-unit"><input id="vs-bp-sys" type="number"/><span class="unit">mmHg</span></div></div>
-<div class="field field-sm"><label>BP diastolic</label><div class="with-unit"><input id="vs-bp-dia" type="number"/><span class="unit">mmHg</span></div></div>
-<div class="field field-sm"><label>Temperature</label><div class="with-unit"><input id="vs-temp" step="0.1" type="number"/><span class="unit">°C</span></div></div>
-<div class="field field-sm"><label>Respiratory rate (RR)</label><div class="with-unit"><input id="vs-rr" type="number"/><span class="unit">/min</span></div></div>
-<div class="field field-sm"><label>Pulse</label><div class="with-unit"><input id="vs-pulse" type="number"/><span class="unit">bpm</span></div></div>
-<div class="field field-sm"><label>SpO₂</label><div class="with-unit"><input id="vs-spo2" type="number"/><span class="unit">%</span></div></div>
-</div>
+<!-- Vital signs moved to the "Vitals & Trends" stage (pane data-tab="vitals").
+     The fields kept their ids (vs-weight, vs-bp-sys, ...) so BMI, the vital
+     range flags, the eligibility prefill and the printed MoH form all still
+     read exactly the elements they always read. -->
 <div class="form-section-title">Focused observations</div>
 <div class="form-grid smart-grid">
 <div class="field"><label>Heart</label><select><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
@@ -1530,27 +1519,26 @@
 </div>
 </div>
 </div>
-<script src="assets/js/data.js?v=20260904b"></script>
-<script src="assets/js/api.js?v=20260904b"></script>
-<script src="assets/js/integration.js?v=20260903k"></script>
+<script src="assets/js/data.js?v=20260906g"></script>
+<script src="assets/js/api.js?v=20260906i"></script>
+<script src="assets/js/integration.js?v=20260906h"></script>
 <script src="assets/js/helpers.js?v=20260903d"></script>
-<script src="assets/js/navigation.js?v=20261014a"></script>
+<script src="assets/js/navigation.js?v=20260901a"></script>
 <script src="assets/js/modals.js?v=20260903j"></script>
-<script src="assets/js/followup-actions.js?v=20260901g"></script>
+<script src="assets/js/followup-actions.js?v=20260906h"></script>
 <script src="assets/js/worklist.js?v=20260901f"></script>
 <script src="assets/js/dashboard.js?v=20260903b"></script>
-<script src="assets/js/fp-list.js?v=20261014a"></script>
-<script src="assets/js/fp-register.js?v=20261014a"></script>
-<script src="assets/js/fp-registrations.js?v=20261014a"></script>
+<script src="assets/js/fp-list.js?v=20260901f"></script>
 <script src="assets/js/reports.js?v=20260905a"></script>
 <script src="assets/js/eligibility.js?v=20260901a"></script>
-<script src="assets/js/consultation.js?v=20260904b"></script>
+<script src="assets/js/vitals-trends.js?v=20260906h"></script>
+<script src="assets/js/consultation.js?v=20260906i"></script>
 <script src="assets/js/billing.js?v=20260903j"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/orders-modal.js?v=20260903a"></script>
 <script src="assets/js/paper-form.js?v=20260903j"></script>
 <script src="assets/js/appointments.js?v=20260904a"></script>
 <script src="assets/js/app.js?v=20260901a"></script>
-<script src="../lang/i18n.js"></script><!-- 2026-10-15: shared EN/FR/RW layer (was assets/js/i18n.js; same switch, same choice, bigger dictionary) -->
+<script src="assets/js/i18n.js"></script>
 </body>
 </html>

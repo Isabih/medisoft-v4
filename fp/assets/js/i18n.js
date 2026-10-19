@@ -19,9 +19,6 @@
     ['New Consultation', 'Nouvelle consultation', 'Isuzuma rishya'],
     ['Worklist', 'Liste de travail', "Urutonde rw'akazi"],
     ['FP List', 'Liste PF', 'Urutonde rwa PF'],
-    ['FP Registrations', 'Inscriptions PF', 'Abiyandikishije muri PF'],
-    ['Register new client', 'Inscrire un nouveau client', 'Kwandika umukiriya mushya'],
-    ['Registered clients', 'Clients inscrits', 'Abakiriya biyandikishije'],
     ['Dashboard', 'Tableau de bord', 'Imbonerahamwe'],
     ['Reports', 'Rapports', 'Raporo'],
     ['FP Worklist', 'Liste de travail PF', "Urutonde rw'akazi PF"],
@@ -175,7 +172,7 @@
   });
 
   var current = 'en';
-  try { current = localStorage.getItem('ms-lang') || localStorage.getItem('fp-lang') || 'en'; } catch (e) {}   /* ms-lang = the shared choice (lang/i18n.js) */
+  try { current = localStorage.getItem('fp-lang') || 'en'; } catch (e) {}
   if (LANGS.indexOf(current) < 0) current = 'en';
   var applying = false;
 
@@ -231,8 +228,7 @@
   function setLanguage(lang) {
     if (LANGS.indexOf(lang) < 0) return;
     current = lang;
-    try { localStorage.setItem('fp-lang', lang); localStorage.setItem('ms-lang', lang); } catch (e) {}
-    try { document.cookie = 'ms_lang=' + lang + ';path=/;max-age=31536000;SameSite=Lax'; } catch (e) {}
+    try { localStorage.setItem('fp-lang', lang); } catch (e) {}
     applyLanguage();
   }
 
