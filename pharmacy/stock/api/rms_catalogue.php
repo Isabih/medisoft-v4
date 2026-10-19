@@ -49,7 +49,7 @@ if ($action === 'sync') {
     $token = preg_match('/Bearer\s+(.+)/i', trim($auth), $m) ? trim($m[1]) : trim($auth);
     if ($token === '') fail('Not connected to RMS', 401, ['code' => 'rms-auth']);
 
-    $url = 'http://197.243.23.190:9099/api/integration/product-master';
+    $url = 'https://api.rms.rw/emr/api/integration/product-master';
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,

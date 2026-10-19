@@ -70,14 +70,9 @@ const EXCLUDED_ITEM = '288';
 
 /* Payment rule (host inservice.php paid()): a visit is unpaid when it still has a patient-paid line
    (insured = 0) whose status is not 1. Returns the count of such lines. */
-function unpaid_lines(PDO $pdo, $client, $date, $insurance = null) {
-    /* 28 Sep 2026: a PRIVE patient pays every line, but the host writes those lines with
-       insured = 1, so the host rule called a private visit "paid" before any receipt existed
-       (seen live: PRIVE woman dispensed with no receipt while the laboratory said "not paid").
-       For PRIVE, any unsettled line counts. */
-    $private = $insurance !== null && strtoupper((string) $insurance) === 'PRIVE';
-    $st = $pdo->prepare('SELECT COUNT(*) FROM orders WHERE client_id = ? AND date = ? AND item <> ? AND status <> \'1\' AND (insured = 0 OR ?) AND unityp <> 0 AND deleted = 0');
-    $st->execute([(string) $client, $date, EXCLUDED_ITEM, $private ? 1 : 0]);
+function unpaid_lines(PDO $pdo, $client, $date) {
+    $st = $pdo->prepare('SELECT COUNT(*) FROM orders WHERE client_id = ? AND date = ? AND item <> ? AND status <> \'1\' AND insured = 0 AND unityp <> 0 AND deleted = 0');
+    $st->execute([(string) $client, $date, EXCLUDED_ITEM]);
     return (int) $st->fetchColumn();
 }
 
