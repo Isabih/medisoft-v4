@@ -84,6 +84,9 @@ function reg_row(array $r): array {
         'profileComplete' => (int)($r['profile_complete'] ?? 0) === 1,
         'insurance'       => $r['insurance'] ?? null,
         'insuranceNumber' => $r['insurance_number'] ?? null,
+        /* patients.client_id of the linked Medisoft patient (null when the patient has none) */
+        'patientClientId' => (isset($r['patient_client_id']) && trim((string)$r['patient_client_id']) !== '' && (string)$r['patient_client_id'] !== '0')
+                                ? (string)$r['patient_client_id'] : null,
     ];
 }
 
@@ -174,7 +177,18 @@ if ($method === 'GET') {
     if (!empty($_GET['from']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['from'])) { $where[] = 'enrolled_date >= ?'; $args[] = $_GET['from']; }
     if (!empty($_GET['to'])   && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['to']))   { $where[] = 'enrolled_date <= ?'; $args[] = $_GET['to']; }
 
-    $sql = 'SELECT * FROM fp_registry_clients'
+    /* patients.client_id is the Medisoft client code. Not every install has the column,
+       so it is only selected when it exists. The lookup is a subquery so the unqualified
+       column names in $where keep meaning fp_registry_clients. */
+    $hasClientCol = false;
+    try {
+        $hasClientCol = (int)db()->query("SELECT COUNT(*) FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'patients' AND COLUMN_NAME = 'client_id'")->fetchColumn() > 0;
+    } catch (Throwable $e) { $hasClientCol = false; }
+    $clientColSql = $hasClientCol
+        ? ', (SELECT p.client_id FROM patients p WHERE p.patient_id = fp_registry_clients.patient_id LIMIT 1) AS patient_client_id'
+        : '';
+    $sql = 'SELECT fp_registry_clients.*' . $clientColSql . ' FROM fp_registry_clients'
          . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
          . ' ORDER BY enrolled_date DESC, id DESC LIMIT 1000';
     $st = db()->prepare($sql);

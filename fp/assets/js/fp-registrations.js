@@ -7,7 +7,7 @@
    status / period filters and client-side pagination.
 
    Data: api/registry.php  ->  { stats: {...}, rows: [...] }  (fp_registry_clients)
-   Each row shows the client's insurance and a "Start consultation" button
+   Each row shows the Medisoft client code (patients.client_id), the client's insurance and a "Start consultation" button
    (fp-link.js): queues her for today (if she is not queued yet) and opens the
    consultation. Clients are created in Medisoft at registration, so there is
    nothing to link; only an older entry that never reached Medisoft shows a
@@ -52,7 +52,7 @@ function fprLoad() {
   FPR_STATE.loading = true;
   var body = document.getElementById('fpr-body');
   if (body && !FPR_STATE.rows.length) {
-    body.innerHTML = '<tr><td colspan="9" style="padding:26px;text-align:center;color:var(--muted);">Loading registrations…</td></tr>';
+    body.innerHTML = '<tr><td colspan="10" style="padding:26px;text-align:center;color:var(--muted);">Loading registrations…</td></tr>';
   }
   fetch('api/registry.php', { credentials: 'same-origin' })
     .then(function (r) {
@@ -137,7 +137,7 @@ function fprFiltered() {
     if (FPR_STATE.status !== 'all' && r.status !== FPR_STATE.status) return false;
     if (minDate && en < minDate) return false;
     if (search) {
-      var hay = fprNorm([r.name, r.clientCode, r.phone, r.upid, r.nationalId, r.passportNo, r.otherId, r.address].join(' '));
+      var hay = fprNorm([r.name, r.clientCode, r.patientClientId, r.phone, r.upid, r.nationalId, r.passportNo, r.otherId, r.address].join(' '));
       if (hay.indexOf(search) === -1) return false;
     }
     return true;
@@ -149,7 +149,7 @@ function fprRenderTable() {
   if (!tbody) return;
 
   if (FPR_STATE.error) {
-    tbody.innerHTML = '<tr><td colspan="9" style="padding:30px;text-align:center;color:var(--danger);">' +
+    tbody.innerHTML = '<tr><td colspan="10" style="padding:30px;text-align:center;color:var(--danger);">' +
       'Could not load the registrations: ' + fpEsc(FPR_STATE.error) + '</td></tr>';
     fprSummary(0, 0, 0); fprPager(1);
     return;
@@ -164,9 +164,9 @@ function fprRenderTable() {
 
   if (!slice.length) {
     tbody.innerHTML = (typeof fpEmptyRow === 'function')
-      ? fpEmptyRow(9, 'users', FPR_STATE.rows.length ? 'No registrations match the current filters' : 'No clients registered yet',
+      ? fpEmptyRow(10, 'users', FPR_STATE.rows.length ? 'No registrations match the current filters' : 'No clients registered yet',
           FPR_STATE.rows.length ? 'Reset the search or pick a different card.' : 'Use "Register new client" to add the first one.')
-      : '<tr><td colspan="9" style="padding:26px;text-align:center;color:var(--muted);">No clients</td></tr>';
+      : '<tr><td colspan="10" style="padding:26px;text-align:center;color:var(--muted);">No clients</td></tr>';
   } else {
     tbody.innerHTML = slice.map(fprRowHtml).join('');
     Array.prototype.forEach.call(tbody.querySelectorAll('.fpr-start'), function (btn) {
@@ -191,6 +191,7 @@ function fprRowHtml(r) {
     '<td>' + fprDate(r.enrolled) + '</td>' +
     '<td><div class="pat"><div class="ava">' + fpEsc(ini) + '</div><div class="info">' +
       '<div class="name">' + fpEsc(r.name) + '</div><div class="id">' + fpEsc(r.clientCode) + '</div></div></div></td>' +
+    '<td>' + fprCell(r.patientClientId) + '</td>' +
     '<td>' + fprCell(r.age) + '</td>' +
     '<td>' + fprCell(r.sex) + '</td>' +
     '<td>' + (idLine ? fpEsc(idLabel) + ' ' + fpEsc(idLine) : '<span style="color:var(--muted);">&mdash;</span>') +
