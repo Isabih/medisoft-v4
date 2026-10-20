@@ -7,6 +7,9 @@
    status / period filters and client-side pagination.
 
    Data: api/registry.php  ->  { stats: {...}, rows: [...] }  (fp_registry_clients)
+         api/unfinished.php   ->  clients with a consultation started and not completed
+   A second row of tags (Pills ... Permanent, Unfinished) counts the registered clients
+   by the method their completed consultation chose, like the FP List's tags.
    Each row shows the Medisoft client code (patients.client_id), the client's insurance and a "Start consultation" button
    (fp-link.js): queues her for today (if she is not queued yet) and opens the
    consultation. Clients are created in Medisoft at registration, so there is
@@ -18,7 +21,8 @@
 
 var FPR_STATE = {
   rows: [], stats: {}, loading: false, error: '',
-  card: 'all',        /* all | today | month | Female | Male */
+  card: 'all',        /* all | today | month | Female | Male | <method key> | __unfinished */
+  unf: null,          /* patientId -> { visitDate, parts } of registered clients with an unfinished consultation; null = not read yet */
   search: '', status: 'all', days: '',
   page: 1, pageSize: 10
 };
@@ -66,6 +70,7 @@ function fprLoad() {
       FPR_STATE.stats = (res.body.data && res.body.data.stats) || {};
       FPR_STATE.error = '';
       fprRender();
+      fprLoadUnfinished();
     })
     .catch(function (e) {
       FPR_STATE.loading = false;
@@ -73,6 +78,27 @@ function fprLoad() {
       FPR_STATE.error = (e && e.message) || 'Could not load the registrations';
       fprRender();
     });
+}
+
+/* Registered clients with a consultation that was started and never completed.
+   Same question the FP List's Unfinished tag answers (api/unfinished.php), narrowed to
+   the clients on this page. */
+function fprLoadUnfinished() {
+  fetch('api/unfinished.php?limit=200', { credentials: 'same-origin' })
+    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j && j.ok !== false, body: j }; }); })
+    .then(function (res) {
+      if (!res.ok) throw new Error('unfinished unavailable');
+      var list = (res.body.data && res.body.data.clients) || [];
+      var mine = {};
+      FPR_STATE.rows.forEach(function (r) { if (r.patientId) mine[r.patientId] = true; });
+      var map = {};
+      list.forEach(function (c) {
+        if (mine[c.patientId]) map[c.patientId] = { visitDate: c.visitDate || null, parts: c.parts || [] };
+      });
+      FPR_STATE.unf = map;
+      fprRenderCards(); fprRenderTable();
+    })
+    .catch(function () { FPR_STATE.unf = null; fprRenderCards(); });
 }
 
 function fprWireControls() {
@@ -95,6 +121,24 @@ function fprRender() {
   fprRenderTable();
 }
 
+function fprMethodKeys() {
+  return (window.FP_REF && FP_REF.methods ? FP_REF.methods : []).map(function (m) { return m.key; });
+}
+
+function fprChip(key, label, count, iconKey, extraClass) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'mstrip-chip' + (extraClass ? ' ' + extraClass : '') + (FPR_STATE.card === key ? ' active' : '');
+  b.setAttribute('data-card', key);
+  b.innerHTML = (iconKey && typeof fpIcon === 'function' ? '<span class="mstrip-icon">' + fpIcon(iconKey, 15) + '</span>' : '') +
+    '<span class="mstrip-name">' + fpEsc(label) + '</span><span class="mstrip-count">' + fpEsc(count) + '</span>';
+  b.addEventListener('click', function () {
+    FPR_STATE.card = key; FPR_STATE.page = 1;
+    fprRenderCards(); fprRenderTable();
+  });
+  return b;
+}
+
 function fprRenderCards() {
   var host = document.getElementById('fpr-cards');
   if (!host) return;
@@ -107,17 +151,23 @@ function fprRenderCards() {
     ['Male', 'Male', s.male || 0]
   ];
   host.innerHTML = '';
-  cards.forEach(function (c) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'mstrip-chip' + (FPR_STATE.card === c[0] ? ' active' : '');
-    b.innerHTML = '<span class="mstrip-name">' + fpEsc(c[1]) + '</span><span class="mstrip-count">' + fpEsc(c[2]) + '</span>';
-    b.addEventListener('click', function () {
-      FPR_STATE.card = c[0]; FPR_STATE.page = 1;
-      fprRenderCards(); fprRenderTable();
-    });
-    host.appendChild(b);
+  cards.forEach(function (c) { host.appendChild(fprChip(c[0], c[1], c[2])); });
+
+  /* Second row: the same method tags as the FP List, counting the registered
+     clients whose completed consultation put them on that method, plus the
+     started-but-not-finished ones. Counts ignore the search and filters, like the
+     cards above, and agree with the list once a tag is clicked. */
+  var mh = document.getElementById('fpr-method-cards');
+  if (!mh) return;
+  var counts = {};
+  fprMethodKeys().forEach(function (k) { counts[k] = 0; });
+  FPR_STATE.rows.forEach(function (r) { if (counts[r.method] != null) counts[r.method]++; });
+  mh.innerHTML = '';
+  (window.FP_REF && FP_REF.methods ? FP_REF.methods : []).forEach(function (m) {
+    mh.appendChild(fprChip(m.key, m.name, counts[m.key] || 0, m.iconKey || 'users'));
   });
+  var unfN = FPR_STATE.unf === null ? '-' : Object.keys(FPR_STATE.unf).length;
+  mh.appendChild(fprChip('__unfinished', 'Unfinished', unfN, 'clock', 'mstrip-unfinished'));
 }
 
 function fprFiltered() {
@@ -134,6 +184,8 @@ function fprFiltered() {
     if (FPR_STATE.card === 'today' && en !== today) return false;
     if (FPR_STATE.card === 'month' && en < monthStart) return false;
     if ((FPR_STATE.card === 'Female' || FPR_STATE.card === 'Male') && r.sex !== FPR_STATE.card) return false;
+    if (fprMethodKeys().indexOf(FPR_STATE.card) !== -1 && r.method !== FPR_STATE.card) return false;
+    if (FPR_STATE.card === '__unfinished' && !(FPR_STATE.unf && r.patientId && FPR_STATE.unf[r.patientId])) return false;
     if (FPR_STATE.status !== 'all' && r.status !== FPR_STATE.status) return false;
     if (minDate && en < minDate) return false;
     if (search) {
@@ -176,6 +228,19 @@ function fprRenderTable() {
         if (row && window.FPLink) FPLink.start(row, btn);
       });
     });
+    /* "Continue consultation": reopen the abandoned visit on ITS day (the saved
+       answers are stored against that date), as the FP List's Unfinished list does. */
+    Array.prototype.forEach.call(tbody.querySelectorAll('.fpr-continue'), function (btn) {
+      btn.addEventListener('click', function () {
+        var id = parseInt(btn.getAttribute('data-id'), 10);
+        var row = FPR_STATE.rows.filter(function (x) { return x.id === id; })[0];
+        var u = row && FPR_STATE.unf && FPR_STATE.unf[row.patientId];
+        if (row && u && typeof openConsultationFor === 'function') {
+          openConsultationFor({ patientId: row.patientId, upid: row.upid || ('PID-' + row.patientId), name: row.name,
+                                age: row.age, sex: row.sex, contact: row.phone, consultDate: u.visitDate || null });
+        }
+      });
+    });
   }
   fprSummary(start, slice.length, total);
   fprPager(pages);
@@ -185,6 +250,7 @@ function fprRowHtml(r) {
   var idLine = r.nationalId || r.passportNo || r.otherId || '';
   var idLabel = r.nationalId ? 'NID' : (r.passportNo ? 'Passport' : 'Other ID');
   var statusCls = r.status === 'Discharged' ? 'b-discont' : 'b-active';
+  var unfinished = !!(FPR_STATE.unf && r.patientId && FPR_STATE.unf[r.patientId]);
   var ini = String(r.name || '').split(/\s+/).filter(Boolean).slice(0, 2)
     .map(function (w) { return w[0].toUpperCase(); }).join('') || '?';
   return '<tr>' +
@@ -198,8 +264,10 @@ function fprRowHtml(r) {
       '<div class="rgp-sub' + (r.upidTemporary ? ' rgp-upid-temp' : '') + '">UPID ' + fprCell(r.upid) + (r.upidTemporary ? ' (temporary)' : '') + '</div></td>' +
     '<td>' + fprCell(r.phone) + '</td>' +
     '<td>' + fprCell(r.address) + '</td>' +
-    '<td><span class="badge ' + statusCls + '">' + fpEsc(r.status) + '</span> ' + fprLinkBadge(r) + '</td>' +
-    '<td><button type="button" class="btn btn-sm btn-blue fpr-start" data-id="' + r.id + '">Start consultation</button></td>' +
+    '<td><span class="badge ' + statusCls + '">' + fpEsc(r.status) + '</span> ' + fprLinkBadge(r) + fprMethodBadge(r) + '</td>' +
+    '<td>' + (unfinished && FPR_STATE.card === '__unfinished'
+      ? '<button type="button" class="btn btn-sm btn-blue fpr-continue" data-id="' + r.id + '">Continue consultation</button>'
+      : '<button type="button" class="btn btn-sm btn-blue fpr-start" data-id="' + r.id + '">Start consultation</button>') + '</td>' +
   '</tr>';
 }
 
@@ -208,6 +276,19 @@ function fprLinkBadge(r) {
   if (!r.linked) return '<span class="lk-badge off" title="Registered before the full Medisoft registration existed - register the client again with the full form to complete it">Not in Medisoft</span>';
   if (r.insurance) return '<span class="lk-badge ok" title="Medisoft patient #' + fpEsc(r.patientId) + '">' + fpEsc(r.insurance) + '</span>';
   return '';
+}
+
+/* the client's method once a consultation has been completed, and a flag when one is still open */
+function fprMethodBadge(r) {
+  var out = '';
+  if (r.method) {
+    var m = (window.FP_REF && FP_REF.methods ? FP_REF.methods : []).filter(function (x) { return x.key === r.method; })[0];
+    out += ' <span class="lk-badge info" title="Method from the last completed consultation">' + fpEsc(r.methodLabel || (m ? m.name : r.method)) + '</span>';
+  }
+  if (FPR_STATE.unf && r.patientId && FPR_STATE.unf[r.patientId]) {
+    out += ' <span class="lk-badge warn" title="A consultation was started and not completed">Unfinished</span>';
+  }
+  return out;
 }
 
 function fprSummary(start, shown, total) {

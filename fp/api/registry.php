@@ -84,6 +84,9 @@ function reg_row(array $r): array {
         'profileComplete' => (int)($r['profile_complete'] ?? 0) === 1,
         'insurance'       => $r['insurance'] ?? null,
         'insuranceNumber' => $r['insurance_number'] ?? null,
+        /* the client's FP method once a consultation has been completed (fp_enrollments) */
+        'method'          => !empty($r['fp_method']) ? $r['fp_method'] : null,
+        'methodLabel'     => !empty($r['fp_method_label']) ? $r['fp_method_label'] : null,
         /* patients.client_id of the linked Medisoft patient (null when the patient has none) */
         'patientClientId' => (isset($r['patient_client_id']) && trim((string)$r['patient_client_id']) !== '' && (string)$r['patient_client_id'] !== '0')
                                 ? (string)$r['patient_client_id'] : null,
@@ -188,7 +191,9 @@ if ($method === 'GET') {
     $clientColSql = $hasClientCol
         ? ', (SELECT p.client_id FROM patients p WHERE p.patient_id = fp_registry_clients.patient_id LIMIT 1) AS patient_client_id'
         : '';
-    $sql = 'SELECT fp_registry_clients.*' . $clientColSql . ' FROM fp_registry_clients'
+    $methodSql = ', (SELECT e.current_method FROM fp_enrollments e WHERE e.patient_id = fp_registry_clients.patient_id LIMIT 1) AS fp_method'
+               . ', (SELECT e.current_method_label FROM fp_enrollments e WHERE e.patient_id = fp_registry_clients.patient_id LIMIT 1) AS fp_method_label';
+    $sql = 'SELECT fp_registry_clients.*' . $clientColSql . $methodSql . ' FROM fp_registry_clients'
          . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
          . ' ORDER BY enrolled_date DESC, id DESC LIMIT 1000';
     $st = db()->prepare($sql);

@@ -77,6 +77,7 @@
 .lk-badge.ok   { background: var(--success-bg); color: var(--success); }
 .lk-badge.warn { background: var(--warning-bg); color: var(--warning); }
 .lk-badge.off  { background: var(--gray-bg);    color: var(--muted); }
+.lk-badge.info { background: var(--info-bg);    color: var(--primary); }
 
 /* ---- eligibility status line of the registration form (fp-register.js) ----- */
 .rg-status {
