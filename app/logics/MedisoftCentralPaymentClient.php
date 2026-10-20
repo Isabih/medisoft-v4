@@ -8,19 +8,9 @@ final class MedisoftCentralPaymentClient
 
     public function __construct()
     {
-        $file = __DIR__ . '/../config/irembo.central.php';
+        require_once __DIR__ . '/MedisoftFacilityPaymentConfig.php';
 
-        if (!is_file($file)) {
-            throw new RuntimeException('Central payment configuration is missing.');
-        }
-
-        $settings = require $file;
-
-        if (!is_array($settings)) {
-            throw new RuntimeException('Invalid central payment configuration.');
-        }
-
-        $this->config = $settings;
+        $this->config = MedisoftFacilityPaymentConfig::load();
     }
 
     private function setting(string $key): string
