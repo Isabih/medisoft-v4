@@ -7,6 +7,7 @@
      adult      opd/opd-adult.php — the screening form, WHO IITT limits, fever history + outcome required
      anc        cpn/cpn.php — the ANC record as sub-pills, IITT + the 140/90 pregnancy BP rule, saved-row counts
      maternity  maternity/maternity.php — the maternity record as sub-pills, IITT without BP, outcome = Discharge status
+   (+ 'eye', Eye-care, service 3: the adult profile plus care/js/eye-modal.js.)
    Each factory receives ctx = { HZ (the page config), rules (window.HZ_RULES), esc (HTML escape),
    assessFromCounters (sub-pill counters → summary lines) } and returns P with:
      assessRow · assessHint · checkedHint · ranges() · flags(v) · vitalWarn(id, v) · growth · todo(list) · doneText
@@ -196,6 +197,26 @@
         P.stepIcons = UI.stepIcons;
         P.gateRange = function (total) { return [3, total - 2]; };
         P.invoiceNote = function (line) { return UI.invoiceNote(line); };
+        P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
+        return P;
+    };
+
+    /* Eye-care (service 3, 22 Oct 2026, PLANS/03-eye-care §6 phase 3). The adult profile unchanged (same
+       screening, IITT limits, fever todo, outcome), plus the eye-care delta: the structured eye complaint
+       under Complaints, the WHO Eye assessment step, the campaign / regular context, treatment type, action
+       taken and education. Built by care/js/eye-modal.js (window.HZ_EYE_UI) from the markup in
+       opd/sections/eye.php and the catalogue window.HZ_EYE_CATALOGUE, through the engine's optional hooks.
+       The vitals gate keeps the adult rule: every step but the first two and the last two. */
+    PROFILES.eye = function (ctx) {
+        var P = PROFILES.adult(ctx);
+        var UI = window.HZ_EYE_UI;
+        if (!UI || !window.HZ_EYE_CATALOGUE) throw new Error('care-profiles.js: the eye profile needs js/eye-modal.js and the eye catalogue (window.HZ_EYE_CATALOGUE).');
+        var adultTodo = P.todo;
+        P.doneText = 'Vitals, complaint, fever history, diagnosis, outcome and the eye-care record are recorded.';
+        P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
+        P.extend = function (x) { UI.extend(x, ctx); };
+        P.stepIcons = UI.stepIcons;
+        P.gateRange = function (total) { return [3, total - 2]; };
         P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
         return P;
     };

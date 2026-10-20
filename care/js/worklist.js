@@ -386,7 +386,7 @@
         if (document.visibilityState === 'visible') { clearTimeout(poll.timer); tick(); }
     });
 
-    /* Profile 'extra' (Dentistry, 14 Oct 2026): per-patient chips from a read-only endpoint, merged here so
+    /* Profile 'extra' (Dentistry, 14 Oct 2026; Eye-care, 22 Oct 2026): per-patient chips from a read-only endpoint, merged here so
        api/worklist.php is untouched. A failed or partial read shows no chip -- never a made-up one. */
     var extra = { date: null, rows: {}, available: false, sig: '' };
     function loadExtra(date) {
@@ -408,6 +408,12 @@
     function extraCell(r) {
         if (!WL.extra || extra.date !== dateEl.value) return '';
         var x = extra.rows[r.client_id]; if (!x) return '';
+        if (x.chips) {   // chips built by the endpoint: [{t, tone, title}] (Eye-care)
+            if (!x.chips.length) return '';
+            return '<span class="hz-wl-xchips">' + x.chips.map(function (c) {
+                return '<span class="hz-badge hz-badge-' + esc(c.tone || 'muted') + '"' + (c.title ? ' title="' + esc(c.title) + '"' : '') + '>' + esc(c.t) + '</span>';
+            }).join('') + '</span>';
+        }
         var out = x.kind === 'followup'
             ? '<span class="hz-badge hz-badge-info" title="Last ' + esc(WL.label) + ' visit ' + esc(x.previous_visit || '') + '">Follow-up</span>'
             : '<span class="hz-badge hz-badge-muted" title="No earlier ' + esc(WL.label) + ' visit on record">New</span>';

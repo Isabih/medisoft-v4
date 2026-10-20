@@ -248,7 +248,7 @@ function hzl_service_card(string $title, string $link, string $group, string $de
 // made for OPD Adults stopped at OPD Adults. Service 1 is the one that has
 // been write-tested end to end; the others share its page and its queue.
 hzl_service_card('OPD ADULTS',       'care/worklist.php?service=1',           'clinic');
-hzl_service_card('EYE-CARE',         'eye/index.html',                        'clinic');   // own module like fp/ (22 Oct 2026); the host's service 3 is named OPHTALMOLOGY, the tile says Eye-care
+hzl_service_card('EYE-CARE',         'care/worklist.php?service=3',           'clinic');   // the host's service 3 is named OPHTALMOLOGY; the tile says Eye-care (22 Oct 2026)
 hzl_service_card('CPN',              'care/worklist.php?service=2',            'clinic');   // straight to the ANC worklist (13 Sep 2026)
 hzl_service_card('MATERNITY',        'care/worklist.php?service=5',           'clinic');   // straight to the maternity worklist (6 Oct 2026, module promoted)
 hzl_service_card('PCIME KIDS',       'care/worklist.php?service=7',           'clinic');

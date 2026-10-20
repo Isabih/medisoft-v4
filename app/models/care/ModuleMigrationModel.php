@@ -10,6 +10,7 @@
  *   module   prefix   ledger                    migrations
  *   dental   dn_      dn_schema_migrations      db/migrations/dental/NNN_slug.php
  *   care     care_    care_schema_migrations    db/migrations/care/NNN_slug.php
+ *   eye      eye_     eye_schema_migrations     db/migrations/eye/NNN_slug.php
  *
  * Boundary guard (spec §6 phase 1 "boundary guard on dn_"): every statement run through exec()
  * must name only objects that start with the module prefix; anything else aborts the run. So a
@@ -22,6 +23,7 @@ class ModuleMigrationModel
 {
     const MODULES = [
         'dental' => ['prefix' => 'dn_',   'dir' => 'dental'],
+        'eye'    => ['prefix' => 'eye_',  'dir' => 'eye'],
         'care'   => ['prefix' => 'care_', 'dir' => 'care'],
     ];
 

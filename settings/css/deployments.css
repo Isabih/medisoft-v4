@@ -112,6 +112,13 @@
   .hz-dep .checks td { padding: 8px 12px; }
 }
 
+/* ---------- Eye-care page (same look as the other deployment pages) ---------- */
+.hz-dep #eye-fixes li { font-size: 13.5px; }
+.hz-dep pre#eye-log {
+  white-space: pre-wrap; max-height: 320px; overflow: auto; font-size: 12px;
+  background: var(--hz-gray-bg) !important; border: 1px solid var(--hz-border) !important; border-radius: 8px !important; color: var(--hz-text);
+}
+
 /* ---------- HIV Care page extras (import tabs, forms, progress) ---------- */
 .hz-dep #hiv-fixes li { font-size: 13.5px; }
 .hz-dep pre#hiv-log {

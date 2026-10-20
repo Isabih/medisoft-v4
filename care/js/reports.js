@@ -100,7 +100,7 @@
 
     // tabs
     var current = window.HZ_RP.tab;
-    var exports = { daily: null, hmis: null, diag: null, dental: null };
+    var exports = { daily: null, hmis: null, diag: null, dental: null, eye: null };
     function showTab(t) {
         current = t;
         document.querySelectorAll('#hzRpTabs button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t ? 'true' : 'false'); });
@@ -683,6 +683,148 @@
         state($('hzNBody'), 'idle', 'Choose a period, then run', 'The dental register lists every ' + RP.label + ' visit with the dental acts, the teeth they were done on, the follow-up and the next RDV.');
     }
 
+    // ---------- Eye register (Eye-care only: RP.eye, 22 Oct 2026, PLANS/03-eye-care §6 phase 5) ----------
+    /* The daily register's rows (api/report_register.php, unchanged) merged with the eye half
+       (api/eye_register.php) on "client_id|date". A value the eye half could not read, or that was never
+       recorded, is shown as "–" / "not assessed", never as none or 0. No HMIS here (decision D6). */
+    var eRows = [], eFrom = '', eTo = '', eAvail = true, eTrunc = false;
+    function eyLabel(a) { return a && a.label ? a.label : null; }
+    function eyPair(p) {   // {right, left} answers -> "RE x · LE y" (only the eyes that were answered)
+        if (!p) return '';
+        var o = [];
+        if (p.right) o.push('RE ' + p.right.label); if (p.left) o.push('LE ' + p.left.label);
+        return o.join(' · ');
+    }
+    function eyPairHtml(p) {
+        var s = eyPair(p);
+        if (!s) return '<span class="hz-wl-none">not assessed</span>';
+        return ['right', 'left'].map(function (k) {
+            return p[k] ? '<small class="hz-muted">' + (k === 'right' ? 'RE' : 'LE') + '</small> ' + esc(p[k].label) : '';
+        }).filter(Boolean).join('<br>');
+    }
+    function eyComplaintText(x) {
+        return (x.complaints || []).map(function (c) {
+            return c.label + (c.eye ? ' (' + c.eye + ')' : ' (eye not stated)') + (c.code === 24 && x.other_symptoms ? ': ' + x.other_symptoms : '');
+        }).join('; ');
+    }
+    function eyHay(r) {
+        if (r._eh) return r._eh;
+        var x = r.ey || {};
+        r._eh = norm([r.name, '#' + r.client_id, r.client_id, r.upid, r.sex, r.age_years != null ? r.age_years + ' y' : '', r.zone, x.context || '',
+            eyComplaintText(x), eyPair(x.distance), eyPair(x.pinhole), eyPair(x.near), x.treatment_type || '',
+            r.diagnosis.map(function (d) { return d.name; }).join(' '), r.medicines.map(function (m) { return m.description; }).join(' '),
+            r.outcome ? OUT[r.outcome] : '', r.date, fmtD(r.date)].join(' '));
+        return r._eh;
+    }
+    function runEye() {
+        var from = $('hzEFrom').value, to = $('hzETo').value;
+        if (!from || !to) return msg($('hzEBody'), 'Choose both dates.', true);
+        if (from > to) return msg($('hzEBody'), 'The start date is after the end date.', true);
+        loading($('hzEBody'), 'Reading the eye register'); $('hzEKpis').innerHTML = ''; exports.eye = null; refreshExport();
+        $('hzECaption').textContent = 'Running…'; busy($('hzERun'), true); $('hzEFindWrap').hidden = true;
+        var qs = '?service=' + RP.service + '&date_from=' + from + '&date_to=' + to;
+        Promise.all([getJSON(API_MOD + 'report_register.php' + qs), getJSON(API_MOD + 'eye_register.php' + qs)])
+            .then(function (res) {
+                var j = res[0], d = res[1];
+                if (j.status !== 'success') throw new Error(j.message || 'Register failed');
+                if (d.status !== 'success') throw new Error(d.message || 'Eye register failed');
+                var ey = d.rows || {};
+                eAvail = !!d.available; eTrunc = !!j.truncated;
+                eRows = (j.rows || []).map(function (r) {
+                    ['diagnosis', 'diagnosis_sec', 'medicines'].forEach(function (k) { if (!Array.isArray(r[k])) r[k] = []; });
+                    r.ey = ey[r.client_id + '|' + r.date] || null;
+                    return r;
+                });
+                eFrom = from; eTo = to;
+                $('hzEFindWrap').hidden = !eRows.length;
+                paintEye();
+            })
+            .catch(function (e) { state($('hzEBody'), 'err', 'Could not load the eye register', e.message + '. Nothing is shown rather than a partial list.'); $('hzECaption').textContent = 'Failed'; })
+            .then(function () { busy($('hzERun'), false); });
+    }
+    function paintEye() {
+        var q = $('hzEFind').value.trim(), ts = terms(q);
+        var shown = ts.length ? eRows.filter(function (r) { return hit(eyHay(r), ts); }) : eRows;
+        var period = eFrom === eTo ? fmtD(eFrom) : fmtD(eFrom) + ' to ' + fmtD(eTo);
+        var c = { rec: 0, camp: 0, reg: 0, nostated: 0, asm: 0, b1: 0, b2: 0, b3: 0, unk: 0, out: 0, ref: 0 };
+        eRows.forEach(function (r) {
+            var x = r.ey;
+            if (!x) c.unk++; else if (x.recorded) {
+                c.rec++;
+                if (x.context === 'Campaign') c.camp++; else if (x.context) c.reg++; else c.nostated++;
+                var codes = x.distance ? [x.distance.right, x.distance.left].filter(Boolean).map(function (a) { return a.code; }) : [];
+                if (codes.length) { c.asm++; var w = Math.min.apply(null, codes); c['b' + w]++; }
+            }
+            if (r.outcome) { c.out++; if (r.outcome === 'R') c.ref++; }
+        });
+        var none = eRows.length - c.rec;
+        $('hzEKpis').innerHTML = kpiHero('Visits', eRows.length)
+            + group('Eye-care record', eAvail ? stat('Recorded', c.rec) + stat('No eye-care record', none, { tone: none ? 'warn' : '' }) : note('eye-care tables not installed: not known'))
+            + group('Context', eAvail && c.rec ? stat('Campaign', c.camp) + stat('Regular', c.reg) + (c.nostated ? stat('Not stated', c.nostated, { tone: 'warn' }) : '') : note(eAvail ? 'No eye-care record' : 'not known'))
+            + group('Distance vision, worst eye', eAvail && c.rec ? (c.asm ? stat('Cannot see 6/60', c.b1) + stat('Cannot see 6/12', c.b2) + stat('Can see 6/12', c.b3) + stat('Not assessed', c.rec - c.asm, { tone: (c.rec - c.asm) ? 'warn' : '' }) : note('Not assessed on any visit')) : note(eAvail ? 'No eye-care record' : 'not known'))
+            + group('Outcome', c.out ? stat('Referred', c.ref, { tone: c.ref ? 'danger' : '' }) + stat('Not recorded', eRows.length - c.out, { tone: (eRows.length - c.out) ? 'warn' : '' }) : note('Outcome not recorded'));
+        if (!eRows.length) {
+            $('hzECaption').innerHTML = '<b>0</b> visits · ' + esc(period);
+            state($('hzEBody'), 'empty', 'No eye-care visits in this period', 'Nothing was recorded in the ' + RP.label + ' queue between these dates.');
+            exports.eye = null; refreshExport(); return;
+        }
+        $('hzECaption').innerHTML = (ts.length ? 'showing <b>' + shown.length + '</b> of ' + eRows.length : '<b>' + eRows.length + '</b> visits · ' + esc(period))
+            + (eTrunc ? ' · <span class="hz-badge hz-badge-warning">list cut at ' + eRows.length + '</span>' : '')
+            + (eAvail ? '' : ' · <span class="hz-badge hz-badge-warning" title="The eye-care tables are not installed on this database">eye-care values not known</span>');
+        if (!shown.length) { state($('hzEBody'), 'empty', 'No visit matches “' + q + '”', 'Nothing in this period matches.'); exports.eye = null; refreshExport(); return; }
+        var h = '<table class="hz-rp-t hz-rp-t-reg"><thead><tr><th>#</th><th>Date</th><th>Patient</th><th>Sex / age</th><th>Context</th><th>Eye complaint</th><th>Distance vision</th><th>Pinhole</th><th>Near vision</th><th>Diagnosis</th><th>Treatment type</th><th>Outcome</th></tr></thead><tbody>';
+        shown.forEach(function (r, i) {
+            var x = r.ey && r.ey.recorded ? r.ey : null;
+            var age = r.age_years != null ? r.age_years + ' y' : null;
+            var ctx = !x || !x.context ? n('') : (x.context === 'Campaign' ? '<span class="hz-badge hz-badge-info">Campaign</span>' : '<span class="hz-badge hz-badge-muted">Regular</span>');
+            var comp = !x ? n('') : (x.complaints.length
+                ? clampHtml(x.complaints.map(function (cc) {
+                    return esc(cc.label) + ' <small class="hz-muted">' + (cc.eye ? esc(cc.eye) : 'eye not stated') + '</small>' + (cc.code === 24 && x.other_symptoms ? ': ' + esc(x.other_symptoms) : '');
+                }).join('<br>'), eyComplaintText(x))
+                : '<span class="hz-wl-none">none ticked</span>');
+            var vis = function (p) { return !x ? n('') : eyPairHtml(p); };
+            var oc = r.outcome ? '<span class="hz-rp-oc is-' + r.outcome + '">' + esc(OUT[r.outcome] || r.outcome) + '</span>' : n('');
+            h += '<tr><td class="hz-rp-n">' + (i + 1) + '</td><td class="hz-rp-nowrap">' + esc(fmtD(r.date)) + '</td>'
+               + '<td><span class="hz-rp-kid">' + esc(r.name) + '</span><span class="hz-rp-kid-id">#' + r.client_id + (r.upid ? ' · ' + esc(r.upid) : '') + '</span></td>'
+               + '<td class="hz-rp-nowrap">' + n(r.sex) + (age ? ' · ' + esc(age) : (r.age_days === null ? ' <small class="hz-muted">age unknown</small>' : '')) + '</td>'
+               + '<td class="hz-rp-nowrap">' + ctx + '</td><td>' + comp + '</td>'
+               + '<td>' + vis(x && x.distance) + '</td><td>' + vis(x && x.pinhole) + '</td><td>' + vis(x && x.near) + '</td>'
+               + '<td>' + (r.diagnosis.length ? esc(r.diagnosis.map(function (d) { return d.name; }).join('; ')) : n('')) + '</td>'
+               + '<td>' + (x && x.treatment_type ? esc(x.treatment_type) : n('')) + '</td>'
+               + '<td class="hz-rp-nowrap">' + oc + '</td></tr>';
+        });
+        $('hzEBody').innerHTML = h + '</tbody></table>';
+        var csv = [['#', 'Date', 'Patient ID', 'UPID', 'Name', 'Sex', 'Age (years)', 'Zone', 'District', 'Sector', 'Cell', 'Village', 'Eye-care record', 'Context',
+                    'Eye complaint', 'Other symptoms', 'Distance vision', 'Pinhole test', 'Adjustable glasses test', 'Near vision', 'Questions answered (of 11)',
+                    'Diagnosis', 'Secondary diagnosis', 'Treatment type', 'Treatment / action taken', 'Education', 'Medicines', 'Outcome']];
+        shown.forEach(function (r, i) {
+            var x = r.ey && r.ey.recorded ? r.ey : null;   // no eye-care record: every eye cell stays empty (unknown), not "none"
+            csv.push([i + 1, r.date, r.client_id, r.upid, r.name, r.sex, r.age_years, r.zone,
+                r.residence ? r.residence.district : '', r.residence ? r.residence.sector : '', r.residence ? r.residence.cell : '', r.residence ? r.residence.village : '',
+                x ? 'recorded' : 'none', x ? x.context || '' : '', x ? eyComplaintText(x) : '', x ? x.other_symptoms || '' : '',
+                x ? eyPair(x.distance) : '', x ? eyPair(x.pinhole) : '', x ? eyPair(x.glasses) : '', x ? eyPair(x.near) : '', x ? x.assessed : '',
+                r.diagnosis.map(function (d) { return d.name; }).join('; '), r.diagnosis_sec.map(function (d) { return d.name; }).join('; '),
+                x ? x.treatment_type || '' : '', x ? x.action || '' : '', x ? x.education || '' : '',
+                r.medicines.map(function (m) { return m.description + (m.quantity ? ' x' + m.quantity : ''); }).join('; '), r.outcome ? OUT[r.outcome] : '']);
+        });
+        exports.eye = { file: RP.file + '-eye-register-' + eFrom + (eFrom === eTo ? '' : '_' + eTo) + (q ? '-filtered' : '') + '.csv', rows: csv,
+            title: RP.label + ' eye register', meta: 'Service ' + RP.label + ' · ' + period + ' · ' + shown.length + (q ? ' of ' + eRows.length : '') + ' visit' + (shown.length === 1 ? '' : 's') + (q ? ' · filtered on “' + q + '”' : '') };
+        refreshExport();
+    }
+    if (RP.eye) {
+        document.querySelector('[data-p="eye"] .hz-rp-quick').addEventListener('click', function (e) {
+            var b = e.target.closest('button'); if (!b) return;
+            var d = new Date(), from = new Date();
+            if (b.dataset.q === 'week') { var dow = (d.getDay() + 6) % 7; from.setDate(d.getDate() - dow); }
+            if (b.dataset.q === 'month') from.setDate(1);
+            $('hzEFrom').value = localISO(from); $('hzETo').value = localISO(d);
+            runEye();
+        });
+        $('hzERun').addEventListener('click', runEye);
+        wireFind('hzEFind', function () { if (eRows.length) paintEye(); });
+        state($('hzEBody'), 'idle', 'Choose a period, then run', 'The eye register lists every ' + RP.label + ' visit with the eye complaint, the vision tests and the treatment type.');
+    }
+
     // ---------- HMIS ----------
     var HCOLS = [['y', '<7 days'], ['r', '7 days – <2 months'], ['w', '≥2 – 59 months']];
     var HDEFS = {
@@ -1182,4 +1324,5 @@
     showTab(current);
     if (current === 'daily') runDaily();
     if (current === 'dental' && RP.dental) runDental();
+    if (current === 'eye' && RP.eye) runEye();
 })();

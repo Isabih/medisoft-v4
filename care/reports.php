@@ -16,7 +16,7 @@ if (isset($_SESSION['timeout']) && (time() - $_SESSION['timeout']) > $idletime) 
 $_SESSION['timeout'] = time();
 
 $date = date('Y-m-d');
-$tab  = isset($_GET['tab']) && in_array($_GET['tab'], ['daily', 'hmis', 'diag', 'dental'], true) ? $_GET['tab'] : 'daily';
+$tab  = isset($_GET['tab']) && in_array($_GET['tab'], ['daily', 'hmis', 'diag', 'dental', 'eye'], true) ? $_GET['tab'] : 'daily';
 
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
@@ -36,7 +36,7 @@ $hz_svc_name = '';
 try {
     $hz_sn = $dbh->prepare("SELECT service FROM services WHERE id = ?");
     $hz_sn->execute([$service]);
-    $hz_svc_name = (string) $hz_sn->fetchColumn();
+    $hz_svc_name = hz_service_label($service, (string) $hz_sn->fetchColumn());   // Eye-care for the host's OPHTALMOLOGY
 } catch (Throwable $e) { /* generic label below */ }
 $hz_svc_pretty = $hz_svc_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_name))) : ($hz_adult ? 'OPD' : 'PCIME');
 $hz_rp = $hz_adult ? [
@@ -66,6 +66,16 @@ if ($hz_dental) {
     $hz_rp['sub']['dental'] = 'Dental register: acts with teeth, follow-up and next RDV';
     $hz_rp['tabtitle']['dental'] = 'Every dental visit with the dental acts and the teeth they were done on';
 } elseif ($tab === 'dental') {
+    $tab = 'daily';
+}
+/* Eye-care (22 Oct 2026, PLANS/03-eye-care §6 phase 5): one more tab, the Eye register. No eye-care HMIS tab: the
+   HMIS section and the campaign indicators are not established (decision D6), so nothing is invented. */
+$hz_eye = $hz_adult && hz_is_eye_service($service);
+if ($hz_eye) {
+    $hz_rp['eye'] = true;
+    $hz_rp['sub']['eye'] = 'Eye register: complaints, vision tests and treatment';
+    $hz_rp['tabtitle']['eye'] = 'Every eye-care visit with the eye complaint, the vision tests and the treatment type';
+} elseif ($tab === 'eye') {
     $tab = 'daily';
 }
 $hz_wl = ['title' => $hz_adult ? $hz_svc_pretty . ' worklist' : 'IMCI worklist'];   // sidebar link title
@@ -117,6 +127,10 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                         <?php if ($hz_dental): ?>
                         <button type="button" data-t="dental" role="tab" aria-selected="false" title="<?= htmlspecialchars($hz_rp['tabtitle']['dental']) ?>">
                             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5c-1.7 0-3 1.4-3 3.4 0 2.5 1 4.2 1.7 6.7.4 1.7.8 3.4 1.9 3.4 1.3 0 1.2-2.8 1.9-4.2.3-.7 1.3-.7 1.7 0 .7 1.4.6 4.2 1.9 4.2 1.1 0 1.5-1.7 1.9-3.4.7-2.5 1.7-4.2 1.7-6.7 0-2-1.3-3.4-3-3.4-1.5 0-2.4.8-4.2.8S7.5 3.5 6 3.5z"/></svg><span>Dental register</span></button>
+                        <?php endif; ?>
+                        <?php if ($hz_eye): ?>
+                        <button type="button" data-t="eye" role="tab" aria-selected="false" title="<?= htmlspecialchars($hz_rp['tabtitle']['eye']) ?>">
+                            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 10s3-5.5 8.5-5.5S18.5 10 18.5 10s-3 5.5-8.5 5.5S1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.6"/></svg><span>Eye register</span></button>
                         <?php endif; ?>
                     </nav>
                     <p class="hz-rp-h1-sub" id="hzRpSub" hidden></p>
@@ -220,6 +234,38 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                         <div class="hz-rp-scroll" id="hzNBody"></div>
                     </div>
                     <p class="hz-rp-note">One line per visit in the <?= htmlspecialchars($hz_rp['label']) ?> queue. Patient, age, catchment, final diagnosis, medicines and outcome are the daily register's; New / follow-up comes from the queue (an earlier <?= htmlspecialchars($hz_rp['label']) ?> visit); dental acts are the act lines on the visit's bill, with the teeth recorded on each (removed lines are struck through). A dash means not recorded or not known, never zero. There is no dental HMIS tab yet: the Dentistry HMIS section has not been established.</p>
+                </section>
+                <?php endif; ?>
+
+                <?php if ($hz_eye): ?>
+                <section class="hz-rp-panel" data-p="eye" hidden>
+                    <div class="hz-rp-bar">
+                        <div class="hz-rp-fld">
+                            <span class="hz-rp-fld-l">Period</span>
+                            <div class="hz-rp-fld-c">
+                                <label class="hz-wl-date"><span>From</span><input type="date" id="hzEFrom" value="<?= $date ?>"></label>
+                                <span class="hz-rp-to">to</span>
+                                <label class="hz-wl-date"><span>To</span><input type="date" id="hzETo" value="<?= $date ?>"></label>
+                                <div class="hz-rp-quick" id="hzEQuick">
+                                    <button type="button" class="hz-chip" data-q="today">Today</button>
+                                    <button type="button" class="hz-chip" data-q="week">This week</button>
+                                    <button type="button" class="hz-chip" data-q="month">This month</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="hz-btn hz-btn-primary hz-rp-run" id="hzERun"><i class="fas fa-play"></i> Run report</button>
+                    </div>
+                    <div class="hz-wl-panel hz-rp-block">
+                        <div class="hz-wl-listhead">
+                            <div class="hz-rp-kpis" id="hzEKpis"></div>
+                            <span class="hz-rp-cap" id="hzECaption">Choose a period, then run the register</span>
+                            <div class="hz-rp-head-r">
+                                <div class="hz-wl-searchwrap hz-rp-find" id="hzEFindWrap" hidden><svg class="hz-wl-searchico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.4"/><path d="m12.8 12.8 4 4"/></svg><input type="search" id="hzEFind" class="hz-wl-search" autocomplete="off" spellcheck="false" placeholder="Find a patient, symptom, diagnosis…" aria-label="Filter the eye register"><kbd class="hz-wl-kbd">/</kbd><button type="button" class="hz-wl-clear" id="hzEFindClear" hidden aria-label="Clear the filter">&times;</button></div>
+                            </div>
+                        </div>
+                        <div class="hz-rp-scroll" id="hzEBody"></div>
+                    </div>
+                    <p class="hz-rp-note">One line per visit in the <?= htmlspecialchars($hz_rp['label']) ?> queue. Patient, age, final diagnosis, medicines and outcome are the daily register's; the eye complaint, the vision tests (WHO eye assessment) and the treatment type are what was recorded in the eye-care step. A dash means not recorded or not known, never zero: a visit with no eye-care record shows dashes, and a question that was not asked stays <b>not assessed</b>. There is no eye-care HMIS tab yet: the HMIS section and the campaign indicators have not been established.</p>
                 </section>
                 <?php endif; ?>
 
@@ -357,6 +403,6 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
     </div>
 
     <script>window.HZ_RP = { user: <?= json_encode($hz_user, JSON_UNESCAPED_UNICODE) ?>, profile: <?= json_encode($hz_rp, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, tab: <?= json_encode($tab) ?> };</script>
-    <script src="js/reports.js?v=2"></script>
+    <script src="js/reports.js?v=3"></script>
 </body>
 </html>

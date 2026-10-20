@@ -117,7 +117,7 @@ if (!empty($code)) {
 		                        WHERE c.client_id = ? AND c.`date` = ? AND (c.deleted IS NULL OR c.deleted = 0)
 		                        ORDER BY c.`time` ASC");
 		$hz_qs->execute([(int) $code, $date]);
-		while ($hz_r = $hz_qs->fetch(PDO::FETCH_ASSOC)) $hz_queued[(int) $hz_r['service_id']] = (string) $hz_r['service'];
+		while ($hz_r = $hz_qs->fetch(PDO::FETCH_ASSOC)) $hz_queued[(int) $hz_r['service_id']] = hz_service_label($hz_r['service_id'], $hz_r['service']);
 	} catch (Throwable $e) { /* the pill falls back to the host's own label */ }
 }
 $hz_in_queue = isset($hz_queued[$service]);
@@ -138,6 +138,16 @@ $hz_dn_catalogue = null;
 if ($hz_dental) {
 	$hz_dn_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/dn-catalogue.json'), true);
 	if (!is_array($hz_dn_catalogue)) $hz_dental = false;   // no catalogue: fall back to the adult profile rather than half a dental one
+}
+/* Eye-care (PLANS/03-eye-care, 22 Oct 2026): same page, care-modal profile 'eye' -- the adult profile plus
+   the eye-care delta (markup sections/eye.php, behaviour ../care/js/eye-modal.js, questions in
+   ../care/config/eye-catalogue.json). The host calls service 3 OPHTALMOLOGY; the screens say Eye-care. */
+$hz_eye = hz_is_eye_service($service);
+$hz_eye_catalogue = null;
+if ($hz_eye) {
+	$hz_eye_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/eye-catalogue.json'), true);
+	if (!is_array($hz_eye_catalogue)) $hz_eye = false;   // no catalogue: fall back to the adult profile rather than half an eye-care one
+	else $hz_svc_url_name = hz_service_label($service, $hz_svc_url_name);
 }
 $hz_module = 'OPD Module';
 $hz_wl = ['title' => ($hz_svc_url_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_url_name))) : 'OPD') . ' worklist'];
@@ -186,6 +196,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="../css/consultation.css">
 	<link rel="stylesheet" href="../care/css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
 	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=1"><?php endif; ?>
+	<?php if ($hz_eye): ?><link rel="stylesheet" href="../care/css/eye.css?v=1"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
@@ -694,6 +705,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</script>
 
 				<?php if ($hz_dental) require __DIR__ . '/sections/dental.php'; ?>
+				<?php if ($hz_eye) require __DIR__ . '/sections/eye.php'; ?>
 
 				<!-- ===== Care modal ===== -->
 				<div class="hz-care" id="hzCare" hidden>
@@ -712,7 +724,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</div>
 				<?php
 				$hz_care = [
-					'profile'     => $hz_dental ? 'dental' : 'adult',
+					'profile'     => $hz_eye ? 'eye' : ($hz_dental ? 'dental' : 'adult'),
 					'clientId'    => (int) $code,
 					'service'     => (int) $service,
 					'serviceName' => $hz_svc_url_name !== '' ? $hz_svc_url_name : $service_name,
@@ -745,9 +757,13 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<?php if ($hz_dental): ?>
 				<script>window.HZ_DN_CATALOGUE = <?= json_encode($hz_dn_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<?php endif; ?>
+				<?php if ($hz_eye): ?>
+				<script>window.HZ_EYE_CATALOGUE = <?= json_encode($hz_eye_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+				<?php endif; ?>
 				<script src="../care/js/care-rules.js?v=2"></script>
-				<script src="../care/js/care-profiles.js?v=2"></script>
+				<script src="../care/js/care-profiles.js?v=3"></script>
 				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=1"></script><?php endif; ?>
+				<?php if ($hz_eye): ?><script src="../care/js/eye-modal.js?v=1"></script><?php endif; ?>
 				<script src="../care/js/care-modal.js?v=37"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->

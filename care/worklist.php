@@ -36,7 +36,7 @@ try {
 $hz_svc_pretty = $hz_svc_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_name))) : 'OPD';
 
 require_once __DIR__ . '/config/worklist-profiles.php';   // hz_worklist_profile(): wording, care page, age groups, vitals per queue
-$hz_wl = hz_worklist_profile($hz_maternity, $hz_anc, $hz_adult, $hz_svc_pretty, hz_is_dental_service($service));
+$hz_wl = hz_worklist_profile($hz_maternity, $hz_anc, $hz_adult, $hz_svc_pretty, hz_is_dental_service($service), hz_is_eye_service($service));
 $hz_module = $hz_maternity ? 'Maternity Module' : ($hz_anc ? 'CPN Module' : ($hz_adult ? 'OPD Module' : 'PCIME Module'));   // read by sections/navbar.php and sidebar.php
 
 $hz_services = [];
@@ -56,6 +56,7 @@ try {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link rel="stylesheet" href="css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <?php if (hz_is_dental_service($service)): ?><link rel="stylesheet" href="css/dental.css?v=1"><?php endif; ?>
+    <?php if (hz_is_eye_service($service)): ?><link rel="stylesheet" href="css/eye.css?v=1"><?php endif; ?>
 
     <title><?= htmlspecialchars($hz_wl['title']) ?></title>
     <script>
@@ -167,7 +168,7 @@ try {
     </div>
 
     <script>window.HZ_WL = { service: <?= (int) $service ?>, profile: <?= json_encode($hz_wl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, hasServices: <?= count($hz_services) ? 'true' : 'false' ?> };</script>
-    <script src="js/worklist.js?v=2"></script>
+    <script src="js/worklist.js?v=3"></script>
     <?php endif; ?>
 
 </body>

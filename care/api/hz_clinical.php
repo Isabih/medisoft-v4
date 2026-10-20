@@ -271,9 +271,11 @@ function hz_is_dental_service($service)
 }
 
 /**
- * Eye-care (service 3): still an adult-page service (above) -- same page, same adult triage. The eye-care
- * record itself (complaint, WHO eye assessment, treatment) lives in the eye/ module (launcher tile EYE-CARE),
- * not here. The host names the service OPHTALMOLOGY; every screen says Eye-care (hz_service_label).
+ * Eye-care (service 3, added 22 Oct 2026): still an adult-page service (above) -- same page, same
+ * adult triage -- but with the care modal's 'eye' profile, the eye-care worklist chips and the
+ * Eye-care register tab (PLANS/03-eye-care). The host names the service OPHTALMOLOGY; every screen
+ * says Eye-care. One definition, read by opd/opd-adult.php, care/worklist.php, care/reports.php and
+ * sections/sidebar.php.
  */
 const HZ_EYE_SERVICES = [3];
 

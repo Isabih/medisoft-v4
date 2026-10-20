@@ -11,12 +11,22 @@
  *
  * Keys: title · label · one/many (wording) · care (consultation page) · fiche (nurse form) ·
  *       groups[] {k, label, hint, dot?} · vitals[] [label, key, unit] · clear / clearHint (optional) ·
- *       extra / extraLabel (optional: per-patient chips merged client-side; Dentistry).
+ *       extra / extraLabel (optional: per-patient chips merged client-side; Dentistry, Eye-care).
  * Reads/writes: nothing.
  */
 
-function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false): array
+function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false, bool $eye = false): array
 {
+    /* Eye-care (22 Oct 2026, PLANS/03-eye-care §6 phase 4): the adult profile unchanged (adult triage kept) + 'extra',
+       a read-only endpoint whose per-patient chips (campaign, distance vision of the worst eye once assessed) the
+       worklist merges client-side, so api/worklist.php is untouched. The host calls the service OPHTALMOLOGY;
+       $svcPretty already says Eye-care. */
+    if ($eye && $adult) {
+        return hz_worklist_profile(false, false, true, $svcPretty) + [
+            'extra'      => 'api/eye_worklist_extra.php',
+            'extraLabel' => 'eye-care',
+        ];
+    }
     /* Dentistry (14 Oct 2026, PLANS/08-dental §6 phase 4): the adult profile unchanged (adult triage
        kept) + 'extra', a read-only endpoint whose per-patient chips (new / follow-up, next RDV) the
        worklist merges client-side, so api/worklist.php is untouched. */
