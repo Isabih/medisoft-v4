@@ -562,7 +562,7 @@ function openNewClientModal() {
 /* ----------------------------------------------------------------------------
    Enroll-existing-patient modal (php mode only; built once, on demand)
 ---------------------------------------------------------------------------- */
-function openEnrollPatientModal() {
+function openEnrollPatientModal(opts) {
   var overlay = document.getElementById('enrollPatientModal');
   if (!overlay) {
     overlay = document.createElement('div');
@@ -572,20 +572,28 @@ function openEnrollPatientModal() {
       '<div class="modal wide">' +
       '<div class="modal-header">' +
       '<div class="ava-lg">' + (typeof fpIcon === 'function' ? fpIcon('users', 20) : '') + '</div>' +
-      '<div><div class="pat-name">Enroll a patient into Family Planning</div>' +
-      '<div class="pat-sub">Patients are registered at reception. Search the Medisoft register and enroll.</div></div>' +
+      '<div><div class="pat-name" id="ep-title">Enroll a patient into Family Planning</div>' +
+      '<div class="pat-sub" id="ep-sub">Search the Medisoft register and enroll, or register a new client.</div></div>' +
       '<button class="close-btn" id="ep-close" type="button">✕</button>' +
       '</div>' +
       '<div class="modal-body"><div class="modal-content">' +
+      '<div class="ep-switch"><span></span>' +
+      '<button class="ep-link" id="ep-toggle" type="button">➕ Register new patient</button></div>' +
+      '<div id="ep-search-wrap">' +
       '<div class="field field-wide"><label>Search by name, UPID or phone</label>' +
       '<input id="ep-search" autocomplete="off" placeholder="Type at least 2 characters..." type="text"/></div>' +
       '<div id="ep-results" style="margin-top:10px;max-height:340px;overflow-y:auto;"></div>' +
+      '</div>' +
+      '<div id="ep-reg-host" style="display:none;"></div>' +
       '</div></div>' +
       '</div>';
     document.body.appendChild(overlay);
 
     overlay.addEventListener('click', function (e) {
       if (e.target === overlay || e.target.closest('#ep-close')) overlay.classList.remove('open');
+      if (e.target.closest('#ep-toggle')) {
+        setEnrollMode(overlay.dataset.mode === 'register' ? 'search' : 'register');
+      }
     });
 
     var timer = null;
@@ -606,7 +614,57 @@ function openEnrollPatientModal() {
   overlay.classList.add('open');
   var s = overlay.querySelector('#ep-search');
   s.value = '';
-  setTimeout(function () { s.focus(); }, 30);
+  setEnrollMode(opts && opts.register ? 'register' : 'search');
+}
+
+/* The popup has two faces: search the Medisoft register and enroll, or
+   register a brand-new client (fp-register.js - the NCD registration mechanism).
+   Registered clients are listed on the "FP Registrations" page. */
+function setEnrollMode(mode) {
+  var overlay = document.getElementById('enrollPatientModal');
+  if (!overlay) return;
+  var reg = mode === 'register' && window.FPRegister;
+  overlay.dataset.mode = reg ? 'register' : 'search';
+  overlay.querySelector('#ep-search-wrap').style.display = reg ? 'none' : '';
+  overlay.querySelector('#ep-reg-host').style.display = reg ? '' : 'none';
+  overlay.querySelector('#ep-toggle').textContent = reg ? '🔍 Search instead' : '➕ Register new patient';
+  overlay.querySelector('#ep-title').textContent = reg ? 'Register new FP client' : 'Enroll a patient into Family Planning';
+  overlay.querySelector('#ep-sub').textContent = reg
+    ? 'Capture identity, ID document and address. The client is added to FP Registrations.'
+    : 'Search the Medisoft register and enroll, or register a new client.';
+  var box = overlay.querySelector('.modal');
+  if (box) box.classList.toggle('ep-register-mode', !!reg);
+  if (reg) {
+    FPRegister.mount(overlay.querySelector('#ep-reg-host'), {
+      onRegistered: function (c, res) {
+        overlay.classList.remove('open');
+        /* The full Medisoft registration: the client is now in Medisoft, the FP tables and today's FP queue. */
+        var q = res && res.queue;
+        var msg = c.name + ' registered (' + c.clientCode + '): added to Medisoft, FP Registrations' +
+          (q && q.token ? ' and today\'s FP queue (#' + q.token + ').' : '.');
+        if (typeof showToast === 'function') showToast(msg, 'success');
+        if (typeof showFpPage === 'function') showFpPage('FpRegistrations');
+      },
+      onShowRegistered: function (c) {
+        overlay.classList.remove('open');
+        if (typeof FPR_STATE !== 'undefined') { FPR_STATE.search = c.clientCode || ''; FPR_STATE.card = 'all'; FPR_STATE.status = 'all'; FPR_STATE.days = ''; FPR_STATE.page = 1; }
+        if (typeof showFpPage === 'function') showFpPage('FpRegistrations');
+        var si = document.getElementById('fpr-search'); if (si) si.value = c.clientCode || '';
+        var ss = document.getElementById('fpr-status'); if (ss) ss.value = 'all';
+        var sp = document.getElementById('fpr-period'); if (sp) sp.value = '';
+      },
+      onUseMedisoft: function (p) {
+        setEnrollMode('search');
+        var inp = overlay.querySelector('#ep-search');
+        inp.value = p.upid || p.name || '';
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      },
+      onBack: function () { setEnrollMode('search'); }
+    });
+  } else {
+    var s = overlay.querySelector('#ep-search');
+    setTimeout(function () { s.focus(); }, 30);
+  }
 }
 
 function renderEnrollResults(rows, q, err) {
@@ -614,7 +672,7 @@ function renderEnrollResults(rows, q, err) {
   if (!host) return;
   if (err) { host.innerHTML = '<div class="fu-none">Search failed: ' + fpEsc(err.message) + '</div>'; return; }
   if (!q) { host.innerHTML = '<div class="fu-none">Results appear here. Enrolled patients show a check.</div>'; return; }
-  if (!rows.length) { host.innerHTML = '<div class="fu-none">No patient matches "' + fpEsc(q) + '". Register new patients at reception first.</div>'; return; }
+  if (!rows.length) { host.innerHTML = '<div class="fu-none">No patient matches "' + fpEsc(q) + '". Use "Register new patient" above to add them.</div>'; return; }
   host.innerHTML = rows.map(function (c, i) {
     var enrolled = !!c.enrolled;
     return '<div class="fu-row" style="align-items:center;">' +
