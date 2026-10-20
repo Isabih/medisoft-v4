@@ -150,6 +150,7 @@ $display_range = date('d M Y', strtotime($start_date)) . ' - ' . date('d M Y', s
         .btn-secondary { background: white; border: 1px solid var(--border); color: var(--text-main); }
         .btn-secondary:hover { background: #f8fafc; }
     </style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
     <div class="sidebar">

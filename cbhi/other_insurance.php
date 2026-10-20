@@ -290,6 +290,7 @@ $top_services_res = mysqli_query($link, $top_services_sql);
             font-size: 14px;
         }
     </style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
     <div class="sidebar">

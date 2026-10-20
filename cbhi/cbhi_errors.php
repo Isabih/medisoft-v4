@@ -313,6 +313,7 @@ $total_errors = $missing_consult_count + $lab_without_consult_count + $duplicate
         .summary-label { font-size: 14px; color: #94a3b8; margin-bottom: 8px; font-weight: 500; }
         .summary-value { font-size: 36px; font-weight: 800; }
     </style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
     <div class="sidebar">

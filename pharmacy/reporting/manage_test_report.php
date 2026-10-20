@@ -139,6 +139,7 @@ if (isset($_POST['qtty'])) {
             </div><!-- /.row -->
         </div><!-- /.container -->
     </div><!-- /.container-fluid -->
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </body>
 
 </html>

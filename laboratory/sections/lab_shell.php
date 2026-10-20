@@ -95,6 +95,7 @@ if (!function_exists('lab_shell_head')) {
 <link rel="stylesheet" href="<?= $base ?>assets/css/print.css?v=<?= $ver ?>" media="print">
 <link rel="stylesheet" href="<?= $base ?>assets/css/lab.css?v=<?= $ver ?>">
 <?= $o['head'] ?? '' ?>
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 <body>
 

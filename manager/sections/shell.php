@@ -72,6 +72,7 @@ function ms_shell_open(array $o)
 <?php foreach ($css as $c): ?>
     <link rel="stylesheet" href="<?= $h($c) ?>?v=<?= $v ?>">
 <?php endforeach; ?>
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 
 <body>

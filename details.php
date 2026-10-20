@@ -209,6 +209,7 @@ include(__DIR__ . '/link.php');
 	$_SESSION['period'] = $period;
 	$_SESSION['date'] = $date;
 	?>
+<?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 
 <body id="home" class="text-dark">

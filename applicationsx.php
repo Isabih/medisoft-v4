@@ -31,6 +31,7 @@ session_start();
         .hzl-profile-nudge:hover { background: #ffcc3d; color: #3a2a06; }
         .hzl-profile-nudge i { font-size: 12px; }
     </style>
+<?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 
 <body class="hzl-body">

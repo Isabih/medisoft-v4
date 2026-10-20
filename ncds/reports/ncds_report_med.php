@@ -46,6 +46,7 @@
       word-break: break-word;
     }
   </style>
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 
 <body>
