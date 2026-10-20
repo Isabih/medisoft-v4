@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="medisoft-app" content="live"/>
+<title>Medisoft - Eye-care Module</title>
+<link href="../img/icon.jpg" rel="icon" type="image/jpeg"/>
+<link href="assets/css/variables.css?v=1" rel="stylesheet"/>
+<link href="assets/css/base.css?v=1" rel="stylesheet"/>
+<link href="assets/css/layout.css?v=1" rel="stylesheet"/>
+<link href="assets/css/components.css?v=1" rel="stylesheet"/>
+<link href="assets/css/modals.css?v=1" rel="stylesheet"/>
+<link href="assets/css/responsive.css?v=1" rel="stylesheet"/>
+<link href="assets/css/eye.css?v=1" rel="stylesheet"/>
+</head>
+<body>
+<!-- ===== Topbar ===== -->
+<div class="topbar">
+<div class="logo">
+<img alt="Medisoft - Advanced EMR by Dynasoft" data-fallback="text" src="assets/images/medisoft.jfif"/>
+<div class="logo-fallback hidden">Medisoft <span class="logo-fallback-tagline">ADVANCED EMR</span></div>
+</div>
+<div class="logo-divider"></div>
+<div class="crumbs">Eye-care Module  ›  <strong id="crumb-page">Worklist</strong></div>
+<span class="brand-kicker">Eye-care</span>
+<div class="spacer"></div>
+<a class="btn btn-sm" href="../applications1x.php" title="Back to the Medisoft launcher">Medisoft home</a>
+<div class="user-chip">
+<div class="avatar" id="user-avatar">-</div>
+<div>
+<div id="user-name" style="font-size:14px; font-weight:600;">Signing in...</div>
+<div id="user-post" style="font-size:11.5px; color: var(--muted);">Eye-care</div>
+</div>
+</div>
+</div>
+<div class="shell">
+<!-- ===== Sidebar ===== -->
+<aside class="sidebar" role="navigation" aria-label="Main">
+<div class="nav-section">Eye-care</div>
+<div class="nav-item active" data-page="Worklist">
+<span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="14" x="5" y="4.5"></rect><path d="M9 4.5v-1h6v1"></path><path d="M8.5 9h7"></path><path d="M8.5 13h7"></path></svg></span>
+      Worklist
+    </div>
+<div class="nav-item" data-page="Consultation">
+<span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+      Consultation
+    </div>
+<div class="nav-item" data-page="Register">
+<span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg></span>
+      Eye Register
+    </div>
+<div class="sidebar-foot">
+<b>Eye-care service</b>
+      Medisoft service 3 · eye_ tables
+    </div>
+</aside>
+
+<main class="content">
+
+<!-- =================================================================== WORKLIST -->
+<div class="page" id="page-worklist">
+<div class="page-header">
+<div class="page-title">
+<h1>Eye-care Worklist</h1>
+<p>Clients oriented to Eye-care by reception. Open a client to record the eye-care consultation.</p>
+</div>
+<div class="page-actions">
+<label class="ey-datepick">Visit date <input id="wl-date" type="date"/></label>
+<button class="btn" id="wl-today" type="button">Today</button>
+<button class="btn btn-blue" id="wl-refresh" type="button"><span class="icon" data-icon="refresh"></span> Refresh</button>
+</div>
+</div>
+<div class="ey-notice hidden" id="wl-notice" role="status"></div>
+<div class="panel">
+<div class="queue-pills" id="wl-pills">
+<button class="queue-pill active" data-filter="all" type="button">All <span class="count" id="wl-c-all">0</span></button>
+<button class="queue-pill" data-filter="none" type="button">Not started <span class="count" id="wl-c-none">0</span></button>
+<button class="queue-pill" data-filter="draft" type="button">In progress <span class="count" id="wl-c-draft">0</span></button>
+<button class="queue-pill" data-filter="completed" type="button">Completed <span class="count" id="wl-c-completed">0</span></button>
+</div>
+<div class="toolbar">
+<div class="search"><span class="icon" data-icon="search"></span><input id="wl-search" placeholder="Search name, UPID, phone or code..." type="search"/></div>
+<span class="ey-muted" id="wl-caption"></span>
+</div>
+<div class="table-scroll">
+<table>
+<thead><tr><th>#</th><th>Client</th><th>Age / Sex</th><th>Triage</th><th>Context</th><th>Distance vision</th><th>Eye record</th><th>Action</th></tr></thead>
+<tbody id="wl-body"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ============================================================== CONSULTATION -->
+<div class="page hidden clinical-consultation-page" id="page-consultation">
+<div class="page-header">
+<div class="page-title">
+<h1>Eye-care Consultation</h1>
+<p>Record the eye-care visit step by step. Every answer is saved as you give it. Required fields are marked with <span class="text-danger">*</span>.</p>
+</div>
+</div>
+
+<div class="panel ey-empty-consult" id="consult-empty">
+<div class="empty-state">
+<div class="empty-icon"><span class="icon" data-icon="eye" data-size="24"></span></div>
+<div class="empty-title">No client selected</div>
+<div class="empty-hint">Open a client from the Worklist to start or continue the eye-care consultation.</div>
+<button class="btn btn-blue" id="consult-to-worklist" type="button">Go to the Worklist</button>
+</div>
+</div>
+
+<div class="fp-form-shell hidden" id="consult-shell">
+<div class="client-context-bar">
+<div class="ava-lg" id="cc-ava">-</div>
+<div class="meta">
+<div class="item" data-k="pid"><span>Patient ID</span><b id="cc-pid">-</b></div>
+<div class="item" data-k="upid"><span>Client</span><b id="cc-upid">-</b></div>
+<div class="item" data-k="name"><span>Name</span><b id="cc-name">-</b></div>
+<div class="item" data-k="sexage"><span>Sex / Age</span><b id="cc-sexage">-</b></div>
+<div class="item" data-k="phone"><span>Phone</span><b id="cc-phone">-</b></div>
+<div class="item" data-k="insurance"><span>Insurance</span><b id="cc-insurance">-</b></div>
+<div class="item" data-k="date"><span>Visit date</span><b id="cc-date">-</b></div>
+</div>
+<span class="ey-status-chip" id="cc-status">Not started</span>
+<a class="btn btn-sm btn-blue" id="cc-medisoft" href="#" target="_blank" rel="noopener" title="Diagnosis, medicines, consumables, outcome and the bill are recorded in the Medisoft consultation">Medisoft consultation <span class="icon" data-icon="external"></span></a>
+<button class="btn btn-sm" id="cc-change" type="button">Change client</button>
+</div>
+
+<div class="consult-stepper" id="consult-stepper" role="tablist" aria-label="Consultation stages">
+<button class="stage active" data-stage="visit" role="tab" type="button"><span class="stage-num">1</span><span class="stage-info"><b>Visit</b><span class="stage-sub">Context &amp; triage</span></span><span class="stage-state" data-stage-state="visit"></span></button>
+<span class="stage-connector"></span>
+<button class="stage" data-stage="complaint" role="tab" type="button"><span class="stage-num">2</span><span class="stage-info"><b>Complaint</b><span class="stage-sub">Presenting eye complaint</span></span><span class="stage-state" data-stage-state="complaint"></span></button>
+<span class="stage-connector"></span>
+<button class="stage" data-stage="assessment" role="tab" type="button"><span class="stage-num">3</span><span class="stage-info"><b>Eye assessment</b><span class="stage-sub">WHO screen · right / left eye</span></span><span class="stage-state" data-stage-state="assessment"></span></button>
+<span class="stage-connector"></span>
+<button class="stage" data-stage="treatment" role="tab" type="button"><span class="stage-num">4</span><span class="stage-info"><b>Treatment</b><span class="stage-sub">Prescribed to · action · education</span></span><span class="stage-state" data-stage-state="treatment"></span></button>
+<span class="stage-connector"></span>
+<button class="stage" data-stage="close" role="tab" type="button"><span class="stage-num">5</span><span class="stage-info"><b>Review &amp; close</b><span class="stage-sub">Check and complete</span></span><span class="stage-state" data-stage-state="close"></span></button>
+</div>
+
+<div class="ey-loaderr hidden" id="consult-loaderr" role="alert"></div>
+
+<div class="fp-form-body">
+<!-- 1. VISIT -->
+<div class="fp-form-pane active" data-tab="visit">
+<div class="form-section-title">1. Consultation context</div>
+<div class="section-helper" id="ctx-sub">Eye care runs outreach campaigns as well as regular consultations; the Eye Register keeps them apart.</div>
+<div class="ey-card">
+<div class="ey-f">
+<label class="req" title="Required field">Consultation context</label>
+<div class="ey-seg" id="ctx-seg" role="radiogroup" aria-label="Consultation context"></div>
+<div class="ey-state" id="ctx-state" role="status" aria-live="polite"></div>
+</div>
+</div>
+<div class="form-section-title">Triage today</div>
+<div class="section-helper">Read from Medisoft's triage. Vital signs are recorded by the triage nurse, not here.</div>
+<div class="ey-card" id="triage-card"></div>
+</div>
+
+<!-- 2. COMPLAINT -->
+<div class="fp-form-pane" data-tab="complaint">
+<div class="form-section-title">2. Presenting eye complaint</div>
+<div class="section-helper">Tick each symptom the client reports, then choose the affected eye: RE (right), LE (left), BE (both) or None. <b>Other symptoms</b> needs a description.</div>
+<div class="ey-card">
+<div id="comp-body"></div>
+<div class="ey-state" id="comp-state" role="status" aria-live="polite"></div>
+</div>
+</div>
+
+<!-- 3. ASSESSMENT -->
+<div class="fp-form-pane" data-tab="assessment">
+<div class="form-section-title">3. Eye assessment (WHO primary eye care)</div>
+<div class="section-helper">Answer each item for the right and the left eye. An item left blank is recorded as <b>not assessed</b>; nothing is pre-filled. Items 3 and 4 describe both eyes and are answered once. Select a chosen answer again to clear it.</div>
+<div class="ey-card">
+<div id="asm-body"></div>
+<div class="ey-state" id="asm-state" role="status" aria-live="polite"></div>
+</div>
+</div>
+
+<!-- 4. TREATMENT -->
+<div class="fp-form-pane" data-tab="treatment">
+<div class="form-section-title">4. Treatment</div>
+<div class="section-helper">Medicines, consumables and the bill are recorded in the Medisoft consultation (button at the top). Here: what the client is prescribed to, the action taken and the education given.</div>
+<div class="ey-card">
+<div class="ey-f">
+<label>Patient prescribed to</label>
+<div class="ey-seg ey-seg-wide" id="tt-seg" role="radiogroup" aria-label="Patient prescribed to"></div>
+<div class="ey-state" id="tt-state" role="status" aria-live="polite"></div>
+</div>
+<div class="ey-f">
+<label for="tx-action">Treatment / action taken</label>
+<textarea id="tx-action" maxlength="4000" rows="3"></textarea>
+<div class="ey-state" id="action-state" role="status" aria-live="polite"></div>
+</div>
+<div class="ey-f">
+<label for="tx-education">Education</label>
+<textarea id="tx-education" maxlength="4000" rows="3"></textarea>
+<div class="ey-state" id="education-state" role="status" aria-live="polite"></div>
+</div>
+</div>
+</div>
+
+<!-- 5. CLOSE -->
+<div class="fp-form-pane" data-tab="close">
+<div class="form-section-title">5. Review &amp; close</div>
+<div class="section-helper">Check the record, then complete it. A completed record is read-only until it is reopened.</div>
+<div id="close-body"></div>
+</div>
+</div>
+
+<div class="ey-stepnav">
+<button class="btn" id="step-prev" type="button">&larr; Previous</button>
+<span class="spacer"></span>
+<button class="btn btn-blue" id="step-next" type="button">Next &rarr;</button>
+</div>
+</div>
+</div>
+
+<!-- ================================================================= REGISTER -->
+<div class="page hidden" id="page-register">
+<div class="page-header">
+<div class="page-title">
+<h1>Eye Register</h1>
+<p>Every Eye-care visit of the period with its eye record. A visit with no eye record shows dashes, never zeros. There is no HMIS part yet.</p>
+</div>
+<div class="page-actions">
+<button class="btn" id="rg-csv" type="button"><span class="icon" data-icon="download"></span> CSV</button>
+<button class="btn" id="rg-print" type="button"><span class="icon" data-icon="printer"></span> Print</button>
+</div>
+</div>
+<div class="panel">
+<div class="toolbar">
+<label class="ey-datepick">From <input id="rg-from" type="date"/></label>
+<label class="ey-datepick">To <input id="rg-to" type="date"/></label>
+<select class="filter-chip" id="rg-quick" aria-label="Period">
+<option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="92">Last 92 days</option><option value="custom">Custom</option>
+</select>
+<button class="btn btn-blue" id="rg-run" type="button">Show</button>
+<div class="search"><span class="icon" data-icon="search"></span><input id="rg-find" placeholder="Find a client, UPID or diagnosis..." type="search"/></div>
+</div>
+<div class="ey-kpis" id="rg-kpis"></div>
+<div class="ey-notice hidden" id="rg-notice" role="status"></div>
+<div class="table-scroll">
+<table class="ey-regtable">
+<thead><tr><th>Date</th><th>Client</th><th>Age / Sex</th><th>Context</th><th>Presenting complaint</th><th>Distance (RE / LE)</th><th>Pinhole (RE / LE)</th><th>Near (RE / LE)</th><th>Prescribed to</th><th>Diagnosis (Medisoft)</th><th>Record</th></tr></thead>
+<tbody id="rg-body"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+
+<script src="assets/js/helpers.js?v=1"></script>
+<script src="assets/js/api.js?v=1"></script>
+<script src="assets/js/navigation.js?v=1"></script>
+<script src="assets/js/worklist.js?v=1"></script>
+<script src="assets/js/consultation.js?v=1"></script>
+<script src="assets/js/register.js?v=1"></script>
+<script src="assets/js/app.js?v=1"></script>
+</body>
+</html>

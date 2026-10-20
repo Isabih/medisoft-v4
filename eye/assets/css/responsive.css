@@ -1,0 +1,76 @@
+/* =============================================================================
+   responsive.css - Tiny media-query layer
+   -----------------------------------------------------------------------------
+   Most components define their own media queries; this file collects the
+   topbar/sidebar collapse used at narrow viewports.
+   ----------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .topbar { padding: 8px 12px; gap: 10px; }
+  .crumbs { display: none; }
+  .shell { flex-direction: column; }
+  .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; padding: 6px 8px; }
+  .sidebar .nav-section { display: none; }
+  .sidebar .nav-item { padding: 6px 10px; font-size: 14px; }
+  .sidebar-foot { display: none; }
+  .content { padding: 14px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .fp-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .fp-form-tab { padding: 10px 12px; font-size: 14px; }
+}
+
+@media (max-width: 600px) {
+  .page-title h1 { font-size: 20.5px; }
+  .stats { grid-template-columns: 1fr; }
+  .fp-kpi-grid { grid-template-columns: 1fr; }
+}
+
+/* =============================================================================
+   PHASE 4 - Tablet breakpoint (~1024px): icon sidebar, denser grids
+   ============================================================================= */
+@media (max-width: 1180px) and (min-width: 901px) {
+  .sidebar { width: 62px; padding: 16px 6px; }
+  .sidebar .nav-section { display: none; }
+  .sidebar .nav-item {
+    justify-content: center; padding: 12px 8px;
+    font-size: 0; gap: 0;
+  }
+  .sidebar .nav-item .nav-icon { margin: 0; }
+  .sidebar-foot { display: none; }
+  .content { padding: 16px 18px; }
+  .crumbs { display: none; }
+  .fp-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .fp-grid-3 { grid-template-columns: 1fr 1fr; }
+  .fp-grid-2 { grid-template-columns: 1fr; }
+  .kpi-monitor-grid { grid-template-columns: 1fr; }
+  .form-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+  .consult-stepper .stage-sub { display: none; }
+  .consult-stepper .stage { min-width: 0; }
+  .method-card-grid { grid-template-columns: repeat(4, 1fr); }
+  .reports-actions { flex-wrap: wrap; }
+}
+
+/* =============================================================================
+   PHASE 4 - Print stylesheet: clean A4 output of the visible page
+   (used by Reports -> Print / Export PDF, and browser printing anywhere)
+   ============================================================================= */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body { height: auto; background: #fff; }
+  body { display: block; font-size: 11pt; color: #000; }
+  .topbar, .sidebar, .page-actions, .toolbar, .pagination,
+  .section-tabs, .lang-switch, .btn, button,
+  #fp-toast-host, .modal-overlay, .clinical-subnav,
+  .consult-resume-banner, .report-ready-note { display: none !important; }
+  .shell { height: auto; display: block; }
+  .content { overflow: visible; padding: 0; }
+  .page.hidden { display: none !important; }
+  .table-scroll { max-height: none; overflow: visible; }
+  .table-scroll thead th { position: static; }
+  table { page-break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  .panel, .fp-card { border: 1px solid #bbb; box-shadow: none; break-inside: avoid; }
+  .hmis-report-panel { break-inside: avoid; margin-bottom: 8mm; }
+  a { text-decoration: none; color: inherit; }
+}

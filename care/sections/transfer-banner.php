@@ -9,10 +9,13 @@
  * three inline copies did, so it does not depend on the page's $pdo/$dbh.
  */
 if (!empty($code)) {
+    if (!function_exists('hz_service_label')) {
+        require_once __DIR__ . '/../api/hz_clinical.php';   // service 3 is shown as "Eye-care" (hz_service_label)
+    }
     $hz_tb_db = new Database();
     $hz_tb_pdo = $hz_tb_db->connect();
     if ($hz_tb_pdo) {
-        $hz_tb_stmt = $hz_tb_pdo->prepare("SELECT it.transfer_reason, s.service AS from_service_name, t.service AS to_service_name
+        $hz_tb_stmt = $hz_tb_pdo->prepare("SELECT it.transfer_reason, it.from_service_id, it.to_service_id, s.service AS from_service_name, t.service AS to_service_name
             FROM internal_transfers it
             LEFT JOIN services s ON it.from_service_id = s.id
             LEFT JOIN services t ON it.to_service_id = t.id
@@ -23,8 +26,8 @@ if (!empty($code)) {
         if ($hz_tb_row) {
             echo '<div class="hz-patient-alert">';
             echo '<strong>Transfer information:</strong> ';
-            echo 'From: ' . htmlspecialchars($hz_tb_row['from_service_name'] ?? 'Unknown');
-            echo ' &rarr; To: ' . htmlspecialchars($hz_tb_row['to_service_name'] ?? 'Unknown');
+            echo 'From: ' . htmlspecialchars(hz_service_label($hz_tb_row['from_service_id'], $hz_tb_row['from_service_name'] ?? 'Unknown'));
+            echo ' &rarr; To: ' . htmlspecialchars(hz_service_label($hz_tb_row['to_service_id'], $hz_tb_row['to_service_name'] ?? 'Unknown'));
             echo ' &middot; Reason: ' . htmlspecialchars($hz_tb_row['transfer_reason']);
             echo '</div>';
         }

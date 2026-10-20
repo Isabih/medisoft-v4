@@ -31,7 +31,7 @@ $hz_svc_name = '';
 try {
     $hz_sn = $dbh->prepare("SELECT service FROM services WHERE id = ?");
     $hz_sn->execute([$service]);
-    $hz_svc_name = (string) $hz_sn->fetchColumn();
+    $hz_svc_name = hz_service_label($service, (string) $hz_sn->fetchColumn());   // Eye-care for the host's OPHTALMOLOGY
 } catch (Throwable $e) { /* falls back to a generic label below */ }
 $hz_svc_pretty = $hz_svc_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_name))) : 'OPD';
 
@@ -127,7 +127,7 @@ try {
                                 <select id="hzXferTo">
                                     <option value="">Choose a service&hellip;</option>
                                     <?php foreach ($hz_services as $hz_s): ?>
-                                        <option value="<?= (int) $hz_s['id'] ?>"><?= htmlspecialchars($hz_s['service']) ?></option>
+                                        <option value="<?= (int) $hz_s['id'] ?>"><?= htmlspecialchars(hz_service_label($hz_s['id'], $hz_s['service'])) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </label>
