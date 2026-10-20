@@ -48,6 +48,12 @@ $o1 = $mkOrder($child, $rutf, $today, 14);
 $o2 = $mkOrder($adult, $rutf, $today, 7);
 $o3 = $mkOrder($child, $rutf, $today, 3, 1);
 $vital($child, $today, 3, 10.8); $vital($child, $today, 2, 82.0); $vital($child, $today, 27, 13.6);
+/* reception queue today for the Nutrition service (as reception writes it): four live rows, one cancelled */
+$queue = function (int $pid, string $time, int $deleted = 0) use ($db, $today) {
+    $db->prepare('INSERT INTO clientts (client_id, service_id, token, `date`, `time`, user_id, deleted) VALUES (?, 18, 1, ?, ?, 1, ?)')
+       ->execute([$pid, $today, "$today $time", $deleted]);
+};
+$queue($child, '08:05:00'); $queue($adult, '08:10:00'); $queue($baby, '08:20:00'); $queue($woman, '08:30:00'); $queue($child30, '08:40:00', 1);
 ok($child > 0 && $rutf > 0 && $o1 > 0, "test patients #$child #$child30 #$baby #$woman #$adult, product #$rutf, orders #$o1 #$o2 #$o3(cancelled)");
 $checksum = function () use ($db) {
     $out = [];
@@ -220,6 +226,22 @@ $x = $nurse->worklistExtra(['ids' => "$child,$adult,$woman"]);
 $xp = (array) $x['patients'];
 ok($xp[$child]['enrolled'] && $xp[$child]['arm'] === 1 && !empty($xp[$adult]['referred']) && $xp[$woman]['arm'] === 3, 'worklist chips data: arm, referred');
 
+section('received today (reception queue) and registering within the module');
+$p = $nurse->programme();
+$arr = array_column($p['arrivals'], null, 'patient_id');
+ok(count($p['arrivals']) === 4 && !isset($arr[$child30]), "4 patients received today; the cancelled queue row is not listed");
+ok(array_column($p['arrivals'], 'patient_id') === [$child, $adult, $baby, $woman], 'listed in queue order');
+ok($arr[$child]['status'] === 'enrolled' && (int) $arr[$child]['arm'] === 1 && $arr[$woman]['status'] === 'enrolled' && (int) $arr[$woman]['arm'] === 3, 'enrolled arrivals carry their arm');
+ok($arr[$adult]['status'] === 'referred' && $arr[$baby]['status'] === 'not_enrolled', 'the referred adult and the not-enrolled baby are told apart');
+ok($p['counts']['arrivals'] === 4 && $p['counts']['arrivals_to_enrol'] === 2, 'counts: 4 received, 2 to enrol');
+ok(!$db->query("SELECT COUNT(*) FROM nut_enrolment WHERE patient_id IN ($adult, $baby)")->fetchColumn(), 'being received never enrols anyone by itself');
+ok($arr[$child]['last'] !== null && $arr[$child]['closed'] === false && $arr[$child]['age_days'] > 500, 'last measurement, open encounter and age shown');
+$r = $nurse->enrolmentSave(['patient_id' => $baby, 'entered_on' => $today, 'referred_from_service' => 18, 'arm' => 2, 'has_disability' => '0']);
+ok($r['ok'], 'a received patient registered in the programme from within it (FBF Children, referred from Nutrition itself)');
+ok(array_column($nurse->programme()['arrivals'], null, 'patient_id')[$baby]['status'] === 'enrolled', 'that arrival now shows enrolled');
+ok($pharm->programme()['can_write'] === false && $nurse->programme()['can_write'] === true, 'the page is told who may register');
+$db->exec("UPDATE nut_enrolment SET status = 2, open_key = NULL, discharge_status = 2, discharge_date = '$today', discharge_diagnosis = 'test', discharge_degree = 'Normal' WHERE patient_id = $baby");
+
 section('discharge and re-enrolment');
 ok($nurse->discharge(['id' => $eid, 'discharge_status' => 1, 'discharge_date' => $today, 'discharge_diagnosis' => 'Median', 'discharge_degree' => 'Best'])['ok'] === false, 'degree must be Severe / Moderate / Normal');
 ok($nurse->discharge(['id' => $eid, 'discharge_status' => 1, 'discharge_date' => $ago(30), 'discharge_diagnosis' => 'Median', 'discharge_degree' => 'Normal'])['ok'] === false, 'discharge before entry refused');
@@ -235,7 +257,7 @@ $from = $ago(60);
 $rd = $nurse->report(['kind' => 'distribution', 'from' => $from, 'to' => $today]);
 ok($rd['ok'] && count($rd['summary']) === 1 && (float) $rd['summary'][0]['quantity'] === 14.0 && (int) $rd['summary'][0]['beneficiaries'] === 1 && (int) $rd['summary'][0]['funder'] === 2,
    'Distribution Report: product x funder x criteria, quantity 14, 1 beneficiary');
-ok(count($nurse->report(['kind' => 'register', 'from' => $from, 'to' => $today])['rows']) === 4, 'register: 4 episodes entered or discharged in the period');
+ok(count($nurse->report(['kind' => 'register', 'from' => $from, 'to' => $today])['rows']) === 5, 'register: 5 episodes entered or discharged in the period (incl. the one registered from Today\'s arrivals)');
 ok(count($nurse->report(['kind' => 'fbf', 'from' => $from, 'to' => $today])['rows']) === 2, 'FBF monthly: 2 months (women + children)');
 ok(count($nurse->report(['kind' => 'growth', 'from' => $ago(200), 'to' => $today])['rows']) === 3, 'growth summary: 3 visits');
 ok($nurse->report(['kind' => 'nope'])['ok'] === false, 'unknown report refused');

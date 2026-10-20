@@ -52,7 +52,7 @@ $nut_cfg = [
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/hearts.css?v=122">
-    <link rel="stylesheet" href="css/nut.css?v=1">
+    <link rel="stylesheet" href="css/nut.css?v=3">
     <title>Nutrition <?= htmlspecialchars($hz_nav_title) ?></title>
     <script>
     const base_url = "<?= BASE_URL ?>";
@@ -71,7 +71,7 @@ $nut_cfg = [
         </div>
     </div>
     <div class="nut-toast" id="nutToast" role="status" aria-live="polite" hidden></div>
-    <script src="js/nut-app.js?v=2"></script>
+    <script src="js/nut-app.js?v=4"></script>
 </body>
 
 </html>
