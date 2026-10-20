@@ -204,9 +204,10 @@ final class IremboPaymentService
         $patientStmt->execute([$clientId]);
         $patient = $patientStmt->fetch(PDO::FETCH_ASSOC) ?: [];
         $name = trim(($patient['given_name'] ?? '') . ' ' . ($patient['family_name'] ?? '')) ?: ('Patient #' . $clientId);
-        $email = (string) ($patient['email'] ?? '');
+        $email = trim((string) ($patient['email'] ?? ''));
+
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $email = self::config('IREMBO_DEFAULT_CUSTOMER_EMAIL');
+            $email = null;
         }
         // This bill was reserved locally before the network request.
         // Never retry creation automatically after an uncertain failure.

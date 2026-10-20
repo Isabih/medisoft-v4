@@ -57,7 +57,11 @@ try {
 
     $database = $pdo->query('SELECT DATABASE()')->fetchColumn();
 
-    if ($database !== 'kayanga') {
+    if (
+        !defined('DB_NAME') ||
+        !is_string($database) ||
+        !hash_equals((string) DB_NAME, $database)
+    ) {
         throw new RuntimeException('Unexpected database connection.');
     }
 
