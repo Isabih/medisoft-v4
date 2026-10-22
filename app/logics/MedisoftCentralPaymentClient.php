@@ -131,11 +131,29 @@ final class MedisoftCentralPaymentClient
         $response = json_decode($raw, true);
 
         if ($status < 200 || $status >= 300 ||
-            !is_array($response) ||
-            !is_array($response['data'] ?? null)) {
+            !is_array($response)) {
             throw new RuntimeException(
                 'Central payment request unsuccessful (HTTP ' . $status .
                 '). Keep the payment pending for reconciliation.'
+            );
+        }
+
+        if ($path === '/health-center/config') {
+            if (
+                ($response['status'] ?? null) !== 'success' ||
+                !is_array($response['health_center'] ?? null)
+            ) {
+                throw new RuntimeException(
+                    'Invalid central health center configuration response.'
+                );
+            }
+
+            return $response;
+        }
+
+        if (!is_array($response['data'] ?? null)) {
+            throw new RuntimeException(
+                'Invalid central payment response.'
             );
         }
 
