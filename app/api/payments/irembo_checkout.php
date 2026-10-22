@@ -26,7 +26,13 @@ try {
 
     $pdo = (new Database())->connect();
 
-    if ($pdo->query('SELECT DATABASE()')->fetchColumn() !== 'kayanga') {
+    $connectedDatabase = $pdo->query('SELECT DATABASE()')->fetchColumn();
+
+    if (
+        !defined('DB_NAME') ||
+        !is_string($connectedDatabase) ||
+        !hash_equals((string) DB_NAME, $connectedDatabase)
+    ) {
         throw new RuntimeException('Wrong payment database.');
     }
 
@@ -79,10 +85,30 @@ try {
         );
     }
 
-    $settings = require __DIR__ . '/../../config/irembo.local.php';
+    $configResponse = (new MedisoftCentralPaymentClient())
+        ->request('GET', '/health-center/config');
+
+    $hc = $configResponse['health_center'] ?? [];
+
+    $code = trim((string) ($hc['code'] ?? ''));
+    $account = trim((string) (
+        $hc['payment_account_identifier'] ?? ''
+    ));
+
+    if (
+        $code === '' ||
+        $account === '' ||
+        !hash_equals($code, $account) ||
+        empty($hc['is_active']) ||
+        empty($hc['payment_ready'])
+    ) {
+        throw new RuntimeException(
+            'Facility merchant configuration is not verified.'
+        );
+    }
 
     $publicKey = trim((string) (
-        $settings['IREMBO_PUBLIC_KEY'] ?? ''
+        $hc['irembopay_public_key'] ?? ''
     ));
 
     if (!preg_match('/^pk_live_[A-Za-z0-9]+$/', $publicKey)) {
@@ -145,7 +171,7 @@ p { color: #526071; }
 <body>
 <main>
     <h2>Pay with IremboPay</h2>
-    <p>Invoice verified for KAYANGA HC.</p>
+    <p>Invoice verified for the current health center.</p>
     <p>Amount:
         <strong><?= htmlspecialchars(
             (string) $payment['expected_amount'],

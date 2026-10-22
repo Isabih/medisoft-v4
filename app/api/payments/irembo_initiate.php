@@ -12,7 +12,17 @@ require_once __DIR__ . '/../../logics/IremboPaymentService.php';
 try {
     $v = json_decode(file_get_contents('php://input'), true, 512, JSON_THROW_ON_ERROR);
     $pdo = (new Database())->connect();
-    if ($pdo->query('SELECT DATABASE()')->fetchColumn() !== 'kayanga') throw new RuntimeException('Wrong database.');
+    $connectedDatabase = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+
+    if (
+        !defined('DB_NAME') ||
+        !hash_equals((string) DB_NAME, $connectedDatabase)
+    ) {
+        throw new RuntimeException('Wrong database.');
+    }
+
+    require_once __DIR__ . '/../../logics/MedisoftFacilityPaymentConfig.php';
+    MedisoftFacilityPaymentConfig::load();
     $result = (new IremboPaymentService($pdo))->initiate(
         (int) ($v['client_id'] ?? 0), (string) ($v['date'] ?? ''),
         (string) ($v['snapshot_hash'] ?? ''), (string) ($v['phone'] ?? ''),

@@ -19,7 +19,17 @@ try {
     $invoice = (string) ($data['invoiceNumber'] ?? '');
     if ($invoice === '') throw new RuntimeException('Missing invoiceNumber.');
     $pdo = (new Database())->connect();
-    if ($pdo->query('SELECT DATABASE()')->fetchColumn() !== 'kayanga') throw new RuntimeException('Wrong database.');
+    $connectedDatabase = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+
+    if (
+        !defined('DB_NAME') ||
+        !hash_equals((string) DB_NAME, $connectedDatabase)
+    ) {
+        throw new RuntimeException('Wrong database.');
+    }
+
+    require_once __DIR__ . '/../../logics/MedisoftFacilityPaymentConfig.php';
+    MedisoftFacilityPaymentConfig::load();
     (new IremboPaymentService($pdo))->finalizeIfVerified($invoice);
     http_response_code(204);
 } catch (Throwable $e) {
