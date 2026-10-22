@@ -607,11 +607,22 @@ try {
                 return;
             }
             if (existing.payment_status === 'PENDING') {
-                throw new Error(
-                    'This patient has an existing IremboPay invoice. ' +
-                    'Please contact cashier support to verify its Health Center ' +
-                    'before continuing. Do not create another payment.'
+                const paymentId = Number(existing.payment_id);
+
+                if (!Number.isSafeInteger(paymentId) || paymentId <= 0) {
+                    throw new Error(
+                        'Existing IremboPay payment reference is unavailable. ' +
+                        'Contact cashier support.'
+                    );
+                }
+
+                // Reuse the existing payment. This server-side checkout
+                // verifies the central invoice and facility before opening.
+                window.location.assign(
+                    '../app/api/payments/irembo_checkout.php?payment_id=' +
+                    encodeURIComponent(paymentId)
                 );
+                return;
             }
             if (existing.payment_status !== 'NONE') {
                 throw new Error('Existing payment requires cashier reconciliation.');

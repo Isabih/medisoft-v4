@@ -13,92 +13,12 @@ final class IremboPaymentService
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     }
 
-    private static function config(string $key): string
-    {
-        $file = __DIR__ . '/../config/irembo.local.php';
-
-        $settings = is_file($file)
-            ? require $file
-            : [];
-
-        if (!is_array($settings)) {
-            throw new RuntimeException('Invalid Irembo configuration.');
-        }
-
-        $value = trim((string) ($settings[$key] ?? ''));
-
-        if ($value === '') {
-            $value = trim((string) getenv($key));
-        }
-
-        if ($value === '') {
-            throw new RuntimeException(
-                'Missing Irembo configuration: ' . $key
-            );
-        }
-
-        return $value;
-    }
-
-    private static function gateway(string $method, string $path, ?array $payload = null): array
-    {
-        $base = rtrim((string) (getenv('IREMBO_API_BASE') ?: 'https://api.irembopay.com/payments'), '/');
-        if ($base !== 'https://api.irembopay.com/payments' &&
-            !str_starts_with($base, 'https://')) {
-            throw new RuntimeException('Irembo API URL must use HTTPS.');
-        }
-        $url = $base . '/' . ltrim($path, '/');
-        $headers = [
-            'Accept: application/json',
-            'X-API-Version: 2',
-            'irembopay-secretKey: ' . self::config('IREMBO_SECRET'),
-        ];
-        if ($payload !== null) {
-            $headers[] = 'Content-Type: application/json';
-        }
-        $ch = curl_init($url);
-        if ($ch === false) {
-            throw new RuntimeException('Could not create payment request.');
-        }
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_TIMEOUT => 25,
-            CURLOPT_CONNECTTIMEOUT => 8,
-            CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-        ]);
-        if ($payload !== null) {
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_THROW_ON_ERROR));
-        }
-        $raw = curl_exec($ch);
-        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $err = curl_error($ch);
-        curl_close($ch);
-        if ($raw === false) {
-            throw new RuntimeException('Irembo network request failed: ' . $err);
-        }
-        $json = json_decode($raw, true);
-        if ($code < 200 || $code >= 300 || !is_array($json)) {
-            throw new RuntimeException('Irembo rejected request (HTTP ' . $code . ').');
-        }
-        return is_array($json['data'] ?? null) ? $json['data'] : $json;
-    }
-
     private static function amount(string|int|float $amount): string
     {
         if (!is_numeric($amount)) {
             throw new RuntimeException('Invalid payment amount.');
         }
         return number_format((float) $amount, 2, '.', '');
-    }
-
-    private static function checkoutUrl(string $invoice): string
-    {
-        $base = rtrim((string) (getenv('IREMBO_CHECKOUT_BASE') ?: 'https://checkout.irembopay.com'), '/');
-        return $base . '/' . rawurlencode($invoice);
     }
 
     public function initiate(int $clientId, string $date, string $expectedHash, string $phone, string $requestKey): array
@@ -279,21 +199,6 @@ final class IremboPaymentService
         ];
     }
 
-    public static function verifyWebhook(string $body, string $header): bool
-    {
-        $secret = self::config('IREMBO_SECRET');
-        $parts = [];
-        foreach (explode(',', $header) as $piece) {
-            $pair = explode('=', trim($piece), 2);
-            if (count($pair) === 2) $parts[$pair[0]] = $pair[1];
-        }
-        $timestamp = (string) ($parts['t'] ?? '');
-        $signature = (string) ($parts['s'] ?? '');
-        if (!preg_match('/^\d{13}$/', $timestamp) || !preg_match('/^[0-9a-f]{64}$/i', $signature)) return false;
-        if (abs((int) round(microtime(true) * 1000) - (int) $timestamp) > 300000) return false;
-        return hash_equals(hash_hmac('sha256', $timestamp . '#' . $body, $secret), strtolower($signature));
-    }
-
     public function finalizeIfVerified(string $invoiceNumber): array
     {
         if ($invoiceNumber === '' || strlen($invoiceNumber) > 100) {
@@ -375,8 +280,20 @@ final class IremboPaymentService
             );
         }
 
+        $payerPhone = trim((string) ($gatewayInvoice['payer_phone'] ?? ''));
+        $payerSource = trim((string) ($gatewayInvoice['payer_phone_source'] ?? ''));
+
+        if (
+            $payerPhone === '' ||
+            !preg_match('/^(?:\+250|250|0)?7[2389][0-9]{7}$/', $payerPhone) ||
+            $payerSource !== 'webhook_customer_phone'
+        ) {
+            $payerPhone = null;
+            $payerSource = null;
+        }
+
         $allocator = new ReceiptNumberAllocator();
-        return $allocator->run($this->pdo, function (PDO $pdo, int $receiptId) use ($invoiceNumber, $verifiedAmount): array {
+        return $allocator->run($this->pdo, function (PDO $pdo, int $receiptId) use ($invoiceNumber, $verifiedAmount, $payerPhone, $payerSource): array {
             $stmt = $pdo->prepare("SELECT * FROM payment_transactions WHERE irembo_invoice = ? AND payment_method = 'IREMBO' FOR UPDATE");
             $stmt->execute([$invoiceNumber]);
             $payment = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -412,8 +329,22 @@ final class IremboPaymentService
                 if ($orderUpdate->rowCount() !== 1) throw new RuntimeException('Order settlement failed.');
                 $receiptInsert->execute([$receiptId, $payment['client_id'], $id, $payment['visit_date'], $invoiceNumber]);
             }
-            $finish = $pdo->prepare("UPDATE payment_transactions SET status = 'PAID', receipt_id = ?, confirmed_at = NOW() WHERE id = ? AND status = 'PENDING'");
-            $finish->execute([$receiptId, $payment['id']]);
+            $finish = $pdo->prepare("
+                UPDATE payment_transactions
+                SET status = 'PAID',
+                    receipt_id = ?,
+                    confirmed_at = NOW(),
+                    payer_phone = ?,
+                    payer_phone_source = ?
+                WHERE id = ?
+                  AND status = 'PENDING'
+            ");
+            $finish->execute([
+                $receiptId,
+                $payerPhone,
+                $payerSource,
+                $payment['id']
+            ]);
             if ($finish->rowCount() !== 1) throw new RuntimeException('Payment settlement race.');
             return ['status' => 'success', 'payment_status' => 'PAID', 'receipt_id' => $receiptId];
         });
@@ -436,6 +367,7 @@ final class IremboPaymentService
             }
             if (($result['payment_status'] ?? '') === 'PENDING') {
                 $result['invoice_number'] = $number;
+                $result['payment_id'] = (int) $row['id'];
                 // Checkout URLs must come from central, not be guessed.
                 try {
                     $central = new MedisoftCentralPaymentClient();

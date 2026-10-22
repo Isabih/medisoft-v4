@@ -7,6 +7,7 @@ PaymentApiSecurity::requireStaff(['admin', 'accountant']);
 
 require_once __DIR__ . '/../../../link2.php';
 require_once __DIR__ . '/../../logics/MedisoftCentralPaymentClient.php';
+require_once __DIR__ . '/../../logics/PaymentPreflightService.php';
 
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -37,8 +38,8 @@ try {
     }
 
     $stmt = $pdo->prepare(
-        "SELECT id, expected_amount, currency, irembo_invoice,
-                status
+        "SELECT id, client_id, visit_date, expected_amount,
+                currency, irembo_invoice, snapshot_hash, status
          FROM payment_transactions
          WHERE id = ?
            AND payment_method = 'IREMBO'
@@ -50,6 +51,43 @@ try {
 
     if (!$payment || $payment['status'] !== 'PENDING') {
         throw new RuntimeException('Payment is not pending.');
+    }
+
+    // Do not reopen an invoice for an outdated patient bill.
+    $current = (new PaymentPreflightService($pdo))->check(
+        (int) $payment['client_id'],
+        (string) $payment['visit_date']
+    );
+
+    $originalAmount = number_format(
+        (float) $payment['expected_amount'], 2, '.', ''
+    );
+
+    $currentAmount = number_format(
+        (float) $current['payable_amount'], 2, '.', ''
+    );
+
+    $amountChanged = $originalAmount !== $currentAmount;
+
+    $fingerprintChanged = !hash_equals(
+        (string) $payment['snapshot_hash'],
+        (string) $current['payment_fingerprint']
+    );
+
+    if ($amountChanged || $fingerprintChanged) {
+        $originalAmount = number_format(
+            (float) $payment['expected_amount'], 0, '.', ','
+        );
+
+        $currentAmount = number_format(
+            (float) $current['payable_amount'], 0, '.', ','
+        );
+
+        throw new RuntimeException(
+            ($amountChanged ? 'PATIENT_BILL_CHANGED|' : 'PATIENT_BILL_DETAILS_CHANGED|')
+            . $originalAmount . '|'
+            . $currentAmount
+        );
     }
 
     $billId = 'MED-' . $paymentId;
@@ -118,7 +156,30 @@ try {
 } catch (Throwable $e) {
     error_log('Irembo checkout verification: ' . $e->getMessage());
     http_response_code(409);
-    exit('Unable to verify this invoice. Contact cashier support.');
+
+    $message = 'Unable to verify this invoice. Contact cashier support.';
+
+    if (str_starts_with($e->getMessage(), 'PATIENT_BILL_CHANGED|') ||
+        str_starts_with($e->getMessage(), 'PATIENT_BILL_DETAILS_CHANGED|')) {
+        $parts = explode('|', $e->getMessage());
+
+        if (count($parts) === 3) {
+            if ($parts[0] === 'PATIENT_BILL_DETAILS_CHANGED') {
+                $message = 'The patient bill details have changed, although '
+                    . 'the total remains ' . $parts[2] . ' RWF. '
+                    . 'Please review the services and insurance details '
+                    . 'before reopening this invoice.';
+            } else {
+                $message = 'Patient bill amount has changed. '
+                    . 'Original invoice: ' . $parts[1] . ' RWF. '
+                    . 'Current bill: ' . $parts[2] . ' RWF. '
+                    . 'The existing invoice requires reconciliation.';
+            }
+        }
+    }
+
+    header('Content-Type: text/plain; charset=utf-8');
+    exit($message);
 }
 
 $invoiceJson = json_encode(
