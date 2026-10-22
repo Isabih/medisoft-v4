@@ -81,10 +81,14 @@ final class MedisoftCentralPaymentClient
         $headers = [
             'Accept: application/json',
             'Content-Type: application/json',
-            'X-Health-Center-Code: ' . $this->setting('HEALTH_CENTER_CODE'),
             'X-Fosa-Id: ' . $this->setting('HEALTH_CENTER_FOSA_ID'),
             'X-Sync-Token: ' . $this->setting('HEALTH_CENTER_SYNC_TOKEN'),
         ];
+
+        $code = trim((string) ($this->config['HEALTH_CENTER_CODE'] ?? ''));
+        if ($code !== '') {
+            $headers[] = 'X-Health-Center-Code: ' . $code;
+        }
 
         $ch = curl_init($url);
 

@@ -22,7 +22,7 @@ final class MedisoftFacilityPaymentConfig
             );
         }
 
-        $fosaId = trim((string) $rows[0]);
+        $fosaId = str_pad((string) (int) preg_replace('/\D/', '', (string) $rows[0]), 4, '0', STR_PAD_LEFT);
 
         if ($fosaId === '') {
             throw new RuntimeException(
