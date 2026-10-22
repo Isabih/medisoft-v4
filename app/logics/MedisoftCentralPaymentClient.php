@@ -49,6 +49,7 @@ final class MedisoftCentralPaymentClient
                 '/health-center/payments/create',
                 '/health-center/payments/sync',
                 '/health-center/payments/lookup',
+                '/health-center/config',
             ], true)) {
             throw new InvalidArgumentException('Unsupported central payment request.');
         }
