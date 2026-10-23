@@ -6,7 +6,7 @@
  *   InvalidArgumentException -> 400 (the value is wrong)      DomainException -> 409 (the state does not allow it)
  *
  * Invariants (requirements section 2):
- *  - a record needs an existing patient and a service-3 queue row on that date; host tables are read, never written;
+ *  - a record needs an existing patient and a service-3 queue row on that date; the record code never writes host tables;
  *  - complaint / assessment codes must exist in the catalogue; "Other symptoms" needs text;
  *  - NULL = not assessed / not stated; nothing is defaulted to normal; no referral or urgency is derived (D1);
  *  - a completed record is read-only until it is reopened.
@@ -15,6 +15,7 @@ require_once __DIR__ . '/EyeRules.php';
 require_once __DIR__ . '/EyeVisitModel.php';
 require_once __DIR__ . '/EyeComplaintModel.php';
 require_once __DIR__ . '/EyeAssessmentModel.php';
+require_once __DIR__ . '/EyeAppointmentModel.php';
 
 class EyeRecord
 {
@@ -146,7 +147,16 @@ class EyeRecord
         if (EyeVisitModel::isCompleted($v)) return $this->load($patientId, $date);
         $check = $this->check((int) $v['id']);
         if ($check['blocking']) throw new DomainException(implode(' ', $check['blocking']));
-        $this->visits->complete((int) $v['id'], $this->userId);
+        $this->db->beginTransaction();
+        try {
+            $this->visits->complete((int) $v['id'], $this->userId);
+            /* the client came: open appointment(s) dated on or before this visit are attended (migration 003 may not be applied yet) */
+            if (EyeAppointmentModel::ready($this->db)) (new EyeAppointmentModel($this->db, $this->userId))->attendOnComplete($patientId, $date);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
         return $this->load($patientId, $date);
     }
 
@@ -154,7 +164,15 @@ class EyeRecord
     {
         $v = $this->visits->find($patientId, $date);
         if (!$v) throw new DomainException('Nothing is recorded yet for this visit.');
-        $this->visits->reopen((int) $v['id']);
+        $this->db->beginTransaction();
+        try {
+            $this->visits->reopen((int) $v['id']);
+            if (EyeAppointmentModel::ready($this->db)) (new EyeAppointmentModel($this->db, $this->userId))->revertOnReopen($patientId, $date);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
         return $this->load($patientId, $date);
     }
 }

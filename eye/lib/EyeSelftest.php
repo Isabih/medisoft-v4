@@ -52,7 +52,7 @@ class EyeSelftest
         $edited = array_keys(array_filter($files, fn($c, $v) => isset($led[$v]) && $led[$v] !== $c, ARRAY_FILTER_USE_BOTH));
         if ($edited) $line('WARN', 'migration file(s) differ from what was recorded when applied: ' . implode(', ', $edited));
 
-        $need = ['eye_visit', 'eye_complaint', 'eye_assessment'];
+        $need = ['eye_visit', 'eye_complaint', 'eye_assessment', 'eye_appointment'];
         $missing = array_filter($need, fn($t) => !$this->tableExists($t));
         $line($missing ? 'FAIL' : 'PASS', $missing ? 'missing tables: ' . implode(', ', $missing) : 'tables present: ' . implode(', ', $need));
         if ($missing) return $this->finish($out);
@@ -85,6 +85,16 @@ class EyeSelftest
         // 5. every visit belongs to an existing patient and this service
         $bad = $this->db->query('SELECT v.id FROM eye_visit v LEFT JOIN patients p ON p.patient_id = v.patient_id WHERE p.patient_id IS NULL OR v.service_id <> ' . $this->serviceId)->fetchAll(PDO::FETCH_COLUMN);
         $line($bad ? 'FAIL' : 'PASS', $bad ? count($bad) . ' eye_visit row(s) with no such patient or a wrong service: ids ' . implode(',', $bad) : 'every eye_visit belongs to an existing patient and service ' . $this->serviceId);
+
+        // 5b. the appointment book: valid statuses, real patients, no booking before the visit it follows
+        $badAp = (int) $this->db->query("SELECT COUNT(*) FROM eye_appointment a LEFT JOIN patients p ON p.patient_id = a.patient_id
+                    WHERE p.patient_id IS NULL OR a.status NOT IN ('scheduled','attended','missed','cancelled')
+                       OR (a.source_date IS NOT NULL AND a.appt_date <= a.source_date)
+                       OR (a.status = 'attended' AND a.attended_date IS NULL)")->fetchColumn();
+        $line($badAp ? 'FAIL' : 'PASS', $badAp ? "$badAp eye_appointment row(s) with no such patient, a wrong status, a date not after its visit, or attended with no date" : 'every eye_appointment is consistent (patient, status, date order)');
+        $badType = 0;
+        foreach ($this->db->query('SELECT DISTINCT appt_type FROM eye_appointment')->fetchAll(PDO::FETCH_COLUMN) as $t) if (!EyeRules::isAppointmentType($t)) $badType++;
+        $line($badType ? 'WARN' : 'PASS', $badType ? "$badType appointment type(s) stored that are not in the catalogue" : 'every appointment type is in the catalogue');
 
         // 6. every visit has a live queue row that day (a queue row removed later is only a WARN: the record stays)
         $nq = $this->db->query('SELECT COUNT(*) FROM eye_visit v WHERE NOT EXISTS (SELECT 1 FROM clientts c WHERE c.client_id = v.patient_id AND c.service_id = v.service_id AND c.`date` = v.visit_date AND (c.deleted IS NULL OR c.deleted = 0))')->fetchColumn();
@@ -131,7 +141,8 @@ class EyeSelftest
 
         // 11. the API refuses anonymous requests
         if ($this->apiBase) {
-            foreach (['session.php' => 'GET', 'visit.php' => 'POST', 'complaints.php' => 'POST', 'assessment.php' => 'POST', 'worklist.php' => 'GET', 'client.php' => 'GET', 'register.php' => 'GET'] as $ep => $method) {
+            foreach (['session.php' => 'GET', 'visit.php' => 'POST', 'complaints.php' => 'POST', 'assessment.php' => 'POST', 'worklist.php' => 'GET', 'client.php' => 'GET', 'register.php' => 'GET',
+                       'list.php' => 'GET', 'appointments.php' => 'GET', 'dashboard.php' => 'GET', 'patients.php' => 'GET', 'queue.php' => 'POST', 'registry.php' => 'POST', 'locations.php' => 'GET'] as $ep => $method) {
                 if ($ep === 'session.php') continue;    // session.php answers anonymous requests on purpose (it reports the login state)
                 [$code, $body] = $this->anon($this->apiBase . $ep, $method);
                 $line($code === 401 && strpos((string) $body, '"auth"') !== false ? 'PASS' : 'FAIL', "anonymous $method $ep: HTTP " . ($code ?: 'no answer'));

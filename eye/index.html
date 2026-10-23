@@ -11,8 +11,10 @@
 <link href="assets/css/base.css?v=1" rel="stylesheet"/>
 <link href="assets/css/layout.css?v=1" rel="stylesheet"/>
 <link href="assets/css/components.css?v=1" rel="stylesheet"/>
+<link href="assets/css/pages.css?v=1" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=1" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=1" rel="stylesheet"/>
+<link href="assets/css/registry.css?v=1" rel="stylesheet"/>
 <link href="assets/css/eye.css?v=1" rel="stylesheet"/>
 </head>
 <body>
@@ -39,9 +41,21 @@
 <!-- ===== Sidebar ===== -->
 <aside class="sidebar" role="navigation" aria-label="Main">
 <div class="nav-section">Eye-care</div>
+<div class="nav-item" data-page="Dashboard">
+<span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="7" rx="1.5" width="7" x="3.5" y="3.5"></rect><rect height="7" rx="1.5" width="7" x="13.5" y="3.5"></rect><rect height="7" rx="1.5" width="7" x="3.5" y="13.5"></rect><rect height="7" rx="1.5" width="7" x="13.5" y="13.5"></rect></svg></span>
+      Dashboard
+    </div>
 <div class="nav-item active" data-page="Worklist">
 <span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="14" x="5" y="4.5"></rect><path d="M9 4.5v-1h6v1"></path><path d="M8.5 9h7"></path><path d="M8.5 13h7"></path></svg></span>
       Worklist
+    </div>
+<div class="nav-item" data-page="EyeList">
+<span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"></path><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6"></path><path d="M18 14.8c2 .7 3.2 2.4 3.5 5.2"></path></svg></span>
+      Eye-care List
+    </div>
+<div class="nav-item" data-page="Appointments">
+<span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="15" rx="2" width="18" x="3" y="5.5"></rect><path d="M3 10h18"></path><path d="M8 3.5v4"></path><path d="M16 3.5v4"></path></svg></span>
+      Appointments <span class="nav-count" id="nav-count-appts"></span>
     </div>
 <div class="nav-item" data-page="Consultation">
 <span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
@@ -67,6 +81,8 @@
 <p>Clients oriented to Eye-care by reception. Open a client to record the eye-care consultation.</p>
 </div>
 <div class="page-actions">
+<button class="btn" data-action="new-client" type="button"><span class="icon" data-icon="user-plus"></span> New / search client</button>
+<button class="btn btn-blue" data-action="new-consultation" type="button"><span class="icon" data-icon="plus"></span> New consultation</button>
 <label class="ey-datepick">Visit date <input id="wl-date" type="date"/></label>
 <button class="btn" id="wl-today" type="button">Today</button>
 <button class="btn btn-blue" id="wl-refresh" type="button"><span class="icon" data-icon="refresh"></span> Refresh</button>
@@ -93,6 +109,131 @@
 </div>
 </div>
 
+<!-- ================================================================= DASHBOARD -->
+<div class="page hidden" id="page-dashboard">
+<div class="fp-dash-header">
+<div>
+<h1 class="fp-main-title">Eye-care Programme</h1>
+<p class="text-muted" style="font-size:15px;margin-top:2px;">Clients seen, eye records, what was recorded and what is due, for <b id="dash-month-label">this month</b>. Only what staff recorded is counted; nothing is judged normal or abnormal here.</p>
+</div>
+<div class="page-actions">
+<label class="ey-datepick">Month <input id="dash-month" type="month"/></label>
+<button class="btn btn-blue" id="dash-refresh" type="button"><span class="icon" data-icon="refresh"></span> Refresh</button>
+<div class="fp-updated" id="dash-updated">-</div>
+</div>
+</div>
+<div class="fp-kpi-grid">
+<div class="fp-kpi-card"><div class="fp-kpi-top"><span>Clients seen</span><div class="fp-kpi-icon soft-teal"><span class="icon" data-icon="users"></span></div></div><div class="fp-kpi-value" id="kpi-seen">-</div><div class="fp-kpi-note" id="kpi-seen-note"></div></div>
+<div class="fp-kpi-card"><div class="fp-kpi-top"><span>Visits</span><div class="fp-kpi-icon soft-gray"><span class="icon" data-icon="calendar"></span></div></div><div class="fp-kpi-value" id="kpi-visits">-</div><div class="fp-kpi-note" id="kpi-visits-note"></div></div>
+<div class="fp-kpi-card"><div class="fp-kpi-top"><span>New clients</span><div class="fp-kpi-icon soft-rose"><span class="icon" data-icon="user-plus"></span></div></div><div class="fp-kpi-value rose" id="kpi-new">-</div><div class="fp-kpi-note" id="kpi-new-note"></div></div>
+<div class="fp-kpi-card"><div class="fp-kpi-top"><span>Eye records completed</span><div class="fp-kpi-icon soft-amber"><span class="icon" data-icon="check"></span></div></div><div class="fp-kpi-value" id="kpi-done">-</div><div class="fp-kpi-note" id="kpi-done-note"></div></div>
+</div>
+<div class="fp-section-label">1. What was recorded</div>
+<div class="fp-grid-3">
+<div class="fp-card"><h3>Distance vision (worse eye)</h3><p class="sub">Eye records of the month, as recorded.</p><div id="dash-distance"></div></div>
+<div class="fp-card"><h3>Presenting complaints</h3><p class="sub">Most frequent symptoms ticked.</p><div id="dash-complaints"></div></div>
+<div class="fp-card"><h3>Patient prescribed to</h3><p class="sub">Eyewear, pharmacotherapy or both.</p><div id="dash-prescribed"></div></div>
+</div>
+<div class="fp-section-label">2. Monthly trends</div>
+<div class="fp-grid-2">
+<div class="fp-card trend-card"><div class="trend-head"><h3>New clients / month</h3><div class="legend"><span><span class="swatch" style="background:#2C7BE5"></span>New clients</span></div></div><div class="trend-body"><svg id="trend-new-svg"></svg></div></div>
+<div class="fp-card trend-card"><div class="trend-head"><h3>Eye-care visits / month</h3><div class="legend"><span><span class="swatch" style="background:#7C3AED"></span>Visits</span></div></div><div class="trend-body"><svg id="trend-visits-svg"></svg></div></div>
+</div>
+<div class="fp-section-label">3. Follow-up</div>
+<div class="fp-grid-3">
+<div class="fp-card"><h3>Care priorities</h3><div class="priority-list" id="dash-priorities"></div></div>
+<div class="fp-card"><h3>Consultation context</h3><div class="summary-pill-grid" id="dash-context"></div></div>
+<div class="fp-card"><h3>Appointments</h3><div class="summary-pill-grid" id="dash-appts"></div></div>
+</div>
+</div>
+
+<!-- ================================================================== EYE-CARE LIST -->
+<div class="page hidden" id="page-eye-list">
+<div class="page-header">
+<div class="page-title">
+<h1>Eye-care List</h1>
+<p>Every client seen in Eye-care, on any date &middot; click a card to filter the list.</p>
+</div>
+<div class="page-actions">
+<button class="btn" data-action="new-client" type="button"><span class="icon" data-icon="user-plus"></span> New / search client</button>
+<button class="btn btn-blue" data-action="new-consultation" type="button"><span class="icon" data-icon="plus"></span> New consultation</button>
+</div>
+</div>
+<div class="method-chip-strip" id="eyl-cards"></div>
+<div class="ey-notice hidden" id="eyl-notice" role="status"></div>
+<div class="panel">
+<div class="panel-header"><h2>Eye-care clients</h2><span class="panel-chip" id="eyl-summary">-</span></div>
+<div class="toolbar">
+<div class="search"><span class="icon" data-icon="search"></span><input id="eyl-search" placeholder="Search by name, UPID, phone or address..." type="search"/></div>
+<div class="filter-wrap"><select class="filter-chip" id="eyl-sort" style="padding-right:30px;">
+<option value="name">Sort: Name</option><option value="lastVisit">Sort: Last visit</option><option value="firstVisit">Sort: First visit</option><option value="visits">Sort: Most visits</option><option value="nextAppt">Sort: Next appointment</option>
+</select></div>
+<div style="flex:1;"></div>
+<div class="filter-wrap"><select class="filter-chip" id="eyl-pagesize" style="padding-right:30px;"><option value="10">10 / page</option><option value="25">25 / page</option><option value="50">50 / page</option></select></div>
+<button class="btn" id="eyl-refresh" type="button"><span class="icon" data-icon="refresh"></span> Refresh</button>
+</div>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Client</th><th>Age / Sex</th><th>Visits</th><th>Last visit</th><th>Last record</th><th>Next appointment</th><th>Phone</th><th>Action</th></tr></thead>
+<tbody id="eyl-body"></tbody>
+</table>
+</div>
+<div class="pagination"><div id="eyl-pageinfo">-</div><div class="pager" id="eyl-pager"></div></div>
+</div>
+</div>
+
+<!-- ================================================================= APPOINTMENTS -->
+<div class="page hidden" id="page-appointments">
+<div class="page-header">
+<div class="page-title">
+<h1>Appointments</h1>
+<p><span id="ap-date">Today</span> &middot; Every booked next visit, straight from the Eye-care register</p>
+</div>
+<div class="page-actions">
+<button class="btn" data-action="new-client" type="button"><span class="icon" data-icon="user-plus"></span> New / search client</button>
+<button class="btn btn-blue" data-action="new-consultation" type="button"><span class="icon" data-icon="plus"></span> New consultation</button>
+<div class="status-tabs">
+<div class="status-tab danger" id="ap-chip-overdue" role="button" tabindex="0">Overdue <span class="pill-count">0</span></div>
+<div class="status-tab success" id="ap-chip-today" role="button" tabindex="0">Today <span class="pill-count">0</span></div>
+</div>
+</div>
+</div>
+<div class="mstrip ap-tabs" id="ap-stats"></div>
+<div class="panel">
+<div class="panel-header">
+<h2>Calendar</h2>
+<span class="sub" id="ap-sub"></span>
+<div class="ap-monthnav">
+<button class="btn btn-sm" id="ap-prev" title="Previous month" type="button">&lsaquo;</button>
+<span id="ap-month-label"></span>
+<button class="btn btn-sm" id="ap-next" title="Next month" type="button">&rsaquo;</button>
+<button class="btn btn-sm" id="ap-today-btn" type="button">Today</button>
+</div>
+</div>
+<div class="toolbar">
+<div class="search"><span class="icon" data-icon="search"></span><input id="ap-search" placeholder="Search by name, phone, or UPID..." type="text"/></div>
+<div class="filter-wrap"><select class="filter-chip" id="ap-type" style="padding-right:30px;"></select></div>
+</div>
+<div class="ap-split">
+<div class="ap-left">
+<div id="ap-cal"></div>
+<div class="ap-legend">
+<span><i class="lg-cnt late"></i> Missed day</span>
+<span><i class="lg-cnt now"></i> Today</span>
+<span><i class="lg-cnt up"></i> Upcoming</span>
+<span><i class="lg-cnt hot"></i> Highly busy (20+)</span>
+<span><i class="lg-we"></i> Weekend</span>
+</div>
+</div>
+<div class="ap-right">
+<div class="ap-day-head" id="ap-day-title"></div>
+<div id="ap-list"></div>
+<div class="pagination"><div id="ap-pageinfo">-</div><div class="pager" id="ap-pager"></div></div>
+</div>
+</div>
+</div>
+</div>
+
 <!-- ============================================================== CONSULTATION -->
 <div class="page hidden clinical-consultation-page" id="page-consultation">
 <div class="page-header">
@@ -100,14 +241,18 @@
 <h1>Eye-care Consultation</h1>
 <p>Record the eye-care visit step by step. Every answer is saved as you give it. Required fields are marked with <span class="text-danger">*</span>.</p>
 </div>
+<div class="page-actions">
+<button class="btn" data-action="new-client" type="button"><span class="icon" data-icon="user-plus"></span> New / search client</button>
+<button class="btn btn-blue" data-action="new-consultation" type="button"><span class="icon" data-icon="plus"></span> New consultation</button>
+</div>
 </div>
 
 <div class="panel ey-empty-consult" id="consult-empty">
 <div class="empty-state">
 <div class="empty-icon"><span class="icon" data-icon="eye" data-size="24"></span></div>
 <div class="empty-title">No client selected</div>
-<div class="empty-hint">Open a client from the Worklist to start or continue the eye-care consultation.</div>
-<button class="btn btn-blue" id="consult-to-worklist" type="button">Go to the Worklist</button>
+<div class="empty-hint">Pick a client of today's Eye-care queue, search the register, or open a client from the Worklist.</div>
+<button class="btn btn-blue" id="consult-pick" type="button">Choose a client</button> <button class="btn" id="consult-to-worklist" type="button">Go to the Worklist</button>
 </div>
 </div>
 
@@ -200,6 +345,17 @@
 <div class="ey-state" id="education-state" role="status" aria-live="polite"></div>
 </div>
 </div>
+<div class="form-section-title">Next visit</div>
+<div class="section-helper">Book the date the client should come back. It appears in Appointments and the Eye-care List, and turns to attended when that visit is completed. Leave it empty when no return visit is planned.</div>
+<div class="ey-card" id="nv-card">
+<div class="ey-nv">
+<div class="ey-f"><label for="nv-date">Next visit date</label><input id="nv-date" type="date"/></div>
+<div class="ey-f"><label for="nv-type">Reason</label><select id="nv-type"></select></div>
+<div class="ey-f ey-nv-note"><label for="nv-note">Note (optional)</label><input id="nv-note" maxlength="500" type="text"/></div>
+</div>
+<div class="ey-actions"><button class="btn btn-blue" id="nv-save" type="button">Book next visit</button> <button class="btn" id="nv-clear" type="button">Cancel booking</button></div>
+<div class="ey-state" id="nv-state" role="status" aria-live="polite"></div>
+</div>
 </div>
 
 <!-- 5. CLOSE -->
@@ -260,6 +416,12 @@
 <script src="assets/js/worklist.js?v=1"></script>
 <script src="assets/js/consultation.js?v=1"></script>
 <script src="assets/js/register.js?v=1"></script>
+<script src="assets/js/list.js?v=1"></script>
+<script src="assets/js/appointments.js?v=1"></script>
+<script src="assets/js/dashboard.js?v=1"></script>
+<script src="assets/js/client-register.js?v=1"></script>
+<script src="assets/js/clientpopup.js?v=1"></script>
+<script src="assets/js/picker.js?v=1"></script>
 <script src="assets/js/app.js?v=1"></script>
 </body>
 </html>

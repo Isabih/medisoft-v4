@@ -27,8 +27,16 @@ document.addEventListener('DOMContentLoaded', async function () {
     document.getElementById('user-name').textContent = 'Not signed in';
   }
 
+  /* Manager / accountant: the dashboard and the Eye Register only (api/config.php eye_role 'reports'). */
+  var reportsOnly = !!(window.EYE_SESSION && window.EYE_SESSION.role === 'reports');
+  if (reportsOnly) {
+    document.querySelectorAll('.sidebar .nav-item').forEach(function (n) { if (n.dataset.page !== 'Dashboard' && n.dataset.page !== 'Register') n.classList.add('hidden'); });
+  }
+  if (!window.EYE_SESSION || !window.EYE_SESSION.canWrite) document.querySelectorAll('[data-action="new-client"], [data-action="new-consultation"]').forEach(function (b) { if (reportsOnly) b.classList.add('hidden'); });
+  if (!reportsOnly && typeof apRefreshBadge === 'function') apRefreshBadge();
+
   var m = /^#consult=(\d+),(\d{4}-\d{2}-\d{2})$/.exec(window.location.hash || '');
   if (m && typeof openConsultation === 'function') openConsultation(Number(m[1]), m[2]);
-  else showEyePage('Worklist');
+  else showEyePage(reportsOnly ? 'Dashboard' : 'Worklist');
   eyHydrateIcons();
 });

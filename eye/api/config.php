@@ -9,7 +9,9 @@
    Session: attaches to the Medisoft PHP session so writes are attributed to the
    logged-in user ($_SESSION['user_id'] / $_SESSION['name']).
 
-   Host tables are READ, never written. The module owns the eye_-prefixed tables.
+   The module owns the eye_-prefixed tables. Host tables are READ, except where Medisoft's own flow is
+   reproduced: registering a client (api/registry.php) and adding a client to today's Eye-care queue
+   (api/queue.php, api/registry.php) write patients / upid_patients / clientts exactly as reception does.
    ============================================================================= */
 
 declare(strict_types=1);
@@ -134,7 +136,7 @@ if (!in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), $EYE_NO_AUTH, true)
 /* ---- role rules --------------------------------------------------------------
    $_SESSION['post'] comes from the Medisoft users table:
      full access  : nurse, midwife, doctor, admin, titulaire (read + write the eye record)
-     read only    : manager, accountant (the register, to read)
+     read only    : manager, accountant (the Eye Register and the Dashboard, to read)
      anyone else  : no Eye-care access
    403 carries code:'role' so the front-end can explain rather than error.
    The role names are the same ones the FP module uses; which of them may WRITE an
@@ -151,7 +153,7 @@ function eye_role(): string {
     if ($role === 'full') return;
     $script = basename($_SERVER['SCRIPT_NAME'] ?? '');
     if ($script === 'session.php' || $script === 'catalogue.php') return;
-    if ($role === 'reports' && $script === 'register.php') return;
+    if ($role === 'reports' && in_array($script, ['register.php', 'dashboard.php'], true)) return;
     eye_discard_stray_output();
     http_response_code(403);
     echo json_encode([
@@ -194,6 +196,26 @@ function patient_name(array $p): string {
     return $n !== '' ? $n : ('Patient #' . ($p['patient_id'] ?? '?'));
 }
 
+/**
+ * SQL condition (and its arguments) matching a free-text search against a patients row aliased $p:
+ * every word must match the names, phone, National ID, UPID / document number or the patient id.
+ * @return array{0:string,1:array}
+ */
+function eye_patient_match(string $q, string $p = 'p'): array
+{
+    $words = array_slice(array_values(array_filter(explode(' ', trim(preg_replace('/\s+/u', ' ', $q))), fn($w) => $w !== '')), 0, 5);
+    $esc = fn(string $w) => str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $w);
+    $where = []; $args = [];
+    foreach ($words as $w) {
+        $where[] = "(CONCAT_WS(' ', $p.given_name, $p.family_name, $p.beneficiary) LIKE ?
+                     OR $p.tel LIKE ? OR $p.nida LIKE ?
+                     OR EXISTS (SELECT 1 FROM upid_patients u WHERE u.patient_id = $p.patient_id AND (u.upid LIKE ? OR u.document_number LIKE ?))
+                     OR $p.patient_id = ?)";
+        array_push($args, '%' . $esc($w) . '%', '%' . $esc($w) . '%', $esc($w) . '%', $esc($w) . '%', $esc($w) . '%', ctype_digit($w) ? (int)$w : -1);
+    }
+    return [$where ? implode(' AND ', $where) : '1=1', $args];
+}
+
 /** Do the eye_ tables exist? (A centre that has not run db/migrate.php is still a working install.) */
 function eye_tables_ready(): bool {
     static $ready = null;
@@ -210,6 +232,30 @@ function eye_tables_ready(): bool {
         }
     } catch (Throwable $e) { $ready = false; }
     return $ready;
+}
+
+/** Is migration 003 (eye_appointment) applied? The appointment book needs it; the rest of the module does not. */
+function eye_appointments_ready(): bool {
+    static $ready = null;
+    if ($ready !== null) return $ready;
+    try {
+        $st = db()->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'eye_appointment'");
+        $ready = (int)$st->fetchColumn() === 1;
+    } catch (Throwable $e) { $ready = false; }
+    return $ready;
+}
+
+function eye_require_appointments(): void {
+    if (!eye_appointments_ready()) {
+        json_error('The Eye-care appointment book is not installed here yet. Open eye/db/migrate.php on the server and apply migration 003.', 503, 'not_installed');
+    }
+}
+
+/** "YYYY-MM" from ?month= (default: this month). */
+function month_param(): string {
+    $m = (string)($_GET['month'] ?? date('Y-m'));
+    if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $m)) json_error('Bad month format, expected YYYY-MM');
+    return $m;
 }
 
 /** Stop with a readable message when the migration has not been run. */

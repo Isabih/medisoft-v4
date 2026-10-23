@@ -99,4 +99,21 @@ final class EyeRules
     {
         return is_int($v) || (is_string($v) && ctype_digit($v));
     }
+
+    /** @return string[] the appointment types a booking may carry */
+    public static function appointmentTypes(): array
+    {
+        $t = self::catalogue()['appointment_types'] ?? ['Follow-up'];
+        return array_values(array_map('strval', $t));
+    }
+
+    public static function defaultAppointmentType(): string
+    {
+        return (string) (self::catalogue()['default_appointment_type'] ?? self::appointmentTypes()[0]);
+    }
+
+    public static function isAppointmentType($t): bool
+    {
+        return is_string($t) && in_array($t, self::appointmentTypes(), true);
+    }
 }

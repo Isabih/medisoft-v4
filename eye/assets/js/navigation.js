@@ -1,6 +1,6 @@
 /* =============================================================================
    navigation.js - sidebar page switching (same mechanism as fp/assets/js/navigation.js)
-   Pages: Worklist | Consultation | Register.
+   Pages: Dashboard | Worklist | EyeList | Appointments | Consultation | Register.
    To add a page: a <div id="page-X" class="page hidden"> in index.html, a sidebar
    <div class="nav-item" data-page="X">, and an entry in `map` below.
    ============================================================================= */
@@ -19,6 +19,9 @@ function showEyePage(label, navEl) {
   document.querySelectorAll('main.content > .page').forEach(function (p) { p.classList.add('hidden'); });
 
   var map = {
+    Dashboard:    { id: 'page-dashboard',    crumb: 'Dashboard',    init: function () { if (typeof renderDashboard === 'function') renderDashboard(); } },
+    EyeList:      { id: 'page-eye-list',      crumb: 'Eye-care List', init: function () { if (typeof renderEyeList === 'function') renderEyeList(); } },
+    Appointments: { id: 'page-appointments',  crumb: 'Appointments', init: function () { if (typeof renderAppointmentsPage === 'function') renderAppointmentsPage(); } },
     Worklist:     { id: 'page-worklist',     crumb: 'Worklist',     init: function () { if (typeof renderWorklist === 'function') renderWorklist(); } },
     Consultation: { id: 'page-consultation', crumb: 'Consultation', init: function () { if (typeof showConsultation === 'function') showConsultation(); } },
     Register:     { id: 'page-register',     crumb: 'Eye Register', init: function () { if (typeof renderRegister === 'function') renderRegister(); } }

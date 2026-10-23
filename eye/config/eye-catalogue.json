@@ -331,5 +331,12 @@
   "clinical_signoff": {
     "confirmed": false,
     "note": "Question banks are eBuzima's, copied as served. Festus / the centre's eye nurse sign off the clinical content (requirements §8). No referral hint and no 'normal' is derived from any answer (D1)."
-  }
-}
+  },
+  "appointment_types": [
+    "Follow-up",
+    "Eyewear review",
+    "Medication review",
+    "Other"
+  ],
+  "default_appointment_type": "Follow-up"
+}

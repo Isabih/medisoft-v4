@@ -84,7 +84,7 @@ function openConsultation(pid, date) {
   CS.pid = pid; CS.date = date;
   CS.loaded = false; CS.err = null; CS.rec = null; CS.client = null; CS.triage = null; CS.diagnoses = null;
   CS.comp = {}; CS.other = ''; CS.cSaved = null; CS.cBusy = false; CS.cDirty = false;
-  CS.asm = {}; CS.asmServer = {}; CS.stage = 'visit';
+  CS.asm = {}; CS.asmServer = {}; CS.stage = 'visit'; CS.nv = null;
   try { history.replaceState(null, '', '#consult=' + pid + ',' + date); } catch (e) { /* ignore */ }
   showEyePage('Consultation');
 }
@@ -114,6 +114,7 @@ async function loadConsultation() {
       var a = CS.rec.assessment[k]; CS.asm[k] = { right: a.right, left: a.left }; CS.asmServer[k] = { right: a.right, left: a.left };
     });
     CS.loaded = true;
+    loadNextVisit(pid, date);
   } catch (e) {
     CS.loaded = false; CS.err = e.message;
     err.innerHTML = '<b>This consultation could not be loaded</b> (' + eyEsc(e.message) + '). What is already recorded is not shown, which does not mean there is none. ' +
@@ -183,7 +184,7 @@ function setStage(s) {
 }
 
 function paintAll() {
-  paintContext(); paintTriage(); paintComp(); paintAsm(); paintTreatment(); paintClose(); paintStepper();
+  paintContext(); paintTriage(); paintComp(); paintAsm(); paintTreatment(); paintNextVisit(); paintClose(); paintStepper();
   setStage(CS.stage);
 }
 
@@ -404,7 +405,82 @@ function paintTreatment() {
   });
 }
 
+/* ---------------------------------------------------------------- 4b. next visit (eye_appointment, migration 003) */
+async function loadNextVisit(pid, date) {
+  try {
+    var d = await EYE_API.appointmentsFor(pid, date);
+    if (pid !== CS.pid || date !== CS.date) return;
+    CS.nv = { row: d.forVisit || null, types: d.types || [], defaultType: d.defaultType || '', off: false };
+  } catch (e) {
+    if (pid !== CS.pid || date !== CS.date) return;
+    CS.nv = { row: null, types: [], defaultType: '', off: true, why: e.code === 'not_installed' ? 'The appointment book is not installed on this database yet (migration 003).' : e.message };
+  }
+  paintNextVisit();
+}
+
+/* The next visit may be booked on a completed record too (that is when it is usually decided); it needs a writer and a queued client. */
+function nvLock() {
+  if (!CS.loaded) return 'what is already recorded could not be read';
+  if (CS.rec && CS.rec.canWrite === false) return 'your role may read the Eye-care record but not change it';
+  if (CS.rec && CS.rec.queued === false) return 'this client is not in the Eye-care queue on ' + eyFmtDate(CS.date);
+  return '';
+}
+
+function paintNextVisit() {
+  var card = $id('nv-card'); if (!card) return;
+  var nv = CS.nv, why = !nv ? 'loading' : (nv.off ? nv.why : nvLock());
+  var dateEl = $id('nv-date'), typeEl = $id('nv-type'), noteEl = $id('nv-note');
+  var row = nv && nv.row;
+  if (nv && !nv.off && !typeEl.options.length) {
+    typeEl.innerHTML = nv.types.map(function (t) { return '<option value="' + eyEsc(t) + '">' + eyEsc(t) + '</option>'; }).join('');
+  }
+  var minD = new Date((CS.date || eyToday()) + 'T00:00:00'); minD.setDate(minD.getDate() + 1);
+  var min = eyLocalISO(minD), today = eyToday(); if (min < today) min = today;
+  dateEl.min = min;
+  if (document.activeElement !== dateEl) dateEl.value = row ? row.apptDate : '';
+  if (document.activeElement !== typeEl) typeEl.value = row ? row.apptType : (nv ? nv.defaultType : '');
+  if (document.activeElement !== noteEl) noteEl.value = row && row.note ? row.note : '';
+  var off = !!why;
+  [dateEl, typeEl, noteEl].forEach(function (e) { e.disabled = off; });
+  $id('nv-save').disabled = off;
+  $id('nv-save').textContent = row ? 'Change booking' : 'Book next visit';
+  $id('nv-clear').disabled = off || !row;
+  var st = $id('nv-state');
+  if (nv && nv.off) setState('nv-state', 'err', why);
+  else if (why && why !== 'loading') setState('nv-state', '', 'Not editable: ' + why + '.');
+  else if (row) setState('nv-state', '', 'Booked: ' + eyFmtDate(row.apptDate) + ' (' + row.apptType + ', ' + row.status + ').');
+  else if (nv) setState('nv-state', '', 'No next visit is booked from this visit.');
+}
+
+async function saveNextVisit() {
+  if (nvLock()) return;
+  var date = $id('nv-date').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { setState('nv-state', 'err', 'NOT saved: choose the date of the next visit.'); return; }
+  setState('nv-state', 'saving', 'Saving...'); CS.pending++;
+  try {
+    var row = await EYE_API.bookAppointment(CS.pid, CS.date, date, $id('nv-type').value, $id('nv-note').value.trim() || null);
+    CS.nv = Object.assign({}, CS.nv, { row: row.appointment || row });
+    paintNextVisit(); setState('nv-state', 'saved', 'Next visit booked for ' + eyFmtDate(date));
+    if (typeof apRefreshBadge === 'function') apRefreshBadge();
+  } catch (e) { setState('nv-state', 'err', 'NOT saved: ' + e.message, saveNextVisit); }
+  CS.pending--;
+}
+
+async function clearNextVisit() {
+  if (nvLock() || !(CS.nv && CS.nv.row)) return;
+  setState('nv-state', 'saving', 'Cancelling...'); CS.pending++;
+  try {
+    await EYE_API.clearAppointment(CS.pid, CS.date);
+    CS.nv = Object.assign({}, CS.nv, { row: null });
+    paintNextVisit(); setState('nv-state', 'saved', 'The booking was cancelled');
+    if (typeof apRefreshBadge === 'function') apRefreshBadge();
+  } catch (e) { setState('nv-state', 'err', 'NOT cancelled: ' + e.message, clearNextVisit); }
+  CS.pending--;
+}
+
 function bindTreatment() {
+  $id('nv-save').addEventListener('click', saveNextVisit);
+  $id('nv-clear').addEventListener('click', clearNextVisit);
   $id('tt-seg').addEventListener('click', function (e) {
     if (lockReason()) return;
     var clr = e.target.closest('#tt-clear');
@@ -520,7 +596,8 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('#consult-stepper .stage').forEach(function (b) { b.addEventListener('click', function () { setStage(b.dataset.stage); }); });
   $id('step-prev').addEventListener('click', function () { setStage(STAGES[Math.max(0, STAGES.indexOf(CS.stage) - 1)]); });
   $id('step-next').addEventListener('click', function () { setStage(STAGES[Math.min(STAGES.length - 1, STAGES.indexOf(CS.stage) + 1)]); });
-  $id('cc-change').addEventListener('click', function () { showEyePage('Worklist'); });
+  $id('cc-change').addEventListener('click', function () { openQueuePicker(); });
+  $id('consult-pick').addEventListener('click', function () { openQueuePicker(); });
   $id('consult-to-worklist').addEventListener('click', function () { showEyePage('Worklist'); });
   $id('close-body').addEventListener('click', function (e) {
     if (e.target.closest('#close-complete')) completeRecord();

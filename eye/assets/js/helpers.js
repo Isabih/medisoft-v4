@@ -14,6 +14,12 @@ function eyToday() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+/** "YYYY-MM-DD" of a Date (local time); today when none is given. */
+function eyLocalISO(d) {
+  d = d || new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
 function eyFmtDate(iso) {
   var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
   return m ? m[3] + '/' + m[2] + '/' + m[1] : (iso || '-');
@@ -39,7 +45,13 @@ var EY_ICONS = {
   'printer':  '<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
   'external': '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="m15 3 6 0 0 6"/><path d="M10 14 21 3"/>',
   'list':     '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
-  'plus':     '<path d="M12 5v14"/><path d="M5 12h14"/>'
+  'plus':     '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  'calendar': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  'clock':    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  'users':    '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  'user-plus':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>',
+  'phone':    '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  'chevron-right': '<path d="m9 18 6-6-6-6"/>'
 };
 function eyIcon(name, size) {
   var s = size || 16;
@@ -97,3 +109,33 @@ function eyConfirm(opts) {
     var yes = overlay.querySelector('[data-confirm="yes"]'); if (yes) yes.focus();
   });
 }
+
+/* ---- a small line chart (SVG): integer counts, never invents a range ---- */
+function eyLineChart(svg, data, opts) {
+  if (!svg) return;
+  opts = opts || {};
+  var ns = 'http://www.w3.org/2000/svg', w = 760, h = 220, padL = 36, padR = 14, padT = 14, padB = 26;
+  var iw = w - padL - padR, ih = h - padT - padB, color = opts.color || '#2C7BE5', labels = opts.labels || data.map(function (_, i) { return String(i + 1); });
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  svg.innerHTML = '';
+  var max = Math.max.apply(null, data.concat([1]));
+  var top = max <= 4 ? 4 : Math.ceil(max * 1.15 / 4) * 4, ticks = 4;
+  function mk(tag, attrs, text) { var n = document.createElementNS(ns, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; svg.appendChild(n); return n; }
+  for (var i = 0; i <= ticks; i++) {
+    var y = padT + ih * i / ticks;
+    mk('line', { x1: padL, x2: w - padR, y1: y, y2: y, stroke: '#E5E7EB' });
+    mk('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6B7280' }, String(Math.round(top - top * i / ticks)));
+  }
+  var step = data.length > 1 ? iw / (data.length - 1) : 0;
+  var pts = data.map(function (v, i) { return [padL + i * step, padT + ih - (v / top) * ih]; });
+  labels.forEach(function (l, i) { mk('text', { x: padL + i * step, y: h - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#6B7280' }, l); });
+  mk('path', { d: pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '), fill: 'none', stroke: color, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+  pts.forEach(function (p, i) {
+    mk('circle', { cx: p[0], cy: p[1], r: 4, fill: '#fff', stroke: color, 'stroke-width': 2 });
+    mk('text', { x: p[0], y: p[1] - 9, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#1F2937' }, String(data[i]));
+  });
+}
+
+/* ---- small utilities ---- */
+function eyDebounce(fn, ms) { var t; return function () { var a = arguments, c = this; clearTimeout(t); t = setTimeout(function () { fn.apply(c, a); }, ms); }; }
+function eyNum(n) { return Number(n || 0).toLocaleString('en-GB'); }
