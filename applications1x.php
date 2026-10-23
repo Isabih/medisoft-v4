@@ -104,7 +104,7 @@ function hzl_service_icon(string $title): string
 {
     static $paths = [
         'OPD ADULTS'       => 'M10 3.2a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6M5.4 17v-2.6A4.6 4.6 0 0 1 10 9.8a4.6 4.6 0 0 1 4.6 4.6V17',
-        'OPHTHALMOLOGY'    => 'M1.8 10S4.9 4.6 10 4.6 18.2 10 18.2 10 15.1 15.4 10 15.4 1.8 10 1.8 10M10 7.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4',
+        'EYE-CARE'         => 'M1.8 10S4.9 4.6 10 4.6 18.2 10 18.2 10 15.1 15.4 10 15.4 1.8 10 1.8 10M10 7.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4',
         // Pregnant figure: head, rounded belly/torso, two legs -- antenatal care.
         'CPN'              => 'M10 2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M8.4 6C7.5 6.3 7 7.1 7 8.1c0 2 1.3 3.4 3.2 3.4S13.4 10.1 13.4 8.1c0-1.3-1-2.3-2.4-2.4M8.6 11.3 8.2 16.5M11.2 11.3l.6 5.2',
         // Mother and child: two heads (large + small) with shoulders -- maternity.
@@ -131,7 +131,7 @@ function hzl_service_description(string $title): string
 {
     $descriptions = [
         'OPD ADULTS'      => 'Outpatient services for adults',
-        'OPHTHALMOLOGY'   => 'Eye care and vision services',
+        'EYE-CARE'        => 'Eye care and vision services',
         'CPN'             => 'Prenatal care services',
         'MATERNITY'       => 'Maternity and delivery care',
         'PCIME KIDS'      => 'Paediatric care for children',
@@ -166,7 +166,7 @@ function hzl_service_color(string $title): string
     // AA contrast, since the tile is now a solid fill rather than a pale tint.
     static $colors = [
         'OPD ADULTS'      => '#1D4ED8', // blue    -- general adult medicine
-        'OPHTHALMOLOGY'   => '#0369A1', // sky     -- eye
+        'EYE-CARE'        => '#0369A1', // sky     -- eye
         'CPN'             => '#BE185D', // pink    -- antenatal
         'MATERNITY'       => '#9D174D', // rose    -- maternity
         'PCIME KIDS'      => '#C2410C', // orange  -- paediatrics
@@ -248,7 +248,7 @@ function hzl_service_card(string $title, string $link, string $group, string $de
 // made for OPD Adults stopped at OPD Adults. Service 1 is the one that has
 // been write-tested end to end; the others share its page and its queue.
 hzl_service_card('OPD ADULTS',       'care/worklist.php?service=1',           'clinic');
-hzl_service_card('OPHTHALMOLOGY',    'care/worklist.php?service=3',           'clinic');
+hzl_service_card('EYE-CARE',         'eye/index.html',                        'clinic');   // own module like fp/ (22 Oct 2026); the host's service 3 is named OPHTALMOLOGY, the tile says Eye-care
 hzl_service_card('CPN',              'care/worklist.php?service=2',            'clinic');   // straight to the ANC worklist (13 Sep 2026)
 hzl_service_card('MATERNITY',        'care/worklist.php?service=5',           'clinic');   // straight to the maternity worklist (6 Oct 2026, module promoted)
 hzl_service_card('PCIME KIDS',       'care/worklist.php?service=7',           'clinic');

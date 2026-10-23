@@ -12,6 +12,9 @@
  * PCIME keeps its own older copy (native alert(), no in-dialog message) — a different variant, not merged here.
  */
 require_once __DIR__ . '/../../link2.php';
+if (!function_exists('hz_service_label')) {
+    require_once __DIR__ . '/../api/hz_clinical.php';   // service 3 is shown as "Eye-care" (hz_service_label)
+}
 $hz_om_db = new Database();
 $hz_om_pdo = $hz_om_db->connect();
 ?>
@@ -32,7 +35,7 @@ $hz_om_pdo = $hz_om_db->connect();
                             if ($hz_om_pdo) {
                                 $hz_om_stmt = $hz_om_pdo->query("SELECT id, service FROM services WHERE id NOT IN (12,16,17) ORDER BY service ASC");
                                 while ($hz_om_row = $hz_om_stmt->fetch(PDO::FETCH_ASSOC)) {
-                                    echo '<option value="' . $hz_om_row['id'] . '">' . htmlspecialchars($hz_om_row['service']) . '</option>';
+                                    echo '<option value="' . $hz_om_row['id'] . '">' . htmlspecialchars(hz_service_label($hz_om_row['id'], $hz_om_row['service'])) . '</option>';
                                 }
                             }
                             ?>

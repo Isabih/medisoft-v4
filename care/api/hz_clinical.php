@@ -246,7 +246,7 @@ const HZ_IITT_ADULT_MIN_YEARS = 12;   // IITT's own split between its two tools
 /**
  * Services whose consultation page is opd/opd-adult.php (the redirect map in
  * app/views/complete_token.php and opd/opd-adult.php): OPD Adults,
- * Ophthalmology, Dentistry, Mental Health, Emergency, Physiotherapy,
+ * Eye-care, Dentistry, Mental Health, Emergency, Physiotherapy,
  * Inter-transfer. One definition, so the worklist, the search and the page
  * agree on which queues are "adult".
  */
@@ -268,6 +268,24 @@ const HZ_DENTAL_SERVICES = [9];
 function hz_is_dental_service($service)
 {
     return in_array((int) $service, HZ_DENTAL_SERVICES, true);
+}
+
+/**
+ * Eye-care (service 3): still an adult-page service (above) -- same page, same adult triage. The eye-care
+ * record itself (complaint, WHO eye assessment, treatment) lives in the eye/ module (launcher tile EYE-CARE),
+ * not here. The host names the service OPHTALMOLOGY; every screen says Eye-care (hz_service_label).
+ */
+const HZ_EYE_SERVICES = [3];
+
+function hz_is_eye_service($service)
+{
+    return in_array((int) $service, HZ_EYE_SERVICES, true);
+}
+
+/** The name a screen shows for a service: the host's own, except Eye-care (the host says OPHTALMOLOGY). Display only. */
+function hz_service_label($serviceId, $hostName)
+{
+    return hz_is_eye_service($serviceId) ? 'Eye-care' : (string) $hostName;
 }
 
 /**
