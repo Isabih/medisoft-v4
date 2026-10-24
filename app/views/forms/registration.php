@@ -3,7 +3,7 @@ require __DIR__ . '/../register/manage_adress.php';
 ?>
 <div class="card shadow-sm">
     <div class="card-header fw-bold">
-        Patient & Insurance Information
+        Patient & Insurance Informationddd
     </div>
 
     <div class="card-body" style="background-color: #D6E4FF;">
@@ -32,6 +32,8 @@ require __DIR__ . '/../register/manage_adress.php';
                         </select>
                         <div class="invalid-feedback">Insurance is required.</div>
                     </div>
+
+                    <?php require_once __DIR__ . '/edencare_frontend.php'; ?>
 
                     <!-- Identifier (only for MUSA) -->
                     <div class="col-md-4 mb-3 d-none" id="identifierWrapper">
@@ -227,7 +229,7 @@ require __DIR__ . '/../register/manage_adress.php';
 
                     <!-- ================= INSURANCE NUMBER ================= -->
                     <div class="col-md-4">
-                        <label class="form-label">Insurance / Card Number</label>
+                        <label for="insuranceNumber" class="form-label">Insurance / Card Number</label>
                         <input type="text" id="insuranceNumber" name="insuranceNumber" class="form-control border border-secondary controlled" required disabled>
                         <div class="invalid-feedback">Insurance / Card Number is required.</div>
                     </div>
@@ -288,6 +290,7 @@ require __DIR__ . '/../register/manage_adress.php';
                         </button>
                     </div>
 
+                    
                 </form>
             </div>
             <div class="col-md-6 bg-light p-4 border rounded">
