@@ -238,5 +238,16 @@
         return P;
     };
 
+    /* Inpatient is not a queue service. This profile is used only when opd-adult.php is opened
+       for a linked admission (?ipd=). Step 4 is labelled Inpatient. Other services keep Screening. */
+    PROFILES.inpatient = function (ctx) {
+        var P = PROFILES.adult(ctx);
+        var UI = window.HZ_IPD_UI;
+        if (!UI) throw new Error('care-profiles.js: the inpatient profile needs js/ipd-modal.js.');
+        P.assessRow = 'Inpatient';
+        P.extend = function (x) { UI.extend(x, ctx); };
+        return P;
+    };
+
     window.HZ_CARE_PROFILES = PROFILES;
 })();

@@ -319,7 +319,7 @@
                     '<td class="hz-wl-tok">' + queueCell(r) + '</td>' +
                     '<td class="hz-wl-p"><b>' + esc(r.name) + '</b>' +
                         '<em>' + esc(r.upid || ('Code ' + r.client_id)) + (r.sex ? ' · ' + esc(r.sex) : '') +
-                        (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em>' + extraCell(r) + '</td>' +
+                        (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em>' + extraCell(r) + ipdCell(r) + '</td>' +
                     '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                         '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
                     '<td>' + vitalsCell(r) + '</td>' +
@@ -427,6 +427,33 @@
         return '<span class="hz-wl-xchips">' + out + '</span>';
     }
 
+    /* Inpatient bed chip for any queue. A missing table or a failed read shows nothing. */
+    var ipdExtra = { date: null, rows: {}, available: false, sig: '' };
+    function chipHtml(chips) {
+        return chips.map(function (c) {
+            var cls = /^(info|muted|success|warning|danger)$/.test(c.cls) ? c.cls : 'muted';
+            return '<span class="hz-badge hz-badge-' + cls + '"' + (c.title ? ' title="' + esc(c.title) + '"' : '') + '>' + esc(c.text) + '</span>';
+        }).join('');
+    }
+    function loadIpd(date) {
+        fetch(base_url + 'api/ipd_worklist_extra.php?date=' + encodeURIComponent(date))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (!d || d.status !== 'success') throw new Error('bad');
+                var sig = JSON.stringify(d.rows) + d.available;
+                if (ipdExtra.date === date && ipdExtra.sig === sig) return;
+                ipdExtra = { date: date, rows: d.rows || {}, available: !!d.available, sig: sig };
+                var y = window.scrollY; draw(); window.scrollTo(0, y);
+            })
+            .catch(function () { ipdExtra = { date: date, rows: {}, available: false, sig: '' }; });
+    }
+    function ipdCell(r) {
+        if (ipdExtra.date !== dateEl.value || !ipdExtra.available) return '';
+        var x = ipdExtra.rows[r.client_id] || ipdExtra.rows[String(r.client_id)];
+        if (!x || !Array.isArray(x.chips) || !x.chips.length) return '';
+        return '<span class="hz-wl-xchips">' + chipHtml(x.chips) + '</span>';
+    }
+
     function load(opts) {
         opts = opts || {};
         if (!opts.silent) {
@@ -444,7 +471,7 @@
 
                 var sig = sigOf(d);
                 if (opts.silent) {
-                    if (sig === poll.sig) { refreshWaits(); loadExtra(dateEl.value); return; }   // nothing moved (extra chips can still change)
+                    if (sig === poll.sig) { refreshWaits(); loadExtra(dateEl.value); loadIpd(dateEl.value); return; }   // nothing moved (extra chips can still change)
                     if (busy()) { poll.pending = true; return; }        // wait for them to finish
                 }
                 poll.sig = sig;
@@ -471,6 +498,7 @@
                     draw();
                 }
                 loadExtra(dateEl.value);
+                loadIpd(dateEl.value);
             })
             .catch(function () {
                 if (opts.silent) {

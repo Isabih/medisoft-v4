@@ -313,6 +313,10 @@ class MigrationAdmin
             require_once __DIR__ . '/../mental/MentalSelftestModel.php';
             return self::normalizeSelftest((new MentalSelftestModel($this->db))->run());
         }
+        if ($module === 'ipd') {
+            require_once __DIR__ . '/../ipd/IpdSelftestModel.php';
+            return self::normalizeSelftest((new IpdSelftestModel($this->db))->run());
+        }
         throw new RuntimeException('This module has no self-test.');
     }
 

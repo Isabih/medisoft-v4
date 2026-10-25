@@ -26,7 +26,21 @@ $hz_sb_nut_id    = function_exists('hz_nutrition_service_id') ? hz_nutrition_ser
 $hz_sb_nutrition = (isset($hz_nutrition) && $hz_nutrition) || ($hz_sb_adult && $hz_sb_nut_id !== null && (int) $service === $hz_sb_nut_id);
 
 /* ---- the menu, per module ---------------------------------------------------------------- */
-if ($hz_sb_nutrition) {           // 15-16 Oct 2026: the nutrition programme (PLANS/09-nutrition, Phase 3)
+if (!empty($hz_ipd_nav)) {
+    $hz_sb = [
+        'brand'    => 'Inpatient',
+        'sections' => [[
+            'label' => 'Ward', 'id' => 'hzIpdNav',
+            'items' => [
+                ['href' => $hz_pcmi . 'ipd-census.php', 'icon' => 'worklist', 'text' => 'Census', 'active' => $hz_page === 'ipd-census.php'],
+                ['href' => $hz_pcmi . 'ipd.php',        'icon' => 'person',   'text' => 'Current stay', 'active' => $hz_page === 'ipd.php'],
+                ['href' => $hz_pcmi . 'ipd-register.php', 'icon' => 'report', 'text' => 'Register', 'active' => $hz_page === 'ipd-register.php'],
+                ['href' => $hz_pcmi . 'ipd-beds.php',   'icon' => 'grid',     'text' => 'Rooms and beds', 'active' => $hz_page === 'ipd-beds.php'],
+            ],
+        ]],
+        'links' => ['services', 'reception', 'kwivuza'],
+    ];
+} elseif ($hz_sb_nutrition) {           // 15-16 Oct 2026: the nutrition programme (PLANS/09-nutrition, Phase 3)
     $hz_sb_items = $hz_sb_nut_id !== null
         ? [['href' => $hz_pcmi . 'worklist.php?service=' . $hz_sb_nut_id, 'icon' => 'worklist', 'text' => 'Today&rsquo;s queue', 'active' => $hz_page === 'worklist.php' || $hz_page === 'opd-adult.php']]
         : [];
@@ -93,6 +107,13 @@ if ($hz_sb_nutrition) {           // 15-16 Oct 2026: the nutrition programme (PL
         $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'dn-tarif-gap.php?service=' . (int) $service, 'icon' => 'report',
             'text' => 'Dental tariff gap', 'active' => $hz_page === 'dn-tarif-gap.php'];
     }
+}
+
+if (empty($hz_ipd_nav)) {
+    $hz_sb['sections'][0]['items'][] = [
+        'href' => $hz_pcmi . 'ipd-census.php', 'icon' => 'worklist',
+        'text' => 'Inpatient census', 'active' => $hz_page === 'ipd-census.php',
+    ];
 }
 
 /* ---- the icons (20×20 line icons from css/hearts.css .hz-nav svg) and the links out --------- */

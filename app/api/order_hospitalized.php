@@ -55,6 +55,13 @@ class OrdersAPI
       return;
     }
 
+    if (($input['action'] ?? '') === 'set_exit') {
+      $result = $this->hospitalModel->setExitDate((int) ($input['id_hosp'] ?? 0), (int) ($input['client_id'] ?? 0), (string) ($input['exit_date'] ?? ''));
+      http_response_code(($result['status'] ?? '') === 'success' ? 200 : 400);
+      echo json_encode($result);
+      return;
+    }
+
     // Calculate quantity as the number of days between entry_date and exit_date (inclusive)
     $entryDate = isset($input['entry_date']) ? new DateTime($input['entry_date']) : new DateTime();
     $exitDate = isset($input['exit_date']) ? new DateTime($input['exit_date']) : new DateTime();

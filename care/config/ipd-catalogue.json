@@ -1,0 +1,122 @@
+{
+  "source": { "1": "Another facility", "2": "Another service unit in this facility" },
+  "disease_type": {
+    "1": "Motor vehicle accident",
+    "2": "Natural disease",
+    "3": "Other non-coded",
+    "4": "Professional disease",
+    "5": "Work accident"
+  },
+  "catchment": {
+    "1": "Residence within catchment area",
+    "2": "Residence outside catchment area",
+    "3": "Residence outside district"
+  },
+  "yes_no": { "1": "Yes", "2": "No" },
+  "hiv_detail": { "1": "PLHIV known", "2": "Newly HIV positive" },
+  "discharge_status": {
+    "1": "Transferred",
+    "2": "Discharged",
+    "3": "Patient Defaulted",
+    "4": "Patient Died",
+    "5": "Patient Transferred Out"
+  },
+  "mar_status": {
+    "1": "Pending",
+    "2": "Administered",
+    "3": "Partial",
+    "4": "Refused",
+    "5": "Withheld",
+    "6": "Vomited",
+    "7": "Patient Absent",
+    "8": "Drug Not Available",
+    "9": "Stopped"
+  },
+  "mar_reason_required": [4, 5, 6, 7, 8],
+  "route": {
+    "1": "Oral",
+    "2": "Intravenous",
+    "3": "Intramuscular",
+    "4": "Subcutaneous",
+    "5": "Topical",
+    "6": "Inhalation",
+    "7": "Rectal",
+    "8": "Other"
+  },
+  "oxygen_delivery": {
+    "1": "Nasal Cannula",
+    "2": "Simple Mask",
+    "3": "Venturi Mask",
+    "4": "Non-Rebreather Mask",
+    "5": "CPAP/BiPAP",
+    "6": "Other"
+  },
+  "therapy_type": {
+    "1": "Physiotherapy",
+    "2": "Occupational therapy",
+    "3": "Speech therapy",
+    "4": "Other"
+  },
+  "therapy_note": "Starter list so a session can be recorded. Not a confirmed rehabilitation protocol.",
+  "mar": {
+    "status": "proposed",
+    "note": "D4 clocks, not confirmed by the nurse-in-charge. Each posology pattern has its own times. A pattern that is not listed here is not given a time.",
+    "max_days": 90,
+    "patterns": {
+      "1-0-0": { "times": ["08:00"], "dose": "1" },
+      "0-1-0": { "times": ["14:00"], "dose": "1" },
+      "0-0-1": { "times": ["20:00"], "dose": "1" },
+      "1-1-0": { "times": ["08:00", "14:00"], "dose": "1" },
+      "1-0-1": { "times": ["08:00", "20:00"], "dose": "1" },
+      "0-1-1": { "times": ["14:00", "20:00"], "dose": "1" },
+      "1-1-1": { "times": ["08:00", "14:00", "20:00"], "dose": "1" },
+      "1-1-1-1": { "times": ["06:00", "12:00", "18:00", "22:00"], "dose": "1" },
+      "2-0-0": { "times": ["08:00"], "dose": "2" },
+      "2-0-2": { "times": ["08:00", "20:00"], "dose": "2" },
+      "2-2-2": { "times": ["08:00", "14:00", "20:00"], "dose": "2" },
+      "x1": { "times": ["08:00"] },
+      "x2": { "times": ["08:00", "20:00"] },
+      "x3": { "times": ["08:00", "14:00", "20:00"] },
+      "x4": { "times": ["06:00", "12:00", "18:00", "22:00"] }
+    }
+  },
+  "exam": {
+    "1": { "label": "Integumentary System", "findings": {
+      "rashes": "Rashes", "petechiae": "Petechiae/Purpura", "ulcers": "Ulcers", "fungal": "Fungal infections",
+      "hyperpigmentation": "Hyperpigmentation", "hypopigmentation": "Hypopigmentation", "erythema_nodosum": "Erythema nodosum",
+      "birthmarks": "Birthmarks/Hemangiomas", "diaper_dermatitis": "Diaper dermatitis", "cellulitis": "Cellulitis"
+    }},
+    "2": { "label": "Respiratory System", "findings": {
+      "distress": "Respiratory distress", "respiratory_wheezing": "Respiratory wheezing", "wheezing": "Wheezing",
+      "stridor": "Stridor", "crackles": "Crackles", "chronic_cough": "Chronic cough", "chest_wall": "Chest wall deformities", "apnea": "Apnea"
+    }},
+    "3": { "label": "Musculoskeletal System", "findings": {
+      "joint_swelling": "Joint swelling", "clubbing": "Clubbing", "deformities": "Deformities", "muscle_atrophy": "Muscle atrophy",
+      "bone_pain": "Bone pain/tenderness", "gait": "Gait abnormalities", "ddh": "Developmental dysplasia of the hip"
+    }},
+    "4": { "label": "Central Nervous System", "findings": {
+      "seizures": "Seizures", "weakness": "Weakness/paralysis", "delayed_milestones": "Delayed milestones",
+      "reflexes": "Hyperreflexia/Hyporeflexia", "altered_mental": "Altered mental status", "cognitive": "Cognitive decline",
+      "hypotonia": "Hypotonia", "headaches": "Headaches", "ataxia": "Ataxia", "abnormal_gait": "Abnormal gait"
+    }},
+    "5": { "label": "Cardiovascular System", "findings": {
+      "murmurs": "Murmurs", "irregular_rhythm": "Irregular heart rhythm", "brady_tachy": "Bradycardia/Tachycardia",
+      "peripheral_cyanosis": "Peripheral cyanosis", "distant_sounds": "Distant heart sounds", "cardiogenic_shock": "Cardiogenic shock",
+      "hypertension": "Hypertension", "hypotension": "Hypotension", "orthostatic": "Orthostatic hypotension", "limb_ischemia": "Limb ischemia"
+    }},
+    "6": { "label": "Genitourinary System", "findings": {
+      "undescended_testes": "Undescended testes", "testicular_masses": "Testicular masses", "hydronephrosis": "Hydronephrosis",
+      "renal_failure": "Renal failure", "infertility": "Infertility", "erectile": "Erectile dysfunction",
+      "abnormal_bleeding": "Abnormal vaginal bleeding", "genital_ulcers": "Genital ulcers", "pid": "Pelvic inflammatory",
+      "phimosis": "Phimosis/Paraphimosis", "hematuria": "Hematuria", "prostate": "Prostate enlargement",
+      "incontinence": "Urinary incontinence", "menstrual": "Menstrual irregularities"
+    }},
+    "7": { "label": "Gastrointestinal System", "findings": {
+      "distension": "Abdominal distension", "hepatosplenomegaly": "Hepatosplenomegaly", "absent_bowel": "Absent bowel sounds",
+      "constipation": "Constipation", "diarrhea": "Diarrhea", "reflux": "Gastroesophageal reflux", "jaundice": "Jaundice",
+      "malabsorption": "Malabsorption syndromes", "peptic_ulcers": "Peptic ulcers"
+    }}
+  },
+  "oxygen_act_like": ["%oxygen therapy%per hour%", "%oxygenotherapie%heure%", "%oxygen%"],
+  "morgue_act_like": ["%morgue%", "%autopsy%", "%autopsie%"]
+}

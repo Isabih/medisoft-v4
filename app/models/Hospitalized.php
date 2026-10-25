@@ -1,14 +1,37 @@
 <?php
-require_once __DIR__ . '/../../link2.php';
-
 class Hospitalized
 {
   private $db;
 
-  public function __construct()
+  public function __construct(?PDO $db = null)
   {
+    if ($db) {
+      $this->db = $db;
+      return;
+    }
+    require_once __DIR__ . '/../../link2.php';
     $database = new Database(true);  // Use PDO for the database connection
     $this->db = $database->connect();
+  }
+
+  /**
+   * Close a stay by writing hospitals.exit_date. Does not change the ward order's quantity or price.
+   * The previous PUT on order_hospitalized.php soft-deletes the order and is not this path.
+   */
+  public function setExitDate(int $hospitalsId, int $patientId, string $exitDate): array
+  {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $exitDate)) {
+      return ['status' => 'error', 'message' => 'Exit date must be YYYY-MM-DD'];
+    }
+    $s = $this->db->prepare('SELECT id_hosp, client_id, entry_date, deleted FROM hospitals WHERE id_hosp = ?');
+    $s->execute([$hospitalsId]);
+    $h = $s->fetch(PDO::FETCH_ASSOC);
+    if (!$h || (int) $h['deleted'] !== 0) return ['status' => 'error', 'message' => 'That hospitalisation is not open'];
+    if ((int) $h['client_id'] !== $patientId) return ['status' => 'error', 'message' => 'That hospitalisation is for a different patient'];
+    if ($exitDate < substr((string) $h['entry_date'], 0, 10)) return ['status' => 'error', 'message' => 'Exit date is before entry'];
+    $u = $this->db->prepare('UPDATE hospitals SET exit_date = ? WHERE id_hosp = ? AND client_id = ? AND deleted = 0');
+    $u->execute([$exitDate, $hospitalsId, $patientId]);
+    return ['status' => 'success', 'id_hosp' => $hospitalsId, 'exit_date' => $exitDate];
   }
 
   public function insertHospital($data)

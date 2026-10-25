@@ -146,6 +146,25 @@ if ($hz_mental) {
 	$hz_mh_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/mh-catalogue.json'), true);
 	if (!is_array($hz_mh_catalogue)) $hz_mental = false;
 }
+/* Inpatient has no services.id. The Screening label becomes Inpatient only when this
+   consultation was opened from a stay that belongs to the patient on the page. */
+$hz_ipd = false;
+$hz_ipd_row = null;
+$hz_ipd_id = isset($_GET['ipd']) ? (int) $_GET['ipd'] : 0;
+if ($hz_ipd_id > 0 && !empty($code)) {
+	try {
+		require_once __DIR__ . '/../app/models/ipd/AdmissionModel.php';
+		$hz_try = (new AdmissionModel($dbh))->find($hz_ipd_id);
+		if ($hz_try && (int) $hz_try['patient_id'] === (int) $code) {
+			$hz_ipd = true;
+			$hz_ipd_row = $hz_try;
+		}
+	} catch (Throwable $e) {
+		$hz_ipd = false;
+	}
+}
+$hz_ipd_catalogue = $hz_ipd ? json_decode((string) @file_get_contents(__DIR__ . '/../care/config/ipd-catalogue.json'), true) : null;
+if ($hz_ipd && !is_array($hz_ipd_catalogue)) $hz_ipd = false;
 $hz_module = 'OPD Module';
 $hz_wl = ['title' => ($hz_svc_url_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_url_name))) : 'OPD') . ' worklist'];
 $date_opd = $date;
@@ -194,6 +213,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="../care/css/hearts.css?v=123"> <!-- v123: retired screening groups stay out of the care modal -->
 	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=2"><?php endif; ?>
 	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=1"><?php endif; ?>
+	<?php if ($hz_ipd): ?><link rel="stylesheet" href="../care/css/ipd.css?v=1"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
@@ -705,6 +725,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 
 				<?php if ($hz_dental) require __DIR__ . '/sections/dental.php'; ?>
 				<?php if ($hz_mental) require __DIR__ . '/sections/mental-health.php'; ?>
+				<?php if ($hz_ipd) require __DIR__ . '/../care/sections/ipd-tab.php'; ?>
 
 				<!-- ===== Care modal ===== -->
 				<div class="hz-care" id="hzCare" hidden>
@@ -723,7 +744,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</div>
 				<?php
 				$hz_care = [
-					'profile'     => $hz_mental ? 'mental' : ($hz_dental ? 'dental' : 'adult'),
+					'profile'     => $hz_ipd ? 'inpatient' : ($hz_mental ? 'mental' : ($hz_dental ? 'dental' : 'adult')),
 					'clientId'    => (int) $code,
 					'service'     => (int) $service,
 					'serviceName' => $hz_svc_url_name !== '' ? $hz_svc_url_name : $service_name,
@@ -737,7 +758,8 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					// rulesLabel is left unset: sections/patient.php already prints the same badge in the header
 					'autoOpen'    => !empty($code),
 					'imciFirst'   => 'v-GroupName0Div',
-					'assessTitle' => $hz_mental ? 'Mental Health Records' : ($hz_dental ? 'Dental Records' : 'Screening'),
+					'assessTitle' => $hz_ipd ? 'Inpatient' : ($hz_mental ? 'Mental Health Records' : ($hz_dental ? 'Dental Records' : 'Screening')),
+					'ipdAdmission'=> $hz_ipd ? (int) $hz_ipd_row['id'] : null,
 					'api'         => '../care/api/',
 					'worklist'    => '../care/worklist.php',
 					'imciSections' => [
@@ -751,11 +773,16 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script>window.HZ_DN_CATALOGUE = <?= json_encode($hz_dn_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<?php endif; ?>
 				<script src="../care/js/care-rules.js?v=3"></script>
-				<script src="../care/js/care-profiles.js?v=4"></script>
+				<script src="../care/js/care-profiles.js?v=5"></script>
 				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=2"></script><?php endif; ?>
 				<?php if ($hz_mental): ?>
 				<script>window.HZ_MH_CATALOGUE = <?= json_encode($hz_mh_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<script src="../care/js/mental-modal.js?v=1"></script>
+				<?php endif; ?>
+				<?php if ($hz_ipd): ?>
+				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
+				<script src="../care/js/ipd-app.js?v=1"></script>
+				<script src="../care/js/ipd-modal.js?v=1"></script>
 				<?php endif; ?>
 				<script src="../care/js/care-modal.js?v=38"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
@@ -768,6 +795,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<script src="js/opd.js?v=3"></script>
 	<script src="js/consultation.js"></script>
 	<script src="../app/views/js/manage_orders.js"></script>
+	<script src="../care/js/ipd-entry.js?v=1"></script>
 </body>
 
 </html>

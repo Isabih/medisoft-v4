@@ -3029,6 +3029,7 @@ $use_id = getNurseByDiagnosticID($client_id);
 </body>
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
+<script src="../care/js/ipd-entry.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>

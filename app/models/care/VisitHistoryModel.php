@@ -9,7 +9,7 @@
  */
 class VisitHistoryModel
 {
-    /** Services allowed to write history. Dentistry (9) and Mental Health (11) share this table. */
+    /** Queue services allowed to write history. An inpatient stay may also write it for its own service and dates. */
     const SERVICES = [9, 11];
 
     const FIELDS = [
@@ -44,7 +44,8 @@ class VisitHistoryModel
 
     public function saveField(int $patientId, string $date, int $service, string $field, $value, int $userId): array
     {
-        if (!in_array($service, self::SERVICES, true)) throw new InvalidArgumentException("History is not enabled for service $service");
+        $stay = $this->stayCovers($patientId, $date, $service);
+        if (!in_array($service, self::SERVICES, true) && !$stay) throw new InvalidArgumentException("History is not enabled for service $service");
         if (!isset(self::FIELDS[$field])) throw new InvalidArgumentException("Unknown field '$field'");
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
             throw new InvalidArgumentException('Invalid visit date');
@@ -54,9 +55,11 @@ class VisitHistoryModel
         if (!$row) {
             $s = $this->db->prepare('SELECT 1 FROM patients WHERE patient_id = ?'); $s->execute([$patientId]);
             if (!$s->fetchColumn()) throw new DomainException('No such patient');
-            $s = $this->db->prepare('SELECT 1 FROM clientts WHERE client_id = ? AND service_id = ? AND `date` = ? AND (deleted IS NULL OR deleted = 0) LIMIT 1');
-            $s->execute([$patientId, $service, $date]);
-            if (!$s->fetchColumn()) throw new DomainException('This patient is not in that queue on ' . $date);
+            if (!$stay) {
+                $s = $this->db->prepare('SELECT 1 FROM clientts WHERE client_id = ? AND service_id = ? AND `date` = ? AND (deleted IS NULL OR deleted = 0) LIMIT 1');
+                $s->execute([$patientId, $service, $date]);
+                if (!$s->fetchColumn()) throw new DomainException('This patient is not in that queue on ' . $date);
+            }
             $this->db->prepare('INSERT IGNORE INTO care_visit_history (patient_id, visit_date, service_id, user_id) VALUES (?,?,?,?)')
                      ->execute([$patientId, $date, $service, $userId ?: null]);
             $row = $this->find($patientId, $date, $service);
@@ -67,6 +70,17 @@ class VisitHistoryModel
         $set[] = '`user_id` = ?'; $args[] = $userId ?: null; $args[] = (int) $row['id'];
         $this->db->prepare('UPDATE care_visit_history SET ' . implode(', ', $set) . ' WHERE id = ?')->execute($args);
         return $this->find($patientId, $date, $service);
+    }
+
+    /** True when an open or closed inpatient stay covers this patient, service, and date. */
+    private function stayCovers(int $patientId, string $date, int $service): bool
+    {
+        $s = $this->db->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ipd_admission'");
+        $s->execute();
+        if ((int) $s->fetchColumn() === 0) return false;
+        $s = $this->db->prepare('SELECT 1 FROM ipd_admission WHERE patient_id = ? AND service_id = ? AND DATE(admitted_at) <= ? AND (discharged_at IS NULL OR DATE(discharged_at) >= ?) LIMIT 1');
+        $s->execute([$patientId, $service, $date, $date]);
+        return (bool) $s->fetchColumn();
     }
 
     private function normalise(string $field, $value)

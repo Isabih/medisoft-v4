@@ -1117,6 +1117,9 @@ $(document).ready(function () {
         $("#orderHospForm")[0].reset();
         loadHospOrders(code, date, service);
         fetchOrders(code, date, insu);
+        if (response && response.id_hosp && typeof window.hzIpdAfterHospitalisation === "function") {
+          window.hzIpdAfterHospitalisation(response, code, date, service);
+        }
       },
       error: function () {
         console.log("Error submitting  hospitalized order!");

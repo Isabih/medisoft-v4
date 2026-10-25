@@ -599,6 +599,7 @@ $date_opd     = $date;
     <script src="js/navbar.js"></script>
     <script src="js/consultation.js"></script>
     <script src="../app/views/js/manage_orders.js"></script>
+    <script src="../care/js/ipd-entry.js?v=1"></script>
     <script src="js/opd.js"></script>
     <!-- forms friendliness layer: one-click choices, folding, sticky Save, toasts.
          Presentation only; the real <select>s still submit and autosave. Loaded last. -->

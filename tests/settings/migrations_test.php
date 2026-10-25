@@ -48,7 +48,7 @@ $before = [];
 foreach (['care_schema_migrations', 'mh_schema_migrations', 'dn_schema_migrations', 'nut_schema_migrations'] as $t) $before[$t] = ledger_count($db, $t);
 $report = $admin->statusAll();
 $ids = array_column($report['modules'], 'id');
-ok($ids === ['care', 'dental', 'nutrition', 'mental', 'maternity'], 'registered modules are listed with Care before Mental Health [' . implode(',', $ids) . ']');
+ok($ids === ['care', 'dental', 'nutrition', 'mental', 'ipd', 'maternity'], 'registered modules are listed with Care before Mental Health [' . implode(',', $ids) . ']');
 ok(ledger_count($db, 'schema_migration_audit') === $beforeAudit, 'checking status does not create the audit table');
 foreach ($before as $t => $n) ok(ledger_count($db, $t) === $n, "checking status does not change $t");
 $mh = null; foreach ($report['modules'] as $m) if ($m['id'] === 'mental') $mh = $m;

@@ -495,6 +495,7 @@ $date_opd   = $date;
     <script src="js/opd.js"></script>
     <script src="js/consultation.js"></script>
     <script src="../app/views/js/manage_orders.js"></script>
+    <script src="../care/js/ipd-entry.js?v=1"></script>
 </body>
 
 </html>

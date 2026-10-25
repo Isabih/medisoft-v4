@@ -87,7 +87,7 @@ $hz_settings_crumb = 'Overview';
               <span class="hz-set-icon"><i class="fas fa-database"></i></span>
               <h3 class="hz-set-card-title" id="hzSetMigrationsTitle">Database Migrations</h3>
             </div>
-            <p class="hz-set-card-desc">See every registered module migration, what is pending, and apply one module after confirming it. Care stays separate from Mental Health.</p>
+            <p class="hz-set-card-desc">See every registered module migration, what is pending, and apply one module after confirming it. Care, Mental Health, and Inpatient stay separate.</p>
             <div class="hz-set-card-foot">
               <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/migrations.php">
                 <i class="fas fa-arrow-right"></i> Open

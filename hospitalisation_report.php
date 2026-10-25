@@ -202,6 +202,7 @@ ini_set('display_errors', 1);
 <body bgcolor="">
 	<center>
 		<h3> HOSPITALISATION REPORT</h3>
+		<p>Admissions, discharges, deaths, and nights are listed in <a href="care/ipd-register.php">the inpatient register</a>. This page remains the hospitalisation bill for one patient.</p>
 		<table width="0" bgcolor="#CCCCCC" border="1" style="font-size:15px; border-collapse: collapse;" cellspacing="0"
 			cellpadding="0">
 			<form action="hospitalisation_report.php" method="post">

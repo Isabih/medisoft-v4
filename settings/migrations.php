@@ -124,7 +124,7 @@ $hz_settings_crumb = 'Database Migrations';
             <?php else: ?>
               The database name is unavailable. Nothing is shown as up to date.
             <?php endif; ?>
-            Care and Mental Health are separate. Care creates <code>care_visit_history</code>. Mental Health creates its five <code>mh_</code> tables and does not create the shared history table. Mental Health runs only after Care has no pending migration.
+            Care, Mental Health, and Inpatient are separate. Care creates <code>care_visit_history</code> and <code>care_physical_exam</code>. Mental Health creates its five <code>mh_</code> tables. Inpatient creates the <code>ipd_</code> tables. Neither creates the other's tables. Mental Health and Inpatient run only after Care has no pending migration.
           </p>
         </div>
         <?php if (!empty($hz_report['error'])): ?>
