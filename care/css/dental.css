@@ -90,8 +90,35 @@
 .hz-tg-no { width: 40px; color: var(--hz-muted); font-variant-numeric: tabular-nums; }
 .hz-tg-p { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* ---- Dental Records: internal sidebar inside the Screening step ---- */
+#nav-imci.hz-dn-imci.active { flex-direction: column; align-items: stretch; min-width: 0; }
+#nav-imci.hz-dn-imci > .hz-stepper-wrap[hidden],
+#nav-imci.hz-dn-imci > #v-pills-tabContent[hidden],
+#nav-imci.hz-dn-imci .hz-imci-foot[hidden] { display: none !important; }
+.hz-dn-keep { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; min-width: 0; }
+.hz-dn-keep > .tab-pane { display: block !important; opacity: 1 !important; min-width: 0; }
+.hz-care-body #nav-imci.hz-dn-imci .hz-dn-keep .questions > .row { display: block; margin: 0; }
+.hz-care-body #nav-imci.hz-dn-imci .hz-dn-keep .questions > .row > [class*="col-md-"] { min-width: 0; max-width: 100%; width: 100%; flex: 1 1 auto; }
+.hz-dn-keep .hz-outcome { margin-top: 0; }
+.hz-dn-records { display: flex; gap: 16px; align-items: flex-start; min-width: 0; }
+.hz-dn-side { flex: 0 0 220px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; max-width: 100%; }
+.hz-dn-secbtn { display: block; width: 100%; text-align: left; border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 8px; background: transparent; color: var(--hz-text); font-size: 13px; font-weight: 600; padding: 9px 10px; }
+.hz-dn-secbtn.is-on { background: var(--hz-primary-light); border-left-color: var(--hz-primary); color: var(--hz-primary-dark); }
+.hz-dn-secbtn.is-err { box-shadow: inset 3px 0 0 var(--hz-danger); }
+.hz-dn-secbtn:focus-visible { outline: 2px solid var(--hz-primary); outline-offset: 1px; }
+.hz-dn-panel { flex: 1 1 auto; min-width: 0; }
+.hz-dn-sec[hidden] { display: none !important; }
+#dnScreen #v-GroupName2Div { display: block !important; }
+#dnScreen .hz-dn-hiv { margin-top: 12px; }
+
 @media (max-width: 1050px) {
     .hz-dn-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+    .hz-dn-keep { grid-template-columns: 1fr; }
+    .hz-dn-records { flex-direction: column; }
+    .hz-dn-side { position: static; flex: none; width: 100%; flex-direction: row; flex-wrap: wrap; }
+    .hz-dn-secbtn { width: auto; flex: 1 1 calc(50% - 4px); }
 }
 @media (max-width: 640px) {
     .hz-dn-arch { flex-wrap: wrap; }

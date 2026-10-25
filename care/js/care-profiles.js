@@ -179,22 +179,22 @@
     return P;
     };
 
-    /* Dentistry (service 9, 14 Oct 2026, PLANS/08-dental §6 phase 3). The adult profile unchanged (same
-       screening, IITT limits, fever todo, outcome), plus the dental delta. The dental steps themselves —
-       History (shared), Oral examination, Presumptive diagnosis, Follow-up & next visit, the tooth selector
-       under Acts, HIV detail under Screening, action taken / education — are built by care/js/dental-modal.js
-       (window.HZ_DENTAL_UI) from the markup in opd/sections/dental.php, through the engine's optional hooks.
-       The vitals gate keeps the adult rule: every step but the first two and the last two. */
+    /* Dentistry (service 9). The adult profile unchanged (same screening save rules, IITT limits, fever
+       todo, outcome), plus the dental delta. Dental records are NOT extra care-modal tabs: care/js/dental-modal.js
+       mounts them as an internal sidebar inside the shared Screening step (tab 4, labelled Dental Records).
+       The tooth selector stays under Acts, and action taken / education stay on Diagnosis / Treatment.
+       The vitals gate is the adult one: positions 3–10 (Complaints through Referral). */
     PROFILES.dental = function (ctx) {
         var P = PROFILES.adult(ctx);
         var UI = window.HZ_DENTAL_UI;
         if (!UI || !ctx.rules.dental) throw new Error('care-profiles.js: the dental profile needs js/dental-modal.js and the dental catalogue (window.HZ_DN_CATALOGUE).');
         var adultTodo = P.todo;
+        P.assessRow = 'Dental Records';
         P.doneText = 'Vitals, complaint, fever history, diagnosis, outcome and the dental follow-up are recorded.';
         P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
         P.extend = function (x) { UI.extend(x, ctx); };
         P.stepIcons = UI.stepIcons;
-        P.gateRange = function (total) { return [3, total - 2]; };
+        P.gateRange = function () { return [3, 10]; };
         P.invoiceNote = function (line) { return UI.invoiceNote(line); };
         P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
         return P;

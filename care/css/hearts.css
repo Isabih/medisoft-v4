@@ -572,7 +572,9 @@ body .modal-backdrop { z-index: 1060; }
 }
 .hz-care-body .hz-imci #v-pills-tab .nav-link .hz-step { margin-top: 1px; }
 .hz-care-body .hz-imci #v-pills-tab .nav-link.active { background: var(--hz-primary-light); border-left-color: var(--hz-primary); border-bottom-color: transparent; }
-.hz-care-body .hz-imci #v-pills-tab .nav-link[hidden] { display: none; }
+.hz-care-body .hz-imci #v-pills-tab .nav-link[hidden],
+#v-pills-tab .nav-link.hz-scr-retired,
+.tab-pane.hz-scr-retired { display: none !important; }
 .hz-care-body .hz-imci #v-pills-tabContent {
   flex: 1 1 auto; min-width: 0; border: 1px solid var(--hz-border) !important; border-radius: var(--hz-radius); padding: 16px !important;
 }
