@@ -67,6 +67,10 @@ throws(fn() => $adm->openFromHospital($again['hosp'], 1), 'a patient cannot have
 $adm->saveField((int) $first['id'], 'source', 1, 1);
 $adm->saveField((int) $first['id'], 'referring_facility', 'District hospital', 1);
 $adm->saveField((int) $first['id'], 'catchment', 1, 1);
+throws(fn() => $adm->saveField((int) $first['id'], 'tpt', 1, 1), 'TPT is only for a known PLHIV status', 'PLHIV');
+$adm->saveField((int) $first['id'], 'hiv_detail', 1, 1);
+$adm->saveField((int) $first['id'], 'tpt', 1, 1);
+ok((int) $adm->saveField((int) $first['id'], 'tpt_year', (int) date('Y'), 1)['tpt_year'] === (int) date('Y'), 'TPT year is stored for a known PLHIV status');
 $adm->saveField((int) $other['id'], 'source', 2, 1);
 $adm->saveField((int) $other['id'], 'admitted_from_service', 1, 1);
 $adm->saveField((int) $other['id'], 'catchment', 2, 1);
@@ -110,6 +114,10 @@ ok(in_array($today . ' 08:00:00', $times, true) && in_array($today . ' 20:00:00'
 $slot = null;
 foreach ($day['slots'] as $row) if ($row['scheduled_at'] === $today . ' 08:00:00') $slot = $row;
 $mar->record((int) $first['id'], (int) $slot['id'], 910001, ['status' => 2, 'dosage' => '1', 'route' => 1, 'administered_at' => $today . ' 08:05:00'], 1);
+$evening = null;
+foreach ($day['slots'] as $row) if ($row['scheduled_at'] === $today . ' 20:00:00') $evening = $row;
+$bare = $mar->record((int) $first['id'], (int) $evening['id'], 910001, ['status' => 2], 1);
+ok($bare['route'] === null && $bare['dosage'] === '1', 'Administered can be recorded from the prescription dose without a route');
 throws(fn() => $mar->record((int) $first['id'], (int) $slot['id'], 910002, ['status' => 4, 'not_given_reason' => 'no'], 1), 'a dose for another patient is rejected', 'not found');
 $db->prepare('UPDATE posologies SET posologie = ? WHERE order_id = ?')->execute(['0-0-1', $med]);
 $mar->regenerate((int) $first['id']);
@@ -170,6 +178,12 @@ throws(fn() => $oxy->bill((int) $first['id'], 910001, 161, 1, true), 'a second b
 $qty->execute([(int) $bill['order_id']]);
 ok((int) $qty->fetchColumn() === 2, 'the first oxygen quantity stays 2');
 
+$mar->stop((int) $first['id'], $med, 910001, 'Course finished', 1, $today . ' 21:00:00');
+$db->prepare('INSERT INTO ipd_mar_slot (admission_id, order_id, scheduled_at, status, dosage) VALUES (?,?,?,1,?)')
+    ->execute([(int) $first['id'], $med, $tomorrow . ' 21:00:00', '1']);
+ok((new IpdSelftestModel($db))->run()['summary']['fail'] > 0, 'a pending dose after a stop fails the self-test');
+$db->prepare('DELETE FROM ipd_mar_slot WHERE admission_id = ? AND scheduled_at = ?')->execute([(int) $first['id'], $tomorrow . ' 21:00:00']);
+
 $db->prepare('UPDATE orders SET cache = 1 WHERE order_id = ?')->execute([$a['order']]);
 $closed = $adm->discharge((int) $first['id'], ['discharge_status' => 2, 'discharged_at' => $today . ' 23:00:00', 'clinical_summary' => 'Went home', 'confirm' => 'yes'], 1);
 $ward = $db->prepare('SELECT quantity, cache, deleted FROM orders WHERE order_id = ?');
@@ -190,6 +204,11 @@ $chips = (new CensusModel($db))->bedChips();
 ok($chips['available'] === true && !isset($chips['rows']['910001']), 'a discharged patient has no bed chip');
 $check = (new IpdSelftestModel($db))->run();
 ok((int) $check['summary']['fail'] === 0, 'self-test has no failures');
+$db->prepare('UPDATE hospitals SET exit_date = DATE_SUB(exit_date, INTERVAL 2 DAY) WHERE id_hosp = ?')->execute([$a['hosp']]);
+ok((new IpdSelftestModel($db))->run()['summary']['fail'] > 0, 'a discharged stay whose exit date is not the discharge day fails the self-test');
+$db->prepare('UPDATE hospitals SET exit_date = ? WHERE id_hosp = ?')->execute([$today, $a['hosp']]);
+throws(fn() => (new IpdController($db, 1, 'nurse'))->getAdmission(999999, 910001), 'an unknown admission is not found', 'not found');
+throws(fn() => (new IpdController($db, 1, 'nurse'))->getAdmission(0, 910001), 'a missing admission id is rejected', 'required');
 $ctl = new IpdController($db, 1, 'cashier');
 $read = $ctl->getAdmission((int) $first['id'], 910001);
 ok($read['can_write'] === false, 'a cashier can read and cannot write');

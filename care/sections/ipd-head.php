@@ -10,7 +10,7 @@
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon">
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/hearts.css?v=123">
-    <link rel="stylesheet" href="css/ipd.css?v=1">
+    <link rel="stylesheet" href="css/ipd.css?v=2">
     <title><?= ipd_h($hz_nav_title ?? 'Inpatient') ?></title>
     <script>const base_url = "<?= BASE_URL ?>";</script>
 </head>

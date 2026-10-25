@@ -47,10 +47,10 @@ $sid = (int) $adm['service_id'];
                 <?= ipd_options($cat['source'] ?? [], $adm['source']) ?>
             </select>
         </label>
-        <label>Referring facility
+        <label data-ipd-when="source=1">Referring facility
             <input name="referring_facility" data-ipd-field="referring_facility" maxlength="255" value="<?= ipd_h($adm['referring_facility']) ?>"<?= $dis ?>>
         </label>
-        <label>Originating service
+        <label data-ipd-when="source=2">Originating service
             <select name="admitted_from_service" data-ipd-field="admitted_from_service"<?= $dis ?>>
                 <option value="">None</option>
                 <?php foreach ($services as $svc): ?>
@@ -72,6 +72,21 @@ $sid = (int) $adm['service_id'];
                 <option value="">Choose</option>
                 <?= ipd_options($cat['catchment'] ?? [], $adm['catchment']) ?>
             </select>
+        </label>
+        <label>HIV detail
+            <select data-ipd-field="hiv_detail"<?= $dis ?>>
+                <option value="">Not recorded here</option>
+                <?= ipd_options($cat['hiv_detail'] ?? [], $adm['hiv_detail']) ?>
+            </select>
+        </label>
+        <label data-ipd-when="hiv_detail=1">TPT
+            <select data-ipd-field="tpt"<?= $dis ?>>
+                <option value="">Not recorded</option>
+                <?= ipd_options($cat['yes_no'] ?? [], $adm['tpt']) ?>
+            </select>
+        </label>
+        <label data-ipd-when="tpt=1">TPT year
+            <input data-ipd-field="tpt_year" inputmode="numeric" value="<?= ipd_h($adm['tpt_year']) ?>"<?= $dis ?>>
         </label>
         <label>Emergency contact
             <input data-ipd-field="contact_person" maxlength="150" value="<?= ipd_h($adm['contact_person']) ?>"<?= $dis ?>>
@@ -141,7 +156,7 @@ $sid = (int) $adm['service_id'];
             <option value="3"<?= (string) ($history['allergy'] ?? '') === '3' ? ' selected' : '' ?>>Unknown</option>
         </select>
     </label>
-    <label>Allergy detail
+    <label data-ipd-when="allergy=1">Allergy detail
         <input data-ipd-field="allergy_specify" maxlength="255" value="<?= ipd_h($history['allergy_specify'] ?? '') ?>"<?= $dis ?>>
     </label>
     <p class="hz-ipd-ok"></p>

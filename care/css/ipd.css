@@ -8,6 +8,7 @@
 .hz-ipd-card h2 { font-size: 16px; margin: 0 0 12px; color: var(--hz-navy); }
 .hz-ipd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
 .hz-ipd-grid label, .hz-ipd-stack label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--hz-muted); }
+.hz-ipd-grid [hidden], .hz-ipd-stack [hidden], .hz-ipd-card [hidden], .hz-ipd-table [hidden] { display: none !important; }
 .hz-ipd-grid input, .hz-ipd-grid select, .hz-ipd-grid textarea,
 .hz-ipd-stack input, .hz-ipd-stack select, .hz-ipd-stack textarea,
 .hz-ipd-card input, .hz-ipd-card select, .hz-ipd-card textarea {

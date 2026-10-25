@@ -43,6 +43,20 @@ class IpdSelftestModel
         $line($orphan === 0 ? 'PASS' : 'FAIL', $orphan === 0 ? 'every admission points at a hospitals row' : "$orphan admission(s) have no hospitals row");
         $badMed = (int) $this->db->query("SELECT COUNT(*) FROM ipd_mar_slot s LEFT JOIN orders o ON o.order_id = s.order_id AND o.type = 'med' AND o.deleted = 0 WHERE o.order_id IS NULL")->fetchColumn();
         $line($badMed === 0 ? 'PASS' : 'FAIL', $badMed === 0 ? 'every MAR slot points at a live medicine order' : "$badMed slot(s) are not live medicine orders");
+        $badStop = (int) $this->db->query("SELECT COUNT(*) FROM ipd_mar_stop s
+            LEFT JOIN orders o ON o.order_id = s.order_id AND o.type = 'med' AND o.deleted = 0
+            LEFT JOIN ipd_admission a ON a.id = s.admission_id AND a.patient_id = CAST(o.client_id AS UNSIGNED)
+            WHERE o.order_id IS NULL OR a.id IS NULL")->fetchColumn();
+        $pendingAfterStop = (int) $this->db->query('SELECT COUNT(*) FROM ipd_mar_slot sl
+            JOIN ipd_mar_stop st ON st.order_id = sl.order_id AND st.admission_id = sl.admission_id
+            WHERE sl.status = 1 AND sl.scheduled_at >= st.stopped_at')->fetchColumn();
+        $line($badStop === 0 && $pendingAfterStop === 0 ? 'PASS' : 'FAIL', $badStop === 0 && $pendingAfterStop === 0
+            ? 'stop rows match a live medicine order and leave no pending dose after the stop'
+            : 'a stop row does not match its medicine order, or a pending dose remains after the stop');
+        $openExit = (int) $this->db->query("SELECT COUNT(*) FROM ipd_admission a
+            JOIN hospitals h ON h.id_hosp = a.hospitals_id
+            WHERE a.status = 2 AND (a.discharged_at IS NULL OR h.exit_date IS NULL OR h.exit_date < '1000-01-01' OR DATE(a.discharged_at) <> h.exit_date)")->fetchColumn();
+        $line($openExit === 0 ? 'PASS' : 'FAIL', $openExit === 0 ? 'every discharged admission has hospitals.exit_date on the discharge day' : "$openExit discharged admission(s) do not have a matching hospitals.exit_date");
         $cat = IpdCatalogue::all();
         $built = IpdRules::marSlots('1-0-1', '1', '2026-10-25', $cat['mar']['patterns'], (int) $cat['mar']['max_days']);
         $line(!empty($built['ok']) && $built['slots'] === ['2026-10-25 08:00:00', '2026-10-25 20:00:00'] ? 'PASS' : 'FAIL', '1-0-1 uses 08:00 and 20:00');

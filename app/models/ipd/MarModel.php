@@ -100,10 +100,15 @@ class MarModel
             if ($at === '') $at = date('Y-m-d H:i:s');
             if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $at)) $at .= ':00';
             if (!preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $at)) throw new InvalidArgumentException('Administration time is not valid');
-            $dose = trim((string) ($in['dosage'] ?? $slot['dosage'] ?? ''));
+            $dose = trim((string) ($in['dosage'] ?? ''));
+            if ($dose === '') $dose = trim((string) ($slot['dosage'] ?? ''));
             if ($dose === '' || mb_strlen($dose) > 40) throw new InvalidArgumentException('Enter the dose given');
-            $route = (int) ($in['route'] ?? 0);
-            if (!IpdCatalogue::has('route', $route)) throw new InvalidArgumentException('Choose the route');
+            $routeIn = $in['route'] ?? '';
+            if ($routeIn === '' || $routeIn === null) $route = null;
+            else {
+                $route = (int) $routeIn;
+                if (!IpdCatalogue::has('route', $route)) throw new InvalidArgumentException('Choose the route');
+            }
         }
         $this->db->prepare('UPDATE ipd_mar_slot SET status = ?, administered_at = ?, dosage = ?, route = ?, not_given_reason = ?, user_id = ? WHERE id = ?')
             ->execute([$status, $at, $given ? $dose : $slot['dosage'], $route, $reason, $userId ?: null, $slotId]);

@@ -31,7 +31,19 @@
             });
         });
     }
+    function syncWhen(root) {
+        root.querySelectorAll('[data-ipd-when]').forEach(function (el) {
+            var spec = el.getAttribute('data-ipd-when').split('=');
+            var form = el.closest('form') || root;
+            var src = form.querySelector('[data-ipd-field="' + spec[0] + '"], [name="' + spec[0] + '"]');
+            var hide = !src || String(src.value) !== spec[1];
+            el.hidden = hide;
+            el.querySelectorAll('input, select, textarea').forEach(function (inp) { inp.disabled = hide; });
+        });
+    }
     function bind(root) {
+        syncWhen(root);
+        root.addEventListener('change', function () { syncWhen(root); });
         root.querySelectorAll('form[data-ipd-action]').forEach(function (form) {
             form.addEventListener('submit', function (ev) {
                 ev.preventDefault();

@@ -152,16 +152,25 @@ require __DIR__ . '/sections/ipd-head.php';
                                 <input type="hidden" name="admission_id" value="<?= (int) $adm['id'] ?>">
                                 <input type="hidden" name="patient_id" value="<?= (int) $adm['patient_id'] ?>">
                                 <input type="hidden" name="slot_id" value="<?= (int) $slot['id'] ?>">
+                                <input type="hidden" name="status" value="2">
                                 <input type="hidden" name="dosage" value="<?= ipd_h($slot['dosage']) ?>">
+                                <button class="hz-btn hz-btn-primary" type="submit">Administered</button>
+                                <p class="hz-ipd-ok"></p>
+                            </form>
+                            <button type="button" class="hz-btn" data-ipd-reveal="#hzMarOther<?= (int) $slot['id'] ?>">Other result</button>
+                            <form id="hzMarOther<?= (int) $slot['id'] ?>" hidden data-ipd-action="../app/api/ipd/mar.php" data-ipd-reload>
+                                <input type="hidden" name="admission_id" value="<?= (int) $adm['id'] ?>">
+                                <input type="hidden" name="patient_id" value="<?= (int) $adm['patient_id'] ?>">
+                                <input type="hidden" name="slot_id" value="<?= (int) $slot['id'] ?>">
+                                <input name="dosage" value="<?= ipd_h($slot['dosage']) ?>" maxlength="40" aria-label="Dose">
                                 <select name="route"><option value="">Route</option><?= ipd_options($cat['route'] ?? [], '') ?></select>
                                 <select name="status">
-                                    <?php foreach ($cat['mar_status'] as $code => $label): if ((int) $code === 1 || (int) $code === 9) continue; ?>
+                                    <?php foreach ($cat['mar_status'] as $code => $label): if (in_array((int) $code, [1, 2, 9], true)) continue; ?>
                                         <option value="<?= (int) $code ?>"><?= ipd_h($label) ?></option>
                                     <?php endforeach; ?>
                                 </select>
-                                <input name="not_given_reason" placeholder="Reason when not given" maxlength="500">
-                                <button class="hz-btn hz-btn-primary" type="submit">Save dose</button>
-                                <p class="hz-ipd-ok"></p>
+                                <input name="not_given_reason" placeholder="Reason when the dose was not given" maxlength="500">
+                                <button class="hz-btn" type="submit">Save result</button>
                             </form>
                         <?php elseif (!empty($slot['not_given_reason'])): ?>
                             <?= ipd_h($slot['not_given_reason']) ?>
@@ -192,6 +201,7 @@ require __DIR__ . '/sections/ipd-head.php';
     <?php elseif ($section === 'observations'): ?>
         <form class="hz-ipd-card" data-ipd-action="../app/api/ipd/observations.php" data-ipd-reload>
             <h2>New observation</h2>
+            <p class="hz-ipd-meta">Measurements are saved in the patient’s vital-sign record for this time. The note is kept with this admission.</p>
             <input type="hidden" name="admission_id" value="<?= (int) $adm['id'] ?>">
             <input type="hidden" name="patient_id" value="<?= (int) $adm['patient_id'] ?>">
             <div class="hz-ipd-grid">
@@ -277,6 +287,7 @@ require __DIR__ . '/sections/ipd-head.php';
                 <label>Delivery
                     <select name="delivery"><?= ipd_options($cat['oxygen_delivery'] ?? [], '') ?></select>
                 </label>
+                <label data-ipd-when="delivery=6">Other method <input name="delivery_other" maxlength="80"></label>
                 <label class="hz-ipd-span">Notes <textarea name="remarks" rows="2"></textarea></label>
             </div>
             <button class="hz-btn hz-btn-primary" type="submit">Save oxygen</button>
@@ -360,8 +371,8 @@ require __DIR__ . '/sections/ipd-head.php';
                     <?php endforeach; ?>
                     </select>
                 </label>
-                <label>Autopsy, required if the patient died
-                    <select name="autopsy"><option value="">Not applicable</option><option value="1">Yes</option><option value="2">No</option></select>
+                <label data-ipd-when="discharge_status=4">Autopsy
+                    <select name="autopsy"><option value="">Choose</option><option value="1">Yes</option><option value="2">No</option></select>
                 </label>
                 <label>Clinical summary <textarea name="clinical_summary" rows="3"></textarea></label>
                 <button type="button" class="hz-btn" data-ipd-reveal="#hzDischargeConfirm">Review discharge</button>
