@@ -15,7 +15,7 @@
  * Reads/writes: nothing.
  */
 
-function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false, bool $nutrition = false, bool $mental = false): array
+function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false, bool $nutrition = false, bool $mental = false, bool $eye = false): array
 {
     /* Nutrition (16 Oct 2026, PLANS/09-nutrition Phase 4): the adult queue, with weight and MUAC in the vitals
        columns, age groups worded for a programme that is mostly children (an under-5 stays here: nutrition
@@ -47,6 +47,14 @@ function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $sv
         return hz_worklist_profile(false, false, true, $svcPretty) + [
             'extra'      => 'api/dn_worklist_extra.php',
             'extraLabel' => 'dental follow-up',
+        ];
+    }
+    /* Primary eye care (service 3): adult triage kept. Chips: campaign, and the worst assessed
+       eye's distance-vision band once item 8 has an answer. Missing eyes are not inferred. */
+    if ($eye && $adult) {
+        return hz_worklist_profile(false, false, true, $svcPretty) + [
+            'extra'      => 'api/eye_worklist_extra.php',
+            'extraLabel' => 'eye care',
         ];
     }
     return $maternity ? [

@@ -1,0 +1,44 @@
+/* Eye-care additions on the shared care shell. Loaded only for service 3, after hearts.css. */
+.hz-eye-card { margin: 14px 0; }
+.hz-eye-group { border: 1px solid var(--hz-border); border-radius: 10px; margin: 0 0 12px; padding: 8px 12px 12px; }
+.hz-eye-group legend { font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--hz-muted); padding: 0 6px; }
+.hz-eye-row { display: grid; grid-template-columns: minmax(180px, 280px) 1fr; gap: 8px 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--hz-border); }
+.hz-eye-group .hz-eye-row:first-of-type { border-top: 0; }
+.hz-eye-tick { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-weight: 600; }
+.hz-eye-tick input { margin-top: 3px; }
+.hz-eye-aff { display: none; flex-wrap: wrap; gap: 6px; }
+.hz-eye-row.is-on .hz-eye-aff { display: flex; }
+.hz-eye-eye { display: flex; gap: 4px; align-items: baseline; margin: 0; padding: 4px 8px; border: 1px solid var(--hz-border); border-radius: 8px; background: #fff; cursor: pointer; }
+.hz-eye-eye:has(input:checked) { background: var(--hz-primary); color: #fff; }
+.hz-eye-eye:has(input:checked) small { color: #fff; }
+.hz-eye-eye small { color: var(--hz-muted); }
+.hz-eye-eye input { position: absolute; opacity: 0; }
+.hz-eye-other { display: none; grid-column: 1 / -1; }
+.hz-eye-row.is-on .hz-eye-other { display: block; }
+.hz-eye-other textarea { margin-top: 4px; }
+.hz-eye-item { padding: 12px 0; border-top: 1px solid var(--hz-border); }
+.hz-eye-q { margin: 0 0 4px; font-weight: 650; }
+.hz-eye-na { margin: 0 0 8px; color: var(--hz-muted); font-size: 12.5px; }
+.hz-eye-item.is-set .hz-eye-na { display: none; }
+.hz-eye-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hz-eye-side { display: block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--hz-muted); margin-bottom: 4px; }
+.hz-eye-note, .hz-eye-hint { margin: 8px 0 0; color: var(--hz-navy); font-size: 12.5px; max-width: 78ch; }
+.hz-eye-hint { margin: 0 0 10px; padding: 9px 11px; border-left: 4px solid var(--hz-primary); background: var(--hz-primary-light); border-radius: 6px; }
+.hz-eye-seg { flex-wrap: wrap; }
+.hz-eye-seg .hz-seg-opt { min-width: 7.5rem; }
+.hz-eye-tx .hz-seg-opt { border: 0; border-right: 1px solid var(--hz-border); background: #fff; font: inherit; }
+.hz-eye-tx .hz-seg-opt[aria-pressed="true"] { background: var(--hz-primary); }
+.hz-eye-tx .hz-seg-opt[aria-pressed="true"] b { color: #fff; }
+.hz-eye-f { margin-top: 12px; }
+.hz-eye-f textarea { min-height: 64px; }
+.hz-eye-state { display: inline-flex; align-items: center; gap: 8px; min-height: 18px; margin-top: 6px; font-size: 12px; font-weight: 650; color: var(--hz-muted); }
+.hz-eye-state:empty { display: none; }
+.hz-eye-state.is-saving { color: var(--hz-muted); }
+.hz-eye-state.is-saved { color: var(--hz-primary); }
+.hz-eye-state.is-error { color: var(--hz-danger); }
+.hz-eye-state .hz-btn { margin-left: 4px; }
+#eyeScreenSlot .hz-scr-retired { display: block !important; }
+@media (max-width: 760px) {
+    .hz-eye-row, .hz-eye-sides { grid-template-columns: 1fr; }
+    .hz-eye-seg .hz-seg-opt { flex: 1 1 46%; }
+}

@@ -100,7 +100,7 @@
 
     // tabs
     var current = window.HZ_RP.tab;
-    var exports = { daily: null, hmis: null, diag: null, dental: null, mental: null };
+    var exports = { daily: null, hmis: null, diag: null, dental: null, mental: null, eye: null };
     function showTab(t) {
         current = t;
         document.querySelectorAll('#hzRpTabs button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t ? 'true' : 'false'); });
@@ -1266,8 +1266,92 @@
         state($('hzMBody'), 'idle', 'Choose a period, then run', 'The register lists every ' + RP.label + ' visit with the programme record beside the diagnosis, medicines and outcome.');
     }
 
+    var eRows = [], eFrom = '', eTo = '', eAvail = true;
+    function eyeCell(x, field) {
+        if (!eAvail) return '<span class="hz-wl-none" title="The eye record could not be read">not known</span>';
+        if (!x || x[field] === null || x[field] === undefined || x[field] === '') return n('');
+        return esc(x[field]);
+    }
+    function runEye() {
+        var from = $('hzEFrom').value, to = $('hzETo').value;
+        if (!from || !to) return msg($('hzEBody'), 'Choose both dates.', true);
+        if (from > to) return msg($('hzEBody'), 'The start date is after the end date.', true);
+        loading($('hzEBody'), 'Reading the eye register'); exports.eye = null; refreshExport();
+        $('hzECaption').textContent = 'Running…'; busy($('hzERun'), true);
+        var qs = '?service=' + RP.service + '&date_from=' + from + '&date_to=' + to;
+        Promise.all([getJSON(API_MOD + 'report_register.php' + qs), getJSON(API_MOD + 'eye_register.php' + qs)])
+            .then(function (res) {
+                var j = res[0], d = res[1];
+                if (j.status !== 'success') throw new Error(j.message || 'Register failed');
+                if (d.status !== 'success') throw new Error(d.message || 'Eye register failed');
+                var eye = d.rows || {};
+                eAvail = !!d.available;
+                eRows = (j.rows || []).map(function (r) {
+                    if (!Array.isArray(r.diagnosis)) r.diagnosis = [];
+                    r.eye = eye[r.client_id + '|' + r.date] || null;
+                    return r;
+                });
+                eFrom = from; eTo = to;
+                paintEye();
+            })
+            .catch(function (e) { state($('hzEBody'), 'err', 'Could not load the eye register', e.message + '. Nothing is shown rather than a partial list.'); $('hzECaption').textContent = 'Failed'; })
+            .then(function () { busy($('hzERun'), false); });
+    }
+    function paintEye() {
+        var period = eFrom === eTo ? fmtD(eFrom) : fmtD(eFrom) + ' to ' + fmtD(eTo);
+        if (!eRows.length) {
+            $('hzECaption').innerHTML = '<b>0</b> visits · ' + esc(period);
+            state($('hzEBody'), 'empty', 'No eye visits in this period', 'Nothing was recorded in the ' + RP.label + ' queue between these dates.');
+            exports.eye = null; refreshExport(); return;
+        }
+        $('hzECaption').innerHTML = '<b>' + eRows.length + '</b> visits · ' + esc(period)
+            + (eAvail ? '' : ' · <span class="hz-badge hz-badge-warning" title="The eye tables could not be read">eye record not known</span>');
+        var h = '<table class="hz-rp-t hz-rp-t-reg"><thead><tr><th>#</th><th>Visit</th><th>Patient</th><th>Age</th><th>Sex</th><th>Context</th><th>Complaints</th><th>Distance RE</th><th>Distance LE</th><th>Pinhole RE</th><th>Pinhole LE</th><th>Near RE</th><th>Near LE</th><th>Diagnosis</th><th>Treatment</th><th>Outcome</th></tr></thead><tbody>';
+        eRows.forEach(function (r, i) {
+            var x = r.eye;
+            var dx = r.diagnosis.map(function (d) { return d.name; }).join('; ');
+            var tx = !x || !eAvail ? eyeCell(x, 'treatment_type') : [x.treatment_type, x.treatment_action].filter(Boolean).map(esc).join('<br>') || n('');
+            var oc = r.outcome ? '<span class="hz-rp-oc is-' + r.outcome + '">' + esc(OUT[r.outcome] || r.outcome) + '</span>' : n('');
+            h += '<tr><td class="hz-rp-n">' + (i + 1) + '</td><td class="hz-rp-nowrap">' + esc(fmtD(r.date)) + '</td>'
+               + '<td><span class="hz-rp-kid">' + esc(r.name) + '</span><span class="hz-rp-kid-id">#' + r.client_id + '</span></td>'
+               + '<td class="hz-rp-nowrap">' + n(ageLbl(r.age_days)) + '</td><td>' + n(r.sex) + '</td>'
+               + '<td>' + eyeCell(x, 'context') + '</td><td>' + eyeCell(x, 'complaints') + '</td>'
+               + '<td>' + eyeCell(x, 'distance_re') + '</td><td>' + eyeCell(x, 'distance_le') + '</td>'
+               + '<td>' + eyeCell(x, 'pinhole_re') + '</td><td>' + eyeCell(x, 'pinhole_le') + '</td>'
+               + '<td>' + eyeCell(x, 'near_re') + '</td><td>' + eyeCell(x, 'near_le') + '</td>'
+               + '<td>' + (dx ? esc(dx) : n('')) + '</td><td>' + tx + '</td><td class="hz-rp-nowrap">' + oc + '</td></tr>';
+        });
+        $('hzEBody').innerHTML = h + '</tbody></table>';
+        var csv = [['#', 'Visit', 'Patient ID', 'Name', 'Age', 'Sex', 'Context', 'Complaints', 'Distance RE', 'Distance LE', 'Pinhole RE', 'Pinhole LE', 'Near RE', 'Near LE', 'Diagnosis', 'Treatment type', 'Treatment action', 'Outcome']];
+        eRows.forEach(function (r, i) {
+            var x = r.eye || {};
+            var known = eAvail;
+            csv.push([i + 1, r.date, r.client_id, r.name, ageLbl(r.age_days) || '', r.sex || '',
+                known ? (x.context || '') : '',
+                known ? (x.complaints || '') : '',
+                known ? (x.distance_re || '') : '',
+                known ? (x.distance_le || '') : '',
+                known ? (x.pinhole_re || '') : '',
+                known ? (x.pinhole_le || '') : '',
+                known ? (x.near_re || '') : '',
+                known ? (x.near_le || '') : '',
+                r.diagnosis.map(function (d) { return d.name; }).join('; '),
+                known ? (x.treatment_type || '') : '',
+                known ? (x.treatment_action || '') : '',
+                r.outcome ? (OUT[r.outcome] || r.outcome) : '']);
+        });
+        exports.eye = { file: RP.file + '-eye-register-' + eFrom + (eFrom === eTo ? '' : '_' + eTo) + '.csv', rows: csv,
+            title: RP.label + ' eye register', meta: 'Service ' + RP.label + ' · ' + period + ' · ' + eRows.length + ' visit' + (eRows.length === 1 ? '' : 's') + (eAvail ? '' : ' · eye record not known') };
+        refreshExport();
+    }
+    if (RP.eye) {
+        $('hzERun').addEventListener('click', runEye);
+        state($('hzEBody'), 'idle', 'Choose a period, then run', 'The register lists every ' + RP.label + ' visit with the eye complaints, vision and treatment beside the diagnosis and outcome.');
+    }
+
     showTab(current);
     if (current === 'daily') runDaily();
     if (current === 'dental' && RP.dental) runDental();
     if (current === 'mental' && RP.mental) runMental();
+    if (current === 'eye' && RP.eye) runEye();
 })();

@@ -13,6 +13,7 @@
  *   nutrition nut_    nut_schema_migrations     db/migrations/nutrition/NNN_slug.php
  *   mental   mh_      mh_schema_migrations      db/migrations/mental/NNN_slug.php
  *   ipd      ipd_     ipd_schema_migrations     db/migrations/ipd/NNN_slug.php
+ *   eye      eye_     eye_schema_migrations     db/migrations/eye/NNN_slug.php
  *
  * Optional keys used by Settings → Database Migrations: label, requires (module ids that
  * must have no pending migration), selftest (true when that module has a read-only self-test).
@@ -32,6 +33,7 @@ class ModuleMigrationModel
         'nutrition' => ['prefix' => 'nut_',  'dir' => 'nutrition', 'label' => 'Nutrition',     'selftest' => true],
         'mental'    => ['prefix' => 'mh_',   'dir' => 'mental',    'label' => 'Mental Health', 'requires' => ['care'], 'selftest' => true],
         'ipd'       => ['prefix' => 'ipd_',  'dir' => 'ipd',       'label' => 'Inpatient',     'requires' => ['care'], 'selftest' => true],
+        'eye'       => ['prefix' => 'eye_',  'dir' => 'eye',       'label' => 'Eye care',      'selftest' => true],
     ];
 
     private PDO $db;

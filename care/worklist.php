@@ -37,7 +37,7 @@ $hz_svc_pretty = $hz_svc_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(
 
 require_once __DIR__ . '/config/worklist-profiles.php';   // hz_worklist_profile(): wording, care page, age groups, vitals per queue
 $hz_nutrition_q = hz_is_nutrition_service($service, $dbh);   // Nutrition (PLANS/09-nutrition): id read by name
-$hz_wl = hz_worklist_profile($hz_maternity, $hz_anc, $hz_adult, $hz_svc_pretty, hz_is_dental_service($service), $hz_nutrition_q, hz_is_mental_service($service));
+$hz_wl = hz_worklist_profile($hz_maternity, $hz_anc, $hz_adult, $hz_svc_pretty, hz_is_dental_service($service), $hz_nutrition_q, hz_is_mental_service($service), hz_is_eye_service($service));
 $hz_module = $hz_maternity ? 'Maternity Module' : ($hz_anc ? 'CPN Module' : ($hz_nutrition_q ? 'Nutrition' : ($hz_adult ? 'OPD Module' : 'PCIME Module')));   // read by sections/navbar.php and sidebar.php
 
 $hz_services = [];

@@ -238,6 +238,23 @@
         return P;
     };
 
+    /* Primary eye care (service 3). The adult profile unchanged, plus the eye delta in
+       care/js/eye-modal.js: structured complaints, an Eye assessment step, consultation context,
+       treatment action and prescribed-to. Host medicines and Dépistage Œil stay as they are. */
+    PROFILES.eye = function (ctx) {
+        var P = PROFILES.adult(ctx);
+        var UI = window.HZ_EYE_UI;
+        if (!UI) throw new Error('care-profiles.js: the eye profile needs js/eye-modal.js.');
+        var adultTodo = P.todo;
+        P.doneText = 'Vitals, complaint, diagnosis, outcome and the eye record are recorded.';
+        P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
+        P.extend = function (x) { UI.extend(x, ctx); };
+        P.stepIcons = UI.stepIcons;
+        P.gateRange = function (total) { return [3, Math.max(3, total - 2)]; };
+        P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
+        return P;
+    };
+
     /* Inpatient is not a queue service. This profile is used only when opd-adult.php is opened
        for a linked admission (?ipd=). Step 4 is labelled Inpatient. Other services keep Screening. */
     PROFILES.inpatient = function (ctx) {

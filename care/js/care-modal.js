@@ -1,8 +1,9 @@
 // Lives in care/js/ since 13 Sep 2026 (was pcmi/js/). Shared care modal for pcmi.php, pcmi-red.php, pcmi-yellow.php and, since 11 Sep
 // 2026, opd/opd-adult.php. Config comes from window.HZ_CARE.
 //
-// Five profiles, chosen by HZ.profile — 'imci' (default, the three PCIME pages), 'adult' (opd-adult.php),
-// 'anc' (cpn.php), 'maternity' (maternity.php), 'dental' (opd-adult.php for Dentistry, 14 Oct 2026).
+// Profiles, chosen by HZ.profile — 'imci' (default, the three PCIME pages), 'adult' (opd-adult.php),
+// 'anc' (cpn.php), 'maternity' (maternity.php), 'dental', 'nutrition', 'mental', 'inpatient', and 'eye'
+// (opd-adult.php for service 3). Eye assessment is kept in the step bar only when that button exists.
 // Optional profile hooks, all absent on the first four (so they behave exactly as before):
 // P.extend(ctx) adds steps after the shared ones exist · P.stepIcons · P.gateRange(total) ·
 // P.invoiceNote(line) · P.overviewRows(dl, none) · P.bpOptionalUnder5 · P.referToNutrition (false hides the
@@ -184,9 +185,11 @@
        Diagnosis. Any other top-level link (a service-specific step) is not shown. */
     function enforceSharedTabs(nav) {
         var order = [
-            'nav-overview-tab', 'nav-vital-sign-tab', 'nav-triage-tab', 'nav-imci-tab',
-            'nav-consult-tab', 'nav-exam-tab', 'nav-diag-tab', 'nav-treat-tab', 'nav-hospital-tab'
+            'nav-overview-tab', 'nav-vital-sign-tab', 'nav-triage-tab'
         ];
+        /* Eye assessment exists only when the eye profile added it. Other services have no such button. */
+        if (document.getElementById('nav-eye-assess-tab')) order.push('nav-eye-assess-tab');
+        order.push('nav-imci-tab', 'nav-consult-tab', 'nav-exam-tab', 'nav-diag-tab', 'nav-treat-tab', 'nav-hospital-tab');
         var keep = {};
         order.forEach(function (id) { keep[id] = 1; });
         keep['nav-notes-tab'] = 1;

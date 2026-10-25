@@ -109,7 +109,9 @@ try {
 	$hz_sn = $dbh->prepare("SELECT service FROM services WHERE id = ?");
 	$hz_sn->execute([$service]);
 	$hz_svc_url_name = (string) $hz_sn->fetchColumn();
+	$hz_svc_label = hz_service_label($service, $hz_svc_url_name);
 } catch (Throwable $e) { /* the sidebar title falls back to 'OPD' */ }
+if (!isset($hz_svc_label)) $hz_svc_label = $hz_svc_url_name;
 if (!empty($code)) {
 	try {
 		$hz_qs = $dbh->prepare("SELECT c.service_id, s.service
@@ -146,6 +148,13 @@ if ($hz_mental) {
 	$hz_mh_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/mh-catalogue.json'), true);
 	if (!is_array($hz_mh_catalogue)) $hz_mental = false;
 }
+/* Primary eye care (service 3): same page, profile 'eye'. The host service name stays OPHTALMOLOGY. */
+$hz_eye = hz_is_eye_service($service);
+$hz_eye_catalogue = null;
+if ($hz_eye) {
+	$hz_eye_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/eye-catalogue.json'), true);
+	if (!is_array($hz_eye_catalogue)) $hz_eye = false;
+}
 /* Inpatient has no services.id. The Screening label becomes Inpatient only when this
    consultation was opened from a stay that belongs to the patient on the page. */
 $hz_ipd = false;
@@ -165,8 +174,9 @@ if ($hz_ipd_id > 0 && !empty($code)) {
 }
 $hz_ipd_catalogue = $hz_ipd ? json_decode((string) @file_get_contents(__DIR__ . '/../care/config/ipd-catalogue.json'), true) : null;
 if ($hz_ipd && !is_array($hz_ipd_catalogue)) $hz_ipd = false;
+$hz_eye_ui = $hz_eye && !$hz_ipd;
 $hz_module = 'OPD Module';
-$hz_wl = ['title' => ($hz_svc_url_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_url_name))) : 'OPD') . ' worklist'];
+$hz_wl = ['title' => ($hz_svc_label !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_label))) : 'OPD') . ' worklist'];
 $date_opd = $date;
 
 /* One screening group = one radio set. Ids, names and the onclick handler
@@ -213,6 +223,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="../care/css/hearts.css?v=123"> <!-- v123: retired screening groups stay out of the care modal -->
 	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=2"><?php endif; ?>
 	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=1"><?php endif; ?>
+	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=1"><?php endif; ?>
 	<?php if ($hz_ipd): ?><link rel="stylesheet" href="../care/css/ipd.css?v=2"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -381,7 +392,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						<?php
 						/* The pill names the service in the URL, and warns from THIS date's
 						   queue rows rather than from getClientInfo()'s undated row. */
-						$hz_pill = $hz_svc_url_name !== '' ? htmlspecialchars($hz_svc_url_name) : $service_name;
+						$hz_pill = $hz_svc_label !== '' ? htmlspecialchars($hz_svc_label) : $service_name;
 						if (empty($code) || $hz_in_queue || (!$hz_queued && $client['service_id'] == $_GET['service'])) {
 							echo $hz_pill;
 						} elseif ($hz_queued) {
@@ -725,6 +736,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 
 				<?php if ($hz_dental) require __DIR__ . '/sections/dental.php'; ?>
 				<?php if ($hz_mental) require __DIR__ . '/sections/mental-health.php'; ?>
+				<?php if ($hz_eye_ui) require __DIR__ . '/sections/eye.php'; ?>
 				<?php if ($hz_ipd) require __DIR__ . '/../care/sections/ipd-tab.php'; ?>
 
 				<!-- ===== Care modal ===== -->
@@ -744,10 +756,10 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</div>
 				<?php
 				$hz_care = [
-					'profile'     => $hz_ipd ? 'inpatient' : ($hz_mental ? 'mental' : ($hz_dental ? 'dental' : 'adult')),
+					'profile'     => $hz_ipd ? 'inpatient' : ($hz_eye_ui ? 'eye' : ($hz_mental ? 'mental' : ($hz_dental ? 'dental' : 'adult'))),
 					'clientId'    => (int) $code,
 					'service'     => (int) $service,
-					'serviceName' => $hz_svc_url_name !== '' ? $hz_svc_url_name : $service_name,
+					'serviceName' => $hz_svc_label !== '' ? $hz_svc_label : $service_name,
 					'date'        => $date,
 					'insurance'   => $insu ?? '',
 					'ageYears'    => $hz_years,                                   // as of the visit date, parsed like the worklist
@@ -773,18 +785,22 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script>window.HZ_DN_CATALOGUE = <?= json_encode($hz_dn_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<?php endif; ?>
 				<script src="../care/js/care-rules.js?v=3"></script>
-				<script src="../care/js/care-profiles.js?v=5"></script>
+				<script src="../care/js/care-profiles.js?v=6"></script>
 				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=2"></script><?php endif; ?>
 				<?php if ($hz_mental): ?>
 				<script>window.HZ_MH_CATALOGUE = <?= json_encode($hz_mh_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<script src="../care/js/mental-modal.js?v=1"></script>
+				<?php endif; ?>
+				<?php if ($hz_eye_ui): ?>
+				<script>window.HZ_EYE_CATALOGUE = <?= json_encode($hz_eye_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+				<script src="../care/js/eye-modal.js?v=1"></script>
 				<?php endif; ?>
 				<?php if ($hz_ipd): ?>
 				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
 				<script src="../care/js/ipd-app.js?v=2"></script>
 				<script src="../care/js/ipd-modal.js?v=1"></script>
 				<?php endif; ?>
-				<script src="../care/js/care-modal.js?v=38"></script>
+				<script src="../care/js/care-modal.js?v=40"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->
