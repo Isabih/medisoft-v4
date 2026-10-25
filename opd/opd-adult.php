@@ -139,6 +139,13 @@ if ($hz_dental) {
 	$hz_dn_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/dn-catalogue.json'), true);
 	if (!is_array($hz_dn_catalogue)) $hz_dental = false;   // no catalogue: fall back to the adult profile rather than half a dental one
 }
+/* Mental Health (service 11): same page, profile 'mental'. Tab 4 is labelled Mental Health Records. */
+$hz_mental = hz_is_mental_service($service);
+$hz_mh_catalogue = null;
+if ($hz_mental) {
+	$hz_mh_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/mh-catalogue.json'), true);
+	if (!is_array($hz_mh_catalogue)) $hz_mental = false;
+}
 $hz_module = 'OPD Module';
 $hz_wl = ['title' => ($hz_svc_url_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_url_name))) : 'OPD') . ' worklist'];
 $date_opd = $date;
@@ -186,6 +193,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="../css/consultation.css">
 	<link rel="stylesheet" href="../care/css/hearts.css?v=123"> <!-- v123: retired screening groups stay out of the care modal -->
 	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=2"><?php endif; ?>
+	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=1"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
@@ -696,6 +704,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</script>
 
 				<?php if ($hz_dental) require __DIR__ . '/sections/dental.php'; ?>
+				<?php if ($hz_mental) require __DIR__ . '/sections/mental-health.php'; ?>
 
 				<!-- ===== Care modal ===== -->
 				<div class="hz-care" id="hzCare" hidden>
@@ -714,7 +723,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</div>
 				<?php
 				$hz_care = [
-					'profile'     => $hz_dental ? 'dental' : 'adult',
+					'profile'     => $hz_mental ? 'mental' : ($hz_dental ? 'dental' : 'adult'),
 					'clientId'    => (int) $code,
 					'service'     => (int) $service,
 					'serviceName' => $hz_svc_url_name !== '' ? $hz_svc_url_name : $service_name,
@@ -728,7 +737,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					// rulesLabel is left unset: sections/patient.php already prints the same badge in the header
 					'autoOpen'    => !empty($code),
 					'imciFirst'   => 'v-GroupName0Div',
-					'assessTitle' => $hz_dental ? 'Dental Records' : 'Screening',
+					'assessTitle' => $hz_mental ? 'Mental Health Records' : ($hz_dental ? 'Dental Records' : 'Screening'),
 					'api'         => '../care/api/',
 					'worklist'    => '../care/worklist.php',
 					'imciSections' => [
@@ -741,9 +750,13 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<?php if ($hz_dental): ?>
 				<script>window.HZ_DN_CATALOGUE = <?= json_encode($hz_dn_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<?php endif; ?>
-				<script src="../care/js/care-rules.js?v=2"></script>
-				<script src="../care/js/care-profiles.js?v=3"></script>
+				<script src="../care/js/care-rules.js?v=3"></script>
+				<script src="../care/js/care-profiles.js?v=4"></script>
 				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=2"></script><?php endif; ?>
+				<?php if ($hz_mental): ?>
+				<script>window.HZ_MH_CATALOGUE = <?= json_encode($hz_mh_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+				<script src="../care/js/mental-modal.js?v=1"></script>
+				<?php endif; ?>
 				<script src="../care/js/care-modal.js?v=38"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->

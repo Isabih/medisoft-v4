@@ -15,7 +15,7 @@
  * Reads/writes: nothing.
  */
 
-function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false, bool $nutrition = false): array
+function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false, bool $nutrition = false, bool $mental = false): array
 {
     /* Nutrition (16 Oct 2026, PLANS/09-nutrition Phase 4): the adult queue, with weight and MUAC in the vitals
        columns, age groups worded for a programme that is mostly children (an under-5 stays here: nutrition
@@ -34,6 +34,15 @@ function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $sv
     /* Dentistry (14 Oct 2026, PLANS/08-dental §6 phase 4): the adult profile unchanged (adult triage
        kept) + 'extra', a read-only endpoint whose per-patient chips (new / follow-up, next RDV) the
        worklist merges client-side, so api/worklist.php is untouched. */
+    /* Mental Health (service 11): adult triage kept. Chips come from a read-only endpoint.
+       Defaulter day counts are not applied. */
+    if ($mental && $adult) {
+        return hz_worklist_profile(false, false, true, $svcPretty) + [
+            'extra'         => 'api/mh_worklist_extra.php',
+            'extraLabel'    => 'mental health programme',
+            'programmePage' => 'mh-programme.php',
+        ];
+    }
     if ($dental && $adult) {
         return hz_worklist_profile(false, false, true, $svcPretty) + [
             'extra'      => 'api/dn_worklist_extra.php',

@@ -221,5 +221,22 @@
         return P;
     };
 
+    /* Mental Health (service 11). The adult profile unchanged. Programme sections are an internal
+       sidebar inside tab 4 (labelled Mental Health Records), built by care/js/mental-modal.js.
+       No extra top-level tab. The vitals gate stays the adult one: positions 3–10. */
+    PROFILES.mental = function (ctx) {
+        var P = PROFILES.adult(ctx);
+        var UI = window.HZ_MH_UI;
+        if (!UI) throw new Error('care-profiles.js: the mental profile needs js/mental-modal.js.');
+        var adultTodo = P.todo;
+        P.assessRow = 'Mental Health Records';
+        P.doneText = 'Vitals, complaint, fever history, diagnosis and outcome are recorded.';
+        P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
+        P.extend = function (x) { UI.extend(x, ctx); };
+        P.gateRange = function () { return [3, 10]; };
+        P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
+        return P;
+    };
+
     window.HZ_CARE_PROFILES = PROFILES;
 })();

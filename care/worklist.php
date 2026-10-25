@@ -37,7 +37,7 @@ $hz_svc_pretty = $hz_svc_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(
 
 require_once __DIR__ . '/config/worklist-profiles.php';   // hz_worklist_profile(): wording, care page, age groups, vitals per queue
 $hz_nutrition_q = hz_is_nutrition_service($service, $dbh);   // Nutrition (PLANS/09-nutrition): id read by name
-$hz_wl = hz_worklist_profile($hz_maternity, $hz_anc, $hz_adult, $hz_svc_pretty, hz_is_dental_service($service), $hz_nutrition_q);
+$hz_wl = hz_worklist_profile($hz_maternity, $hz_anc, $hz_adult, $hz_svc_pretty, hz_is_dental_service($service), $hz_nutrition_q, hz_is_mental_service($service));
 $hz_module = $hz_maternity ? 'Maternity Module' : ($hz_anc ? 'CPN Module' : ($hz_nutrition_q ? 'Nutrition' : ($hz_adult ? 'OPD Module' : 'PCIME Module')));   // read by sections/navbar.php and sidebar.php
 
 $hz_services = [];
@@ -87,6 +87,9 @@ try {
                             <button type="button" data-s="triage" class="is-on"><svg class="hz-wl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M5.6 10h8.8M8 15h4"/></svg><span>Sickest first</span></button>
                             <button type="button" data-s="queue"><svg class="hz-wl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.4h9.4M7 10h9.4M7 14.6h9.4M3.6 5.4h.01M3.6 10h.01M3.6 14.6h.01"/></svg><span>Queue order</span></button>
                         </div>
+                        <?php if (!empty($hz_wl['programmePage'])): ?>
+                        <a class="hz-btn" href="<?= htmlspecialchars($hz_wl['programmePage']) ?>?service=<?= (int) $service ?>">Programme</a>
+                        <?php endif; ?>
                         <button type="button" class="hz-btn" id="hzWlToday">Today</button>
                         <button type="button" class="hz-btn hz-btn-primary" id="hzWlRefresh">
                             <i class="fas fa-sync-alt"></i> Refresh

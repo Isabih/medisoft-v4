@@ -270,6 +270,28 @@ function hz_is_dental_service($service)
     return in_array((int) $service, HZ_DENTAL_SERVICES, true);
 }
 
+/** Mental Health (service 11). Same adult page, care-modal profile 'mental'. */
+const HZ_MENTAL_SERVICES = [11];
+
+function hz_is_mental_service($service)
+{
+    return in_array((int) $service, HZ_MENTAL_SERVICES, true);
+}
+
+/** Eye-care (service 3). The host names it OPHTALMOLOGY; screens say Eye-care. */
+const HZ_EYE_SERVICES = [3];
+
+function hz_is_eye_service($service)
+{
+    return in_array((int) $service, HZ_EYE_SERVICES, true);
+}
+
+/** The name a screen shows: the host's own, except Eye-care. Display only. */
+function hz_service_label($serviceId, $hostName)
+{
+    return hz_is_eye_service($serviceId) ? 'Eye-care' : (string) $hostName;
+}
+
 /**
  * Nutrition (16 Oct 2026, PLANS/09-nutrition): an adult-page service (above: id 18 is already routed to
  * opd/opd-adult.php) with the care modal's 'nutrition' profile, the nutrition worklist chips and the

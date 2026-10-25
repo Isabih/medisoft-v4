@@ -9,8 +9,8 @@
  */
 class VisitHistoryModel
 {
-    /** Services allowed to write history. Dentistry today; mental health (11) joins when its profile ships. */
-    const SERVICES = [9];
+    /** Services allowed to write history. Dentistry (9) and Mental Health (11) share this table. */
+    const SERVICES = [9, 11];
 
     const FIELDS = [
         'history_present_illness'  => 'text',

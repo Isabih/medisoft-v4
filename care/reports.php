@@ -16,7 +16,7 @@ if (isset($_SESSION['timeout']) && (time() - $_SESSION['timeout']) > $idletime) 
 $_SESSION['timeout'] = time();
 
 $date = date('Y-m-d');
-$tab  = isset($_GET['tab']) && in_array($_GET['tab'], ['daily', 'hmis', 'diag', 'dental'], true) ? $_GET['tab'] : 'daily';
+$tab  = isset($_GET['tab']) && in_array($_GET['tab'], ['daily', 'hmis', 'diag', 'dental', 'mental'], true) ? $_GET['tab'] : 'daily';
 
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
@@ -68,6 +68,15 @@ if ($hz_dental) {
 } elseif ($tab === 'dental') {
     $tab = 'daily';
 }
+/* Mental Health register only. No HMIS section until the programme defines one (decision D12). */
+$hz_mental = $hz_adult && hz_is_mental_service($service);
+if ($hz_mental) {
+    $hz_rp['mental'] = true;
+    $hz_rp['sub']['mental'] = 'Mental health register';
+    $hz_rp['tabtitle']['mental'] = 'Every mental health visit with the programme record';
+} elseif ($tab === 'mental') {
+    $tab = 'daily';
+}
 $hz_wl = ['title' => $hz_adult ? $hz_svc_pretty . ' worklist' : 'IMCI worklist'];   // sidebar link title
 $hz_module = $hz_adult ? 'OPD Module' : 'PCIME Module';                            // navbar / sidebar
 $hz_nav_title = 'Reports';                                                          // navbar page name
@@ -117,6 +126,10 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                         <?php if ($hz_dental): ?>
                         <button type="button" data-t="dental" role="tab" aria-selected="false" title="<?= htmlspecialchars($hz_rp['tabtitle']['dental']) ?>">
                             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5c-1.7 0-3 1.4-3 3.4 0 2.5 1 4.2 1.7 6.7.4 1.7.8 3.4 1.9 3.4 1.3 0 1.2-2.8 1.9-4.2.3-.7 1.3-.7 1.7 0 .7 1.4.6 4.2 1.9 4.2 1.1 0 1.5-1.7 1.9-3.4.7-2.5 1.7-4.2 1.7-6.7 0-2-1.3-3.4-3-3.4-1.5 0-2.4.8-4.2.8S7.5 3.5 6 3.5z"/></svg><span>Dental register</span></button>
+                        <?php endif; ?>
+                        <?php if ($hz_mental): ?>
+                        <button type="button" data-t="mental" role="tab" aria-selected="false" title="<?= htmlspecialchars($hz_rp['tabtitle']['mental']) ?>">
+                            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="2.4"/><path d="M4.5 16.5c.6-2.4 2.6-3.8 5.5-3.8s4.9 1.4 5.5 3.8"/></svg><span>Mental health register</span></button>
                         <?php endif; ?>
                     </nav>
                     <p class="hz-rp-h1-sub" id="hzRpSub" hidden></p>
@@ -220,6 +233,29 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                         <div class="hz-rp-scroll" id="hzNBody"></div>
                     </div>
                     <p class="hz-rp-note">One line per visit in the <?= htmlspecialchars($hz_rp['label']) ?> queue. Patient, age, catchment, final diagnosis, medicines and outcome are the daily register's; New / follow-up comes from the queue (an earlier <?= htmlspecialchars($hz_rp['label']) ?> visit); dental acts are the act lines on the visit's bill, with the teeth recorded on each (removed lines are struck through). A dash means not recorded or not known, never zero. There is no dental HMIS tab yet: the Dentistry HMIS section has not been established.</p>
+                </section>
+                <?php endif; ?>
+
+                <?php if ($hz_mental): ?>
+                <section class="hz-rp-panel" data-p="mental" hidden>
+                    <div class="hz-rp-bar">
+                        <div class="hz-rp-fld">
+                            <span class="hz-rp-fld-l">Period</span>
+                            <div class="hz-rp-fld-c">
+                                <label class="hz-wl-date"><span>From</span><input type="date" id="hzMFrom" value="<?= $date ?>"></label>
+                                <span class="hz-rp-to">to</span>
+                                <label class="hz-wl-date"><span>To</span><input type="date" id="hzMTo" value="<?= $date ?>"></label>
+                            </div>
+                        </div>
+                        <button type="button" class="hz-btn hz-btn-primary hz-rp-run" id="hzMRun"><i class="fas fa-play"></i> Run report</button>
+                    </div>
+                    <div class="hz-wl-panel hz-rp-block">
+                        <div class="hz-wl-listhead">
+                            <span class="hz-rp-cap" id="hzMCaption">Choose a period, then run the register</span>
+                        </div>
+                        <div class="hz-rp-scroll" id="hzMBody"></div>
+                    </div>
+                    <p class="hz-rp-note">One line per Mental Health visit. Patient, diagnosis, medicines and outcome come from the daily register. Programme status, classification, PHQ-9, treatment and the next appointment come from the programme record. A dash means not recorded. There is no Mental Health HMIS section.</p>
                 </section>
                 <?php endif; ?>
 
@@ -357,6 +393,6 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
     </div>
 
     <script>window.HZ_RP = { user: <?= json_encode($hz_user, JSON_UNESCAPED_UNICODE) ?>, profile: <?= json_encode($hz_rp, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, tab: <?= json_encode($tab) ?> };</script>
-    <script src="js/reports.js?v=2"></script>
+    <script src="js/reports.js?v=3"></script>
 </body>
 </html>

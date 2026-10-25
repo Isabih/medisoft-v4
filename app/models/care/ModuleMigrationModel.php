@@ -10,6 +10,7 @@
  *   module   prefix   ledger                    migrations
  *   dental   dn_      dn_schema_migrations      db/migrations/dental/NNN_slug.php
  *   care     care_    care_schema_migrations    db/migrations/care/NNN_slug.php
+ *   mental   mh_      mh_schema_migrations      db/migrations/mental/NNN_slug.php
  *
  * Boundary guard (spec §6 phase 1 "boundary guard on dn_"): every statement run through exec()
  * must name only objects that start with the module prefix; anything else aborts the run. So a
@@ -24,6 +25,7 @@ class ModuleMigrationModel
         'dental'    => ['prefix' => 'dn_',   'dir' => 'dental'],
         'care'      => ['prefix' => 'care_', 'dir' => 'care'],
         'nutrition' => ['prefix' => 'nut_',  'dir' => 'nutrition'],   // 16 Oct 2026, PLANS/09-nutrition
+        'mental'    => ['prefix' => 'mh_',   'dir' => 'mental'],      // 25 Oct 2026, PLANS/06-mental-health
     ];
 
     private PDO $db;
