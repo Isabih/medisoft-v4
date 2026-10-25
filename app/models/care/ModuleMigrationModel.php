@@ -21,8 +21,9 @@
 class ModuleMigrationModel
 {
     const MODULES = [
-        'dental' => ['prefix' => 'dn_',   'dir' => 'dental'],
-        'care'   => ['prefix' => 'care_', 'dir' => 'care'],
+        'dental'    => ['prefix' => 'dn_',   'dir' => 'dental'],
+        'care'      => ['prefix' => 'care_', 'dir' => 'care'],
+        'nutrition' => ['prefix' => 'nut_',  'dir' => 'nutrition'],   // 16 Oct 2026, PLANS/09-nutrition
     ];
 
     private PDO $db;

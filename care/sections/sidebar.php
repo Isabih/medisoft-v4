@@ -20,9 +20,31 @@ $hz_pcmi  = $hz_shell;   // old name, still read by a few pages
 $hz_sb_adult     = isset($hz_adult) && $hz_adult;
 $hz_sb_anc       = isset($hz_anc) && $hz_anc;
 $hz_sb_maternity = isset($hz_maternity) && $hz_maternity;
+/* Nutrition (PLANS/09-nutrition): its own pages ($hz_nutrition) and its queue / consultation page (an adult-page
+   service whose id is read by name, hz_is_nutrition_service) share one menu. */
+$hz_sb_nut_id    = function_exists('hz_nutrition_service_id') ? hz_nutrition_service_id() : null;
+$hz_sb_nutrition = (isset($hz_nutrition) && $hz_nutrition) || ($hz_sb_adult && $hz_sb_nut_id !== null && (int) $service === $hz_sb_nut_id);
 
 /* ---- the menu, per module ---------------------------------------------------------------- */
-if ($hz_sb_maternity) {           // 6 Oct 2026: one Maternity menu, one page per job (Festus)
+if ($hz_sb_nutrition) {           // 15-16 Oct 2026: the nutrition programme (PLANS/09-nutrition, Phase 3)
+    $hz_sb_items = $hz_sb_nut_id !== null
+        ? [['href' => $hz_pcmi . 'worklist.php?service=' . $hz_sb_nut_id, 'icon' => 'worklist', 'text' => 'Today&rsquo;s queue', 'active' => $hz_page === 'worklist.php' || $hz_page === 'opd-adult.php']]
+        : [];
+    $hz_sb = [
+        'brand'    => 'Nutrition',
+        'sections' => [[
+            'label' => 'Nutrition', 'id' => 'hzNutNav',
+            'items' => array_merge($hz_sb_items, [
+                ['href' => $hz_pcmi . 'nut-programme.php', 'icon' => 'calendar',  'text' => 'Programme',              'active' => in_array($hz_page, ['nut-programme.php', 'nut-patient.php'], true)],
+                ['href' => $hz_pcmi . 'nut-growth.php',    'icon' => 'dashboard', 'text' => 'Growth monitoring',      'active' => $hz_page === 'nut-growth.php'],
+                ['href' => $hz_pcmi . 'nut-reports.php',   'icon' => 'report',    'text' => 'Register &amp; reports', 'active' => $hz_page === 'nut-reports.php'],
+            ], $hz_sb_nut_id !== null ? [   // the shell's daily register of the queue, as every adult queue has
+                ['href' => $hz_pcmi . 'reports.php?service=' . $hz_sb_nut_id, 'icon' => 'report', 'text' => 'Daily register', 'active' => $hz_page === 'reports.php'],
+            ] : []),
+        ]],
+        'links' => ['services', 'reception', 'kwivuza'],
+    ];
+} elseif ($hz_sb_maternity) {           // 6 Oct 2026: one Maternity menu, one page per job (Festus)
     $hz_sb_link = isset($hz_wl_link) ? $hz_wl_link : ($hz_pcmi . 'worklist.php?service=5');
     $hz_sb = [
         'brand'    => 'Maternity',

@@ -408,6 +408,14 @@
     function extraCell(r) {
         if (!WL.extra || extra.date !== dateEl.value) return '';
         var x = extra.rows[r.client_id]; if (!x) return '';
+        /* Nutrition (16 Oct 2026, PLANS/09-nutrition): a row may carry ready chips {text, cls, title}; cls is one of
+           the hz-badge colours. Dentistry rows carry no chips and keep the branch below. */
+        if (Array.isArray(x.chips)) {
+            return x.chips.length ? '<span class="hz-wl-xchips">' + x.chips.map(function (c) {
+                var cls = /^(info|muted|success|warning|danger)$/.test(c.cls) ? c.cls : 'muted';
+                return '<span class="hz-badge hz-badge-' + cls + '"' + (c.title ? ' title="' + esc(c.title) + '"' : '') + '>' + esc(c.text) + '</span>';
+            }).join('') + '</span>' : '';
+        }
         var out = x.kind === 'followup'
             ? '<span class="hz-badge hz-badge-info" title="Last ' + esc(WL.label) + ' visit ' + esc(x.previous_visit || '') + '">Follow-up</span>'
             : '<span class="hz-badge hz-badge-muted" title="No earlier ' + esc(WL.label) + ' visit on record">New</span>';

@@ -175,7 +175,6 @@ $ROOT = $ORIGIN . (substr($PHP_BASE, 0, 1) === '/' ? $PHP_BASE : ('/' . $PHP_BAS
         .status-box.error { background: #f8d7da; color: #721c24; }
         .status-box.warning { background: #fff3cd; color: #856404; }
     </style>
-<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
     <div class="registration-container">

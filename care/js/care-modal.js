@@ -5,7 +5,8 @@
 // 'anc' (cpn.php), 'maternity' (maternity.php), 'dental' (opd-adult.php for Dentistry, 14 Oct 2026).
 // Optional profile hooks, all absent on the first four (so they behave exactly as before):
 // P.extend(ctx) adds steps after the shared ones exist · P.stepIcons · P.gateRange(total) ·
-// P.invoiceNote(line) · P.overviewRows(dl, none). Since 7 Oct 2026 (code quality pass) the profiles live in
+// P.invoiceNote(line) · P.overviewRows(dl, none) · P.bpOptionalUnder5 · P.referToNutrition (false hides the
+// Overview's "Refer to nutrition" action; 'nutrition' profile, 16 Oct 2026). Since 7 Oct 2026 (code quality pass) the profiles live in
 // js/care-profiles.js and the clinical limits in js/care-rules.js; both load before this file. Everything
 // that differs between the profiles is looked up through the P object; nothing else in this file tests
 // the profile.
@@ -642,7 +643,7 @@
             if (!recheck()) { setState('Fix the values in red', 'is-bad'); return; }
             var need = [2, 3, 27, 28, 29, 20, 30];
             var under5 = (ageYears !== null && ageYears < 5);
-            if (!(HZ.service === 7 && under5)) need = need.concat([11, 12]);
+            if (!((HZ.service === 7 || P.bpOptionalUnder5) && under5)) need = need.concat([11, 12]);   // nutrition profile: as PCIME (16 Oct 2026)
             var vals = [], missing = [];
             need.forEach(function (id) {
                 var inp = grid.querySelector('[data-vital-id="' + id + '"]');
@@ -1209,7 +1210,14 @@
                       flags.map(function (f) { return '<span><em>' + esc2(f[0]) + '</em> ' + esc2(f[1]) + '</span>'; }).join('') + '</div>'
                   : '') +
                 '<div class="hz-ov-now">' +
-                  '<div class="hz-ov-nh"><span>This visit</span><i>' + esc(HZ.date) + '</i></div>' +
+                  '<div class="hz-ov-nh"><span>This visit</span><i>' + esc(HZ.date) + '</i>' +
+                    /* "Refer to nutrition" (PLANS/09-nutrition §2.7, D7, 16 Oct 2026): every profile but nutrition's own. Opens the
+                       referral form in a new tab (this consultation stays open); it writes a referral, never an enrolment. */
+                    (HZ.clientId && P.referToNutrition !== false
+                      ? '<a class="hz-btn hz-btn-sm hz-ov-refer" style="margin-left:auto" target="_blank" rel="noopener" title="Write a referral to the nutrition programme (opens in a new tab)" href="' +
+                        esc(String(HZ.api).replace(/api\/?$/, '') + 'nut-patient.php?patient_id=' + encodeURIComponent(HZ.clientId) + '&tab=referral&from=' + encodeURIComponent(HZ.service)) +
+                        '">Refer to nutrition</a>'
+                      : '') + '</div>' +
                   '<dl class="hz-ov-dl">' +
                     dl('Vitals', vitalsLine, 'hz-ov-vit') +
                     dl('Complaint', comps === null ? none('\u2013') : (comps.length ? comps.map(esc2).join(dot) : none('none recorded'))) +

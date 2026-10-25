@@ -200,5 +200,26 @@
         return P;
     };
 
+    /* Nutrition (service resolved by name, 16 Oct 2026, PLANS/09-nutrition Phase 3). The adult profile unchanged
+       (same screening, IITT limits, outcome), plus the nutrition delta built by care/js/nut-modal.js
+       (window.HZ_NUT_UI) through the same optional hooks as dental: Programme, Anthropometry and Follow-up
+       steps, distribution details under Treatment, discharge under Outcome. bpOptionalUnder5: a child seen
+       on a nutrition visit saves vitals without blood pressure, as PCIME does (care-modal.js Vitals step). */
+    PROFILES.nutrition = function (ctx) {
+        var P = PROFILES.adult(ctx);
+        var UI = window.HZ_NUT_UI;
+        if (!UI) throw new Error('care-profiles.js: the nutrition profile needs js/nut-modal.js.');
+        var adultTodo = P.todo;
+        P.doneText = 'Vitals, complaint, diagnosis, outcome and the nutrition follow-up are recorded.';
+        P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
+        P.extend = function (x) { UI.extend(x, ctx); };
+        P.stepIcons = UI.stepIcons;
+        P.gateRange = function (total) { return [3, total - 2]; };
+        P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
+        P.bpOptionalUnder5 = true;
+        P.referToNutrition = false;   // the generic "Refer to nutrition" action is for the other profiles
+        return P;
+    };
+
     window.HZ_CARE_PROFILES = PROFILES;
 })();

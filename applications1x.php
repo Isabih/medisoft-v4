@@ -116,6 +116,8 @@ function hzl_service_icon(string $title): string
         'DENTISTRY'        => 'M6 2.8c1.1 0 1.6.6 4 .6s2.9-.6 4-.6c1.4 0 2.2 1.2 2.2 3 0 2.6-1.1 4-1.6 6-.4 1.6-.5 5.2-2 5.2-1.4 0-1.2-4.4-2.6-4.4s-1.2 4.4-2.6 4.4c-1.5 0-1.6-3.6-2-5.2-.5-2-1.6-3.4-1.6-6 0-1.8.8-3 2.2-3',
         // Heart with a pulse line through it -- the HEARTS360 hypertension/diabetes module.
         'NCDs'             => 'M10 17.2 3.6 10.8A3.9 3.9 0 0 1 9.1 5.3l.9.9.9-.9a3.9 3.9 0 0 1 5.5 5.5ZM4.2 10.6h3l1.2-2.2 1.8 4 1.4-2.6h3.8',
+        // Apple with a stalk -- the nutrition programme.
+        'NUTRITION'        => 'M10 6.4c-1.1-1-4.7-1.3-5.4 2.3-.7 3.4 1.6 7.9 3.6 7.9.8 0 1.1-.4 1.8-.4s1 .4 1.8.4c2 0 4.3-4.5 3.6-7.9-.7-3.6-4.3-3.3-5.4-2.3ZM10 6.4c0-1.7.7-2.9 2.2-3.5',
         'MENTAL HEALTH'    => 'M10 3.4c-2.4 0-3.6 1.5-3.6 3 0 .5-1.2 1-1.2 2.4 0 1 .7 1.4.7 2.1 0 1.7 1.6 2.5 1.6 3.5v2.2h5v-2.2c0-1 1.6-1.8 1.6-3.5 0-.7.7-1.1.7-2.1 0-1.4-1.2-1.9-1.2-2.4 0-1.5-1.2-3-3.6-3M10 3.4v11.2',
         'EMERGENCY'        => 'M2.4 6.2h8.2v7.6H2.4ZM10.6 8.6h3.2l2.8 2.6v2.6h-6ZM5.4 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M13.6 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M6.5 8.2v2.6M5.2 9.5h2.6',
         'ULTRA-SOUND'      => 'M1.8 12.8V7.2M5.4 15V5M9 12.8V7.2M12.6 15V5M16.2 12.8V7.2',
@@ -142,6 +144,7 @@ function hzl_service_description(string $title): string
         'DENTISTRY'       => 'Dental care services',
         'NCDs'            => 'Hypertension & diabetes - HEARTS360',
         'MENTAL HEALTH'   => 'Mental health services',
+        'NUTRITION'       => 'Malnutrition, FBF and growth monitoring',
         'EMERGENCY'       => 'Emergency medical care',
         'ULTRA-SOUND'     => 'Ultrasound imaging',
         'PHYSIOTHERAPY'   => 'Physical therapy services',
@@ -176,6 +179,7 @@ function hzl_service_color(string $title): string
         'DENTISTRY'       => '#0F766E', // teal    -- dental
         'NCDs'            => '#047857', // emerald -- chronic care (HEARTS360)
         'MENTAL HEALTH'   => '#4338CA', // indigo  -- mental health
+        'NUTRITION'       => '#A16207', // ochre   -- nutrition programme
         'EMERGENCY'       => '#BE123C', // crimson -- emergency
         'ULTRA-SOUND'     => '#0E7490', // cyan    -- imaging
         'PHYSIOTHERAPY'   => '#4D7C0F', // olive   -- physiotherapy
@@ -265,10 +269,20 @@ hzl_service_card('DENTISTRY',        'care/worklist.php?service=9',           'c
 // hzl_service_card('NCDs',             'vitals/triage-consult.php?service=10',  'clinic');
 hzl_service_card('NCDs',             'hearts360/sso_bridge.php',              'clinic');
 hzl_service_card('MENTAL HEALTH',    'care/worklist.php?service=11',          'clinic');
+// 16 Oct 2026 (PLANS/09-nutrition D1): Nutrition is a queue service. Its id is read BY NAME from `services`
+// (app/models/nutrition/NutritionService.php), so the tile opens its worklist and counts who is waiting. A centre
+// whose catalogue has no NUTRITION row yet (app/api/nutrition/register_service.php adds it) gets the programme page.
+require_once __DIR__ . '/app/models/nutrition/NutritionService.php';
+$hzl_nut_id = null;
+try { $hzl_nut_id = NutritionService::id($pdo); } catch (Throwable $e) { /* falls back to the programme page */ }
+hzl_service_card('NUTRITION', $hzl_nut_id ? 'care/worklist.php?service=' . $hzl_nut_id : 'care/nut-programme.php', 'clinic');
 hzl_service_card('EMERGENCY',        'care/worklist.php?service=13',          'clinic');
 hzl_service_card('ULTRA-SOUND',      'vitals/triage-consult.php?service=14',  'other');
 hzl_service_card('PHYSIOTHERAPY',    'care/worklist.php?service=15',          'other');
-hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=18',          'other');
+// INTER-TRANSFER tile hidden 16 Oct 2026: it pointed at service id 18, which no centre's `services` held and which
+// is now NUTRITION (PLANS/09-nutrition §1; no visit was ever queued under 18). Pending Festus: give inter-transfer
+// its own id, or retire it -- the TRANSFERS tile below is the transfer entry point.
+// hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=18',          'other');
 hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers');
 
 /* Summary across the whole board, so the first thing on screen answers

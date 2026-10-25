@@ -271,21 +271,25 @@ function hz_is_dental_service($service)
 }
 
 /**
- * Eye-care (service 3): still an adult-page service (above) -- same page, same adult triage. The eye-care
- * record itself (complaint, WHO eye assessment, treatment) lives in the eye/ module (launcher tile EYE-CARE),
- * not here. The host names the service OPHTALMOLOGY; every screen says Eye-care (hz_service_label).
+ * Nutrition (16 Oct 2026, PLANS/09-nutrition): an adult-page service (above: id 18 is already routed to
+ * opd/opd-adult.php) with the care modal's 'nutrition' profile, the nutrition worklist chips and the
+ * programme pages. Unlike the constants above, its id is read BY NAME from the host catalogue
+ * (services.service = 'NUTRITION', app/models/nutrition/NutritionService.php), never typed: this is the
+ * one function that reads the database in this file. $db defaults to the page's $dbh (link.php).
+ * Null when the centre has no Nutrition row yet (app/api/nutrition/register_service.php adds it).
  */
-const HZ_EYE_SERVICES = [3];
-
-function hz_is_eye_service($service)
+function hz_nutrition_service_id($db = null)
 {
-    return in_array((int) $service, HZ_EYE_SERVICES, true);
+    require_once __DIR__ . '/../../app/models/nutrition/NutritionService.php';
+    $db = $db ?: ($GLOBALS['dbh'] ?? null);
+    if (!$db instanceof PDO) return null;
+    try { return NutritionService::id($db); } catch (Throwable $e) { return null; }
 }
 
-/** The name a screen shows for a service: the host's own, except Eye-care (the host says OPHTALMOLOGY). Display only. */
-function hz_service_label($serviceId, $hostName)
+function hz_is_nutrition_service($service, $db = null)
 {
-    return hz_is_eye_service($serviceId) ? 'Eye-care' : (string) $hostName;
+    $id = hz_nutrition_service_id($db);
+    return $id !== null && (int) $service === $id;
 }
 
 /**

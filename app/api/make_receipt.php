@@ -195,7 +195,7 @@ try {
     } elseif ($insu === 'MMI' || $insu === 'RSSB') {
 
       $tm_ambulance_amount = round($ambulanceData['line_total_ambulance'] * ($categorie / 100), 2);
-    } elseif ($insu === 'PRIVE' || $insu === 'GBV') {
+    } elseif ($insu === 'PRIVE') {
 
       $tm_ambulance_amount = $ambulanceData['line_total_ambulance'];
     } else {

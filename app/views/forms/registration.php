@@ -29,6 +29,7 @@ require __DIR__ . '/../register/manage_adress.php';
                             <option>indigent</option>
                             <option>ALIGHT/UNHCR</option>
                             <option>prisoner</option>
+                            <option>GBV</option>
                         </select>
                         <div class="invalid-feedback">Insurance is required.</div>
                     </div>
