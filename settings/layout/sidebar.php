@@ -9,7 +9,7 @@
  * from an older, never-finished settings screen.
  *
  * Expects $hz_settings_page (set by the including page) to be 'overview',
- * 'insurance-billing', 'pf', 'ncd', 'etransfer', 'hiv' or 'eye', used only to highlight
+ * 'insurance-billing', 'pf', 'ncd', 'etransfer', 'hiv', 'eye' or 'pharmacy', used only to highlight
  * the current item.
  * Links are relative to the page's <base> (the Medisoft root).
  */
@@ -60,6 +60,11 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
     <li>
       <a class="<?= $hz_settings_page === 'eye' ? 'active' : '' ?>" href="settings/eye_deployment.php">
         <i class="fas fa-eye"></i> Eye-care Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'pharmacy' ? 'active' : '' ?>" href="settings/pharmacy_deployment.php">
+        <i class="fas fa-pills"></i> Pharmacy Deployment
       </a>
     </li>
   </ul>
