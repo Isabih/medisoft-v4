@@ -1,0 +1,152 @@
+/*
+ * settings/css/deployments.css
+ *
+ * Design-system styling for the three deployment screens (PF, NCDs,
+ * E-transfer). Loaded AFTER care/css/hearts.css and settings/css/settings.css.
+ * Everything is scoped to .hz-dep so it can never leak into another page.
+ *
+ * The screens' markup and scripts come from the original deployment pages
+ * (Bootstrap 4 vocabulary: card, alert, btn, row/col, table), so this file
+ * restyles those few elements with the HEARTS tokens instead of changing the
+ * logic. Tokens only - no new colours, radii or shadows.
+ */
+
+.hz-dep { max-width: 1180px; }
+.hz-dep h4 { font-size: 17px; font-weight: 800; color: var(--hz-text); }
+.hz-dep h4 i { margin-right: 4px; }
+.hz-dep h5 { font-size: 14px; font-weight: 800; color: var(--hz-text); }
+.hz-dep h5 i { color: var(--hz-primary); margin-right: 4px; }
+
+/* ---------- cards ---------- */
+.hz-dep .card {
+  height: auto; background: var(--hz-surface);
+  border: 1px solid var(--hz-border); border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow);
+}
+.hz-dep .card.shadow { box-shadow: var(--hz-shadow) !important; }
+.hz-dep .card-header { background: var(--hz-surface); border-bottom: 1px solid var(--hz-border); padding: 12px 18px; border-radius: var(--hz-radius) var(--hz-radius) 0 0; }
+.hz-dep .card-body { padding: 16px 18px; }
+.hz-dep .card-body.p-0 { padding: 0; }
+
+/* ---------- status tiles ---------- */
+.hz-dep .tile {
+  background: var(--hz-surface); border: 1px solid var(--hz-border); border-radius: var(--hz-radius);
+  padding: 12px 14px; height: 100%;
+}
+.hz-dep .tile .lbl { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--hz-muted); }
+.hz-dep .tile .lbl i { margin-right: 3px; }
+.hz-dep .tile .val { font-size: 24px; font-weight: 800; line-height: 1.2; margin-top: 3px; color: var(--hz-text); font-variant-numeric: tabular-nums; }
+.hz-dep .tile .sub { font-size: 12px; color: var(--hz-muted); }
+.hz-dep .tile.ok   { border-left: 4px solid var(--hz-success); }
+.hz-dep .tile.bad  { border-left: 4px solid var(--hz-danger); }
+.hz-dep .tile.mid  { border-left: 4px solid var(--hz-warning); }
+.hz-dep .tile.wait { border-left: 4px solid var(--hz-border); }
+
+/* ---------- banner (alert) ---------- */
+.hz-dep .alert {
+  border: 0; border-left: 4px solid var(--hz-border); border-radius: 6px;
+  padding: 11px 14px; font-size: 14px; color: var(--hz-text);
+}
+.hz-dep .alert i { margin-right: 4px; }
+.hz-dep .alert-secondary { background: var(--hz-gray-bg); border-left-color: var(--hz-muted); }
+.hz-dep .alert-info      { background: var(--hz-info-bg); border-left-color: var(--hz-info); }
+.hz-dep .alert-success   { background: var(--hz-success-bg); border-left-color: var(--hz-success); color: #1e7d38; }
+.hz-dep .alert-warning   { background: var(--hz-warning-bg); border-left-color: var(--hz-warning); }
+.hz-dep .alert-danger    { background: var(--hz-danger-bg); border-left-color: var(--hz-danger); color: var(--hz-danger); }
+
+/* ---------- buttons ---------- */
+.hz-dep .btn {
+  border-radius: 8px; font-weight: 600; font-size: 13px; padding: 7px 13px;
+  box-shadow: none; transition: background .12s, border-color .12s, color .12s;
+}
+.hz-dep .btn-sm { font-size: 12.5px; padding: 5px 11px; }
+.hz-dep .btn.py-0 { padding-top: 0; padding-bottom: 0; }
+.hz-dep .btn i { font-size: 12px; }
+.hz-dep .btn-primary { background: var(--hz-primary); border-color: var(--hz-primary); color: #fff; }
+.hz-dep .btn-primary:hover { background: var(--hz-primary-dark); border-color: var(--hz-primary-dark); }
+.hz-dep .btn-warning { background: var(--hz-warning-bg); border-color: #f5d0a0; color: var(--hz-warning); }
+.hz-dep .btn-warning:hover { background: #fde7c7; color: var(--hz-warning); }
+.hz-dep .btn-danger { background: var(--hz-danger); border-color: var(--hz-danger); color: #fff; }
+.hz-dep .btn-outline-secondary { background: var(--hz-surface); border-color: var(--hz-border); color: var(--hz-text); }
+.hz-dep .btn-outline-secondary:hover { background: var(--hz-gray-bg); border-color: var(--hz-border); color: var(--hz-text); }
+.hz-dep .btn-outline-primary { background: var(--hz-surface); border-color: var(--hz-primary); color: var(--hz-primary); }
+.hz-dep .btn-outline-primary:hover { background: var(--hz-primary-light); color: var(--hz-primary-dark); }
+.hz-dep .btn-outline-danger { background: var(--hz-surface); border-color: #f5b5bb; color: var(--hz-danger); }
+.hz-dep .btn-outline-danger:hover { background: var(--hz-danger-bg); color: var(--hz-danger); }
+.hz-dep .btn-outline-warning { background: var(--hz-surface); border-color: #f5d0a0; color: var(--hz-warning); }
+.hz-dep .btn-outline-warning:hover { background: var(--hz-warning-bg); color: var(--hz-warning); }
+.hz-dep .btn-link { color: var(--hz-primary); font-weight: 600; }
+.hz-dep .btn:disabled { opacity: .55; }
+.hz-dep a:not(.btn) { color: var(--hz-primary); }
+
+/* ---------- checklist ---------- */
+.hz-dep .checks { margin: 0; }
+.hz-dep .checks td { vertical-align: top; padding: 9px 18px; font-size: 13.5px; border-top: 1px solid var(--hz-border); }
+.hz-dep .checks tr:first-child td { border-top: 0; }
+.hz-dep .checks td:first-child { white-space: nowrap; width: 1%; font-weight: 700; color: var(--hz-text); }
+.hz-dep .text-success { color: var(--hz-success) !important; }
+.hz-dep .text-warning { color: var(--hz-warning) !important; }
+.hz-dep .text-danger  { color: var(--hz-danger) !important; }
+.hz-dep .text-secondary, .hz-dep .text-muted { color: var(--hz-muted) !important; }
+
+/* ---------- what to fix ---------- */
+.hz-dep .fix { font-size: 13px; margin-top: 3px; color: var(--hz-muted); }
+.hz-dep #fp-fixes li, .hz-dep #ncd-fixes li, .hz-dep #et-fixes li { font-size: 13.5px; }
+.hz-dep .done { color: #1e7d38; } .hz-dep .warn { color: var(--hz-warning); } .hz-dep .todo { color: var(--hz-danger); }
+
+/* ---------- commands and log ---------- */
+.hz-dep code { font-size: 12px; color: var(--hz-navy); background: var(--hz-gray-bg); border-radius: 4px; padding: 1px 5px; }
+.hz-dep code.cmd { display: inline-block; user-select: all; word-break: break-all; }
+.hz-dep pre#fp-log, .hz-dep pre#ncd-log, .hz-dep pre#et-log {
+  white-space: pre-wrap; max-height: 320px; overflow: auto; font-size: 12px;
+  background: var(--hz-gray-bg) !important; border: 1px solid var(--hz-border) !important; border-radius: 8px !important; color: var(--hz-text);
+}
+
+/* ---------- advanced tools ---------- */
+.hz-dep .adv .btn { margin: 0 .35rem .4rem 0; }
+.hz-dep summary { cursor: pointer; font-weight: 700; color: var(--hz-text); }
+
+/* ---------- page header sub text on a narrow screen ---------- */
+@media (max-width: 640px) {
+  .hz-dep .card-body { padding: 14px; }
+  .hz-dep .checks td { padding: 8px 12px; }
+}
+
+/* ---------- Eye-care page (same look as the other deployment pages) ---------- */
+.hz-dep #eye-fixes li { font-size: 13.5px; }
+.hz-dep pre#eye-log {
+  white-space: pre-wrap; max-height: 320px; overflow: auto; font-size: 12px;
+  background: var(--hz-gray-bg) !important; border: 1px solid var(--hz-border) !important; border-radius: 8px !important; color: var(--hz-text);
+}
+
+/* ---------- HIV Care page extras (import tabs, forms, progress) ---------- */
+.hz-dep #hiv-fixes li { font-size: 13.5px; }
+.hz-dep pre#hiv-log {
+  white-space: pre-wrap; max-height: 320px; overflow: auto; font-size: 12px;
+  background: var(--hz-gray-bg) !important; border: 1px solid var(--hz-border) !important; border-radius: 8px !important; color: var(--hz-text);
+}
+.hz-dep .btn-success { background: var(--hz-success); border-color: var(--hz-success); color: #fff; }
+.hz-dep .btn-success:hover { filter: brightness(.94); color: #fff; }
+.hz-dep .btn-secondary { background: var(--hz-gray-bg); border-color: var(--hz-border); color: var(--hz-text); }
+.hz-dep .btn-secondary:hover { background: var(--hz-border); color: var(--hz-text); }
+.hz-dep .btn-outline-success { background: var(--hz-surface); border-color: var(--hz-success); color: var(--hz-success); }
+.hz-dep .nav-tabs { border-bottom: 1px solid var(--hz-border); }
+.hz-dep .nav-tabs .nav-link { border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--hz-muted); font-weight: 700; font-size: 13px; padding: 8px 14px; margin-bottom: -1px; cursor: pointer; }
+.hz-dep .nav-tabs .nav-link:hover { color: var(--hz-text); }
+.hz-dep .nav-tabs .nav-link.active { color: var(--hz-primary); background: transparent; border-bottom-color: var(--hz-primary); }
+.hz-dep .tab-content > .tab-pane { display: none; }
+.hz-dep .tab-content > .active { display: block; }
+.hz-dep .tab-pane.fade { opacity: 1; }
+.hz-dep .form-label, .hz-dep label { font-size: 12px; font-weight: 700; color: var(--hz-muted); margin-bottom: 4px; }
+.hz-dep .form-control {
+  height: 36px; font-size: 13px; color: var(--hz-text); background: var(--hz-surface);
+  border: 1px solid var(--hz-border); border-radius: 8px; padding: 6px 10px; box-shadow: none;
+}
+.hz-dep .form-control:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px rgba(44,123,229,.15); }
+.hz-dep input[type="file"].form-control { height: auto; padding: 5px 8px; }
+.hz-dep h6 { font-size: 13px; font-weight: 800; color: var(--hz-text); }
+.hz-dep .progress { background: var(--hz-gray-bg); border-radius: 8px; height: 22px !important; overflow: hidden; }
+.hz-dep .progress-bar { background: var(--hz-primary); font-size: 12px; font-weight: 700; }
+.hz-dep .bg-light { background: var(--hz-gray-bg) !important; }
+.hz-dep .border { border: 1px solid var(--hz-border) !important; }
+.hz-dep .rounded { border-radius: 8px !important; }
