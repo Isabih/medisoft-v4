@@ -11,14 +11,14 @@
 .topbar {
   background: var(--navy);
   border-bottom: 1px solid var(--navy-dark);
-  padding: 10px 24px;
+  padding: 8px 24px;
   display: flex;
   align-items: center;
   gap: 16px;
   position: sticky; top: 0; z-index: 50;
 }
 .logo { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 8px; padding: 0 10px; }
-.logo img { height: 60px; width: auto; display: block; }
+.logo img { height: 44px; width: auto; display: block; }
 .logo-divider { height: 28px; width: 1px; background: rgba(255,255,255,.25); margin: 0 4px; }
 .crumbs { color: rgba(255,255,255,.68); font-size: 15px; }
 .crumbs strong { color: #fff; }
@@ -50,7 +50,7 @@
 .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
 
 /* ===== Layout ===== */
-.shell { display: flex; min-height: calc(100vh - 81px); }
+.shell { display: flex; min-height: calc(100vh - 64px); }
 .sidebar {
   width: 220px;
   background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
