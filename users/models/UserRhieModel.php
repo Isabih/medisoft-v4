@@ -63,6 +63,10 @@ final class UserRhieModel
         }
 
         $select = implode(', ', $cols);
+        // whether a signature is on file - never the image itself (it is large)
+        if ($this->columnExists('signature')) {
+            $select .= ", (signature IS NOT NULL AND signature <> '') AS has_signature";
+        }
         $sql = "SELECT {$select} FROM users WHERE 1";
         $params = [];
 
@@ -90,6 +94,7 @@ final class UserRhieModel
                 'qualification_code'  => $row['qualification_code'] ?? '',
                 'specialty_code'      => $row['specialty_code'] ?? '',
                 'levels'              => (int) ($row['levels'] ?? 0),
+                'has_signature'       => !empty($row['has_signature']),
             ];
         }, $rows);
     }
@@ -184,6 +189,48 @@ final class UserRhieModel
 
             return ['success' => false, 'message' => $e->getMessage()];
         }
+    }
+
+    /**
+     * The user's signature as a PNG data URL, or null (2026-10-14).
+     * Medisoft stores users.signature as the raw request body of its signature
+     * screen: "image=data:image/png;base64,...&user=N". Read that format and a
+     * bare data URL alike.
+     */
+    public function getSignature(int $userId): ?string
+    {
+        if (!$this->columnExists('signature')) { return null; }
+        $stmt = $this->conn->prepare('SELECT signature FROM users WHERE id = ? LIMIT 1');
+        $stmt->execute([$userId]);
+        $raw = (string) ($stmt->fetchColumn() ?: '');
+        if (!preg_match('#(data:image/(?:png|jpeg|jpg);base64,[A-Za-z0-9+/=]+)#', $raw, $m)) { return null; }
+        return $m[1];
+    }
+
+    /**
+     * Save (or, with null, remove) a user's signature, in the format Medisoft
+     * itself writes, so every screen that prints a signature keeps reading it.
+     */
+    public function saveSignature(int $userId, ?string $dataUrl): bool
+    {
+        if (!$this->columnExists('signature')) {
+            throw new RuntimeException('users.signature column is missing');
+        }
+        $value = null;
+        if ($dataUrl !== null) {
+            if (!preg_match('#^data:image/png;base64,[A-Za-z0-9+/=]+$#', $dataUrl)) {
+                throw new InvalidArgumentException('The signature must be a PNG image');
+            }
+            if (strlen($dataUrl) > 700000) {
+                throw new InvalidArgumentException('The signature image is too large');
+            }
+            $value = 'image=' . $dataUrl . '&user=' . $userId;
+        }
+        $stmt = $this->conn->prepare('UPDATE users SET signature = ? WHERE id = ?');
+        $stmt->execute([$value, $userId]);
+        $chk = $this->conn->prepare('SELECT COUNT(*) FROM users WHERE id = ?');
+        $chk->execute([$userId]);
+        return (int) $chk->fetchColumn() > 0;
     }
 
     private function columnExists(string $column): bool

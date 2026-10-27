@@ -28,7 +28,7 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="users/css/user-control.css">
+  <link rel="stylesheet" href="users/css/user-control.css?v=20261014b">
 <?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 <body class="uc-standalone">
@@ -194,11 +194,12 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
                   <th>Qualification</th>
                   <th>Gender</th>
                   <th>RHIE</th>
+                  <th>Signature</th>
                   <th>Action</th>
                 </tr>
               </thead>
               <tbody id="usersTableBody">
-                <tr><td colspan="11" class="text-center text-muted py-4">Loading users...</td></tr>
+                <tr><td colspan="12" class="text-center text-muted py-4">Loading users...</td></tr>
               </tbody>
             </table>
           </div>
@@ -264,7 +265,33 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
 </div>
 
 <script>window.USER_CONTROL_BASE = "users/api/";</script>
+<!-- Staff signature: draw / view / remove (2026-10-14) -->
+<div class="modal fade" id="signatureModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="bi bi-pen me-2"></i>Signature — <span id="sigFullname"></span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="sigAlert" class="alert d-none"></div>
+        <div id="sigCurrentWrap" class="mb-3 d-none">
+          <div class="small text-muted mb-1">Signature on file</div>
+          <div class="uc-sig-current"><img id="sigCurrent" alt="Current signature"></div>
+        </div>
+        <div class="small text-muted mb-1" id="sigDrawLabel">Sign in the box below (mouse, finger or pen)</div>
+        <canvas id="sigCanvas" class="uc-sig-canvas" width="460" height="180"></canvas>
+        <input type="hidden" id="sigUserId">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-danger me-auto d-none" id="sigRemoveBtn">Remove signature</button>
+        <button type="button" class="btn btn-outline-secondary" id="sigClearBtn">Clear</button>
+        <button type="button" class="btn btn-primary" id="sigSaveBtn">Save signature</button>
+      </div>
+    </div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="users/js/user-control.js"></script>
+<script src="users/js/user-control.js?v=20261014b"></script>
 </body>
 </html>

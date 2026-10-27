@@ -39,7 +39,7 @@
 
     if (!items.length) {
       tbody.innerHTML =
-        '<tr><td colspan="11" class="text-center text-muted py-4">No users found.</td></tr>';
+        '<tr><td colspan="12" class="text-center text-muted py-4">No users found.</td></tr>';
       return;
     }
 
@@ -57,9 +57,18 @@
         "<td>" + esc(u.qualification_code || "—") + "</td>" +
         "<td>" + esc(u.gender || "—") + "</td>" +
         "<td>" + (hasRhie ? "<span class='uc-rhie-badge'>RHIE</span>" : "—") + "</td>" +
+        // one column: the status IS the button (view / replace, or sign)
+        "<td><button type='button' class='uc-sig-badge btn-sign-user " + (u.has_signature ? "uc-sig-yes" : "uc-sig-no") +
+          "' title='" + (u.has_signature ? "View or replace the signature" : "Add a signature") +
+          "' data-user='" + encodeURIComponent(JSON.stringify(u)) + "'>" +
+          (u.has_signature ? "✔ Signed" : "✍ Sign") + "</button></td>" +
         "<td><button type='button' class='btn btn-sm btn-outline-primary btn-edit-user' data-user='" +
           encodeURIComponent(JSON.stringify(u)) + "'>Edit RHIE</button></td>";
       tbody.appendChild(tr);
+    });
+
+    document.querySelectorAll(".btn-sign-user").forEach((btn) => {
+      btn.addEventListener("click", () => openSignatureModal(JSON.parse(decodeURIComponent(btn.dataset.user))));
     });
 
     document.querySelectorAll(".btn-edit-user").forEach((btn) => {
@@ -91,6 +100,114 @@
     document.getElementById("editQualification").value = u.qualification_code || "";
     document.getElementById("editSpecialty").value = u.specialty_code || "";
     bootstrap.Modal.getOrCreateInstance(document.getElementById("editUserModal")).show();
+  }
+
+  /* ---------------- staff signature (2026-10-14) ---------------- */
+  const sig = { canvas: null, ctx: null, drawing: false, drawn: false };
+
+  function sigAlert(type, text) {
+    const a = document.getElementById("sigAlert");
+    if (!a) return;
+    a.classList.remove("d-none", "alert-success", "alert-danger", "alert-info");
+    if (!text) { a.classList.add("d-none"); return; }
+    a.classList.add("alert-" + type);
+    a.textContent = text;
+  }
+
+  function sigClear() {
+    if (!sig.ctx) return;
+    sig.ctx.clearRect(0, 0, sig.canvas.width, sig.canvas.height);
+    sig.drawn = false;
+  }
+
+  function sigPoint(e) {
+    const r = sig.canvas.getBoundingClientRect();
+    const p = e.touches && e.touches.length ? e.touches[0] : e;
+    return { x: (p.clientX - r.left) * (sig.canvas.width / r.width), y: (p.clientY - r.top) * (sig.canvas.height / r.height) };
+  }
+
+  function sigInit() {
+    if (sig.canvas) return;
+    sig.canvas = document.getElementById("sigCanvas");
+    if (!sig.canvas) return;
+    sig.ctx = sig.canvas.getContext("2d");
+    const start = (e) => {
+      e.preventDefault();
+      sig.drawing = true;
+      const p = sigPoint(e);
+      sig.ctx.lineWidth = 2.2; sig.ctx.lineCap = "round"; sig.ctx.lineJoin = "round"; sig.ctx.strokeStyle = "#0b1f4b";
+      sig.ctx.beginPath(); sig.ctx.moveTo(p.x, p.y);
+    };
+    const move = (e) => {
+      if (!sig.drawing) return;
+      e.preventDefault();
+      const p = sigPoint(e);
+      sig.ctx.lineTo(p.x, p.y); sig.ctx.stroke();
+      sig.drawn = true;
+    };
+    const end = () => { sig.drawing = false; };
+    sig.canvas.addEventListener("mousedown", start);
+    sig.canvas.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+    sig.canvas.addEventListener("touchstart", start, { passive: false });
+    sig.canvas.addEventListener("touchmove", move, { passive: false });
+    sig.canvas.addEventListener("touchend", end);
+    document.getElementById("sigClearBtn")?.addEventListener("click", () => { sigClear(); sigAlert(); });
+    document.getElementById("sigSaveBtn")?.addEventListener("click", sigSave);
+    document.getElementById("sigRemoveBtn")?.addEventListener("click", sigRemove);
+  }
+
+  function sigShowCurrent(img) {
+    const wrap = document.getElementById("sigCurrentWrap");
+    const el = document.getElementById("sigCurrent");
+    const rm = document.getElementById("sigRemoveBtn");
+    const label = document.getElementById("sigDrawLabel");
+    if (img) { el.src = img; wrap.classList.remove("d-none"); rm.classList.remove("d-none"); label.textContent = "To replace it, sign again in the box below"; }
+    else { el.removeAttribute("src"); wrap.classList.add("d-none"); rm.classList.add("d-none"); label.textContent = "Sign in the box below (mouse, finger or pen)"; }
+  }
+
+  function openSignatureModal(u) {
+    sigInit();
+    sigClear();
+    sigAlert();
+    document.getElementById("sigUserId").value = u.id;
+    document.getElementById("sigFullname").textContent = u.fullname;
+    sigShowCurrent(null);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("signatureModal")).show();
+    if (u.has_signature) {
+      fetch(BASE + "signature.php?user_id=" + encodeURIComponent(u.id))
+        .then((r) => r.json())
+        .then((res) => { if (res.status === "success" && String(document.getElementById("sigUserId").value) === String(u.id)) sigShowCurrent(res.image); })
+        .catch(console.error);
+    }
+  }
+
+  function sigPost(body, okText) {
+    return fetch(BASE + "signature.php", { method: "POST", body })
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.status !== "success") { sigAlert("danger", res.message || "Could not save the signature"); return false; }
+        sigAlert("success", res.message || okText);
+        loadUsers();
+        return true;
+      })
+      .catch(() => { sigAlert("danger", "Could not reach the server - the signature was NOT saved."); return false; });
+  }
+
+  function sigSave() {
+    if (!sig.drawn) { sigAlert("danger", "Draw the signature in the box first."); return; }
+    const body = new FormData();
+    body.append("user_id", document.getElementById("sigUserId").value);
+    body.append("image", sig.canvas.toDataURL("image/png"));
+    sigPost(body, "Signature saved").then((ok) => { if (ok) { sigShowCurrent(sig.canvas.toDataURL("image/png")); sigClear(); } });
+  }
+
+  function sigRemove() {
+    if (!confirm("Remove this user's signature?")) return;
+    const body = new FormData();
+    body.append("user_id", document.getElementById("sigUserId").value);
+    body.append("action", "remove");
+    sigPost(body, "Signature removed").then((ok) => { if (ok) sigShowCurrent(null); });
   }
 
   function saveEdit() {
