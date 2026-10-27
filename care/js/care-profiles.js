@@ -194,7 +194,7 @@
         P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
         P.extend = function (x) { UI.extend(x, ctx); };
         P.stepIcons = UI.stepIcons;
-        P.gateRange = function () { return [3, 10]; };
+        P.gateRange = function () { return [3, 11]; };
         P.invoiceNote = function (line) { return UI.invoiceNote(line); };
         P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
         return P;
@@ -214,7 +214,7 @@
         P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
         P.extend = function (x) { UI.extend(x, ctx); };
         P.stepIcons = UI.stepIcons;
-        P.gateRange = function (total) { return [3, total - 2]; };
+        P.gateRange = function (total) { return [3, total - 1]; };
         P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
         P.bpOptionalUnder5 = true;
         P.referToNutrition = false;   // the generic "Refer to nutrition" action is for the other profiles
@@ -233,7 +233,7 @@
         P.doneText = 'Vitals, complaint, fever history, diagnosis and outcome are recorded.';
         P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
         P.extend = function (x) { UI.extend(x, ctx); };
-        P.gateRange = function () { return [3, 10]; };
+        P.gateRange = function () { return [3, 11]; };
         P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
         return P;
     };
@@ -250,7 +250,7 @@
         P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
         P.extend = function (x) { UI.extend(x, ctx); };
         P.stepIcons = UI.stepIcons;
-        P.gateRange = function (total) { return [3, Math.max(3, total - 2)]; };
+        P.gateRange = function (total) { return [3, Math.max(3, total - 1)]; };
         P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
         return P;
     };

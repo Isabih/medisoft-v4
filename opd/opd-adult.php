@@ -785,7 +785,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script>window.HZ_DN_CATALOGUE = <?= json_encode($hz_dn_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<?php endif; ?>
 				<script src="../care/js/care-rules.js?v=3"></script>
-				<script src="../care/js/care-profiles.js?v=6"></script>
+				<script src="../care/js/care-profiles.js?v=7"></script>
 				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=2"></script><?php endif; ?>
 				<?php if ($hz_mental): ?>
 				<script>window.HZ_MH_CATALOGUE = <?= json_encode($hz_mh_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
@@ -800,7 +800,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script src="../care/js/ipd-app.js?v=2"></script>
 				<script src="../care/js/ipd-modal.js?v=1"></script>
 				<?php endif; ?>
-				<script src="../care/js/care-modal.js?v=40"></script>
+				<script src="../care/js/care-modal.js?v=41"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->

@@ -158,11 +158,12 @@
        so this alone stops both a data-bs-toggle="tab" step and the Referral
        button, which opens its own modal instead of a tab pane - no separate
        click-interception needed for either case. */
-    var HZ_VITALS_GATE = false;   /* false = steps 3-10 open without vitals (2026-10-13) */
+    var HZ_VITALS_GATE = true;   /* true = steps 3-11 stay locked until vitals exist for the selected date */
     function applyVitalsGate() {
         var nav = document.getElementById('nav-tab'); if (!nav) return;
-        /* 2026-10-13 (requested): vital signs are NOT mandatory any more -- every step is open
-           whether or not vitals were recorded. Set HZ_VITALS_GATE = true to bring the old lock back. */
+        /* Vital signs are mandatory again (2026-10-27, requested): steps 3-11 are locked until
+           vitals are on record for the visit date on screen. Between 2026-10-13 and 2026-10-27
+           this was off; set HZ_VITALS_GATE = false to open every step regardless. */
         var unlocked = !HZ_VITALS_GATE || hzVitalsRecorded();
         nav.querySelectorAll('.nav-link.hz-tab-gate').forEach(function (b) {
             b.disabled = !unlocked;
@@ -434,7 +435,7 @@
         // relabel + number the steps (text only) - after every step exists
         var n = 0;
         var gateTotal = nav.querySelectorAll('.nav-link:not([hidden])').length;
-        var gate = P.gateRange ? P.gateRange(gateTotal) : ((HZ.profile === 'adult' || HZ.profile === 'imci') ? [3, 10] : null);
+        var gate = P.gateRange ? P.gateRange(gateTotal) : ((HZ.profile === 'adult' || HZ.profile === 'imci') ? [3, 11] : null);
         nav.querySelectorAll('.nav-link:not([hidden])').forEach(function (b) {
             n++;
             var label = stepLabels[b.id] || (b.getAttribute('data-bs-target') === '#referralModal' ? 'Referral' : b.textContent.trim());
@@ -444,8 +445,8 @@
                their order already varies per service/profile (P.growth,
                imciFirst, etc.), and "3 to 10" is what the user sees on screen,
                so this stays correct automatically if the step count ever
-               changes. Steps 1-2 (Overview, Vital signs) and 11+ (Clinical
-               notes, Invoice) are deliberately left open. */
+               changes. Steps 1-2 (Overview, Vital signs) and the last one
+               (Invoice) are left open; Clinical notes (11) is gated since 2026-10-27. */
             if (gate && n >= gate[0] && n <= gate[1]) b.classList.add('hz-tab-gate');   // 2026-10-11: gated only on the OPD Adults + PCIME pages in this tree (the maternity/ANC steppers here differ - not verified)
         });
         applyVitalsGate();
