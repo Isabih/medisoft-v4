@@ -5,20 +5,23 @@
    ----------------------------------------------------------------------------- */
 
 /* ===== Topbar ===== */
+/* Navy bar, same as the OPD top bar (care/css/hearts.css .hz-topbar): navy fill, white text,
+   translucent white chips and buttons. The logo sits on a white pill because the image is
+   drawn for a white background. */
 .topbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--navy);
+  border-bottom: 1px solid var(--navy-dark);
   padding: 10px 24px;
   display: flex;
   align-items: center;
   gap: 16px;
   position: sticky; top: 0; z-index: 50;
 }
-.logo { display: flex; align-items: center; gap: 10px; }
+.logo { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 8px; padding: 0 10px; }
 .logo img { height: 60px; width: auto; display: block; }
-.logo-divider { height: 28px; width: 1px; background: var(--border); margin: 0 4px; }
-.crumbs { color: var(--muted); font-size: 15px; }
-.crumbs strong { color: var(--text); }
+.logo-divider { height: 28px; width: 1px; background: rgba(255,255,255,.25); margin: 0 4px; }
+.crumbs { color: rgba(255,255,255,.68); font-size: 15px; }
+.crumbs strong { color: #fff; }
 .spacer { flex: 1; }
 .topbar .icon-btn {
   width: 36px; height: 36px;
@@ -27,7 +30,23 @@
   display: grid; place-items: center; color: var(--muted);
   position: relative;
 }
-.user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--border); border-radius: 20px; }
+/* Home / Clinical Services shortcuts, same as the OPD top bar buttons
+   (care/css/hearts.css .hz-icon-btn). */
+.topbar .nav-btn {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none; transition: background .14s;
+}
+.topbar .nav-btn:hover { background: rgba(255,255,255,.24); color: #fff; }
+.topbar .nav-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid rgba(255,255,255,.16); border-radius: 20px; background: rgba(255,255,255,.12); color: #fff; }
+.topbar .user-chip > div > div:last-child { color: rgba(255,255,255,.62) !important; }   /* role line has an inline muted colour */
+.topbar .lang-switch { border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.12); }
+.topbar .lang-switch button { color: rgba(255,255,255,.85); }
+.topbar .lang-switch button + button { border-left-color: rgba(255,255,255,.16); }
+.topbar .lang-switch button:hover { background: rgba(255,255,255,.18); }
+.topbar .lang-switch button.active { background: var(--primary); color: #fff; }
 .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
 
 /* ===== Layout ===== */
@@ -122,8 +141,9 @@
 /* ===== Brand kicker ===== */
 .brand-kicker {
   font-size: 12.5px;
-  color: var(--primary-dark);
-  background: var(--primary-light);
+  color: rgba(255,255,255,.85);
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.16);
   padding: 2px 8px;
   border-radius: 10px;
   letter-spacing: 0.6px;
