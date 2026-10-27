@@ -42,7 +42,8 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
         <div class="uc-topbar-user"><?= $userDisplayName ?></div>
       </div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <span data-ms-lang-slot></span>
       <a href="applicationsx.php" class="btn btn-outline-light btn-sm"><i class="bi bi-grid"></i> Applications</a>
       <a href="homex.php" class="btn btn-outline-light btn-sm"><i class="bi bi-house"></i> Home</a>
       <a href="logout.php" class="btn btn-light btn-sm text-danger"><i class="bi bi-power"></i> Logout</a>
