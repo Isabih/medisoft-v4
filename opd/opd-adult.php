@@ -74,6 +74,7 @@ if ($hz_nutrition_page) {
 			case 13:
 			case 15:
 			case 18:
+			case 19:
 				redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
 				break;
 			case 10:
@@ -91,6 +92,7 @@ if ($hz_nutrition_page) {
 			case 13:
 			case 15:
 			case 18:
+			case 19:
 				redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
 				break;
 			case 10:

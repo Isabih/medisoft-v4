@@ -55,6 +55,8 @@ elseif ($services == 2) {
     $consltation = "RECEPTION";
 } else if ($services == 18) {
     $consltation = "INTERNAL TRANSFER";
+} else if ($services == 19) {
+    $consltation = "ASRH";
 } else {
     $consltation = "CPN";
 }

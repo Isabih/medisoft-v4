@@ -117,6 +117,8 @@ function hzl_service_icon(string $title): string
         'NCDs'             => 'M10 17.2 3.6 10.8A3.9 3.9 0 0 1 9.1 5.3l.9.9.9-.9a3.9 3.9 0 0 1 5.5 5.5ZM4.2 10.6h3l1.2-2.2 1.8 4 1.4-2.6h3.8',
         // Apple with a stalk -- the nutrition programme.
         'NUTRITION'        => 'M10 6.4c-1.1-1-4.7-1.3-5.4 2.3-.7 3.4 1.6 7.9 3.6 7.9.8 0 1.1-.4 1.8-.4s1 .4 1.8.4c2 0 4.3-4.5 3.6-7.9-.7-3.6-4.3-3.3-5.4-2.3ZM10 6.4c0-1.7.7-2.9 2.2-3.5',
+        // Two people side by side -- adolescent sexual and reproductive health.
+        'ASRH'             => 'M6.6 3.6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8M13.4 3.6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8M3.4 16.4v-3.2a3.2 3.2 0 0 1 6.4 0v3.2M10.2 16.4v-3.2a3.2 3.2 0 0 1 6.4 0v3.2',
         'MENTAL HEALTH'    => 'M10 3.4c-2.4 0-3.6 1.5-3.6 3 0 .5-1.2 1-1.2 2.4 0 1 .7 1.4.7 2.1 0 1.7 1.6 2.5 1.6 3.5v2.2h5v-2.2c0-1 1.6-1.8 1.6-3.5 0-.7.7-1.1.7-2.1 0-1.4-1.2-1.9-1.2-2.4 0-1.5-1.2-3-3.6-3M10 3.4v11.2',
         'EMERGENCY'        => 'M2.4 6.2h8.2v7.6H2.4ZM10.6 8.6h3.2l2.8 2.6v2.6h-6ZM5.4 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M13.6 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M6.5 8.2v2.6M5.2 9.5h2.6',
         'ULTRA-SOUND'      => 'M1.8 12.8V7.2M5.4 15V5M9 12.8V7.2M12.6 15V5M16.2 12.8V7.2',
@@ -142,6 +144,7 @@ function hzl_service_description(string $title): string
         'SURGERY'         => 'Surgical procedures',
         'DENTISTRY'       => 'Dental care services',
         'NCDs'            => 'Hypertension & diabetes - HEARTS360',
+        'ASRH'            => 'Adolescent sexual & reproductive health',
         'MENTAL HEALTH'   => 'Mental health services',
         'NUTRITION'       => 'Malnutrition, FBF and growth monitoring',
         'EMERGENCY'       => 'Emergency medical care',
@@ -177,6 +180,7 @@ function hzl_service_color(string $title): string
         'SURGERY'         => '#B91C1C', // red     -- surgery
         'DENTISTRY'       => '#0F766E', // teal    -- dental
         'NCDs'            => '#047857', // emerald -- chronic care (HEARTS360)
+        'ASRH'            => '#A21CAF', // fuchsia -- adolescent SRH
         'MENTAL HEALTH'   => '#4338CA', // indigo  -- mental health
         'NUTRITION'       => '#A16207', // ochre   -- nutrition programme
         'EMERGENCY'       => '#BE123C', // crimson -- emergency
@@ -251,6 +255,7 @@ function hzl_service_card(string $title, string $link, string $group, string $de
 // made for OPD Adults stopped at OPD Adults. Service 1 is the one that has
 // been write-tested end to end; the others share its page and its queue.
 hzl_service_card('OPD ADULTS',       'care/worklist.php?service=1',           'clinic');
+hzl_service_card('ASRH',             'care/worklist.php?service=19',          'clinic');   // 21 Oct 2026: works exactly as OPD Adults (same page, same queue rules)
 hzl_service_card('OPHTHALMOLOGY',    'care/worklist.php?service=3',           'clinic');
 hzl_service_card('CPN',              'care/worklist.php?service=2',            'clinic');   // straight to the ANC worklist (13 Sep 2026)
 hzl_service_card('MATERNITY',        'care/worklist.php?service=5',           'clinic');   // straight to the maternity worklist (6 Oct 2026, module promoted)
