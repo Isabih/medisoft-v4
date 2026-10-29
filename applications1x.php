@@ -301,6 +301,16 @@ session_start();
     } catch (Throwable $e) { /* falls back to the programme page */
     }
     hzl_service_card('NUTRITION', $hzl_nut_id ? 'care/worklist.php?service=' . $hzl_nut_id : 'care/nut-programme.php', 'clinic');
+    // 29 Oct 2026 (PLANS/10-asrh): ASRH opens its registers page (IEC group sessions + individual counselling).
+    // ?service= carries the ASRH id (read by name from `services`) so the waiting badge counts its queue; a centre
+    // without the ASRH service row (db/migrations/2026_10_21_service_asrh.sql) still gets the registers, uncounted.
+    require_once __DIR__ . '/app/models/asrh/AsrhModel.php';
+    $hzl_asrh_id = null;
+    try {
+        $hzl_asrh_id = AsrhModel::serviceId($pdo);
+    } catch (Throwable $e) { /* falls back to the uncounted link */
+    }
+    hzl_service_card('ASRH', $hzl_asrh_id ? 'care/asrh.php?service=' . $hzl_asrh_id : 'care/asrh.php', 'clinic');
     hzl_service_card('EMERGENCY',        'care/worklist.php?service=13',          'clinic');
     hzl_service_card('ULTRA-SOUND',      'vitals/triage-consult.php?service=14',  'other');
     hzl_service_card('PHYSIOTHERAPY',    'care/worklist.php?service=15',          'other');

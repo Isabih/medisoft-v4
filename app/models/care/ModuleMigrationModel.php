@@ -24,6 +24,7 @@ class ModuleMigrationModel
         'dental'    => ['prefix' => 'dn_',   'dir' => 'dental'],
         'care'      => ['prefix' => 'care_', 'dir' => 'care'],
         'nutrition' => ['prefix' => 'nut_',  'dir' => 'nutrition'],   // 16 Oct 2026, PLANS/09-nutrition
+        'asrh'      => ['prefix' => 'asrh_', 'dir' => 'asrh'],        // 29 Oct 2026, PLANS/10-asrh
     ];
 
     private PDO $db;
