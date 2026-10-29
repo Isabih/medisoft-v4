@@ -86,6 +86,7 @@ elseif ($services == 2) {
 
     <!-- Your page script LAST -->
 
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 
 <body>

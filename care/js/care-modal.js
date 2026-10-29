@@ -178,6 +178,37 @@
         'ordersHospTable':       'nav-hospital',
         'ordersSecDiagTable':    'nav-sec-diag'
     };
+    /* The care-modal bar is the same 12 steps on every service. Tab 4 keeps the profile's own
+       assessment label (Screening, Dental Records, IMCI assessment, ANC record, Maternity record).
+       Medication, consumables and acts stay inside Treatment; a second diagnosis stays inside
+       Diagnosis. Any other top-level link (a service-specific step) is not shown. */
+    function enforceSharedTabs(nav) {
+        var order = [
+            'nav-overview-tab', 'nav-vital-sign-tab', 'nav-triage-tab', 'nav-imci-tab',
+            'nav-consult-tab', 'nav-exam-tab', 'nav-diag-tab', 'nav-treat-tab', 'nav-hospital-tab'
+        ];
+        var keep = {};
+        order.forEach(function (id) { keep[id] = 1; });
+        keep['nav-notes-tab'] = 1;
+        keep['nav-invoice-tab'] = 1;
+        if (!document.getElementById('v-GroupNameOutcomeDiv') && !document.getElementById('v-pills-outcome') && document.getElementById('nav-outcome-tab')) {
+            keep['nav-outcome-tab'] = 1;
+        }
+        function take(el) { if (el && el.parentNode === nav) nav.appendChild(el); }
+        order.forEach(function (id) { take(document.getElementById(id)); });
+        var ref = null;
+        nav.querySelectorAll('.nav-link').forEach(function (b) {
+            if (b.getAttribute('data-bs-target') === '#referralModal') ref = b;
+        });
+        take(ref);
+        take(document.getElementById('nav-notes-tab'));
+        take(document.getElementById('nav-invoice-tab'));
+        if (keep['nav-outcome-tab']) take(document.getElementById('nav-outcome-tab'));
+        nav.querySelectorAll('.nav-link').forEach(function (b) {
+            var isRef = b.getAttribute('data-bs-target') === '#referralModal';
+            if (!isRef && !keep[b.id || '']) b.hidden = true;
+        });
+    }
     function build() {
         var nav = document.getElementById('nav-tab');
         var content = document.getElementById('nav-tabContent');
@@ -280,6 +311,40 @@
             });
             var k = 0;
             pillsWrap.querySelectorAll('.nav-link:not([hidden]) .hz-step').forEach(function (st) { st.textContent = ++k; });
+            /* Pages without the OPD "Outcome result" screening pane (PCIME, ANC, maternity) used to get a
+               13th top-level Outcome tab, so Invoice was no longer step 12. The outcome block stays, as one
+               more section of the assessment step, and the care-modal bar stays the shared 12. */
+            if (!document.getElementById('v-GroupNameOutcomeDiv')) {
+                var pillNav = document.getElementById('v-pills-tab');
+                if (pillNav) {
+                var oSub = document.createElement('button');
+                oSub.type = 'button'; oSub.id = 'v-pills-outcome-tab'; oSub.className = 'nav-link mb-1';
+                oSub.setAttribute('data-bs-toggle', 'pill'); oSub.setAttribute('data-bs-target', '#v-pills-outcome');
+                oSub.setAttribute('role', 'tab');
+                oSub.innerHTML = '<span class="hz-step"></span> Outcome';
+                pillNav.appendChild(oSub);
+                var oSubPane = document.createElement('div');
+                oSubPane.id = 'v-pills-outcome'; oSubPane.className = 'tab-pane fade'; oSubPane.setAttribute('role', 'tabpanel');
+                var outcomeNode = document.querySelector('.hz-outcome');
+                if (outcomeNode) oSubPane.appendChild(outcomeNode);
+                else if (P.outcomePane) P.outcomePane(oSubPane);
+                var referEarly = document.getElementById('ordersreferTable');
+                if (referEarly) {
+                    var rcEarly = document.createElement('div');
+                    rcEarly.className = 'hz-orders hz-orders-refer';
+                    rcEarly.innerHTML = '<div class="hz-orders-title">Referrals this visit</div>';
+                    rcEarly.appendChild(referEarly);
+                    oSubPane.appendChild(rcEarly);
+                }
+                pillsContent.appendChild(oSubPane);
+                if (HZ.imciSections) HZ.imciSections['v-pills-outcome-tab'] = ['Outcome', 'Result of this visit'];
+                oSub.addEventListener('click', function () {
+                    var step = document.getElementById('nav-imci-tab');
+                    if (step && !step.classList.contains('active')) step.click();
+                });
+                var stO = oSub.querySelector('.hz-step'); if (stO) stO.textContent = String(++k);
+                }
+            }
             hzImciPolish(pillsWrap, pillsContent);
         }
         // move each order list under its step
@@ -294,12 +359,10 @@
             pane.appendChild(card);
         });
         hzNotesStep(nav, content);
-        // Outcome (A/H/R/C/D). Ported 2026-10-11 from medisoftn (2026-09-23, "Move the step 12 in screening"):
-        // when the host page has a Screening "Outcome result" pane (v-GroupNameOutcomeDiv - only
-        // opd/opd-adult.php does), the outcome block already lives there, so NO separate top-level
-        // Outcome step is built, and the "Referrals this visit" list joins it in that pane. Every other
-        // page (PCIME, CPN, maternity...) has no such pane and keeps the original last-step Outcome below,
-        // unchanged.
+        // Outcome (A/H/R/C/D). On opd-adult.php it already lives in the Screening pane
+        // (v-GroupNameOutcomeDiv). On PCIME, ANC and maternity it was folded into the assessment
+        // sub-navigation above (v-pills-outcome) so it is not a 13th care-modal tab. A page with
+        // neither still gets the original top-level Outcome step.
         var outcomeHome = document.getElementById('v-GroupNameOutcomeDiv');
         if (outcomeHome) {
             var referHome = document.getElementById('ordersreferTable');
@@ -310,7 +373,7 @@
                 rcHome.appendChild(referHome);
                 outcomeHome.appendChild(rcHome);
             }
-        } else {
+        } else if (!document.getElementById('v-pills-outcome')) {
         // last step: outcome (A/H/R/C/D) moved from the page + referral list
             var outcome = document.querySelector('.hz-outcome');
             var oBtn = document.createElement('button');
@@ -363,7 +426,8 @@
         hzVitalsPanel();
         hzInvoiceStep(nav, content);
         hzOverviewStep(nav, content);
-        if (P.extend) P.extend({ nav: nav, content: content, esc: hzEsc });   // profile-specific steps (dental)
+        if (P.extend) P.extend({ nav: nav, content: content, esc: hzEsc });   // profile content inside the shared steps (dental records)
+        enforceSharedTabs(nav);
         // relabel + number the steps (text only) - after every step exists
         var n = 0;
         var gateTotal = nav.querySelectorAll('.nav-link:not([hidden])').length;
@@ -1061,9 +1125,10 @@
             var comps = cw ? [].slice.call(cw.querySelectorAll('.badge')).map(function (b) { return b.textContent.trim(); })
                                .filter(function (t) { return t && t !== '×' && t !== 'No plaintes'; }) : null;
             // IMCI findings: every ticked box in the assessment, by its own label
-            var imci = [], imciPane = document.getElementById('v-pills-tabContent');
+            var imci = [], imciPane = document.getElementById('nav-imci') || document.getElementById('v-pills-tabContent');
             if (imciPane) {
                 imciPane.querySelectorAll('input[type=checkbox]:checked, input[type=radio]:checked').forEach(function (el) {
+                    if (el.hasAttribute('data-dn-field')) return;   /* dental fields have their own overview rows */
                     var lab = el.id ? imciPane.querySelector('label[for="' + el.id + '"]') : null;
                     /* data-hz names the finding with its group ("TB: presumptive") where the
                        label alone ("Positif") would be meaningless in a summary line */
@@ -1090,7 +1155,7 @@
             var grand = known.length ? known.reduce(function (a, b) { return a + b; }, 0) : null;
             var dx = listOf('diag-data', 'ordersDiagTable'), dx2 = listOf('secdiag-data', 'ordersSecDiagTable');
             var notes = document.querySelectorAll('#nav-notes tbody tr').length;
-            var outcome = P.outcomeOf ? P.outcomeOf() : [].slice.call(document.querySelectorAll('#nav-outcome input[type=checkbox]:checked, #nav-outcome input[type=radio]:checked, #v-GroupNameOutcomeDiv input[name="outcome_selection"]:checked'))
+            var outcome = P.outcomeOf ? P.outcomeOf() : [].slice.call(document.querySelectorAll('#nav-outcome input[type=checkbox]:checked, #nav-outcome input[type=radio]:checked, #v-GroupNameOutcomeDiv input[name="outcome_selection"]:checked, #v-pills-outcome input[type=checkbox]:checked, #v-pills-outcome input[type=radio]:checked'))
                 .map(function (c) { var l = c.closest('label'); return l ? l.textContent.replace(/\s+/g, ' ').trim() : ''; });
             if (!imci.length && P.assessSummary) imci = P.assessSummary();
 
@@ -1114,7 +1179,7 @@
             if (!anyVital) todo.push(['Vital signs not recorded', 'nav-vital-sign-tab']);
             if (comps !== null && !comps.length) todo.push(['No complaint recorded', 'nav-triage-tab']);
             if (dx.n === 0) todo.push(['No principal diagnosis, so medication cannot be prescribed', 'nav-diag-tab']);
-            if (!outcome.length) todo.push(['No outcome chosen', document.getElementById('nav-outcome-tab') ? 'nav-outcome-tab' : 'nav-imci-tab']);   // 2026-10-11: Screening when the OPD page has no separate Outcome step
+            if (!outcome.length) todo.push(['No outcome chosen', document.getElementById('nav-outcome-tab') ? 'nav-outcome-tab' : (document.getElementById('v-pills-outcome-tab') ? 'v-pills-outcome-tab' : 'nav-imci-tab')]);
             P.todo(todo);
 
             var esc2 = esc;

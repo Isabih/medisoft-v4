@@ -209,6 +209,7 @@ include(__DIR__ . '/link.php');
 	$_SESSION['period'] = $period;
 	$_SESSION['date'] = $date;
 	?>
+<?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 
 <body id="home" class="text-dark">
@@ -340,6 +341,7 @@ include(__DIR__ . '/link.php');
 			</button>
 			<div class="collapse navbar-collapse" id="navbarCollapse">
 				<ul class="navbar-nav ml-auto">
+					<li class="nav-item ml-auto d-flex align-items-center"><span data-ms-lang-slot></span></li>
 					<li class="nav-item ml-auto">
 						<?php
 						if ($_SESSION['post'] != 'nurse' && $_SESSION['post'] != 'pharmacist' && $_SESSION['post'] != 'laboratin') {

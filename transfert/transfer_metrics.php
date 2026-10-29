@@ -16,6 +16,7 @@ $currentMonth = (int) date('n');
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="css/transfers-dashboard.css">
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body class="td-page">
 <div class="container-fluid px-3 px-lg-4">
@@ -32,6 +33,7 @@ $currentMonth = (int) date('n');
                 <button type="button" id="printMetricsBtn" class="btn btn-primary btn-sm">
                     <i class="bi bi-printer"></i> Print Report
                 </button>
+                    <span data-ms-lang-slot></span>
             </div>
         </header>
 

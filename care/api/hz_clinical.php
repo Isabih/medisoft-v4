@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Shared clinical constants and helpers for the worklists: PCIME/IMCI
  * (children under 5) and, since 11 Sep 2026, the adult queues (WHO IITT
@@ -107,9 +108,13 @@ function hz_parse_dob($dob)
 {
     $dob = trim((string) $dob);
     if (preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/', $dob, $m)) {
-        $y = (int) $m[1]; $mo = (int) $m[2]; $dd = (int) $m[3];
+        $y = (int) $m[1];
+        $mo = (int) $m[2];
+        $dd = (int) $m[3];
     } elseif (preg_match('/^(\d{1,2})-(\d{1,2})-(\d{4})$/', $dob, $m)) {
-        $y = (int) $m[3]; $mo = (int) $m[2]; $dd = (int) $m[1];
+        $y = (int) $m[3];
+        $mo = (int) $m[2];
+        $dd = (int) $m[1];
     } else {
         return null;
     }
@@ -247,8 +252,8 @@ const HZ_IITT_ADULT_MIN_YEARS = 12;   // IITT's own split between its two tools
  * Services whose consultation page is opd/opd-adult.php (the redirect map in
  * app/views/complete_token.php and opd/opd-adult.php): OPD Adults,
  * Ophthalmology, Dentistry, Mental Health, Emergency, Physiotherapy,
- * Inter-transfer, ASRH (19, 21 Oct 2026). One definition, so the worklist,
- * the search and the page agree on which queues are "adult".
+ * Inter-transfer. One definition, so the worklist, the search and the page
+ * agree on which queues are "adult".
  */
 const HZ_ADULT_PAGE_SERVICES = [1, 3, 9, 11, 13, 15, 18, 19];
 
@@ -283,7 +288,11 @@ function hz_nutrition_service_id($db = null)
     require_once __DIR__ . '/../../app/models/nutrition/NutritionService.php';
     $db = $db ?: ($GLOBALS['dbh'] ?? null);
     if (!$db instanceof PDO) return null;
-    try { return NutritionService::id($db); } catch (Throwable $e) { return null; }
+    try {
+        return NutritionService::id($db);
+    } catch (Throwable $e) {
+        return null;
+    }
 }
 
 function hz_is_nutrition_service($service, $db = null)
@@ -341,9 +350,16 @@ function hz_num($x)
 function hz_flags_iitt($v, $years)
 {
     $f = [];
-    $get = function ($k) use ($v) { return isset($v[$k]) && $v[$k] !== null ? (float) $v[$k] : null; };
-    $temp = $get('temp'); $spo2 = $get('spo2'); $rr = $get('resp');
-    $hr = $get('hr'); $sbp = $get('sbp'); $dbp = $get('dbp'); $pain = $get('pain');
+    $get = function ($k) use ($v) {
+        return isset($v[$k]) && $v[$k] !== null ? (float) $v[$k] : null;
+    };
+    $temp = $get('temp');
+    $spo2 = $get('spo2');
+    $rr = $get('resp');
+    $hr = $get('hr');
+    $sbp = $get('sbp');
+    $dbp = $get('dbp');
+    $pain = $get('pain');
 
     $adult = $years !== null && $years >= HZ_IITT_ADULT_MIN_YEARS;
     $child = $years !== null && !$adult;          // 5-11; under-5s never reach here
@@ -421,9 +437,14 @@ const HZ_ANC_DBP_SEVERE = 110;
 function hz_flags_anc($v, $years)
 {
     $f = [];
-    foreach (hz_flags_iitt($v, $years) as $fl) { if ($fl[0] !== 'bp') $f[] = $fl; }
-    $get = function ($k) use ($v) { return isset($v[$k]) && $v[$k] !== null ? (float) $v[$k] : null; };
-    $sbp = $get('sbp'); $dbp = $get('dbp');
+    foreach (hz_flags_iitt($v, $years) as $fl) {
+        if ($fl[0] !== 'bp') $f[] = $fl;
+    }
+    $get = function ($k) use ($v) {
+        return isset($v[$k]) && $v[$k] !== null ? (float) $v[$k] : null;
+    };
+    $sbp = $get('sbp');
+    $dbp = $get('dbp');
     if ($sbp === null && $dbp === null) return $f;
     $bp = ($sbp !== null ? hz_num($sbp) : '–') . '/' . ($dbp !== null ? hz_num($dbp) : '–');
     if ($sbp !== null && $sbp < 90) {
@@ -446,7 +467,9 @@ function hz_flags_anc($v, $years)
 function hz_flags_maternity($v, $years)
 {
     $f = [];
-    foreach (hz_flags_iitt($v, $years) as $fl) { if ($fl[0] !== 'bp') $f[] = $fl; }
+    foreach (hz_flags_iitt($v, $years) as $fl) {
+        if ($fl[0] !== 'bp') $f[] = $fl;
+    }
     return $f;
 }
 
@@ -521,9 +544,17 @@ function hz_dob_sql($col)
  * Returns [key, label] or null when the birth date cannot be read.
  * ------------------------------------------------------------------------- */
 const HZ_REGISTER_BANDS = [
-    ['0_11m',  '0-11 mois'], ['1_4',   '1-4 ans'],   ['5_9',   '5-9 ans'],   ['10_14', '10-14 ans'],
-    ['15_19',  '15-19 ans'], ['20_24', '20-24 ans'], ['25_29', '25-29 ans'], ['30_34', '30-34 ans'],
-    ['35_49',  '35-49 ans'], ['50_70', '50-70 ans'], ['70p',   '70+ ans'],
+    ['0_11m',  '0-11 mois'],
+    ['1_4',   '1-4 ans'],
+    ['5_9',   '5-9 ans'],
+    ['10_14', '10-14 ans'],
+    ['15_19',  '15-19 ans'],
+    ['20_24', '20-24 ans'],
+    ['25_29', '25-29 ans'],
+    ['30_34', '30-34 ans'],
+    ['35_49',  '35-49 ans'],
+    ['50_70', '50-70 ans'],
+    ['70p',   '70+ ans'],
 ];
 function hz_register_band($dob, $date)
 {

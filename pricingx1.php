@@ -23,6 +23,7 @@ error_reporting(1 | 0);
 	
 	?>
 
+	<?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 	<style>
 
 	</style>

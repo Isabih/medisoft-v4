@@ -191,7 +191,13 @@ function probe(string $url): array {
     foreach ($http_response_header ?? [] as $h) { if (preg_match('#^HTTP/\S+\s+(\d+)#', $h, $m)) $code = (int)$m[1]; }
     return [$code, (string)$body];
 }
-$base = 'http://127.0.0.1/hie/medisoft/fp/api';
+/* Built from where this page is running (<root>/fp/db/selftest.php -> <root>/fp/api), so it
+   is right under /hie/medisoft/fp, /rhie-medisoft-v-2026/fp or any other install path.
+   Falls back to the old fixed address when the script path is not available. */
+$fpUrlPath = rtrim(str_replace('\\', '/', dirname(dirname((string)($_SERVER['SCRIPT_NAME'] ?? '')))), '/');
+$fpPort    = (int)($_SERVER['SERVER_PORT'] ?? 80);
+$base = 'http://127.0.0.1' . (($fpPort && $fpPort !== 80) ? ':' . $fpPort : '')
+      . ($fpUrlPath !== '' ? $fpUrlPath : '/hie/medisoft/fp') . '/api';
 [$code, $body] = probe("$base/worklist.php?view=today");
 line($code === 401 && strpos($body, '"auth"') !== false ? 'PASS' : 'FAIL',
      'Anonymous request to worklist.php is rejected', "HTTP $code");

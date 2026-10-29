@@ -319,6 +319,7 @@ if ($searched && isset($_POST['partial'])) {
 <?php endforeach; ?>
 <link rel="stylesheet" href="records/assets/css/print.css?v=<?= $ver ?>" media="print">
 <link rel="stylesheet" href="records/assets/css/records.css?v=<?= $ver ?>">
+<?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 <body>
 

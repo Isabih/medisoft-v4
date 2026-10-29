@@ -12,6 +12,14 @@
 
 declare(strict_types=1);
 
+/* Buffering starts BEFORE link.php and session_start(), because a warning from
+   either of those would otherwise be printed where nothing can catch it. See
+   the long note under the headers below for why this matters. */
+@ini_set('display_errors', '0');
+@ini_set('log_errors', '1');
+error_reporting(E_ALL);
+if (!headers_sent()) { ob_start(); }
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     @session_start();
 }
@@ -21,6 +29,52 @@ require_once __DIR__ . '/site-constants.php';   /* FP_SERVICE_ID, FP_PRICE_COLUM
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
+
+/* -----------------------------------------------------------------------------
+   NOTHING MAY BE PRINTED BEFORE THE JSON.
+   -----------------------------------------------------------------------------
+   Every endpoint here answers a fetch() that parses the body as JSON, so a
+   single stray byte in front of it makes the whole response unreadable - and
+   PHP is happy to print one. This module has been bitten twice: a fatal in
+   diagnoses.php, and a "Constant FP_MATRIX_TO_METHOD already defined" WARNING
+   in billing.php, which returned HTTP 200 with a perfectly good payload the
+   browser could not parse because a warning sat in front of it.
+
+   Two guards, both cheap:
+
+   1. Warnings and notices are LOGGED, never displayed. They are still real -
+      the PHP error log keeps them - but they no longer corrupt a response. In
+      XAMPP, display_errors is on by default, which is why this must be set
+      here rather than assumed from php.ini.
+
+   2. An output buffer opened here is discarded by json_ok() / json_error()
+      immediately before the JSON is written, so anything printed by accident
+      (a debug echo, a warning that slips past the setting, stray whitespace
+      after a closing tag in an included file) is thrown away rather than
+      prefixed to the body.
+
+   A FATAL error still ends the request without reaching json_ok(); the
+   shutdown handler below turns that into a JSON error too, so the client sees
+   a message instead of an HTML crash page. */
+/** Throw away anything printed before the JSON. */
+function fp_discard_stray_output(): void {
+    while (ob_get_level() > 0) { @ob_end_clean(); }
+}
+
+register_shutdown_function(function (): void {
+    $e = error_get_last();
+    if (!$e || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) return;
+    fp_discard_stray_output();
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+    }
+    echo json_encode([
+        'ok'    => false,
+        'error' => 'Server error in ' . basename((string)$e['file']) . ' line ' . $e['line'] . ': ' . $e['message'],
+        'code'  => 'fatal',
+    ], JSON_UNESCAPED_UNICODE);
+});
 
 function db(): PDO {
     /** @var PDO $dbh from link.php */
@@ -35,11 +89,13 @@ function db(): PDO {
 }
 
 function json_ok(mixed $data): never {
+    fp_discard_stray_output();
     echo json_encode(['ok' => true, 'data' => $data], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
 function json_error(string $message, int $code = 400): never {
+    fp_discard_stray_output();
     http_response_code($code);
     echo json_encode(['ok' => false, 'error' => $message], JSON_UNESCAPED_UNICODE);
     exit;
@@ -93,6 +149,7 @@ function current_provider_name(): ?string {
 $FP_NO_AUTH = ['session.php'];
 if (!in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), $FP_NO_AUTH, true)
     && current_provider_id() === null) {
+    fp_discard_stray_output();   /* the 401 must be parseable too */
     http_response_code(401);
     echo json_encode(['ok' => false, 'error' => 'Not signed in to Medisoft', 'code' => 'auth'],
         JSON_UNESCAPED_UNICODE);
@@ -224,6 +281,73 @@ const FP_METHOD_PRODUCTS = [
     'imp' => ['implanon' => 'Implanon NXT', 'jadelle' => 'Jadelle'],
     'bar' => ['male' => 'Male condoms', 'female' => 'Female condoms'],
 ];
+
+/* The consultation's method selects use the eligibility-matrix columns
+   (pc, pp, inj, ...), while fp_methods - which fp_consultations.chosen_method,
+   .method_offered and fp_enrollments.current_method all reference by foreign
+   key - keys the 7 canonical families (pill, inject, ...). Both consultations.php
+   (on completion) and clients.php (the immediate method PATCH) have to make the
+   same translation, so the maps live here rather than in either of them: two
+   copies of this table drifting apart would put two different methods on the
+   same client's record. */
+const FP_MATRIX_TO_METHOD = [
+    'pc'  => 'pill',    'pp'   => 'pill',    'inj' => 'inject',
+    'imp' => 'implant', 'cu'   => 'iud',     'lng' => 'iud',
+    'mao' => 'natural', 'mama' => 'natural', 'col' => 'natural',
+    'bar' => 'condom',  'ccv'  => 'perm',
+];
+const FP_MATRIX_LABELS = [
+    'pc'   => 'Combined Pills',  'pp'  => 'Progestin-only Pills',
+    'inj'  => 'Injectables',     'imp' => 'Implants',
+    'cu'   => 'Copper IUD',      'lng' => 'Hormonal IUD (LNG)',
+    'mao'  => 'Observation method',
+    'mama' => 'Lactational Amenorrhea method (LAM)',
+    'col'  => 'CycleBeads / Standard Days Method',
+    'bar'  => 'Barrier methods', 'ccv' => 'Vasectomy / Tubal ligation',
+];
+
+/** Matrix key -> canonical fp_methods.method_key, or null if unknown. */
+function fp_canonical_method(?string $matrixKey): ?string {
+    $k = trim((string)$matrixKey);
+    return $k !== '' && isset(FP_MATRIX_TO_METHOD[$k]) ? FP_MATRIX_TO_METHOD[$k] : null;
+}
+
+/** Readable label for a matrix key, with the product appended when there is one. */
+function fp_method_label(?string $matrixKey, ?string $product = null): ?string {
+    $k = trim((string)$matrixKey);
+    if ($k === '' || !isset(FP_MATRIX_LABELS[$k])) return null;
+    $label = FP_MATRIX_LABELS[$k];
+    $p = trim((string)$product);
+    if ($p !== '' && isset(FP_METHOD_PRODUCTS[$k][$p])) $label .= ' - ' . FP_METHOD_PRODUCTS[$k][$p];
+    return $label;
+}
+
+/**
+ * Does a column exist on a table?
+ *
+ * Columns added by a migration cannot be assumed: a centre that has not run
+ * `db/migrate.php?action=up` yet is still a working installation, and an
+ * endpoint that blindly writes a missing column throws "Unknown column", which
+ * for clients.php would take the WORKING fields down with it - picking an
+ * education level would start failing because a partner column is absent.
+ *
+ * Cached per request; information_schema is not free.
+ */
+function fp_table_has_column(string $table, string $column): bool {
+    static $cache = [];
+    $key = $table . '.' . $column;
+    if (isset($cache[$key])) return $cache[$key];
+    try {
+        $st = db()->prepare(
+            "SELECT COUNT(*) FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?");
+        $st->execute([$table, $column]);
+        $cache[$key] = (int)$st->fetchColumn() > 0;
+    } catch (Throwable $e) {
+        $cache[$key] = false;
+    }
+    return $cache[$key];
+}
 
 /* ---- shared mappers ---- */
 

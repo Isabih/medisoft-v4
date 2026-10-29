@@ -47,3 +47,4 @@ $hz_b_root = $hz_b_root ?? '../';   // set by the page - see sections/sidebar.ph
 
   <a href="<?= $hz_b_root ?>logout.php" class="hz-btn hz-btn-primary hz-btn-sm">Logout</a>
 </header>
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>

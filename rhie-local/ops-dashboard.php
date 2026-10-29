@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="assets/css/ops-dashboard.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="assets/js/ops-dashboard.js" defer></script>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
   <div class="ops-dashboard">
@@ -28,6 +29,7 @@
         </div>
       </div>
       <div class="ops-topbar-right">
+          <span data-ms-lang-slot></span>
         <div id="connectionBadge" class="connection-badge offline">
           <span class="status-dot"></span> Checking…
         </div>

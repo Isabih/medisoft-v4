@@ -60,3 +60,4 @@ $hz_hc = isset($hz_hc) ? (string) $hz_hc : '';
   <input type="password" class="hz-kwivuza-strip-input" placeholder="Enter password" name="pswd" id="pswd" value="">
   <button type="submit" id="login_btn" class="hz-btn hz-btn-sm">Login</button>
 </form>
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>

@@ -23,6 +23,7 @@ ini_set('display_errors', 1);
     <?php //include(__DIR__ . '/navbar.php'); 
   ?>
     <?php include(__DIR__ . '/lib/library.php'); ?>
+    <?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
     <style>
     body {
         margin: 0;

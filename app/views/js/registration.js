@@ -22,7 +22,109 @@ document.addEventListener("DOMContentLoaded", function () {
   const statusBox = document.getElementById("statusBox");
   const resultsDiv = document.getElementById("results");
   const fosaInput = document.getElementById("fosa");
+  const citizenPhotoWrap = document.getElementById("citizenPhotoWrap");
+  const citizenPhoto = document.getElementById("citizenPhoto");
   let debounceTimer = null;
+
+  function clearCitizenPhoto() {
+    if (citizenPhoto) {
+      citizenPhoto.removeAttribute("src");
+    }
+    if (citizenPhotoWrap) {
+      citizenPhotoWrap.classList.add("d-none");
+    }
+  }
+
+  /** Show base64 photo from getCitizen (or FHIR photo.data). */
+  function showCitizenPhoto(rawPhoto) {
+    if (!citizenPhoto || !citizenPhotoWrap) return;
+    const photo = String(rawPhoto || "").trim();
+    if (!photo) {
+      clearCitizenPhoto();
+      return;
+    }
+    const src = photo.startsWith("data:")
+      ? photo
+      : `data:image/jpeg;base64,${photo}`;
+    citizenPhoto.src = src;
+    citizenPhotoWrap.classList.remove("d-none");
+  }
+
+  function photoFromCitizenJson(json) {
+    if (!json || typeof json !== "object") return "";
+    if (typeof json.photo === "string" && json.photo.trim()) return json.photo;
+    const d = json.data;
+    if (!d || typeof d !== "object") return "";
+    if (typeof d.photo === "string" && d.photo.trim()) return d.photo;
+    if (d.photo?.[0]?.data) return d.photo[0].data;
+    return "";
+  }
+
+  /** Existing local client: call the registry with NID, or UPID if there is no NID. */
+  function requestCitizenPhoto(nida, upid) {
+    const rawNida = String(nida || "").trim();
+    const nidDigits = rawNida.replace(/\D/g, "");
+    const upi = String(upid || "").trim();
+    let documentType = "";
+    let documentNumber = "";
+    if (
+      nidDigits.length === 16 &&
+      !rawNida.toUpperCase().startsWith("TP")
+    ) {
+      documentType = "NID";
+      documentNumber = nidDigits;
+    } else if (upi && !upi.toUpperCase().startsWith("TP") && upi.length >= 8) {
+      documentType = "UPI";
+      documentNumber = upi;
+    } else {
+      clearCitizenPhoto();
+      if (statusBox) {
+        statusBox.className = "alert alert-warning";
+        statusBox.textContent =
+          "No National ID or UPID available to load this client's photo.";
+        statusBox.classList.remove("d-none");
+      }
+      return;
+    }
+
+    clearCitizenPhoto();
+    if (statusBox) {
+      statusBox.className = "alert alert-info";
+      statusBox.textContent = "Loading citizen photo...";
+      statusBox.classList.remove("d-none");
+    }
+
+    fetch(base_url + "app/views/forms/fetch_citizen.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ documentType, documentNumber }),
+    })
+      .then((res) => res.json())
+      .then((json) => {
+        const photo = photoFromCitizenJson(json);
+        if (json.status === "ok" && photo) {
+          showCitizenPhoto(photo);
+          if (statusBox) {
+            statusBox.className = "alert alert-success";
+            statusBox.textContent = "Citizen photo loaded";
+          }
+          return;
+        }
+        clearCitizenPhoto();
+        if (statusBox) {
+          statusBox.className = "alert alert-warning";
+          statusBox.textContent =
+            json.message || "No photo found for this client";
+        }
+      })
+      .catch(() => {
+        clearCitizenPhoto();
+        if (statusBox) {
+          statusBox.className = "alert alert-danger";
+          statusBox.textContent = "Failed to load citizen photo";
+        }
+      });
+  }
 
   /* -----------------------------------------------------------------------
    * ADDED: services offered in the "Select Service" dropdown on each search
@@ -116,6 +218,7 @@ document.addEventListener("DOMContentLoaded", function () {
     upid.value = "";
     nida.disabled = true;
     upid.disabled = true;
+    clearCitizenPhoto();
   }
 
   /* ================= BENEFICIARY AUTO-FILL ================= */
@@ -702,6 +805,7 @@ document.addEventListener("DOMContentLoaded", function () {
     statusBox.className = "alert alert-info";
     statusBox.textContent = "Fetching citizen data...";
     statusBox.classList.remove("d-none");
+    clearCitizenPhoto();
 
     fetch(base_url + "app/views/forms/fetch_citizen.php", {
       method: "POST",
@@ -716,6 +820,7 @@ document.addEventListener("DOMContentLoaded", function () {
       .then((res) => res.json())
       .then((json) => {
         if (json.status !== "ok") {
+          clearCitizenPhoto();
           statusBox.className = "alert alert-warning";
           statusBox.textContent = json.message || "Citizen not found";
           return;
@@ -782,6 +887,9 @@ document.addEventListener("DOMContentLoaded", function () {
           if (p.birthDate && document.getElementById("age")) {
             document.getElementById("age").value = calculateAge(p.birthDate);
           }
+
+          const fhirPhoto = p.photo?.[0]?.data || json.photo || "";
+          showCitizenPhoto(fhirPhoto);
 
           statusBox.className = "alert alert-success";
           statusBox.textContent = "Citizen loaded from Client Registry";
@@ -852,6 +960,9 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("spouse").value = d.spouse || "";
         setSelectByText("marital", d.maritalStatus);
 
+        /* ---------- PHOTO (getCitizen data.photo) ---------- */
+        showCitizenPhoto(d.photo || "");
+
         /* ---------- INSURANCE NUMBER ---------- */
         // if (insurance.value !== "musa") {
         //   document.getElementById("insuranceNumber").value =
@@ -863,6 +974,7 @@ document.addEventListener("DOMContentLoaded", function () {
       })
       .catch((err) => {
         console.error(err);
+        clearCitizenPhoto();
         statusBox.className = "alert alert-danger";
         statusBox.textContent = "Failed to fetch citizen data";
         nida.value = "";
@@ -984,6 +1096,9 @@ document.addEventListener("DOMContentLoaded", function () {
                   <button type="button" class="btn btn-primary btn-sm w-100 card-ok-btn" data-client-id="${patient.patient_id}">
                     Ok
                   </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-1 card-photo-btn" data-nida="${String(patient.nida ?? "").replace(/"/g, "&quot;")}" data-upid="${String(patient.upid ?? "").replace(/"/g, "&quot;")}">
+                    Photo
+                  </button>
                 </div>
               </div>
 
@@ -1005,6 +1120,12 @@ document.addEventListener("DOMContentLoaded", function () {
    * instead of a hard-coded service=17.
    * ---------------------------------------------------------------------- */
   resultsDiv.addEventListener("click", function (e) {
+    const photoBtn = e.target.closest(".card-photo-btn");
+    if (photoBtn) {
+      requestCitizenPhoto(photoBtn.dataset.nida, photoBtn.dataset.upid);
+      return;
+    }
+
     const btn = e.target.closest(".card-ok-btn");
     if (!btn) return;
 

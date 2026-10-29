@@ -92,6 +92,19 @@
   background: rgba(255,255,255,.18); padding: 1px 7px; border-radius: 8px;
 }
 .nav-item .nav-count.hot { background: var(--danger); color: #fff; }
+.nav-item .nav-count.pulse { animation: navCountPulse 1.8s ease-in-out infinite; }
+@keyframes navCountPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,.55); }
+  50%      { box-shadow: 0 0 0 5px rgba(220,38,38,0); }
+}
+/* Small dot on the nav icon so the alert still shows when the sidebar is
+   collapsed and .nav-count (the number badge) is hidden entirely. */
+.nav-item .nav-icon { position: relative; }
+.nav-item .nav-alert-dot {
+  position: absolute; top: -2px; right: -3px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 1.5px var(--navy-dark);
+  animation: navCountPulse 1.8s ease-in-out infinite;
+}
 .nav-item .nav-tag { margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .5px; color: #fff; opacity: .8; }
 .sidebar .sidebar-foot { margin-top: auto; padding: 12px; font-size: 10px; color: rgba(255,255,255,.45); }
 .sidebar .sidebar-foot b { color: rgba(255,255,255,.75); }
@@ -138,30 +151,3 @@ body.sidebar-collapsed .sidebar .nav-item { justify-content: center; padding: 10
   .content { padding: 16px; }
   .grid-3 { grid-template-columns: 1fr; }
 }
-
-/* ===== Navy topbar (matches the HEARTS shell / Applications launcher) ===== */
-.topbar {
-  background: var(--navy, #1B3B6F);
-  border-bottom: 1px solid var(--navy-dark, #122C56);
-}
-.topbar .logo img { background: #fff; border-radius: 7px; padding: 3px 7px; box-sizing: content-box; }
-.topbar .logo-divider { background: rgba(255,255,255,.22); }
-.topbar .crumbs { color: rgba(255,255,255,.68); }
-.topbar .crumbs strong { color: #fff; }
-.topbar .icon-btn,
-.topbar .icon-btn.round,
-.topbar .btn:not(.btn-primary) {
-  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); color: #fff;
-}
-.topbar .icon-btn:hover,
-.topbar .icon-btn.round:hover,
-.topbar .btn:not(.btn-primary):hover { background: rgba(255,255,255,.24); color: #fff; }
-.topbar .ctx-chip { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.16); color: #fff; }
-.topbar .ctx-chip .h-icon { color: rgba(255,255,255,.8); }
-.topbar .lang-switch { background: rgba(255,255,255,.12); }
-.topbar .lang-switch button { color: rgba(255,255,255,.75); }
-.topbar .lang-switch button.active { background: #fff; color: var(--navy, #1B3B6F); }
-.topbar .user-chip { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); }
-.topbar .user-chip .name { color: #fff; }
-.topbar .user-chip .role { color: rgba(255,255,255,.68); }
-.topbar .logo-fallback { color: #fff; }

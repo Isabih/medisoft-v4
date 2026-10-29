@@ -78,6 +78,7 @@ $rhie_status_tables = [
       font-family: 'Arial', sans-serif;
     }
   </style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 
 <body>

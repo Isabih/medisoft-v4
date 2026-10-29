@@ -15,13 +15,13 @@
 .section-tab {
   padding: 8px 14px; border-radius: 7px; cursor: pointer; font-weight: 500;
   display: inline-flex; align-items: center; gap: 8px;
-  color: var(--muted); font-size: 13px;
+  color: var(--muted); font-size: 15px;
   white-space: nowrap;
 }
 .section-tab .count {
   background: var(--gray-bg);
   padding: 1px 8px; border-radius: 10px;
-  font-size: 12px; font-weight: 600;
+  font-size: 14px; font-weight: 600;
 }
 .section-tab.active { background: var(--primary); color: white; }
 .section-tab.active .count { background: rgba(255,255,255,0.25); color: white; }
@@ -35,15 +35,15 @@
   padding: 14px 16px;
   position: relative; overflow: hidden;
 }
-.stat .label { color: var(--muted); font-size: 12px; font-weight: 500; }
-.stat .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
-.stat .delta { font-size: 12px; margin-top: 4px; color: var(--muted); }
+.stat .label { color: var(--muted); font-size: 14px; font-weight: 500; }
+.stat .value { font-size: 30px; font-weight: 700; margin-top: 4px; }
+.stat .delta { font-size: 14px; margin-top: 4px; color: var(--muted); }
 .stat .delta.up   { color: var(--success); }
 .stat .delta.down { color: var(--danger); }
 .stat .icon-pill {
   position: absolute; top: 12px; right: 12px;
   width: 32px; height: 32px; border-radius: 8px;
-  display: grid; place-items: center; font-size: 16px;
+  display: grid; place-items: center; font-size: 18.5px;
 }
 .stat.s1 .icon-pill { background: var(--info-bg);    color: var(--info); }
 .stat.s2 .icon-pill { background: var(--success-bg); color: var(--success); }
@@ -62,24 +62,24 @@
   border-bottom: 1px solid var(--border);
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
 }
-.panel-header h2 { font-size: 15px; font-weight: 600; }
+.panel-header h2 { font-size: 17px; font-weight: 600; }
 .panel-chip {
   background: var(--gray-bg); color: var(--muted);
-  padding: 4px 10px; border-radius: 12px; font-size: 12px;
+  padding: 4px 10px; border-radius: 12px; font-size: 14px;
 }
 
 /* ===== Status tabs (cohort selector) ===== */
 .status-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
 .status-tab {
   padding: 6px 12px; border-radius: 16px; cursor: pointer;
-  font-size: 12px; color: var(--muted);
+  font-size: 14px; color: var(--muted);
   border: 1px solid transparent;
   display: inline-flex; align-items: center; gap: 6px;
 }
 .status-tab .pill-count {
   background: var(--gray-bg);
   padding: 0 7px; border-radius: 8px;
-  font-size: 12px; font-weight: 600;
+  font-size: 14px; font-weight: 600;
 }
 .status-tab:hover { background: var(--gray-bg); }
 .status-tab.active {
@@ -108,12 +108,12 @@
 }
 .search input {
   flex: 1; border: none; background: transparent; outline: none;
-  font-size: 13px; padding: 0;
+  font-size: 15px; padding: 0;
 }
 .filter-chip {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--surface); cursor: pointer; font-size: 12px; color: var(--text);
+  background: var(--surface); cursor: pointer; font-size: 14px; color: var(--text);
 }
 .filter-chip:hover { border-color: var(--primary); color: var(--primary); }
 .filter-wrap { position: relative; display: inline-block; }
@@ -126,20 +126,20 @@
 }
 .dropdown.open { display: block; }
 .dropdown-header {
-  font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px;
+  font-size: 14px; text-transform: uppercase; letter-spacing: 0.6px;
   color: var(--muted); padding: 8px 10px 4px;
 }
 .dropdown-item {
   display: flex; align-items: center; justify-content: space-between;
   padding: 8px 10px; border-radius: 6px; cursor: pointer;
-  font-size: 13px; gap: 10px;
+  font-size: 15px; gap: 10px;
 }
 .dropdown-item:hover { background: var(--gray-bg); }
 .dropdown-item.selected { background: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
 .dropdown-item .ddot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .dropdown-item .ddcount {
   background: var(--gray-bg); padding: 1px 7px; border-radius: 8px;
-  font-size: 12px; font-weight: 600; color: var(--muted);
+  font-size: 14px; font-weight: 600; color: var(--muted);
 }
 .dropdown-item.selected .ddcount { background: var(--primary); color: white; }
 .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
@@ -147,14 +147,14 @@
 /* ===== Table ===== */
 table { width: 100%; border-collapse: collapse; }
 thead th {
-  text-align: left; font-size: 12px; text-transform: uppercase;
+  text-align: left; font-size: 14px; text-transform: uppercase;
   letter-spacing: 0.5px; color: var(--muted); font-weight: 600;
   padding: 12px 16px; background: #FAFBFC;
   border-bottom: 1px solid var(--border);
 }
 tbody td {
   padding: 12px 16px; border-bottom: 1px solid var(--border);
-  font-size: 13px; vertical-align: middle;
+  font-size: 15px; vertical-align: middle;
 }
 tbody tr { cursor: pointer; }
 tbody tr:hover { background: var(--primary-light); }
@@ -163,19 +163,19 @@ tbody tr:hover { background: var(--primary-light); }
 .pat .ava {
   width: 32px; height: 32px; border-radius: 50%;
   background: var(--gray-bg); display: grid; place-items: center;
-  font-weight: 600; color: var(--muted); font-size: 12px;
+  font-weight: 600; color: var(--muted); font-size: 14px;
 }
 /* Sex-context classes kept for backwards-compatibility with the worklist
    builder - they now resolve to NCD's neutral avatar styling. */
 .pat .ava.f, .pat .ava.m { background: var(--gray-bg); color: var(--muted); }
 .pat .info .name { font-weight: 600; }
-.pat .info .id   { font-size: 12px; color: var(--muted); }
+.pat .info .id   { font-size: 14px; color: var(--muted); }
 
 /* ===== Badges ===== */
 .badge {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 3px 9px; border-radius: 12px;
-  font-size: 12px; font-weight: 600;
+  font-size: 14px; font-weight: 600;
 }
 .b-waiting     { background: var(--warning-bg); color: var(--warning); }
 .b-arrived     { background: var(--info-bg);    color: var(--info); }
@@ -192,7 +192,7 @@ tbody tr:hover { background: var(--primary-light); }
 /* Method badges - neutral chip + colored dot (dot carries the method color,
    so chips stop reading as hyperlinks) */
 .b-method {
-  padding: 3px 10px 3px 8px; font-size: 12px; border-radius: 999px; font-weight: 600;
+  padding: 3px 10px 3px 8px; font-size: 14px; border-radius: 999px; font-weight: 600;
   background: var(--surface); border: 1px solid var(--border); color: var(--text);
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   line-height: 1.4;
@@ -222,7 +222,7 @@ tbody tr:hover { background: var(--primary-light); }
 .fp-toast {
   display: flex; align-items: center; gap: 8px;
   background: var(--text); color: #fff;
-  padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  padding: 10px 16px; border-radius: 8px; font-size: 15px; font-weight: 500;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
   animation: fp-toast-in 0.18s ease-out;
   max-width: 380px;
@@ -242,7 +242,7 @@ tbody tr:hover { background: var(--primary-light); }
 
 /* ===== Confirmation dialog ===== */
 .fp-confirm { max-width: 480px; }
-.fp-confirm-body { font-size: 13px; line-height: 1.6; }
+.fp-confirm-body { font-size: 15px; line-height: 1.6; }
 .fp-confirm-body .confirm-summary {
   background: var(--gray-bg); border: 1px solid var(--border); border-radius: 8px;
   padding: 12px 14px; margin-top: 10px;
@@ -263,7 +263,7 @@ tbody tr:hover { background: var(--primary-light); }
 .export-menu button {
   display: flex; align-items: center; gap: 8px; width: 100%;
   background: none; border: 0; text-align: left; cursor: pointer;
-  padding: 8px 10px; border-radius: 6px; font-size: 13px; color: var(--text);
+  padding: 8px 10px; border-radius: 6px; font-size: 15px; color: var(--text);
 }
 .export-menu button:hover { background: var(--primary-light); }
 
@@ -290,7 +290,7 @@ tr.linked-row:hover td { background: var(--primary-light); }
 .report-submitted-chip {
   display: inline-flex; align-items: center; gap: 6px;
   background: var(--success-bg); color: var(--success);
-  border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600;
+  border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 600;
 }
 
 /* ===== Row actions ===== */
@@ -304,7 +304,7 @@ tr.linked-row:hover td { background: var(--primary-light); }
 .row-actions .care-btn {
   width: auto; padding: 0 12px; gap: 6px; display: inline-flex; align-items: center;
   background: var(--primary); color: white; border-color: var(--primary);
-  font-size: 12px; font-weight: 600;
+  font-size: 14px; font-weight: 600;
 }
 .row-actions .care-btn:hover {
   background: var(--primary-dark); border-color: var(--primary-dark); color: white;
@@ -314,7 +314,7 @@ tr.linked-row:hover td { background: var(--primary-light); }
 .pagination {
   padding: 12px 16px; display: flex;
   align-items: center; justify-content: space-between;
-  font-size: 12px; color: var(--muted);
+  font-size: 14px; color: var(--muted);
 }
 .pager { display: flex; gap: 4px; }
 .pager button {
@@ -331,25 +331,25 @@ tr.linked-row:hover td { background: var(--primary-light); }
   padding: 14px 16px; margin-bottom: 12px;
 }
 .insight h3 {
-  font-size: 13px; font-weight: 600; margin-bottom: 10px;
+  font-size: 15px; font-weight: 600; margin-bottom: 10px;
   display: flex; align-items: center; gap: 8px;
 }
 .alert-row {
   display: flex; align-items: flex-start; gap: 8px;
   padding: 8px 0; border-bottom: 1px dashed var(--border);
-  font-size: 12px;
+  font-size: 14px;
 }
 .alert-row:last-child { border-bottom: none; }
 .alert-row .ico {
   width: 24px; height: 24px; border-radius: 6px;
-  display: grid; place-items: center; flex-shrink: 0; font-size: 12px;
+  display: grid; place-items: center; flex-shrink: 0; font-size: 14px;
 }
 .alert-row strong { display: block; }
-.alert-row .meta { color: var(--muted); font-size: 12px; }
+.alert-row .meta { color: var(--muted); font-size: 14px; }
 
 .progress-row {
   display: flex; justify-content: space-between;
-  font-size: 12px; margin-bottom: 4px;
+  font-size: 14px; margin-bottom: 4px;
 }
 .progress-bar {
   height: 6px; background: var(--gray-bg);
@@ -366,10 +366,10 @@ tr.linked-row:hover td { background: var(--primary-light); }
 .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
 .form-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
 .field { display: flex; flex-direction: column; }
-.field .help { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.field .help { color: var(--muted); font-size: 14px; margin-top: 4px; }
 
 .form-section-title {
-  font-size: 13px; font-weight: 700;
+  font-size: 15px; font-weight: 700;
   margin: 18px 0 10px; padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
   color: var(--text);
@@ -380,7 +380,7 @@ tr.linked-row:hover td { background: var(--primary-light); }
 .with-unit { display: flex; align-items: center; gap: 6px; }
 .with-unit input { flex: 1; }
 .with-unit .unit {
-  font-size: 12px; color: var(--muted);
+  font-size: 14px; color: var(--muted);
   background: var(--gray-bg); padding: 4px 8px; border-radius: 4px;
   white-space: nowrap;
 }
@@ -388,7 +388,7 @@ tr.linked-row:hover td { background: var(--primary-light); }
 /* ===== Alert boxes ===== */
 .alert-box {
   display: flex; gap: 10px; padding: 10px 12px;
-  border-radius: 8px; font-size: 13px;
+  border-radius: 8px; font-size: 15px;
   margin: 8px 0 12px;
   border: 1px solid transparent;
 }
@@ -418,7 +418,7 @@ tr.linked-row:hover td { background: var(--primary-light); }
   display: flex; align-items: center; gap: 8px;
   padding: 8px 10px; border: 1px solid var(--border);
   border-radius: 6px; background: var(--surface);
-  font-size: 12px; cursor: pointer;
+  font-size: 14px; cursor: pointer;
 }
 .check-item input { accent-color: var(--primary); }
 .check-item:hover { border-color: var(--primary); }
@@ -428,7 +428,7 @@ tr.linked-row:hover td { background: var(--primary-light); }
   display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 10px; border-radius: 14px;
   background: var(--primary-light); color: var(--primary-dark);
-  font-size: 12px; font-weight: 600;
+  font-size: 14px; font-weight: 600;
 }
 .pill-item .x { cursor: pointer; opacity: 0.7; }
 .pill-item .x:hover { opacity: 1; }
@@ -439,9 +439,9 @@ tr.linked-row:hover td { background: var(--primary-light); }
   border-radius: 10px; padding: 16px;
 }
 .care-card h3 {
-  font-size: 14px; font-weight: 600; margin-bottom: 6px;
+  font-size: 16px; font-weight: 600; margin-bottom: 6px;
 }
-.care-card .sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.care-card .sub { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
 
 /* ===== Switch ===== */
 .switch {
@@ -473,14 +473,14 @@ tr.linked-row:hover td { background: var(--primary-light); }
 }
 .icd11-results li {
   padding: 8px 10px; border-radius: 6px; cursor: pointer;
-  font-size: 13px; display: flex; gap: 10px; align-items: baseline;
+  font-size: 15px; display: flex; gap: 10px; align-items: baseline;
 }
 .icd11-results li:hover { background: var(--primary-light); }
 .icd11-results .icd11-code {
   font-family: 'Consolas', 'Courier New', monospace;
   font-weight: 600; color: var(--primary); min-width: 70px;
 }
-.icd11-status { font-size: 12px; color: var(--muted); margin-top: 4px; min-height: 14px; }
+.icd11-status { font-size: 14px; color: var(--muted); margin-top: 4px; min-height: 14px; }
 
 @media (max-width: 1180px) {
   .grid-2 { grid-template-columns: 1fr; }
@@ -511,7 +511,7 @@ tbody tr:focus-visible { outline-offset: -2px; }
 }
 .lang-switch button {
   border: 0; background: none; padding: 6px 10px; cursor: pointer;
-  font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.3px;
+  font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: 0.3px;
 }
 .lang-switch button + button { border-left: 1px solid var(--border); }
 .lang-switch button:hover { background: var(--gray-bg); }
@@ -528,8 +528,8 @@ tbody tr:focus-visible { outline-offset: -2px; }
   background: var(--gray-bg); color: var(--muted);
   display: grid; place-items: center;
 }
-.empty-title { font-weight: 700; font-size: 14px; color: var(--text); }
-.empty-hint { font-size: 12.5px; color: var(--muted); max-width: 420px; }
+.empty-title { font-weight: 700; font-size: 16px; color: var(--text); }
+.empty-hint { font-size: 14.5px; color: var(--muted); max-width: 420px; }
 
 /* =============================================================================
    PHASE 3 - Unified worklist queue, peek drawer, FP List chip strip
@@ -545,13 +545,13 @@ tbody tr:focus-visible { outline-offset: -2px; }
   display: inline-flex; align-items: center; gap: 7px;
   border: 1px solid var(--border); background: var(--surface);
   border-radius: 999px; padding: 6px 14px;
-  font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer;
+  font-size: 14.5px; font-weight: 600; color: var(--muted); cursor: pointer;
 }
 .queue-pill:hover { border-color: var(--primary); color: var(--primary); }
 .queue-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 .queue-pill .count {
   background: var(--gray-bg); border-radius: 10px; padding: 1px 8px;
-  font-size: 12px; font-weight: 700;
+  font-size: 14px; font-weight: 700;
 }
 .queue-pill.active .count { background: rgba(255,255,255,0.25); color: #fff; }
 
@@ -567,14 +567,14 @@ tbody tr:focus-visible { outline-offset: -2px; }
 /* ---- Queue row pieces ---- */
 .age-chip {
   display: inline-block; background: var(--gray-bg); color: var(--muted);
-  border-radius: 8px; padding: 0 7px; font-size: 12px; font-weight: 700;
+  border-radius: 8px; padding: 0 7px; font-size: 14px; font-weight: 700;
   vertical-align: 1px; margin-left: 4px;
 }
 .visit-cell { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
 .time-status {
   display: inline-flex; align-items: center; gap: 5px;
   border-radius: 999px; padding: 2px 10px;
-  font-size: 12px; font-weight: 600; white-space: nowrap;
+  font-size: 14px; font-weight: 600; white-space: nowrap;
 }
 .time-status.s-waiting { background: var(--warning-bg); color: var(--warning); }
 .time-status.s-active  { background: var(--info-bg);    color: var(--info); }
@@ -584,7 +584,7 @@ tbody tr:focus-visible { outline-offset: -2px; }
 .row-peek:hover { color: var(--primary); }
 
 /* ---- Relative appointment hints ---- */
-.appt-hint { font-size: 12px; font-style: normal; font-weight: 600; margin-left: 4px; color: var(--muted); }
+.appt-hint { font-size: 14px; font-style: normal; font-weight: 600; margin-left: 4px; color: var(--muted); }
 .appt-hint.soon    { color: var(--warning); }
 .appt-hint.today   { color: var(--primary); }
 .appt-hint.overdue { color: var(--danger); }
@@ -614,9 +614,9 @@ tbody tr:focus-visible { outline-offset: -2px; }
 }
 .drawer-grid .d-item.wide { grid-column: 1 / -1; }
 .drawer-grid .d-item span {
-  font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px;
+  font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px;
 }
-.drawer-grid .d-item b { font-size: 13.5px; font-weight: 700; }
+.drawer-grid .d-item b { font-size: 15.5px; font-weight: 700; }
 .drawer-grid .d-item .btn { margin-top: 4px; }
 .drawer-footer {
   display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
@@ -629,14 +629,14 @@ tbody tr:focus-visible { outline-offset: -2px; }
 .pd-section { margin-top: 16px; }
 .pd-section-title {
   display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-  font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px;
+  font-size: 14px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px;
   margin-bottom: 6px;
 }
 .pd-section-title span { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--text); }
 .pd-bad { color: var(--danger); font-style: normal; }
 .pd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .pd-chip {
-  display: inline-flex; align-items: center; font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; font-size: 14px; font-weight: 600;
   padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
 }
 .pd-chip.ok   { background: var(--success-light, #ecfdf5); border-color: transparent; color: var(--success, #047857); }
@@ -645,22 +645,39 @@ tbody tr:focus-visible { outline-offset: -2px; }
 .pd-chip.muted { color: var(--muted); }
 .pd-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .pd-list li {
-  display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 13px;
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 15px;
   border-top: 1px solid var(--border); background: var(--surface);
 }
 .pd-list li:first-child { border-top: 0; }
 .pd-list li > span { flex: 1; min-width: 0; color: var(--text); }
 .pd-list li > span small { color: var(--muted); margin-left: 4px; }
 .pd-list li > b { font-weight: 700; white-space: nowrap; }
-.pd-list li > em { font-style: normal; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pd-list li > em { font-style: normal; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .pd-list li > em.ok { color: var(--success, #047857); }
 .pd-list li > em.warn { color: var(--warning, #b45309); }
 .pd-list li > em.bad { color: var(--danger); }
 .pd-list li > em.info { color: var(--primary); }
 .pd-list.compact li { padding: 6px 12px; }
 .pd-list li .pd-print { padding: 2px 6px; line-height: 1; }
-.pd-list li.pd-more { color: var(--muted); font-size: 12px; justify-content: center; }
-.pd-empty, .pd-loading { font-size: 13px; color: var(--muted); padding: 8px 0; }
+.pd-list li.pd-more { color: var(--muted); font-size: 14px; justify-content: center; }
+/* The laboratory's own comment, on its own line under the test. It carries the
+   real finding for every "See comment" result, so it has to wrap freely -
+   stool panels run to ~75 characters - while the row above it stays on one
+   line. Only rows that HAVE a comment wrap, so every other pd-list is
+   untouched. */
+.pd-list li.pd-has-note, .pd-list li.pd-wide-result { flex-wrap: wrap; }
+/* A long finding standing in for the result label - it cannot be a nowrap
+   right-aligned chip, so it drops to its own full-width line and keeps the
+   result colour. */
+.pd-list li.pd-wide-result > em {
+  flex: 0 0 100%; margin: 2px 0 0; white-space: normal; text-align: left;
+  font-weight: 600; font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere;
+}
+.pd-list li .pd-note {
+  flex: 0 0 100%; margin: 2px 0 0; font-size: 13px; line-height: 1.35;
+  color: var(--muted); white-space: normal; overflow-wrap: anywhere;
+}
+.pd-empty, .pd-loading { font-size: 15px; color: var(--muted); padding: 8px 0; }
 
 /* ---- FP List method chip strip ---- */
 .method-chip-strip {
@@ -671,7 +688,7 @@ tbody tr:focus-visible { outline-offset: -2px; }
   display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto;
   border: 1px solid var(--border); background: var(--surface);
   border-radius: 999px; padding: 7px 14px;
-  font-size: 12.5px; font-weight: 600; color: var(--text); cursor: pointer;
+  font-size: 14.5px; font-weight: 600; color: var(--text); cursor: pointer;
 }
 .mstrip-chip:hover { border-color: var(--primary); color: var(--primary); }
 .mstrip-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -679,6 +696,6 @@ tbody tr:focus-visible { outline-offset: -2px; }
 .mstrip-chip.active .mstrip-icon { color: #fff; }
 .mstrip-chip .mstrip-count {
   background: var(--gray-bg); border-radius: 10px; padding: 1px 8px;
-  font-size: 12px; font-weight: 700; color: var(--muted);
+  font-size: 14px; font-weight: 700; color: var(--muted);
 }
 .mstrip-chip.active .mstrip-count { background: rgba(255,255,255,0.25); color: #fff; }

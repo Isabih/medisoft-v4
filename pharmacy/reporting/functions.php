@@ -117,10 +117,10 @@ function displayProductTable($products)
         <tr bgcolor="#AAD5FF"></tr>
         <tr bgcolor="#CCCCCC">
             <th width="10">No</th>
-            <th width="300">DESIGNATION</th>
-            <th>UNIT PRICE</th>
-            <th>STOCK QUANTITY</th>
-            <th>VALUE IN RWF</th>
+            <th width="600">DESIGNATION</th>
+            <th style="text-align:right;padding-right:30px;">UNIT PRICE</th>
+            <th style="text-align:right;padding-right:30px;">STOCK QUANTITY</th>
+            <th style="text-align:right;padding-right:30px;">VALUE IN RWF</th>
         </tr>
         <?php
         foreach ($products as $row) {

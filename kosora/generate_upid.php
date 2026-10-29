@@ -57,6 +57,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['nida'])) {
   }
 
   $upid = $result['data']['upi'];
+  $photo = (!empty($result['data']['photo']) && is_string($result['data']['photo']))
+    ? $result['data']['photo']
+    : '';
 
   // Check if UPID already exists in the database
   $stmt = $conn->prepare("SELECT * FROM upid_patients WHERE upid = :upid");
@@ -64,7 +67,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['nida'])) {
   $existingPatient = $stmt->fetch(PDO::FETCH_ASSOC);
 
   if ($existingPatient) {
-    echo json_encode(["error" => "UPID already exists in the database"]);
+    echo json_encode([
+      "error" => "UPID already exists in the database",
+      "upid" => $upid,
+      "photo" => $photo,
+      "exists" => true
+    ]);
     exit;
   }
 
@@ -108,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['nida'])) {
       ]);
     }
 
-    echo json_encode(["success" => true, "upid" => $upid]);
+    echo json_encode(["success" => true, "upid" => $upid, "photo" => $photo]);
   } catch (PDOException $e) {
     echo json_encode(["error" => "Failed to save UPID: " . $e->getMessage()]);
     exit;

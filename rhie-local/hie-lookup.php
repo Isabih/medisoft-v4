@@ -11,6 +11,7 @@
   <title>RHIE HIE Resource Lookup</title>
   <link rel="stylesheet" href="assets/css/hie-lookup.css">
   <script src="assets/js/hie-lookup.js" defer></script>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
   <div class="hie-lookup">
@@ -22,6 +23,7 @@
       <div class="hl-header-links">
         <a href="docs/SWAGGER_LOOKUP_ANALYSIS.md" target="_blank" rel="noopener">Swagger analysis</a>
         <a href="ops-dashboard.php">Operations Dashboard</a>
+        <span data-ms-lang-slot></span>
       </div>
     </header>
 

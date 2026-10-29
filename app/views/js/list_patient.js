@@ -57,8 +57,6 @@ $(document).ready(function () {
         if (data.status === "success") {
           window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
         } else if (data.status === "updated") {
-        alert("Response: " + data.status + " - " + (data.service_id) + " - " + (data.date) + " - " + (data.client_id));
-
           window.location.href = `detail/details.php?client_id=${data.client_id}&date=${data.date}&service=${data.service_id}`;
         } else {
           alert("Failed: " + (data.message || "Unknown error"));

@@ -86,7 +86,11 @@ function lab_interpret(?array $r): ?array {
     elseif ($v === '3') { $label = 'Negative'; $tone = 'ok'; }
     elseif ($v === '2') { $label = $c !== '' && strcasecmp($c, '2') !== 0 ? $c : 'Indeterminate'; $tone = 'warn'; }
     elseif ($v === '' || $v === '0') { $label = $c !== '' ? $c : 'Recorded'; $tone = 'info'; }
-    else { $label = $v; $tone = 'info'; }   /* blood groups, numeric values */
+    /* The host's RapidTestModel::insertLabResult() labels anything that is not
+       1/2/3 as "Not Done" - 172 such rows here, all code 4. Printing the digit
+       raw put a bare "4" on screen where a result belongs. */
+    elseif (ctype_digit($v)) { $label = 'Not done'; $tone = 'info'; }
+    else { $label = $v; $tone = 'info'; }   /* blood groups and other text results */
     /* our own POC rows store "Label - note"; show only the note */
     if ($c !== '' && stripos($c, $label . ' - ') === 0) $c = trim(substr($c, strlen($label) + 3));
     return [
@@ -156,13 +160,21 @@ if ($method === 'GET') {
         ];
     }
 
-    /* earlier results for context (last 90 days, other dates) */
+    /* Earlier results for context (last 90 days, other dates) - ONLY for exams
+       selected in Family Planning, since 2026-09-13. The join to `orders` with
+       service = FP_SERVICE_ID is what enforces that. Without it this read the
+       client's entire laboratory history from every department, and the drawer
+       filled with tests ordered in OPD and antenatal care that nobody had
+       requested here. Same change as the LABORATORY card in api/overview.php. */
     $st = $pdo->prepare(
         "SELECT r.exam_id, r.pos_neg_result, r.comment, r.exam, r.date, r.time, a.act
-         FROM lab_results r JOIN acts a ON a.act_id = r.exam_id
+         FROM lab_results r
+         JOIN acts a ON a.act_id = r.exam_id
+         JOIN orders o ON o.client_id = r.client_id AND o.item = r.exam_id AND o.date = r.date
+                      AND o.type = 'laboratoire' AND o.deleted = 0 AND o.service = ?
          WHERE r.client_id = ? AND r.date <> ? AND r.date >= DATE_SUB(?, INTERVAL 90 DAY)
          ORDER BY r.date DESC, r.time DESC LIMIT 20");
-    $st->execute([$patientId, $date, $date]);
+    $st->execute([FP_SERVICE_ID, $patientId, $date, $date]);
     $earlier = [];
     foreach ($st->fetchAll() as $r) {
         $earlier[] = ['actId' => (int)$r['exam_id'], 'label' => (string)$r['act'], 'date' => (string)$r['date'], 'result' => lab_interpret($r)];

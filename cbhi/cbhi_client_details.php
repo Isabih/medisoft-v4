@@ -549,6 +549,7 @@ foreach ($filtered_orders as $order) {
             font-size: 16px;
         }
     </style>
+<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
 <body>
     <div class="container">

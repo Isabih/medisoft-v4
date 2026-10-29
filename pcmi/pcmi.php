@@ -3021,8 +3021,8 @@ $use_id = getNurseByDiagnosticID($client_id);
                 ?>
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
                 <script src="../care/js/care-rules.js?v=1"></script>
-                <script src="../care/js/care-profiles.js?v=3"></script>
-                <script src="../care/js/care-modal.js?v=39"></script>
+                <script src="../care/js/care-profiles.js?v=1"></script>
+                <script src="../care/js/care-modal.js?v=38"></script>
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
     </div><!-- /.hz-app -->

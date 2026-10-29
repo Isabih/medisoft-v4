@@ -216,7 +216,7 @@ function renderDashboardLiveExtras(d) {
 
     if (!live) {
       sb.insertAdjacentHTML('beforeend',
-        '<tr><td colspan="3" style="color:var(--muted);font-size:12px;line-height:1.5;padding-top:10px;">' +
+        '<tr><td colspan="3" style="color:var(--muted);font-size:14px;line-height:1.5;padding-top:10px;">' +
         'Stock tracking is not in use yet: these are the initial set-up quantities and nothing has been ' +
         'dispensed or counted against them, so no shortage alerts are shown.</td></tr>');
     }

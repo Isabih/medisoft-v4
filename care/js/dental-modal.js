@@ -5,10 +5,10 @@
    overviewRows, stepIcons). Loaded after care-profiles.js and before care-modal.js, on
    opd/opd-adult.php for dental services only. Markup: opd/sections/dental.php.
 
-   Steps added:  History (shared, care_visit_history) after Complaints · Oral examination and
-   Presumptive diagnosis after Screening · Follow-up & next visit before Clinical notes.
-   Extended:     Screening › HIV (detail + TPT when Positif) · Diagnosis (+ action taken) ·
-                 Treatment (+ education) · Acts (+ the tooth selector).
+   The shared care-modal bar is not extended. History, oral examination, presumptive diagnosis,
+   follow-up and the HIV/TPT detail are sections of an internal sidebar inside Screening
+   (tab 4, labelled Dental Records on this profile). Diagnosis still gains "action taken",
+   Treatment still gains education, and Acts still gains the tooth selector.
 
    Rules: every field saves on its own and says Saving… / Saved / NOT saved (with Retry); a blank
    saves as blank; nothing is prefilled; the host order is never touched from here (a quantity is
@@ -123,12 +123,18 @@
     /* a failed read must not look like an empty record: lock the fields and say so */
     function loadFailed(store, msg) {
         document.querySelectorAll('[data-dn-store="' + store + '"]').forEach(function (el) { el.disabled = true; });
-        var box = store === 'history' ? document.getElementById('dnHistory') : document.getElementById('dnFollow');
-        [box, store === 'visit' ? document.getElementById('dnOral') : null].forEach(function (b) {
+        var boxes = store === 'history' ? ['dnHistory'] : ['dnFollow', 'dnOral', 'dnPresumptive', 'dnScreen'];
+        boxes.forEach(function (id) {
+            var b = document.getElementById(id);
             if (!b || b.querySelector('.hz-dn-loaderr')) return;
             var n = document.createElement('div'); n.className = 'hz-dn-loaderr';
             n.innerHTML = '<b>Could not load what is already recorded</b> (' + esc(msg) + '). The fields are locked so nothing is overwritten; close and reopen the patient to try again.';
             b.insertBefore(n, b.children[1] || null);
+        });
+        var keys = store === 'history' ? ['history'] : ['oral', 'px', 'follow', 'screen'];
+        keys.forEach(function (key) {
+            var btn = document.querySelector('#dnSide [data-dn-go="' + key + '"]');
+            if (btn) btn.classList.add('is-err');
         });
     }
     function applyWrite() {
@@ -421,20 +427,106 @@
         });
     }
 
-    /* ---------------- steps ---------------- */
-    function addStep(x, id, label, before, nodes) {
-        var nav = x.nav, content = x.content;
-        var b = document.createElement('button');
-        b.type = 'button'; b.id = id + '-tab'; b.className = 'nav-link border border-info mr-1';
-        b.setAttribute('data-bs-toggle', 'tab'); b.setAttribute('data-bs-target', '#' + id); b.setAttribute('role', 'tab');
-        b.textContent = label;
-        var ref = before && document.getElementById(before);
-        if (ref && ref.parentNode === nav) nav.insertBefore(b, ref); else nav.appendChild(b);
-        var p = document.createElement('div');
-        p.id = id; p.className = 'tab-pane fade hz-dn-pane'; p.setAttribute('role', 'tabpanel');
-        nodes.forEach(function (n) { if (n) p.appendChild(n); });
-        content.appendChild(p);
-        return b;
+    /* ---------------- Dental Records: internal sidebar inside Screening (tab 4) ----------------
+       Sections reuse the existing cards. Nodes are moved, never cloned, so values, listeners and
+       the save/load bindings survive a switch. The host HIV screening radios move with the detail
+       because that detail is shown only when the screening answer is Positif. */
+    function mountRecords() {
+        var imci = document.getElementById('nav-imci');
+        if (!imci) return;
+        imci.classList.add('hz-dn-imci');
+
+        var keep = document.createElement('div');
+        keep.className = 'hz-dn-keep';
+        keep.id = 'dnScreenKeep';
+        ['v-GroupName0Div', 'v-GroupNameOutcomeDiv'].forEach(function (id) {
+            var n = document.getElementById(id);
+            if (!n) return;
+            n.hidden = false;
+            n.classList.remove('hz-scr-retired');
+            n.classList.add('show', 'active');
+            keep.appendChild(n);
+        });
+
+        var screen = document.createElement('div');
+        screen.id = 'dnScreen';
+        screen.className = 'hz-dn-sec';
+        var hivPane = document.getElementById('v-GroupName2Div');
+        if (hivPane) {
+            hivPane.hidden = false;
+            hivPane.classList.remove('hz-scr-retired', 'tab-pane', 'fade');
+            hivPane.classList.add('show');
+            screen.appendChild(hivPane);
+        }
+        var hiv = document.getElementById('dnHiv');
+        if (hiv) {
+            var host = hivPane && hivPane.querySelector('.questions');
+            if (host) host.appendChild(hiv); else screen.appendChild(hiv);
+        }
+
+        var secs = [
+            ['history', 'History', document.getElementById('dnHistory')],
+            ['oral', 'Oral Examination', document.getElementById('dnOral')],
+            ['px', 'Presumptive Diagnosis', document.getElementById('dnPresumptive')],
+            ['follow', 'Dental Follow-up', document.getElementById('dnFollow')],
+            ['screen', 'Dental Screening Details', screen]
+        ];
+        var side = document.createElement('nav');
+        side.className = 'hz-dn-side';
+        side.id = 'dnSide';
+        side.setAttribute('role', 'tablist');
+        side.setAttribute('aria-label', 'Dental records');
+        var panel = document.createElement('div');
+        panel.className = 'hz-dn-panel';
+        panel.id = 'dnPanel';
+
+        function show(key) {
+            secs.forEach(function (s) {
+                if (!s[2]) return;
+                s[2].hidden = s[0] !== key;
+            });
+            side.querySelectorAll('[data-dn-go]').forEach(function (b) {
+                var on = b.getAttribute('data-dn-go') === key;
+                b.classList.toggle('is-on', on);
+                b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+        }
+        secs.forEach(function (s) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'hz-dn-secbtn';
+            b.id = s[0] === 'follow' ? 'nav-dn-follow-tab' : ('dn-sec-' + s[0]);
+            b.setAttribute('data-dn-go', s[0]);
+            b.setAttribute('role', 'tab');
+            b.textContent = s[1];
+            b.addEventListener('click', function () {
+                var tab = document.getElementById('nav-imci-tab');
+                if (tab && !tab.classList.contains('active')) tab.click();
+                show(s[0]);
+            });
+            side.appendChild(b);
+            if (s[2]) {
+                s[2].classList.add('hz-dn-sec');
+                s[2].setAttribute('data-dn-sec', s[0]);
+                panel.appendChild(s[2]);
+            }
+        });
+
+        var layout = document.createElement('div');
+        layout.className = 'hz-dn-records';
+        layout.id = 'dnRecords';
+        layout.appendChild(side);
+        layout.appendChild(panel);
+        imci.insertBefore(layout, imci.firstChild);
+        if (keep.childNodes.length) imci.insertBefore(keep, layout);
+
+        var stepper = imci.querySelector('.hz-stepper-wrap');
+        var pills = document.getElementById('v-pills-tabContent');
+        var foot = imci.querySelector('.hz-imci-foot');
+        if (stepper) stepper.hidden = true;
+        if (foot) foot.hidden = true;
+        if (pills) pills.hidden = true;
+        show('history');
     }
     function moveInto(id, target, where) {
         var n = document.getElementById(id), t = typeof target === 'string' ? document.getElementById(target) : target;
@@ -444,12 +536,7 @@
     function extend(x) {
         var src = document.getElementById('hzDentalSrc');
         if (!src) throw new Error('dental-modal.js: opd/sections/dental.php is not on the page');
-        var $ = function (id) { return document.getElementById(id); };
-        addStep(x, 'nav-dn-history', 'History', 'nav-imci-tab', [$('dnHistory')]);
-        addStep(x, 'nav-dn-oral', 'Oral exam', 'nav-consult-tab', [$('dnOral')]);
-        addStep(x, 'nav-dn-px', 'Presumptive dx', 'nav-consult-tab', [$('dnPresumptive')]);
-        addStep(x, 'nav-dn-follow', 'Follow-up', 'nav-notes-tab', [$('dnFollow')]);
-        moveInto('dnHiv', 'v-GroupName2Div');
+        mountRecords();
         moveInto('dnAction', 'nav-diag');
         moveInto('dnEducation', 'nav-treat');
         moveInto('dnTeeth', 'nav-act-med');

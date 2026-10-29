@@ -17,5 +17,6 @@
         header.sticky.top-0 #dropdownToggleButton { color: #fff !important; }
         header.sticky.top-0 #dropdownToggleButton svg { stroke: #fff !important; }
     </style>
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 <body>

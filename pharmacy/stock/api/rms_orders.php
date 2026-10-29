@@ -57,4 +57,10 @@ foreach ($st->fetchAll() as $row) {
     }
 }
 
-ok(array_values($orders), ['role' => $ME['role']]);
+$facility = '';
+try {
+    $r = $pdo->query('SELECT hc, hospital FROM address LIMIT 1')->fetch();
+    if ($r) $facility = trim((string) ($r['hc'] ?: $r['hospital'] ?: ''));
+} catch (Exception $e) {}
+
+ok(array_values($orders), ['role' => $ME['role'], 'facility' => $facility]);
