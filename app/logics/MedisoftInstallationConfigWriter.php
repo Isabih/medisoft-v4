@@ -10,8 +10,17 @@ final class MedisoftInstallationConfigWriter
         $destination = $directory . '/health-center-auth.php';
 
         if (!is_dir($directory)) {
+            if (!mkdir($directory, 0700, true) &&
+                !is_dir($directory)) {
+                throw new RuntimeException(
+                    'Cannot create private configuration directory.'
+                );
+            }
+        }
+
+        if (is_link($directory)) {
             throw new RuntimeException(
-                'Private configuration directory is missing.'
+                'Private configuration directory cannot be a symbolic link.'
             );
         }
 
