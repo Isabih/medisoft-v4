@@ -39,6 +39,7 @@ function getServiceName(serviceId) {
     13: "EMERGENCY Consultation",
     14: "ECHOGRAPHY Consultation",
     15: "PHYSIOTHERAPY Consultation",
+    19: "ASRH Consultation",
     18: "INTERNAL Consultation",
   };
 

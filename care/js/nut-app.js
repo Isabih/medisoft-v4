@@ -247,6 +247,132 @@
             { k: 'degree', l: 'Malnutrition degree', t: 'select', o: DEGREES.map(function (d) { return [d, d]; }), req: true, auto: true }];
     }
 
+    /* ---------------------------------------------------------------- enrolment fields (shared by the patient page and
+       the Register dialog). p = the patient banner (patient.php), pend = the patient's pending referrals,
+       from = the referring service to propose (a pending referral's service wins). */
+    function enrolSpecs(p, pend, from) {
+        var rules = CAT.arm_rules;
+        var ageM = p.age_days === null ? null : p.age_days / 30.4375;
+        var specs = [
+            { k: 'entered_on', l: 'Date of entry', t: 'date', req: true, dflt: N.today, max: N.today },
+            { k: 'referred_from_service', l: 'Referred from', t: 'select', o: svcOpts, req: true, dflt: (pend[0] && pend[0].referred_from_service) || from || '' },
+            { k: 'arm', l: 'Programme', t: 'select', o: opt(CAT.arms), req: true },
+            { k: 'has_disability', l: 'Has disability?', t: 'yn', show: function () { return ageM === null || ageM <= rules.disability_question_max_months; } },
+            { k: 'father_name', l: 'Father name', dflt: p.father_name || '' },
+            { k: 'mother_name', l: 'Mother name', dflt: p.mother_name || '' },
+            { k: 'distance_hf_min', l: 'Distance to nearest HF (minutes)', t: 'number', show: function (v) { return v.arm === '2' || v.arm === '3'; } },
+            { t: 'section', k: 's_w', l: 'FBF Women', show: function (v) { return v.arm === '3'; } },
+            { k: 'guardian_name', l: 'Husband / guardian names', show: function (v) { return v.arm === '3'; }, dflt: p.spouse_name || '' },
+            { k: 'guardian_id', l: 'Husband / guardian ID', show: function (v) { return v.arm === '3'; } },
+            { k: 'guardian_phone', l: 'Husband / guardian phone', show: function (v) { return v.arm === '3'; } },
+            { k: 'breastfed', l: 'Children being breastfed', t: 'select', o: opt(CAT.breastfed), show: function (v) { return v.arm === '3'; } },
+            { k: 'twins_count', l: 'How many twins?', t: 'number', req: true, show: function (v) { return v.arm === '3' && v.breastfed === '2'; } },
+            { k: 'birth_order', l: 'Child birth order (N’umwana wa kangahe?)', t: 'number', show: function (v) { return v.arm === '3'; } },
+            { k: 'lmp', l: 'LMP', t: 'date', show: function (v) { return v.arm === '3'; } },
+            { k: 'delivery_date', l: 'Delivery date', t: 'date', show: function (v) { return v.arm === '3'; } }
+        ];
+        var hints = [];
+        if (p.sex !== 2 || (p.age_years !== null && p.age_years < rules.fbf_women_min_years)) hints.push('FBF Women: female, from ' + rules.fbf_women_min_years + ' years');
+        if (ageM !== null && ageM > rules.fbf_children_max_months_disability) hints.push('FBF Children: up to ' + rules.fbf_children_max_months + ' months (' + rules.fbf_children_max_months_disability + ' with a disability)');
+        return { specs: specs, hints: hints };
+    }
+
+    /* ---------------------------------------------------------------- a dialog (Register a patient) */
+    function openDialog(title, sub) {
+        var wrap = document.createElement('div');
+        wrap.className = 'nut-dialog';
+        wrap.innerHTML = '<div class="nut-dialog-box" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="nut-dialog-head"><div><h3 class="nut-card-title">' + esc(title) + '</h3>' +
+            (sub ? '<div class="nut-card-sub">' + sub + '</div>' : '') + '</div><button type="button" class="nut-dialog-x" aria-label="Close">&times;</button></div><div class="nut-dialog-body"></div></div>';
+        document.body.appendChild(wrap);
+        var api_ = { body: wrap.querySelector('.nut-dialog-body'), box: wrap.querySelector('.nut-dialog-box'), close: close, onClose: null };
+        function close() { wrap.remove(); document.removeEventListener('keydown', onKey); if (api_.onClose) api_.onClose(); }
+        function onKey(e) { if (e.key === 'Escape' && !api_.box.classList.contains('is-wide')) close(); }   // never while the registration form is open
+        wrap.querySelector('.nut-dialog-x').addEventListener('click', close);
+        /* no close on a backdrop click: a half-filled registration form must not vanish by accident */
+        document.addEventListener('keydown', onKey);
+        return api_;
+    }
+
+    /**
+     * Register a patient in the programme without leaving the page: find them in the Medisoft register (or come with
+     * pid from Today's arrivals), then the enrolment form. A patient already enrolled is shown, never enrolled twice.
+     * Patients themselves are created at reception, never here (the host owns `patients`).
+     */
+    function registerDialog(pid, fromService, onDone) {
+        var dlg = openDialog('Register a patient in the nutrition programme', 'Find the patient registered at reception, then enrol them in an arm.');
+        function step2(id) {
+            dlg.body.innerHTML = '<div class="nut-empty">Loading the patient…</div>';
+            api('patient.php?' + qs({ patient_id: id })).then(function (r) {
+                var p = r.patient, pend = r.referrals.filter(function (x) { return !x.enrolment_id; });
+                var head = '<div class="nut-note" style="margin-bottom:12px"><b>' + esc(p.name || ('Patient #' + p.patient_id)) + '</b> &middot; #' + p.patient_id + ' &middot; ' +
+                    esc(sexText(p.sex)) + ', ' + esc(ageText(p.age_days)) + (p.dob ? ' (born ' + esc(p.dob) + ')' : '') +
+                    (pid ? '' : ' &middot; <a href="#" data-back>choose another patient</a>') + '</div>';
+                if (r.open) {
+                    dlg.body.innerHTML = head + '<div class="nut-note is-warn">Already enrolled: ' + label(CAT.arms, r.open.arm) + ' since ' + esc(r.open.entered_on) +
+                        '. One open episode per patient.</div><div class="nut-actions"><a class="hz-btn hz-btn-primary" href="nut-patient.php?patient_id=' + p.patient_id + '">Open the record</a></div>';
+                } else {
+                    var es = enrolSpecs(p, pend, fromService);
+                    dlg.body.innerHTML = head + '<div id="nutRegForm"></div>';
+                    formCard(document.getElementById('nutRegForm'), {
+                        title: 'Enrolment', sub: 'One open episode per patient',
+                        note: (pend.length ? 'Pending referral: ' + pend.map(function (x) { return esc(x.referral_date) + ' from ' + esc(x.from_service || '?') + ' (' + esc(x.degree) + ')'; }).join('; ') + '. Enrolling links it. ' : '') +
+                              (es.hints.length ? 'Eligibility: ' + esc(es.hints.join(' · ')) + '.' : ''),
+                        specs: es.specs, values: {}, button: 'Enrol',
+                        onSubmit: function (v) { v.patient_id = p.patient_id; return api('enrolment.php?action=save', v); },
+                        after: function () { dlg.close(); toast('Patient enrolled'); if (onDone) onDone(p.patient_id); }
+                    });
+                }
+                var back = dlg.body.querySelector('[data-back]');
+                if (back) back.addEventListener('click', function (e) { e.preventDefault(); step1(); });
+            }).catch(function (e) { fail(dlg.body, e); });
+        }
+        function step1() {
+            dlg.box.classList.remove('is-wide');
+            dlg.body.innerHTML = '<div class="nut-reg-find"><div id="nutRegFind"></div><span class="nut-card-sub">or</span>' +
+                '<button type="button" class="hz-btn hz-btn-primary" data-new><i class="fas fa-user-plus"></i> New patient</button></div>' +
+                '<div class="nut-note" style="margin-top:12px">Search first: a patient already registered must not get a second file. ' +
+                'New patient opens the reception registration form (same insurance rules and checks); the patient is also sent to today&rsquo;s Nutrition queue.</div>';
+            searchBox(document.getElementById('nutRegFind'), step2, 'Name, patient ID or UPID');
+            dlg.body.querySelector('[data-new]').addEventListener('click', newPatient);
+            var inp = dlg.body.querySelector('input'); if (inp) inp.focus();
+        }
+        /* reception's own form, in a frame (care/nut-register.php); its save is reported back by postMessage */
+        function newPatient() {
+            dlg.box.classList.add('is-wide');
+            dlg.body.innerHTML = '<div class="nut-reg-top"><a href="#" data-back>&larr; Back to the search</a>' +
+                '<span class="nut-card-sub">Reception registration form. Service is set to Nutrition; change it only if the patient goes elsewhere first.</span></div>' +
+                '<iframe class="nut-reg-frame" src="nut-register.php" title="New patient registration"></iframe>';
+            dlg.body.querySelector('[data-back]').addEventListener('click', function (e) { e.preventDefault(); step1(); });
+            var frame = dlg.body.querySelector('iframe');
+            /* fallback: if the save were not reported, reception's script would navigate the frame to its billing page */
+            frame.addEventListener('load', function () {
+                try {
+                    var loc = frame.contentWindow.location;
+                    if (/detail\/details\.php$/.test(loc.pathname)) {
+                        var id = parseInt(new URLSearchParams(loc.search).get('client_id'), 10);
+                        if (id) registered({ patient_id: id, created: true });
+                    }
+                } catch (e) { /* other origin: ignore */ }
+            });
+        }
+        function registered(m) {
+            if (done) return;
+            done = true;
+            toast(m.created ? 'Patient registered at reception and sent to Nutrition' : 'Patient sent to Nutrition');
+            if (onDone) onDone(m.patient_id, true);
+            step2(m.patient_id);
+            done = false;
+        }
+        var done = false;
+        function onMsg(e) {
+            if (e.origin !== window.location.origin || !e.data || e.data.type !== 'nut-registered' || !document.body.contains(dlg.body)) return;
+            registered(e.data);
+        }
+        window.addEventListener('message', onMsg);
+        dlg.onClose = function () { window.removeEventListener('message', onMsg); };
+        if (pid) step2(pid); else step1();
+    }
+
     /* ---------------------------------------------------------------- patient search (shared) */
     function searchBox(el, onPick, placeholder) {
         el.innerHTML = '<div class="nut-search"><input type="search" placeholder="' + esc(placeholder || 'Find a patient: name, ID or UPID') +
@@ -295,14 +421,16 @@
         var state = { tab: 'active', arm: '' };
         Promise.all([loadCatalogue(), api('programme.php')]).then(function (res) {
             var d = res[1];
+            if (d.arrivals.length) state.tab = 'arrivals';   /* received today first, as the NCD worklist does */
             app.innerHTML = '<div class="nut-card nut-noprint"><div class="nut-card-head"><h3 class="nut-card-title">Nutrition programme</h3>' +
-                '<span class="nut-card-sub">' + esc(d.date) + '</span><span class="nut-spacer"></span><div id="nutFind" style="flex:1 1 320px;display:flex;justify-content:flex-end"></div></div>' +
-                '<div class="nut-note">Open a patient to enrol, record a visit, a distribution or a referral. Malnutrition, FBF Children and FBF Women are the programme arms; well-child growth monitoring has its own register.</div></div>' +
+                '<span class="nut-card-sub">' + esc(d.date) + '</span><span class="nut-spacer"></span><div id="nutFind" style="flex:1 1 320px;display:flex;justify-content:flex-end"></div>' +
+                (d.can_write ? '<button type="button" class="hz-btn hz-btn-primary" id="nutRegister"><i class="fas fa-user-plus"></i> Register a patient</button>' : '') + '</div>' +
+                '<div class="nut-note">Patients sent to Nutrition at reception arrive in <b>Today&rsquo;s arrivals</b>; enrol them there or with <b>Register a patient</b>. Open a patient to record a visit, a distribution or a referral. Malnutrition, FBF Children and FBF Women are the programme arms; well-child growth monitoring has its own register.</div></div>' +
                 '<div class="nut-kpis" id="nutKpis"></div><div class="nut-card"><div class="nut-card-head"><div class="nut-tabs" id="nutTabs"></div>' +
                 '<span class="nut-spacer"></span><div class="nut-tabs" id="nutArms"></div></div><div id="nutList"></div></div>';
             searchBox(document.getElementById('nutFind'));
             var c = d.counts;
-            var kpis = [['arm1', c.arm['1'], CAT.arms['1']], ['arm2', c.arm['2'], CAT.arms['2']], ['arm3', c.arm['3'], CAT.arms['3']],
+            var kpis = [['arrivals', c.arrivals, 'Received today' + (c.arrivals_to_enrol ? ' (' + c.arrivals_to_enrol + ' to enrol)' : '')], ['arm1', c.arm['1'], CAT.arms['1']], ['arm2', c.arm['2'], CAT.arms['2']], ['arm3', c.arm['3'], CAT.arms['3']],
                         ['referred', c.referred, 'Referred, not enrolled'], ['due', c.due, 'Due within ' + d.rules.due_soon_days + ' days'], ['overdue', c.overdue, 'Overdue'],
                         ['defaulters', c.defaulters, 'Defaulters (> ' + d.rules.defaulter_after_days + ' d late)'], ['severe', c.severe, 'Severe / oedema / MUAC']];
             var kEl = document.getElementById('nutKpis');
@@ -313,7 +441,7 @@
                 var b = e.target.closest('[data-k]'); if (!b) return;
                 var k = b.dataset.k;
                 if (k.indexOf('arm') === 0) { state.tab = 'active'; state.arm = k.slice(3); }
-                else if (k === 'referred') { state.tab = 'referred'; }
+                else if (k === 'referred' || k === 'arrivals') { state.tab = k; }
                 else if (k === 'due' || k === 'overdue' || k === 'defaulters') { state.tab = k; }
                 else { state.tab = 'active'; state.arm = 'severe'; }
                 draw();
@@ -325,11 +453,17 @@
                 var b = e.target.closest('[data-arm]'); if (b) { state.arm = b.dataset.arm; draw(); }
             });
             bindRowLinks(document.getElementById('nutList'));
+            var reg = document.getElementById('nutRegister');
+            if (reg) reg.addEventListener('click', function () { registerDialog(null, d.service_id, function () { viewProgramme(); }); });
+            document.getElementById('nutList').addEventListener('click', function (e) {
+                var b = e.target.closest('[data-enrol]'); if (!b) return;
+                e.preventDefault(); registerDialog(parseInt(b.dataset.enrol, 10), d.service_id, function () { viewProgramme(); });
+            });
 
             function draw() {
                 var byDue = function (k) { return d.active.filter(function (r) { return r.due === k; }).sort(function (a, b) { return (b.days_overdue || 0) - (a.days_overdue || 0) || String(a.next_rdv).localeCompare(String(b.next_rdv)); }); };
                 var lists = { due: byDue('due'), overdue: byDue('overdue'), defaulters: byDue('defaulter') };
-                document.getElementById('nutTabs').innerHTML = [['active', 'Active', d.active.length], ['due', 'Due', lists.due.length], ['overdue', 'Overdue', lists.overdue.length], ['defaulters', 'Defaulters', lists.defaulters.length], ['referred', 'Referred', d.referred.length]]
+                document.getElementById('nutTabs').innerHTML = [['arrivals', 'Today’s arrivals', d.arrivals.length], ['active', 'Active', d.active.length], ['due', 'Due', lists.due.length], ['overdue', 'Overdue', lists.overdue.length], ['defaulters', 'Defaulters', lists.defaulters.length], ['referred', 'Referred', d.referred.length]]
                     .map(function (t) { return '<button type="button" class="nut-tab' + (state.tab === t[0] ? ' is-on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '<i>' + t[2] + '</i></button>'; }).join('');
                 var arms = document.getElementById('nutArms');
                 arms.hidden = state.tab !== 'active';
@@ -338,6 +472,20 @@
                 }).join('');
                 var list = document.getElementById('nutList');
                 var href = function (r) { return 'nut-patient.php?patient_id=' + r.patient_id; };
+                if (state.tab === 'arrivals') {
+                    var care = function (r) { return d.service_id ? '../opd/opd-adult.php?' + qs({ service: d.service_id, client_id: r.patient_id, date: d.date }) : null; };
+                    list.innerHTML = table([
+                        { h: 'Patient', v: function (r) { return '<b>' + esc(r.name || ('#' + r.patient_id)) + '</b><br><small class="hz-muted">#' + r.patient_id + ' &middot; ' + esc(sexText(r.sex)) + ', ' + esc(ageText(r.age_days)) + '</small>'; } },
+                        { h: 'Queued', v: function (r) { return r.queued_at ? esc(String(r.queued_at).slice(11, 16) || r.queued_at) : DASH; } },
+                        { h: 'Programme', v: function (r) { return r.status === 'enrolled' ? '<span class="nut-pill nut-pill-blue">' + label(CAT.arms, r.arm) + '</span>' : r.status === 'referred' ? '<span class="nut-pill">Referred, not enrolled</span>' : '<span class="nut-pill">Not enrolled</span>'; } },
+                        { h: 'Last status', v: function (r) { return r.last ? degPill(r.last.deg_overall) + ' <small class="hz-muted">' + fmtDate(r.last.measured_at) + '</small>' + (parseInt(r.last.oedema, 10) > 0 ? ' <span class="nut-pill nut-pill-red">oedema</span>' : '') : DASH; } },
+                        { h: 'Encounter', v: function (r) { return r.closed ? '<span class="nut-pill">closed</span>' : '<span class="nut-pill nut-pill-blue">open</span>'; } },
+                        { h: '', v: function (r) { return (r.status !== 'enrolled' && d.can_write ? '<button type="button" class="hz-btn hz-btn-sm hz-btn-primary" data-enrol="' + r.patient_id + '">Enrol</button> ' : '') +
+                            (care(r) ? '<a class="hz-btn hz-btn-sm" href="' + esc(care(r)) + '">Consultation</a>' : ''); } }
+                    ], d.arrivals, { href: function (r) { return 'nut-patient.php?patient_id=' + r.patient_id; }, rowClass: function () { return 'is-link'; },
+                        empty: 'Nobody was sent to Nutrition at reception today. Use Register a patient to enrol someone found in the register.' });
+                    return;
+                }
                 if (state.tab === 'referred') {
                     list.innerHTML = table([
                         { h: 'Patient', v: function (r) { return '<b>' + esc(r.name || ('#' + r.patient_id)) + '</b><br><small class="hz-muted">#' + r.patient_id + ' &middot; ' + esc(sexText(r.sex)) + ', ' + esc(ageText(r.age_days)) + '</small>'; } },
@@ -479,30 +627,9 @@
 
         /* ---- enrolment + discharge */
         function pEnrolment(el) {
-            var p = D.patient, o = D.open, rules = CAT.arm_rules;
-            var ageM = p.age_days === null ? null : p.age_days / 30.4375;
+            var p = D.patient, o = D.open;
             var pend = D.referrals.filter(function (r) { return !r.enrolment_id; });
-            var specs = [
-                { k: 'entered_on', l: 'Date of entry', t: 'date', req: true, dflt: N.today, max: N.today },
-                { k: 'referred_from_service', l: 'Referred from', t: 'select', o: svcOpts, req: true, dflt: N.from || (pend[0] && pend[0].referred_from_service) || '' },
-                { k: 'arm', l: 'Programme', t: 'select', o: opt(CAT.arms), req: true },
-                { k: 'has_disability', l: 'Has disability?', t: 'yn', show: function () { return ageM === null || ageM <= rules.disability_question_max_months; } },
-                { k: 'father_name', l: 'Father name', dflt: p.father_name || '' },
-                { k: 'mother_name', l: 'Mother name', dflt: p.mother_name || '' },
-                { k: 'distance_hf_min', l: 'Distance to nearest HF (minutes)', t: 'number', show: function (v) { return v.arm === '2' || v.arm === '3'; } },
-                { t: 'section', k: 's_w', l: 'FBF Women', show: function (v) { return v.arm === '3'; } },
-                { k: 'guardian_name', l: 'Husband / guardian names', show: function (v) { return v.arm === '3'; }, dflt: p.spouse_name || '' },
-                { k: 'guardian_id', l: 'Husband / guardian ID', show: function (v) { return v.arm === '3'; } },
-                { k: 'guardian_phone', l: 'Husband / guardian phone', show: function (v) { return v.arm === '3'; } },
-                { k: 'breastfed', l: 'Children being breastfed', t: 'select', o: opt(CAT.breastfed), show: function (v) { return v.arm === '3'; } },
-                { k: 'twins_count', l: 'How many twins?', t: 'number', req: true, show: function (v) { return v.arm === '3' && v.breastfed === '2'; } },
-                { k: 'birth_order', l: 'Child birth order (N’umwana wa kangahe?)', t: 'number', show: function (v) { return v.arm === '3'; } },
-                { k: 'lmp', l: 'LMP', t: 'date', show: function (v) { return v.arm === '3'; } },
-                { k: 'delivery_date', l: 'Delivery date', t: 'date', show: function (v) { return v.arm === '3'; } }
-            ];
-            var hints = [];
-            if (p.sex !== 2 || (p.age_years !== null && p.age_years < rules.fbf_women_min_years)) hints.push('FBF Women: female, from ' + rules.fbf_women_min_years + ' years');
-            if (ageM !== null && ageM > rules.fbf_children_max_months_disability) hints.push('FBF Children: up to ' + rules.fbf_children_max_months + ' months (' + rules.fbf_children_max_months_disability + ' with a disability)');
+            var es = enrolSpecs(p, pend, N.from), specs = es.specs, hints = es.hints;
             el.innerHTML = '<div id="nutEnrol"></div><div id="nutDis"></div><div id="nutPast"></div>';
             formCard(document.getElementById('nutEnrol'), {
                 title: o ? 'Open episode' : 'Enrol in the nutrition programme',

@@ -34,6 +34,7 @@ class ModuleMigrationModel
         'mental'    => ['prefix' => 'mh_',   'dir' => 'mental',    'label' => 'Mental Health', 'requires' => ['care'], 'selftest' => true],
         'ipd'       => ['prefix' => 'ipd_',  'dir' => 'ipd',       'label' => 'Inpatient',     'requires' => ['care'], 'selftest' => true],
         'eye'       => ['prefix' => 'eye_',  'dir' => 'eye',       'label' => 'Eye care',      'selftest' => true],
+        'asrh'      => ['prefix' => 'asrh_', 'dir' => 'asrh',      'label' => 'Adolescent Sexual and Reproductive Health', 'selftest' => true],        // 29 Oct 2026, PLANS/10-asrh
     ];
 
     private PDO $db;

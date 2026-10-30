@@ -399,6 +399,50 @@ class NutritionModel
         return ['date' => $today, 'active' => $active, 'referred' => $referred, 'counts' => $counts, 'rules' => $rules];
     }
 
+    /**
+     * Patients reception queued to the Nutrition service on a date (host clientts, read only), with where each stands
+     * in the programme: enrolled (arm), referred, or not enrolled. Receiving a patient never enrols them (spec §2.2:
+     * an episode needs an arm and an entry date); the page offers Enrol. Encounter closed = token_end set (the host's rule).
+     */
+    public function arrivals(int $service, string $date): array
+    {
+        $name = "TRIM(CONCAT(COALESCE(p.given_name, ''), ' ', COALESCE(p.family_name, '')))";
+        $rows = $this->all("
+            SELECT c.client_id AS patient_id, MIN(c.`time`) AS queued_at, MAX(c.token_end) AS token_end,
+                   MAX($name) AS name, MAX(p.beneficiary) AS beneficiary, MAX(p.sex) AS sex, MAX(p.age) AS dob, MAX(p.tel) AS tel,
+                   MAX(e.id) AS enrolment_id, MAX(e.arm) AS arm, MAX(e.entered_on) AS entered_on,
+                   (SELECT COUNT(*) FROM nut_referral r WHERE r.patient_id = c.client_id AND r.enrolment_id IS NULL) AS referrals,
+                   (SELECT COUNT(*) FROM nut_growth g WHERE g.patient_id = c.client_id) AS in_growth
+            FROM clientts c
+            LEFT JOIN patients p ON p.patient_id = c.client_id
+            LEFT JOIN nut_enrolment e ON e.patient_id = c.client_id AND e.status = 1
+            WHERE c.service_id = ? AND c.`date` = ? AND (c.deleted IS NULL OR c.deleted = 0)
+            GROUP BY c.client_id
+            ORDER BY queued_at, c.client_id LIMIT 500", [$service, $date]);
+        $lastIds = [];
+        foreach ($rows as $r) $lastIds[] = (int) $r['patient_id'];
+        $last = [];
+        if ($lastIds) {
+            $in = implode(',', array_fill(0, count($lastIds), '?'));
+            foreach ($this->all("SELECT patient_id, measured_at, deg_overall, muac, oedema FROM nut_anthro
+                                 WHERE id IN (SELECT MAX(id) FROM nut_anthro WHERE patient_id IN ($in) GROUP BY patient_id)", $lastIds) as $a) {
+                $last[(int) $a['patient_id']] = $a;
+            }
+        }
+        foreach ($rows as &$r) {
+            $pid = (int) $r['patient_id'];
+            $r['patient_id'] = $pid;
+            $r['name'] = $r['name'] !== '' ? $r['name'] : (string) $r['beneficiary'];
+            $r['age_days'] = NutritionRules::ageDays(NutritionRules::dob($r['dob']), $date);
+            $r['closed'] = $r['token_end'] !== null && $r['token_end'] !== '' && strpos((string) $r['token_end'], '0000-00-00') !== 0;
+            $r['status'] = $r['enrolment_id'] ? 'enrolled' : ((int) $r['referrals'] > 0 ? 'referred' : 'not_enrolled');
+            $r['last'] = $last[$pid] ?? null;
+            unset($r['dob'], $r['beneficiary'], $r['token_end']);
+        }
+        unset($r);
+        return $rows;
+    }
+
     public function growthRegister(string $today): array
     {
         $name = "TRIM(CONCAT(COALESCE(p.given_name, ''), ' ', COALESCE(p.family_name, '')))";

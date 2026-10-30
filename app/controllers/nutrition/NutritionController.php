@@ -167,7 +167,16 @@ class NutritionController
 
     public function programme(): array
     {
-        return $this->run(fn() => ['ok' => true] + $this->m->programme(date('Y-m-d')) + ['service_id' => NutritionService::id($this->db)]);
+        return $this->run(function () {
+            $today = date('Y-m-d');
+            $svc = NutritionService::id($this->db);
+            $p = $this->m->programme($today);
+            /* received today: who reception queued to Nutrition (never enrolled automatically, spec §2.2) */
+            $p['arrivals'] = $svc ? $this->m->arrivals($svc, $today) : [];
+            $p['counts']['arrivals'] = count($p['arrivals']);
+            $p['counts']['arrivals_to_enrol'] = count(array_filter($p['arrivals'], fn($a) => $a['status'] !== 'enrolled'));
+            return ['ok' => true] + $p + ['service_id' => $svc, 'can_write' => NutritionAccess::canWrite($this->role)];
+        });
     }
 
     public function growthRegister(): array

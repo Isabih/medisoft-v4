@@ -136,3 +136,19 @@
     .hz-sidebar, .hz-topbar, .nut-noprint { display: none !important; }
     .hz-content { padding: 0; }
 }
+
+/* dialog (Register a patient, 19 Oct 2026) */
+.nut-dialog { position: fixed; inset: 0; z-index: 1900; background: rgba(16, 24, 40, .45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; overflow-y: auto; }
+.nut-dialog-box { background: var(--hz-bg); border-radius: 12px; box-shadow: var(--hz-shadow-lg); width: min(860px, 100%); }
+.nut-dialog-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px; background: #fff; border-bottom: 1px solid var(--hz-border); border-radius: 12px 12px 0 0; }
+.nut-dialog-head > div { flex: 1 1 auto; }
+.nut-dialog-x { border: 0; background: transparent; font-size: 24px; line-height: 1; color: var(--hz-muted); cursor: pointer; }
+.nut-dialog-body { padding: 16px 20px 20px; }
+.nut-dialog-body .nut-search { max-width: none; }
+
+/* new-patient registration inside the dialog (care/nut-register.php in a frame, 20 Oct 2026) */
+.nut-dialog-box.is-wide { width: min(1280px, 100%); }
+.nut-reg-find { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nut-reg-find > div { flex: 1 1 320px; }
+.nut-reg-top { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+.nut-reg-frame { width: 100%; height: 72vh; border: 1px solid var(--hz-border); border-radius: 10px; background: #fff; }

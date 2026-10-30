@@ -14,7 +14,7 @@ ob_start();
 <form id="orderDiagForm">
     <?php
     if (
-        in_array($service, [1, 2, 3, 4, 5, 6, 8, 9, 11, 13, 14, 15]) &&
+        in_array($service, [1, 2, 3, 4, 5, 6, 8, 9, 11, 13, 14, 15, 19]) &&
         getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)
     ):
         displayDiagnosticForm($code, $date);
