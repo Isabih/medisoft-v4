@@ -1,0 +1,305 @@
+/* =============================================================================
+   module.js: Administrative files (documents, staff files and leave, meetings, assets, supplies)
+   Every page, table, form and detail dialog is built from window.ADM (the resources defined once in
+   api/_resources.php). Data via api/res.php and api/file.php. H.esc on everything from the backend,
+   no inline onclick.
+   ============================================================================= */
+(function () {
+  'use strict';
+  var A = window.ADM, esc = H.esc, R = A.res;
+  var tables = {}, data = {}, lookups = null, fm = null, dm = null;
+
+  /* ------------------------------------------------------------ helpers */
+  function fail(res, fallback) { UI.toast(fallback || 'Something went wrong', (res && res.error) || '', { type: 'danger' }); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function fieldOf(key, k) { return R[key].f.filter(function (x) { return x.k === k; })[0]; }
+  function canWrite(key) { return A.canEdit && (!R[key].hr || A.canHr); }
+  function statusClass(v) {
+    return { 'Closed': 'b-done', 'Done': 'b-done', 'Approved': 'b-done', 'Active': 'b-done', 'Good': 'b-done', 'Held': 'b-done', 'In use': 'b-done', 'Received': 'b-done',
+             'Open': 'b-waiting', 'In progress': 'b-waiting', 'Pending': 'b-waiting', 'Scheduled': 'b-waiting', 'On leave': 'b-waiting', 'Fair': 'b-waiting', 'In store': 'b-waiting',
+             'Rejected': 'b-danger', 'Needs repair': 'b-danger', 'Out of service': 'b-danger' }[v] || 'b-neutral';
+  }
+  function num(v) { return H.n(v, v % 1 ? 2 : 0); }
+  function lookupLabel(list, v) { var l = (lookups && lookups[list] || []).filter(function (o) { return +o.v === +v; })[0]; return l ? l.l : '#' + v; }
+  /* a date that has passed while the work is still open */
+  function overdue(key, row, x) {
+    var v = row[x.k]; if (!v || v >= H.today()) return false;
+    if (key === 'documents' && x.k === 'due_date') return row.status !== 'Closed';
+    if (key === 'meeting_actions' && x.k === 'due_date') return row.status === 'Open';
+    if (key === 'staff' && x.k === 'contract_end') return row.status !== 'Left';
+    return false;
+  }
+  function cell(key, row, x) {
+    var v = row[x.k];
+    if (v == null || v === '') return '<span class="muted">-</span>';
+    if (key === 'supplies' && x.k === 'qty') { var low = +row.min_qty > 0 && +v <= +row.min_qty; return low ? '<span class="badge b-danger"><span class="dot"></span>' + num(v) + ' low</span>' : '<b>' + num(v) + '</b>'; }
+    switch (x.t) {
+      case 'date':   return overdue(key, row, x) ? '<span class="adm-over" title="Overdue">' + esc(H.fmtDate(v)) + '</span>' : esc(H.fmtDate(v));
+      case 'time':   return esc(String(v).slice(0, 5));
+      case 'number': return num(v);
+      case 'user':   return esc(lookupLabel('users', v));
+      case 'staff':  return esc(lookupLabel('staff', v));
+      case 'select': return /^(status|condition_status|kind)$/.test(x.k) ? '<span class="badge ' + statusClass(v) + '"><span class="dot"></span>' + esc(v) + '</span>' : esc(v);
+      default:       return esc(v);
+    }
+  }
+  function plain(key, row, x) { var v = row[x.k]; if (v == null) return ''; return x.t === 'user' ? lookupLabel('users', v) : x.t === 'staff' ? lookupLabel('staff', v) : v; }
+  function loadLookups(force) {
+    if (lookups && !force) return Promise.resolve(lookups);
+    return Api.get('res', { action: 'lookup' }, { silent: true }).then(function (r) { lookups = r.ok ? r.data : { users: [], staff: [] }; return lookups; });
+  }
+  function mainLabel(key, row) { var f = R[key].f.filter(function (x) { return x.list && x.t !== 'select' && x.t !== 'date'; })[0] || R[key].f[0]; return String(row[f.k] || R[key].single); }
+
+  /* ------------------------------------------------------------ list pages */
+  function applyFilter(key) {
+    var ff = R[key].filter, sel = document.getElementById('f-' + key), v = sel ? sel.value : '';
+    var rows = (data[key] || []).filter(function (r) { return !v || r[ff] === v; });
+    tables[key].setRows(rows);
+    document.getElementById('c-' + key).innerHTML = '<b>' + rows.length + '</b> record' + (rows.length === 1 ? '' : 's') + (v ? ' (' + esc(v) + ')' : '');
+  }
+  function buildTable(key) {
+    var r = R[key], cols = r.f.filter(function (x) { return x.list; }).map(function (x) {
+      return { key: x.k, cls: x.t === 'number' ? 'num' : (x.t === 'date' ? 'nowrap' : ''), render: function (row) { return cell(key, row, x); }, search: function (row) { return plain(key, row, x); } };
+    });
+    cols.push({ key: 'a', cls: 'no-print', render: function (row) {
+      return '<div class="row-actions"><button class="care-btn ghost" data-act="view" data-key="' + key + '" data-id="' + row.id + '">Open</button>' +
+        (canWrite(key) ? '<button class="icon-btn ghost" data-act="edit" data-key="' + key + '" data-id="' + row.id + '" title="Edit" aria-label="Edit"><span class="h-icon" data-icon="edit"></span></button>' +
+        '<button class="icon-btn ghost" data-act="del" data-key="' + key + '" data-id="' + row.id + '" title="Delete" aria-label="Delete"><span class="h-icon" data-icon="trash"></span></button>' : '') + '</div>'; } });
+    tables[key] = UI.table(document.getElementById('t-' + key), { rows: [], pageSize: 15, pager: '#p-' + key, empty: 'Nothing recorded yet', columns: cols, rowAttrs: function (row) { return 'data-act="view" data-key="' + key + '" data-id="' + row.id + '"'; } });
+    document.getElementById('s-' + key).addEventListener('input', H.debounce(function (e) { tables[key].search(e.target.value); }, 200));
+    if (r.filter) {
+      var sel = document.getElementById('f-' + key), fd = fieldOf(key, r.filter);
+      sel.innerHTML = '<option value="">All ' + esc(fd.l.toLowerCase()) + '</option>' + fd.o.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('');
+      sel.addEventListener('change', function () { applyFilter(key); });
+    }
+  }
+  function load(key) {
+    return loadLookups().then(function () { return Api.get('res', { action: 'list', res: key }); }).then(function (r) {
+      if (!r.ok) return fail(r, 'Could not load ' + R[key].title.toLowerCase());
+      data[key] = r.data || [];
+      if (!tables[key]) buildTable(key);
+      applyFilter(key);
+      Icons.hydrate(document.getElementById('t-' + key));
+    });
+  }
+
+  /* ------------------------------------------------------------ overview */
+  function loadOverview() {
+    Api.get('res', { action: 'summary' }).then(function (r) {
+      if (!r.ok) return fail(r, 'Could not load the overview');
+      var d = r.data, html = '';
+      function group(t, tiles) { html += '<div class="adm-group">' + esc(t) + '</div><div class="adm-kpis">' + tiles.join('') + '</div>'; }
+      /* tone: a count above zero turns the tile warning (3) or danger (6); a plain figure stays blue */
+      function tile(label, v, sub, jump, tone) { return '<div class="stat ' + (v > 0 && tone ? (tone === 'bad' ? 's6' : 's3') : 's1') + '" data-jump="' + jump + '" role="button" tabindex="0"><div class="label">' + esc(label) + '</div><div class="value">' + num(v) + '</div><div class="sub">' + esc(sub) + '</div></div>'; }
+      group('Documents', [
+        tile('Open documents', d.documents.open, 'not closed yet', 'Documents'),
+        tile('Replies overdue', d.documents.overdue, 'reply date has passed', 'Documents', 'bad'),
+        tile('Incoming this month', d.documents.in_month, 'letters and files received', 'Documents'),
+        tile('Outgoing this month', d.documents.out_month, 'letters and files sent', 'Documents')]);
+      if (d.hr) group('Staff', [
+        tile('Active staff', d.hr.active, 'on the staff list', 'Staff'),
+        tile('Contracts ending soon', d.hr.ending, 'within 60 days', 'Staff', 'warn'),
+        tile('Contracts expired', d.hr.expired, 'end date has passed', 'Staff', 'bad'),
+        tile('Leave to decide', d.hr.pending, 'requests waiting', 'Leave', 'warn')]);
+      group('Meetings', [
+        tile('Upcoming meetings', d.meetings.upcoming, 'scheduled from today', 'Meetings'),
+        tile('Open action points', d.meetings.open, 'from meeting minutes', 'Meetings', 'warn'),
+        tile('Actions overdue', d.meetings.overdue, 'due date has passed', 'Meetings', 'bad')]);
+      group('Assets and supplies', [
+        tile('Assets in use', d.assets.in_use, 'on the register', 'Assets'),
+        tile('Assets needing repair', d.assets.repair, 'repair or out of service', 'Assets', 'bad'),
+        tile('Supply items', d.supplies.items, 'tracked in stock', 'Supplies'),
+        tile('Supplies running low', d.supplies.low, 'at or below the alert level', 'Supplies', 'bad')]);
+      document.getElementById('ovKpis').innerHTML = html;
+    });
+  }
+
+  /* ------------------------------------------------------------ add / edit dialog */
+  function control(key, x, row, isNew) {
+    var id = 'fm_' + x.k, v = row ? row[x.k] : null, req = x.req ? ' required' : '', max = x.max ? ' maxlength="' + x.max + '"' : '';
+    if (v == null && isNew) v = x.def != null ? x.def : (x.t === 'date' && /^(doc_date|service_date|move_date|meeting_date)$/.test(x.k) ? H.today() : '');
+    if (v == null) v = '';
+    switch (x.t) {
+      case 'textarea': return '<textarea id="' + id + '" rows="3"' + max + '>' + esc(v) + '</textarea>';
+      case 'date':     return '<input type="date" id="' + id + '" value="' + esc(v) + '"' + req + '>';
+      case 'time':     return '<input type="time" id="' + id + '" value="' + esc(String(v).slice(0, 5)) + '">';
+      case 'number':   return '<input type="number" id="' + id + '" min="0" step="any" inputmode="decimal" value="' + esc(v) + '"' + req + '>';
+      case 'select':   return '<select id="' + id + '"' + req + '>' + (x.req && v ? '' : '<option value="">Select</option>') + x.o.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+      case 'user': case 'staff': {
+        var list = (lookups && lookups[x.t === 'user' ? 'users' : 'staff']) || [];
+        return '<select id="' + id + '"' + req + '><option value="">' + (x.t === 'staff' ? 'Select a staff member' : 'None') + '</option>' + list.map(function (o) { return '<option value="' + o.v + '"' + (+o.v === +v ? ' selected' : '') + '>' + esc(o.l) + '</option>'; }).join('') + '</select>';
+      }
+      default: return '<input type="text" id="' + id + '" value="' + esc(v) + '"' + max + req + '>';
+    }
+  }
+  function openForm(key, row, parentId, done) {
+    loadLookups().then(function () {
+      var r = R[key], isNew = !row, html = '';
+      r.f.forEach(function (x) {
+        if (x.t === 'virtual' || x.ro) return;
+        html += '<div class="field' + (x.t === 'textarea' ? ' span-all' : '') + '"><label for="fm_' + x.k + '">' + esc(x.l) + (x.req ? ' <span class="req">*</span>' : '') + '</label>' + control(key, x, row, isNew) + (x.help ? '<div class="hint">' + esc(x.help) + '</div>' : '') + '</div>';
+      });
+      if (r.file) {
+        var need = isNew && key === 'staff_files';
+        html += '<div class="field span-all"><label for="fm_file">' + (key === 'documents' ? 'Scan or attachment' : 'File') + (need ? ' <span class="req">*</span>' : '') + '</label><input type="file" id="fm_file" accept=".' + A.ext.join(',.') + '">' +
+          '<div class="hint">' + (row && row.file_name ? 'Current file: ' + esc(row.file_name) + '. Choose a file only to replace it. ' : '') + A.ext.join(', ') + ', 8 MB at most.</div></div>';
+      }
+      document.getElementById('fmForm').innerHTML = html;
+      document.getElementById('fmTitle').textContent = (isNew ? 'New ' : 'Edit ') + r.single;
+      document.getElementById('fmSub').textContent = isNew ? '' : mainLabel(key, row);
+      fm = { key: key, id: row ? row.id : 0, parent: parentId || 0, done: done, needFile: isNew && key === 'staff_files', hadFile: !!(row && row.file_name) };
+      UI.openModal('#fm');
+    });
+  }
+  function checkFile(f) {
+    if (!f) return null;
+    var ext = f.name.split('.').pop().toLowerCase();
+    if (A.ext.indexOf(ext) < 0) return 'Not an accepted file type. Use: ' + A.ext.join(', ');
+    if (f.size > A.maxFile) return 'The file is too large (8 MB at most)';
+    return null;
+  }
+  function upload(key, id, file) {
+    var fd = new FormData(); fd.append('file', file);
+    return fetch('api/file.php?res=' + key + '&id=' + id, { method: 'POST', credentials: 'same-origin', body: fd }).then(function (r) {
+      if (r.status === 401) document.dispatchEvent(new CustomEvent('api:unauthorized'));
+      return r.json().catch(function () { return { ok: false, error: 'Bad answer from the server' }; });
+    }).catch(function (e) { return { ok: false, error: e.message || 'Network error' }; });
+  }
+  function saveForm() {
+    if (!fm) return;
+    var key = fm.key, r = R[key], body = {}, first = null;
+    r.f.forEach(function (x) {
+      if (x.t === 'virtual' || x.ro) return;
+      var el = document.getElementById('fm_' + x.k); body[x.k] = el.value.trim();
+      el.closest('.field').classList.remove('is-invalid');
+      if (x.req && !body[x.k]) { el.closest('.field').classList.add('is-invalid'); if (!first) first = x; }
+    });
+    if (first) { UI.toast(first.l + ' is required', '', { type: 'warning' }); document.getElementById('fm_' + first.k).focus(); return; }
+    var fileEl = document.getElementById('fm_file'), file = fileEl && fileEl.files[0] ? fileEl.files[0] : null, bad = checkFile(file);
+    if (bad) { UI.toast('Cannot attach this file', bad, { type: 'warning' }); return; }
+    if (fm.needFile && !file) { UI.toast('Attach the file', 'Choose the document to file', { type: 'warning' }); return; }
+    if (fm.id) body.id = fm.id; if (fm.parent) body.parent_id = fm.parent;
+    var btn = document.getElementById('fmSave'), ctx = fm; btn.disabled = true;
+    Api.post('res', body, { action: 'save', res: key }).then(function (res) {
+      if (!res.ok) { btn.disabled = false; return fail(res, 'Could not save'); }
+      var saved = res.data;
+      return (file ? upload(key, saved.id, file) : Promise.resolve({ ok: true })).then(function (u) {
+        btn.disabled = false;
+        if (!u.ok) UI.toast('Saved, but the file was not attached', u.error || '', { type: 'warning', ms: 8000 });
+        else UI.toast('Saved', mainLabel(key, saved), { type: 'success', ms: 2500 });
+        UI.closeModal('#fm'); fm = null;
+        if (key === 'staff') loadLookups(true);
+        if (ctx.done) ctx.done(saved);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------ delete */
+  function del(key, id, done) {
+    var row = (data[key] || []).filter(function (x) { return +x.id === +id; })[0];
+    UI.confirm({ title: 'Delete this ' + R[key].single + '?', text: (row ? mainLabel(key, row) + '. ' : '') + 'It leaves the lists; this cannot be undone from here.', danger: true, ok: 'Delete' }).then(function (yes) {
+      if (!yes) return;
+      Api.post('res', { id: id }, { action: 'delete', res: key }).then(function (r) {
+        if (!r.ok) return fail(r, 'Could not delete');
+        UI.toast('Deleted', '', { type: 'success', ms: 2500 });
+        if (done) done(); else load(key);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------ detail dialog */
+  function openDetail(key, id) {
+    loadLookups().then(function () { return Api.get('res', { action: 'get', res: key, id: id }); }).then(function (r) {
+      if (!r.ok) return fail(r, 'Could not open the record');
+      dm = { key: key, id: id, row: r.data };
+      renderDetail();
+      UI.openModal('#dm', { noFocus: true });
+    });
+  }
+  function renderDetail() {
+    var key = dm.key, row = dm.row, r = R[key], html = '<dl class="adm-dl">';
+    r.f.forEach(function (x) {
+      if (x.t === 'staff') return;
+      var long = x.t === 'textarea', v = row[x.k];
+      if (long && (v == null || v === '')) return;
+      html += '<div class="' + (long ? 'wide' : '') + '"><dt>' + esc(x.l) + '</dt><dd' + (long ? ' class="long"' : '') + '>' + (long ? esc(v) : cell(key, row, x)) + '</dd></div>';
+    });
+    html += '</dl>';
+    if (r.file) {
+      html += '<div class="adm-attach"><span class="h-icon" data-icon="file"></span><div class="grow">' + (row.file_name ? '<b>' + esc(row.file_name) + '</b>' : '<span class="muted">No file attached</span>') + '</div>' +
+        (row.file_name ? '<a class="btn small" target="_blank" rel="noopener" href="api/file.php?res=' + key + '&id=' + row.id + '"><span class="h-icon" data-icon="download"></span> Open</a>' : '') +
+        (canWrite(key) ? '<button class="btn small" data-act="attach"><span class="h-icon" data-icon="upload"></span> ' + (row.file_name ? 'Replace' : 'Attach') + '</button>' + (row.file_name ? '<button class="btn small" data-act="detach">Remove</button>' : '') + '<input type="file" id="dmFile" class="hidden" accept=".' + A.ext.join(',.') + '">' : '') + '</div>';
+    }
+    (r.children || []).forEach(function (ck) { if (R[ck]) html += '<div id="dmc-' + ck + '"></div>'; });
+    document.getElementById('dmBody').innerHTML = html;
+    document.getElementById('dmTitle').textContent = mainLabel(key, row);
+    document.getElementById('dmSub').textContent = cap(r.single);
+    document.getElementById('dmLeft').innerHTML = canWrite(key) ? '<button class="btn" data-act="dm-edit"><span class="h-icon" data-icon="edit"></span> Edit</button>' : '';
+    Icons.hydrate(document.getElementById('dm'));
+    (r.children || []).forEach(loadChild);
+  }
+  function loadChild(ck) {
+    var c = R[ck], box = document.getElementById('dmc-' + ck); if (!c || !box) return;
+    Api.get('res', { action: 'list', res: ck, parent: dm.id }, { silent: true }).then(function (r) {
+      if (!r.ok) { box.innerHTML = '<div class="muted">Could not load ' + esc(c.title.toLowerCase()) + '</div>'; return; }
+      var rows = r.data || [], cols = c.f.filter(function (x) { return x.list; }), w = canWrite(ck);
+      data[ck] = rows;
+      box.innerHTML = '<div class="adm-child-head"><h3>' + esc(c.title) + ' <span class="pill-count">' + rows.length + '</span></h3><div class="ml-auto">' + (w ? '<button class="btn small btn-primary" data-act="child-add" data-key="' + ck + '"><span class="h-icon" data-icon="plus"></span> Add</button>' : '') + '</div></div>' +
+        '<div class="table-wrap"><table class="tbl"><thead><tr>' + cols.map(function (x) { return '<th' + (x.t === 'number' ? ' class="num"' : '') + '>' + esc(x.l) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>' +
+        (rows.length ? rows.map(function (row) {
+          return '<tr>' + cols.map(function (x) { return '<td class="' + (x.t === 'number' ? 'num' : '') + '">' + cell(ck, row, x) + '</td>'; }).join('') + '<td><div class="row-actions">' +
+            (c.file && row.file_name ? '<a class="care-btn ghost" target="_blank" rel="noopener" href="api/file.php?res=' + ck + '&id=' + row.id + '">Open file</a>' : '') +
+            (w && !c.no_edit ? '<button class="icon-btn ghost" data-act="child-edit" data-key="' + ck + '" data-id="' + row.id + '" title="Edit" aria-label="Edit"><span class="h-icon" data-icon="edit"></span></button>' : '') +
+            (w ? '<button class="icon-btn ghost" data-act="child-del" data-key="' + ck + '" data-id="' + row.id + '" title="Delete" aria-label="Delete"><span class="h-icon" data-icon="trash"></span></button>' : '') + '</div></td></tr>';
+        }).join('') : '<tr><td colspan="' + (cols.length + 1) + '"><div class="table-empty"><span>Nothing recorded yet</span></div></td></tr>') + '</tbody></table></div>';
+      Icons.hydrate(box);
+    });
+  }
+  /* after something changed in the dialog: refresh the record (stock figures, attachment) and the page list behind it */
+  function refreshDetail() {
+    Api.get('res', { action: 'get', res: dm.key, id: dm.id }, { silent: true }).then(function (r) { if (r.ok) { dm.row = r.data; renderDetail(); } });
+    if (tables[dm.key]) load(dm.key);
+  }
+
+  /* ------------------------------------------------------------ events */
+  document.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('[data-add]'))) { var k = t.dataset.add; openForm(k, null, 0, function (saved) { load(k).then(function () { if (R[k].children && R[k].children.length) openDetail(k, saved.id); }); }); return; }
+    if ((t = e.target.closest('[data-jump]'))) { Nav.show(t.dataset.jump); return; }
+    if ((t = e.target.closest('[data-act]'))) {
+      var act = t.dataset.act, key = t.dataset.key, id = +t.dataset.id;
+      if (t.tagName === 'TR' && e.target.closest('button, a')) return;
+      if (act === 'view') { openDetail(key, id); return; }
+      if (act === 'edit') { var row = (data[key] || []).filter(function (x) { return +x.id === id; })[0]; if (row) openForm(key, row, 0, function () { load(key); }); return; }
+      if (act === 'del') { del(key, id); return; }
+      if (act === 'dm-edit') { openForm(dm.key, dm.row, 0, function () { refreshDetail(); }); return; }
+      if (act === 'child-add') { openForm(key, null, dm.id, function () { refreshDetail(); }); return; }
+      if (act === 'child-edit') { var cr = (data[key] || []).filter(function (x) { return +x.id === id; })[0]; if (cr) openForm(key, cr, dm.id, function () { refreshDetail(); }); return; }
+      if (act === 'child-del') { del(key, id, refreshDetail); return; }
+      if (act === 'attach') { document.getElementById('dmFile').click(); return; }
+      if (act === 'detach') {
+        UI.confirm({ title: 'Remove the attachment?', text: dm.row.file_name, danger: true, ok: 'Remove' }).then(function (yes) {
+          if (yes) Api.post('file', {}, { action: 'remove', res: dm.key, id: dm.id }).then(function (r) { if (!r.ok) return fail(r, 'Could not remove the file'); refreshDetail(); });
+        });
+        return;
+      }
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target.closest && e.target.closest('[data-jump]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); Nav.show(t.dataset.jump); }
+    if (e.key === 'Enter' && e.target.closest('#fmForm') && e.target.tagName === 'INPUT' && e.target.type !== 'file') { e.preventDefault(); saveForm(); }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'dmFile' || !e.target.files[0]) return;
+    var f = e.target.files[0], bad = checkFile(f);
+    if (bad) { UI.toast('Cannot attach this file', bad, { type: 'warning' }); e.target.value = ''; return; }
+    upload(dm.key, dm.id, f).then(function (u) { if (!u.ok) return fail(u, 'Could not attach the file'); UI.toast('File attached', f.name, { type: 'success', ms: 2500 }); refreshDetail(); });
+  });
+
+  Nav.register('Overview', loadOverview);
+  A.pages.forEach(function (k) { Nav.register(cap(k), function () { load(k); }); });
+  document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('fmSave').addEventListener('click', saveForm);
+    document.getElementById('ovRefresh').addEventListener('click', loadOverview);
+  });
+})();
