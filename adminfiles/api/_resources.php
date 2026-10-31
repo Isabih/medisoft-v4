@@ -21,6 +21,25 @@ const ADM_UPLOAD_MAX = 8 * 1024 * 1024;
 function adm_can_edit($role) { return in_array($role, ADM_EDIT_ROLES, true); }
 function adm_can_hr($role)   { return in_array($role, ADM_HR_ROLES, true); }
 
+/* Night duty report, sections 3 and 4: for each row a number (<prefix>_<row>) and its remarks (<prefix>_<row>_rem) */
+function adm_night_rows($f, $section, $prefix, array $rows) {
+    $out = [];
+    foreach ($rows as $k => $label) {
+        $out[] = $f($prefix . '_' . $k, $label, 'count', $out ? [] : ['sec' => $section]);
+        $out[] = $f($prefix . '_' . $k . '_rem', $label . ': remarks / details', 'text', ['max' => 255]);
+    }
+    return $out;
+}
+/* Night duty report, section 5: for each row a number of patients (fin_<row>_n) and an amount in RWF (fin_<row>_amt) */
+function adm_night_money($f, array $rows) {
+    $out = [];
+    foreach ($rows as $k => $label) {
+        $out[] = $f('fin_' . $k . '_n', $label . ': patients / transactions', 'count', $out ? [] : ['sec' => '5. Financial report']);
+        $out[] = $f('fin_' . $k . '_amt', $label . ': amount (RWF)', 'number');
+    }
+    return $out;
+}
+
 function adm_resources() {
     static $R = null;
     if ($R !== null) return $R;
@@ -28,7 +47,7 @@ function adm_resources() {
 
     $R = [
         'documents' => [
-            't' => 'adm_documents', 'title' => 'Documents register', 'single' => 'document', 'icon' => 'file', 'top' => true, 'file' => true,
+            't' => 'adm_documents', 'title' => 'Documents register', 'single' => 'document', 'icon' => 'file', 'file' => true,   /* no sidebar page since Night duty took its place; the table and API stay */
             'order' => 't.doc_date DESC, t.id DESC', 'filter' => 'status',
             'hint' => 'Incoming and outgoing letters, memos and files, with a reference number and a scan.',
             'f' => [
@@ -42,6 +61,108 @@ function adm_resources() {
                 $f('assigned_to', 'Handled by', 'text', ['max' => 100]),
                 $f('due_date', 'Reply due', 'date', ['list' => 1]),
                 $f('notes', 'Notes', 'textarea', ['max' => 1000]),
+            ],
+        ],
+        'night_duty' => [
+            't' => 'adm_night_duty', 'title' => 'Night duty', 'single' => 'duty', 'icon' => 'clipboard', 'top' => true,
+            'order' => 't.report_date DESC, t.id DESC', 'filter' => 'status',
+            'hint' => 'Night duty report of the nurse in charge: staff, patient activity, OPD, maternity, finance, incidents and handover.',
+            'f' => array_merge([
+                $f('report_date', 'Date of night duty', 'date', ['req' => 1, 'list' => 1, 'sec' => '1. Staff on duty and shift information']),
+                $f('shift_from', 'Night shift from', 'time', ['req' => 1]),
+                $f('shift_to', 'Night shift to', 'time', ['req' => 1]),
+                $f('ward', 'Ward / Unit', 'text', ['list' => 1, 'max' => 120]),
+                $f('nurse_name', 'Name of night duty nurse', 'text', ['req' => 1, 'list' => 1, 'max' => 150, 'suggest' => 1]),
+                $f('nurse_contact', 'Reporting nurse contact (optional)', 'text', ['max' => 60]),
+                $f('other_staff', 'Other staff on duty (name / cadre)', 'textarea', ['max' => 1000]),
+                $f('handover_from', 'Day-shift handover received from', 'text', ['max' => 150, 'suggest' => 1]),
+                $f('handover_time', 'Time handover received', 'time'),
+                $f('handover_to', 'Night-shift handover given to', 'text', ['max' => 150, 'suggest' => 1]),
+
+                $f('opd_start_pts', 'OPD: patients present at start of shift (search by patient code or name)', 'patients', ['kind' => 'opd_start', 'count_to' => 'opd_start', 'sec' => '2. Patient activity summary']),
+                $f('opd_start', 'OPD: patients present at start of shift', 'count'),
+                $f('opd_new_pts', 'OPD: new patients received (search by patient code or name)', 'patients', ['kind' => 'opd_new', 'count_to' => 'opd_new']),
+                $f('opd_new', 'OPD: new patients received', 'count', ['list' => 1]),
+                $f('opd_total', 'OPD: total managed during shift', 'count'),
+                $f('opd_end', 'OPD: patients remaining at end of shift', 'count'),
+                $f('mat_start', 'Maternity: patients present at start of shift', 'count'),
+                $f('mat_new', 'Maternity: new patients received', 'count', ['list' => 1]),
+                $f('mat_total', 'Maternity: total managed during shift', 'count'),
+                $f('mat_end', 'Maternity: patients remaining at end of shift', 'count'),
+            ],
+            /* sections 3 and 4: a number and a remark per row */
+            adm_night_rows($f, '3. Outpatient department (OPD)', 'opd', [
+                'treated' => 'Treated and discharged', 'referred' => 'Referred / transferred to another facility',
+                'observation' => 'Still under observation / awaiting disposition', 'other' => 'Other outcome (specify in remarks)']),
+            [$f('opd_total_new', 'Total new OPD patients received during the night', 'count')],
+            adm_night_rows($f, '4. Maternity services', 'mat', [
+                'received' => 'Mothers received during the night', 'delivered' => 'Mothers who delivered during the night',
+                'observation' => 'Mothers still under observation at end of shift', 'transferred' => 'Mothers transferred / referred',
+                'discharged' => 'Mothers discharged', 'newborns' => 'Newborns delivered (live births / stillbirths)']),
+            [
+                $f('live_births', 'Delivery details: live births', 'count'),
+                $f('stillbirths', 'Stillbirths', 'count'),
+                $f('multiple_births', 'Multiple births', 'count'),
+            ],
+            /* section 5: a number of patients and an amount per row */
+            adm_night_money($f, [
+                'patients' => 'Total patients received during the night (all services)', 'paying' => 'Patients who made payments',
+                'cash' => 'Cash collected', 'other' => 'Other payments collected (specify method)',
+                'insurance' => 'Insurance-covered patients / claims (not cash collected)', 'exempt' => 'Exempted / unpaid patients']),
+            [
+                $f('total_collected', 'Total amount collected (RWF)', 'number', ['list' => 1]),
+                $f('amount_handed', 'Amount handed over (RWF)', 'number'),
+                $f('difference', 'Difference / balance (RWF)', 'number', ['ro' => 1, 'help' => 'Worked out on save: collected minus handed over']),
+                $f('receipt_ref', 'Receipt book / transaction reference', 'text', ['max' => 150]),
+                $f('pay_cash', 'Payment details: cash', 'text', ['max' => 255]),
+                $f('pay_other', 'Payment details: mobile money / bank / other', 'text', ['max' => 255]),
+                $f('pay_notes', 'Insurance or exemption notes', 'text', ['max' => 255]),
+                $f('pay_explain', 'Explanation of any difference', 'textarea', ['max' => 1000]),
+
+                $f('handover_summary', 'Key information handed over to incoming staff / recommendations', 'textarea', ['max' => 3000, 'sec' => '9. Handover summary and recommendations']),
+
+                $f('prepared_name', 'Prepared by (night duty nurse)', 'text', ['max' => 150, 'sec' => '10. Declaration', 'suggest' => 1]),
+                $f('prepared_at', 'Prepared on', 'date'),
+                $f('received_name', 'Received by (incoming nurse / supervisor)', 'text', ['max' => 150, 'suggest' => 1]),
+                $f('received_at', 'Received on', 'date'),
+                $f('status', 'Status', 'select', ['o' => ['Submitted', 'Received'], 'req' => 1, 'list' => 1, 'def' => 'Submitted']),
+            ]),
+            'children' => ['night_incidents', 'night_supplies', 'night_followups'],
+        ],
+        /* the patients picked in the Night duty form (kind = which list), by Medisoft patient id */
+        'night_patients' => [
+            't' => 'adm_night_patients', 'title' => 'Night duty patients', 'single' => 'patient', 'parent' => 'night_duty', 'order' => 't.id',
+            'f' => [
+                $f('kind', 'List', 'select', ['o' => ['opd_start', 'opd_new'], 'req' => 1]),
+                $f('patient_id', 'Patient id', 'count', ['req' => 1]),
+            ],
+        ],
+        'night_incidents' => [
+            't' => 'adm_night_incidents', 'title' => '6. Special occurrences, incidents and actions taken', 'single' => 'occurrence', 'parent' => 'night_duty',
+            'order' => 't.id',
+            'f' => [
+                $f('occ_time', 'Time', 'time', ['list' => 1]),
+                $f('incident', 'Occurrence / incident', 'textarea', ['req' => 1, 'list' => 1, 'max' => 1000, 'help' => 'Emergencies, deaths, critical cases, complaints, adverse events, equipment or utility failures, security issues, stock-outs']),
+                $f('action_taken', 'Action taken and person notified', 'textarea', ['list' => 1, 'max' => 1000]),
+                $f('outcome', 'Outcome / follow-up required', 'textarea', ['list' => 1, 'max' => 1000]),
+            ],
+        ],
+        'night_supplies' => [
+            't' => 'adm_night_supplies', 'title' => '7. Supplies, equipment and operational issues', 'single' => 'issue', 'parent' => 'night_duty',
+            'order' => 't.id',
+            'f' => [
+                $f('item', 'Issue / item', 'text', ['req' => 1, 'list' => 1, 'max' => 255, 'help' => 'Medicines, supplies, equipment, water, electricity']),
+                $f('details', 'Details / quantity', 'text', ['list' => 1, 'max' => 500]),
+                $f('action_taken', 'Action taken / follow-up required', 'textarea', ['list' => 1, 'max' => 1000]),
+            ],
+        ],
+        'night_followups' => [
+            't' => 'adm_night_followups', 'title' => '8. Patients requiring follow-up / pending tasks', 'single' => 'follow-up', 'parent' => 'night_duty',
+            'order' => 't.id',
+            'f' => [
+                $f('patient_ref', 'Patient identifier', 'text', ['req' => 1, 'list' => 1, 'max' => 100, 'help' => 'Use the approved code; avoid unnecessary personal details']),
+                $f('clinical_status', 'Clinical status / pending task', 'textarea', ['list' => 1, 'max' => 1000]),
+                $f('responsible', 'Responsible staff / action required', 'textarea', ['list' => 1, 'max' => 1000]),
             ],
         ],
         'staff' => [
@@ -180,6 +301,7 @@ function adm_sql_type($t) {
         case 'date':     return 'DATE NULL';
         case 'time':     return 'TIME NULL';
         case 'number':   return 'DECIMAL(14,2) NULL';
+        case 'count':    return 'INT UNSIGNED NULL';
         case 'user': case 'staff': return 'INT NULL';
         default:         return 'VARCHAR(255) NULL';
     }
@@ -192,7 +314,7 @@ function adm_schema_sql() {
         $cols = ['id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY'];
         if (!empty($r['parent'])) $cols[] = 'parent_id INT UNSIGNED NOT NULL';
         foreach ($r['f'] as $x) {
-            if ($x['t'] === 'virtual') continue;
+            if ($x['t'] === 'virtual' || $x['t'] === 'patients') continue;
             $cols[] = '`' . $x['k'] . '` ' . adm_sql_type($x['t']);
         }
         if (!empty($r['file'])) { $cols[] = 'file_name VARCHAR(255) NULL'; $cols[] = 'file_path VARCHAR(255) NULL'; }

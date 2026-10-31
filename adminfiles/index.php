@@ -15,7 +15,7 @@ adm_ensure_schema($dbh);
 $role    = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
 $canEdit = adm_can_edit($role);
 $canHr   = adm_can_hr($role);
-$v = '20261030-adm1';   // cache-buster, bump after every change
+$v = '20261031-adm5';   // cache-buster, bump after every change
 
 /* what the browser needs of each resource, without the SQL side */
 $R = adm_resources();
@@ -107,7 +107,7 @@ function h($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
         </div>
         <div class="table-wrap"><table class="tbl clickable" id="t-<?= $K ?>"><thead><tr>
 <?php foreach ($r['f'] as $x): if (empty($x['list'])) continue; ?>
-          <th data-sort="<?= h($x['k']) ?>" class="sortable<?= in_array($x['t'], ['number'], true) ? ' num' : '' ?>"><?= h($x['l']) ?> <span class="h-icon" data-icon="sort"></span></th>
+          <th data-sort="<?= h($x['k']) ?>" class="sortable<?= in_array($x['t'], ['number', 'count'], true) ? ' num' : '' ?>"><?= h($x['l']) ?> <span class="h-icon" data-icon="sort"></span></th>
 <?php endforeach; ?>
           <th class="no-print"></th>
         </tr></thead><tbody></tbody></table></div>

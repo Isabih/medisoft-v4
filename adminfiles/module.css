@@ -18,6 +18,16 @@
 .adm-attach .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .adm-child-head { display: flex; align-items: center; gap: 10px; margin: 6px 0 8px; }
 .adm-child-head h3 { margin: 0; font-size: 14px; }
+.adm-sec { grid-column: 1 / -1; margin: 14px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700; color: var(--text, inherit); }
+.adm-sec:first-child { margin-top: 0; }
+.adm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.adm-chips:empty { display: none; }
+.adm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-alt); font-size: 12px; }
+.adm-chip button { border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; color: var(--muted); padding: 0; }
+.adm-pk-res { border: 1px solid var(--border); border-radius: 7px; margin-top: 4px; max-height: 190px; overflow: auto; background: var(--surface, #fff); }
+.adm-pk-res button { display: block; width: 100%; text-align: left; padding: 7px 11px; border: 0; background: none; cursor: pointer; font-size: 13px; }
+.adm-pk-res button:hover { background: var(--surface-alt); }
+.adm-pk-res .muted { padding: 8px 11px; font-size: 12px; }
 .adm-over { color: var(--danger); font-weight: 600; }
 #fmForm .span-all { grid-column: 1 / -1; }
 #fmForm .field .hint { font-size: 11px; color: var(--muted); }

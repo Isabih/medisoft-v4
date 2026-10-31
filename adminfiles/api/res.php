@@ -16,9 +16,23 @@ $R = adm_resources();
 $action = (string) param('action', 'list');
 $today = date('Y-m-d');
 
+/* patient search for the Night duty picker: by patient code (id) or by name, 20 at most */
+if ($action === 'patients') {
+    require_editor();
+    $q = trim((string) param('q', '')); if (mb_strlen($q) < 2 && !ctype_digit($q)) ok([]);
+    $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+    /* same sources as the care patient search: UPID code, given/family name, and the registered "beneficiary" name */
+    $sql = "SELECT p.patient_id, u.upid, p.family_name, p.given_name, p.beneficiary FROM patients p LEFT JOIN upid_patients u ON u.patient_id = p.patient_id
+            WHERE u.upid LIKE ? OR p.given_name LIKE ? OR p.family_name LIKE ? OR p.beneficiary LIKE ? OR CONCAT_WS(' ', p.family_name, p.given_name) LIKE ? OR CONCAT_WS(' ', p.given_name, p.family_name) LIKE ?" . (ctype_digit($q) ? ' OR p.patient_id = ?' : '') . '
+            ORDER BY p.family_name, p.given_name, p.beneficiary LIMIT 20';
+    $args = [$like, $like, $like, $like, $like, $like]; if (ctype_digit($q)) $args[] = (int) $q;
+    $out = []; foreach (rows($pdo, $sql, $args) as $p) $out[] = night_pt($p);
+    ok($out);
+}
+
 if ($action === 'lookup') {
     $out = ['users' => [], 'staff' => []];
-    try { foreach ($pdo->query('SELECT id, fullname FROM users ORDER BY fullname')->fetchAll() as $u) $out['users'][] = ['v' => (int) $u['id'], 'l' => (string) $u['fullname']]; } catch (Exception $e) {}
+    try { foreach ($pdo->query('SELECT id, fullname, contact FROM users ORDER BY fullname')->fetchAll() as $u) $out['users'][] = ['v' => (int) $u['id'], 'l' => (string) $u['fullname'], 'c' => trim((string) $u['contact'])]; } catch (Exception $e) {}
     if (adm_can_hr($ME['role'])) foreach ($pdo->query('SELECT id, full_name FROM adm_staff WHERE deleted = 0 ORDER BY full_name')->fetchAll() as $s) $out['staff'][] = ['v' => (int) $s['id'], 'l' => $s['full_name']];
     ok($out);
 }
@@ -26,6 +40,13 @@ if ($action === 'lookup') {
 if ($action === 'summary') {
     $o = [];
     $q = function ($sql, $a = []) use ($pdo) { return (int) scalar($pdo, $sql, $a); };
+    $month = date('Y-m-01');
+    $o['duty'] = [
+        'month'      => $q('SELECT COUNT(*) FROM adm_night_duty WHERE deleted = 0 AND report_date >= ?', [$month]),
+        'unreceived' => $q("SELECT COUNT(*) FROM adm_night_duty WHERE deleted = 0 AND status = 'Submitted'"),
+        'cash'       => (float) scalar($pdo, 'SELECT COALESCE(SUM(total_collected), 0) FROM adm_night_duty WHERE deleted = 0 AND report_date >= ?', [$month]),
+        'gap'        => $q('SELECT COUNT(*) FROM adm_night_duty WHERE deleted = 0 AND difference IS NOT NULL AND difference <> 0'),
+    ];
     $o['documents'] = [
         'open'     => $q("SELECT COUNT(*) FROM adm_documents WHERE deleted = 0 AND status <> 'Closed'"),
         'overdue'  => $q("SELECT COUNT(*) FROM adm_documents WHERE deleted = 0 AND status <> 'Closed' AND due_date IS NOT NULL AND due_date < ?", [$today]),
@@ -70,18 +91,35 @@ function adm_select(array $r, $where, $args, $limit = 1000) {
     return rows($pdo, $sql, $args);
 }
 
+/* "UPID - Names": the name is given + family, or the registered beneficiary name when those are empty; the UPID falls back to the id */
+function night_pt(array $p) {
+    $name = trim(trim((string) $p['given_name']) . ' ' . trim((string) $p['family_name']));
+    if ($name === '') $name = trim((string) $p['beneficiary']);
+    $code = trim((string) ($p['upid'] ?? '')); if ($code === '') $code = (string) $p['patient_id'];
+    return ['v' => (int) $p['patient_id'], 'l' => $code . ($name !== '' ? ' - ' . $name : '')];
+}
+/* Night duty rows carry the patients picked for them: pts = {opd_start: [{v, l}], opd_new: [...]} */
+function night_attach($key, array $rows) {
+    global $pdo; if ($key !== 'night_duty' || !$rows) return $rows;
+    $ids = array_map(function ($x) { return (int) $x['id']; }, $rows); $by = [];
+    foreach (rows($pdo, 'SELECT n.parent_id, n.kind, n.patient_id, p.family_name, p.given_name, p.beneficiary, u.upid FROM adm_night_patients n LEFT JOIN patients p ON p.patient_id = n.patient_id LEFT JOIN upid_patients u ON u.patient_id = n.patient_id WHERE n.deleted = 0 AND n.parent_id IN (' . implode(',', $ids) . ') ORDER BY n.id') as $n)
+        $by[$n['parent_id']][$n['kind']][] = night_pt($n);
+    foreach ($rows as &$x) $x['pts'] = ['opd_start' => $by[$x['id']]['opd_start'] ?? [], 'opd_new' => $by[$x['id']]['opd_new'] ?? []];
+    return $rows;
+}
+
 if ($action === 'list') {
     gate_resource($r, false);
     $where = ''; $args = [];
     if ($isChild) { $parent = (int) param('parent', 0); if ($parent <= 0) fail('Missing parent'); $where = ' AND t.parent_id = ?'; $args[] = $parent; }
-    ok(adm_select($r, $where, $args));
+    ok(night_attach($key, adm_select($r, $where, $args)));
 }
 
 if ($action === 'get') {
     gate_resource($r, false);
     $rows = adm_select($r, ' AND t.id = ?', [(int) param('id', 0)], 1);
     if (!$rows) fail('Not found', 404);
-    ok($rows[0]);
+    ok(night_attach($key, [$rows[0]])[0]);
 }
 
 /* ------------------------------------------------------------------ writes */
@@ -116,7 +154,7 @@ if ($action === 'delete') {
 if ($id > 0 && !empty($r['no_edit'])) fail('Entries of this kind cannot be edited. Delete it and add it again.');
 $vals = [];
 foreach ($r['f'] as $x) {
-    if ($x['t'] === 'virtual' || !empty($x['ro'])) continue;
+    if ($x['t'] === 'virtual' || $x['t'] === 'patients' || !empty($x['ro'])) continue;
     $k = $x['k']; $raw = param($k, null);
     $v = is_string($raw) ? trim($raw) : $raw;
     if ($v === null || $v === '') {
@@ -128,6 +166,7 @@ foreach ($r['f'] as $x) {
         case 'time':   if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', (string) $v)) fail($x['l'] . ' is not a valid time'); break;
         case 'number': if (!is_numeric($v) || (float) $v < 0 || (float) $v > 99999999999) fail($x['l'] . ' must be a positive number'); $v = round((float) $v, 2); break;
         case 'select': if (!in_array($v, $x['o'], true)) fail($x['l'] . ': choose one of the listed values'); break;
+        case 'count':  if (!is_numeric($v) || (float) $v < 0 || (float) $v > 1000000 || (float) $v != floor((float) $v)) fail($x['l'] . ' must be a whole number'); $v = (int) $v; break;
         case 'user': case 'staff': $v = (int) $v; break;
         default:
             if (is_array($v)) fail($x['l'] . ' is not valid');
@@ -147,6 +186,10 @@ if ($isChild) {
 if ($key === 'leave') {
     if (!scalar($pdo, 'SELECT COUNT(*) FROM adm_staff WHERE id = ? AND deleted = 0', [$vals['staff_id']])) fail('Choose a staff member');
     $vals['days'] = (int) round((strtotime($vals['date_to']) - strtotime($vals['date_from'])) / 86400) + 1;   // calendar days, both ends included
+}
+if ($key === 'night_duty') {
+    $vals['difference'] = ($vals['total_collected'] !== null && $vals['amount_handed'] !== null) ? round($vals['total_collected'] - $vals['amount_handed'], 2) : null;
+    if ($vals['shift_to'] !== null && $vals['shift_from'] !== null && $vals['shift_from'] === $vals['shift_to']) fail('The shift cannot start and end at the same time');
 }
 if ($key === 'staff' && !empty($vals['user_id']) && !scalar($pdo, 'SELECT COUNT(*) FROM users WHERE id = ?', [$vals['user_id']])) fail('That Medisoft user does not exist');
 
@@ -183,8 +226,17 @@ try {
         $pdo->prepare('INSERT INTO ' . $t . ' (' . implode(', ', $names) . ') VALUES (' . implode(', ', array_fill(0, count($names), '?')) . ')')->execute($args);
         $id = (int) $pdo->lastInsertId();
     }
+    if ($key === 'night_duty' && is_array(param('pts'))) {   // replace the picked patients of each list that was sent
+        foreach (param('pts') as $kind => $list) {
+            if (!in_array($kind, ['opd_start', 'opd_new'], true) || !is_array($list)) continue;
+            $pids = array_values(array_unique(array_filter(array_map('intval', $list), function ($n) { return $n > 0; })));
+            if ($pids) $pids = array_map('intval', array_column(rows($pdo, 'SELECT patient_id FROM patients WHERE patient_id IN (' . implode(',', $pids) . ')'), 'patient_id'));
+            $pdo->prepare('DELETE FROM adm_night_patients WHERE parent_id = ? AND kind = ?')->execute([$id, $kind]);
+            foreach ($pids as $pid) $pdo->prepare('INSERT INTO adm_night_patients (parent_id, kind, patient_id, created_by, updated_by) VALUES (?, ?, ?, ?, ?)')->execute([$id, $kind, $pid, $ME['id'], $ME['id']]);
+        }
+    }
     $pdo->commit();
 } catch (Exception $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
 
 $saved = adm_select($r, ' AND t.id = ?', [$id], 1);
-ok($saved ? $saved[0] : ['id' => $id], ['message' => 'Saved']);
+ok($saved ? night_attach($key, $saved)[0] : ['id' => $id], ['message' => 'Saved']);

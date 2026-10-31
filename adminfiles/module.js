@@ -1,5 +1,5 @@
 /* =============================================================================
-   module.js: Administrative files (documents, staff files and leave, meetings, assets, supplies)
+   module.js: Administrative files (night duty reports, staff files and leave, meetings, assets, supplies)
    Every page, table, form and detail dialog is built from window.ADM (the resources defined once in
    api/_resources.php). Data via api/res.php and api/file.php. H.esc on everything from the backend,
    no inline onclick.
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var A = window.ADM, esc = H.esc, R = A.res;
-  var tables = {}, data = {}, lookups = null, fm = null, dm = null;
+  var tables = {}, data = {}, lookups = null, fm = null, dm = null, pick = {};
 
   /* ------------------------------------------------------------ helpers */
   function fail(res, fallback) { UI.toast(fallback || 'Something went wrong', (res && res.error) || '', { type: 'danger' }); }
@@ -36,7 +36,7 @@
     switch (x.t) {
       case 'date':   return overdue(key, row, x) ? '<span class="adm-over" title="Overdue">' + esc(H.fmtDate(v)) + '</span>' : esc(H.fmtDate(v));
       case 'time':   return esc(String(v).slice(0, 5));
-      case 'number': return num(v);
+      case 'number': case 'count': return num(v);
       case 'user':   return esc(lookupLabel('users', v));
       case 'staff':  return esc(lookupLabel('staff', v));
       case 'select': return /^(status|condition_status|kind)$/.test(x.k) ? '<span class="badge ' + statusClass(v) + '"><span class="dot"></span>' + esc(v) + '</span>' : esc(v);
@@ -48,7 +48,8 @@
     if (lookups && !force) return Promise.resolve(lookups);
     return Api.get('res', { action: 'lookup' }, { silent: true }).then(function (r) { lookups = r.ok ? r.data : { users: [], staff: [] }; return lookups; });
   }
-  function mainLabel(key, row) { var f = R[key].f.filter(function (x) { return x.list && x.t !== 'select' && x.t !== 'date'; })[0] || R[key].f[0]; return String(row[f.k] || R[key].single); }
+  function mainLabel(key, row) {
+    if (key === 'night_duty') return 'Night duty ' + H.fmtDate(row.report_date) + (row.ward ? ' - ' + row.ward : ''); var f = R[key].f.filter(function (x) { return x.list && x.t !== 'select' && x.t !== 'date'; })[0] || R[key].f[0]; return String(row[f.k] || R[key].single); }
 
   /* ------------------------------------------------------------ list pages */
   function applyFilter(key) {
@@ -59,7 +60,7 @@
   }
   function buildTable(key) {
     var r = R[key], cols = r.f.filter(function (x) { return x.list; }).map(function (x) {
-      return { key: x.k, cls: x.t === 'number' ? 'num' : (x.t === 'date' ? 'nowrap' : ''), render: function (row) { return cell(key, row, x); }, search: function (row) { return plain(key, row, x); } };
+      return { key: x.k, cls: x.t === 'number' || x.t === 'count' ? 'num' : (x.t === 'date' ? 'nowrap' : ''), render: function (row) { return cell(key, row, x); }, search: function (row) { return plain(key, row, x); } };
     });
     cols.push({ key: 'a', cls: 'no-print', render: function (row) {
       return '<div class="row-actions"><button class="care-btn ghost" data-act="view" data-key="' + key + '" data-id="' + row.id + '">Open</button>' +
@@ -91,11 +92,11 @@
       function group(t, tiles) { html += '<div class="adm-group">' + esc(t) + '</div><div class="adm-kpis">' + tiles.join('') + '</div>'; }
       /* tone: a count above zero turns the tile warning (3) or danger (6); a plain figure stays blue */
       function tile(label, v, sub, jump, tone) { return '<div class="stat ' + (v > 0 && tone ? (tone === 'bad' ? 's6' : 's3') : 's1') + '" data-jump="' + jump + '" role="button" tabindex="0"><div class="label">' + esc(label) + '</div><div class="value">' + num(v) + '</div><div class="sub">' + esc(sub) + '</div></div>'; }
-      group('Documents', [
-        tile('Open documents', d.documents.open, 'not closed yet', 'Documents'),
-        tile('Replies overdue', d.documents.overdue, 'reply date has passed', 'Documents', 'bad'),
-        tile('Incoming this month', d.documents.in_month, 'letters and files received', 'Documents'),
-        tile('Outgoing this month', d.documents.out_month, 'letters and files sent', 'Documents')]);
+      group('Night duty', [
+        tile('Reports this month', d.duty.month, 'night duty reports filed', 'Night_duty'),
+        tile('Waiting to be received', d.duty.unreceived, 'not yet received by the incoming staff', 'Night_duty', 'warn'),
+        tile('Collected this month (RWF)', d.duty.cash, 'total amount collected at night', 'Night_duty'),
+        tile('Cash differences', d.duty.gap, 'collected and handed over do not match', 'Night_duty', 'bad')]);
       if (d.hr) group('Staff', [
         tile('Active staff', d.hr.active, 'on the staff list', 'Staff'),
         tile('Contracts ending soon', d.hr.ending, 'within 60 days', 'Staff', 'warn'),
@@ -123,20 +124,33 @@
       case 'textarea': return '<textarea id="' + id + '" rows="3"' + max + '>' + esc(v) + '</textarea>';
       case 'date':     return '<input type="date" id="' + id + '" value="' + esc(v) + '"' + req + '>';
       case 'time':     return '<input type="time" id="' + id + '" value="' + esc(String(v).slice(0, 5)) + '">';
+      case 'count':    return '<input type="number" id="' + id + '" min="0" step="1" inputmode="numeric" value="' + esc(v) + '"' + req + '>';
       case 'number':   return '<input type="number" id="' + id + '" min="0" step="any" inputmode="decimal" value="' + esc(v) + '"' + req + '>';
       case 'select':   return '<select id="' + id + '"' + req + '>' + (x.req && v ? '' : '<option value="">Select</option>') + x.o.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
       case 'user': case 'staff': {
         var list = (lookups && lookups[x.t === 'user' ? 'users' : 'staff']) || [];
         return '<select id="' + id + '"' + req + '><option value="">' + (x.t === 'staff' ? 'Select a staff member' : 'None') + '</option>' + list.map(function (o) { return '<option value="' + o.v + '"' + (+o.v === +v ? ' selected' : '') + '>' + esc(o.l) + '</option>'; }).join('') + '</select>';
       }
-      default: return '<input type="text" id="' + id + '" value="' + esc(v) + '"' + max + req + '>';
+      default:
+        if (x.suggest) {   /* a text field that also offers the Medisoft users: type to search, or write any name */
+          var us = (lookups && lookups.users) || [];
+          return '<input type="text" id="' + id + '" value="' + esc(v) + '"' + max + req + ' list="dl_users" autocomplete="off" placeholder="Type to search a user, or write a name"><datalist id="dl_users">' + us.map(function (o) { return '<option value="' + esc(o.l) + '">'; }).join('') + '</datalist>';
+        }
+        return '<input type="text" id="' + id + '" value="' + esc(v) + '"' + max + req + '>';
     }
   }
   function openForm(key, row, parentId, done) {
     loadLookups().then(function () {
+      pick = {};
       var r = R[key], isNew = !row, html = '';
       r.f.forEach(function (x) {
         if (x.t === 'virtual' || x.ro) return;
+        if (x.sec) html += '<h3 class="adm-sec">' + esc(x.sec) + '</h3>';
+        if (x.t === 'patients') {   /* patients picked by code or name, saved by id */
+          pick[x.k] = ((row && row.pts && row.pts[x.kind]) || []).slice();
+          html += '<div class="field span-all"><label for="pkq_' + x.k + '">' + esc(x.l) + '</label><div class="adm-chips" id="pkc_' + x.k + '"></div><input type="text" class="pk-q" id="pkq_' + x.k + '" data-k="' + x.k + '" autocomplete="off" placeholder="Type a patient code or name"><div class="adm-pk-res hidden" id="pkr_' + x.k + '"></div></div>';
+          return;
+        }
         html += '<div class="field' + (x.t === 'textarea' ? ' span-all' : '') + '"><label for="fm_' + x.k + '">' + esc(x.l) + (x.req ? ' <span class="req">*</span>' : '') + '</label>' + control(key, x, row, isNew) + (x.help ? '<div class="hint">' + esc(x.help) + '</div>' : '') + '</div>';
       });
       if (r.file) {
@@ -145,10 +159,27 @@
           '<div class="hint">' + (row && row.file_name ? 'Current file: ' + esc(row.file_name) + '. Choose a file only to replace it. ' : '') + A.ext.join(', ') + ', 8 MB at most.</div></div>';
       }
       document.getElementById('fmForm').innerHTML = html;
+      r.f.forEach(function (x) { if (x.t === 'patients') renderPick(x.k); });
+      var nc = document.getElementById('fm_nurse_contact'); if (nc) nc.addEventListener('input', function () { nc.dataset.auto = ''; });
       document.getElementById('fmTitle').textContent = (isNew ? 'New ' : 'Edit ') + r.single;
       document.getElementById('fmSub').textContent = isNew ? '' : mainLabel(key, row);
       fm = { key: key, id: row ? row.id : 0, parent: parentId || 0, done: done, needFile: isNew && key === 'staff_files', hadFile: !!(row && row.file_name) };
       UI.openModal('#fm');
+    });
+  }
+  /* patient picker: chips of the chosen patients, search results below the box; the count field follows the number chosen */
+  function renderPick(k) {
+    var x = fieldOf('night_duty', k), box = document.getElementById('pkc_' + k); if (!box) return;
+    box.innerHTML = pick[k].map(function (p) { return '<span class="adm-chip">' + esc(p.l) + '<button type="button" data-pk-del="' + k + '" data-v="' + p.v + '" aria-label="Remove">×</button></span>'; }).join('');
+    var c = document.getElementById('fm_' + x.count_to); if (c) c.value = pick[k].length || '';
+  }
+  function searchPick(k, q) {
+    var res = document.getElementById('pkr_' + k);
+    if (q.length < 2 && !/^\d+$/.test(q)) { res.classList.add('hidden'); return; }
+    Api.get('res', { action: 'patients', q: q }, { silent: true }).then(function (r) {
+      var have = pick[k].map(function (p) { return p.v; }), list = (r.ok ? r.data : []).filter(function (p) { return have.indexOf(p.v) < 0; });
+      res.innerHTML = list.length ? list.map(function (p) { return '<button type="button" data-pk-add="' + k + '" data-v="' + p.v + '" data-l="' + esc(p.l) + '">' + esc(p.l) + '</button>'; }).join('') : '<div class="muted">No patient found</div>';
+      res.classList.remove('hidden');
     });
   }
   function checkFile(f) {
@@ -169,7 +200,7 @@
     if (!fm) return;
     var key = fm.key, r = R[key], body = {}, first = null;
     r.f.forEach(function (x) {
-      if (x.t === 'virtual' || x.ro) return;
+      if (x.t === 'virtual' || x.t === 'patients' || x.ro) return;
       var el = document.getElementById('fm_' + x.k); body[x.k] = el.value.trim();
       el.closest('.field').classList.remove('is-invalid');
       if (x.req && !body[x.k]) { el.closest('.field').classList.add('is-invalid'); if (!first) first = x; }
@@ -178,6 +209,7 @@
     var fileEl = document.getElementById('fm_file'), file = fileEl && fileEl.files[0] ? fileEl.files[0] : null, bad = checkFile(file);
     if (bad) { UI.toast('Cannot attach this file', bad, { type: 'warning' }); return; }
     if (fm.needFile && !file) { UI.toast('Attach the file', 'Choose the document to file', { type: 'warning' }); return; }
+    r.f.forEach(function (x) { if (x.t === 'patients') { body.pts = body.pts || {}; body.pts[x.kind] = pick[x.k].map(function (p) { return p.v; }); } });
     if (fm.id) body.id = fm.id; if (fm.parent) body.parent_id = fm.parent;
     var btn = document.getElementById('fmSave'), ctx = fm; btn.disabled = true;
     Api.post('res', body, { action: 'save', res: key }).then(function (res) {
@@ -221,6 +253,8 @@
     r.f.forEach(function (x) {
       if (x.t === 'staff') return;
       var long = x.t === 'textarea', v = row[x.k];
+      if (x.sec) html += '<h3 class="adm-sec">' + esc(x.sec) + '</h3>';
+      if (x.t === 'patients') { var ps = (row.pts && row.pts[x.kind]) || []; html += '<div class="wide"><dt>' + esc(x.l.replace(/ \(search.*$/, '')) + '</dt><dd>' + (ps.length ? ps.map(function (p) { return '<span class="adm-chip">' + esc(p.l) + '</span>'; }).join(' ') : '<span class="muted">-</span>') + '</dd></div>'; return; }
       if (long && (v == null || v === '')) return;
       html += '<div class="' + (long ? 'wide' : '') + '"><dt>' + esc(x.l) + '</dt><dd' + (long ? ' class="long"' : '') + '>' + (long ? esc(v) : cell(key, row, x)) + '</dd></div>';
     });
@@ -287,7 +321,21 @@
   });
   document.addEventListener('keydown', function (e) {
     var t = e.target.closest && e.target.closest('[data-jump]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); Nav.show(t.dataset.jump); }
-    if (e.key === 'Enter' && e.target.closest('#fmForm') && e.target.tagName === 'INPUT' && e.target.type !== 'file') { e.preventDefault(); saveForm(); }
+    if (e.key === 'Enter' && e.target.closest('#fmForm') && e.target.tagName === 'INPUT' && e.target.type !== 'file' && !e.target.classList.contains('pk-q')) { e.preventDefault(); saveForm(); }
+  });
+  document.addEventListener('input', H.debounce(function (e) { if (e.target.classList && e.target.classList.contains('pk-q')) searchPick(e.target.dataset.k, e.target.value.trim()); }, 250));
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-pk-add]'), d = e.target.closest('[data-pk-del]');
+    if (t) { var k = t.dataset.pkAdd; pick[k].push({ v: +t.dataset.v, l: t.dataset.l }); renderPick(k); var q = document.getElementById('pkq_' + k); q.value = ''; document.getElementById('pkr_' + k).classList.add('hidden'); q.focus(); }
+    if (d) { var k2 = d.dataset.pkDel; pick[k2] = pick[k2].filter(function (p) { return p.v !== +d.dataset.v; }); renderPick(k2); }
+  });
+  /* the night nurse picked from the user list: bring that user's contact into the contact field (never over a number typed by hand) */
+  document.addEventListener('input', function (e) {
+    if (e.target.id !== 'fm_nurse_name') return;
+    var c = document.getElementById('fm_nurse_contact'); if (!c) return;
+    var u = ((lookups && lookups.users) || []).filter(function (o) { return o.l === e.target.value; })[0];
+    if (u) { if (!c.value || c.dataset.auto === '1') { c.value = u.c || ''; c.dataset.auto = '1'; } }
+    else if (c.dataset.auto === '1') { c.value = ''; c.dataset.auto = ''; }
   });
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'dmFile' || !e.target.files[0]) return;
