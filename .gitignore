@@ -112,3 +112,4 @@ _backups/
 backup_before_transfer_v2.sql
 config.bat
 # --- node_modules ---
+node_modules
