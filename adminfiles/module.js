@@ -142,10 +142,13 @@
   function openForm(key, row, parentId, done) {
     loadLookups().then(function () {
       pick = {};
-      var r = R[key], isNew = !row, html = '';
+      var r = R[key], isNew = !row, html = '', stepN = -1, steps = [];
       r.f.forEach(function (x) {
         if (x.t === 'virtual' || x.ro) return;
-        if (x.sec) html += '<h3 class="adm-sec">' + esc(x.sec) + '</h3>';
+        if (x.sec) {
+          if (r.steps) { html += (stepN >= 0 ? '</div>' : '') + '<div class="adm-step" data-step="' + (++stepN) + '">'; steps.push(x.sec); }
+          html += '<h3 class="adm-sec">' + esc(x.sec) + '</h3>';
+        }
         if (x.t === 'patients') {   /* patients picked by code or name, saved by id */
           pick[x.k] = ((row && row.pts && row.pts[x.kind]) || []).slice();
           html += '<div class="field span-all"><label for="pkq_' + x.k + '">' + esc(x.l) + '</label><div class="adm-chips" id="pkc_' + x.k + '"></div><input type="text" class="pk-q" id="pkq_' + x.k + '" data-k="' + x.k + '" autocomplete="off" placeholder="Type a patient code or name"><div class="adm-pk-res hidden" id="pkr_' + x.k + '"></div></div>';
@@ -158,12 +161,16 @@
         html += '<div class="field span-all"><label for="fm_file">' + (key === 'documents' ? 'Scan or attachment' : 'File') + (need ? ' <span class="req">*</span>' : '') + '</label><input type="file" id="fm_file" accept=".' + A.ext.join(',.') + '">' +
           '<div class="hint">' + (row && row.file_name ? 'Current file: ' + esc(row.file_name) + '. Choose a file only to replace it. ' : '') + A.ext.join(', ') + ', 8 MB at most.</div></div>';
       }
+      if (stepN >= 0) html += (isNew ? '<div class="field span-all hint">After saving, you can add the incidents (6), supply issues (7) and patients to follow up (8) to this report.</div>' : '') + '</div>';
+      if (r.steps) html = stepper(steps) + html;
       document.getElementById('fmForm').innerHTML = html;
       r.f.forEach(function (x) { if (x.t === 'patients') renderPick(x.k); });
       var nc = document.getElementById('fm_nurse_contact'); if (nc) nc.addEventListener('input', function () { nc.dataset.auto = ''; });
       document.getElementById('fmTitle').textContent = (isNew ? 'New ' : 'Edit ') + r.single;
       document.getElementById('fmSub').textContent = isNew ? '' : mainLabel(key, row);
       fm = { key: key, id: row ? row.id : 0, parent: parentId || 0, done: done, needFile: isNew && key === 'staff_files', hadFile: !!(row && row.file_name) };
+      fm.steps = r.steps ? steps.length : 0; fm.step = 0; fm.reached = 0;
+      showStep(0);
       UI.openModal('#fm');
     });
   }
@@ -181,6 +188,39 @@
       res.innerHTML = list.length ? list.map(function (p) { return '<button type="button" data-pk-add="' + k + '" data-v="' + p.v + '" data-l="' + esc(p.l) + '">' + esc(p.l) + '</button>'; }).join('') : '<div class="muted">No patient found</div>';
       res.classList.remove('hidden');
     });
+  }
+  /* step by step form: one section per step, a stepper on top, Back / Next, Save on the last step (or on every step when editing) */
+  function stepper(steps) {
+    return '<div class="adm-steps span-all" id="fmSteps">' + steps.map(function (s, i) {
+      return '<button type="button" class="adm-stp" data-stp="' + i + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(s.replace(/^\d+\.\s*/, '')) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function stepOk(i) {
+    var box = document.querySelector('#fmForm .adm-step[data-step="' + i + '"]'), bad = null;
+    if (!box) return true;
+    Array.prototype.forEach.call(box.querySelectorAll('[required]'), function (el) {
+      var f = el.closest('.field'); f.classList.remove('is-invalid');
+      if (!el.value.trim()) { f.classList.add('is-invalid'); if (!bad) bad = el; }
+    });
+    if (bad) { UI.toast('Complete this step first', (bad.closest('.field').querySelector('label') || {}).textContent.replace(' *', '') + ' is required', { type: 'warning' }); bad.focus(); return false; }
+    return true;
+  }
+  function showStep(i) {
+    var n = fm.steps, back = document.getElementById('fmBack'), next = document.getElementById('fmNext'), save = document.getElementById('fmSave');
+    if (!n) { back.classList.add('hidden'); next.classList.add('hidden'); save.classList.remove('hidden'); return; }
+    fm.step = i; fm.reached = Math.max(fm.reached, i);
+    Array.prototype.forEach.call(document.querySelectorAll('#fmForm .adm-step'), function (b) { b.classList.toggle('on', +b.dataset.step === i); });
+    Array.prototype.forEach.call(document.querySelectorAll('#fmSteps .adm-stp'), function (b) {
+      var k = +b.dataset.stp; b.classList.toggle('active', k === i); b.classList.toggle('done', k < i || (fm.id && k !== i));
+    });
+    back.classList.toggle('hidden', i === 0); next.classList.toggle('hidden', i === n - 1);
+    save.classList.toggle('hidden', !(i === n - 1 || fm.id));
+    var body = document.querySelector('#fm .modal-body'); if (body) body.scrollTop = 0;
+  }
+  function goStep(j) {
+    if (!fm || !fm.steps || j < 0 || j >= fm.steps) return;
+    for (var k = fm.step; k < j; k++) if (!stepOk(k)) { showStep(k); return; }
+    showStep(j);
   }
   function checkFile(f) {
     if (!f) return null;
@@ -205,7 +245,7 @@
       el.closest('.field').classList.remove('is-invalid');
       if (x.req && !body[x.k]) { el.closest('.field').classList.add('is-invalid'); if (!first) first = x; }
     });
-    if (first) { UI.toast(first.l + ' is required', '', { type: 'warning' }); document.getElementById('fm_' + first.k).focus(); return; }
+    if (first) { UI.toast(first.l + ' is required', '', { type: 'warning' }); var fe = document.getElementById('fm_' + first.k); if (fm.steps) showStep(+fe.closest('.adm-step').dataset.step); fe.focus(); return; }
     var fileEl = document.getElementById('fm_file'), file = fileEl && fileEl.files[0] ? fileEl.files[0] : null, bad = checkFile(file);
     if (bad) { UI.toast('Cannot attach this file', bad, { type: 'warning' }); return; }
     if (fm.needFile && !file) { UI.toast('Attach the file', 'Choose the document to file', { type: 'warning' }); return; }
@@ -321,10 +361,14 @@
   });
   document.addEventListener('keydown', function (e) {
     var t = e.target.closest && e.target.closest('[data-jump]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); Nav.show(t.dataset.jump); }
-    if (e.key === 'Enter' && e.target.closest('#fmForm') && e.target.tagName === 'INPUT' && e.target.type !== 'file' && !e.target.classList.contains('pk-q')) { e.preventDefault(); saveForm(); }
+    if (e.key === 'Enter' && e.target.closest('#fmForm') && e.target.tagName === 'INPUT' && e.target.type !== 'file' && !e.target.classList.contains('pk-q')) { e.preventDefault(); if (fm && fm.steps && fm.step < fm.steps - 1) goStep(fm.step + 1); else saveForm(); }
   });
   document.addEventListener('input', H.debounce(function (e) { if (e.target.classList && e.target.classList.contains('pk-q')) searchPick(e.target.dataset.k, e.target.value.trim()); }, 250));
   document.addEventListener('click', function (e) {
+    var s = e.target.closest('[data-stp]');
+    if (s) { goStep(+s.dataset.stp); return; }
+    if (e.target.closest('#fmNext')) { goStep(fm.step + 1); return; }
+    if (e.target.closest('#fmBack')) { showStep(fm.step - 1); return; }
     var t = e.target.closest('[data-pk-add]'), d = e.target.closest('[data-pk-del]');
     if (t) { var k = t.dataset.pkAdd; pick[k].push({ v: +t.dataset.v, l: t.dataset.l }); renderPick(k); var q = document.getElementById('pkq_' + k); q.value = ''; document.getElementById('pkr_' + k).classList.add('hidden'); q.focus(); }
     if (d) { var k2 = d.dataset.pkDel; pick[k2] = pick[k2].filter(function (p) { return p.v !== +d.dataset.v; }); renderPick(k2); }

@@ -64,7 +64,7 @@ function adm_resources() {
             ],
         ],
         'night_duty' => [
-            't' => 'adm_night_duty', 'title' => 'Night duty', 'single' => 'duty', 'icon' => 'clipboard', 'top' => true,
+            't' => 'adm_night_duty', 'title' => 'Night duty', 'single' => 'duty', 'icon' => 'clipboard', 'top' => true, 'steps' => true,   /* the form runs step by step, one section per step */
             'order' => 't.report_date DESC, t.id DESC', 'filter' => 'status',
             'hint' => 'Night duty report of the nurse in charge: staff, patient activity, OPD, maternity, finance, incidents and handover.',
             'f' => array_merge([

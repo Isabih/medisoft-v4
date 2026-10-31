@@ -28,6 +28,15 @@
 .adm-pk-res button { display: block; width: 100%; text-align: left; padding: 7px 11px; border: 0; background: none; cursor: pointer; font-size: 13px; }
 .adm-pk-res button:hover { background: var(--surface-alt); }
 .adm-pk-res .muted { padding: 8px 11px; font-size: 12px; }
+.adm-steps { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.adm-stp { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-alt); cursor: pointer; font-size: 12px; color: var(--muted); }
+.adm-stp .n { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--border); color: var(--text, inherit); font-weight: 700; font-size: 11px; }
+.adm-stp.done .n { background: #1f9d55; color: #fff; }
+.adm-stp.active { border-color: var(--primary, #2563eb); color: var(--text, inherit); font-weight: 600; }
+.adm-stp.active .n { background: var(--primary, #2563eb); color: #fff; }
+#fmForm .adm-step { display: none; }
+#fmForm .adm-step.on { display: contents; }
+.modal-footer .spacer { flex: 1; }
 .adm-over { color: var(--danger); font-weight: 600; }
 #fmForm .span-all { grid-column: 1 / -1; }
 #fmForm .field .hint { font-size: 11px; color: var(--muted); }

@@ -15,7 +15,7 @@ adm_ensure_schema($dbh);
 $role    = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
 $canEdit = adm_can_edit($role);
 $canHr   = adm_can_hr($role);
-$v = '20261031-adm5';   // cache-buster, bump after every change
+$v = '20261031-adm6';   // cache-buster, bump after every change
 
 /* what the browser needs of each resource, without the SQL side */
 $R = adm_resources();
@@ -129,7 +129,7 @@ function h($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
     <div class="modal-body"><div class="modal-content">
       <form id="fmForm" class="form-grid cols-2" novalidate></form>
     </div></div>
-    <div class="modal-footer"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="fmSave"><span class="h-icon" data-icon="check"></span> Save</button></div>
+    <div class="modal-footer"><button class="btn" data-close>Cancel</button><span class="spacer"></span><button class="btn hidden" id="fmBack" type="button">&lsaquo; Back</button><button class="btn btn-primary hidden" id="fmNext" type="button">Next &rsaquo;</button><button class="btn btn-primary" id="fmSave"><span class="h-icon" data-icon="check"></span> Save</button></div>
   </div>
 </div>
 
