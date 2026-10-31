@@ -344,7 +344,7 @@ $hz_billing_page = 'rapid-entry';
 				<div class="hz-modal hz-bl-popup" id="hzBlIremboModal" hidden role="dialog" aria-modal="true" aria-labelledby="hzBlIremboTitle">
 					<div class="hz-modal-box">
 						<div class="hz-modal-head">
-							<h2 id="hzBlIremboTitle">Irembo<?php if (!empty($name)): ?> <span>&middot; <?= $name ?></span><?php endif; ?></h2>
+							<h2 id="hzBlIremboTitle">Payment<?php if (!empty($name)): ?> <span>&middot; <?= $name ?></span><?php endif; ?></h2>
 							<button type="button" class="hz-modal-x" data-modal-close aria-label="Close">&times;</button>
 						</div>
 						<div class="hz-modal-body hz-bl-popup-body" data-hz-frame="nav-irembo"></div>
@@ -366,4 +366,5 @@ $hz_billing_page = 'rapid-entry';
 <script src="../reception/js/reception-modals.js?v=2"></script>
 <script src="../billing/js/rapid-entry-popups.js"></script>
 
+<script src="../billing/js/cashier-payment-modal.js?v=20261031-fix2"></script>
 </html>

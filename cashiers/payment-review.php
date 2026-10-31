@@ -199,9 +199,134 @@ try {
         #initiateIremboBtn:not(:disabled) { background: #164c90; color: white; cursor: pointer; font-weight: bold; }
         #confirmCashBtn:not(:disabled) { background: #167346; color: white; cursor: pointer; font-weight: bold; }
         .method button[onclick]:not(:disabled) { background: #eef3fa; color: #164c90; cursor: pointer; }
+
+        /* Cashier two-column layout */
+        .wrap {
+            max-width: 1440px;
+        }
+
+        .cashier-split-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(310px, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .cashier-payment-panel,
+        .cashier-history-panel {
+            min-width: 0;
+        }
+
+        .cashier-history-panel {
+            position: sticky;
+            top: 20px;
+        }
+
+        .cashier-panel-label {
+            color: #173d78;
+            font-size: 21px;
+            font-weight: 700;
+            margin: 0 0 16px;
+        }
+
+        .cashier-history-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid #e8edf3;
+            padding: 15px 0;
+        }
+
+        .cashier-history-row:last-child {
+            border-bottom: none;
+        }
+
+        .cashier-history-number {
+            font-weight: 700;
+            color: #173d78;
+        }
+
+        .cashier-history-empty {
+            padding: 20px;
+            border: 1px dashed #d7dfe9;
+            border-radius: 10px;
+            color: #67768a;
+            background: #f8fbff;
+            text-align: center;
+        }
+
+        .cashier-history-count {
+            background: #eef4fc;
+            color: #173d78;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 1050px) {
+            .cashier-split-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .cashier-history-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .cashier-split-layout {
+                gap: 12px;
+            }
+        }
+
+        /* Compact cashier layout when loaded inside Billing modal */
+        body.cashier-embedded {
+            background: #f3f6fa;
+        }
+        .cashier-embedded .top {
+            display: none;
+        }
+        .cashier-embedded .wrap {
+            max-width: 100%;
+            margin: 0;
+            padding: 16px;
+        }
+        .cashier-embedded .wrap > p:first-child {
+            display: none;
+        }
+        .cashier-embedded .card {
+            padding: 18px;
+        }
+        @media(max-width: 700px) {
+            .cashier-embedded .wrap {
+                padding: 8px;
+            }
+        }
     </style>
+
+<style>/* simplified cashier layout */
+.wrap { max-width: 1400px !important; }
+.cashier-split-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+.cashier-split-layout .card {
+    padding: 18px;
+    margin-bottom: 14px;
+}
+@media (max-width: 950px) {
+    .cashier-split-layout {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 </head>
-<body>
+<body class="<?= isset($_GET['embed']) && $_GET['embed'] === '1' ? 'cashier-embedded' : '' ?>">
     <header class="top">
         <h1>Medisoft · Cashier</h1>
         <p>Patient payment review</p>
@@ -219,6 +344,9 @@ try {
                 <p class="muted">No payment or receipt was created.</p>
             </section>
         <?php else: ?>
+            <div class="cashier-split-layout">
+                <div class="cashier-payment-panel">
+                    <h2 class="cashier-panel-label">Payment Options</h2>
             <section class="card">
                 <div class="flex">
                     <div>
@@ -264,59 +392,11 @@ try {
                 </p>
             </section>
 
-            <?php if (!empty($receiptHistory)): ?>
-                <section class="card">
-                    <h2>Previous receipts</h2>
-                    <p class="muted">
-                        These receipts belong to previously settled orders.
-                        They are not included in the outstanding amount.
-                    </p>
 
-                    <?php foreach ($receiptHistory as $receipt): ?>
-                        <div class="flex" style="padding: 10px 0; border-bottom: 1px solid #e8edf3;">
-                            <strong>
-                                Receipt #<?= paymentHtml($receipt['receipt_id']) ?>
-                            </strong>
-                            <span class="muted">
-                                <?= paymentHtml($receipt['order_count']) ?> order(s)
-                            </span>
-                        </div>
-                    <?php endforeach; ?>
-                </section>
-            <?php endif; ?>
 
-            <section class="card">
-                <div class="flex">
-                    <div>
-                        <div class="muted">Patient amount due</div>
-                        <div class="amount">
-                            <?= paymentHtml($invoice['payable_amount']) ?> RWF
-                        </div>
-                    </div>
-                    <div class="muted">
-                        <?= paymentHtml($invoice['order_count']) ?>
-                        outstanding order(s)
-                    </div>
-                </div>
-            </section>
+            
 
-            <section class="card">
-                <div class="flex">
-                    <div>
-                        <h2 style="margin-bottom: 6px;">Payment validation</h2>
-                        <p class="muted" id="cashValidationStatus">
-                            Checking the latest invoice status...
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        id="cashRefreshValidation"
-                        style="padding: 11px 17px; border: 1px solid #ccd8e8; background: white; border-radius: 8px; cursor: pointer;"
-                    >
-                        Refresh validation
-                    </button>
-                </div>
-            </section>
+            
 
             <section class="card">
                 <h2>Choose payment method</h2>
@@ -347,74 +427,58 @@ try {
                     </div>
                 </div>
             </section>
+
+                </div>
+
+                <aside class="cashier-history-panel">
+                    <section class="card">
+                        <div class="flex">
+                            <h2 style="margin-bottom:0;">
+                                Payment History
+                            </h2>
+
+                            <span class="cashier-history-count">
+                                <?= count($receiptHistory) ?> receipt(s)
+                            </span>
+                        </div>
+
+                        <p class="muted" style="margin-top:12px;">
+                            Receipts recorded for this patient
+                            on <?= paymentHtml($date) ?>.
+                            Previously settled orders are excluded
+                            from the outstanding amount.
+                        </p>
+
+                        <?php if (empty($receiptHistory)): ?>
+                            <div class="cashier-history-empty">
+                                No receipts found for this visit.
+                            </div>
+                        <?php else: ?>
+                            <?php foreach ($receiptHistory as $receipt): ?>
+                                <div class="cashier-history-row">
+                                    <div>
+                                        <div class="cashier-history-number">
+                                            Receipt #<?= paymentHtml($receipt['receipt_id']) ?>
+                                        </div>
+                                        <div class="muted">
+                                            <?= paymentHtml($date) ?>
+                                        </div>
+                                    </div>
+
+                                    <span class="cashier-history-count">
+                                        <?= paymentHtml($receipt['order_count']) ?>
+                                        order(s)
+                                    </span>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </section>
+                </aside>
+            </div>
         <?php endif; ?>
     </main>
 
-<script>
-(function () {
-    const status = document.getElementById('cashValidationStatus');
-    const refresh = document.getElementById('cashRefreshValidation');
 
-    if (!status || !refresh) return;
-
-    const params = new URLSearchParams(window.location.search);
-    const clientId = params.get('client_id');
-    const visitDate = params.get('date');
-
-    async function validateCash() {
-        refresh.disabled = true;
-        status.textContent = 'Checking current outstanding orders...';
-        status.style.color = '#67768a';
-
-        try {
-            const url = '../app/api/payments/cash_validate.php'
-                + '?client_id=' + encodeURIComponent(clientId || '')
-                + '&date=' + encodeURIComponent(visitDate || '');
-
-            const response = await fetch(url, {
-                method: 'GET',
-                credentials: 'same-origin',
-                cache: 'no-store'
-            });
-
-            const data = await response.json();
-
-            if (!response.ok || data.status !== 'success') {
-                throw new Error(
-                    data.message || 'Unable to validate this invoice.'
-                );
-            }
-
-            if (data.can_proceed) {
-                status.textContent =
-                    '✓ Eligible for cashier review · '
-                    + data.payable_amount + ' RWF · '
-                    + data.order_count + ' unpaid order(s).';
-
-                status.style.color = '#167346';
-            } else {
-                status.textContent =
-                    'Payment requires review. Another receipt or '
-                    + 'pending payment may exist.';
-
-                status.style.color = '#a04416';
-            }
-
-            // Validation is read-only. Do not activate payment buttons here.
-        } catch (error) {
-            status.textContent =
-                'Validation unavailable: ' + error.message;
-
-            status.style.color = '#b42318';
-        } finally {
-            refresh.disabled = false;
-        }
-    }
-
-    refresh.addEventListener('click', validateCash);
-    validateCash();
-})();
-</script>
 
 
 <script>
