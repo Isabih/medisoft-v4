@@ -39,6 +39,34 @@ try {
   $stmt->execute([$client_id, $date]);
   $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
+  /*
+   * EDEN CARE ENCOUNTER PROTECTION
+   * A reserved or started Eden Care visit must stay linked
+   * to its original service encounter.
+   */
+  if ($existing && (int)$existing['service_id'] !== (int)$service_id) {
+    $check = $pdo->prepare(
+      "SELECT id FROM eden_care_visit_requests
+       WHERE patient_id = ?
+         AND DATE(created_at) = ?
+         AND status IN ('reserved', 'sending', 'accepted',
+                        'confirmed', 'uncertain')
+       LIMIT 1"
+    );
+    $check->execute([$client_id, $date]);
+
+    if ($check->fetchColumn()) {
+      $pdo->rollBack();
+      echo json_encode([
+        'status' => 'error',
+        'message' =>
+          'This patient already has an Eden Care visit linked ' .
+          'to another service. Open the existing visit instead.'
+      ]);
+      exit;
+    }
+  }
+
   /* ==============================
      PATIENT CODE (PADDED ID)
   =============================== */

@@ -9,10 +9,14 @@ class Patient
 {
   private PDO $db;
 
-  public function __construct()
+  public function __construct(?PDO $connection = null)
   {
-    $database = new Database(true);
-    $this->db = $database->connect();
+    if ($connection !== null) {
+      $this->db = $connection;
+    } else {
+      $database = new Database(true);
+      $this->db = $database->connect();
+    }
   }
 
   /* =============================
@@ -20,7 +24,11 @@ class Patient
   ============================== */
   public function insertPatient(array $data)
   {
-    $this->db->beginTransaction();
+    $ownsTransaction = !$this->db->inTransaction();
+
+    if ($ownsTransaction) {
+      $this->db->beginTransaction();
+    }
 
     try {
       // Check existing UPID
@@ -30,6 +38,9 @@ class Patient
         );
         $chk->execute([$data['upid']]);
         if ($row = $chk->fetch(PDO::FETCH_ASSOC)) {
+          if ($ownsTransaction) {
+            $this->db->commit();
+          }
           return $row['patient_id'];
         }
       }
@@ -103,10 +114,14 @@ class Patient
         ]);
       }
 
-      $this->db->commit();
+      if ($ownsTransaction) {
+        $this->db->commit();
+      }
       return $patient_id;
     } catch (Exception $e) {
-      $this->db->rollBack();
+      if ($ownsTransaction && $this->db->inTransaction()) {
+        $this->db->rollBack();
+      }
 
       throw new Exception(json_encode([
         'error' => 'Patient insert failed',

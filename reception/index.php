@@ -170,6 +170,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   <!-- Shared age formatter + patient-list script (unchanged dependency of
        the "Existing" tab) -->
   <script src="app/views/js/age_display.js?v=<?= @filemtime(__DIR__ . '/../app/views/js/age_display.js') ?: '1' ?>"></script>
+  <script src="app/views/js/eden_existing_visit.js?v=<?= @filemtime(__DIR__ . '/../app/views/js/eden_existing_visit.js') ?: '1' ?>"></script>
   <script src="app/views/js/list_patient.js?v=<?= @filemtime(__DIR__ . '/../app/views/js/list_patient.js') ?: '1' ?>"></script>
   <script src="script.js"></script>
   <script src="scrape_login/suggestions.js"></script>

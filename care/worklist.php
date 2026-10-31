@@ -247,12 +247,15 @@ try {
 
         function eligibilityDetails(r) {
             var scheme = String(r.insurance || '').toLowerCase();
-            var type = /cbhi|mutuelle|musa/.test(scheme) ? 'cbhi'
+            var type = /eden[\s_-]*care/.test(scheme) ? 'eden'
+                : /cbhi|mutuelle|musa/.test(scheme) ? 'cbhi'
                 : /rama|rssb/.test(scheme) ? 'rama'
                 : /mmi/.test(scheme) ? 'mmi' : '';
-            var identifier = type === 'cbhi'
-                ? String(r.insurance_nida || r.insurance_code || '').trim()
-                : String(r.insurance_code || r.insurance_nida || '').trim();
+            var identifier = type === 'eden'
+                ? String(r.client_id || '').trim()
+                : type === 'cbhi'
+                    ? String(r.insurance_nida || r.insurance_code || '').trim()
+                    : String(r.insurance_code || r.insurance_nida || '').trim();
             return type && identifier ? { type: type, identifier: identifier } : null;
         }
         function eligibilityKey(r) {
@@ -263,6 +266,51 @@ try {
         function eligibilityCell(r) {
             var details = eligibilityDetails(r);
             if (!details) return '<span title="No supported insurance type or identifier">—</span>';
+
+            if (details.type === 'eden') {
+                var edenValue = eligibility[eligibilityKey(r)];
+                var edenLabels = {
+                    reserved: 'Eden Care · Visit pending',
+                    sending: 'Eden Care · Submitting',
+                    accepted: 'Eden Care · Ginja processing',
+                    uncertain: 'Eden Care · Reconciliation required',
+                    confirmed: 'Eden Care · ✓ Ginja Visit Started',
+                    rejected: 'Eden Care · Review required',
+                    integrity_error: 'Eden Care · Record issue',
+                    no_reservation: 'Eden Care · Verification required'
+                };
+
+                var visit = edenValue && typeof edenValue === 'object'
+                    ? edenValue.visit : edenValue;
+                var coverage = edenValue && typeof edenValue === 'object'
+                    ? edenValue.coverage : '';
+
+                var coverageLabels = {
+                    eligible: '✓ Eligible',
+                    ineligible: '✕ Not eligible',
+                    verification_required: 'Verification required',
+                    check_failed: 'Check failed'
+                };
+
+                var visitLabel = edenLabels[visit] || (
+                    visit === 'loading' ? 'Checking…' :
+                    visit === 'error' ? 'Check failed' : 'Pending'
+                );
+
+                var label = coverageLabels[coverage]
+                    ? coverageLabels[coverage] + ' · ' + visitLabel
+                    : visitLabel;
+
+                var color = coverage === 'eligible' ? '#137647' :
+                    coverage === 'ineligible' ? '#b42332' :
+                    ['uncertain', 'rejected', 'integrity_error'].includes(visit)
+                    ? '#b42332' : '#64748b';
+
+                return '<span style="color:' + color +
+                    ';font-weight:600" title="Local Ginja visit status; not a fresh eligibility determination">' +
+                    label + '</span>';
+            }
+
             if (!INSURANCE_FOSA) return '<span title="Facility FOSA ID is missing">Unconfigured</span>';
             var value = eligibility[eligibilityKey(r)];
             if (value === true) return '<span style="color:#137647;font-weight:600" title="RHIP confirmed eligibility">✓ Eligible</span>';
@@ -299,7 +347,7 @@ try {
                 ? values[0] : 'unknown';
         }
         function scheduleEligibility() {
-            if (!INSURANCE_FOSA || checksRunning >= MAX_CHECKS) return;
+            if (checksRunning >= MAX_CHECKS) return;
             var cells = body.querySelectorAll('td.hz-eligibility[data-cid]');
             for (var i = 0; i < cells.length && checksRunning < MAX_CHECKS; i++) {
                 var cid = cells[i].dataset.cid;
@@ -307,6 +355,7 @@ try {
                 if (!r) continue;
                 var details = eligibilityDetails(r);
                 if (!details) continue;
+                if (details.type !== 'eden' && !INSURANCE_FOSA) continue;
                 var key = eligibilityKey(r);
                 if (eligibility[key] !== undefined) continue;
                 eligibility[key] = 'loading';
@@ -314,13 +363,18 @@ try {
                 checksRunning++;
                 (function (row, info, cacheKey) {
                     var rssb = info.type === 'cbhi' || info.type === 'rama';
-                    var endpoint = rssb
-                        ? base_url + '../app/api/rssb_lookup.php'
-                        : base_url + '../app/api/insurance_eligibility.php';
-                    var payload = rssb
-                        ? { scheme: info.type, identifier: info.identifier }
-                        : { insuranceType: info.type, identifier: info.identifier,
-                            fosaid: INSURANCE_FOSA, sendOTP: false };
+                    var isEden = info.type === 'eden';
+                    var endpoint = isEden
+                        ? base_url + '../care/api/eden_visit_status.php'
+                        : rssb
+                            ? base_url + '../app/api/rssb_lookup.php'
+                            : base_url + '../app/api/insurance_eligibility.php';
+                    var payload = isEden
+                        ? { patient_id: Number(row.client_id) }
+                        : rssb
+                            ? { scheme: info.type, identifier: info.identifier }
+                            : { insuranceType: info.type, identifier: info.identifier,
+                                fosaid: INSURANCE_FOSA, sendOTP: false };
                     fetch(endpoint, {
                         method: 'POST', credentials: 'same-origin',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -329,7 +383,14 @@ try {
                         if (!response.ok) throw new Error('HTTP ' + response.status);
                         return response.json();
                     }).then(function (data) {
-                        eligibility[cacheKey] = parseEligibility(data, info.identifier);
+                        eligibility[cacheKey] = isEden
+                            ? (data.success === true
+                                ? {
+                                    visit: String(data.visit_status || 'no_reservation'),
+                                    coverage: String(data.eligibility_status || 'verification_required')
+                                  }
+                                : 'error')
+                            : parseEligibility(data, info.identifier);
                     }).catch(function () {
                         eligibility[cacheKey] = 'error';
                     }).finally(function () {

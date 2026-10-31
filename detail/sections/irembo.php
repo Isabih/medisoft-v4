@@ -128,7 +128,7 @@ $borderColor = $borderColor ?? '#22c55e';
         </div>
     </div>
 
-    <script src="../../app/views/js/manage_orders_bill.js"></script>
+    <script src="../js/irembo_invoice_loader.js"></script>
     <script src="../js/irembo.js"></script>
 </body>
 

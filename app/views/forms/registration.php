@@ -3,12 +3,12 @@ require __DIR__ . '/../register/manage_adress.php';
 ?>
 <div class="card shadow-sm">
     <div class="card-header fw-bold">
-        Patient & Insurance Informationddd
+        Patient & Insurance Information
     </div>
 
     <div class="card-body" style="background-color: #D6E4FF;">
         <div class="row">
-            <div class="col-md-6 bg-light p-4 rounded">
+            <div id="patientRegistrationColumn" class="col-md-6 bg-light p-4 rounded">
                 <form id="patientForm" method="POST" action="app/controllers/PatientController.php" class="row g-3 needs-validation" novalidate>
 
                     <!-- ================= INSURANCE ================= -->
@@ -293,7 +293,7 @@ require __DIR__ . '/../register/manage_adress.php';
                     
                 </form>
             </div>
-            <div class="col-md-6 bg-light p-4 border rounded">
+            <div id="patientSearchResultsColumn" class="col-md-6 bg-light p-4 border rounded">
                 <div class="row" id="results"></div>
             </div>
         </div>

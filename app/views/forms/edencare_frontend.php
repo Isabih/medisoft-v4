@@ -96,6 +96,21 @@
                     <option value="Wellness">Wellness</option>
                 </select>
             </div>
+            <!-- Eden Care Start Visit: Cause of Visit -->
+            <div class="eden-field">
+                <label for="edenCauseOfVisit" class="form-label">
+                    Cause of Visit
+                </label>
+                <select
+                    id="edenCauseOfVisit"
+                    class="form-select border-secondary"
+                >
+                    <option value="">-- Select Cause --</option>
+                    <option value="Illness">Illness</option>
+                    <option value="Injury">Injury</option>
+                    <option value="Accident">Accident</option>
+                </select>
+            </div>
 
             
         </div>
@@ -126,6 +141,17 @@
                     Verify & Confirm Eligibility
                 </button>
             </div>
+        </div>
+
+        <!-- Recover an existing Eden Care registration -->
+        <div class="eden-status-row">
+            <button
+                type="button"
+                id="edenResumeVisit"
+                class="btn btn-outline-secondary btn-sm"
+            >
+                Check Existing Visit
+            </button>
         </div>
 
         <div id="edenStatusWrapper" class="eden-status-row d-none">
@@ -283,8 +309,7 @@ document.addEventListener("DOMContentLoaded", function () {
         insuranceNumberField.classList.remove("col-md-4");
         insuranceNumberField.classList.add("col-md-3");
 
-        panel.classList.remove("d-none");
-        panel.classList.remove("col-12");
+        panel.classList.remove("d-none", "col-12");
         panel.classList.add("col-md-6");
 
         insuranceField.parentNode.insertBefore(
@@ -322,6 +347,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function syncInsuranceUI() {
         const selected = isEden();
+
+        const registrationColumn =
+            document.getElementById("patientRegistrationColumn");
+
+        const resultsColumn =
+            document.getElementById("patientSearchResultsColumn");
+
+        if (registrationColumn && resultsColumn) {
+            registrationColumn.classList.toggle("col-md-6", !selected);
+            registrationColumn.classList.toggle("col-12", selected);
+            resultsColumn.classList.toggle("d-none", selected);
+        }
 
         if (selected) {
             moveEdenLayoutIntoRow();
@@ -559,6 +596,31 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         // Never guess UPID, identity numbers, address or DOB.
+        const filledCount = edenAutofilled.size;
+
+        if (filledCount === 0) {
+            /*
+             * Log field names only. Never log patient values,
+             * authorization codes, member numbers or full responses.
+             */
+            console.info(
+                "Eden Care member field names:",
+                Object.keys(member)
+            );
+
+            showStatus(
+                "Eligibility is approved, but no patient details could " +
+                "be mapped automatically. Complete the patient form manually.",
+                "warning"
+            );
+            return false;
+        }
+
+        console.info(
+            "Eden Care patient fields populated:",
+            filledCount
+        );
+
         return true;
     }
 
@@ -745,6 +807,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
             verifiedNumber = memberNumber;
 
+            /*
+             * OTP and eligibility are complete.
+             * Return to the normal registration layout
+             * without resetting the verified authorization.
+             */
+            otpInput.value = "";
+            showInsuranceStep();
+
             const populated = populateEdenVerifiedMember(result);
 
             detailsText.textContent =
@@ -779,6 +849,372 @@ document.addEventListener("DOMContentLoaded", function () {
         },
         true
     );
+
+    /*
+     * Registration handoff: only the Eden Care frontend can
+     * initiate Start Visit using its verified authorization.
+     */
+    /*
+     * Read-only recovery: retrieve the existing
+     * Medisoft registration and Ginja visit status.
+     */
+    window.medisoftEdenVisitStatus = async function () {
+        return await postAction("visit_status", {});
+    };
+
+    /*
+     * Read-only status check for an existing registration.
+     */
+    const resumeVisitBtn = document.getElementById("edenResumeVisit");
+
+    if (resumeVisitBtn) {
+        resumeVisitBtn.addEventListener("click", async function () {
+            if (!isEden()) {
+                return;
+            }
+
+            resumeVisitBtn.disabled = true;
+
+            try {
+                const current = await window.medisoftEdenVisitStatus();
+                const status = String(current?.status || "");
+
+                const messages = {
+                    no_registration: "No saved Eden Care registration in this session.",
+                    not_submitted: "Patient saved. Start Visit has not been submitted.",
+                    reserved: "Visit reserved. Submission has not started.",
+                    sending: "Visit submission is in progress. Do not retry.",
+                    accepted: "Ginja accepted Start Visit. Processing is pending; do not resubmit.",
+                    uncertain: "Visit outcome is uncertain. Reconciliation is required.",
+                    confirmed: "Eden Care visit is confirmed.",
+                    rejected: "Visit was rejected. Contact the administrator.",
+                    integrity_error: "Visit records are inconsistent. Contact the administrator."
+                };
+
+                showStatus(
+                    messages[status] || "Unknown visit status.",
+                    status === "confirmed" ? "success" :
+                    ["sending", "uncertain", "integrity_error"].includes(status)
+                        ? "warning" : "info"
+                );
+
+                updateEdenResumeAction(current);
+
+            } catch (error) {
+                console.error("Eden Care status check failed.");
+                showStatus(
+                    "Unable to retrieve the existing visit status.",
+                    "danger"
+                );
+            } finally {
+                resumeVisitBtn.disabled = false;
+            }
+        });
+    }
+
+
+    /* EDEN CARE SAVED VISIT RECOVERY UI V1
+     *
+     * Recover an existing registration only after the normal
+     * OTP + eligibility verification has succeeded.
+     * This action NEVER creates a registration or Ginja visit.
+     */
+    const recoveryContainer = document.createElement("div");
+    recoveryContainer.id = "edenSavedVisitRecovery";
+    recoveryContainer.className = "eden-status-row mt-2";
+
+    const recoveryTitle = document.createElement("div");
+    recoveryTitle.className = "mb-2";
+    recoveryTitle.textContent = "Existing Eden Care registration";
+
+    const recoveryInputs = document.createElement("div");
+    recoveryInputs.className = "d-flex flex-wrap gap-2 align-items-center";
+
+    const recoveryPatientId = document.createElement("input");
+    recoveryPatientId.type = "number";
+    recoveryPatientId.min = "1";
+    recoveryPatientId.step = "1";
+    recoveryPatientId.id = "edenRecoveryPatientId";
+    recoveryPatientId.className = "form-control form-control-sm";
+    recoveryPatientId.placeholder = "Existing Patient ID";
+    recoveryPatientId.setAttribute("aria-label", "Existing patient ID");
+    recoveryPatientId.style.maxWidth = "180px";
+
+    const recoveryReservationId = document.createElement("input");
+    recoveryReservationId.type = "number";
+    recoveryReservationId.min = "1";
+    recoveryReservationId.step = "1";
+    recoveryReservationId.id = "edenRecoveryReservationId";
+    recoveryReservationId.className = "form-control form-control-sm";
+    recoveryReservationId.placeholder = "Reservation ID";
+    recoveryReservationId.setAttribute("aria-label", "Eden Care reservation ID");
+    recoveryReservationId.style.maxWidth = "180px";
+
+    const recoverButton = document.createElement("button");
+    recoverButton.type = "button";
+    recoverButton.id = "edenRecoverSavedVisit";
+    recoverButton.className = "btn btn-outline-primary btn-sm";
+    recoverButton.textContent = "Recover Saved Visit";
+
+    recoveryInputs.append(
+        recoveryPatientId,
+        recoveryReservationId,
+        recoverButton
+    );
+
+    const recoveryHelp = document.createElement("small");
+    recoveryHelp.className = "text-muted d-block mt-2";
+    recoveryHelp.textContent =
+        "Verify the original Eden Care authorization first. " +
+        "Recovery does not save a new patient or send a Ginja request.";
+
+    recoveryContainer.append(
+        recoveryTitle,
+        recoveryInputs,
+        recoveryHelp
+    );
+
+    if (resumeVisitBtn && resumeVisitBtn.parentNode) {
+        resumeVisitBtn.parentNode.insertBefore(
+            recoveryContainer,
+            resumeVisitBtn.parentNode.nextSibling
+        );
+    }
+
+    recoverButton.addEventListener("click", async function () {
+        if (!isEden() || !canSaveEden() || !authorizationCode) {
+            showStatus(
+                "Complete Eden Care OTP and eligibility verification " +
+                "before recovering the saved visit.",
+                "warning"
+            );
+            return;
+        }
+
+        const patientId = Number(recoveryPatientId.value);
+        const reservationId = Number(recoveryReservationId.value);
+
+        if (
+            !Number.isSafeInteger(patientId) ||
+            patientId <= 0 ||
+            !Number.isSafeInteger(reservationId) ||
+            reservationId <= 0
+        ) {
+            showStatus(
+                "Enter a valid existing Patient ID and Reservation ID.",
+                "warning"
+            );
+            return;
+        }
+
+        recoverButton.disabled = true;
+
+        try {
+            showStatus(
+                "Checking existing Eden Care reservation...",
+                "info"
+            );
+
+            const result = await postAction("recover_visit", {
+                patient_id: patientId,
+                reservation_id: reservationId
+            });
+
+            if (
+                result?.success !== true ||
+                result?.status !== "reserved" ||
+                Number(result?.patient_id) !== patientId ||
+                Number(result?.reservation_id) !== reservationId
+            ) {
+                throw new Error(
+                    "Recovery was not confirmed by Medisoft."
+                );
+            }
+
+            showStatus(
+                "Existing reservation #" + reservationId +
+                " recovered successfully. " +
+                "No new patient or Ginja visit was created. " +
+                "Use Check Existing Visit to view the current status.",
+                "success"
+            );
+
+            /*
+             * The existing status action now reads the restored
+             * session binding. It controls whether Start Visit
+             * may be offered; recovery itself does not submit.
+             */
+            const current = await window.medisoftEdenVisitStatus();
+
+            updateEdenResumeAction(current);
+
+        } catch (error) {
+            console.error("Eden Care saved visit recovery failed.");
+
+            showStatus(
+                error?.message ||
+                "Recovery failed. Confirm the original authorization, " +
+                "patient and reservation before trying again.",
+                "warning"
+            );
+        } finally {
+            recoverButton.disabled = false;
+        }
+    });
+
+    window.medisoftEdenStartVisit = async function (options) {
+        if (!isEden() || !canSaveEden()) {
+            throw new Error(
+                "Eden Care eligibility must be verified before Start Visit."
+            );
+        }
+
+        if (!authorizationCode) {
+            throw new Error("Missing verified authorization.");
+        }
+
+        const cause = String(options?.cause || "");
+        const gender = String(options?.gender || "");
+
+        if (!["Illness", "Injury", "Accident"].includes(cause)) {
+            throw new Error("Select a valid cause of visit.");
+        }
+
+        if (!["Male", "Female", "Other"].includes(gender)) {
+            throw new Error("Select a valid registered gender.");
+        }
+
+        const visitTypeMap = {
+            Outpatient: "OUTPATIENT",
+            Inpatient: "INPATIENT"
+        };
+
+        const selectedVisitType = visitTypeMap[visitType.value];
+
+        if (!selectedVisitType) {
+            throw new Error(
+                "Start Visit is currently supported only for " +
+                "Outpatient or Inpatient."
+            );
+        }
+
+        const response = await postAction("start_visit", {
+            authorization_code: authorizationCode,
+            cause_of_visit: cause,
+            registered_gender: gender,
+            visit_type: selectedVisitType
+        });
+
+        const confirmed = response?.data || {};
+
+        if (
+            response?.success !== true ||
+            confirmed.status !== "confirmed" ||
+            !(confirmed.ginja_visit_id || confirmed.visit_code)
+        ) {
+            throw new Error(
+                "Start Visit was not confirmed by Medisoft."
+            );
+        }
+
+        return confirmed;
+    };
+
+    /*
+     * Same-session recovery only.
+     * The existing server-side registration and OTP/eligibility
+     * bindings remain mandatory. Never save the patient twice.
+     */
+    const startExistingBtn = document.createElement("button");
+    startExistingBtn.type = "button";
+    startExistingBtn.className = "btn btn-primary btn-sm ms-2 d-none";
+    startExistingBtn.textContent = "Resume Start Visit";
+
+    if (resumeVisitBtn && resumeVisitBtn.parentNode) {
+        resumeVisitBtn.insertAdjacentElement("afterend", startExistingBtn);
+    }
+
+    function updateEdenResumeAction(current) {
+        const status = String(current?.status || "");
+        const permitted =
+            ["not_submitted", "reserved"].includes(status) &&
+            current?.can_submit === true &&
+            isEden() &&
+            canSaveEden() &&
+            Boolean(authorizationCode);
+
+        startExistingBtn.classList.toggle("d-none", !permitted);
+        startExistingBtn.disabled = !permitted;
+    }
+
+    startExistingBtn.addEventListener("click", async function () {
+        startExistingBtn.disabled = true;
+
+        try {
+            const current = await window.medisoftEdenVisitStatus();
+
+            if (
+                !["not_submitted", "reserved"].includes(current?.status) ||
+                current?.can_submit !== true ||
+                !isEden() ||
+                !canSaveEden() ||
+                !authorizationCode
+            ) {
+                updateEdenResumeAction(current);
+                showStatus(
+                    "This visit cannot be resumed. Check its status.",
+                    "warning"
+                );
+                return;
+            }
+
+            const patientId = Number(current.patient_id);
+            const serviceId = Number(current.service_id);
+            const serviceDate = String(current.service_date || "");
+
+            if (
+                !Number.isSafeInteger(patientId) || patientId <= 0 ||
+                !Number.isSafeInteger(serviceId) || serviceId <= 0 ||
+                !serviceDate
+            ) {
+                throw new Error("Saved registration details are incomplete.");
+            }
+
+            const cause =
+                document.getElementById("edenCauseOfVisit")?.value || "";
+
+            const gender =
+                document.getElementById("sex")?.value || "";
+
+            await window.medisoftEdenStartVisit({ cause, gender });
+
+            showStatus("Start Visit confirmed.", "success");
+
+            window.location.href =
+                base_url + "detail/details.php?" +
+                new URLSearchParams({
+                    client_id: String(patientId),
+                    date: serviceDate,
+                    service: String(serviceId)
+                }).toString();
+
+        } catch (error) {
+            /*
+             * Do not offer another submission here.
+             * An HTTP/network failure can mean an uncertain result.
+             */
+            startExistingBtn.classList.add("d-none");
+            startExistingBtn.disabled = true;
+
+            showStatus(
+                "Start Visit was not confirmed. Check Existing Visit " +
+                "before any further action. Do not register again.",
+                "warning"
+            );
+
+            console.error("Eden Care resume:", error);
+        }
+    });
 
     syncInsuranceUI();
 });
