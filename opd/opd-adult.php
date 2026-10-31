@@ -229,7 +229,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
-	<link rel="stylesheet" href="../care/css/hearts.css?v=123"> <!-- v123: retired screening groups stay out of the care modal -->
+	<link rel="stylesheet" href="../care/css/hearts.css?v=124">
 	<!-- Care modal backdrop is solid on this page: the consultation page behind the popup is not shown while it is open (2026-10-27, requested).
 	     Remove this block to get the translucent backdrop back. -->
 	<style>.hz-care { background: var(--hz-gray-bg, #eef2f8); backdrop-filter: none; }</style>
@@ -489,26 +489,25 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						<button class="nav-link mb-1" id="v-GroupNameOutcomeDiv-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupNameOutcomeDiv" type="button" role="tab" aria-controls="v-GroupNameOutcomeDiv"
 							aria-selected="false"><span class="hz-step">3</span> Outcome result</button>
-						<!-- The dépistage groups below stay in the page so a saved answer can still be restored.
-						     They are not a screening section: hz-scr-retired keeps them out of the care modal. -->
-						<button class="nav-link mb-1 hz-scr-retired" id="v-GroupName1Div-tab" data-bs-toggle="pill"
+						<!-- The dépistage groups below are screening sections of the care modal (see imciSections). -->
+						<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName1Div" type="button" role="tab" aria-controls="v-GroupName1Div"
-							aria-selected="false" hidden><span class="hz-step">4</span> Dépistage TB, TB Screening</button>
-						<button class="nav-link mb-1 hz-scr-retired" id="v-GroupName2Div-tab" data-bs-toggle="pill"
+							aria-selected="false"><span class="hz-step">4</span> Dépistage TB, TB Screening</button>
+						<button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName2Div" type="button" role="tab" aria-controls="v-GroupName2Div"
-							aria-selected="false" hidden><span class="hz-step">5</span> Dépistage VIH /HIV Screening</button>
-						<button class="nav-link mb-1 hz-scr-retired" id="v-GroupName3Div-tab" data-bs-toggle="pill"
+							aria-selected="false"><span class="hz-step">5</span> Dépistage VIH /HIV Screening</button>
+						<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName3Div" type="button" role="tab" aria-controls="v-GroupName3Div"
-							aria-selected="false" hidden><span class="hz-step">6</span> Dépistage OEIL /EYE Screening</button>
-						<button class="nav-link mb-1 hz-scr-retired" id="v-GroupName4Div-tab" data-bs-toggle="pill"
+							aria-selected="false"><span class="hz-step">6</span> Dépistage OEIL /EYE Screening</button>
+						<button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName4Div" type="button" role="tab" aria-controls="v-GroupName4Div"
-							aria-selected="false" hidden><span class="hz-step">7</span> Dépistage IST, Nutrition</button>
-						<button class="nav-link mb-1 hz-scr-retired" id="v-GroupName5Div-tab" data-bs-toggle="pill"
+							aria-selected="false"><span class="hz-step">7</span> Dépistage IST, Nutrition</button>
+						<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName5Div" type="button" role="tab" aria-controls="v-GroupName5Div"
-							aria-selected="false" hidden><span class="hz-step">8</span> Depistage NCDs/Screening NCDs</button>
-						<button class="nav-link mb-1 hz-scr-retired" id="v-GroupName6Div-tab" data-bs-toggle="pill"
+							aria-selected="false"><span class="hz-step">8</span> Depistage NCDs/Screening NCDs</button>
+						<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName6Div" type="button" role="tab" aria-controls="v-GroupName6Div"
-							aria-selected="false" hidden><span class="hz-step">9</span> Statut d'enregistrement, Etat Gravidique, Ex Parasitologique</button>
+							aria-selected="false"><span class="hz-step">9</span> Statut d'enregistrement, Etat Gravidique, Ex Parasitologique</button>
 					</div>
 				</div>
 				<script>
@@ -554,7 +553,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						</div></div></section>
 					</div>
 
-					<div class="tab-pane fade hz-scr-retired" id="v-GroupName1Div" role="tabpanel" aria-labelledby="v-GroupName1Div-tab" hidden>
+					<div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel" aria-labelledby="v-GroupName1Div-tab">
 						<section class="questions"><div class="row"><div class="col-md-4">
 							<?php hz_scr_group('Dépistage TB, TB Screening', '', 'tb_selection', 'updateTBSelection', [
 								[26, 'Y = Presumptive TB', 'TB: presumptive'],
@@ -563,7 +562,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						</div></div></section>
 					</div>
 
-					<div class="tab-pane fade hz-scr-retired" id="v-GroupName2Div" role="tabpanel" aria-labelledby="v-GroupName2Div-tab" hidden>
+					<div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel" aria-labelledby="v-GroupName2Div-tab">
 						<section class="questions"><div class="row"><div class="col-md-4">
 							<?php hz_scr_group('Dépistage VIH / HIV Screening', '', 'hiv_selection', 'updateHIVSelection', [
 								[28, 'Positif', 'HIV: positive'],
@@ -573,7 +572,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						</div></div></section>
 					</div>
 
-					<div class="tab-pane fade hz-scr-retired" id="v-GroupName3Div" role="tabpanel" aria-labelledby="v-GroupName3Div-tab" hidden>
+					<div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel" aria-labelledby="v-GroupName3Div-tab">
 						<section class="questions"><div class="row"><div class="col-md-4">
 							<?php hz_scr_group('Dépistage OEIL / EYE Screening', '', 'eye_selection', 'updateEyeSelection', [
 								[42, 'YES', 'Eye screening: yes'],
@@ -583,7 +582,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						</div></div></section>
 					</div>
 
-					<div class="tab-pane fade hz-scr-retired" id="v-GroupName4Div" role="tabpanel" aria-labelledby="v-GroupName4Div-tab" hidden>
+					<div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel" aria-labelledby="v-GroupName4Div-tab">
 						<section class="questions"><div class="row">
 							<div class="col-md-4">
 							<?php hz_scr_group('Dépistage IST', 'IST screening', 'ist_selection', 'updateISTSelection', [
@@ -604,7 +603,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						</div></section>
 					</div>
 
-					<div class="tab-pane fade hz-scr-retired" id="v-GroupName5Div" role="tabpanel" aria-labelledby="v-GroupName5Div-tab" hidden>
+					<div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel" aria-labelledby="v-GroupName5Div-tab">
 						<section class="questions"><div class="row"><div class="col-md-4">
 							<?php hz_scr_group('Depistage NCDs / Screening NCDs', '', 'ncd_selection', 'updateNCDsSelection', [
 								[31, 'Positif (préciser NCD)', 'NCD: positive', true],
@@ -615,7 +614,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						</div></div></section>
 					</div>
 
-					<div class="tab-pane fade hz-scr-retired" id="v-GroupName6Div" role="tabpanel" aria-labelledby="v-GroupName6Div-tab" hidden>
+					<div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel" aria-labelledby="v-GroupName6Div-tab">
 						<section class="questions"><div class="row">
 							<div class="col-md-4">
 							<?php hz_scr_group("Statut d'enregistrement", '', 'status_selection', 'updateStatusEnregistrement', [
@@ -788,8 +787,14 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					'api'         => '../care/api/',
 					'worklist'    => '../care/worklist.php',
 					'imciSections' => [
-						'v-GroupName0Div-tab' => ['History of fever in the last 48 hours', 'Required'],
+						'v-GroupName0Div-tab' => ['Fever in the last 48 h', 'Required'],
 						'v-GroupNameOutcomeDiv-tab' => ['Outcome result', 'Required'],
+						'v-GroupName1Div-tab' => ['TB', 'Dépistage TB'],
+						'v-GroupName2Div-tab' => ['HIV', 'Dépistage VIH'],
+						'v-GroupName3Div-tab' => ['Eye', 'Dépistage œil'],
+						'v-GroupName4Div-tab' => ['STI & nutrition', 'Dépistage IST · Nutrition'],
+						'v-GroupName5Div-tab' => ['NCDs', 'Dépistage NCDs'],
+						'v-GroupName6Div-tab' => ['Registration, pregnancy, parasitology', "Statut d'enregistrement · État gravidique · Ex parasitologique"],
 					],
 				];
 				?>
