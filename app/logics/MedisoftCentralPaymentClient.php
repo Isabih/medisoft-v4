@@ -80,17 +80,32 @@ final class MedisoftCentralPaymentClient
             $payload = null;
         }
 
-        $headers = [
-            'Accept: application/json',
-            'Content-Type: application/json',
-            'X-Fosa-Id: ' . $this->setting('HEALTH_CENTER_FOSA_ID'),
-            'X-Sync-Token: ' . $this->setting('HEALTH_CENTER_SYNC_TOKEN'),
-        ];
+        require_once __DIR__ . '/MedisoftSignedInstallationRequest.php';
 
-        $code = trim((string) ($this->config['HEALTH_CENTER_CODE'] ?? ''));
-        if ($code !== '') {
-            $headers[] = 'X-Health-Center-Code: ' . $code;
+        // Serialize once: the signed body must match the sent body.
+        $body = $payload === null
+            ? ''
+            : json_encode($payload, JSON_THROW_ON_ERROR);
+
+        $requestUri = parse_url($url, PHP_URL_PATH);
+
+        $query = parse_url($url, PHP_URL_QUERY);
+
+        if ($query !== null && $query !== '') {
+            $requestUri .= '?' . $query;
         }
+
+        $headers = array_merge(
+            [
+                'Accept: application/json',
+                'Content-Type: application/json',
+            ],
+            MedisoftSignedInstallationRequest::headers(
+                $method,
+                $requestUri,
+                $body
+            )
+        );
 
         $ch = curl_init($url);
 
@@ -110,10 +125,7 @@ final class MedisoftCentralPaymentClient
         ];
 
         if ($payload !== null) {
-            $options[CURLOPT_POSTFIELDS] = json_encode(
-                $payload,
-                JSON_THROW_ON_ERROR
-            );
+            $options[CURLOPT_POSTFIELDS] = $body;
         }
 
         curl_setopt_array($ch, $options);

@@ -54,7 +54,25 @@ final class IremboPaymentService
         // Do not contact Irembo until all required configuration is present.
         // The central server owns merchant credentials and callback URL.
         // No local Irembo secret is required.
-        new MedisoftCentralPaymentClient();
+        $centralReadiness = (new MedisoftCentralPaymentClient())
+            ->request('GET', '/health-center/config');
+
+        $centralFacility = $centralReadiness['health_center'] ?? [];
+
+        $localConfig = MedisoftFacilityPaymentConfig::load();
+
+        if (
+            !is_array($centralFacility) ||
+            !hash_equals(
+                (string) $localConfig['HEALTH_CENTER_FOSA_ID'],
+                (string) ($centralFacility['fosa_id'] ?? '')
+            ) ||
+            empty($centralFacility['payment_ready'])
+        ) {
+            throw new RuntimeException(
+                'Central payment facility verification failed.'
+            );
+        }
 
         // Same receipt lock also serializes the new CASH flow.
         $lock = $this->pdo->prepare('SELECT GET_LOCK(?, 10)');
