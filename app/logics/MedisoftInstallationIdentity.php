@@ -37,7 +37,14 @@ final class MedisoftInstallationIdentity
             );
         }
 
-        return $fosa;
+        $normalized = ltrim($fosa, '0');
+
+        return str_pad(
+            $normalized === '' ? '0' : $normalized,
+            4,
+            '0',
+            STR_PAD_LEFT
+        );
     }
 
     private static function uuid(): string
@@ -146,7 +153,11 @@ final class MedisoftInstallationIdentity
         }
 
         try {
-            @chmod($lockFile, 0600);
+            // Preserve access for the dedicated payment service group.
+            // On Windows, filesystem ACLs control access.
+            if (DIRECTORY_SEPARATOR !== '\\') {
+                @chmod($lockFile, 0660);
+            }
 
             $identityFile = $directory . '/installation.json';
             $keyFile = $directory . '/installation.key';

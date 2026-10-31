@@ -22,7 +22,22 @@ final class MedisoftFacilityPaymentConfig
             );
         }
 
-        $fosaId = str_pad((string) (int) preg_replace('/\D/', '', (string) $rows[0]), 4, '0', STR_PAD_LEFT);
+        $rawFosa = trim((string) $rows[0]);
+
+        if (!preg_match('/^[0-9]{1,20}$/', $rawFosa)) {
+            throw new RuntimeException(
+                'Invalid Medisoft facility FOSA ID.'
+            );
+        }
+
+        $normalized = ltrim($rawFosa, '0');
+
+        $fosaId = str_pad(
+            $normalized === '' ? '0' : $normalized,
+            4,
+            '0',
+            STR_PAD_LEFT
+        );
 
         if ($fosaId === '') {
             throw new RuntimeException(

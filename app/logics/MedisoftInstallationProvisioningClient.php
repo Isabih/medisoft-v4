@@ -77,12 +77,148 @@ final class MedisoftInstallationProvisioningClient
         ];
     }
 
+
+    /**
+     * Inspect the installation using its signed identity.
+     * Never use this response to grant payment access directly.
+     */
+    public static function enrollmentStatus(): string
+    {
+        require_once __DIR__ .
+            '/MedisoftSignedInstallationRequest.php';
+
+        require_once __DIR__ .
+            '/MedisoftFacilityPaymentConfig.php';
+
+        $installation =
+            MedisoftInstallationIdentity::loadOrCreate();
+
+        $identity = $installation['identity'];
+
+        $local = MedisoftFacilityPaymentConfig::load();
+
+        $fosa = (string) $local['HEALTH_CENTER_FOSA_ID'];
+
+        if (!hash_equals(
+            $fosa,
+            (string) $identity['fosa_id']
+        )) {
+            throw new RuntimeException(
+                'Local installation FOSA mismatch.'
+            );
+        }
+
+        $path = '/health-center/installations/config';
+
+        $headers = MedisoftSignedInstallationRequest::headers(
+            'GET',
+            '/api' . $path,
+            ''
+        );
+
+        $response = self::request(
+            'GET',
+            $path,
+            null,
+            $headers
+        );
+
+        $http = (int) $response['http_status'];
+        $body = $response['body'];
+
+        if ($http === 200) {
+            if (
+                ($body['status'] ?? null) !== 'success' ||
+                !is_array($body['health_center'] ?? null) ||
+                !hash_equals(
+                    $fosa,
+                    (string) (
+                        $body['health_center']['fosa_id'] ?? ''
+                    )
+                )
+            ) {
+                throw new RuntimeException(
+                    'Approved installation FOSA validation failed.'
+                );
+            }
+
+            return 'approved';
+        }
+
+        $code = $body['code'] ?? null;
+
+        if (
+            $http === 404 &&
+            $code === 'installation_not_registered'
+        ) {
+            return 'unregistered';
+        }
+
+        if (
+            $http === 403 &&
+            $code === 'installation_pending'
+        ) {
+            return 'pending';
+        }
+
+        // Rejected, revoked, invalid signature, incorrect FOSA,
+        // network failures and unknown responses fail closed.
+        throw new RuntimeException(
+            'Installation authorization rejected (HTTP ' .
+            $http . ').'
+        );
+    }
+
     public static function requestEnrollment(): array
     {
         $installation =
             MedisoftInstallationIdentity::loadOrCreate();
 
         $identity = $installation['identity'];
+
+        // Prove ownership of the installation private key.
+        // Never send the private key to the central server.
+        $timestamp = (string) time();
+        $nonce = bin2hex(random_bytes(16));
+
+        $keyContents = file_get_contents(
+            $installation['private_key_file']
+        );
+
+        if ($keyContents === false) {
+            throw new RuntimeException(
+                'Installation private key unavailable.'
+            );
+        }
+
+        $privateKey = openssl_pkey_get_private($keyContents);
+        unset($keyContents);
+
+        if ($privateKey === false) {
+            throw new RuntimeException(
+                'Invalid installation private key.'
+            );
+        }
+
+        $message = implode("\n", [
+            'MEDISOFT-ENROLLMENT-V1',
+            strtolower((string) $identity['installation_id']),
+            trim((string) $identity['fosa_id']),
+            $timestamp,
+            strtolower($nonce),
+            hash('sha256', trim((string) $identity['public_key'])),
+        ]);
+
+        if (!openssl_sign(
+            $message,
+            $signature,
+            $privateKey,
+            OPENSSL_ALGO_SHA256
+        )) {
+            throw new RuntimeException(
+                'Installation enrollment signing failed.'
+            );
+        }
 
         $response = self::request(
             'POST',
@@ -94,6 +230,9 @@ final class MedisoftInstallationProvisioningClient
                     $identity['fosa_id'],
                 'public_key' =>
                     $identity['public_key'],
+                'timestamp' => $timestamp,
+                'nonce' => $nonce,
+                'signature' => base64_encode($signature),
             ]
         );
 

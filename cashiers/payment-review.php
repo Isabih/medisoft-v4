@@ -422,7 +422,7 @@ try {
                         
 
 
-<button type="button" id="initiateIremboBtn">Pay with IremboPay</button>
+<button type="button" id="initiateIremboBtn" disabled>Pay with IremboPay</button>
                         
                     </div>
                 </div>
@@ -813,5 +813,6 @@ window.medisoftLoadIremboPublicKey().catch(function (error) {
 });
 </script>
 
+<script src="irembo-auto-bootstrap.js?v=20261101-1"></script>
 </body>
 </html>
