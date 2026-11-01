@@ -30,7 +30,7 @@ final class LocalIremboGateway
             );
         }
 
-        $settings = LocalIremboSettings::get(true);
+        $settings = LocalIremboSettings::get(true, $pdo);
         $facility = MedisoftFacilityPaymentConfig::load();
 
         if (!$settings || (int) $settings['is_enabled'] !== 1) {
@@ -54,8 +54,31 @@ final class LocalIremboGateway
             );
         }
 
+        // This authorization is independent of the editable
+        // Local Merchant Settings and Central Health Center code.
+        $authorizationFile = __DIR__ .
+            '/../config/private/local-irembo-merchant.php';
+
+        if (!is_file($authorizationFile)) {
+            throw new RuntimeException(
+                'Local merchant authorization is missing.'
+            );
+        }
+
+        $authorization = require $authorizationFile;
+
+        if (!is_array($authorization)) {
+            throw new RuntimeException(
+                'Invalid Local merchant authorization.'
+            );
+        }
+
+        $approvedFosa = trim((string) (
+            $authorization['fosa_id'] ?? ''
+        ));
+
         $expectedMerchant = trim((string) (
-            $facility['HEALTH_CENTER_CODE'] ?? ''
+            $authorization['payment_account_identifier'] ?? ''
         ));
 
         $actualMerchant = trim((string) (
@@ -63,11 +86,13 @@ final class LocalIremboGateway
         ));
 
         if (
+            $approvedFosa === '' ||
             $expectedMerchant === '' ||
+            !hash_equals($expectedFosa, $approvedFosa) ||
             !hash_equals($expectedMerchant, $actualMerchant)
         ) {
             throw new RuntimeException(
-                'Local merchant does not match this Health Center.'
+                'Local merchant authorization does not match this facility.'
             );
         }
 

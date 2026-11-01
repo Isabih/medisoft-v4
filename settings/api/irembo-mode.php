@@ -34,6 +34,19 @@ require_once __DIR__ . '/../../app/logics/IremboPaymentMode.php';
 
 try {
     $pdo = (new Database())->connect();
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->beginTransaction();
+
+    // Serialize mode changes with invoice reservations
+    // and Local merchant-settings updates.
+    $lock = $pdo->query(
+        "SELECT id FROM irembo_payment_mode
+         WHERE id = 1 FOR UPDATE"
+    );
+
+    if ($lock->fetchColumn() === false) {
+        throw new RuntimeException('Payment mode row missing.');
+    }
 
     // TEST-ONLY LOCAL MODE.
     // New payment initiation remains blocked by requireCentral().
@@ -43,7 +56,6 @@ try {
     $stmt = $pdo->prepare(
         "UPDATE irembo_payment_mode
          SET active_mode = :mode,
-             local_verified = 0,
              changed_by = :actor,
              changed_at = NOW()
          WHERE id = 1"
@@ -54,9 +66,8 @@ try {
         ':actor' => (string) ($_SESSION['valid_user'] ?? 'admin'),
     ]);
 
-    if ($stmt->rowCount() < 1) {
-        throw new RuntimeException('Payment mode row missing or unchanged.');
-    }
+    // An unchanged mode is valid; rowCount may be zero.
+    $pdo->commit();
 
     $_SESSION['irembo_settings_notice'] = [
         'type' => 'success',
@@ -66,6 +77,10 @@ try {
     ];
 
 } catch (Throwable $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
     error_log('[Irembo payment mode] ' . $e->getMessage());
 
     $_SESSION['irembo_settings_notice'] = [

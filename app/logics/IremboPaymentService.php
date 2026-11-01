@@ -58,9 +58,7 @@ final class IremboPaymentService
         $gatewayMode = IremboPaymentMode::current($this->pdo);
         $localGateway = null;
 
-        if ($gatewayMode === 'local') {
-            $localGateway = new LocalIremboGateway($this->pdo);
-        } else {
+        if ($gatewayMode !== 'local') {
             $centralReadiness = (new MedisoftCentralPaymentClient())
                 ->request('GET', '/health-center/config');
 
@@ -94,6 +92,52 @@ final class IremboPaymentService
         try {
             $this->pdo->exec('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
             $this->pdo->beginTransaction();
+
+            // Serialize gateway selection, merchant updates and
+            // payment reservation using the same singleton row.
+            $modeLock = $this->pdo->query(
+                "SELECT active_mode, local_verified
+                 FROM irembo_payment_mode
+                 WHERE id = 1
+                 FOR UPDATE"
+            )->fetch(PDO::FETCH_ASSOC);
+
+            if (
+                !$modeLock ||
+                $modeLock['active_mode'] !== $gatewayMode
+            ) {
+                throw new RuntimeException(
+                    'Payment gateway changed. Refresh and retry.'
+                );
+            }
+
+            if ($gatewayMode === 'local') {
+                if ((int) $modeLock['local_verified'] !== 1) {
+                    throw new RuntimeException(
+                        'Local merchant is not approved.'
+                    );
+                }
+
+                $merchantLock = $this->pdo->query(
+                    "SELECT is_enabled
+                     FROM local_irembo_settings
+                     WHERE id = 1
+                     FOR UPDATE"
+                )->fetch(PDO::FETCH_ASSOC);
+
+                if (
+                    !$merchantLock ||
+                    (int) $merchantLock['is_enabled'] !== 1
+                ) {
+                    throw new RuntimeException(
+                        'Local merchant is not enabled.'
+                    );
+                }
+
+                // Load the merchant only after taking the locks.
+                $localGateway = new LocalIremboGateway($this->pdo);
+            }
+
             $existingKey = $this->pdo->prepare('SELECT id FROM payment_transactions WHERE idempotency_key = ?');
             $existingKey->execute([$requestKey]);
             if ($existingKey->fetchColumn()) {
@@ -249,7 +293,7 @@ final class IremboPaymentService
             throw new InvalidArgumentException('Invalid invoice number.');
         }
         $stmt = $this->pdo->prepare(
-            "SELECT id, expected_amount, currency, status
+            "SELECT id, expected_amount, currency, status, gateway_source
              FROM payment_transactions
              WHERE irembo_invoice = ?
                AND payment_method = 'IREMBO'

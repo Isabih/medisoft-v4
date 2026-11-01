@@ -125,9 +125,11 @@ final class LocalIremboSettings
         return $secret;
     }
 
-    public static function get(bool $includeSecret = false): ?array
+    public static function get(bool $includeSecret = false, ?PDO $connection = null): ?array
     {
-        $stmt = self::db()->query(
+        $db = $connection ?? self::db();
+
+        $stmt = $db->query(
             'SELECT * FROM local_irembo_settings WHERE id = 1'
         );
 
@@ -212,28 +214,99 @@ final class LocalIremboSettings
             $encrypted = self::encrypt($secret);
         }
 
-        $stmt = $db->prepare(
-            'INSERT INTO local_irembo_settings
-                (id, fosa_id, payment_account_identifier,
-                 item_code, public_key, secret_ciphertext,
-                 callback_url, is_enabled)
-             VALUES (1, :fosa, :pai, :item, :public, :secret,
-                     :callback, 0)
-             ON DUPLICATE KEY UPDATE
-                payment_account_identifier = VALUES(payment_account_identifier),
-                item_code = VALUES(item_code),
-                public_key = VALUES(public_key),
-                secret_ciphertext = VALUES(secret_ciphertext),
-                callback_url = VALUES(callback_url)'
-        );
+        $db->beginTransaction();
 
-        $stmt->execute([
-            ':fosa' => $fosa,
-            ':pai' => $pai,
-            ':item' => $item,
-            ':public' => $public,
-            ':secret' => $encrypted,
-            ':callback' => $callback === '' ? null : $callback,
-        ]);
+        try {
+            // Use the payment-mode row as the shared gateway lock.
+            // Invoice reservation must acquire this lock too.
+            $modeLock = $db->query(
+                'SELECT id
+                 FROM irembo_payment_mode
+                 WHERE id = 1
+                 FOR UPDATE'
+            );
+
+            if ($modeLock->fetchColumn() === false) {
+                throw new RuntimeException(
+                    'Payment mode configuration is missing.'
+                );
+            }
+
+            // Lock the current merchant configuration.
+            $check = $db->query(
+                'SELECT fosa_id
+                 FROM local_irembo_settings
+                 WHERE id = 1
+                 FOR UPDATE'
+            );
+
+            $savedFosa = $check->fetchColumn();
+
+            if (
+                $savedFosa !== false &&
+                !hash_equals($fosa, (string) $savedFosa)
+            ) {
+                throw new RuntimeException(
+                    'Existing Local merchant belongs to another FOSA.'
+                );
+            }
+
+            // Do not replace Local merchant credentials while
+            // any Local invoice still requires reconciliation.
+            $pending = $db->query(
+                "SELECT COUNT(*)
+                 FROM payment_transactions
+                 WHERE gateway_source = 'local'
+                   AND status = 'PENDING'"
+            );
+
+            if ((int) $pending->fetchColumn() > 0) {
+                throw new RuntimeException(
+                    'Cannot change Local merchant settings while ' .
+                    'Local payments are pending reconciliation.'
+                );
+            }
+
+            // Any credential save revokes previous approval.
+            // A new approval must be performed independently.
+            $db->exec(
+                'UPDATE irembo_payment_mode
+                 SET local_verified = 0
+                 WHERE id = 1'
+            );
+
+            $stmt = $db->prepare(
+                'INSERT INTO local_irembo_settings
+                    (id, fosa_id, payment_account_identifier,
+                     item_code, public_key, secret_ciphertext,
+                     callback_url, is_enabled)
+                 VALUES (1, :fosa, :pai, :item, :public, :secret,
+                         :callback, 0)
+                 ON DUPLICATE KEY UPDATE
+                    payment_account_identifier = VALUES(payment_account_identifier),
+                    item_code = VALUES(item_code),
+                    public_key = VALUES(public_key),
+                    secret_ciphertext = VALUES(secret_ciphertext),
+                    callback_url = VALUES(callback_url),
+                    is_enabled = 0'
+            );
+
+            $stmt->execute([
+                ':fosa' => $fosa,
+                ':pai' => $pai,
+                ':item' => $item,
+                ':public' => $public,
+                ':secret' => $encrypted,
+                ':callback' => $callback === '' ? null : $callback,
+            ]);
+
+            $db->commit();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            throw $e;
+        }
     }
 }
