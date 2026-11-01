@@ -8,6 +8,7 @@ PaymentApiSecurity::requireStaff(['admin', 'accountant']);
 require_once __DIR__ . '/../../../link2.php';
 require_once __DIR__ . '/../../logics/MedisoftCentralPaymentClient.php';
 require_once __DIR__ . '/../../logics/PaymentPreflightService.php';
+require_once __DIR__ . '/../../logics/LocalIremboGateway.php';
 
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -39,10 +40,11 @@ try {
 
     $stmt = $pdo->prepare(
         "SELECT id, client_id, visit_date, expected_amount,
-                currency, irembo_invoice, snapshot_hash, status
+                currency, irembo_invoice, snapshot_hash, status, gateway_source
          FROM payment_transactions
          WHERE id = ?
            AND payment_method = 'IREMBO'
+
          LIMIT 1"
     );
 
@@ -92,65 +94,136 @@ try {
 
     $billId = 'MED-' . $paymentId;
 
-    $central = new MedisoftCentralPaymentClient();
-    $details = $central->request(
-        'GET',
-        '/health-center/payments/lookup',
-        ['local_bill_id' => $billId]
-    );
+    $source = (string) ($payment['gateway_source'] ?? '');
 
-    $invoice = trim((string) ($details['invoice_number'] ?? ''));
+    if ($source === 'local') {
+        // Direct Local gateway. No Central server request.
+        // Constructor rejects unapproved or mismatched merchants.
+        $localGateway = new LocalIremboGateway($pdo, true);
 
-    if (
-        $invoice === '' ||
-        strlen($invoice) > 100 ||
-        (string) ($details['local_bill_id'] ?? '') !== $billId ||
-        $invoice !== (string) $payment['irembo_invoice'] ||
-        !isset($details['amount']) ||
-        !is_numeric($details['amount']) ||
-        number_format((float) $details['amount'], 2, '.', '') !==
-            number_format((float) $payment['expected_amount'], 2, '.', '') ||
-        strtoupper((string) ($details['currency'] ?? '')) !== 'RWF' ||
-        (string) $payment['currency'] !== 'RWF' ||
-        !in_array(
-            strtoupper((string) ($details['payment_status'] ?? '')),
-            ['NEW', 'PENDING'],
-            true
-        )
-    ) {
+        $invoice = trim((string) $payment['irembo_invoice']);
+
+        $details = $localGateway->lookupInvoice($invoice);
+
+        $localGateway->verifyIdentity(
+            $details,
+            $billId,
+            (int) $payment['expected_amount']
+        );
+
+        if (!hash_equals(
+            $invoice,
+            (string) ($details['invoiceNumber'] ?? '')
+        )) {
+            throw new RuntimeException(
+                'Local invoice number mismatch.'
+            );
+        }
+
+        $status = strtoupper(trim((string) (
+            $details['paymentStatus'] ?? ''
+        )));
+
+        if (!in_array($status, ['NEW', 'PENDING'], true)) {
+            throw new RuntimeException(
+                'Local invoice is not awaiting payment.'
+            );
+        }
+
+        if ((string) $payment['currency'] !== 'RWF') {
+            throw new RuntimeException(
+                'Local invoice currency mismatch.'
+            );
+        }
+
+        $publicKey = $localGateway->publicKey();
+
+    } elseif ($source === 'central' || $source === '') {
+
+        // Central invoices, including legacy unclassified
+        // transactions, keep their original Central checks.
+        $central = new MedisoftCentralPaymentClient();
+
+        $details = $central->request(
+            'GET',
+            '/health-center/payments/lookup',
+            ['local_bill_id' => $billId]
+        );
+
+        $invoice = trim((string) (
+            $details['invoice_number'] ?? ''
+        ));
+
+        if (
+            $invoice === '' ||
+            strlen($invoice) > 100 ||
+            (string) ($details['local_bill_id'] ?? '') !== $billId ||
+            $invoice !== (string) $payment['irembo_invoice'] ||
+            !isset($details['amount']) ||
+            !is_numeric($details['amount']) ||
+            number_format(
+                (float) $details['amount'], 2, '.', ''
+            ) !== number_format(
+                (float) $payment['expected_amount'], 2, '.', ''
+            ) ||
+            strtoupper((string) (
+                $details['currency'] ?? ''
+            )) !== 'RWF' ||
+            (string) $payment['currency'] !== 'RWF' ||
+            !in_array(
+                strtoupper((string) (
+                    $details['payment_status'] ?? ''
+                )),
+                ['NEW', 'PENDING'],
+                true
+            )
+        ) {
+            throw new RuntimeException(
+                'Central invoice verification failed.'
+            );
+        }
+
+        $configResponse = $central->request(
+            'GET',
+            '/health-center/config'
+        );
+
+        $hc = $configResponse['health_center'] ?? [];
+
+        $code = trim((string) ($hc['code'] ?? ''));
+        $account = trim((string) (
+            $hc['payment_account_identifier'] ?? ''
+        ));
+
+        if (
+            $code === '' ||
+            $account === '' ||
+            !hash_equals($code, $account) ||
+            empty($hc['is_active']) ||
+            empty($hc['payment_ready'])
+        ) {
+            throw new RuntimeException(
+                'Central merchant verification failed.'
+            );
+        }
+
+        $publicKey = trim((string) (
+            $hc['irembopay_public_key'] ?? ''
+        ));
+
+    } else {
         throw new RuntimeException(
-            'Central invoice verification failed.'
+            'Unknown invoice gateway.'
         );
     }
 
-    $configResponse = (new MedisoftCentralPaymentClient())
-        ->request('GET', '/health-center/config');
-
-    $hc = $configResponse['health_center'] ?? [];
-
-    $code = trim((string) ($hc['code'] ?? ''));
-    $account = trim((string) (
-        $hc['payment_account_identifier'] ?? ''
-    ));
-
-    if (
-        $code === '' ||
-        $account === '' ||
-        !hash_equals($code, $account) ||
-        empty($hc['is_active']) ||
-        empty($hc['payment_ready'])
-    ) {
+    if (!preg_match(
+        '/^pk_live_[A-Za-z0-9]+$/',
+        $publicKey
+    )) {
         throw new RuntimeException(
-            'Facility merchant configuration is not verified.'
+            'Verified public key unavailable.'
         );
-    }
-
-    $publicKey = trim((string) (
-        $hc['irembopay_public_key'] ?? ''
-    ));
-
-    if (!preg_match('/^pk_live_[A-Za-z0-9]+$/', $publicKey)) {
-        throw new RuntimeException('Valid public key unavailable.');
     }
 
 } catch (Throwable $e) {

@@ -23,6 +23,11 @@ try {
 
     require_once __DIR__ . '/../../logics/MedisoftFacilityPaymentConfig.php';
     MedisoftFacilityPaymentConfig::load();
+    require_once __DIR__ . '/../../logics/IremboPaymentMode.php';
+    // The payment service selects the configured gateway.
+    // Local activation remains protected by LocalIremboGateway.
+    IremboPaymentMode::current($pdo);
+
     $result = (new IremboPaymentService($pdo))->initiate(
         (int) ($v['client_id'] ?? 0), (string) ($v['date'] ?? ''),
         (string) ($v['snapshot_hash'] ?? ''), (string) ($v['phone'] ?? ''),

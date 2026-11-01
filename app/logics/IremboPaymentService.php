@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/PaymentPreflightService.php';
 require_once __DIR__ . '/ReceiptNumberAllocator.php';
 require_once __DIR__ . '/MedisoftCentralPaymentClient.php';
+require_once __DIR__ . '/IremboPaymentMode.php';
+require_once __DIR__ . '/LocalIremboGateway.php';
 
 final class IremboPaymentService
 {
@@ -51,27 +53,34 @@ final class IremboPaymentService
             );
         }
 
-        // Do not contact Irembo until all required configuration is present.
-        // The central server owns merchant credentials and callback URL.
-        // No local Irembo secret is required.
-        $centralReadiness = (new MedisoftCentralPaymentClient())
-            ->request('GET', '/health-center/config');
+        // Select the gateway before reserving the payment.
+        // Local mode must not contact the Central server.
+        $gatewayMode = IremboPaymentMode::current($this->pdo);
+        $localGateway = null;
 
-        $centralFacility = $centralReadiness['health_center'] ?? [];
+        if ($gatewayMode === 'local') {
+            $localGateway = new LocalIremboGateway($this->pdo);
+        } else {
+            $centralReadiness = (new MedisoftCentralPaymentClient())
+                ->request('GET', '/health-center/config');
 
-        $localConfig = MedisoftFacilityPaymentConfig::load();
+            $centralFacility = $centralReadiness['health_center'] ?? [];
 
-        if (
-            !is_array($centralFacility) ||
-            !hash_equals(
-                (string) $localConfig['HEALTH_CENTER_FOSA_ID'],
-                (string) ($centralFacility['fosa_id'] ?? '')
-            ) ||
-            empty($centralFacility['payment_ready'])
-        ) {
-            throw new RuntimeException(
-                'Central payment facility verification failed.'
-            );
+            $localConfig = MedisoftFacilityPaymentConfig::load();
+
+            if (
+                !is_array($centralFacility) ||
+                !hash_equals(
+                    (string) $localConfig['HEALTH_CENTER_FOSA_ID'],
+                    (string) ($centralFacility['fosa_id'] ?? '')
+                ) ||
+                empty($centralFacility['payment_ready'])
+            ) {
+                throw new RuntimeException(
+                    'Central payment facility verification failed.'
+                );
+            }
+
         }
 
         // Same receipt lock also serializes the new CASH flow.
@@ -121,8 +130,8 @@ final class IremboPaymentService
             if ($active->fetchColumn() !== false) {
                 throw new RuntimeException('An active payment already exists for this visit.');
             }
-            $insert = $this->pdo->prepare("INSERT INTO payment_transactions (client_id, visit_date, payment_method, status, expected_amount, currency, idempotency_key, snapshot_hash, created_by) VALUES (?, ?, 'IREMBO', 'PENDING', ?, 'RWF', ?, ?, ?)");
-            $insert->execute([$clientId, $date, $amount, $requestKey, $invoice['payment_fingerprint'], (int) $_SESSION['user_id']]);
+            $insert = $this->pdo->prepare("INSERT INTO payment_transactions (client_id, visit_date, payment_method, gateway_source, status, expected_amount, currency, idempotency_key, snapshot_hash, created_by) VALUES (?, ?, 'IREMBO', ?, 'PENDING', ?, 'RWF', ?, ?, ?)");
+            $insert->execute([$clientId, $date, $gatewayMode, $amount, $requestKey, $invoice['payment_fingerprint'], (int) $_SESSION['user_id']]);
             $paymentId = (int) $this->pdo->lastInsertId();
             $insertItem = $this->pdo->prepare('INSERT INTO payment_transaction_items (payment_transaction_id, order_id, item_name, quantity, unit_price, line_total, insured) VALUES (?, ?, ?, ?, ?, ?, ?)');
             foreach ($invoice['items'] as $item) {
@@ -149,11 +158,26 @@ final class IremboPaymentService
         }
         // This bill was reserved locally before the network request.
         // Never retry creation automatically after an uncertain failure.
-        $central = new MedisoftCentralPaymentClient();
+        if ($gatewayMode === 'local') {
+            $direct = $localGateway->createInvoice(
+                $paymentId,
+                (int) $amount,
+                $phone,
+                $name,
+                $email
+            );
 
-        $gatewayData = $central->request(
-            'POST',
-            '/health-center/payments/create',
+            $gatewayData = [
+                'invoice_number' => $direct['invoiceNumber'],
+                'amount' => $direct['amount'],
+                'currency' => $direct['currency'],
+            ];
+        } else {
+            $central = new MedisoftCentralPaymentClient();
+
+            $gatewayData = $central->request(
+                'POST',
+                '/health-center/payments/create',
             [
                 'local_bill_id' => 'MED-' . $paymentId,
                 'amount' => (int) $amount,
@@ -165,6 +189,8 @@ final class IremboPaymentService
                 'expiry_at' => date('c', strtotime('+2 days')),
             ]
         );
+
+        }
 
         $invoiceNo = trim((string) (
             $gatewayData['invoice_number'] ?? ''
@@ -247,54 +273,132 @@ final class IremboPaymentService
             throw new RuntimeException('Invoice is not payable.');
         }
 
-        $billId = 'MED-' . (int) $local['id'];
+        $source = (string) ($local['gateway_source'] ?? '');
 
-        $central = new MedisoftCentralPaymentClient();
-
-        $gatewayInvoice = $central->request(
-            'GET',
-            '/health-center/payments/lookup',
-            ['local_bill_id' => $billId]
-        );
-
-        if (
-            (string) ($gatewayInvoice['local_bill_id'] ?? '') !== $billId ||
-            (string) ($gatewayInvoice['invoice_number'] ?? '') !== $invoiceNumber
-        ) {
-            throw new RuntimeException(
-                'Central payment identity mismatch.'
+        if ($source === 'local') {
+            // Direct verification: this branch never calls Central.
+            $gateway = new LocalIremboGateway(
+                $this->pdo,
+                true
             );
-        }
 
-        $status = strtoupper((string) (
-            $gatewayInvoice['payment_status'] ?? ''
-        ));
-
-        if ($status !== 'PAID') {
-            return [
-                'status' => 'success',
-                'payment_status' => 'PENDING',
-            ];
-        }
-
-        if (
-            !isset($gatewayInvoice['amount'], $gatewayInvoice['currency']) ||
-            !is_numeric($gatewayInvoice['amount']) ||
-            strtoupper((string) $gatewayInvoice['currency']) !== 'RWF'
-        ) {
-            throw new RuntimeException(
-                'Central payment amount or currency is invalid.'
+            $gatewayInvoice = $gateway->lookupInvoice(
+                $invoiceNumber
             );
-        }
 
-        $verifiedAmount = self::amount($gatewayInvoice['amount']);
+            $gateway->verifyIdentity(
+                $gatewayInvoice,
+                'MED-' . (int) $local['id'],
+                (int) $local['expected_amount']
+            );
 
-        if (
-            $verifiedAmount !== self::amount($local['expected_amount']) ||
-            (string) $local['currency'] !== 'RWF'
-        ) {
+            if (!hash_equals(
+                $invoiceNumber,
+                (string) ($gatewayInvoice['invoiceNumber'] ?? '')
+            )) {
+                throw new RuntimeException(
+                    'Local invoice number mismatch.'
+                );
+            }
+
+            $status = strtoupper(trim((string) (
+                $gatewayInvoice['paymentStatus'] ?? ''
+            )));
+
+            if ($status !== 'PAID') {
+                return [
+                    'status' => 'success',
+                    'payment_status' => 'PENDING',
+                ];
+            }
+
+            // Do not settle an invoice without a confirmed
+            // provider payment transaction identifier.
+            $transactionId = trim((string) (
+                $gatewayInvoice['paymentTransactionId']
+                ?? $gatewayInvoice['paymentId']
+                ?? ''
+            ));
+
+            if ($transactionId === '') {
+                throw new RuntimeException(
+                    'Local payment lacks a verified provider transaction ID.'
+                );
+            }
+
+            $verifiedAmount = self::amount(
+                $gatewayInvoice['amount']
+            );
+
+            if (
+                $verifiedAmount !== self::amount(
+                    $local['expected_amount']
+                ) ||
+                (string) $local['currency'] !== 'RWF'
+            ) {
+                throw new RuntimeException(
+                    'Local payment amount mismatch.'
+                );
+            }
+
+            $gatewayInvoice['payer_phone'] = '';
+            $gatewayInvoice['payer_phone_source'] = '';
+
+        } elseif ($source === 'central' || $source === '') {
+            $billId = 'MED-' . (int) $local['id'];
+
+            $central = new MedisoftCentralPaymentClient();
+
+            $gatewayInvoice = $central->request(
+                'GET',
+                '/health-center/payments/lookup',
+                ['local_bill_id' => $billId]
+            );
+
+            if (
+                (string) ($gatewayInvoice['local_bill_id'] ?? '') !== $billId ||
+                (string) ($gatewayInvoice['invoice_number'] ?? '') !== $invoiceNumber
+            ) {
+                throw new RuntimeException(
+                    'Central payment identity mismatch.'
+                );
+            }
+
+            $status = strtoupper((string) (
+                $gatewayInvoice['payment_status'] ?? ''
+            ));
+
+            if ($status !== 'PAID') {
+                return [
+                    'status' => 'success',
+                    'payment_status' => 'PENDING',
+                ];
+            }
+
+            if (
+                !isset($gatewayInvoice['amount'], $gatewayInvoice['currency']) ||
+                !is_numeric($gatewayInvoice['amount']) ||
+                strtoupper((string) $gatewayInvoice['currency']) !== 'RWF'
+            ) {
+                throw new RuntimeException(
+                    'Central payment amount or currency is invalid.'
+                );
+            }
+
+            $verifiedAmount = self::amount($gatewayInvoice['amount']);
+
+            if (
+                $verifiedAmount !== self::amount($local['expected_amount']) ||
+                (string) $local['currency'] !== 'RWF'
+            ) {
+                throw new RuntimeException(
+                    'Central payment amount mismatch.'
+                );
+            }
+
+        } else {
             throw new RuntimeException(
-                'Central payment amount mismatch.'
+                'Unknown payment gateway ownership.'
             );
         }
 
@@ -311,11 +415,21 @@ final class IremboPaymentService
         }
 
         $allocator = new ReceiptNumberAllocator();
-        return $allocator->run($this->pdo, function (PDO $pdo, int $receiptId) use ($invoiceNumber, $verifiedAmount, $payerPhone, $payerSource): array {
+        return $allocator->run($this->pdo, function (PDO $pdo, int $receiptId) use ($invoiceNumber, $verifiedAmount, $payerPhone, $payerSource, $source): array {
             $stmt = $pdo->prepare("SELECT * FROM payment_transactions WHERE irembo_invoice = ? AND payment_method = 'IREMBO' FOR UPDATE");
             $stmt->execute([$invoiceNumber]);
             $payment = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$payment) throw new RuntimeException('Unrecognized Irembo invoice.');
+
+            $lockedSource = (string) (
+                $payment['gateway_source'] ?? ''
+            );
+
+            if (!hash_equals($source, $lockedSource)) {
+                throw new RuntimeException(
+                    'Payment gateway changed during verification.'
+                );
+            }
             if ($payment['status'] === 'PAID') {
                 return ['status' => 'success', 'payment_status' => 'PAID', 'receipt_id' => (int) $payment['receipt_id']];
             }
@@ -370,10 +484,44 @@ final class IremboPaymentService
 
     public function currentStatus(int $clientId, string $date): array
     {
-        $stmt = $this->pdo->prepare("SELECT id, irembo_invoice, status, receipt_id FROM payment_transactions WHERE client_id = ? AND visit_date = ? AND payment_method = 'IREMBO' ORDER BY id DESC LIMIT 1");
+        $stmt = $this->pdo->prepare("SELECT id, irembo_invoice, status, receipt_id, gateway_source FROM payment_transactions WHERE client_id = ? AND visit_date = ? AND payment_method = 'IREMBO' ORDER BY id DESC LIMIT 1");
         $stmt->execute([$clientId, $date]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$row) return ['status' => 'success', 'payment_status' => 'NONE'];
+        if ($row && ($row['gateway_source'] ?? null) === 'local') {
+            if ($row['status'] !== 'PENDING' ||
+                empty($row['irembo_invoice'])) {
+                return [
+                    'status' => 'success',
+                    'payment_status' => $row['status'],
+                    'receipt_id' => $row['receipt_id'],
+                ];
+            }
+
+            try {
+                $result = $this->finalizeIfVerified(
+                    (string) $row['irembo_invoice']
+                );
+            } catch (Throwable $e) {
+                error_log(
+                    'Local Irembo verification unavailable: ' .
+                    $e->getMessage()
+                );
+                $result = [
+                    'status' => 'success',
+                    'payment_status' => 'PENDING',
+                ];
+            }
+
+            if (($result['payment_status'] ?? '') === 'PENDING') {
+                $result['invoice_number'] =
+                    (string) $row['irembo_invoice'];
+                $result['payment_id'] = (int) $row['id'];
+            }
+
+            return $result;
+        }
+
         if ($row['status'] === 'PENDING' && $row['irembo_invoice']) {
             $number = (string) $row['irembo_invoice'];
             try {

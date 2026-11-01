@@ -54,6 +54,22 @@ if (!$hz_address) {
               <a href="insurance-coverage.php" class="hz-btn hz-btn-primary hz-btn-sm">Open <i class="fas fa-arrow-right"></i></a>
             </div>
           </section>
+          <section class="hz-st-card">
+            <div class="hz-st-card-head">
+              <span class="hz-st-card-icon">
+                <i class="fas fa-credit-card"></i>
+              </span>
+              <h3 class="hz-st-card-title">IremboPay</h3>
+            </div>
+            <p class="hz-st-card-text">
+              Manage automatic and local backup payment configuration.
+            </p>
+            <div class="hz-st-card-foot">
+              <span class="hz-badge hz-badge-info">Payment Settings</span>
+              <a href="irembo-payment.php"
+                 class="hz-btn hz-btn-primary hz-btn-sm">Open</a>
+            </div>
+          </section>
         </div>
       </div>
     </div>

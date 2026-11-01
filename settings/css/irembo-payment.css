@@ -1,0 +1,552 @@
+/* Medisoft IremboPay Settings */
+
+.hz-irembo-page {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+}
+
+.hz-irembo-intro {
+    color: var(--hz-muted, #64748b);
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 5px 0 26px;
+}
+
+.hz-irembo-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 26px;
+}
+
+.hz-irembo-option {
+    background: var(--hz-surface, #fff);
+    border: 1px solid var(--hz-border, #dbe3ed);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .045);
+    min-width: 0;
+}
+
+.hz-irembo-option.primary {
+    border-color: #2563eb;
+    background: linear-gradient(110deg, #f1f6ff, #fff);
+}
+
+.hz-irembo-option-heading {
+    display: flex;
+    gap: 17px;
+    align-items: flex-start;
+}
+
+.hz-irembo-icon {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    background: #e3efff;
+    color: #1260d9;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.hz-irembo-option h2,
+.hz-irembo-form-heading h2 {
+    color: var(--hz-text, #15213b);
+    font-size: 19px;
+    font-weight: 750;
+    line-height: 1.4;
+    margin: 0 0 7px;
+}
+
+.hz-irembo-option p,
+.hz-irembo-form-heading p {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--hz-muted, #64748b);
+    margin: 0;
+}
+
+.hz-irembo-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 0 67px;
+}
+
+.hz-irembo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    background: #eef2f7;
+    border-radius: 50px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hz-irembo-pill.blue {
+    color: #1558c0;
+    background: #dbeafe;
+}
+
+.hz-irembo-form-card {
+    background: var(--hz-surface, #fff);
+    border: 1px solid var(--hz-border, #dbe3ed);
+    border-radius: 14px;
+    padding: 27px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .045);
+}
+
+.hz-irembo-form-heading {
+    display: flex;
+    gap: 17px;
+    align-items: center;
+    margin-bottom: 27px;
+}
+
+.hz-irembo-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 23px 26px;
+}
+
+.hz-irembo-field {
+    min-width: 0;
+}
+
+.hz-irembo-field label {
+    display: block;
+    margin: 0 0 9px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--hz-text, #172033);
+}
+
+.hz-irembo-required {
+    color: #e11d48;
+}
+
+.hz-irembo-field input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    box-sizing: border-box;
+    border: 1px solid #bdc9da;
+    border-radius: 9px;
+    background: #fff;
+    padding: 11px 14px;
+    color: #172033;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.hz-irembo-field input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .11);
+}
+
+.hz-irembo-field input[readonly] {
+    background: #f0f3f7;
+    color: #334155;
+    cursor: default;
+}
+
+.hz-irembo-field input::placeholder {
+    color: #94a3b8;
+}
+
+.hz-irembo-field small {
+    display: block;
+    margin-top: 7px;
+    color: var(--hz-muted, #64748b);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.hz-irembo-password-wrap {
+    position: relative;
+}
+
+.hz-irembo-password-wrap input {
+    padding-right: 50px;
+}
+
+.hz-irembo-reveal {
+    position: absolute;
+    right: 7px;
+    top: 5px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.hz-irembo-reveal:hover {
+    background: #f1f5f9;
+}
+
+.hz-irembo-form-footer {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.hz-irembo-form-footer p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+.hz-irembo-form-footer p i {
+    color: #2563eb;
+    margin-right: 6px;
+}
+
+.hz-irembo-save {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 9px;
+    background: #1769e8;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.hz-irembo-save:hover:not(:disabled) {
+    background: #1154c1;
+}
+
+.hz-irembo-save:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .hz-irembo-options,
+    .hz-irembo-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .hz-irembo-option,
+    .hz-irembo-form-card {
+        padding: 18px;
+    }
+
+    .hz-irembo-form-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hz-irembo-save {
+        width: 100%;
+    }
+
+    .hz-irembo-pills {
+        margin-left: 0;
+    }
+}
+
+/* Saved configuration overview */
+
+.hz-irembo-summary-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.hz-irembo-summary-head .hz-irembo-form-heading {
+    margin-bottom: 0;
+}
+
+.hz-irembo-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.hz-irembo-detail {
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.hz-irembo-detail span {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.hz-irembo-detail strong {
+    display: block;
+    font-size: 14px;
+    color: #172033;
+    overflow-wrap: anywhere;
+}
+
+.hz-irembo-readiness {
+    margin-top: 22px;
+    padding: 14px 16px;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.hz-irembo-readiness i {
+    margin-right: 8px;
+}
+
+.hz-irembo-empty {
+    text-align: center;
+    padding: 52px 15px;
+    color: #64748b;
+}
+
+.hz-irembo-empty > i {
+    font-size: 34px;
+    color: #94a3b8;
+}
+
+.hz-irembo-empty h3 {
+    color: #172033;
+    margin: 15px 0 7px;
+}
+
+.hz-irembo-empty p {
+    font-size: 13px;
+}
+
+/* Credentials modal */
+
+.hz-irembo-dialog {
+    width: min(92vw, 920px);
+    max-height: 90vh;
+    padding: 0;
+    border: 0;
+    border-radius: 15px;
+    background: #fff;
+    color: #172033;
+    box-shadow: 0 25px 75px rgba(15, 23, 42, .25);
+    box-sizing: border-box;
+}
+
+.hz-irembo-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.hz-irembo-dialog::backdrop {
+    background: rgba(15, 23, 42, .6);
+}
+
+.hz-irembo-dialog-head {
+    padding: 22px 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.hz-irembo-dialog-head h2 {
+    margin: 0 0 5px;
+    font-size: 20px;
+    font-weight: 750;
+}
+
+.hz-irembo-dialog-head p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.hz-irembo-close {
+    border: 0;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.hz-irembo-dialog form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+}
+
+.hz-irembo-dialog-body {
+    padding: 26px;
+    overflow-y: auto;
+}
+
+.hz-irembo-dialog-footer {
+    padding: 17px 26px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.hz-irembo-cancel {
+    padding: 10px 22px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.hz-irembo-dialog .hz-irembo-field input {
+    width: 100%;
+}
+
+@media(max-width: 700px) {
+    .hz-irembo-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .hz-irembo-dialog {
+        width: 96vw;
+        max-height: 94vh;
+    }
+
+    .hz-irembo-dialog-body,
+    .hz-irembo-dialog-head,
+    .hz-irembo-dialog-footer {
+        padding: 16px;
+    }
+}
+
+/* Payment mode selector */
+
+.hz-irembo-mode-panel {
+    margin-bottom: 24px;
+}
+
+.hz-irembo-mode-panel h2 {
+    margin: 0 0 7px;
+    font-size: 18px;
+    color: var(--hz-text, #172033);
+}
+
+.hz-irembo-mode-panel p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--hz-muted, #64748b);
+}
+
+.hz-irembo-mode-actions {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.hz-irembo-mode-actions small {
+    display: block;
+    margin-top: 8px;
+    color: #64748b;
+}
+
+.hz-irembo-mode-actions button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* Simple payment mode selector */
+
+.hz-mode-choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.hz-mode-choice-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.hz-mode-choice-item:has(input:checked) {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.hz-mode-choice-item input {
+    width: 20px;
+    height: 20px;
+    accent-color: #2563eb;
+}
+
+.hz-mode-choice-item strong,
+.hz-mode-choice-item small {
+    display: block;
+}
+
+.hz-mode-choice-item strong {
+    color: #172033;
+    font-size: 14px;
+}
+
+.hz-mode-choice-item small {
+    color: #64748b;
+    margin-top: 5px;
+    font-size: 12px;
+}
+
+.hz-mode-warning {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 16px;
+}
+
+@media(max-width: 650px) {
+    .hz-mode-choice {
+        grid-template-columns: 1fr;
+    }
+}
