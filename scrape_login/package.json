@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node api.js && pm2 start index.js --name scrape_login --watch ./run.js",
+    "start": "node init && pm2 start index.js --name scrape_login --watch ./run.js",
     "stop": "pm2 stop scrape_login",
     "restart": "pm2 restart scrape_login"
   },

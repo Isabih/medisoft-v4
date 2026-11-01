@@ -11,6 +11,8 @@ Usage:
 
 from __future__ import annotations
 
+import common.transport
+import common.session
 import re
 import sys
 from collections import defaultdict
