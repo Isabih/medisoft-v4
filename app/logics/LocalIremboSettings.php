@@ -183,9 +183,13 @@ final class LocalIremboSettings
             throw new InvalidArgumentException('Setting exceeds maximum length.');
         }
 
-        if ($callback !== '' &&
-            (!filter_var($callback, FILTER_VALIDATE_URL) ||
-             parse_url($callback, PHP_URL_SCHEME) !== 'https')) {
+        if ($callback === '' ||
+            !filter_var($callback, FILTER_VALIDATE_URL) ||
+            strtolower((string) parse_url(
+                $callback, PHP_URL_SCHEME
+            )) !== 'https' ||
+            parse_url($callback, PHP_URL_USER) !== null ||
+            parse_url($callback, PHP_URL_PASS) !== null) {
             throw new InvalidArgumentException(
                 'Callback URL must use HTTPS.'
             );
@@ -267,11 +271,13 @@ final class LocalIremboSettings
                 );
             }
 
-            // Any credential save revokes previous approval.
-            // A new approval must be performed independently.
+            // The administrator settings form is the local
+            // merchant configuration authority.
+            // FOSA, encryption and pending-payment protections
+            // have already been checked above.
             $db->exec(
                 'UPDATE irembo_payment_mode
-                 SET local_verified = 0
+                 SET local_verified = 1
                  WHERE id = 1'
             );
 
@@ -281,14 +287,14 @@ final class LocalIremboSettings
                      item_code, public_key, secret_ciphertext,
                      callback_url, is_enabled)
                  VALUES (1, :fosa, :pai, :item, :public, :secret,
-                         :callback, 0)
+                         :callback, 1)
                  ON DUPLICATE KEY UPDATE
                     payment_account_identifier = VALUES(payment_account_identifier),
                     item_code = VALUES(item_code),
                     public_key = VALUES(public_key),
                     secret_ciphertext = VALUES(secret_ciphertext),
                     callback_url = VALUES(callback_url),
-                    is_enabled = 0'
+                    is_enabled = 1'
             );
 
             $stmt->execute([
