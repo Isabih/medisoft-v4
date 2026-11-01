@@ -32,10 +32,60 @@ if (!function_exists('irembo_local_settings')) {
             $row = $db->query("SELECT * FROM local_irembo_settings WHERE id = 1 LIMIT 1")->fetch(PDO::FETCH_ASSOC);
             $cache[$k] = $row ?: null;
         } catch (Throwable $e) {
-            error_log('irembo_settings: local_irembo_settings not read: ' . $e->getMessage());
+            /* table missing (1146): create it from the migration file, so a database that has not run the
+               auto migration yet (this API only includes link2.php) still works. The row is then just absent. */
+            if (strpos($e->getMessage(), '1146') !== false) {
+                irembo_ensure_settings_table($db);
+            } else {
+                error_log('irembo_settings: local_irembo_settings not read: ' . $e->getMessage());
+            }
             $cache[$k] = null;
         }
         return $cache[$k];
+    }
+
+    /** CREATE TABLE IF NOT EXISTS local_irembo_settings, from db/migrations/2026_11_01_local_irembo_settings.sql
+     *  (the same file db/auto_migrate.php applies, so there is one definition). */
+    function irembo_ensure_settings_table(PDO $db): bool
+    {
+        try {
+            $sql = (string) @file_get_contents(__DIR__ . '/../../db/migrations/2026_11_01_local_irembo_settings.sql');
+            $sql = trim(preg_replace('/^\s*--.*$/m', '', $sql));
+            if ($sql === '') {
+                return false;
+            }
+            $db->exec($sql);
+            return true;
+        } catch (Throwable $e) {
+            error_log('irembo_settings: could not create local_irembo_settings: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /** Creates the key file once (random 256-bit key, hex) when there is no key yet. True when a key is available. */
+    function irembo_settings_ensure_key(): bool
+    {
+        if (irembo_settings_key() !== null) {
+            return true;
+        }
+        $file = irembo_settings_key_file();
+        $dir = dirname($file);
+        if (!is_dir($dir) && !@mkdir($dir, 0700, true)) {
+            return false;
+        }
+        return @file_put_contents($file, bin2hex(random_bytes(32)), LOCK_EX) !== false && irembo_settings_key() !== null;
+    }
+
+    /** base64(iv | tag | AES-256-GCM data) for local_irembo_settings.secret_ciphertext, or null without a key. */
+    function irembo_settings_encrypt(string $plain): ?string
+    {
+        $key = irembo_settings_key();
+        if ($key === null || $plain === '') {
+            return null;
+        }
+        $iv = random_bytes(12);
+        $data = openssl_encrypt($plain, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+        return $data === false ? null : base64_encode($iv . $tag . $data);
     }
 
     /** Where the key file lives: IREMBO_SETTINGS_KEY_FILE, else <xampp>/medisoft_private/irembo_settings.key
