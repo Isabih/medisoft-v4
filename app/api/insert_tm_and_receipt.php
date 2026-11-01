@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../config/irembo_settings.php';   // local_irembo_settings (replaces the hard-coded Irembo credentials)
 
 /* ---------------- Helpers ---------------- */
 function envv(string $key, ?string $default = null): ?string
@@ -35,9 +36,10 @@ function json_response(array $data, int $status = 200): void
 }
 
 /** Verify Irembo webhook signature using LIVE secret. Header: "t=<ms>,s=<hex_hmac>" */
-function verifyIremboHardcoded(string $rawBody, string $header, int $toleranceSec = 300): bool
+function verifyIremboHardcoded(string $rawBody, string $header, int $toleranceSec = 300, ?PDO $db = null): bool
 {
-  $secret = envv('IREMBO_SECRET', 'sk_live_613be0840cf9481fb6bce0f99999aa37');
+  $secret = ($db ? irembo_settings_secret(irembo_local_settings($db)) : '') ?: (string) envv('IREMBO_SECRET', '');   // from local_irembo_settings
+  // $secret = envv('IREMBO_SECRET', 'sk_live_0710330e90d14fd3b66b2aacdf51148c');
   if ($secret === '' || $header === '') return false;
 
   $t = $s = null;
@@ -125,8 +127,11 @@ class Complete
     $API_BASE      = envv('IREMBO_API_BASE',      'https://api.irembopay.com/payments');
     $CHECKOUT_BASE = envv('IREMBO_CHECKOUT_BASE', 'https://checkout.irembopay.com');
 
-    $secret   = envv('IREMBO_SECRET', 'sk_live_613be0840cf9481fb6bce0f99999aa37');
-    $pai      = envv('IREMBO_PAI',    'COKOSC_RWF');
+    $ls       = irembo_local_settings($this->db);   // local_irembo_settings, id = 1 (is_enabled is not checked)
+    $secret   = irembo_settings_secret($ls) ?: (string) envv('IREMBO_SECRET', '');
+    // $secret   = envv('IREMBO_SECRET', 'sk_live_0710330e90d14fd3b66b2aacdf51148c');
+    $pai      = ((string) ($ls['payment_account_identifier'] ?? '')) ?: (string) envv('IREMBO_PAI', '');
+    // $pai      = envv('IREMBO_PAI',    'ZAZAHC_RWF');
 
     // 👇 NEW: allow overriding the callback via env; default to the URL you tested
     $callback = envv(
@@ -136,7 +141,8 @@ class Complete
 
     $itemCode = isset($_POST['irembo_item_code']) && $_POST['irembo_item_code'] !== ''
       ? trim((string)$_POST['irembo_item_code'])
-      : envv('IREMBO_ITEM_CODE', 'PC-65341a3a6b');
+      : (((string) ($ls['item_code'] ?? '')) ?: (string) envv('IREMBO_ITEM_CODE', ''));
+      // : envv('IREMBO_ITEM_CODE', 'PC-87d7bff8d4');
 
     $this->logIrembo(sprintf(
       'CFG env=PRODUCTION sandbox=no api=%s pai=%s item=%s secret_set=%s callback=%s',
@@ -692,7 +698,7 @@ class Complete
     $hdr = $_SERVER['HTTP_IREMBOPAY_SIGNATURE'] ?? '';
     $raw = file_get_contents('php://input') ?: '';
 
-    if (!verifyIremboHardcoded($raw, $hdr, 300)) {
+    if (!verifyIremboHardcoded($raw, $hdr, 300, $this->db)) {
       $this->logIrembo('WEBHOOK invalid signature or stale timestamp');
       json_response(['status' => 'error', 'message' => 'invalid signature'], 401);
     }
