@@ -948,8 +948,8 @@
 
         var busy = false;
         function render() {
-            fetch(base_url + '../app/api/make_receipt.php?client_id=' + encodeURIComponent(HZ.clientId) +
-                  '&date=' + encodeURIComponent(HZ.date) + '&insu=' + encodeURIComponent(HZ.insurance) + '&all=1')   // all=1: settled lines stay listed after payment (28 Sep)
+            fetch(base_url + '../app/api/pay_visit.php?action=quote&client_id=' + encodeURIComponent(HZ.clientId) +
+                  '&date=' + encodeURIComponent(HZ.date) + '&all=1', { credentials: 'same-origin' })   // all=1: settled lines stay listed after payment (28 Sep)
               .then(function (r) { return r.json(); })
               .then(function (d) {
                 if (!d || d.status !== 'success') throw new Error('bad');
@@ -960,13 +960,7 @@
                 var paid = !!d.paid;
                 var due = Number(d.total_global);
 
-                var payBox;
-                if (!n) payBox = '<div class="hz-inv-paynone">Nothing billed yet, so there is nothing to pay.</div>';
-                else if (paid) payBox = '<div class="hz-inv-paid"><b>Settled</b><span>These lines are closed and can no longer be edited.</span></div>';
-                else payBox = '<div class="hz-inv-pay" id="hzInvPay">' +
-                        '<button type="button" class="hz-btn hz-btn-primary hz-inv-paybtn" id="hzInvPayBtn">' +
-                          '<i class="fas fa-money-bill-alt"></i> Pay ' + hzFr(due) + ' Frw</button>' +
-                        '<span class="hz-inv-payhint">Issues the receipt for the whole visit.</span></div>';
+                var payBox = payPanel(d, n);
 
                 var tot = Number(d.total_insured || 0) + Number(d.total_not_insured || 0) + Number(d.tm_ambulance || 0);
                 var pc = function (v) { return tot > 0 ? (Number(v || 0) / tot * 100).toFixed(1) : 0; };
@@ -1003,6 +997,7 @@
                         (n ? '<table class="hz-inv-t"><tbody>' +
                               section('Covered by ' + (d.insu ? esc(d.insu) : 'insurance'), ins, 'line_total_insured', 'ins') +
                               section('Paid by the patient', non, 'line_total_not_insured', 'fam') +
+                              ticketRow(d) +
                               section('Ambulance', amb, 'line_total_ambulance', 'amb') +
                              '</tbody></table>'
                            : '<div class="hz-inv-empty">Nothing has been billed on this visit yet.</div>') +
@@ -1026,18 +1021,7 @@
                     '</aside>' +
                   '</div>';
 
-                /* Never offer to settle an amount we could not read. A blank or NaN
-                   total would render "Issue the receipt for  Frw?" -- a confirmable
-                   payment with no figure. Disable it and say why instead. */
-                var pb = document.getElementById('hzInvPayBtn');
-                if (pb) {
-                    if (due === null || due === undefined || isNaN(due)) {
-                        pb.disabled = true;
-                        pb.title = 'The amount due could not be read, so no receipt can be issued from here.';
-                    } else {
-                        pb.addEventListener('click', function () { confirmPay(due); });
-                    }
-                }
+                wirePay(d);
               })
               .catch(function () {
                 pane.querySelector('.hz-ov-sheet').innerHTML =
@@ -1046,48 +1030,170 @@
               });
         }
 
-        function confirmPay(due) {
+        /* ---- Payment panel: Cash or Irembo. Amounts and rules come from app/api/pay_visit.php (the server decides
+           what is due: insurance, category, MUSA percentage / ticket modérateur, ambulance); nothing here sets a price. ---- */
+        var pmMethod = 'CASH';
+        try { var savedM = localStorage.getItem('hzPmMethod'); if (savedM === 'CASH' || savedM === 'IREMBO') pmMethod = savedM; } catch (e) {}
+
+        function ticketRow(d) {
+            var p = d.pay || {};
+            if (!p.ticket_pending) return '';
+            return '<tr class="hz-inv-sec"><td colspan="2">Ticket modérateur</td><td class="hz-inv-a">' + hzFr(p.ticket_amount) + '</td></tr>' +
+                   '<tr class="is-fam"><td class="hz-inv-n">TM-' + esc(p.insu) + '<em>added when you pay</em></td>' +
+                   '<td class="hz-inv-q">1 × ' + hzFr(p.ticket_amount) + '</td><td class="hz-inv-a">' + hzFr(p.ticket_amount) + '</td></tr>';
+        }
+
+        function payPanel(d, n) {
+            var p = d.pay || {};
+            if (!n) return '<div class="hz-inv-paynone">Nothing billed yet, so there is nothing to pay.</div>';
+            if (d.paid) {
+                var r = d.last_receipt;
+                return '<div class="hz-inv-paid"><b>Settled' + (r ? ' · receipt ' + esc(r.receipt_id) : '') + '</b><span>' +
+                       (r ? 'Paid ' + (r.method === 'IREMBO' ? 'with Irembo' + (r.invoice ? ' (invoice ' + esc(r.invoice) + ')' : '') : 'in cash') + '. ' : '') +
+                       'These lines are closed and can no longer be edited.</span></div>' +
+                       (r ? '<a class="hz-btn hz-pm-print" target="_blank" rel="noopener" href="' + base_url + '../journal/receipt_copy.php?receipt=' +
+                            encodeURIComponent(r.receipt_id) + '&client_id=' + encodeURIComponent(HZ.clientId) + '"><i class="fas fa-print"></i> Print receipt</a>' : '');
+            }
+            if (!p.can_pay) return '<div class="hz-inv-paynone">' + esc(p.reason || 'This visit cannot be paid from here.') + '</div>';
+            var due = Number(p.due);
+            return '<div class="hz-pm" id="hzInvPay">' +
+                '<div class="hz-pm-seg" role="group" aria-label="Payment method">' +
+                  '<button type="button" data-m="CASH" class="' + (pmMethod === 'CASH' ? 'is-on' : '') + '"><i class="fas fa-money-bill-wave"></i><b>Cash</b></button>' +
+                  '<button type="button" data-m="IREMBO" class="' + (pmMethod === 'IREMBO' ? 'is-on' : '') + '"><i class="fas fa-mobile-alt"></i><b>Irembo</b></button></div>' +
+                /* Cash box (amount received / change) hidden (2026-11-01): the receipt is issued for the amount due. */
+                '<div class="hz-pm-box" data-for="IREMBO"' + (pmMethod === 'IREMBO' ? '' : ' hidden') + '>' +
+                  /* Payer phone field hidden (2026-11-01): pay_visit.php uses the patient's phone from the record, else a default. */
+                  '<span class="hz-pm-note">The Irembo window opens. The receipt is issued once Irembo confirms the payment.</span></div>' +
+                '<p class="hz-pm-err" id="hzPmErr" role="alert"></p>' +
+                '<button type="button" class="hz-btn hz-btn-primary hz-inv-paybtn" id="hzPmGo"></button>' +
+                '<details class="hz-pm-rules"><summary>How this amount is calculated</summary><ul>' +
+                  (p.rules || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' +
+              '</div>';
+        }
+
+        function wirePay(d) {
+            var box = document.getElementById('hzInvPay'); if (!box) return;
+            var p = d.pay, due = Number(p.due);
+            var go = document.getElementById('hzPmGo'), err = document.getElementById('hzPmErr');
+            if (due === null || due === undefined || isNaN(due)) { go.disabled = true; go.textContent = 'The amount due could not be read'; return; }   // no figure, no receipt
+            function refresh() {
+                [].forEach.call(box.querySelectorAll('.hz-pm-seg button'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-m') === pmMethod); });
+                [].forEach.call(box.querySelectorAll('.hz-pm-box'), function (x) { x.hidden = x.getAttribute('data-for') !== pmMethod; });
+                err.textContent = '';
+                go.innerHTML = pmMethod === 'CASH'
+                    ? '<i class="fas fa-receipt"></i> Receive ' + hzFr(due) + ' Frw, issue receipt'
+                    : '<i class="fas fa-credit-card"></i> Pay ' + hzFr(due) + ' Frw with Irembo';
+            }
+            [].forEach.call(box.querySelectorAll('.hz-pm-seg button'), function (b) {
+                b.addEventListener('click', function () {
+                    pmMethod = b.getAttribute('data-m');
+                    try { localStorage.setItem('hzPmMethod', pmMethod); } catch (e) {}
+                    refresh();
+                });
+            });
+            go.addEventListener('click', function () {
+                if (pmMethod === 'CASH') {
+                    confirmPay({ method: 'CASH' }, due, p);
+                } else {
+                    if (Math.round(due) <= 0) { err.textContent = 'The amount due is 0 Frw, so there is nothing to pay by Irembo. Use Cash to close the visit.'; return; }
+                    confirmPay({ method: 'IREMBO' }, due, p);
+                }
+            });
+            refresh();
+        }
+
+        function confirmPay(pay, due, p) {
             var box = document.getElementById('hzInvPay'); if (!box || busy) return;
-            if (due === null || due === undefined || isNaN(due)) return;   // no figure, no receipt
+            var how = pay.method === 'CASH' ? 'in cash' : 'with Irembo';
             box.innerHTML =
-              '<div class="hz-inv-confirm"><b>Issue the receipt for ' + hzFr(due) + ' Frw?</b>' +
-              '<span>Every line billed today is marked as settled and can no longer be edited or removed.</span>' +
+              '<div class="hz-inv-confirm"><b>Issue the receipt for ' + hzFr(due) + ' Frw paid ' + how + '?</b>' +
+              '<span>' + (p.ticket_pending ? 'The ' + hzFr(p.ticket_amount) + ' Frw ticket modérateur is added to the visit. ' : '') +
+              (pay.method === 'IREMBO' ? 'The Irembo window opens next; the lines are settled only after Irembo confirms.' :
+                                          'Every line billed today is marked as settled and can no longer be edited or removed.') + '</span>' +
               '<div class="hz-inv-cbtns"><button type="button" class="hz-btn" id="hzInvNo">Cancel</button>' +
               '<button type="button" class="hz-btn hz-btn-primary" id="hzInvYes">Confirm payment</button></div></div>';
             document.getElementById('hzInvNo').addEventListener('click', render);
-            document.getElementById('hzInvYes').addEventListener('click', function () { doPay(this); });
+            document.getElementById('hzInvYes').addEventListener('click', function () { doPay(this, pay); });
         }
-        function doPay(el) {
+
+        function payFailed(msg) {
+            busy = false;
+            var box = document.getElementById('hzInvPay');
+            if (box) {
+                box.innerHTML = '<div class="hz-inv-fail"><b>Not paid</b><span>' + esc(msg) + '</span>' +
+                                '<button type="button" class="hz-btn" id="hzInvBack">Back</button></div>';
+                document.getElementById('hzInvBack').addEventListener('click', render);
+            }
+        }
+        function paidOk(title, text) {
+            busy = false;
+            var box = document.getElementById('hzInvPay');
+            if (box) box.innerHTML = '<div class="hz-inv-paid"><b>' + esc(title) + '</b><span>' + esc(text) + '</span></div>';
+            setTimeout(render, 900);
+        }
+
+        function doPay(el, pay) {
             if (busy) return; busy = true;
-            el.disabled = true; el.innerHTML = 'Issuing receipt…';
-            fetch(base_url + '../app/api/insert_receipt.php', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ client_id: '' + HZ.clientId + '', receipt_date: '' + HZ.date + '', all: 1 })
+            el.disabled = true; el.innerHTML = pay.method === 'IREMBO' ? 'Creating the Irembo invoice…' : 'Issuing receipt…';
+            fetch(base_url + '../app/api/pay_visit.php', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+                body: JSON.stringify({ action: 'pay', client_id: '' + HZ.clientId + '', date: '' + HZ.date + '', service: HZ.service,
+                                       method: pay.method, received: pay.received, phone: pay.phone })
             })
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                busy = false;
-                var box = document.getElementById('hzInvPay');
-                if (res && res.status === 'success') {
-                    if (box) box.innerHTML = '<div class="hz-inv-paid"><b>Receipt ' + esc(res.receipt_id) + ' issued</b>' +
-                        '<span>' + esc(res.total_items) + ' line' + (res.total_items > 1 ? 's' : '') + ' settled.</span></div>';
-                    setTimeout(render, 900);
-                } else if (box) {
-                    box.innerHTML = '<div class="hz-inv-fail"><b>Not paid</b><span>' +
-                        esc((res && res.message) || 'The server did not confirm the payment.') + '</span>' +
-                        '<button type="button" class="hz-btn" id="hzInvBack">Back</button></div>';
-                    document.getElementById('hzInvBack').addEventListener('click', render);
+                if (!res || res.status !== 'success') { payFailed((res && res.message) || 'The server did not confirm the payment.'); return; }
+                if (pay.method === 'CASH') {
+                    paidOk('Receipt ' + res.receipt_id + ' issued',
+                           res.total_items + ' line' + (res.total_items > 1 ? 's' : '') + ' settled in cash' +
+                           (res.change > 0 ? ' · change ' + hzFr(res.change) + ' Frw' : '') + '.');
+                } else {
+                    openIrembo(res);
                 }
             })
-            .catch(function () {
-                busy = false;
-                var box = document.getElementById('hzInvPay');
-                if (box) box.innerHTML = '<div class="hz-inv-fail"><b>Not paid</b>' +
-                    '<span>The server could not be reached. Nothing was charged. Check with the cashier.</span>' +
-                    '<button type="button" class="hz-btn" id="hzInvBack">Back</button></div>';
-                var b = document.getElementById('hzInvBack'); if (b) b.addEventListener('click', render);
-            });
+            .catch(function () { payFailed('The server could not be reached. Nothing was charged. Check with the cashier.'); });
         }
+
+        /* Irembo: the invoice exists; show the Irembo window, and issue the receipt only when Irembo confirms. */
+        function openIrembo(res) {
+            var inv = res && res.irembo && res.irembo.invoiceNumber;
+            if (!inv) { payFailed('Irembo did not return an invoice number.'); return; }
+            var box = document.getElementById('hzInvPay');
+            if (box) box.innerHTML = '<div class="hz-inv-confirm"><b>Waiting for Irembo…</b><span>Invoice ' + esc(inv) + '. Complete the payment in the Irembo window.</span></div>';
+            fetch(base_url + '../app/api/irembo_public_settings.php', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (k) {
+                if (!k || k.status !== 'success' || !k.publicKey) throw new Error((k && k.message) || 'No Irembo public key is saved.');
+                return new Promise(function (resolve, reject) {
+                    if (window.IremboPay) return resolve(k.publicKey);
+                    var s = document.createElement('script');
+                    s.src = 'https://dashboard.irembopay.com/assets/payment/inline.js';
+                    s.onload = function () { resolve(k.publicKey); };
+                    s.onerror = function () { reject(new Error('The Irembo window could not be loaded. Check the internet connection.')); };
+                    document.head.appendChild(s);
+                });
+            })
+            .then(function (publicKey) {
+                IremboPay.initiate({
+                    publicKey: publicKey, invoiceNumber: inv, locale: IremboPay.locale.EN,
+                    callback: function (err) {
+                        if (err) { payFailed('The Irembo payment was not completed. Nothing is settled: try again, or choose Cash.'); return; }
+                        fetch(base_url + '../app/api/confirm_irembo_payment.php', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+                            body: JSON.stringify({ invoiceNumber: inv, client_id: HZ.clientId, date: HZ.date })
+                        })
+                        .then(function (r) { return r.json(); })
+                        .then(function (c) {
+                            if (c && c.status === 'success') paidOk('Receipt ' + c.receipt_id + ' issued', c.total_items + ' line' + (c.total_items > 1 ? 's' : '') + ' settled with Irembo.');
+                            else payFailed('Irembo took the payment but the receipt could not be issued: ' + ((c && c.message) || 'unknown error') + '. Tell the cashier before the patient leaves.');
+                        })
+                        .catch(function () { payFailed('Irembo took the payment but the receipt could not be issued (server not reached). Tell the cashier before the patient leaves.'); });
+                    }
+                });
+            })
+            .catch(function (e) { payFailed(e && e.message ? e.message : 'Irembo could not be started.'); });
+        }
+
         btn.addEventListener('click', render);
         render();
     }

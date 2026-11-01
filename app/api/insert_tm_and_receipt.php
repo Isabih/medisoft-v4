@@ -764,6 +764,8 @@ class Complete
 }
 
 /* ---------------- Router ---------------- */
+/* Skipped when another endpoint (app/api/pay_visit.php) defines IREMBO_API_AS_LIBRARY and only wants the Complete class. */
+if (!defined('IREMBO_API_AS_LIBRARY')) {
 $ctype = $_SERVER['CONTENT_TYPE'] ?? '';
 $raw = '';
 $payload = [];
@@ -810,4 +812,5 @@ try {
   }
 } catch (Throwable $e) {
   json_response(['status' => 'error', 'message' => $e->getMessage()], 500);
+}
 }
