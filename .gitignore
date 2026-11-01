@@ -96,7 +96,6 @@ link2.php
 link_online.php
 
 //irembo documents to be changing secret key and public key
-detail/js/irembo.js
 # --- app/api/insert_tm_and_receipt.php ---
 
 //Stamp in footer to be changed for form_copy_nurse
