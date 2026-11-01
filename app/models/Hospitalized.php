@@ -48,7 +48,8 @@ class Hospitalized
       $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //1
       $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT); //1
       $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //9
-      $stmt->bindParam(':user', $data['user'], PDO::PARAM_STR); //12
+      $user = is_numeric($data['user'] ?? null) ? (int) $data['user'] : 0; // hospitals.user is an INT: '' is refused by a strict MySQL
+      $stmt->bindParam(':user', $user, PDO::PARAM_INT); //12
 
       // Execute the query
       $stmt->execute();

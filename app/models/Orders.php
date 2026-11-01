@@ -12,11 +12,70 @@ class Orders
   }
 
 
+  /**
+   * Makes the order values safe for a strict MySQL server (Ubuntu's default sql_mode, unlike XAMPP's, rejects
+   * '' for a number: "Incorrect integer value: '' for column 'insured'" -> "Failed to submit drug order").
+   *  - quantity: a whole number, at least 1.
+   *  - medicines / consumables: when the browser did not send the price or the insured flag, they are read from
+   *    the product itself (products / consommables), the same row the search filled them from.
+   *  - insured still blank: 0, which is what a lenient server stored for ''.
+   */
+  private function normalizeOrderData(array $d): array
+  {
+    $d['quantity'] = (isset($d['quantity']) && is_numeric($d['quantity']) && (int) $d['quantity'] > 0) ? (int) $d['quantity'] : 1;
+
+    $type = $d['type'] ?? null;
+    $blankPrice   = !isset($d['unityp']) || !is_numeric($d['unityp']);
+    $blankInsured = !isset($d['insured']) || !is_numeric($d['insured']);
+
+    if (($type === 'med' || $type === 'consommable') && ($blankPrice || $blankInsured) && !empty($d['item'])) {
+      $table   = ($type === 'med') ? 'products' : 'consommables';
+      $idField = ($type === 'med') ? 'prod_id' : 'id';
+      $st = $this->db->prepare("SELECT unit_price, insured FROM $table WHERE $idField = :id");
+      $st->execute([':id' => $d['item']]);
+      if ($row = $st->fetch(PDO::FETCH_ASSOC)) {
+        if ($blankPrice)   $d['unityp']  = (float) $row['unit_price'];
+        if ($blankInsured) $d['insured'] = (int) $row['insured'];
+      }
+    }
+    $d['insured'] = (isset($d['insured']) && is_numeric($d['insured'])) ? (int) $d['insured'] : 0;
+    if (!isset($d['unityp']) || !is_numeric($d['unityp'])) {
+      /* acts / exams / consultations whose price the browser could not read: a lenient server stored 0 and a strict
+         one refused the whole order, so the result depended on the computer. Same 0 everywhere, and a trace in the log. */
+      error_log('Orders: no usable price for item ' . ($d['item'] ?? '?') . ' (type ' . ($type ?? '?') . ', client ' . ($d['client_id'] ?? '?') . '), saved as 0');
+      $d['unityp'] = 0;
+    }
+    return $d;
+  }
+
+  /** Undo a medicine order whose follow-up inserts failed: give the stock back and soft-delete the line. */
+  public function cancelFailedMedOrder($order_id)
+  {
+    try {
+      $this->db->beginTransaction();
+      $st = $this->db->prepare("SELECT item, quantity FROM orders WHERE order_id = :id AND type = 'med' AND deleted = 0");
+      $st->execute([':id' => $order_id]);
+      if ($o = $st->fetch(PDO::FETCH_ASSOC)) {
+        $this->db->prepare("UPDATE products SET qtty = qtty + :q WHERE prod_id = :item")
+          ->execute([':q' => (int) $o['quantity'], ':item' => $o['item']]);
+        $this->db->prepare("UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :id")
+          ->execute([':id' => $order_id]);
+      }
+      $this->db->commit();
+      return true;
+    } catch (Exception $e) {
+      if ($this->db->inTransaction()) $this->db->rollBack();
+      error_log('Orders::cancelFailedMedOrder: ' . $e->getMessage());
+      return false;
+    }
+  }
+
   public function insertOrder($data)
   {
     $this->db->beginTransaction();
 
     try {
+      $data = $this->normalizeOrderData($data);
 
       // =======================================================
       // 1. Prevent duplicate "ambulance" per client/day
@@ -219,6 +278,7 @@ class Orders
       ];
     } catch (Exception $e) {
       $this->db->rollBack();
+      error_log('Orders::insertOrder: ' . $e->getMessage());
       return ["status" => "error", "message" => $e->getMessage()];
     }
   }
@@ -254,6 +314,7 @@ class Orders
     } catch (Exception $e) {
       // Rollback the transaction in case of error
       $this->db->rollBack();
+      error_log('Orders::insertEncounter: ' . $e->getMessage());
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
@@ -288,6 +349,7 @@ class Orders
     } catch (Exception $e) {
       // Rollback the transaction in case of error
       $this->db->rollBack();
+      error_log('Orders::insertPosologie: ' . $e->getMessage());
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }

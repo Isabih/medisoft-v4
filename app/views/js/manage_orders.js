@@ -1,3 +1,19 @@
+/* When saving a line fails the server says why in its JSON (message / error). Show it, so a failure on another
+   computer (for example a strict MySQL server) is not silent and can be reported precisely. */
+function orderErrorDetail(xhr) {
+  var d = "";
+  try {
+    var j = JSON.parse(xhr.responseText);
+    d = [j.message, j.error].filter(Boolean).join(": ");
+  } catch (e) {
+    d = xhr && xhr.status ? "unreadable answer from the server (HTTP " + xhr.status + ")" : "server not reached";
+  }
+  return d ? " (" + d.slice(0, 200) + ")" : "";
+}
+function orderFailed(what, xhr) {
+  alert("The " + what + " could not be saved." + orderErrorDetail(xhr));
+}
+
 $(document).ready(function () {
   // $(document).ready(function () {
   var code = $("#code").val(); // Retrieve client ID from hidden input
@@ -143,8 +159,9 @@ $(document).ready(function () {
         loadConsultOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
-      error: function () {
+      error: function (xhr) {
         console.log("Error submitting consult order!");
+        orderFailed("consult order", xhr);
       },
     });
   });
@@ -327,8 +344,16 @@ $(document).ready(function () {
                 errorThrown,
               );
               console.error("Server Response:", xhr.responseText);
+              // Say why, so a failure on another computer can be reported precisely
+              let detail = "";
+              try {
+                const j = JSON.parse(xhr.responseText);
+                detail = [j.message, j.error].filter(Boolean).join(": ");
+              } catch (e) {
+                detail = xhr.status ? "unreadable answer from the server (HTTP " + xhr.status + ")" : "server not reached";
+              }
               $("#drugOrderMessage")
-                .text("Failed to submit drug order.")
+                .text("Failed to submit drug order." + (detail ? " (" + detail.slice(0, 200) + ")" : ""))
                 .removeClass("text-success")
                 .addClass("text-danger");
             },
@@ -506,9 +531,9 @@ $(document).ready(function () {
         );
         fetchOrders($("#code").val(), $("#date").val(), $("#insu").val());
       },
-      error: function () {
+      error: function (xhr) {
         feedback.html(
-          `<div class="alert alert-danger">❌ Error submitting consumable order!</div>`,
+          `<div class="alert alert-danger">❌ Error submitting consumable order!${orderErrorDetail(xhr)}</div>`,
         );
       },
     });
@@ -702,8 +727,9 @@ $(document).ready(function () {
         loadRapidTestOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
-      error: function () {
+      error: function (xhr) {
         console.log("Error submitting rapid test!");
+        orderFailed("rapid test", xhr);
       },
     });
   });
@@ -1002,8 +1028,9 @@ $(document).ready(function () {
         loadActsOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
-      error: function () {
+      error: function (xhr) {
         console.log("Error submitting act order!");
+        orderFailed("act order", xhr);
       },
     });
   });
@@ -1121,8 +1148,9 @@ $(document).ready(function () {
           window.hzIpdAfterHospitalisation(response, code, date, service);
         }
       },
-      error: function () {
-        console.log("Error submitting  hospitalized order!");
+      error: function (xhr) {
+        console.log("Error submitting hospitalized order!");
+        orderFailed("hospitalized order", xhr);
       },
     });
   });
@@ -1242,8 +1270,9 @@ $(document).ready(function () {
         loadAmbOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
-      error: function () {
+      error: function (xhr) {
         console.log("Error submitting ambulance order!");
+        orderFailed("ambulance order", xhr);
       },
     });
   });
@@ -1344,8 +1373,9 @@ $(document).ready(function () {
         $("#orderDiagForm")[0].reset();
         loadDiagOrders(code, date, service);
       },
-      error: function () {
+      error: function (xhr) {
         console.log("Error submitting diagnostic order!");
+        orderFailed("diagnostic order", xhr);
       },
     });
   });
@@ -1457,8 +1487,9 @@ $(document).ready(function () {
         $("#orderSecondDiagForm")[0].reset();
         loadSecDiagOrders(code, date, service);
       },
-      error: function () {
+      error: function (xhr) {
         console.log("Error submitting secondary diagnostic order!");
+        orderFailed("secondary diagnostic order", xhr);
       },
     });
   });
@@ -1570,8 +1601,9 @@ $(document).ready(function () {
         $("#orderreferForm")[0].reset();
         loadReferOrders(code, date, service);
       },
-      error: function () {
+      error: function (xhr) {
         console.log("Error submitting reference order!");
+        orderFailed("reference order", xhr);
       },
     });
   });
