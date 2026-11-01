@@ -21,6 +21,40 @@
  * everything below is expressed with the tokens from care/css/hearts.css.
  */
 
+/* ---------- overall density: Rapid Entry (billing/details.php) reads a size
+   smaller than hearts.css's 14px base and this file's own defaults. Scoped
+   to body.hz-bldetails-page only, so Insurance Eligibility (which shares
+   .hz-billing-panel/.hz-bl-* with this page, see the v2 note below) and
+   every other .hz-wl-*/.hz-btn/.hz-badge page elsewhere keep their size. */
+body.hz-bldetails-page { font-size: 13px; }
+body.hz-bldetails-page .hz-wl-h1 { font-size: 17px; }
+body.hz-bldetails-page .hz-wl-sub { font-size: 11.5px; }
+body.hz-bldetails-page .hz-btn { padding: 6px 11px; font-size: 12px; }
+body.hz-bldetails-page .hz-btn i { font-size: 11px; }
+body.hz-bldetails-page .hz-badge { padding: 1px 8px; font-size: 10.5px; }
+body.hz-bldetails-page .hz-billing-error { font-size: 12px; }
+body.hz-bldetails-page .hz-billing-debt { font-size: 12px; }
+body.hz-bldetails-page .hz-billing-chip { font-size: 11.5px; }
+body.hz-bldetails-page .hz-billing-panel table.table { font-size: 12px; }
+body.hz-bldetails-page .hz-billing-panel table.table thead th { font-size: 10px; }
+body.hz-bldetails-page .hz-billing-panel .nav-tabs .nav-link { font-size: 12px; }
+body.hz-bldetails-page .hz-bl-prow { font-size: 12px; }
+/* the name no longer claims the full row (flex: 1 0 100%) so the NIDA line
+   that follows it sits on the same row instead of wrapping underneath */
+body.hz-bldetails-page .hz-bl-prow > div:first-child {
+  flex: 0 1 auto; margin-bottom: 0; margin-right: 10px; font-size: 14px;
+}
+body.hz-bldetails-page .hz-bl-prow > font:only-child { font-size: 13px !important; }
+body.hz-bldetails-page .hz-bl-debt { font-size: 12px; }
+body.hz-bldetails-page .hz-bl-open table.table { font-size: 13px; }
+body.hz-bldetails-page .hz-bl-open table.table thead th,
+body.hz-bldetails-page .hz-bl-open table.table thead tr[bgcolor] th { font-size: 11px; }
+body.hz-bldetails-page .hz-bl-open .card h5 { font-size: 12px; }
+body.hz-bldetails-page .hz-bl-open .card h5 span { font-size: 17px; }
+body.hz-bldetails-page .hz-bl-t .hz-badge { font-size: 11.5px; }
+body.hz-bldetails-page .hz-bl-nida { font-size: 12px; }
+body.hz-bldetails-page .hz-bl-t .form-control { font-size: 12px; }
+
 /* ---------- panel wrapper around the untouched legacy billing content ---------- */
 .hz-billing-panel {
   background: var(--hz-surface);
