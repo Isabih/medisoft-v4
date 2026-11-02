@@ -640,27 +640,31 @@ final class UploadManagerController
         }
 
         $status = new RhieServiceStatus($this->servicesConfig);
-        $current = $status->read('rhie-sync');
+        $current = $this->enrichServiceAlive($status->read('rhie-sync'));
         $pid = isset($current['pid']) ? (int) $current['pid'] : $this->readPidFile();
+
+        // Prefer keeping a healthy sync alive. spawnAllDaemons() stops PIDs first —
+        // on XAMPP/macOS the web user often cannot respawn them, which left Start
+        // destroying a working pipeline.
+        if ($this->pidAlive($pid) || !empty($current['process_alive'])) {
+            $nudged = $this->nudgeSyncRunNow();
+            $siblings = $this->ensureSiblingDaemonsRunning();
+
+            return [
+                'success' => true,
+                'message' => $nudged
+                    ? 'Sync already running (pid ' . ($pid ?: '?') . ') — requested an immediate cycle'
+                    : 'Sync already running (pid ' . ($pid ?: '?') . ')',
+                'method' => $nudged ? 'nudge_run_now' : 'already_running',
+                'pid' => $pid ?: null,
+                'siblings' => $siblings,
+            ];
+        }
 
         // Fallback without sudo: spawn all four daemons as the web user
         $all = $this->spawnAllDaemons();
         if (!empty($all['success'])) {
             return $all;
-        }
-
-        if ($this->pidAlive($pid)) {
-            // Do not leave a stale "failed" banner: nudge the waiting daemon to cycle now
-            // (picks up newly deployed PHP without needing sudo restart).
-            $nudged = $this->nudgeSyncRunNow();
-            return [
-                'success' => true,
-                'message' => $nudged
-                    ? 'Sync already running (pid ' . $pid . ') — requested an immediate cycle'
-                    : 'Sync already running (pid ' . $pid . ') — run allow-web-control.sh for full restart',
-                'method' => $nudged ? 'nudge_run_now' : 'already_running',
-                'pid' => $pid,
-            ];
         }
 
         $hint = 'On the HC server run once: cd rhie-local/deploy && sudo ./allow-web-control.sh';
@@ -673,6 +677,38 @@ final class UploadManagerController
             'helper_tried' => $helper['message'] ?? null,
             'details' => $all['details'] ?? null,
         ];
+    }
+
+    /**
+     * Start missing companion daemons without touching a live rhie-sync.
+     *
+     * @return array<string, mixed>
+     */
+    private function ensureSiblingDaemonsRunning(): array
+    {
+        $map = [
+            'rhie-health' => 'health_daemon.php',
+            'rhie-monitor' => 'monitor_daemon.php',
+            'rhie-dashboard' => 'dashboard_daemon.php',
+        ];
+        $status = new RhieServiceStatus($this->servicesConfig);
+        $out = [];
+        foreach ($map as $svc => $file) {
+            $cur = $this->enrichServiceAlive($status->read($svc));
+            $pid = isset($cur['pid']) ? (int) $cur['pid'] : 0;
+            // Treat recent heartbeat as alive — Apache often cannot posix_kill other users' PIDs.
+            if (!empty($cur['process_alive']) || ($pid > 0 && $this->pidAlive($pid))) {
+                $out[$svc] = [
+                    'success' => true,
+                    'pid' => $pid ?: null,
+                    'message' => 'already running',
+                ];
+                continue;
+            }
+            $out[$svc] = $this->spawnNamedDaemon($svc, $file);
+        }
+
+        return $out;
     }
 
     /**
@@ -759,8 +795,11 @@ final class UploadManagerController
         }
 
         $outLog = rtrim($logDir, '/') . '/' . $serviceName . '_spawn.log';
+        $projectRoot = $this->servicesConfig['project_root'] ?? dirname(__DIR__, 2);
+        // Absolute paths + explicit cwd so Apache (daemon) spawn matches CLI.
         $cmd = sprintf(
-            'nohup %s %s >> %s 2>&1 & echo $!',
+            'cd %s && nohup %s %s >> %s 2>&1 & echo $!',
+            escapeshellarg($projectRoot),
             escapeshellarg($php),
             escapeshellarg($worker),
             escapeshellarg($outLog)

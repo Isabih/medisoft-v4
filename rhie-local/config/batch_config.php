@@ -1,10 +1,14 @@
 <?php
 
+$services = require __DIR__ . '/services.php';
+$logDir = $services['log_dir'] ?? (dirname(__DIR__) . '/logs');
+$lockDir = $services['lock_dir'] ?? (dirname(__DIR__) . '/logs/locks');
+
 return [
-    'lock_dir' => getenv('RHIE_LOCK_DIR') ?: (dirname(__DIR__) . '/logs/locks'),
-    'log_dir' => dirname(__DIR__) . '/logs',
-    'metrics_file' => dirname(__DIR__) . '/logs/batch_metrics.jsonl',
-    'status_file' => dirname(__DIR__) . '/logs/batch_status.json',
+    'lock_dir' => $lockDir,
+    'log_dir' => $logDir,
+    'metrics_file' => rtrim($logDir, '/') . '/batch_metrics.jsonl',
+    'status_file' => rtrim($logDir, '/') . '/batch_status.json',
     'max_execution_seconds' => 540,
     'alert_runtime_seconds' => 480,
     'recommended_cron_minutes' => 15,

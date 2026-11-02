@@ -1,0 +1,98 @@
+{
+    "heartbeat_at": "2026-11-02T17:04:43+02:00",
+    "sync_state": "waiting",
+    "display_status": "Waiting for new records",
+    "current_batch": null,
+    "current_stage": null,
+    "current_stage_label": null,
+    "current_resource_type": null,
+    "current_upid": null,
+    "current_record": null,
+    "processed_count": 0,
+    "total_count": 0,
+    "queue_remaining": null,
+    "percent_complete": 100,
+    "overall_percent_complete": 100,
+    "records_per_second": 0,
+    "eta_seconds": null,
+    "eta_human": null,
+    "last_successful_upload": null,
+    "pipeline": [
+        {
+            "name": "patient_registry",
+            "label": "Patient Registry",
+            "state": "done",
+            "percent": 100
+        },
+        {
+            "name": "generate_encounters",
+            "label": "Generate Encounters",
+            "state": "done",
+            "percent": 100
+        },
+        {
+            "name": "visit_encounter",
+            "label": "Visit Encounter",
+            "state": "done",
+            "percent": 100
+        },
+        {
+            "name": "referral_summary",
+            "label": "Referral Clinical Summary",
+            "state": "done",
+            "percent": 100
+        },
+        {
+            "name": "full_transfer_encounter",
+            "label": "Transfer Encounter",
+            "state": "done",
+            "percent": 100
+        },
+        {
+            "name": "complaint",
+            "label": "Complaint",
+            "state": "done",
+            "percent": 100
+        },
+        {
+            "name": "vital_signs",
+            "label": "Vital Signs",
+            "state": "done",
+            "percent": 100
+        },
+        {
+            "name": "diagnosis",
+            "label": "Diagnosis",
+            "state": "done",
+            "percent": 100
+        },
+        {
+            "name": "lab_request",
+            "label": "Laboratory Request",
+            "state": "done",
+            "percent": 100
+        },
+        {
+            "name": "lab_result",
+            "label": "Laboratory Result",
+            "state": "done",
+            "percent": 100
+        },
+        {
+            "name": "medication",
+            "label": "Medication",
+            "state": "done",
+            "percent": 100
+        }
+    ],
+    "hie_paused": false,
+    "message": "Waiting for new records",
+    "cycle_number": 2,
+    "cycle_started_at": "2026-11-02T17:04:28+02:00",
+    "updated_at": "2026-11-02T17:04:43+02:00",
+    "step_index": 10,
+    "step_total": 11,
+    "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
+    "cycle_had_work": true,
+    "next_cycle_in_seconds": 108
+}

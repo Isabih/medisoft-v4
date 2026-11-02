@@ -1,0 +1,80 @@
+{
+    "checked_at": "2026-11-02T17:04:43+02:00",
+    "system_health": {
+        "api_reachable": {
+            "status": "yellow",
+            "label": "",
+            "value": "Slow"
+        },
+        "authentication": {
+            "status": "green",
+            "label": "",
+            "value": "OK"
+        },
+        "database": {
+            "status": "green",
+            "label": "",
+            "value": "OK"
+        },
+        "worker_status": {
+            "status": "green",
+            "label": "Worker Status",
+            "value": "Idle"
+        },
+        "cron_status": {
+            "status": "yellow",
+            "label": "Cron Status",
+            "value": "Unknown"
+        },
+        "disk_space": {
+            "status": "green",
+            "label": "Disk Space",
+            "value": "22.7% free (105.7 GB)"
+        },
+        "memory": {
+            "status": "green",
+            "label": "Memory",
+            "value": "6 MB / 1024M (0.6%)"
+        },
+        "cpu": {
+            "status": "green",
+            "label": "CPU",
+            "value": "N/A (shared host)"
+        },
+        "network": {
+            "status": "yellow",
+            "label": "",
+            "value": "Slow"
+        },
+        "hie": {
+            "reachable": true,
+            "authenticated": true,
+            "http_status": 200,
+            "latency_ms": 7281.399999999999636202119290828704833984375,
+            "last_response_ms": 7278.77000000000043655745685100555419921875,
+            "avg_response_ms": 7278.77000000000043655745685100555419921875,
+            "connection_status": "slow",
+            "curl_error": null,
+            "endpoint": "https://devhie.moh.gov.rw:5000/shr/Encounter"
+        }
+    },
+    "hie": {
+        "reachable": true,
+        "authenticated": true,
+        "http_status": 200,
+        "latency_ms": 9766.100000000000363797880709171295166015625,
+        "last_response_ms": 9762.139999999999417923390865325927734375,
+        "avg_response_ms": 9762.139999999999417923390865325927734375,
+        "connection_status": "slow",
+        "curl_error": null,
+        "endpoint": "https://devhie.moh.gov.rw:5000/shr/Encounter"
+    },
+    "batch_engine": {
+        "running": 0,
+        "idle": 1,
+        "failed": 0,
+        "locks": [],
+        "last_run": null,
+        "state": "idle"
+    }
+}

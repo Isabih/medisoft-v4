@@ -7,6 +7,33 @@ RhieEnv::load();
 $projectRoot = realpath(dirname(__DIR__, 2)) ?: dirname(__DIR__, 2);
 $rhieRoot = dirname(__DIR__);
 
+// Prefer rhie-local/logs; if root-owned / unwritable (common on laptop after sudo),
+// fall back to rhie-local/runtime so Upload Manager + daemons can still operate.
+$preferredLogDir = getenv('RHIE_LOG_DIR') ?: ($rhieRoot . '/logs');
+if (!is_dir($preferredLogDir)) {
+    @mkdir($preferredLogDir, 0775, true);
+}
+$logDir = (is_dir($preferredLogDir) && is_writable($preferredLogDir))
+    ? $preferredLogDir
+    : ($rhieRoot . '/runtime/logs');
+if (!is_dir($logDir)) {
+    @mkdir($logDir, 0775, true);
+}
+
+$usingRuntimeFallback = realpath($logDir) !== realpath($preferredLogDir)
+    && str_contains(str_replace('\\', '/', $logDir), '/runtime/');
+$runtimeRoot = $rhieRoot . '/runtime';
+$stateDir = $usingRuntimeFallback ? ($runtimeRoot . '/service_state') : ($logDir . '/service_state');
+$cacheDir = $usingRuntimeFallback ? ($runtimeRoot . '/cache') : ($logDir . '/cache');
+$lockDir = getenv('RHIE_LOCK_DIR')
+    ?: ($usingRuntimeFallback ? ($runtimeRoot . '/locks') : ($logDir . '/locks'));
+
+foreach ([$stateDir, $cacheDir, $lockDir] as $dir) {
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+}
+
 return [
     'project_root' => $projectRoot,
     'rhie_root' => $rhieRoot,
@@ -25,19 +52,19 @@ return [
     'log_level' => strtolower((string) (getenv('RHIE_LOG_LEVEL') ?: getenv('LOG_LEVEL') ?: 'info')),
 
     // Paths
-    'log_dir' => $rhieRoot . '/logs',
-    'state_dir' => $rhieRoot . '/logs/service_state',
-    'cache_dir' => $rhieRoot . '/logs/cache',
+    'log_dir' => $logDir,
+    'state_dir' => $stateDir,
+    'cache_dir' => $cacheDir,
     // Prefer project locks/ — systemd PrivateTmp often blocks flock on /tmp (exit 66).
-    'lock_dir' => getenv('RHIE_LOCK_DIR') ?: ($rhieRoot . '/logs/locks'),
-    'alerts_file' => $rhieRoot . '/logs/alerts.json',
-    'hie_pause_flag' => $rhieRoot . '/logs/service_state/hie_pause.flag',
-    'dashboard_cache_file' => $rhieRoot . '/logs/cache/dashboard_snapshot.json',
-    'live_execution_file' => $rhieRoot . '/logs/service_state/live_execution.json',
-    'live_workers_file' => $rhieRoot . '/logs/service_state/live_workers.json',
+    'lock_dir' => $lockDir,
+    'alerts_file' => $logDir . '/alerts.json',
+    'hie_pause_flag' => $stateDir . '/hie_pause.flag',
+    'dashboard_cache_file' => $cacheDir . '/dashboard_snapshot.json',
+    'live_execution_file' => $stateDir . '/live_execution.json',
+    'live_workers_file' => $stateDir . '/live_workers.json',
     'live_poll_interval_seconds' => max(2, (int) (getenv('RHIE_LIVE_POLL_INTERVAL') ?: 3)),
 
-    // Service identity
+    // Service identity (XAMPP macOS uses daemon, not www-data)
     'service_user' => getenv('RHIE_SERVICE_USER') ?: 'www-data',
     'service_group' => getenv('RHIE_SERVICE_GROUP') ?: 'www-data',
 

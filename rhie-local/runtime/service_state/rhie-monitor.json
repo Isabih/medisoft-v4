@@ -1,0 +1,16 @@
+{
+    "service": "rhie-monitor",
+    "state": "running",
+    "pid": 44431,
+    "started_at": "2026-11-02T16:01:47+01:00",
+    "last_execution": "2026-11-02T16:03:51+01:00",
+    "next_execution": "2026-11-02T16:05:51+01:00",
+    "memory_mb": 2,
+    "cpu_pct": null,
+    "uptime_seconds": 175,
+    "message": "0 active alert(s)",
+    "updated_at": "2026-11-02T16:04:43+01:00",
+    "alert_count": 0,
+    "last_heartbeat": "2026-11-02T16:04:43+01:00",
+    "phase": "waiting"
+}

@@ -60,8 +60,23 @@ while (!$runtime->shouldShutdown()) {
 
     try {
         $cache = new RhieDashboardCache($config);
-        $cache->refresh();
-        $runtime->log('info', 'Dashboard cache refreshed');
+        $cached = $cache->readCached();
+        $cacheAge = null;
+        if (is_array($cached) && !empty($cached['cache']['generated_at'])) {
+            $ts = strtotime((string) $cached['cache']['generated_at']);
+            if ($ts !== false) {
+                $cacheAge = time() - $ts;
+            }
+        }
+        // Prefer dashboard_daemon for heavy refresh; keep sync cycles snappy.
+        if ($cacheAge !== null && $cacheAge <= 90) {
+            $runtime->log('info', 'Dashboard cache fresh (' . $cacheAge . 's) — skip refresh');
+        } else {
+            $runtime->heartbeat(['phase' => 'dashboard_cache']);
+            $runtime->log('info', 'Refreshing dashboard cache...');
+            $cache->refresh();
+            $runtime->log('info', 'Dashboard cache refreshed');
+        }
     } catch (Throwable $e) {
         $runtime->log('warn', 'Dashboard cache refresh failed: ' . $e->getMessage());
     }
