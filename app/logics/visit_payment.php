@@ -73,12 +73,8 @@ function vp_plan(array $b, string $insu, float $cat): array
                      . ($cat == 1 ? ', and category 1 pays nothing on them.' : '.');
             $tmPost = vp_frw($tm);
         } elseif ($cat == 2 || $cat == 3) {
-            $rules[] = 'MUSA category ' . (int) $cat . ', Ticket modérateur mode: the TM-MUSA ticket of ' . VP_TM_TICKET_AMOUNT . ' Frw applies.';
-            if ($tm <= 0 && empty($b['paid'])) {   // not on the visit yet: it is added when the payment is made (never on a settled visit)
-                $pending = true;
-                $tm = (float) VP_TM_TICKET_AMOUNT;
-                $due += VP_TM_TICKET_AMOUNT;
-            }
+            $rules[] = 'MUSA category ' . (int) $cat . ', Ticket modérateur mode: the TM-MUSA ticket stored on the visit applies.';
+            /* the ticket is whatever is stored on the visit (orders.unityp): nothing is added or raised here */
             $tmPost = vp_frw($tm);
         } else {
             $rules[] = 'MUSA category 1: the insurance covers the insured lines, no ticket modérateur.';

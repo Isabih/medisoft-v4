@@ -964,7 +964,10 @@
 
                 var payBox = payPanel(d, n);
 
-                var tot = Number(d.total_insured || 0) + Number(d.total_not_insured || 0) + Number(d.tm_ambulance || 0);
+                /* the hidden 0 Frw ticket is still charged: it is counted in the patient's share so the rows add up to the amount due */
+                var hid = (d.pay && d.pay.ticket_pending && d.pay.ticket_zero_order) ? Number(d.pay.ticket_amount || 0) : 0;
+                var famTot = Number(d.total_not_insured || 0) + hid;
+                var tot = Number(d.total_insured || 0) + famTot + Number(d.tm_ambulance || 0);
                 var pc = function (v) { return tot > 0 ? (Number(v || 0) / tot * 100).toFixed(1) : 0; };
                 var line = function (o, key, who) {
                     return '<tr class="is-' + who + '"><td class="hz-inv-n">' + esc(o.item_name) + (P.invoiceNote ? P.invoiceNote(o) : '') +
@@ -974,7 +977,7 @@
                 };
                 var section = function (title, arr, key, who) {
                     if (!arr.length) return '';
-                    var sub = arr.reduce(function (a, o) { return a + Number(o[key] || 0); }, 0);
+                    var sub = arr.reduce(function (a, o) { return a + Number(o[key] || 0); }, 0) + (who === 'fam' ? hid : 0);
                     return '<tr class="hz-inv-sec"><td colspan="2">' + title + '</td><td class="hz-inv-a">' + hzFr(sub) + '</td></tr>' +
                            arr.map(function (o) { return line(o, key, who); }).join('');
                 };
@@ -1008,12 +1011,12 @@
                     '<aside class="hz-inv-side">' +
                       (n ? '<div class="hz-inv-split" title="Share of this visit">' +
                             '<span class="is-ins" style="width:' + pc(d.total_insured) + '%"></span>' +
-                            '<span class="is-fam" style="width:' + pc(d.total_not_insured) + '%"></span>' +
+                            '<span class="is-fam" style="width:' + pc(famTot) + '%"></span>' +
                             (Number(d.tm_ambulance) ? '<span class="is-amb" style="width:' + pc(d.tm_ambulance) + '%"></span>' : '') +
                            '</div>' +
                            '<table class="hz-inv-led"><tbody>' +
                             foot('Insurance', d.total_insured) +
-                            foot('Patient', d.total_not_insured) +
+                            foot('Patient', famTot) +
                             (d.pay && d.pay.ticket_zero_order ? '' : foot('Ticket mod\u00e9rateur', d.total_tm)) +   /* a 0 Frw ticket is already on the visit: no ticket row (the amount due still includes it) */
                             (Number(d.tm_ambulance) ? foot('Ambulance', d.tm_ambulance) : '') +
                             foot('Due today', d.total_global, 'hz-inv-duerow') +
