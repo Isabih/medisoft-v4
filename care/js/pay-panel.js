@@ -64,7 +64,7 @@
                 h += '<table class="hzp-led"><tbody>' +
                     '<tr><td>Insurance</td><td>' + fr(d.total_insured) + ' Frw</td></tr>' +
                     '<tr><td>Patient</td><td>' + fr(d.total_not_insured) + ' Frw</td></tr>' +
-                    '<tr><td>Ticket modérateur' + (p.ticket_pending ? ' <em>added when you pay</em>' : '') + '</td><td>' + fr(d.total_tm) + ' Frw</td></tr>' +
+                    (p.ticket_zero_order ? '' : '<tr><td>Ticket modérateur' + (p.ticket_pending ? ' <em>added when you pay</em>' : '') + '</td><td>' + fr(d.total_tm) + ' Frw</td></tr>') +
                     (Number(d.tm_ambulance) ? '<tr><td>Ambulance</td><td>' + fr(d.tm_ambulance) + ' Frw</td></tr>' : '') +
                     '<tr class="is-due"><td>Due today</td><td>' + fr(due) + ' Frw</td></tr></tbody></table>';
             }

@@ -452,7 +452,7 @@ $date_opd   = $date;
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
                 <script src="../care/js/care-rules.js?v=1"></script>
                 <script src="../care/js/care-profiles.js?v=7"></script>
-                <script src="../care/js/care-modal.js?v=44"></script>
+                <script src="../care/js/care-modal.js?v=47"></script>
                 <script src="../care/js/host-outcome.js?v=1"></script>
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->

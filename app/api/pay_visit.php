@@ -95,7 +95,16 @@ try {
         $billing['total_global_booked'] = $billing['total_global'];
         $billing['total_tm']            = $plan['total_tm'];          // what the patient is going to be charged
         $billing['total_global']        = $plan['due'];
+        /* a ticket line already on the visit with 0 Frw (an earlier attempt that was never paid): paying raises it to the
+           ticket amount instead of adding a second one, and the panels say so */
+        $zeroTicket = false;
+        if ($plan['ticket_pending']) {
+            $zt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE client_id = ? AND date = ? AND item = ? AND type = 'TM' AND deleted = 0");
+            $zt->execute([$clientId, $date, 'TM-' . $insu]);
+            $zeroTicket = (int) $zt->fetchColumn() > 0;
+        }
         $billing['pay'] = [
+            'ticket_zero_order' => $zeroTicket,
             'can_pay'        => $reason === '',
             'reason'         => $reason,
             'due'            => $plan['due'],

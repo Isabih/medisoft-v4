@@ -284,6 +284,24 @@ class Orders
   }
 
 
+  /** How encounters.encount_id is defined on THIS database: integer or not, auto-numbered, nullable. */
+  private function encounterIdColumn(): array
+  {
+    $info = ['int' => false, 'auto' => false, 'nullable' => false];
+    try {
+      $st = $this->db->query("SELECT DATA_TYPE AS dt, EXTRA AS ex, IS_NULLABLE AS nl FROM information_schema.COLUMNS
+                              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'encounters' AND COLUMN_NAME = 'encount_id'");
+      if ($st && ($r = $st->fetch(PDO::FETCH_ASSOC))) {
+        $info['int']      = in_array(strtolower((string) $r['dt']), ['tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint'], true);
+        $info['auto']     = stripos((string) $r['ex'], 'auto_increment') !== false;
+        $info['nullable'] = strtoupper((string) $r['nl']) === 'YES';
+      }
+    } catch (Exception $e) {
+      error_log('Orders::encounterIdColumn: ' . $e->getMessage());
+    }
+    return $info;
+  }
+
   //create insertEncounter method encount_id,type,upid,order_id,date,rhie_status
   public function insertEncounter($data)
   {
@@ -291,17 +309,45 @@ class Orders
 
     try {
       // Insert into encounter
-      $sql = "INSERT INTO encounters (encount_id,type,upid,item_id,client_id,date,rhie_status) VALUES (:encount_id,:type,:upid,:order_id,:client_id,:date,:rhie_status)";
+      /* encounters.encount_id is text (a UUID filled later by encounters/create_encounters.php) on most databases but a
+         NUMBER on some older ones, where the blank value this page sends is refused by a strict MySQL (Ubuntu):
+         "Incorrect integer value: '' for column 'encount_id'". Follow the column's real type. */
+      $col = $this->encounterIdColumn();
+      $encId = $data['encount_id'] ?? null;
+      $blank = $encId === null || $encId === '' || strpos((string) $encId, '<') !== false;   // PHP warning text once got stored here
+      $withId = true;
+      if ($col['int']) {
+        if (!$blank && is_numeric($encId)) {
+          $encId = (int) $encId;
+        } elseif ($col['auto']) {
+          $withId = false;               // an auto-numbered column numbers itself
+        } elseif ($col['nullable']) {
+          $encId = null;
+        } else {
+          $encId = 0;
+        }
+      } elseif ($blank) {
+        $encId = '';                     // a text column: empty, as before
+      }
+      $type = (string) ($data['type'] ?? 'medication');
+      $upid = (string) ($data['upid'] ?? '');
+      $rhie = is_numeric($data['rhie_status'] ?? null) ? (int) $data['rhie_status'] : 0;
+
+      $sql = $withId
+        ? "INSERT INTO encounters (encount_id,type,upid,item_id,client_id,date,rhie_status) VALUES (:encount_id,:type,:upid,:order_id,:client_id,:date,:rhie_status)"
+        : "INSERT INTO encounters (type,upid,item_id,client_id,date,rhie_status) VALUES (:type,:upid,:order_id,:client_id,:date,:rhie_status)";
 
       $stmt = $this->db->prepare($sql);
       // Bind parameters using PDO's named parameters
-      $stmt->bindParam(':encount_id', $data['encount_id'], PDO::PARAM_STR); //1
-      $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR); //2
-      $stmt->bindParam(':upid', $data['upid'], PDO::PARAM_STR); //3
-      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT); //4
-      $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //4
-      $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //5
-      $stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //6
+      if ($withId) {
+        $stmt->bindValue(':encount_id', $encId, $encId === null ? PDO::PARAM_NULL : ($col['int'] ? PDO::PARAM_INT : PDO::PARAM_STR)); //1
+      }
+      $stmt->bindValue(':type', $type, PDO::PARAM_STR); //2
+      $stmt->bindValue(':upid', $upid, PDO::PARAM_STR); //3
+      $stmt->bindValue(':order_id', $data['order_id'], PDO::PARAM_INT); //4
+      $stmt->bindValue(':client_id', $data['client_id'], PDO::PARAM_INT); //4
+      $stmt->bindValue(':date', $data['date'], PDO::PARAM_STR); //5
+      $stmt->bindValue(':rhie_status', $rhie, PDO::PARAM_INT); //6
 
       // Execute the query
       $stmt->execute();

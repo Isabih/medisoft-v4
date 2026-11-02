@@ -957,6 +957,8 @@
                 var non = Array.isArray(d.orders_not_insured) ? d.orders_not_insured : [];
                 var amb = Array.isArray(d.orders_ambulance) ? d.orders_ambulance : [];
                 var n = ins.length + non.length + amb.length;
+                /* the 0 Frw ticket already on the visit is shown once, as the ticket line below (paying raises it) */
+                if (d.pay && d.pay.ticket_pending && d.pay.ticket_zero_order) non = non.filter(function (o) { return !(o.type === 'TM' && Number(o.unityp) === 0); });
                 var paid = !!d.paid;
                 var due = Number(d.total_global);
 
@@ -1012,7 +1014,7 @@
                            '<table class="hz-inv-led"><tbody>' +
                             foot('Insurance', d.total_insured) +
                             foot('Patient', d.total_not_insured) +
-                            foot('Ticket mod\u00e9rateur', d.total_tm) +
+                            (d.pay && d.pay.ticket_zero_order ? '' : foot('Ticket mod\u00e9rateur', d.total_tm)) +   /* a 0 Frw ticket is already on the visit: no ticket row (the amount due still includes it) */
                             (Number(d.tm_ambulance) ? foot('Ambulance', d.tm_ambulance) : '') +
                             foot('Due today', d.total_global, 'hz-inv-duerow') +
                            '</tbody></table>'
@@ -1038,6 +1040,7 @@
         function ticketRow(d) {
             var p = d.pay || {};
             if (!p.ticket_pending) return '';
+            if (p.ticket_zero_order) return '';   /* a 0 Frw ticket is already on the visit: no extra ticket line is shown (the ledger still counts it) */
             return '<tr class="hz-inv-sec"><td colspan="2">Ticket modérateur</td><td class="hz-inv-a">' + hzFr(p.ticket_amount) + '</td></tr>' +
                    '<tr class="is-fam"><td class="hz-inv-n">TM-' + esc(p.insu) + '<em>added when you pay</em></td>' +
                    '<td class="hz-inv-q">1 × ' + hzFr(p.ticket_amount) + '</td><td class="hz-inv-a">' + hzFr(p.ticket_amount) + '</td></tr>';
