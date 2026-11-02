@@ -5,9 +5,11 @@
    Same idea as hearts360/db/summary.php and fp/db/summary.php.
    -----------------------------------------------------------------------------
    Follows docs/RHIE_TRANSFER_WORKFLOW.md:
-     - the migrations under db/migrations/ (2026_09_01 ... 2026_09_06, plus 2026_10_30 receiving service):
+     - the migrations under db/migrations/ (2026_09_01 ... 2026_09_06 sync tracking, plus 2026_10_30 receiving service):
        every column / table each one adds is read FROM THE SQL FILE ITSELF and
        checked in this database, so a changed migration needs no change here;
+     - db_checkup: an explicit list of every Medisoft + transfer table/column the
+       upload path reads (referral, encounter_main, patients, clinical tables, …);
      - the code files the guide lists for a site deploy;
      - data readiness: referrals without a transfer_id, clinical staff without
        an RHIE licence, FULL_E_TRANSFER encounters uploaded / pending / error;
@@ -53,11 +55,128 @@ try {
 
     /* what is in the database */
     $tablesHere = array_flip($dbh->query('SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()')->fetchAll(PDO::FETCH_COLUMN));
+
+    /* Explicit checklist of every table / column e-transfer needs to run. */
+    $requiredTables = [
+        'referral' => 'Outbound transfer form',
+        'referral_feedback' => 'Receiving-facility feedback',
+        'referral_feedback_treatment' => 'Feedback treatment lines',
+        'rhie_upload_sync_log' => 'Upload Manager sync audit log',
+        'encounter_main' => 'VISIT + FULL_E_TRANSFER staging',
+        'upid_patients' => 'Client registry / UPID',
+        'patients' => 'Patient demographics',
+        'users' => 'Staff RHIE licence / doctor-details',
+        'clientts' => 'Same-day visit / care setting',
+        'address' => 'Sending facility (address_id=1)',
+        'reference_hospital' => 'Receiving hospital list',
+        'reference_reasons' => 'Referral reason list',
+        'services' => 'Care setting / service names',
+        'diag_client' => 'Same-day diagnosis',
+        'diags' => 'Diagnosis catalogue',
+        'vital_sign' => 'Same-day vitals / complaints',
+    ];
+    $requiredColumns = [
+        'referral' => [
+            'id', 'client_id', 'referral_date', 'deleted', 'reference_hospital_id', 'referral_reason_id',
+            'caregiver_id', 'service_type', 'receiving_service', 'rhie_transfer_type', 'transfer_id', 'qr_code',
+            'transport_type', 'ambulance_source', 'provider_facility_id', 'private_provider_name', 'provider_phone',
+            'parent_referral_id', 'transport_required', 'ambulance_id', 'vehicle_registration', 'transport_comments',
+            'recorded_by',
+        ],
+        'referral_feedback' => [
+            'id', 'referral_id', 'final_diagnosis', 'treatment_given', 'outcome', 'recommendation',
+            'comments', 'follow_up_date', 'referred_back_facility_id', 'deleted',
+        ],
+        'referral_feedback_treatment' => ['id', 'referral_feedback_id', 'treatment_type', 'description', 'sort_order'],
+        'rhie_upload_sync_log' => [
+            'id', 'encount_id', 'resource_type', 'sync_action', 'http_status', 'success',
+            'content_hash', 'error_message', 'client_id', 'transfer_id', 'created_at',
+        ],
+        'encounter_main' => [
+            'encount_id', 'type', 'client_id', 'date', 'time', 'upid',
+            'rhie_status', 'rhie_uploaded_at', 'rhie_content_hash', 'rhie_needs_resync',
+            'rhie_last_error', 'rhie_last_http_status', 'rhie_last_sync_action', 'rhie_last_attempt_at',
+        ],
+        'upid_patients' => ['patient_id', 'upid', 'status'],
+        'patients' => ['patient_id', 'beneficiary', 'district', 'sector', 'cellule', 'village', 'insurance_id'],
+        'users' => ['id', 'contact', 'license_number', 'qualification_code', 'specialty_code', 'email', 'gender', 'post'],
+        'clientts' => ['client_id', 'date', 'service_id'],
+        'address' => ['address_id'],
+        'reference_hospital' => ['id'],
+        'reference_reasons' => ['id'],
+        'services' => ['id'],
+        'diag_client' => ['id', 'client_id', 'diag_id', 'date'],
+        'diags' => ['id'],
+        'vital_sign' => ['vital_sign_id', 'patient_id', 'date', 'vital_id', 'value'],
+    ];
+    $checkupTableNames = array_keys($requiredTables);
+    $inList = "'" . implode("','", array_map('addslashes', $checkupTableNames)) . "'";
     $colsHere = [];
     foreach ($dbh->query("SELECT table_name t, column_name c FROM information_schema.columns
-                           WHERE table_schema = DATABASE() AND table_name IN ('referral','referral_feedback','referral_feedback_treatment','users','encounter_main','rhie_upload_sync_log')")->fetchAll(PDO::FETCH_NUM) as [$t, $c]) {
+                           WHERE table_schema = DATABASE() AND table_name IN ($inList)")->fetchAll(PDO::FETCH_NUM) as [$t, $c]) {
         $colsHere[$t . '.' . $c] = true;
     }
+
+    $dbCheckupTables = [];
+    $dbCheckupMissingTables = [];
+    foreach ($requiredTables as $table => $why) {
+        $ok = isset($tablesHere[$table]);
+        if (!$ok) {
+            $dbCheckupMissingTables[] = $table;
+        }
+        $dbCheckupTables[] = [
+            'table' => $table,
+            'present' => $ok,
+            'why' => $why,
+            'fixable' => in_array($table, ['referral_feedback', 'referral_feedback_treatment', 'rhie_upload_sync_log'], true),
+        ];
+    }
+
+    /* Columns the transfer migrations know how to add (used for Fix buttons). */
+    $migratableColKeys = [];
+    foreach (array_merge(
+        glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [],
+        glob($ROOT . '/db/migrations/2026_10_30_referral_receiving_service.sql') ?: []
+    ) as $f) {
+        foreach (et_migration_objects($f)['columns'] as $x) {
+            $migratableColKeys[$x[0] . '.' . $x[1]] = true;
+        }
+    }
+
+    $dbCheckupColumns = [];
+    $dbCheckupMissingColumns = [];
+    foreach ($requiredColumns as $table => $cols) {
+        foreach ($cols as $col) {
+            $key = $table . '.' . $col;
+            $ok = isset($colsHere[$key]);
+            if (!$ok) {
+                $dbCheckupMissingColumns[] = $key;
+            }
+            $dbCheckupColumns[] = [
+                'table' => $table,
+                'column' => $col,
+                'key' => $key,
+                'present' => $ok,
+                'table_present' => isset($tablesHere[$table]),
+                'fixable' => isset($migratableColKeys[$key]),
+            ];
+        }
+    }
+    $dbCheckup = [
+        'tables' => [
+            'expected' => count($requiredTables),
+            'present' => count($requiredTables) - count($dbCheckupMissingTables),
+            'missing' => $dbCheckupMissingTables,
+            'items' => $dbCheckupTables,
+        ],
+        'columns' => [
+            'expected' => count($dbCheckupColumns),
+            'present' => count($dbCheckupColumns) - count($dbCheckupMissingColumns),
+            'missing' => $dbCheckupMissingColumns,
+            'items' => $dbCheckupColumns,
+        ],
+        'ok' => !$dbCheckupMissingTables && !$dbCheckupMissingColumns,
+    ];
 
     /* the migrations, in file order */
     $migs = []; $missCols = []; $missTables = []; $expTables = [];
@@ -75,8 +194,8 @@ try {
         foreach ($o['tables'] as $t) { $expTables[$t] = true; }
     }
 
-    /* base tables the migrations alter */
-    $base = ['referral', 'users', 'encounter_main', 'upid_patients'];
+    /* base tables the migrations alter / e-transfer reads (not created by transfer SQL) */
+    $base = ['referral', 'users', 'encounter_main', 'upid_patients', 'patients', 'clientts', 'address', 'reference_hospital', 'reference_reasons', 'services'];
     $missingBase = array_values(array_filter($base, fn($t) => !isset($tablesHere[$t])));
 
     /* code files the guide lists for a site deploy */
@@ -212,14 +331,27 @@ try {
         }
     }
 
-    if ($missingBase)                          { $state = 'blocked'; }
-    elseif ($missCols || $missTables)          { $state = 'migrate'; }
-    else                                       { $state = 'ready'; }
-
-    $allCols = []; foreach (array_merge(
+    $allCols = [];
+    foreach (array_merge(
         glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [],
         glob($ROOT . '/db/migrations/2026_10_30_referral_receiving_service.sql') ?: []
-    ) as $f) { foreach (et_migration_objects($f)['columns'] as $x) { $allCols[$x[0] . '.' . $x[1]] = true; } }
+    ) as $f) {
+        foreach (et_migration_objects($f)['columns'] as $x) {
+            $allCols[$x[0] . '.' . $x[1]] = true;
+        }
+    }
+    $fixableTables = ['referral_feedback', 'referral_feedback_treatment', 'rhie_upload_sync_log'];
+    $unfixableTables = array_values(array_diff($dbCheckupMissingTables, $fixableTables));
+    $migratableCheckupCols = array_values(array_filter($dbCheckupMissingColumns, fn($k) => isset($allCols[$k])));
+    $coreMissingCols = array_values(array_diff($dbCheckupMissingColumns, $migratableCheckupCols));
+
+    if ($missingBase || $unfixableTables || $coreMissingCols) {
+        $state = 'blocked';
+    } elseif ($missCols || $missTables || $dbCheckupMissingTables || $migratableCheckupCols) {
+        $state = 'migrate';
+    } else {
+        $state = 'ready';
+    }
 
     echo json_encode([
         'ok'         => true,
@@ -229,6 +361,7 @@ try {
         'state'      => $state,
         'columns'    => ['expected' => count($allCols), 'present' => count($allCols) - count($missCols), 'missing' => array_keys($missCols)],
         'tables'     => ['expected' => count($expTables), 'present' => count($expTables) - count($missTables), 'missing' => array_keys($missTables)],
+        'db_checkup' => $dbCheckup,
         'migrations' => $migs,
         'missing_base' => $missingBase,
         'files'      => ['expected' => count($files), 'missing' => $missingFiles],

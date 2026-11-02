@@ -190,7 +190,8 @@ $bootErrorText = [
 
         <div class="row">
           <?php foreach ([
-            ['db', 'Database', 'fa-server'], ['schema', 'New columns', 'fa-columns'], ['tables', 'New tables', 'fa-table'],
+            ['db', 'Database', 'fa-server'], ['checkup', 'DB checkup', 'fa-database'],
+            ['schema', 'New columns', 'fa-columns'], ['tables', 'New tables', 'fa-table'],
             ['migr', 'Migrations', 'fa-list-ol'], ['transfers', 'Transfers', 'fa-ambulance'], ['hie', 'Sent to HIE', 'fa-cloud-upload-alt'],
             ['policy', 'Upload mode', 'fa-route'],
           ] as [$k, $label, $icon]): ?>
@@ -310,6 +311,37 @@ $bootErrorText = [
       </div>
     </div>
 
+    <!-- ============ database checkup ============ -->
+    <div class="card shadow mb-3" id="et-db-checkup-card">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-database"></i> Database checkup</h5>
+        <span id="et-db-checkup-summary" class="small text-muted">—</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="px-3 pt-3 pb-1">
+          <p class="small text-muted mb-2">
+            Every table and column e-transfer needs. Missing transfer columns can be added with Setup all.
+            Missing core Medisoft tables must be restored from a database backup.
+          </p>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm checks mb-0" id="et-db-checkup">
+            <thead>
+              <tr>
+                <th>Object</th>
+                <th>Status</th>
+                <th>Note</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="et-db-checkup-body">
+              <tr><td colspan="4" class="text-muted">Checking&hellip;</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- ============ what to fix ============ -->
     <div class="card shadow mb-3">
       <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-tools"></i> What to fix</h5></div>
@@ -420,6 +452,63 @@ $bootErrorText = [
     function list(a) { return a.slice(0, 6).join(', ') + (a.length > 6 ? ' +' + (a.length - 6) + ' more' : ''); }
     function n(v) { return Number(v || 0).toLocaleString(); }
 
+    function renderDbCheckup(s) {
+      var body = document.getElementById('et-db-checkup-body');
+      var sumEl = document.getElementById('et-db-checkup-summary');
+      var cup = s.db_checkup || null;
+      if (!body) return;
+      if (!cup) {
+        body.innerHTML = '<tr><td colspan="3" class="text-danger">Database checkup was not returned by summary.php</td></tr>';
+        if (sumEl) sumEl.textContent = 'unavailable';
+        return;
+      }
+      var rows = [];
+      (cup.tables.items || []).forEach(function (t) {
+        rows.push({
+          label: 'table ' + t.table,
+          ok: !!t.present,
+          note: t.present ? esc(t.why || '') : (t.fixable ? 'missing — Setup all / migrate can create it' : 'missing — restore Medisoft base tables'),
+          fixable: !!t.fixable && !t.present,
+        });
+      });
+      var presentCols = cup.columns.present || 0;
+      var expectedCols = cup.columns.expected || 0;
+      var colItems = cup.columns.items || [];
+      var missingColItems = colItems.filter(function (c) { return !c.present; });
+      if (missingColItems.length === 0) {
+        rows.push({
+          label: 'required columns',
+          ok: true,
+          note: presentCols + ' / ' + expectedCols + ' present',
+          fixable: false,
+        });
+      } else {
+        missingColItems.forEach(function (c) {
+          rows.push({
+            label: c.key,
+            ok: false,
+            note: c.fixable ? 'column missing — Setup all can add it' : 'column missing — restore from a Medisoft backup',
+            fixable: !!c.fixable,
+          });
+        });
+      }
+      body.innerHTML = rows.map(function (r) {
+        var ic = r.ok ? 'fa-check-circle text-success' : 'fa-times-circle text-danger';
+        var st = r.ok ? 'present' : 'missing';
+        var fix = (!r.ok && r.fixable) ? fixCell('todo', { action: 'migrate' }) : '';
+        return '<tr><td><i class="fas ' + ic + '"></i> ' + esc(r.label) + '</td><td>' + st + '</td><td class="et-detail">' + r.note + '</td><td class="et-fix-cell">' + fix + '</td></tr>';
+      }).join('');
+      if (sumEl) {
+        sumEl.textContent = cup.ok
+          ? (cup.tables.present + ' tables · ' + cup.columns.present + ' columns')
+          : ((cup.tables.missing.length || 0) + ' table(s), ' + (cup.columns.missing.length || 0) + ' column(s) missing');
+        sumEl.className = 'small ' + (cup.ok ? 'text-success' : 'text-danger');
+      }
+      tile('checkup', cup.ok ? 'ok' : 'bad',
+        cup.tables.present + '/' + cup.tables.expected,
+        cup.ok ? 'all columns OK' : ((cup.columns.missing.length || 0) + ' col missing'));
+    }
+
     function renderWizard(setupStatus, summary) {
       var steps = (setupStatus && setupStatus.steps) || [];
       if (!steps.length) {
@@ -477,6 +566,7 @@ $bootErrorText = [
       document.getElementById('et-nofix').classList.remove('d-none');
 
       tile('db', 'ok', '<span style="font-size:16px">' + esc(s.database) + '</span>', 'MySQL ' + esc(String(s.mysql).split('-')[0]));
+      renderDbCheckup(s);
       var c = s.columns, t = s.tables, done = s.migrations.filter(function (m) { return m.done; }).length;
       tile('schema', c.missing.length ? 'mid' : 'ok', c.present + ' / ' + c.expected, c.missing.length ? c.missing.length + ' missing' : 'all added');
       tile('tables', t.missing.length ? 'mid' : 'ok', t.present + ' / ' + t.expected, t.missing.length ? esc(t.missing.join(', ')) : 'all created');
@@ -494,6 +584,24 @@ $bootErrorText = [
       else tile('policy', 'wait', '&hellip;', 'checking');
 
       /* checks + fixes from the database */
+      var cup = s.db_checkup || null;
+      if (cup) {
+        var cupFixable = (cup.tables.items || []).some(function (t) { return !t.present && t.fixable; })
+          || (cup.columns.items || []).some(function (c) { return !c.present && c.fixable; });
+        check(cup.ok ? 'done' : 'todo', 'Database checkup',
+          cup.tables.present + '/' + cup.tables.expected + ' tables · ' + cup.columns.present + '/' + cup.columns.expected + ' columns'
+          + (cup.ok ? '' : ' · missing: ' + esc(list([].concat(cup.tables.missing || [], cup.columns.missing || [])))),
+          cup.ok ? null : (cupFixable ? { action: 'migrate' } : { action: 'note', text: 'A required Medisoft table or column is missing. Restore it from a database backup, then Refresh.' }));
+        if (!cup.ok) {
+          if ((cup.tables.missing || []).length) {
+            fix('todo', '<strong>Required tables missing:</strong> ' + esc(list(cup.tables.missing)) + '. Setup all can create transfer feedback / sync-log tables; restore the others from a Medisoft backup.');
+          }
+          if ((cup.columns.missing || []).length) {
+            var colFix = cupFixable ? ' Click Setup all (safe) to apply the transfer migrations.' : ' Restore from a Medisoft backup.';
+            fix('todo', '<strong>Required columns missing:</strong> ' + esc(list(cup.columns.missing)) + '.', colFix);
+          }
+        }
+      }
       s.migrations.forEach(function (m) {
         check(m.done ? 'done' : 'todo', m.file.replace(/\.sql$/, ''), m.done ? 'applied' : 'missing: ' + esc(list(m.missing)), m.done ? null : { action: 'migrate' });
       });
