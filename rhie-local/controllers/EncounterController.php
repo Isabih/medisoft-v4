@@ -550,7 +550,7 @@ class EncounterController
         JOIN upid_patients u ON vs.patient_id = u.patient_id
         {$referralJoin}
         WHERE vs.vital_id = 9
-        AND vs.rhie_status = 0
+        {$this->andPendingRhieStatus('vs', 'vital_sign')}
         AND vs.date BETWEEN ? AND CURRENT_DATE()
         AND u.upid NOT LIKE 'UP%'
 
@@ -605,7 +605,9 @@ class EncounterController
     FROM vital_sign vs 
     JOIN upid_patients u ON vs.patient_id = u.patient_id 
     {$referralJoin}
-    WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30) AND vs.rhie_status = 0 AND vs.date BETWEEN ? AND CURRENT_DATE()
+    WHERE vs.vital_id IN (1,2,3,8,9,11,12,20,27,28,29,30)
+    {$this->andPendingRhieStatus('vs', 'vital_sign')}
+    AND vs.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
@@ -678,7 +680,9 @@ class EncounterController
     JOIN upid_patients u ON dc.client_id = u.patient_id 
     INNER JOIN diags d ON dc.diag_id = d.id 
     " . RhieReferralScope::joinReferral('dc.client_id') . "
-    WHERE dc.rhie_status = 0 AND reference_reason IS NULL AND dc.date BETWEEN ? AND CURRENT_DATE()
+    WHERE reference_reason IS NULL
+    " . $this->andPendingRhieStatus('dc', 'diag_client') . "
+    AND dc.date BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ) 
     SELECT upid, client_id, source_id, source_date, diagnosis
@@ -745,7 +749,8 @@ class EncounterController
             INNER JOIN acts a ON o.item = a.act_id
             JOIN upid_patients u ON o.client_id = u.patient_id
             {$referralJoin}
-            WHERE o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
+            WHERE o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0 AND o.type = 'laboratoire'
+            {$this->andPendingRhieStatus('o', 'orders')}
             AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
@@ -794,7 +799,8 @@ class EncounterController
             FROM lab_results l
             JOIN upid_patients u ON l.client_id = u.patient_id
             {$referralJoin}
-            WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
+            WHERE l.date BETWEEN ? AND CURRENT_DATE()
+            {$this->andPendingRhieStatus('l', 'lab_results')}
             AND u.upid NOT LIKE 'UP%'
             ORDER BY l.date, l.client_id, l.time";
     $stmt = $this->db->prepare($sql);
@@ -843,7 +849,8 @@ class EncounterController
             FROM orders o
             JOIN upid_patients u ON o.client_id = u.client_id
             {$referralJoin}
-            WHERE o.type = ? AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
+            WHERE o.type = ? AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
+            {$this->andPendingRhieStatus('o', 'orders')}
             AND u.upid NOT LIKE 'UP%'
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
@@ -892,7 +899,9 @@ class EncounterController
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
     {$referralJoin}
-    WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21) AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    WHERE nc.vitael_id IN (1,2,3,5,11,12,13,15,17,20,21)
+    {$this->andPendingRhieStatus('nc', 'ncds')}
+    AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
@@ -952,7 +961,9 @@ class EncounterController
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
     {$referralJoin}
-    WHERE nc.vitael_id =18 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    WHERE nc.vitael_id =18
+    {$this->andPendingRhieStatus('nc', 'ncds')}
+    AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
@@ -1012,7 +1023,9 @@ class EncounterController
     FROM ncds nc 
     JOIN upid_patients u ON nc.client_id = u.client_id 
     {$referralJoin}
-    WHERE nc.vitael_id =19 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
+    WHERE nc.vitael_id =19
+    {$this->andPendingRhieStatus('nc', 'ncds')}
+    AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE()
     AND u.upid NOT LIKE 'UP%'
     ";
     $stmt = $this->db->prepare($sql);
@@ -1078,7 +1091,8 @@ class EncounterController
     FROM referral dc 
     JOIN upid_patients u ON dc.client_id = u.patient_id
     {$referralJoin}
-    WHERE dc.rhie_status = 0 AND dc.referral_reason_id IS NOT NULL
+    WHERE dc.referral_reason_id IS NOT NULL
+    {$this->andPendingRhieStatus('dc', 'referral')}
       AND DATE(dc.referral_date) BETWEEN ? AND CURRENT_DATE()
       AND dc.deleted = 0
       {$minDateSql}
@@ -1215,15 +1229,41 @@ class EncounterController
     return ['ok' => true, 'created' => true, 'reason' => null];
   }
 
-  private function clienttsHasDeletedColumn(): bool
+  private function columnExists(string $table, string $column): bool
   {
+    static $cache = [];
+    $key = $table . '.' . $column;
+    if (array_key_exists($key, $cache)) {
+      return $cache[$key];
+    }
+
     $stmt = $this->db->prepare(
       'SELECT COUNT(*) FROM information_schema.columns
        WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?'
     );
-    $stmt->execute(['clientts', 'deleted']);
+    $stmt->execute([$table, $column]);
+    $cache[$key] = (int) $stmt->fetchColumn() > 0;
 
-    return (int) $stmt->fetchColumn() > 0;
+    return $cache[$key];
+  }
+
+  private function clienttsHasDeletedColumn(): bool
+  {
+    return $this->columnExists('clientts', 'deleted');
+  }
+
+  /**
+   * Optional pending filter for legacy clinical source tables.
+   * Older site schemas may lack rhie_status on vital_sign / diag_client / etc.
+   * Dedup still happens via encounter_patients checks.
+   */
+  private function andPendingRhieStatus(string $alias, string $table): string
+  {
+    if (!$this->columnExists($table, 'rhie_status')) {
+      return '';
+    }
+
+    return " AND {$alias}.rhie_status = 0";
   }
 
   public function ensureReferralEncounterForClient(int $clientId, string $date, ?int $referralId = null): array

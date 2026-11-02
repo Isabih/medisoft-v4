@@ -22,6 +22,20 @@ $database = new Database();
 $pdo = $database->connect();
 $controller = new EncounterController($pdo);
 
+$clinicalFailures = 0;
+
+$runClinical = static function (string $label, callable $fn) use (&$clinicalFailures): void {
+    echo "🔸 Generating {$label}..." . PHP_EOL;
+    try {
+        $fn();
+        echo "✅ {$label}: done" . PHP_EOL;
+    } catch (Throwable $e) {
+        $clinicalFailures++;
+        echo "⚠️ {$label}: skipped — " . $e->getMessage() . PHP_EOL;
+        error_log('[generate_encounters] ' . $label . ': ' . $e->getMessage());
+    }
+};
+
 echo "🟡 Starting batch encounter generation from {$startDate}..." . PHP_EOL;
 
 echo "🔸 Generating visit encounters (same-day referral + clientts)..." . PHP_EOL;
@@ -31,10 +45,6 @@ echo "✅ Visit: done"
     . ", already=" . ($visitResult['already_exists'] ?? 0)
     . ", processed=" . ($visitResult['processed'] ?? 0) . ")"
     . PHP_EOL;
-
-// echo "🔸 Generating E-TRANSFER encounters..." . PHP_EOL;
-// $etransferResult = $controller->generateEncountersTransfer($startDate);
-// echo "✅ E-TRANSFER: " . ($etransferResult['message'] ?? 'done') . PHP_EOL;
 
 echo "🔸 Generating FULL_E_TRANSFER encounters (same-day visit + diagnosis + vitals)..." . PHP_EOL;
 $fullTransferResult = $controller->generateEncountersFullTransfer($startDate);
@@ -47,35 +57,39 @@ echo "✅ FULL_E_TRANSFER: done"
     . ", processed=" . ($fullTransferResult['processed'] ?? 0) . ")"
     . PHP_EOL;
 
-echo "🔸 Generating referral encounter_patients..." . PHP_EOL;
-$controller->generateReferralEncounters($startDate);
-echo "✅ Referral: done" . PHP_EOL;
+$runClinical('referral encounter_patients', static function () use ($controller, $startDate) {
+    $controller->generateReferralEncounters($startDate);
+});
 
-echo "🔸 Generating Complaint encounters..." . PHP_EOL;
-$controller->generateComplaintEncounters($startDate);
-echo "✅ Complaint: done" . PHP_EOL;
+$runClinical('Complaint encounters', static function () use ($controller, $startDate) {
+    $controller->generateComplaintEncounters($startDate);
+});
 
-echo "🔸 Generating Vital encounters..." . PHP_EOL;
-$controller->generateVitalSignEncounters($startDate);
-echo "✅ Vital Sign: done" . PHP_EOL;
+$runClinical('Vital encounters', static function () use ($controller, $startDate) {
+    $controller->generateVitalSignEncounters($startDate);
+});
 
-echo "🔸 Generating diag encounters..." . PHP_EOL;
-$controller->generateDiagEncounters($startDate);
-echo "✅ Diagnostic: done" . PHP_EOL;
+$runClinical('diag encounters', static function () use ($controller, $startDate) {
+    $controller->generateDiagEncounters($startDate);
+});
 
-echo "🔸 Generating lab request encounters..." . PHP_EOL;
-$controller->generateLabRequestEncounters($startDate);
-echo "✅ Lab Request: done" . PHP_EOL;
+$runClinical('lab request encounters', static function () use ($controller, $startDate) {
+    $controller->generateLabRequestEncounters($startDate);
+});
 
-echo "🔸 Generating lab encounters..." . PHP_EOL;
-$controller->generateLabEncounters($startDate);
-echo "✅ Lab: done" . PHP_EOL;
+$runClinical('lab encounters', static function () use ($controller, $startDate) {
+    $controller->generateLabEncounters($startDate);
+});
 
-echo "🔸 Generating medicine encounters..." . PHP_EOL;
-$controller->generateEncountersFromOrders($startDate, 'med', 'MEDICINE_ENCOUNTER');
-echo "✅ Medicine: done" . PHP_EOL;
+$runClinical('medicine encounters', static function () use ($controller, $startDate) {
+    $controller->generateEncountersFromOrders($startDate, 'med', 'MEDICINE_ENCOUNTER');
+});
 
-echo "🎉 All batch encounter generations complete." . PHP_EOL;
+if ($clinicalFailures > 0) {
+    echo "⚠️ All transfer staging complete; {$clinicalFailures} clinical step(s) had errors (non-fatal)." . PHP_EOL;
+} else {
+    echo "🎉 All batch encounter generations complete." . PHP_EOL;
+}
 
 if (defined('RHIE_BATCH_CHILD') && RHIE_BATCH_CHILD) {
     return;
