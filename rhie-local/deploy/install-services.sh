@@ -36,16 +36,29 @@ if [[ -f "${PROJECT_ROOT}/.env" ]] && ! grep -q '^RHIE_PROCESSING_START_DATE=' "
   grep '^RHIE_PROCESSING_START_DATE=' "${PROJECT_ROOT}/.env" >> "${ENV_DEST}" || true
 fi
 
-for unit in rhie-sync rhie-health rhie-monitor rhie-dashboard; do
+# shellcheck source=boot-units.sh
+source "${SCRIPT_DIR}/boot-units.sh"
+while IFS= read -r unit; do
+  [[ -z "${unit}" ]] && continue
+  src="${SYSTEMD_SRC}/${unit}.service"
+  if [[ "${unit}" == "medisoft-lampp" && ! -x /opt/lampp/lampp ]]; then
+    echo "Skip medisoft-lampp — /opt/lampp/lampp is not on this computer"
+    continue
+  fi
+  if [[ ! -f "${src}" ]]; then
+    echo "Skip ${unit} — missing ${src}" >&2
+    continue
+  fi
   dest="/etc/systemd/system/${unit}.service"
   sed \
     -e "s|/opt/lampp/htdocs/hie/medisoft|${PROJECT_ROOT}|g" \
+    -e "s|/opt/lampp/htdocs/hie/rhie-medisoft-v-2026|${PROJECT_ROOT}|g" \
     -e "s|/usr/bin/php|${PHP_BIN}|g" \
     -e "s|User=www-data|User=${SERVICE_USER}|g" \
     -e "s|Group=www-data|Group=${SERVICE_GROUP}|g" \
-    "${SYSTEMD_SRC}/${unit}.service" > "${dest}"
+    "${src}" > "${dest}"
   echo "Installed ${dest}"
-done
+done < <(rhie_boot_unit_names "${RHIE_ROOT}/config")
 
 if [[ -f "${SYSTEMD_SRC}/logrotate-rhie" ]]; then
   sed "s|/opt/lampp/htdocs/hie/medisoft|${PROJECT_ROOT}|g" \

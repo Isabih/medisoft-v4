@@ -10,6 +10,57 @@
 require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
 
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['boot_action'])) {
+    $bootRoot = dirname(__DIR__);
+    $bootLocal = $bootRoot . '/rhie-local/config/boot-services.local.txt';
+    $bootSystemd = $bootRoot . '/rhie-local/systemd';
+    $bootName = isset($_POST['service_name']) ? trim((string) $_POST['service_name']) : '';
+    $bootOk = (bool) preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $bootName);
+    $bootError = '';
+    if (!$bootOk) {
+        $bootError = 'bad';
+    } elseif ($_POST['boot_action'] === 'add') {
+        if (!is_file($bootSystemd . '/' . $bootName . '.service')) {
+            $bootError = 'missing';
+        } else {
+            $bootHave = false;
+            foreach (['boot-services.txt', 'boot-services.local.txt'] as $bootFile) {
+                $bootPath = $bootRoot . '/rhie-local/config/' . $bootFile;
+                if (!is_file($bootPath)) {
+                    continue;
+                }
+                foreach (file($bootPath, FILE_IGNORE_NEW_LINES) as $bootLine) {
+                    $bootLine = preg_replace('/\s+/', '', preg_replace('/#.*$/', '', (string) $bootLine));
+                    if ($bootLine === $bootName) {
+                        $bootHave = true;
+                    }
+                }
+            }
+            if (!$bootHave && file_put_contents($bootLocal, $bootName . PHP_EOL, FILE_APPEND | LOCK_EX) === false) {
+                $bootError = 'write';
+            }
+        }
+    } elseif ($_POST['boot_action'] === 'remove' && is_file($bootLocal)) {
+        $bootKeep = [];
+        foreach (file($bootLocal, FILE_IGNORE_NEW_LINES) as $bootLine) {
+            $bootTrim = preg_replace('/\s+/', '', preg_replace('/#.*$/', '', (string) $bootLine));
+            if ($bootTrim !== $bootName) {
+                $bootKeep[] = $bootLine;
+            }
+        }
+        $bootBody = count($bootKeep) ? implode(PHP_EOL, $bootKeep) . PHP_EOL : '';
+        if (file_put_contents($bootLocal, $bootBody, LOCK_EX) === false) {
+            $bootError = 'write';
+        }
+    }
+    $bootTo = 'settings/etransfer_deployment.php#boot';
+    if ($bootError !== '') {
+        $bootTo = 'settings/etransfer_deployment.php?boot_error=' . rawurlencode($bootError) . '#boot';
+    }
+    header('Location: ' . app_href($bootTo));
+    exit;
+}
+
 $hz_settings_page  = 'etransfer';
 $hz_settings_crumb = 'E-transfer Deployment';
 /* =============================================================================
@@ -46,6 +97,32 @@ $SETUP_ALL_SH = 'sudo bash ' . $DEPLOY . '/setup-etransfer.sh';
 $INSTALL = 'cd ' . $DEPLOY . ' && sudo RHIE_SERVICE_USER=' . $WEB_USER . ' RHIE_SERVICE_GROUP=' . $WEB_USER
          . ' RHIE_PHP_BINARY=' . $PHP_CLI . ' ./install-services.sh && sudo ./enable-services.sh';
 $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
+$BOOT    = $IS_WIN
+    ? $DEPLOY . DIRECTORY_SEPARATOR . 'install-boot-task.bat'
+    : 'sudo bash ' . $DEPLOY . '/enable-boot.sh';
+
+$bootNames = [];
+foreach (['boot-services.txt' => 'shared', 'boot-services.local.txt' => 'local'] as $bootFile => $bootKind) {
+    $bootPath = $ROOT . '/rhie-local/config/' . $bootFile;
+    if (!is_file($bootPath)) {
+        continue;
+    }
+    foreach (file($bootPath, FILE_IGNORE_NEW_LINES) as $bootLine) {
+        $bootLine = preg_replace('/\s+/', '', preg_replace('/#.*$/', '', (string) $bootLine));
+        if ($bootLine === '' || !preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/', $bootLine)) {
+            continue;
+        }
+        if (!isset($bootNames[$bootLine])) {
+            $bootNames[$bootLine] = $bootKind;
+        }
+    }
+}
+$bootError = isset($_GET['boot_error']) ? (string) $_GET['boot_error'] : '';
+$bootErrorText = [
+    'bad' => 'Use a service name made of letters, numbers, dots, and dashes.',
+    'missing' => 'That service file is not in rhie-local/systemd yet. Add name.service there first, then add the name here.',
+    'write' => 'This page could not write rhie-local/config/boot-services.local.txt. Create that file on the server and make it writable by Apache.',
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -166,11 +243,60 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
                   <code class="cmd"><?= $e($SETUP_ALL_SH) ?></code>
                   <button type="button" class="btn btn-sm btn-link p-0 et-copy">copy</button>
                 </div>
-                <p class="small text-muted mb-0">Run Way 1 first so migrations have a database backup, then this command for services only.</p>
+                <p class="small text-muted mb-0">Run Way 1 first so migrations have a database backup, then this command for services. The boot command below also starts XAMPP and the sync services when the computer turns on.</p>
               <?php endif; ?>
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div class="card shadow mb-3" id="boot">
+      <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-power-off"></i> Start again when the computer turns on</h5>
+      </div>
+      <div class="card-body">
+        <p class="mb-2">
+          Turning the computer off stops Apache, MySQL, and the sync services.
+          Run this command once. After that they start by themselves at the next power-on.
+        </p>
+        <?php if ($bootError !== '' && isset($bootErrorText[$bootError])): ?>
+          <div class="alert alert-warning"><?= $e($bootErrorText[$bootError]) ?></div>
+        <?php endif; ?>
+        <div class="mb-3">
+          <code class="cmd"><?= $e($BOOT) ?></code>
+          <button type="button" class="btn btn-sm btn-link p-0 et-copy">copy</button>
+        </div>
+        <?php if ($IS_WIN): ?>
+          <p class="small text-muted mb-0">Right-click that file and choose Run as administrator.</p>
+        <?php else: ?>
+          <p class="mb-2"><strong>Services on this list</strong></p>
+          <ul class="mb-3 pl-3">
+            <?php foreach ($bootNames as $bootName => $bootKind): ?>
+              <li class="mb-1">
+                <code><?= $e($bootName) ?></code>
+                <?php if ($bootKind === 'local'): ?>
+                  <span class="small text-muted">added on this server</span>
+                  <form method="post" action="settings/etransfer_deployment.php#boot" class="d-inline">
+                    <input type="hidden" name="boot_action" value="remove">
+                    <input type="hidden" name="service_name" value="<?= $e($bootName) ?>">
+                    <button type="submit" class="btn btn-sm btn-link p-0">Remove</button>
+                  </form>
+                <?php endif; ?>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+          <form method="post" action="settings/etransfer_deployment.php#boot" class="form-inline">
+            <label class="mr-2 mb-2" for="boot-service-name">Add a service</label>
+            <input id="boot-service-name" name="service_name" class="form-control form-control-sm mr-2 mb-2" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,63}" placeholder="service name">
+            <input type="hidden" name="boot_action" value="add">
+            <button type="submit" class="btn btn-sm btn-outline-primary mb-2">Add</button>
+          </form>
+          <p class="small text-muted mb-0">
+            The name must match a file <code>rhie-local/systemd/name.service</code>.
+            Run the command above again after adding a name.
+          </p>
+        <?php endif; ?>
       </div>
     </div>
 
@@ -240,6 +366,7 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
     var PAYLOAD_TEST = 'rhie-local/scripts/test_transfer_details_payload.php';
     var IS_WIN = <?= $IS_WIN ? 'true' : 'false' ?>;
     var CMD = { setupAll: <?= json_encode($SETUP_ALL_SH) ?>, install: <?= json_encode($INSTALL) ?>, restart: <?= json_encode($RESTART) ?>,
+                boot: <?= json_encode($BOOT) ?>,
                 medisoftEnv: <?= json_encode(
                     '(grep -q "^RHIE_TRANSFER_REQUIRE_VISIT=" ' . $ROOT . '/.env 2>/dev/null && sed -i.bak "s/^RHIE_TRANSFER_REQUIRE_VISIT=.*/RHIE_TRANSFER_REQUIRE_VISIT=0/" ' . $ROOT . '/.env) || echo "RHIE_TRANSFER_REQUIRE_VISIT=0" >> ' . $ROOT . '/.env; '
                     . '(grep -q "^RHIE_TRANSFER_INCLUDE_PARTOF=" ' . $ROOT . '/.env 2>/dev/null && sed -i.bak "s/^RHIE_TRANSFER_INCLUDE_PARTOF=.*/RHIE_TRANSFER_INCLUDE_PARTOF=1/" ' . $ROOT . '/.env) || echo "RHIE_TRANSFER_INCLUDE_PARTOF=1" >> ' . $ROOT . '/.env'
@@ -383,12 +510,31 @@ $RESTART = 'sudo ' . $DEPLOY . '/restart-services.sh';
         else if (!tp.env_has_require_visit && tp.project_env) fix('warn', '<strong>Pin independent mode in .env</strong> so it survives restarts:', cmd(CMD.medisoftEnv));
       }
 
+      var cfg = s.config || {};
+      check(cfg.hie_credentials ? 'done' : 'todo', 'HIE credentials', cfg.hie_credentials ? 'config/hie.php has URL, username, and password' : 'config/hie.php is missing a URL, username, or password');
+      check(cfg.env_require_visit_off ? 'done' : 'todo', 'RHIE_TRANSFER_REQUIRE_VISIT', cfg.env_require_visit_off ? '0 — independent transfer' : 'not set to 0');
+      check(cfg.env_partof_on ? 'done' : 'todo', 'RHIE_TRANSFER_INCLUDE_PARTOF', cfg.env_partof_on ? 'on' : 'not set to 1');
+      check(cfg.full_transfer_independent && cfg.full_transfer_partof ? 'done' : 'warn', 'full_transfer.php', (cfg.full_transfer_independent ? 'visit not required' : 'visit still required') + ' · partOf ' + (cfg.full_transfer_partof ? 'on' : 'off'));
+      check(cfg.receiving_services_file ? 'done' : 'todo', 'Receiving service list', cfg.receiving_services_file ? 'transfert/config/receiving_services.php' : 'list file missing');
+      check(cfg.receiving_service_column ? 'done' : 'todo', 'referral.receiving_service', cfg.receiving_service_column ? 'column is in the database' : 'column missing — Setup all applies the migration');
+      check(cfg.hearts360_form ? 'done' : 'todo', 'Hearts360 referral form', cfg.hearts360_form ? 'care setting and receiving service are on the form' : 'the Hearts360 form is missing care setting or receiving service');
+      check(cfg.referral_form ? 'done' : 'todo', 'Transfer referral form', cfg.referral_form ? 'receiving service select is on the form' : 'transfert/referral.php is missing the receiving service select');
+      if (!cfg.hie_credentials) fix('todo', '<strong>HIE credentials are not set</strong> in <code>config/hie.php</code>.');
+      if (!cfg.env_require_visit_off || !cfg.env_partof_on) fix('todo', '<strong>Transfer flags are not set in .env.</strong> Click Setup all (safe).', cmd(CMD.medisoftEnv));
+      if (!cfg.receiving_service_column) fix('todo', '<strong>The receiving service column is missing.</strong> Click Setup all (safe) so the migration runs.');
+      if (!cfg.receiving_services_file || !cfg.hearts360_form || !cfg.referral_form) fix('todo', '<strong>A transfer form or the receiving-service list is missing</strong> from this copy of the system.');
+
       if (!IS_WIN && s.server) {
         var units = s.server.units || {}, missing = Object.keys(units).filter(function (u) { return !units[u]; });
         check(missing.length ? 'todo' : 'done', 'Sync services installed', missing.length ? 'not installed: ' + esc(missing.join(', ')) : 'rhie-sync, rhie-health, rhie-monitor, rhie-dashboard');
         check(s.server.env ? 'done' : 'todo', '/etc/rhie/rhie.env', s.server.env ? 'present' : 'missing');
         check(s.server.logs_dir ? (s.server.logs_writable ? 'done' : 'warn') : 'todo', 'rhie-local/logs folder',
               s.server.logs_dir ? (s.server.logs_writable ? 'present and writable' : 'present but the web server cannot write to it') : 'missing - the services cannot start without it');
+        var bootOk = !!s.server.boot_enabled && (!s.server.lampp_present || !!s.server.lampp_boot);
+        check(bootOk ? 'done' : 'todo', 'Starts after power on', bootOk
+          ? 'XAMPP and the sync services start when the computer turns on'
+          : 'Not yet — run the boot command on this page');
+        if (!bootOk) fix('todo', '<strong>Services do not start when the computer turns on.</strong>', cmd(CMD.boot));
         if (missing.length) fix('todo', '<strong>Sync services are not installed</strong> - transfers are never sent to HIE by themselves. Run once on the server:', cmd(CMD.install));
         else if (!s.server.logs_dir) fix('todo', '<strong>The sync services cannot start:</strong> the rhie-local/logs folder is missing (a fresh git clone does not carry it). Re-run the installer - it creates the folder and points the services at XAMPP\'s PHP and user:', cmd(CMD.install));
         else if (!s.server.env) fix('todo', '<strong>/etc/rhie/rhie.env is missing</strong> - create it, then edit it:', cmd(CMD.env));

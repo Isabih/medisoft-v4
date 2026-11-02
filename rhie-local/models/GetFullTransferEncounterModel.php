@@ -457,6 +457,7 @@ final class GetFullTransferEncounterModel
         $vehicleRegCol = $this->referralCol('vehicle_registration');
         $transportCommentsCol = $this->referralCol('transport_comments');
         $recordedByCol = $this->referralCol('recorded_by');
+        $receivingServiceCol = $this->referralCol('receiving_service');
         $providerJoin = $this->columnExists('referral', 'provider_facility_id')
             ? 'LEFT JOIN reference_hospital pf ON pf.id = r.provider_facility_id'
             : 'LEFT JOIN reference_hospital pf ON 1 = 0';
@@ -492,6 +493,7 @@ final class GetFullTransferEncounterModel
                     {$vehicleRegCol},
                     {$transportCommentsCol},
                     {$recordedByCol},
+                    {$receivingServiceCol},
                     r.referral_status,
                     r.caregiver_id,
                     pf.name AS provider_facility_name,

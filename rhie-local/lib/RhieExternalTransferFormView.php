@@ -145,9 +145,8 @@ final class RhieExternalTransferFormView
             ),
             'receiving_facility' => (string) ($payload['hospitalization']['destination']['display'] ?? ''),
             'receiving_service' => (string) (
-                $payload['serviceType']['coding'][0]['display']
-                ?? self::extString($ext, 'receiving-department')
-                ?? ''
+                self::extString($ext, 'receiving-department')
+                ?: ($payload['serviceType']['coding'][0]['display'] ?? '')
             ),
             'staff_contacted' => $clinicianName,
             'staff_phone' => $clinicianPhone,
