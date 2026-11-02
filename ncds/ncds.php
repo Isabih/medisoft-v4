@@ -441,7 +441,7 @@ function submitTransferReason() {
             if (response.status === 'success') {
                 alert('Patient transferred successfully!');
                 $('#internalOrientationModal').modal('hide');
-                window.location.href = '../opd/internal-transfer.php?client_id=<?= $code ?>&date=<?= $date ?>';
+                location.reload();   // 2 Nov 2026: the old target opd/internal-transfer.php does not exist (404 after a successful transfer)
             } else {
                 alert('Transfer failed: ' + response.message);
             }
@@ -452,4 +452,4 @@ function submitTransferReason() {
 }
 </script>
 
-</html>
+</html>

@@ -108,10 +108,10 @@ $use_id = getNurseByDiagnosticID($client_id);
                             $transfer_query = "SELECT it.transfer_reason, s.service as from_service 
 												FROM internal_transfers it 
 												LEFT JOIN services s ON it.from_service_id = s.id 
-												WHERE it.client_id = ?  
-												ORDER BY it.created_at DESC LIMIT 1";
+												WHERE it.client_id = ? AND it.transfer_date = ? AND it.to_service_id = ?
+												ORDER BY it.created_at DESC, it.id DESC LIMIT 1";   // this visit's transfer to this service (2 Nov 2026)
                             $stmt = $pdo->prepare($transfer_query);
-                            $stmt->execute([$code]);
+                            $stmt->execute([$code, $date, (int) $service]);
                             $transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
 
                             if ($transfer_row) {
@@ -3073,4 +3073,4 @@ function submitTransferReason() {
 }
 </script>
 
-</html>
+</html>

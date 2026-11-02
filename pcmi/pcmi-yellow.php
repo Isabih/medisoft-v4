@@ -184,9 +184,9 @@ function yellow_check_box($date, $code, $checked, $disabled)
                             $hz_tq = $dbh->prepare("SELECT it.transfer_reason, s.service AS from_service
                                                     FROM internal_transfers it
                                                     LEFT JOIN services s ON it.from_service_id = s.id
-                                                    WHERE it.client_id = ?
-                                                    ORDER BY it.created_at DESC LIMIT 1");
-                            $hz_tq->execute([$code]);
+                                                    WHERE it.client_id = ? AND it.transfer_date = ? AND it.to_service_id = ?
+                                                    ORDER BY it.created_at DESC, it.id DESC LIMIT 1");   /* this visit's transfer to this service (2 Nov 2026) */
+                            $hz_tq->execute([$code, $date, (int) $service]);
                             $transfer_row = $hz_tq->fetch(PDO::FETCH_ASSOC);
                             if ($transfer_row) {
                                 echo '<div class="hz-patient-alert"><strong>Transfer information:</strong> ';
@@ -1568,4 +1568,4 @@ function yellow_check_box($date, $code, $checked, $disabled)
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-</html>
+</html>

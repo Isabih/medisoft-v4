@@ -29,9 +29,10 @@ error_reporting(E_ALL);
 	$percentage = $_SESSION['percentage'];
 
 	error_reporting(E_ERROR | E_PARSE);
-	$date = $_GET['date'];
-	$id = $_GET['client_id'];
-	$vn = $_GET['vn'];
+	/* 2 Nov 2026: $id, $date and $vn are put straight into ~50 queries below, so accept only what they should be */
+	$date = (isset($_GET['date']) && is_string($_GET['date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['date'])) ? $_GET['date'] : '0000-00-00';
+	$id = (string) (int) ($_GET['client_id'] ?? 0);
+	$vn = isset($_GET['vn']) ? preg_replace('/[^A-Za-z0-9._\-]/', '', (string) $_GET['vn']) : '';
 	$section = "SELECT date,voucher_rssb,service FROM orders WHERE client_id='$id' AND date='$date'  /*AND service = '$service' */ ORDER BY time ASC LIMIT 1"; // get the location 
 	$retval = mysqli_query($link, $section);
 	if (!$retval) {
@@ -1717,4 +1718,4 @@ mysqli_stmt_close($stmt);
 			c.style.display = 'none'
 		}
 	});
-</script>
+</script>
