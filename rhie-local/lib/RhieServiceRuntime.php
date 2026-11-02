@@ -123,6 +123,11 @@ final class RhieServiceRuntime
         }
 
         while ($seconds > 0 && !$this->shouldShutdown()) {
+            if ($this->consumeRunNowNudge()) {
+                $this->log('info', 'Run-now nudge received — starting next cycle early');
+                break;
+            }
+
             $chunk = min(2, $seconds);
             sleep($chunk);
             $seconds -= $chunk;
@@ -132,6 +137,35 @@ final class RhieServiceRuntime
             }
             $this->heartbeat(['phase' => $hiePaused ? 'paused' : 'waiting']);
         }
+    }
+
+    public function runNowNudgePath(): string
+    {
+        $dir = rtrim((string) ($this->config['state_dir'] ?? (dirname(__DIR__) . '/logs/service_state')), '/');
+
+        return $dir . '/' . $this->serviceName . '.run_now';
+    }
+
+    public function requestRunNow(): bool
+    {
+        $path = $this->runNowNudgePath();
+        $dir = dirname($path);
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
+            return false;
+        }
+
+        return @file_put_contents($path, date('c') . "\n") !== false;
+    }
+
+    private function consumeRunNowNudge(): bool
+    {
+        $path = $this->runNowNudgePath();
+        if (!is_file($path)) {
+            return false;
+        }
+        @unlink($path);
+
+        return true;
     }
 
     /**

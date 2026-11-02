@@ -650,10 +650,15 @@ final class UploadManagerController
         }
 
         if ($this->pidAlive($pid)) {
+            // Do not leave a stale "failed" banner: nudge the waiting daemon to cycle now
+            // (picks up newly deployed PHP without needing sudo restart).
+            $nudged = $this->nudgeSyncRunNow();
             return [
                 'success' => true,
-                'message' => 'Sync service is already running (pid ' . $pid . ') — run allow-web-control.sh to manage all services',
-                'method' => 'already_running',
+                'message' => $nudged
+                    ? 'Sync already running (pid ' . $pid . ') — requested an immediate cycle'
+                    : 'Sync already running (pid ' . $pid . ') — run allow-web-control.sh for full restart',
+                'method' => $nudged ? 'nudge_run_now' : 'already_running',
                 'pid' => $pid,
             ];
         }
@@ -1022,6 +1027,17 @@ final class UploadManagerController
         }
 
         return false;
+    }
+
+    private function nudgeSyncRunNow(): bool
+    {
+        $dir = rtrim((string) ($this->servicesConfig['state_dir'] ?? (dirname(__DIR__) . '/logs/service_state')), '/');
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
+            return false;
+        }
+        $path = $dir . '/rhie-sync.run_now';
+
+        return @file_put_contents($path, date('c') . "\n") !== false;
     }
 
     /**
