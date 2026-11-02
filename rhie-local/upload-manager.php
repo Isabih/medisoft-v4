@@ -43,6 +43,8 @@ $umJsVer = @filemtime(__DIR__ . '/assets/js/upload-manager.js') ?: time();
       <div class="um-card bridge gap"><span class="um-card-label">Not staged yet</span><strong id="cNotStaged">—</strong></div>
       <div class="um-card"><span class="um-card-label">HIE queue</span><strong id="cTotal">—</strong></div>
       <div class="um-card ok"><span class="um-card-label">Uploaded</span><strong id="cUploaded">—</strong></div>
+      <div class="um-card timing"><span class="um-card-label">Avg time to HIE</span><strong id="cAvgUpload">—</strong></div>
+      <div class="um-card timing"><span class="um-card-label">Fastest / Slowest</span><strong id="cMinMaxUpload">—</strong></div>
       <div class="um-card pending"><span class="um-card-label">Pending</span><strong id="cPending">—</strong></div>
       <div class="um-card error"><span class="um-card-label">Error</span><strong id="cError">—</strong></div>
       <div class="um-card dirty"><span class="um-card-label">Needs resync</span><strong id="cDirty">—</strong></div>
@@ -112,15 +114,21 @@ $umJsVer = @filemtime(__DIR__ . '/assets/js/upload-manager.js') ?: time();
               <th>Patient</th>
               <th>Transfer ID</th>
               <th>Status</th>
+              <th>Time to HIE</th>
               <th>Last action</th>
               <th>Cause</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody id="queueBody">
-            <tr><td colspan="7">Loading…</td></tr>
+            <tr><td colspan="8">Loading…</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="um-pager" id="queuePager" hidden>
+        <button type="button" class="um-btn sm" id="btnPagePrev">Prev</button>
+        <span id="queuePageLabel">Page 1</span>
+        <button type="button" class="um-btn sm" id="btnPageNext">Next</button>
       </div>
     </section>
 

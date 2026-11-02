@@ -44,10 +44,22 @@ try {
                 'from'   => $_GET['from'] ?? ($input['from'] ?? ''),
                 'to'     => $_GET['to'] ?? ($input['to'] ?? ''),
                 'q'      => $_GET['q'] ?? ($input['q'] ?? ''),
+                'include_bridge' => $_GET['include_bridge'] ?? ($input['include_bridge'] ?? ''),
             ];
             $limit = (int) ($_GET['limit'] ?? $input['limit'] ?? 50);
             $offset = (int) ($_GET['offset'] ?? $input['offset'] ?? 0);
             echo json_encode(['ok' => true, 'data' => $controller->listQueue($filters, $limit, $offset)], JSON_UNESCAPED_SLASHES);
+            break;
+
+        case 'bridge':
+            $from = (string) ($_GET['from'] ?? $input['from'] ?? date('Y-m-d'));
+            $to = (string) ($_GET['to'] ?? $input['to'] ?? date('Y-m-d'));
+            echo json_encode([
+                'ok' => true,
+                'data' => [
+                    'referral_bridge' => $controller->referralBridge($from, $to),
+                ],
+            ], JSON_UNESCAPED_SLASHES);
             break;
 
         case 'preview':
