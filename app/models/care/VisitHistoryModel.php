@@ -10,7 +10,7 @@
 class VisitHistoryModel
 {
     /** Queue services allowed to write history. An inpatient stay may also write it for its own service and dates. */
-    const SERVICES = [9, 11];
+    const SERVICES = [8, 9, 11];   // 8 Surgery (PLANS/12-surgery §3.1)
 
     const FIELDS = [
         'history_present_illness'  => 'text',

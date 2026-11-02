@@ -259,7 +259,19 @@ const HZ_ADULT_PAGE_SERVICES = [1, 3, 9, 11, 13, 15, 18, 19];
 
 function hz_is_adult_service($service)
 {
-    return in_array((int) $service, HZ_ADULT_PAGE_SERVICES, true);
+    return in_array((int) $service, HZ_ADULT_PAGE_SERVICES, true) || hz_is_surgery_service($service);
+}
+
+/**
+ * Surgery (service 8, 2 Nov 2026, PLANS/12-surgery): an adult queue (adult triage, age groups, OPD register)
+ * whose consultation page is its own file, opd/surgery.php -- built to look exactly like opd/opd-adult.php
+ * (decision S1), with the surgical records inside tab 4. Read by care/worklist.php ("Open care" target).
+ */
+const HZ_SURGERY_SERVICES = [8];
+
+function hz_is_surgery_service($service)
+{
+    return in_array((int) $service, HZ_SURGERY_SERVICES, true);
 }
 
 /**

@@ -1,0 +1,53 @@
+/* Surgical records: internal sidebar inside step 4 (opd/surgery.php). Tokens come from hearts.css;
+   the layout is the Dental / Mental Health one. #sgScreen keeps OPD Adults' screening stepper + panes side by side. */
+#nav-imci.hz-sg-imci.active { flex-direction: column; align-items: stretch; min-width: 0; }
+.hz-sg-records { display: flex; gap: 16px; align-items: flex-start; min-width: 0; }
+.hz-sg-side { flex: 0 0 220px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; max-width: 100%; }
+.hz-sg-sidehead { margin: 8px 0 2px; padding: 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--hz-muted); }
+.hz-sg-secbtn { display: block; width: 100%; text-align: left; border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 8px; background: transparent; color: var(--hz-text); font-size: 13px; font-weight: 600; padding: 9px 10px; }
+.hz-sg-secbtn.is-on { background: var(--hz-primary-light); border-left-color: var(--hz-primary); color: var(--hz-primary-dark); }
+.hz-sg-secbtn:focus-visible { outline: 2px solid var(--hz-primary); outline-offset: 1px; }
+.hz-sg-panel { flex: 1 1 auto; min-width: 0; }
+.hz-sg-sec[hidden] { display: none !important; }
+.hz-sg-screen { display: flex; gap: 16px; align-items: flex-start; min-width: 0; }
+.hz-sg-screen > #v-pills-tabContent { flex: 1 1 auto; min-width: 0; }
+.hz-sg-card { margin-bottom: 8px; }
+.hz-sg-seg { flex-wrap: wrap; }
+.hz-sg-seg .hz-seg-opt { flex: 1 1 108px; }
+.hz-sg-short { max-width: 220px; }
+.hz-sg-pair { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.hz-sg-req { color: var(--hz-danger); font-weight: 700; }
+.hz-sg-h { font-size: 14px; font-weight: 700; margin: 14px 0 6px; color: var(--hz-navy, var(--hz-text)); }
+.hz-sg-state { display: inline-flex; align-items: center; gap: 6px; min-height: 18px; margin-top: 4px; font-size: 11.5px; font-weight: 600; color: var(--hz-muted); }
+.hz-sg-state:empty { display: none; }
+.hz-sg-state.is-saving { color: var(--hz-primary-dark); }
+.hz-sg-state.is-saved { color: #1e7d38; }
+.hz-sg-state.is-err { color: var(--hz-danger); }
+.hz-sg-note { color: var(--hz-muted); font-size: 13px; }
+.hz-sg-current { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--hz-border); border-radius: 8px; background: var(--hz-surface, #f6f8fb); }
+.hz-sg-empty { margin-bottom: 10px; padding: 14px 12px; border: 1px dashed var(--hz-border); border-radius: 8px; color: var(--hz-muted); }
+.hz-sg-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.hz-sg-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--hz-border); border-radius: 8px; }
+.hz-sg-item.is-on { border-color: var(--hz-primary); background: var(--hz-primary-light); }
+.hz-sg-meta { font-size: 12px; color: var(--hz-muted); margin-top: 2px; }
+.hz-sg-done { background: #e6f4ea; color: #1e7d38; }
+.hz-sg-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.hz-sg-acts .hz-sg-note { flex: 0 0 100%; }
+.hz-sg-act small { color: var(--hz-muted); font-weight: 500; }
+.hz-sg-typed label, .hz-sg-reopen label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+.hz-sg-row { display: flex; gap: 8px; align-items: center; }
+.hz-sg-row .form-control { flex: 1 1 auto; min-width: 0; }
+.hz-sg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.hz-sg-confirm, .hz-sg-reopen { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--hz-border); border-radius: 8px; }
+.hz-sg-missing { margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: #fff6e8; border: 1px solid #e0a100; }
+.hz-sg-missing ul { margin: 6px 0 0; padding-left: 18px; }
+.hz-sg-loaderr { margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: #fdecec; color: var(--hz-danger); }
+.hz-sg-table { font-size: 13px; }
+@media (max-width: 900px) {
+    .hz-sg-records, .hz-sg-screen { flex-direction: column; }
+    .hz-sg-side { position: static; flex: none; width: 100%; flex-direction: row; flex-wrap: wrap; }
+    .hz-sg-secbtn { width: auto; flex: 1 1 calc(50% - 4px); }
+    .hz-sg-sidehead { flex: 0 0 100%; }
+    .hz-sg-screen > .hz-stepper-wrap { width: 100%; flex-basis: auto !important; }
+    .hz-sg-row { flex-wrap: wrap; }
+}

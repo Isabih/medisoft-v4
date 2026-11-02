@@ -14,6 +14,7 @@
  *   mental   mh_      mh_schema_migrations      db/migrations/mental/NNN_slug.php
  *   ipd      ipd_     ipd_schema_migrations     db/migrations/ipd/NNN_slug.php
  *   eye      eye_     eye_schema_migrations     db/migrations/eye/NNN_slug.php
+ *   surgery  sg_      sg_schema_migrations      db/migrations/surgery/NNN_slug.php
  *
  * Optional keys used by Settings → Database Migrations: label, requires (module ids that
  * must have no pending migration), selftest (true when that module has a read-only self-test).
@@ -35,6 +36,7 @@ class ModuleMigrationModel
         'ipd'       => ['prefix' => 'ipd_',  'dir' => 'ipd',       'label' => 'Inpatient',     'requires' => ['care'], 'selftest' => true],
         'eye'       => ['prefix' => 'eye_',  'dir' => 'eye',       'label' => 'Eye care',      'selftest' => true],
         'asrh'      => ['prefix' => 'asrh_', 'dir' => 'asrh',      'label' => 'Adolescent Sexual and Reproductive Health', 'selftest' => true],        // 29 Oct 2026, PLANS/10-asrh
+        'surgery'   => ['prefix' => 'sg_',   'dir' => 'surgery',   'label' => 'Surgery',       'requires' => ['care'], 'selftest' => true],         // 2 Nov 2026, PLANS/12-surgery
     ];
 
     private PDO $db;

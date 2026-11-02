@@ -284,7 +284,7 @@ session_start();
     // PF triage card hidden 2026-09-05 — the FAMILY PLANNING tile below is the entry point.
     // hzl_service_card('PF',               'vitals/triage-consult.php?service=4',   'clinic');
     hzl_service_card('FAMILY PLANNING',  'fp/index.html',                         'clinic');
-    hzl_service_card('SURGERY',          'vitals/triage-consult.php?service=8',   'clinic');
+    hzl_service_card('SURGERY',          'care/worklist.php?service=8',           'clinic');   // 2 Nov 2026: OPD-style worklist + opd/surgery.php (PLANS/12-surgery)
     hzl_service_card('DENTISTRY',        'care/worklist.php?service=9',           'clinic');
     // NCDs triage card hidden 22 Sep 2026 -- the HEARTS360 module (hearts360/) is the NCD
     // entry point now. It opens by direct link and signs in with this session.
