@@ -200,6 +200,7 @@ final class RhieServiceRuntime
         $progressState = ['step_started_at' => $started, 'processed_count' => 0, 'total_count' => 0];
         $lastPublish = 0.0;
         $noWork = false;
+        $exitCode = -1;
 
         while (true) {
             if ($this->shouldShutdown()) {
@@ -234,6 +235,8 @@ final class RhieServiceRuntime
 
             $status = proc_get_status($process);
             if (!$status['running']) {
+                // proc_close() returns -1 after proc_get_status() has already seen the exit.
+                $exitCode = (int) $status['exitcode'];
                 break;
             }
 
@@ -258,7 +261,10 @@ final class RhieServiceRuntime
             fclose($pipe);
         }
 
-        $exitCode = proc_close($process);
+        $closeCode = proc_close($process);
+        if ($exitCode < 0) {
+            $exitCode = (int) $closeCode;
+        }
         $duration = round(microtime(true) - $started, 2);
         $text = trim($stdout . "\n" . $stderr);
 
@@ -266,6 +272,13 @@ final class RhieServiceRuntime
             $this->log('warn', "Batch lock held for {$lockName} — skipped");
             $this->liveTracker?->completeBatchStep($step, true, false);
             return ['ok' => true, 'exit_code' => 0, 'duration' => $duration, 'stdout' => $text, 'stderr' => '', 'skipped' => true, 'no_work' => false];
+        }
+
+        if ($exitCode === 66) {
+            $hint = 'Cannot open lock file ' . $lockPath
+                . ' (exit 66). Fix: mkdir -p rhie-local/logs/locks && chown the service user; set RHIE_LOCK_DIR to that path.';
+            $this->log('error', $hint);
+            $text = trim($text . "\n" . $hint);
         }
 
         if (preg_match('/no pending|nothing to upload|no referred patients pending/i', $text)) {
@@ -278,6 +291,16 @@ final class RhieServiceRuntime
         $ok = in_array($exitCode, [0, 124], true);
         $level = $ok ? 'info' : 'error';
         $this->log($level, sprintf('Batch %s finished exit=%d duration=%ss', $step['name'] ?? $lockName, $exitCode, $duration));
+
+        if (!$ok && $text === '') {
+            $text = sprintf(
+                'Batch %s exit=%d with no output (%.2ss). Often a PHP fatal or a database connection failure. Check errors.log',
+                $step['name'] ?? $lockName,
+                $exitCode,
+                $duration
+            );
+            $this->log('error', $text);
+        }
 
         if (!$ok && $text !== '') {
             $this->appendErrorLog($step['name'] ?? $lockName, $text);
@@ -385,7 +408,7 @@ final class RhieServiceRuntime
             file_put_contents($this->config['log_dir'] . '/errors.log', $line, FILE_APPEND | LOCK_EX);
         }
 
-        if (PHP_SAPI === 'cli') {
+        if (PHP_SAPI === 'cli' && function_exists('posix_isatty') && defined('STDOUT') && posix_isatty(STDOUT)) {
             echo $line;
         }
     }
