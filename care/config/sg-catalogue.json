@@ -1,0 +1,37 @@
+{
+    "_source": "PLANS/12-surgery/surgery-requirements.md §3. Codes are stored; labels are display only. A released code is never renumbered.",
+    "clinical_signoff": { "confirmed": false, "note": "Draft of 2 Nov 2026 (decisions S2-S4). Not yet signed off by a surgeon / titulaire." },
+    "service_id": 8,
+    "yes_no": { "1": "Yes", "2": "No" },
+    "urgency": { "1": "Elective", "2": "Urgent", "3": "Emergency" },
+    "laterality": { "1": "Left", "2": "Right", "3": "Bilateral", "4": "Midline", "5": "Not applicable" },
+    "asa_class": { "1": "ASA I", "2": "ASA II", "3": "ASA III", "4": "ASA IV", "5": "ASA V" },
+    "consent_by": { "1": "Patient", "2": "Parent or guardian", "3": "Next of kin" },
+    "anaesthesia_type": { "1": "None", "2": "Local infiltration", "3": "Peripheral nerve block", "4": "Sedation and analgesia" },
+    "wound_class": { "1": "Clean", "2": "Clean-contaminated", "3": "Contaminated", "4": "Dirty" },
+    "closure": { "1": "Left open", "2": "Absorbable sutures", "3": "Non-absorbable sutures", "4": "Staples", "5": "Adhesive strips or dressing only" },
+    "condition_end": { "1": "Stable", "2": "Unstable" },
+    "follow_up_reason": { "1": "Dressing", "2": "Suture removal", "3": "Drain removal", "4": "Wound review", "5": "Other" },
+    "status": { "1": "Draft", "2": "Completed" },
+    "checklist_response": { "1": "Yes", "2": "No", "3": "N/A" },
+    "checklist": [
+        { "phase": "Sign in", "items": [
+            { "code": "si_identity", "label": "Patient identity, procedure and site confirmed with the patient", "na": false, "must_yes": true },
+            { "code": "si_consent", "label": "Consent confirmed", "na": false, "must_yes": true },
+            { "code": "si_site_marked", "label": "Site marked", "na": true, "must_yes": false },
+            { "code": "si_allergy", "label": "Known allergies checked", "na": false, "must_yes": false },
+            { "code": "si_equipment", "label": "Sterile instruments and supplies checked", "na": false, "must_yes": false }
+        ] },
+        { "phase": "Time out", "items": [
+            { "code": "to_confirm", "label": "Team confirmed patient, procedure and site", "na": false, "must_yes": true },
+            { "code": "to_antibiotic", "label": "Antibiotic prophylaxis given", "na": true, "must_yes": false },
+            { "code": "to_sterile", "label": "Sterile field confirmed", "na": false, "must_yes": false }
+        ] },
+        { "phase": "Sign out", "items": [
+            { "code": "so_recorded", "label": "Procedure performed is recorded", "na": false, "must_yes": false },
+            { "code": "so_counts", "label": "Instrument, swab and needle counts correct", "na": true, "must_yes": false },
+            { "code": "so_specimen", "label": "Specimen labelled", "na": true, "must_yes": false },
+            { "code": "so_handover", "label": "Concerns for recovery handed over", "na": false, "must_yes": false }
+        ] }
+    ]
+}

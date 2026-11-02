@@ -71,7 +71,7 @@ if (isset($_POST['completed'])) {
       else if ($service == 7)
         $redirect = "../../pcmi/pcmi.php?service=7&client_id=$client_id&date=$date";
       else if ($service == 8)
-        $redirect = "../../consultation/consultation.php?service=8&client_id=$client_id&date=$date";
+        $redirect = "../../opd/surgery.php?service=8&client_id=$client_id&date=$date";
       else if ($service == 9)
         $redirect = "../../opd/opd-adult.php?service=9&client_id=$client_id&date=$date";
       else if ($service == 10)

@@ -317,6 +317,10 @@ class MigrationAdmin
             require_once __DIR__ . '/../ipd/IpdSelftestModel.php';
             return self::normalizeSelftest((new IpdSelftestModel($this->db))->run());
         }
+        if ($module === 'surgery') {
+            require_once __DIR__ . '/../surgery/SurgerySelftestModel.php';
+            return self::normalizeSelftest((new SurgerySelftestModel($this->db))->run());
+        }
         throw new RuntimeException('This module has no self-test.');
     }
 
