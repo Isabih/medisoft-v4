@@ -1,6 +1,6 @@
 {
     "meta": {
-        "generated_at": "2026-11-02T17:04:26+02:00",
+        "generated_at": "2026-11-02T17:05:14+02:00",
         "facility": {
             "facility_name": "BUHABWA",
             "location_id": "0496",
@@ -14,10 +14,10 @@
         "title": "RHIE Integration Platform",
         "facility": "BUHABWA",
         "environment": "Development",
-        "current_time": "2026-11-02T17:04:26+02:00",
-        "last_refresh": "2026-11-02T17:04:26+02:00",
+        "current_time": "2026-11-02T17:05:14+02:00",
+        "last_refresh": "2026-11-02T17:05:14+02:00",
         "connection_status": "slow",
-        "latency_ms": 10898.5
+        "latency_ms": 7354
     },
     "overview": {
         "patients": {
@@ -263,9 +263,9 @@
         "state": "idle"
     },
     "hie_api": {
-        "avg_response_ms": 10897.010000000000218278728425502777099609375,
-        "last_response_ms": 10897.010000000000218278728425502777099609375,
-        "current_latency": 10898.5,
+        "avg_response_ms": 7347.5699999999997089616954326629638671875,
+        "last_response_ms": 7347.5699999999997089616954326629638671875,
+        "current_latency": 7354,
         "http_status": 200
     },
     "system_health": {
@@ -297,7 +297,7 @@
         "disk_space": {
             "status": "green",
             "label": "Disk Space",
-            "value": "22.7% free (105.7 GB)"
+            "value": "22.7% free (105.6 GB)"
         },
         "memory": {
             "status": "green",
@@ -318,9 +318,9 @@
             "reachable": true,
             "authenticated": true,
             "http_status": 200,
-            "latency_ms": 8093.399999999999636202119290828704833984375,
-            "last_response_ms": 8055.9300000000002910383045673370361328125,
-            "avg_response_ms": 8055.9300000000002910383045673370361328125,
+            "latency_ms": 13059.79999999999927240423858165740966796875,
+            "last_response_ms": 13056.469999999999345163814723491668701171875,
+            "avg_response_ms": 13056.469999999999345163814723491668701171875,
             "connection_status": "slow",
             "curl_error": null,
             "endpoint": "https://devhie.moh.gov.rw:5000/shr/Encounter"
@@ -402,10 +402,10 @@
             "next_execution": "2026-11-02T17:06:30+02:00",
             "memory_mb": 6,
             "cpu_pct": null,
-            "uptime_seconds": 169,
+            "uptime_seconds": 221,
             "message": "Cycle completed",
-            "updated_at": "2026-11-02T17:04:34+02:00",
-            "last_heartbeat": "2026-11-02T17:04:34+02:00",
+            "updated_at": "2026-11-02T17:05:27+02:00",
+            "last_heartbeat": "2026-11-02T17:05:27+02:00",
             "phase": "waiting",
             "cycle": 2,
             "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
@@ -495,15 +495,15 @@
             "state": "running",
             "pid": 44411,
             "started_at": "2026-11-02T17:01:48+02:00",
-            "last_execution": "2026-11-02T17:03:24+02:00",
-            "next_execution": "2026-11-02T17:04:24+02:00",
+            "last_execution": "2026-11-02T17:04:43+02:00",
+            "next_execution": "2026-11-02T17:05:43+02:00",
             "memory_mb": 6,
             "cpu_pct": null,
-            "uptime_seconds": 168,
+            "uptime_seconds": 220,
             "message": "All probes OK",
-            "updated_at": "2026-11-02T17:04:26+02:00",
+            "updated_at": "2026-11-02T17:05:27+02:00",
             "hie_status": "slow",
-            "last_heartbeat": "2026-11-02T17:04:26+02:00",
+            "last_heartbeat": "2026-11-02T17:05:27+02:00",
             "phase": "waiting",
             "process_alive": true
         },
@@ -516,11 +516,11 @@
             "next_execution": "2026-11-02T16:05:51+01:00",
             "memory_mb": 2,
             "cpu_pct": null,
-            "uptime_seconds": 169,
+            "uptime_seconds": 221,
             "message": "0 active alert(s)",
-            "updated_at": "2026-11-02T16:04:35+01:00",
+            "updated_at": "2026-11-02T16:05:27+01:00",
             "alert_count": 0,
-            "last_heartbeat": "2026-11-02T16:04:35+01:00",
+            "last_heartbeat": "2026-11-02T16:05:27+01:00",
             "phase": "waiting",
             "process_alive": true
         },
@@ -529,16 +529,16 @@
             "state": "running",
             "pid": 44435,
             "started_at": "2026-11-02T17:01:48+02:00",
-            "last_execution": "2026-11-02T17:03:44+02:00",
-            "next_execution": "2026-11-02T17:04:14+02:00",
+            "last_execution": "2026-11-02T17:04:36+02:00",
+            "next_execution": "2026-11-02T17:05:06+02:00",
             "memory_mb": 6,
             "cpu_pct": null,
-            "uptime_seconds": 168,
+            "uptime_seconds": 220,
             "message": "Cache refreshed",
-            "updated_at": "2026-11-02T17:04:15+02:00",
+            "updated_at": "2026-11-02T17:05:07+02:00",
             "http_pid": null,
             "http_url": null,
-            "last_heartbeat": "2026-11-02T17:04:15+02:00",
+            "last_heartbeat": "2026-11-02T17:05:07+02:00",
             "phase": "waiting",
             "process_alive": true
         }
@@ -555,7 +555,7 @@
     },
     "live": {
         "live_execution": {
-            "heartbeat_at": "2026-11-02T17:04:34+02:00",
+            "heartbeat_at": "2026-11-02T17:05:27+02:00",
             "sync_state": "waiting",
             "display_status": "Waiting for new records",
             "current_batch": null,
@@ -645,12 +645,12 @@
             "message": "Waiting for new records",
             "cycle_number": 2,
             "cycle_started_at": "2026-11-02T17:04:28+02:00",
-            "updated_at": "2026-11-02T17:04:34+02:00",
+            "updated_at": "2026-11-02T17:05:27+02:00",
             "step_index": 10,
             "step_total": 11,
             "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
             "cycle_had_work": true,
-            "next_cycle_in_seconds": 116
+            "next_cycle_in_seconds": 66
         },
         "workers": {
             "rhie-sync": {
@@ -659,7 +659,7 @@
                 "display_status": "Waiting for new records",
                 "percent_complete": 100,
                 "worker": "rhie-sync",
-                "heartbeat_at": "2026-11-02T17:04:34+02:00"
+                "heartbeat_at": "2026-11-02T17:05:27+02:00"
             },
             "rhie-monitor": {
                 "state": "running",
@@ -676,7 +676,7 @@
                 "phase": "sleep",
                 "display_status": "Waiting for next cache refresh",
                 "worker": "rhie-dashboard",
-                "heartbeat_at": "2026-11-02T17:03:44+02:00",
+                "heartbeat_at": "2026-11-02T17:04:36+02:00",
                 "next_in_seconds": 30
             },
             "rhie-health": {
@@ -684,9 +684,9 @@
                 "phase": "sleep",
                 "display_status": "Waiting for next health check",
                 "hie_status": "slow",
-                "latency_ms": 9142.600000000000363797880709171295166015625,
+                "latency_ms": 9766.100000000000363797880709171295166015625,
                 "worker": "rhie-health",
-                "heartbeat_at": "2026-11-02T17:03:24+02:00",
+                "heartbeat_at": "2026-11-02T17:04:43+02:00",
                 "next_in_seconds": 60
             }
         },
@@ -700,10 +700,10 @@
                 "next_execution": "2026-11-02T17:06:30+02:00",
                 "memory_mb": 6,
                 "cpu_pct": null,
-                "uptime_seconds": 169,
+                "uptime_seconds": 221,
                 "message": "Cycle completed",
-                "updated_at": "2026-11-02T17:04:34+02:00",
-                "last_heartbeat": "2026-11-02T17:04:34+02:00",
+                "updated_at": "2026-11-02T17:05:27+02:00",
+                "last_heartbeat": "2026-11-02T17:05:27+02:00",
                 "phase": "waiting",
                 "cycle": 2,
                 "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
@@ -793,15 +793,15 @@
                 "state": "running",
                 "pid": 44411,
                 "started_at": "2026-11-02T17:01:48+02:00",
-                "last_execution": "2026-11-02T17:03:24+02:00",
-                "next_execution": "2026-11-02T17:04:24+02:00",
+                "last_execution": "2026-11-02T17:04:43+02:00",
+                "next_execution": "2026-11-02T17:05:43+02:00",
                 "memory_mb": 6,
                 "cpu_pct": null,
-                "uptime_seconds": 168,
+                "uptime_seconds": 220,
                 "message": "All probes OK",
-                "updated_at": "2026-11-02T17:04:26+02:00",
+                "updated_at": "2026-11-02T17:05:27+02:00",
                 "hie_status": "slow",
-                "last_heartbeat": "2026-11-02T17:04:26+02:00",
+                "last_heartbeat": "2026-11-02T17:05:27+02:00",
                 "phase": "waiting",
                 "process_alive": true
             },
@@ -814,11 +814,11 @@
                 "next_execution": "2026-11-02T16:05:51+01:00",
                 "memory_mb": 2,
                 "cpu_pct": null,
-                "uptime_seconds": 169,
+                "uptime_seconds": 221,
                 "message": "0 active alert(s)",
-                "updated_at": "2026-11-02T16:04:35+01:00",
+                "updated_at": "2026-11-02T16:05:27+01:00",
                 "alert_count": 0,
-                "last_heartbeat": "2026-11-02T16:04:35+01:00",
+                "last_heartbeat": "2026-11-02T16:05:27+01:00",
                 "phase": "waiting",
                 "process_alive": true
             },
@@ -827,16 +827,16 @@
                 "state": "running",
                 "pid": 44435,
                 "started_at": "2026-11-02T17:01:48+02:00",
-                "last_execution": "2026-11-02T17:03:44+02:00",
-                "next_execution": "2026-11-02T17:04:14+02:00",
+                "last_execution": "2026-11-02T17:04:36+02:00",
+                "next_execution": "2026-11-02T17:05:06+02:00",
                 "memory_mb": 6,
                 "cpu_pct": null,
-                "uptime_seconds": 168,
+                "uptime_seconds": 220,
                 "message": "Cache refreshed",
-                "updated_at": "2026-11-02T17:04:15+02:00",
+                "updated_at": "2026-11-02T17:05:07+02:00",
                 "http_pid": null,
                 "http_url": null,
-                "last_heartbeat": "2026-11-02T17:04:15+02:00",
+                "last_heartbeat": "2026-11-02T17:05:07+02:00",
                 "phase": "waiting",
                 "process_alive": true
             }
@@ -906,15 +906,15 @@
             }
         },
         "meta": {
-            "generated_at": "2026-11-02T17:04:36+02:00",
-            "heartbeat_age_seconds": 2,
+            "generated_at": "2026-11-02T17:05:28+02:00",
+            "heartbeat_age_seconds": 1,
             "is_stale": false,
             "hie_paused": false,
             "poll_interval_seconds": 3
         }
     },
     "cache": {
-        "generated_at": "2026-11-02T17:04:36+02:00",
+        "generated_at": "2026-11-02T17:05:28+02:00",
         "source": "RhieDashboardCache"
     }
 }

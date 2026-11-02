@@ -6,7 +6,7 @@
             "display_status": "Waiting for new records",
             "percent_complete": 100,
             "worker": "rhie-sync",
-            "heartbeat_at": "2026-11-02T17:05:14+02:00"
+            "heartbeat_at": "2026-11-02T17:06:13+02:00"
         },
         "rhie-monitor": {
             "state": "running",
@@ -15,7 +15,7 @@
             "alert_count": 0,
             "failed_recent": 0,
             "worker": "rhie-monitor",
-            "heartbeat_at": "2026-11-02T16:03:51+01:00",
+            "heartbeat_at": "2026-11-02T16:05:55+01:00",
             "next_in_seconds": 120
         },
         "rhie-dashboard": {
@@ -23,7 +23,7 @@
             "phase": "sleep",
             "display_status": "Waiting for next cache refresh",
             "worker": "rhie-dashboard",
-            "heartbeat_at": "2026-11-02T17:04:36+02:00",
+            "heartbeat_at": "2026-11-02T17:05:28+02:00",
             "next_in_seconds": 30
         },
         "rhie-health": {
@@ -31,11 +31,11 @@
             "phase": "sleep",
             "display_status": "Waiting for next health check",
             "hie_status": "slow",
-            "latency_ms": 9766.100000000000363797880709171295166015625,
+            "latency_ms": 8908.5,
             "worker": "rhie-health",
-            "heartbeat_at": "2026-11-02T17:04:43+02:00",
+            "heartbeat_at": "2026-11-02T17:06:05+02:00",
             "next_in_seconds": 60
         }
     },
-    "updated_at": "2026-11-02T17:05:14+02:00"
+    "updated_at": "2026-11-02T17:06:13+02:00"
 }
