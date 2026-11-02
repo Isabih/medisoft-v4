@@ -66,6 +66,7 @@ if [[ -f "${SYSTEMD_SRC}/logrotate-rhie" ]]; then
   echo "Installed /etc/logrotate.d/rhie"
 fi
 
-chmod +x "${RHIE_ROOT}/workers/"*.php
+chmod +x "${RHIE_ROOT}/workers/"*.php "${SCRIPT_DIR}/ensure-log-access.sh"
+bash "${SCRIPT_DIR}/ensure-log-access.sh"
 systemctl daemon-reload
 echo "Done. Run: sudo ${SCRIPT_DIR}/enable-services.sh"

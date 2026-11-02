@@ -403,9 +403,12 @@ final class RhieServiceRuntime
         $line = sprintf('[%s] [%s] [%s] %s', date('Y-m-d H:i:s'), strtoupper($level), $this->serviceName, $message) . PHP_EOL;
         $file = $this->config['log_dir'] . '/' . $this->logChannel . '.log';
         file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
+        RhieServiceStatus::shareWithWeb($file);
 
         if ($level === 'error') {
-            file_put_contents($this->config['log_dir'] . '/errors.log', $line, FILE_APPEND | LOCK_EX);
+            $errorLog = $this->config['log_dir'] . '/errors.log';
+            file_put_contents($errorLog, $line, FILE_APPEND | LOCK_EX);
+            RhieServiceStatus::shareWithWeb($errorLog);
         }
 
         if (PHP_SAPI === 'cli' && function_exists('posix_isatty') && defined('STDOUT') && posix_isatty(STDOUT)) {
@@ -424,7 +427,9 @@ final class RhieServiceRuntime
     private function appendErrorLog(string $context, string $text): void
     {
         $line = sprintf('[%s] [%s] %s', date('c'), $context, substr($text, 0, 2000)) . PHP_EOL;
-        file_put_contents($this->config['log_dir'] . '/errors.log', $line, FILE_APPEND | LOCK_EX);
+        $errorLog = $this->config['log_dir'] . '/errors.log';
+        file_put_contents($errorLog, $line, FILE_APPEND | LOCK_EX);
+        RhieServiceStatus::shareWithWeb($errorLog);
     }
 
     private function ensureDirectories(): void
@@ -434,6 +439,7 @@ final class RhieServiceRuntime
             if (!is_dir($dir)) {
                 mkdir($dir, 0755, true);
             }
+            RhieServiceStatus::shareWithWeb($dir);
         }
     }
 

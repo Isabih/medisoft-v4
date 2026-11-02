@@ -825,9 +825,19 @@ final class UploadManagerController
 
     private function readLogTail(string $fileName, int $lines = 40): string
     {
-        $path = rtrim((string) ($this->servicesConfig['log_dir'] ?? (dirname(__DIR__) . '/logs')), '/') . '/' . $fileName;
+        $dir = rtrim((string) ($this->servicesConfig['log_dir'] ?? (dirname(__DIR__) . '/logs')), '/');
+        $path = $dir . '/' . $fileName;
+        if (!is_dir($dir)) {
+            return '(log folder missing: ' . $dir . ')';
+        }
+        if (!is_readable($dir) || !is_executable($dir)) {
+            return '(web server cannot open log folder: ' . $dir . ')';
+        }
+        if (!is_file($path)) {
+            return '(log not created yet: ' . $path . ')';
+        }
         if (!is_readable($path)) {
-            return '(log not readable: ' . $fileName . ')';
+            return '(web server cannot read: ' . $path . ')';
         }
         $size = filesize($path);
         if ($size === false || $size === 0) {

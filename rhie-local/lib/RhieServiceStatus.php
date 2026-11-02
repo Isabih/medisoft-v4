@@ -18,8 +18,8 @@ final class RhieServiceStatus
     public function __construct(?array $config = null)
     {
         $this->config = $config ?? require dirname(__DIR__) . '/config/services.php';
-        if (!is_dir($this->config['state_dir'])) {
-            mkdir($this->config['state_dir'], 0755, true);
+        if (is_dir($this->config['state_dir'])) {
+            self::shareWithWeb($this->config['state_dir']);
         }
     }
 
@@ -35,6 +35,7 @@ final class RhieServiceStatus
             'updated_at' => date('c'),
         ]);
         file_put_contents($path, json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        self::shareWithWeb($path);
     }
 
     /**
@@ -44,7 +45,16 @@ final class RhieServiceStatus
     {
         $path = $this->pathFor($serviceName);
         if (!is_readable($path)) {
-            return $this->defaultStatus($serviceName);
+            $status = $this->defaultStatus($serviceName);
+            $dir = dirname($path);
+            if (is_dir($dir) && (!is_readable($dir) || !is_executable($dir))) {
+                $status['message'] = 'Status folder is not readable by the web server';
+            } elseif (is_file($path)) {
+                $status['message'] = 'Status file is not readable by the web server';
+            } else {
+                $status['message'] = 'Service is not running';
+            }
+            return $status;
         }
 
         $data = json_decode((string) file_get_contents($path), true);
@@ -114,6 +124,18 @@ final class RhieServiceStatus
     private function pathFor(string $serviceName): string
     {
         return rtrim($this->config['state_dir'], '/') . '/' . $serviceName . '.json';
+    }
+
+    /** Leave logs and status files readable by the web server, even when the daemon umask is private. */
+    public static function shareWithWeb(string $path): void
+    {
+        if (is_dir($path)) {
+            @chmod($path, 0755);
+            return;
+        }
+        if (is_file($path)) {
+            @chmod($path, 0644);
+        }
     }
 
     private function pidAlive(int $pid): bool
