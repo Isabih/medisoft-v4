@@ -5,7 +5,7 @@
    Same idea as hearts360/db/summary.php and fp/db/summary.php.
    -----------------------------------------------------------------------------
    Follows docs/RHIE_TRANSFER_WORKFLOW.md:
-     - the five migrations under db/migrations/ (2026_09_01 ... 2026_09_06):
+     - the migrations under db/migrations/ (2026_09_01 ... 2026_09_06, plus 2026_10_30 receiving service):
        every column / table each one adds is read FROM THE SQL FILE ITSELF and
        checked in this database, so a changed migration needs no change here;
      - the code files the guide lists for a site deploy;
@@ -61,7 +61,10 @@ try {
 
     /* the migrations, in file order */
     $migs = []; $missCols = []; $missTables = []; $expTables = [];
-    foreach (glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [] as $f) {
+    foreach (array_merge(
+        glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [],
+        glob($ROOT . '/db/migrations/2026_10_30_referral_receiving_service.sql') ?: []
+    ) as $f) {
         $o = et_migration_objects($f);
         $mc = array_values(array_filter($o['columns'], fn($x) => !isset($colsHere[$x[0] . '.' . $x[1]])));
         $mt = array_values(array_filter($o['tables'], fn($t) => !isset($tablesHere[$t])));
@@ -178,7 +181,10 @@ try {
     elseif ($missCols || $missTables)          { $state = 'migrate'; }
     else                                       { $state = 'ready'; }
 
-    $allCols = []; foreach (glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [] as $f) { foreach (et_migration_objects($f)['columns'] as $x) { $allCols[$x[0] . '.' . $x[1]] = true; } }
+    $allCols = []; foreach (array_merge(
+        glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [],
+        glob($ROOT . '/db/migrations/2026_10_30_referral_receiving_service.sql') ?: []
+    ) as $f) { foreach (et_migration_objects($f)['columns'] as $x) { $allCols[$x[0] . '.' . $x[1]] = true; } }
 
     echo json_encode([
         'ok'         => true,

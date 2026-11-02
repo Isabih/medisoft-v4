@@ -245,7 +245,10 @@ try {
             }
             $tablesHere = array_flip($dbh->query('SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()')->fetchAll(PDO::FETCH_COLUMN));
             $allDone = true;
-            foreach (glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [] as $f) {
+            foreach (array_merge(
+                glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [],
+                glob($ROOT . '/db/migrations/2026_10_30_referral_receiving_service.sql') ?: []
+            ) as $f) {
                 $sql = (string) file_get_contents($f);
                 if (preg_match_all("/table_name\s*=\s*'(\w+)'\s+AND\s+column_name\s*=\s*'(\w+)'/i", $sql, $m, PREG_SET_ORDER)) {
                     foreach ($m as $x) {
