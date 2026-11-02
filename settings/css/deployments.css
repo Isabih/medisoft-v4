@@ -84,6 +84,7 @@
 .hz-dep .checks td { vertical-align: top; padding: 9px 18px; font-size: 13.5px; border-top: 1px solid var(--hz-border); }
 .hz-dep .checks tr:first-child td { border-top: 0; }
 .hz-dep .checks td:first-child { white-space: nowrap; width: 1%; font-weight: 700; color: var(--hz-text); }
+.hz-dep .checks td.et-fix-cell { width: 1%; white-space: nowrap; text-align: right; }
 .hz-dep .text-success { color: var(--hz-success) !important; }
 .hz-dep .text-warning { color: var(--hz-warning) !important; }
 .hz-dep .text-danger  { color: var(--hz-danger) !important; }

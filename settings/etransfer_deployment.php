@@ -403,10 +403,18 @@ $bootErrorText = [
       li.innerHTML = '<span class="' + cls + '">' + html + '</span>' + (extra || '');
       fixesEl.appendChild(li); document.getElementById('et-nofix').classList.add('d-none');
     }
-    function check(state, label, detail) {
+    function fixCell(state, fix) {
+      if (!fix || state === 'done' || state === 'wait' || state === 'info') return '';
+      var html = '<button type="button" class="btn btn-sm btn-outline-primary et-fix" data-fix="' + esc(fix.action) + '"';
+      if (fix.href) html += ' data-href="' + esc(fix.href) + '"';
+      if (fix.cmd) html += ' data-cmd="' + esc(fix.cmd) + '"';
+      if (fix.text) html += ' data-text="' + esc(fix.text) + '"';
+      return html + '>Fix</button>';
+    }
+    function check(state, label, detail, fix) {
       var ic = { done: 'fa-check-circle text-success', warn: 'fa-exclamation-triangle text-warning', todo: 'fa-times-circle text-danger', info: 'fa-info-circle text-secondary', wait: 'fa-spinner fa-spin text-secondary' }[state];
       var tr = document.createElement('tr');
-      tr.innerHTML = '<td><i class="fas ' + ic + '"></i> ' + esc(label) + '</td><td>' + detail + '</td>';
+      tr.innerHTML = '<td><i class="fas ' + ic + '"></i> ' + esc(label) + '</td><td class="et-detail">' + detail + '</td><td class="et-fix-cell">' + fixCell(state, fix) + '</td>';
       checksEl.appendChild(tr); return tr;
     }
     function list(a) { return a.slice(0, 6).join(', ') + (a.length > 6 ? ' +' + (a.length - 6) + ' more' : ''); }
@@ -487,15 +495,15 @@ $bootErrorText = [
 
       /* checks + fixes from the database */
       s.migrations.forEach(function (m) {
-        check(m.done ? 'done' : 'todo', m.file.replace(/\.sql$/, ''), m.done ? 'applied' : 'missing: ' + esc(list(m.missing)));
+        check(m.done ? 'done' : 'todo', m.file.replace(/\.sql$/, ''), m.done ? 'applied' : 'missing: ' + esc(list(m.missing)), m.done ? null : { action: 'migrate' });
       });
       if (s.missing_base.length) fix('todo', '<strong>Medisoft tables missing:</strong> ' + esc(s.missing_base.join(', ')) + ' - the transfer migrations alter these; restore them first.');
-      if (s.files.missing.length) { check('todo', 'Code files', s.files.missing.length + ' of ' + s.files.expected + ' missing'); fix('todo', '<strong>Code files missing:</strong> ' + esc(list(s.files.missing)) + ' - git pull or copy them (guide, step 3).'); }
+      if (s.files.missing.length) { check('todo', 'Code files', s.files.missing.length + ' of ' + s.files.expected + ' missing', { action: 'note', text: 'Code files are missing: ' + list(s.files.missing) + '. Copy them onto this server, then Refresh.' }); fix('todo', '<strong>Code files missing:</strong> ' + esc(list(s.files.missing)) + ' - git pull or copy them (guide, step 3).'); }
       else check('done', 'Code files', 'all ' + s.files.expected + ' files of the guide are in place');
-      check(s.tile.hie_uploads ? 'done' : 'warn', 'HIE UPLOADS button', s.tile.hie_uploads ? 'Applications &rarr; HIE UPLOADS opens the Upload Manager' : 'not on Applications (applications1x.php)');
+      check(s.tile.hie_uploads ? 'done' : 'warn', 'HIE UPLOADS button', s.tile.hie_uploads ? 'Applications &rarr; HIE UPLOADS opens the Upload Manager' : 'not on Applications (applications1x.php)', s.tile.hie_uploads ? null : { action: 'open', href: 'rhie-local/upload-manager.php' });
 
       if (d.clinicians_no_licence) {
-        check('warn', 'Staff RHIE profile', n(d.clinicians_no_licence) + ' of ' + n(d.clinicians) + ' doctors / nurses / midwives have no licence number');
+        check('warn', 'Staff RHIE profile', n(d.clinicians_no_licence) + ' of ' + n(d.clinicians) + ' doctors / nurses / midwives have no licence number', { action: 'open', href: 'usercontrolx.php' });
         fix('warn', '<strong>Staff licences:</strong> ' + n(d.clinicians_no_licence) + ' clinician(s) have no licence number - the transfer\'s doctor-details will be empty.', link('usercontrolx.php', 'Open User Control'));
       } else if (d.clinicians != null) check('done', 'Staff RHIE profile', 'every clinician has a licence number');
       if (d.no_transfer_id) fix('warn', '<strong>Transfer IDs:</strong> ' + n(d.no_transfer_id) + ' referral(s) have no transfer ID.', link('transfert/transfers_dashboard.php', 'Transfers dashboard &rarr; Collect all missing IDs'));
@@ -503,22 +511,22 @@ $bootErrorText = [
       if (h.needs_resync) fix('warn', '<strong>HIE uploads:</strong> ' + n(h.needs_resync) + ' transfer(s) changed since they were sent and need a resync.', link('rhie-local/upload-manager.php', 'Upload Manager &rarr; Upload pending now'));
 
       if (tp.mode) {
-        check(tp.independent ? 'done' : 'warn', 'Transfer upload mode', esc(tp.mode));
-        check(tp.include_partof ? 'done' : 'warn', 'MoH payload partOf', tp.include_partof ? 'included' : 'omitted');
-        check(tp.project_env ? 'done' : 'warn', 'Project .env', tp.project_env ? (tp.env_has_require_visit ? 'RHIE_TRANSFER_* set' : 'present · using config defaults') : 'missing');
+        check(tp.independent ? 'done' : 'warn', 'Transfer upload mode', esc(tp.mode), tp.independent ? null : { action: 'env' });
+        check(tp.include_partof ? 'done' : 'warn', 'MoH payload partOf', tp.include_partof ? 'included' : 'omitted', tp.include_partof ? null : { action: 'env' });
+        check(tp.project_env ? 'done' : 'warn', 'Project .env', tp.project_env ? (tp.env_has_require_visit ? 'RHIE_TRANSFER_* set' : 'present · using config defaults') : 'missing', (tp.project_env && tp.env_has_require_visit) ? null : { action: 'env' });
         if (!tp.independent) fix('todo', '<strong>Still visit-first.</strong> Click Setup all (safe), or set:', cmd(CMD.medisoftEnv));
         else if (!tp.env_has_require_visit && tp.project_env) fix('warn', '<strong>Pin independent mode in .env</strong> so it survives restarts:', cmd(CMD.medisoftEnv));
       }
 
       var cfg = s.config || {};
-      check(cfg.hie_credentials ? 'done' : 'todo', 'HIE credentials', cfg.hie_credentials ? 'config/hie.php has URL, username, and password' : 'config/hie.php is missing a URL, username, or password');
-      check(cfg.env_require_visit_off ? 'done' : 'todo', 'RHIE_TRANSFER_REQUIRE_VISIT', cfg.env_require_visit_off ? '0 — independent transfer' : 'not set to 0');
-      check(cfg.env_partof_on ? 'done' : 'todo', 'RHIE_TRANSFER_INCLUDE_PARTOF', cfg.env_partof_on ? 'on' : 'not set to 1');
-      check(cfg.full_transfer_independent && cfg.full_transfer_partof ? 'done' : 'warn', 'full_transfer.php', (cfg.full_transfer_independent ? 'visit not required' : 'visit still required') + ' · partOf ' + (cfg.full_transfer_partof ? 'on' : 'off'));
-      check(cfg.receiving_services_file ? 'done' : 'todo', 'Receiving service list', cfg.receiving_services_file ? 'transfert/config/receiving_services.php' : 'list file missing');
-      check(cfg.receiving_service_column ? 'done' : 'todo', 'referral.receiving_service', cfg.receiving_service_column ? 'column is in the database' : 'column missing — Setup all applies the migration');
-      check(cfg.hearts360_form ? 'done' : 'todo', 'Hearts360 referral form', cfg.hearts360_form ? 'care setting and receiving service are on the form' : 'the Hearts360 form is missing care setting or receiving service');
-      check(cfg.referral_form ? 'done' : 'todo', 'Transfer referral form', cfg.referral_form ? 'receiving service select is on the form' : 'transfert/referral.php is missing the receiving service select');
+      check(cfg.hie_credentials ? 'done' : 'todo', 'HIE credentials', cfg.hie_credentials ? 'config/hie.php has URL, username, and password' : 'config/hie.php is missing a URL, username, or password', cfg.hie_credentials ? null : { action: 'note', text: 'Set the HIE URL, username, and password in config/hie.php, then Refresh. This page does not write the password.' });
+      check(cfg.env_require_visit_off ? 'done' : 'todo', 'RHIE_TRANSFER_REQUIRE_VISIT', cfg.env_require_visit_off ? '0 — independent transfer' : 'not set to 0', cfg.env_require_visit_off ? null : { action: 'env' });
+      check(cfg.env_partof_on ? 'done' : 'todo', 'RHIE_TRANSFER_INCLUDE_PARTOF', cfg.env_partof_on ? 'on' : 'not set to 1', cfg.env_partof_on ? null : { action: 'env' });
+      check(cfg.full_transfer_independent && cfg.full_transfer_partof ? 'done' : 'warn', 'full_transfer.php', (cfg.full_transfer_independent ? 'visit not required' : 'visit still required') + ' · partOf ' + (cfg.full_transfer_partof ? 'on' : 'off'), (cfg.full_transfer_independent && cfg.full_transfer_partof) ? null : { action: 'policy' });
+      check(cfg.receiving_services_file ? 'done' : 'todo', 'Receiving service list', cfg.receiving_services_file ? 'transfert/config/receiving_services.php' : 'list file missing', cfg.receiving_services_file ? null : { action: 'note', text: 'transfert/config/receiving_services.php is missing. Copy that file onto this server, then Refresh.' });
+      check(cfg.receiving_service_column ? 'done' : 'todo', 'referral.receiving_service', cfg.receiving_service_column ? 'column is in the database' : 'column missing — Setup all applies the migration', cfg.receiving_service_column ? null : { action: 'migrate' });
+      check(cfg.hearts360_form ? 'done' : 'todo', 'Hearts360 referral form', cfg.hearts360_form ? 'care setting and receiving service are on the form' : 'the Hearts360 form is missing care setting or receiving service', cfg.hearts360_form ? null : { action: 'note', text: 'hearts360/index.html is missing the care setting or receiving service. Copy the updated form onto this server, then Refresh.' });
+      check(cfg.referral_form ? 'done' : 'todo', 'Transfer referral form', cfg.referral_form ? 'receiving service select is on the form' : 'transfert/referral.php is missing the receiving service select', cfg.referral_form ? null : { action: 'note', text: 'transfert/referral.php is missing the receiving service select. Copy the updated form onto this server, then Refresh.' });
       if (!cfg.hie_credentials) fix('todo', '<strong>HIE credentials are not set</strong> in <code>config/hie.php</code>.');
       if (!cfg.env_require_visit_off || !cfg.env_partof_on) fix('todo', '<strong>Transfer flags are not set in .env.</strong> Click Setup all (safe).', cmd(CMD.medisoftEnv));
       if (!cfg.receiving_service_column) fix('todo', '<strong>The receiving service column is missing.</strong> Click Setup all (safe) so the migration runs.');
@@ -526,14 +534,15 @@ $bootErrorText = [
 
       if (!IS_WIN && s.server) {
         var units = s.server.units || {}, missing = Object.keys(units).filter(function (u) { return !units[u]; });
-        check(missing.length ? 'todo' : 'done', 'Sync services installed', missing.length ? 'not installed: ' + esc(missing.join(', ')) : 'rhie-sync, rhie-health, rhie-monitor, rhie-dashboard');
-        check(s.server.env ? 'done' : 'todo', '/etc/rhie/rhie.env', s.server.env ? 'present' : 'missing');
+        check(missing.length ? 'todo' : 'done', 'Sync services installed', missing.length ? 'not installed: ' + esc(missing.join(', ')) : 'rhie-sync, rhie-health, rhie-monitor, rhie-dashboard', missing.length ? { action: 'copy', cmd: CMD.install } : null);
+        check(s.server.env ? 'done' : 'todo', '/etc/rhie/rhie.env', s.server.env ? 'present' : 'missing', s.server.env ? null : { action: 'copy', cmd: CMD.env });
         check(s.server.logs_dir ? (s.server.logs_writable ? 'done' : 'warn') : 'todo', 'rhie-local/logs folder',
-              s.server.logs_dir ? (s.server.logs_writable ? 'present and writable' : 'present but the web server cannot write to it') : 'missing - the services cannot start without it');
+              s.server.logs_dir ? (s.server.logs_writable ? 'present and writable' : 'present but the web server cannot write to it') : 'missing - the services cannot start without it',
+              (s.server.logs_dir && s.server.logs_writable) ? null : { action: 'logs' });
         var bootOk = !!s.server.boot_enabled && (!s.server.lampp_present || !!s.server.lampp_boot);
         check(bootOk ? 'done' : 'todo', 'Starts after power on', bootOk
           ? 'XAMPP and the sync services start when the computer turns on'
-          : 'Not yet — run the boot command on this page');
+          : 'Not yet — run the boot command on this page', bootOk ? null : { action: 'copy', cmd: CMD.boot });
         if (!bootOk) fix('todo', '<strong>Services do not start when the computer turns on.</strong>', cmd(CMD.boot));
         if (missing.length) fix('todo', '<strong>Sync services are not installed</strong> - transfers are never sent to HIE by themselves. Run once on the server:', cmd(CMD.install));
         else if (!s.server.logs_dir) fix('todo', '<strong>The sync services cannot start:</strong> the rhie-local/logs folder is missing (a fresh git clone does not carry it). Re-run the installer - it creates the folder and points the services at XAMPP\'s PHP and user:', cmd(CMD.install));
@@ -547,38 +556,40 @@ $bootErrorText = [
       var rowHie = check('wait', 'HIE connection', 'checking&hellip;');
       var rowSvc = check('wait', 'Sync service', 'checking&hellip;');
       var rowPay = check('wait', 'Transfer payload test', 'running&hellip;');
-      function set(tr, state, detail) {
+      function set(tr, state, detail, fix) {
         var ic = { done: 'fa-check-circle text-success', warn: 'fa-exclamation-triangle text-warning', todo: 'fa-times-circle text-danger' }[state];
-        tr.cells[0].querySelector('i').className = 'fas ' + ic; tr.cells[1].innerHTML = detail;
+        tr.cells[0].querySelector('i').className = 'fas ' + ic;
+        tr.cells[1].innerHTML = detail;
+        tr.cells[2].innerHTML = fixCell(state, fix);
       }
       getJSON(UPLOAD_API + '?action=overview').then(function (o) {
         var d = o.data || {}, hie = d.hie || {};
-        if (hie.reachable && hie.authenticated) set(rowHie, hie.connection_status === 'slow' ? 'warn' : 'done', 'reachable and signed in' + (hie.connection_status === 'slow' ? ' - slow (' + Math.round((hie.latency_ms || 0) / 1000) + ' s)' : '') + ' &middot; ' + esc(hie.endpoint || ''));
-        else { set(rowHie, 'todo', 'not reachable' + (hie.curl_error ? ': ' + esc(hie.curl_error) : '') + (hie.http_status ? ' (HTTP ' + hie.http_status + ')' : '')); fix('todo', '<strong>HIE is not reachable</strong> from this server - check the internet link and the HIE credentials (config/hie.php).'); }
+        if (hie.reachable && hie.authenticated) set(rowHie, hie.connection_status === 'slow' ? 'warn' : 'done', 'reachable and signed in' + (hie.connection_status === 'slow' ? ' - slow (' + Math.round((hie.latency_ms || 0) / 1000) + ' s)' : '') + ' &middot; ' + esc(hie.endpoint || ''), hie.connection_status === 'slow' ? { action: 'note', text: 'HIE answered, but slowly. Check the link to HIE. There is nothing on this page to change.' } : null);
+        else { set(rowHie, 'todo', 'not reachable' + (hie.curl_error ? ': ' + esc(hie.curl_error) : '') + (hie.http_status ? ' (HTTP ' + hie.http_status + ')' : ''), { action: 'note', text: 'HIE is not reachable from this server. Check the internet link and the URL, username, and password in config/hie.php.' }); fix('todo', '<strong>HIE is not reachable</strong> from this server - check the internet link and the HIE credentials (config/hie.php).'); }
         var sync = (d.services || []).filter(function (x) { return x.service === 'rhie-sync'; })[0] || {};
         var running = sync.process_alive || sync.state === 'running';
-        if (d.hie_paused) { set(rowSvc, 'warn', 'uploads are PAUSED' + (d.pause_reason ? ': ' + esc(d.pause_reason) : '')); fix('warn', '<strong>HIE uploads are paused.</strong>', link('rhie-local/upload-manager.php', 'Resume them in the Upload Manager')); }
+        if (d.hie_paused) { set(rowSvc, 'warn', 'uploads are PAUSED' + (d.pause_reason ? ': ' + esc(d.pause_reason) : ''), { action: 'resume' }); fix('warn', '<strong>HIE uploads are paused.</strong>', link('rhie-local/upload-manager.php', 'Resume them in the Upload Manager')); }
         else if (running) {
           var ss = (s.server && s.server.sync) || {};
           if (ss.failed_steps && ss.failed_steps.length) {
-            set(rowSvc, 'todo', 'rhie-sync is running but ' + ss.failed_steps.length + ' step(s) of its last cycle failed' + (ss.last_error ? ': ' + esc(String(ss.last_error).split('\n')[0]) : ''));
+            set(rowSvc, 'todo', 'rhie-sync is running but ' + ss.failed_steps.length + ' step(s) of its last cycle failed' + (ss.last_error ? ': ' + esc(String(ss.last_error).split('\n')[0]) : ''), ss.lock_problem && !IS_WIN ? { action: 'copy', cmd: CMD.locks } : { action: 'open', href: 'rhie-local/ops-dashboard.php' });
             if (ss.lock_problem && !IS_WIN) fix('todo', '<strong>The sync service cannot open its lock files</strong> - nothing is sent to HIE. Give it its own lock folder, then restart it:', cmd(CMD.locks));
             else fix('todo', '<strong>The sync service runs but its steps fail.</strong>' + (ss.last_error ? ' Last error: ' + esc(String(ss.last_error).split('\n')[0]) : ''), link('rhie-local/ops-dashboard.php', 'Ops dashboard'));
           } else set(rowSvc, 'done', 'rhie-sync is running' + (sync.last_execution ? ' &middot; last run ' + esc(sync.last_execution) : ''));
         }
         else {
-          set(rowSvc, 'todo', 'rhie-sync is stopped - nothing is sent to HIE automatically');
           var installed = s.server && s.server.units && s.server.units['rhie-sync'];
+          set(rowSvc, 'todo', 'rhie-sync is stopped - nothing is sent to HIE automatically', (!IS_WIN && installed) ? { action: 'sync' } : (IS_WIN ? { action: 'open', href: 'rhie-local/upload-manager.php' } : { action: 'copy', cmd: CMD.install }));
           if (!IS_WIN && installed) fix('todo', '<strong>The sync service is stopped.</strong> Start it on the server:', cmd(CMD.restart));
           else if (IS_WIN) fix('todo', '<strong>The sync service is stopped.</strong>', link('rhie-local/upload-manager.php', 'Start it from the Upload Manager'));
         }
-      }).catch(function (e) { set(rowHie, 'warn', 'could not ask the Upload Manager: ' + esc(e.message)); set(rowSvc, 'warn', 'unknown'); });
+      }).catch(function (e) { set(rowHie, 'warn', 'could not ask the Upload Manager: ' + esc(e.message), { action: 'note', text: 'The Upload Manager did not answer: ' + e.message }); set(rowSvc, 'warn', 'unknown', { action: 'sync' }); });
 
       getJSON(PAYLOAD_TEST).then(function (p) {
         var bad = Object.keys(p.checks || {}).filter(function (k) { return !p.checks[k]; });
         if (p.ok) set(rowPay, 'done', 'transfer-details built correctly (' + Object.keys(p.checks).length + ' checks, incl. counter-referral and valueCoding)');
-        else { set(rowPay, 'todo', 'failing: ' + esc(bad.join(', '))); fix('todo', '<strong>Transfer payload test fails</strong> (' + esc(bad.join(', ')) + ') - redeploy rhie-local/lib/RhieTransferCodeMaps.php and the payload builder.'); }
-      }).catch(function (e) { set(rowPay, 'warn', 'could not run: ' + esc(e.message)); });
+        else { set(rowPay, 'todo', 'failing: ' + esc(bad.join(', ')), { action: 'note', text: 'The transfer payload test failed (' + bad.join(', ') + '). Redeploy rhie-local/lib/RhieTransferCodeMaps.php and the payload builder, then Refresh.' }); fix('todo', '<strong>Transfer payload test fails</strong> (' + esc(bad.join(', ')) + ') - redeploy rhie-local/lib/RhieTransferCodeMaps.php and the payload builder.'); }
+      }).catch(function (e) { set(rowPay, 'warn', 'could not run: ' + esc(e.message), { action: 'note', text: 'The payload test could not run: ' + e.message }); });
     }
 
     /* ---------- decide ---------- */
@@ -649,12 +660,76 @@ $bootErrorText = [
       }).catch(function (e) { setBanner('danger', '<i class="fas fa-times-circle"></i> <strong>Cannot read the database state:</strong> ' + esc(e.message)); });
     }
 
+    function copyText(txt) {
+      return (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+        .catch(function () { window.prompt('Copy this command:', txt); });
+    }
+    function runFix(btn) {
+      var action = btn.getAttribute('data-fix');
+      var cmdText = btn.getAttribute('data-cmd') || '';
+      var href = btn.getAttribute('data-href') || '';
+      var note = btn.getAttribute('data-text') || '';
+      if (action === 'open' && href) { window.open(href, '_blank', 'noopener'); return; }
+      if (action === 'note') { setBanner('warning', '<i class="fas fa-tools"></i> ' + esc(note)); return; }
+      if (action === 'copy') {
+        logEl.classList.remove('d-none');
+        log('Run this on the server, then click Refresh:\n' + cmdText);
+        copyText(cmdText).then(function () { btn.textContent = 'Copied'; });
+        setBanner('warning', '<i class="fas fa-terminal"></i> The command is copied. Run it on the server, then click Refresh.');
+        return;
+      }
+      if (busy) return;
+      busy = true;
+      btn.disabled = true;
+      btn.textContent = 'Fixing…';
+      var finish = function () { busy = false; autoDone = false; load(); };
+      var fail = function (e) {
+        busy = false;
+        btn.disabled = false;
+        btn.textContent = 'Fix';
+        log('Fix failed: ' + e.message, 'todo');
+        setBanner('danger', '<i class="fas fa-times-circle"></i> Fix failed: ' + esc(e.message));
+      };
+      if (action === 'migrate') {
+        logEl.classList.remove('d-none');
+        log('Applying transfer migrations…');
+        getJSON(MIGRATE + '?run=yes').then(function (r) {
+          if (!r.ok) throw new Error(r.error || 'migration failed');
+          log('Migrations applied.', 'done');
+        }).then(finish).catch(fail);
+        return;
+      }
+      if (action === 'env' || action === 'policy' || action === 'logs') {
+        var setupAction = action === 'env' ? 'apply_env' : (action === 'policy' ? 'apply_policy' : 'ensure_logs');
+        logEl.classList.remove('d-none');
+        log('Applying ' + setupAction + '…');
+        getJSON(SETUP + '?action=' + setupAction + '&confirm=yes').then(function (r) {
+          if (!r.ok) throw new Error(r.error || 'setup failed');
+          log(setupAction + ' done.', 'done');
+        }).then(finish).catch(fail);
+        return;
+      }
+      if (action === 'sync' || action === 'resume') {
+        logEl.classList.remove('d-none');
+        log(action === 'resume' ? 'Resuming HIE uploads…' : 'Starting the sync service…');
+        fetch(UPLOAD_API + '?action=service', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ service_action: action === 'resume' ? 'resume' : 'start_sync' })
+        }).then(function (r) { return r.json(); }).then(function (r) {
+          if (!r.ok) throw new Error(r.error || 'the service did not start');
+          log((r.data && r.data.message) || 'Service action finished.', 'done');
+        }).then(finish).catch(fail);
+      }
+    }
     root.addEventListener('click', function (ev) {
+      var fixBtn = ev.target.closest('.et-fix');
+      if (fixBtn) { runFix(fixBtn); return; }
       var c = ev.target.closest('.et-copy');
       if (c) {
         var txt = c.previousElementSibling.textContent;
-        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
-          .then(function () { c.textContent = 'copied'; }).catch(function () { window.prompt('Copy this command:', txt); });
+        copyText(txt).then(function () { c.textContent = 'copied'; });
         return;
       }
       if (ev.target.closest('.et-run-safe')) runSetupAll();
