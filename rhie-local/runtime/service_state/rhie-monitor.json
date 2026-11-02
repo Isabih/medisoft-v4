@@ -7,10 +7,10 @@
     "next_execution": "2026-11-02T16:05:51+01:00",
     "memory_mb": 2,
     "cpu_pct": null,
-    "uptime_seconds": 196,
+    "uptime_seconds": 206,
     "message": "0 active alert(s)",
-    "updated_at": "2026-11-02T16:05:04+01:00",
+    "updated_at": "2026-11-02T16:05:14+01:00",
     "alert_count": 0,
-    "last_heartbeat": "2026-11-02T16:05:04+01:00",
+    "last_heartbeat": "2026-11-02T16:05:14+01:00",
     "phase": "waiting"
 }

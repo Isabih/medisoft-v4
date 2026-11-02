@@ -6,7 +6,7 @@
             "display_status": "Waiting for new records",
             "percent_complete": 100,
             "worker": "rhie-sync",
-            "heartbeat_at": "2026-11-02T17:05:04+02:00"
+            "heartbeat_at": "2026-11-02T17:05:14+02:00"
         },
         "rhie-monitor": {
             "state": "running",
@@ -37,5 +37,5 @@
             "next_in_seconds": 60
         }
     },
-    "updated_at": "2026-11-02T17:05:04+02:00"
+    "updated_at": "2026-11-02T17:05:14+02:00"
 }
