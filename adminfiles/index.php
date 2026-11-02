@@ -15,7 +15,7 @@ adm_ensure_schema($dbh);
 $role    = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
 $canEdit = adm_can_edit($role);
 $canHr   = adm_can_hr($role);
-$v = '20261031-adm6';   // cache-buster, bump after every change
+$v = '20261102-adm10';   // cache-buster, bump after every change
 
 /* what the browser needs of each resource, without the SQL side */
 $R = adm_resources();

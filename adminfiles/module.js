@@ -124,7 +124,7 @@
       case 'textarea': return '<textarea id="' + id + '" rows="3"' + max + '>' + esc(v) + '</textarea>';
       case 'date':     return '<input type="date" id="' + id + '" value="' + esc(v) + '"' + req + '>';
       case 'time':     return '<input type="time" id="' + id + '" value="' + esc(String(v).slice(0, 5)) + '">';
-      case 'count':    return '<input type="number" id="' + id + '" min="0" step="1" inputmode="numeric" value="' + esc(v) + '"' + req + '>';
+      case 'count':    return '<input type="number" id="' + id + '" min="0" step="1" inputmode="numeric" value="' + esc(v) + '"' + req + (x.calc ? ' readonly tabindex="-1"' : '') + '>';
       case 'number':   return '<input type="number" id="' + id + '" min="0" step="any" inputmode="decimal" value="' + esc(v) + '"' + req + '>';
       case 'select':   return '<select id="' + id + '"' + req + '>' + (x.req && v ? '' : '<option value="">Select</option>') + x.o.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
       case 'user': case 'staff': {
@@ -142,25 +142,38 @@
   function openForm(key, row, parentId, done) {
     loadLookups().then(function () {
       pick = {};
-      var r = R[key], isNew = !row, html = '', stepN = -1, steps = [];
+      var r = R[key], isNew = !row, html = '', stepN = -1, steps = [], cols = null;
+      /* fields with a side (x.col = "L:Title" or "R:Title") are gathered into two columns, left and right, side by side */
+      function flushCols() {
+        if (!cols) return;
+        html += '<div class="adm-cols">' + ['L', 'R'].map(function (s) { return '<div class="adm-col"><h4>' + esc(cols.t[s] || '') + '</h4>' + cols[s] + '</div>'; }).join('') + '</div>';
+        cols = null;
+      }
+      function put(x, s) {
+        if (!x.col) { flushCols(); html += s; return; }
+        cols = cols || { L: '', R: '', t: {} };
+        var side = x.col.charAt(0); cols[side] += s; cols.t[side] = x.col.slice(2);
+      }
       r.f.forEach(function (x) {
         if (x.t === 'virtual' || x.ro) return;
         if (x.sec) {
+          flushCols();
           if (r.steps) { html += (stepN >= 0 ? '</div>' : '') + '<div class="adm-step" data-step="' + (++stepN) + '">'; steps.push(x.sec); }
           html += '<h3 class="adm-sec">' + esc(x.sec) + '</h3>';
         }
         if (x.t === 'patients') {   /* patients picked by code or name, saved by id */
           pick[x.k] = ((row && row.pts && row.pts[x.kind]) || []).slice();
-          html += '<div class="field span-all"><label for="pkq_' + x.k + '">' + esc(x.l) + '</label><div class="adm-chips" id="pkc_' + x.k + '"></div><input type="text" class="pk-q" id="pkq_' + x.k + '" data-k="' + x.k + '" autocomplete="off" placeholder="Type a patient code or name"><div class="adm-pk-res hidden" id="pkr_' + x.k + '"></div></div>';
+          put(x, '<div class="field span-all"><label for="pkq_' + x.k + '">' + esc(x.l) + '</label><div class="adm-chips" id="pkc_' + x.k + '"></div><input type="text" class="pk-q" id="pkq_' + x.k + '" data-k="' + x.k + '" autocomplete="off" placeholder="Type a patient code or name"><div class="adm-pk-res hidden" id="pkr_' + x.k + '"></div></div>');
           return;
         }
-        html += '<div class="field' + (x.t === 'textarea' ? ' span-all' : '') + '"><label for="fm_' + x.k + '">' + esc(x.l) + (x.req ? ' <span class="req">*</span>' : '') + '</label>' + control(key, x, row, isNew) + (x.help ? '<div class="hint">' + esc(x.help) + '</div>' : '') + '</div>';
+        put(x, '<div class="field' + (x.t === 'textarea' ? ' span-all' : '') + '"><label for="fm_' + x.k + '">' + esc(x.l) + (x.req ? ' <span class="req">*</span>' : '') + '</label>' + control(key, x, row, isNew) + (x.help ? '<div class="hint">' + esc(x.help) + '</div>' : '') + '</div>');
       });
       if (r.file) {
         var need = isNew && key === 'staff_files';
         html += '<div class="field span-all"><label for="fm_file">' + (key === 'documents' ? 'Scan or attachment' : 'File') + (need ? ' <span class="req">*</span>' : '') + '</label><input type="file" id="fm_file" accept=".' + A.ext.join(',.') + '">' +
           '<div class="hint">' + (row && row.file_name ? 'Current file: ' + esc(row.file_name) + '. Choose a file only to replace it. ' : '') + A.ext.join(', ') + ', 8 MB at most.</div></div>';
       }
+      flushCols();
       if (stepN >= 0) html += (isNew ? '<div class="field span-all hint">After saving, you can add the incidents (6), supply issues (7) and patients to follow up (8) to this report.</div>' : '') + '</div>';
       if (r.steps) html = stepper(steps) + html;
       document.getElementById('fmForm').innerHTML = html;
@@ -170,22 +183,36 @@
       document.getElementById('fmSub').textContent = isNew ? '' : mainLabel(key, row);
       fm = { key: key, id: row ? row.id : 0, parent: parentId || 0, done: done, needFile: isNew && key === 'staff_files', hadFile: !!(row && row.file_name) };
       fm.steps = r.steps ? steps.length : 0; fm.step = 0; fm.reached = 0;
-      showStep(0);
+      showStep(0); recalc();
       UI.openModal('#fm');
     });
   }
   /* patient picker: chips of the chosen patients, search results below the box; the count field follows the number chosen */
+  /* fields worked out from others (x.calc = the fields to add up): shown read-only and refreshed as the others change */
+  function recalc() {
+    if (!fm) return;
+    R[fm.key].f.forEach(function (x) {
+      if (!x.calc) return;
+      var el = document.getElementById('fm_' + x.k); if (!el) return;
+      var sum = 0, any = false;
+      x.calc.forEach(function (k) { var s = document.getElementById('fm_' + k); if (s && s.value !== '') { sum += +s.value || 0; any = true; } });
+      el.value = any ? sum : '';
+    });
+  }
+  /* "341 - Donatha Abijuru": the patient id in blue, then the names */
+  function ptLabel(l) { var i = String(l).indexOf(' - '); return i < 0 ? esc(l) : '<b class="adm-pid">' + esc(String(l).slice(0, i)) + '</b>' + esc(String(l).slice(i)); }
   function renderPick(k) {
     var x = fieldOf('night_duty', k), box = document.getElementById('pkc_' + k); if (!box) return;
-    box.innerHTML = pick[k].map(function (p) { return '<span class="adm-chip">' + esc(p.l) + '<button type="button" data-pk-del="' + k + '" data-v="' + p.v + '" aria-label="Remove">×</button></span>'; }).join('');
+    box.innerHTML = pick[k].map(function (p) { return '<span class="adm-chip">' + ptLabel(p.l) + '<button type="button" data-pk-del="' + k + '" data-v="' + p.v + '" aria-label="Remove">×</button></span>'; }).join('');
     var c = document.getElementById('fm_' + x.count_to); if (c) c.value = pick[k].length || '';
+    recalc();
   }
   function searchPick(k, q) {
     var res = document.getElementById('pkr_' + k);
     if (q.length < 2 && !/^\d+$/.test(q)) { res.classList.add('hidden'); return; }
     Api.get('res', { action: 'patients', q: q }, { silent: true }).then(function (r) {
       var have = pick[k].map(function (p) { return p.v; }), list = (r.ok ? r.data : []).filter(function (p) { return have.indexOf(p.v) < 0; });
-      res.innerHTML = list.length ? list.map(function (p) { return '<button type="button" data-pk-add="' + k + '" data-v="' + p.v + '" data-l="' + esc(p.l) + '">' + esc(p.l) + '</button>'; }).join('') : '<div class="muted">No patient found</div>';
+      res.innerHTML = list.length ? list.map(function (p) { return '<button type="button" data-pk-add="' + k + '" data-v="' + p.v + '" data-l="' + esc(p.l) + '">' + ptLabel(p.l) + '</button>'; }).join('') : '<div class="muted">No patient found</div>';
       res.classList.remove('hidden');
     });
   }
@@ -294,7 +321,7 @@
       if (x.t === 'staff') return;
       var long = x.t === 'textarea', v = row[x.k];
       if (x.sec) html += '<h3 class="adm-sec">' + esc(x.sec) + '</h3>';
-      if (x.t === 'patients') { var ps = (row.pts && row.pts[x.kind]) || []; html += '<div class="wide"><dt>' + esc(x.l.replace(/ \(search.*$/, '')) + '</dt><dd>' + (ps.length ? ps.map(function (p) { return '<span class="adm-chip">' + esc(p.l) + '</span>'; }).join(' ') : '<span class="muted">-</span>') + '</dd></div>'; return; }
+      if (x.t === 'patients') { var ps = (row.pts && row.pts[x.kind]) || []; html += '<div class="wide"><dt>' + esc(x.l.replace(/ \(search.*$/, '')) + '</dt><dd>' + (ps.length ? ps.map(function (p) { return '<span class="adm-chip">' + ptLabel(p.l) + '</span>'; }).join(' ') : '<span class="muted">-</span>') + '</dd></div>'; return; }
       if (long && (v == null || v === '')) return;
       html += '<div class="' + (long ? 'wide' : '') + '"><dt>' + esc(x.l) + '</dt><dd' + (long ? ' class="long"' : '') + '>' + (long ? esc(v) : cell(key, row, x)) + '</dd></div>';
     });
@@ -363,6 +390,7 @@
     var t = e.target.closest && e.target.closest('[data-jump]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); Nav.show(t.dataset.jump); }
     if (e.key === 'Enter' && e.target.closest('#fmForm') && e.target.tagName === 'INPUT' && e.target.type !== 'file' && !e.target.classList.contains('pk-q')) { e.preventDefault(); if (fm && fm.steps && fm.step < fm.steps - 1) goStep(fm.step + 1); else saveForm(); }
   });
+  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#fmForm')) recalc(); });
   document.addEventListener('input', H.debounce(function (e) { if (e.target.classList && e.target.classList.contains('pk-q')) searchPick(e.target.dataset.k, e.target.value.trim()); }, 250));
   document.addEventListener('click', function (e) {
     var s = e.target.closest('[data-stp]');

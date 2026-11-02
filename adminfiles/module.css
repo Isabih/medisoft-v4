@@ -37,6 +37,11 @@
 #fmForm .adm-step { display: none; }
 #fmForm .adm-step.on { display: contents; }
 .modal-footer .spacer { flex: 1; }
+.adm-cols { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; align-items: start; }
+.adm-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 9px; }
+.adm-col h4 { margin: 0; font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) { .adm-cols { grid-template-columns: 1fr; } }
+.adm-pid { color: #2563eb; font-weight: 700; }
 .adm-over { color: var(--danger); font-weight: 600; }
 #fmForm .span-all { grid-column: 1 / -1; }
 #fmForm .field .hint { font-size: 11px; color: var(--muted); }

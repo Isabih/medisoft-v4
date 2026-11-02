@@ -83,11 +83,13 @@ function adm_resources() {
                 $f('opd_start', 'OPD: patients present at start of shift', 'count'),
                 $f('opd_new_pts', 'OPD: new patients received (search by patient code or name)', 'patients', ['kind' => 'opd_new', 'count_to' => 'opd_new']),
                 $f('opd_new', 'OPD: new patients received', 'count', ['list' => 1]),
-                $f('opd_total', 'OPD: total managed during shift', 'count'),
+                $f('opd_total', 'OPD: total managed during shift', 'count', ['calc' => ['opd_start', 'opd_new'], 'help' => 'Worked out: present at start of shift + new patients received']),
                 $f('opd_end', 'OPD: patients remaining at end of shift', 'count'),
+                $f('mat_start_pts', 'Maternity: patients present at start of shift (search by patient code or name)', 'patients', ['kind' => 'mat_start', 'count_to' => 'mat_start']),
                 $f('mat_start', 'Maternity: patients present at start of shift', 'count'),
+                $f('mat_new_pts', 'Maternity: new patients received (search by patient code or name)', 'patients', ['kind' => 'mat_new', 'count_to' => 'mat_new']),
                 $f('mat_new', 'Maternity: new patients received', 'count', ['list' => 1]),
-                $f('mat_total', 'Maternity: total managed during shift', 'count'),
+                $f('mat_total', 'Maternity: total managed during shift', 'count', ['calc' => ['mat_start', 'mat_new'], 'help' => 'Worked out: present at start of shift + new patients received']),
                 $f('mat_end', 'Maternity: patients remaining at end of shift', 'count'),
             ],
             /* sections 3 and 4: a number and a remark per row */
@@ -133,7 +135,7 @@ function adm_resources() {
         'night_patients' => [
             't' => 'adm_night_patients', 'title' => 'Night duty patients', 'single' => 'patient', 'parent' => 'night_duty', 'order' => 't.id',
             'f' => [
-                $f('kind', 'List', 'select', ['o' => ['opd_start', 'opd_new'], 'req' => 1]),
+                $f('kind', 'List', 'select', ['o' => ['opd_start', 'opd_new', 'mat_start', 'mat_new'], 'req' => 1]),
                 $f('patient_id', 'Patient id', 'count', ['req' => 1]),
             ],
         ],
@@ -291,6 +293,12 @@ function adm_resources() {
             ],
         ],
     ];
+    /* the patient activity step shows Maternity in a left column and OPD in a right column: col = "L:title" / "R:title" */
+    foreach ($R['night_duty']['f'] as &$x) {
+        foreach (['mat' => 'L:Maternity', 'opd' => 'R:OPD'] as $p => $c)
+            if (in_array($x['k'], [$p . '_start_pts', $p . '_start', $p . '_new_pts', $p . '_new', $p . '_total', $p . '_end'], true)) $x['col'] = $c;
+    }
+    unset($x);
     return $R;
 }
 

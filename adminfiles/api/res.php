@@ -92,10 +92,11 @@ function adm_select(array $r, $where, $args, $limit = 1000) {
 }
 
 /* "UPID - Names": the name is given + family, or the registered beneficiary name when those are empty; the UPID falls back to the id */
+const NIGHT_PICK_KINDS = ['opd_start', 'opd_new', 'mat_start', 'mat_new'];
 function night_pt(array $p) {
     $name = trim(trim((string) $p['given_name']) . ' ' . trim((string) $p['family_name']));
     if ($name === '') $name = trim((string) $p['beneficiary']);
-    $code = trim((string) ($p['upid'] ?? '')); if ($code === '') $code = (string) $p['patient_id'];
+    $code = (string) $p['patient_id'];   // shown and saved: the patient id (the UPID can still be typed to search)
     return ['v' => (int) $p['patient_id'], 'l' => $code . ($name !== '' ? ' - ' . $name : '')];
 }
 /* Night duty rows carry the patients picked for them: pts = {opd_start: [{v, l}], opd_new: [...]} */
@@ -104,7 +105,7 @@ function night_attach($key, array $rows) {
     $ids = array_map(function ($x) { return (int) $x['id']; }, $rows); $by = [];
     foreach (rows($pdo, 'SELECT n.parent_id, n.kind, n.patient_id, p.family_name, p.given_name, p.beneficiary, u.upid FROM adm_night_patients n LEFT JOIN patients p ON p.patient_id = n.patient_id LEFT JOIN upid_patients u ON u.patient_id = n.patient_id WHERE n.deleted = 0 AND n.parent_id IN (' . implode(',', $ids) . ') ORDER BY n.id') as $n)
         $by[$n['parent_id']][$n['kind']][] = night_pt($n);
-    foreach ($rows as &$x) $x['pts'] = ['opd_start' => $by[$x['id']]['opd_start'] ?? [], 'opd_new' => $by[$x['id']]['opd_new'] ?? []];
+    foreach ($rows as &$x) foreach (NIGHT_PICK_KINDS as $kd) $x['pts'][$kd] = $by[$x['id']][$kd] ?? [];
     return $rows;
 }
 
@@ -188,6 +189,8 @@ if ($key === 'leave') {
     $vals['days'] = (int) round((strtotime($vals['date_to']) - strtotime($vals['date_from'])) / 86400) + 1;   // calendar days, both ends included
 }
 if ($key === 'night_duty') {
+    $vals['mat_total'] = ($vals['mat_start'] === null && $vals['mat_new'] === null) ? null : (int) $vals['mat_start'] + (int) $vals['mat_new'];
+    $vals['opd_total'] = ($vals['opd_start'] === null && $vals['opd_new'] === null) ? null : (int) $vals['opd_start'] + (int) $vals['opd_new'];   // always start + new
     $vals['difference'] = ($vals['total_collected'] !== null && $vals['amount_handed'] !== null) ? round($vals['total_collected'] - $vals['amount_handed'], 2) : null;
     if ($vals['shift_to'] !== null && $vals['shift_from'] !== null && $vals['shift_from'] === $vals['shift_to']) fail('The shift cannot start and end at the same time');
 }
@@ -228,7 +231,7 @@ try {
     }
     if ($key === 'night_duty' && is_array(param('pts'))) {   // replace the picked patients of each list that was sent
         foreach (param('pts') as $kind => $list) {
-            if (!in_array($kind, ['opd_start', 'opd_new'], true) || !is_array($list)) continue;
+            if (!in_array($kind, NIGHT_PICK_KINDS, true) || !is_array($list)) continue;
             $pids = array_values(array_unique(array_filter(array_map('intval', $list), function ($n) { return $n > 0; })));
             if ($pids) $pids = array_map('intval', array_column(rows($pdo, 'SELECT patient_id FROM patients WHERE patient_id IN (' . implode(',', $pids) . ')'), 'patient_id'));
             $pdo->prepare('DELETE FROM adm_night_patients WHERE parent_id = ? AND kind = ?')->execute([$id, $kind]);
