@@ -36,7 +36,12 @@ $hieClient = new RhieHieClient($hieConfig);
 $logger = new RhieLogger('diagnosis_condition');
 $controller = new UploadDiagnosisConditionController($readModel, $writeModel, $hieClient, $logger, $dryRun);
 
-$pending = $readModel->getPendingDiagnoses($limit ?? 0);
+try {
+    $pending = $readModel->getPendingDiagnoses($limit ?? 0);
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Diagnosis pending query failed: ' . $e->getMessage() . PHP_EOL);
+    exit(1);
+}
 
 if ($pending === []) {
     rhieBatchChildDone('No pending diagnosis conditions to upload.');
