@@ -99,6 +99,12 @@ try {
         'rhie-local/scripts/verify_transfer_independence.php',
         'transfert/js/transfers-dashboard.js', 'app/views/forms/fetch_citizen.php', 'app/views/js/registration.js',
         'transfert/deploy/setup.php', 'rhie-local/deploy/setup-etransfer.sh',
+        'transfert/config/receiving_services.php',
+        'db/migrations/2026_10_30_referral_receiving_service.sql',
+        'config/hie.php',
+        'rhie-local/deploy/enable-boot.sh', 'rhie-local/deploy/boot-units.sh',
+        'rhie-local/config/boot-services.txt', 'rhie-local/systemd/medisoft-lampp.service',
+        'hearts360/index.html',
         '.env.example',
         'usercontrolx.php', 'applications1x.php',
     ];
@@ -156,13 +162,42 @@ try {
         'env_has_partof' => $envHasPartOf,
     ];
 
+    $hieSrc = is_file($ROOT . '/config/hie.php') ? (string) file_get_contents($ROOT . '/config/hie.php') : '';
+    $heartsSrc = is_file($ROOT . '/hearts360/index.html') ? (string) file_get_contents($ROOT . '/hearts360/index.html') : '';
+    $referralSrc = is_file($ROOT . '/transfert/referral.php') ? (string) file_get_contents($ROOT . '/transfert/referral.php') : '';
+    $config = [
+        'hie_credentials' => (bool) preg_match('/\$hie_url\s*=\s*[\'"]https?:\/\//', $hieSrc)
+            && (bool) preg_match('/\$hie_username\s*=\s*[\'"][^\'"]+/', $hieSrc)
+            && (bool) preg_match('/\$hie_password\s*=\s*[\'"][^\'"]+/', $hieSrc),
+        'env_require_visit_off' => $envRequireVisitZero,
+        'env_partof_on' => (bool) preg_match('/^\s*RHIE_TRANSFER_INCLUDE_PARTOF\s*=\s*(1|true)\b/mi', $envText),
+        'full_transfer_independent' => empty($ftCfg['require_visit_for_upload']),
+        'full_transfer_partof' => !empty($ftCfg['include_partof_in_payload']),
+        'receiving_services_file' => is_file($ROOT . '/transfert/config/receiving_services.php'),
+        'receiving_service_column' => isset($colsHere['referral.receiving_service']),
+        'hearts360_form' => strpos($heartsSrc, 'name="receiving_service"') !== false
+            && strpos($heartsSrc, 'value="1"') !== false
+            && strpos($heartsSrc, 'value="2"') !== false
+            && strpos($heartsSrc, 'value="3"') !== false,
+        'referral_form' => strpos($referralSrc, 'name="receiving_service"') !== false
+            && strpos($referralSrc, 'RhieReceivingServices') !== false,
+    ];
+
     /* Linux service install */
     $server = ['os' => PHP_OS_FAMILY];
     if (PHP_OS_FAMILY !== 'Windows') {
-        foreach (['rhie-sync', 'rhie-health', 'rhie-monitor', 'rhie-dashboard'] as $u) {
+        $unitNames = ['rhie-sync', 'rhie-health', 'rhie-monitor', 'rhie-dashboard'];
+        if (is_executable('/opt/lampp/lampp')) {
+            array_unshift($unitNames, 'medisoft-lampp');
+        }
+        foreach ($unitNames as $u) {
             $server['units'][$u] = is_file("/etc/systemd/system/$u.service") || is_file("/lib/systemd/system/$u.service");
         }
         $server['env'] = is_file('/etc/rhie/rhie.env');
+        $wants = '/etc/systemd/system/multi-user.target.wants';
+        $server['boot_enabled'] = is_file($wants . '/rhie-sync.service');
+        $server['lampp_present'] = is_executable('/opt/lampp/lampp');
+        $server['lampp_boot'] = is_file($wants . '/medisoft-lampp.service');
         /* the units write to rhie-local/logs/*.log (StandardOutput=append:...): when that
            folder is missing - a fresh git clone does not carry it - systemd cannot start them */
         $server['logs_dir'] = is_dir($ROOT . '/rhie-local/logs');
@@ -201,6 +236,7 @@ try {
                          'transfers'   => strpos($appSrc, 'transfert/transfers_dashboard.php') !== false],
         'data'       => $data,
         'transfer_policy' => $transferPolicy,
+        'config'     => $config,
         'server'     => $server,
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $e) {
