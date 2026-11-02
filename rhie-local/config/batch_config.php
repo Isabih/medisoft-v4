@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'lock_dir' => sys_get_temp_dir(),
+    'lock_dir' => getenv('RHIE_LOCK_DIR') ?: (dirname(__DIR__) . '/logs/locks'),
     'log_dir' => dirname(__DIR__) . '/logs',
     'metrics_file' => dirname(__DIR__) . '/logs/batch_metrics.jsonl',
     'status_file' => dirname(__DIR__) . '/logs/batch_status.json',

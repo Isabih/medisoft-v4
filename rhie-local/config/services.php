@@ -28,7 +28,8 @@ return [
     'log_dir' => $rhieRoot . '/logs',
     'state_dir' => $rhieRoot . '/logs/service_state',
     'cache_dir' => $rhieRoot . '/logs/cache',
-    'lock_dir' => getenv('RHIE_LOCK_DIR') ?: sys_get_temp_dir(),
+    // Prefer project locks/ — systemd PrivateTmp often blocks flock on /tmp (exit 66).
+    'lock_dir' => getenv('RHIE_LOCK_DIR') ?: ($rhieRoot . '/logs/locks'),
     'alerts_file' => $rhieRoot . '/logs/alerts.json',
     'hie_pause_flag' => $rhieRoot . '/logs/service_state/hie_pause.flag',
     'dashboard_cache_file' => $rhieRoot . '/logs/cache/dashboard_snapshot.json',
