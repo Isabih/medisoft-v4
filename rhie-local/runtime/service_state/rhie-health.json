@@ -7,10 +7,10 @@
     "next_execution": "2026-11-02T17:05:43+02:00",
     "memory_mb": 6,
     "cpu_pct": null,
-    "uptime_seconds": 175,
+    "uptime_seconds": 194,
     "message": "All probes OK",
-    "updated_at": "2026-11-02T17:04:43+02:00",
+    "updated_at": "2026-11-02T17:05:02+02:00",
     "hie_status": "slow",
-    "last_heartbeat": "2026-11-02T17:04:43+02:00",
-    "phase": "probe"
+    "last_heartbeat": "2026-11-02T17:05:02+02:00",
+    "phase": "waiting"
 }

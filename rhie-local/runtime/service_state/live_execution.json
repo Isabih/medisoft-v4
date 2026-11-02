@@ -1,5 +1,5 @@
 {
-    "heartbeat_at": "2026-11-02T17:04:43+02:00",
+    "heartbeat_at": "2026-11-02T17:05:04+02:00",
     "sync_state": "waiting",
     "display_status": "Waiting for new records",
     "current_batch": null,
@@ -89,10 +89,10 @@
     "message": "Waiting for new records",
     "cycle_number": 2,
     "cycle_started_at": "2026-11-02T17:04:28+02:00",
-    "updated_at": "2026-11-02T17:04:43+02:00",
+    "updated_at": "2026-11-02T17:05:04+02:00",
     "step_index": 10,
     "step_total": 11,
     "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
     "cycle_had_work": true,
-    "next_cycle_in_seconds": 108
+    "next_cycle_in_seconds": 88
 }
