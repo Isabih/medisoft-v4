@@ -33,7 +33,8 @@ class HistoricController
         12 => "BABYL",
         13 => "OPHTALMOLOGY",
         14 => "ULTRA-SOUND",
-        15 => "PHYSIOTHERAPY"
+        15 => "PHYSIOTHERAPY",
+        19 => "ASRH"
     ];
 
     public function __construct(PDO $db)

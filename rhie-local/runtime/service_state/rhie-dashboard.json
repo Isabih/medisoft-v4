@@ -1,0 +1,17 @@
+{
+    "service": "rhie-dashboard",
+    "state": "running",
+    "pid": 44435,
+    "started_at": "2026-11-02T17:01:48+02:00",
+    "last_execution": "2026-11-02T17:05:28+02:00",
+    "next_execution": "2026-11-02T17:05:58+02:00",
+    "memory_mb": 6,
+    "cpu_pct": null,
+    "uptime_seconds": 250,
+    "message": "Cache refreshed",
+    "updated_at": "2026-11-02T17:05:58+02:00",
+    "http_pid": null,
+    "http_url": null,
+    "last_heartbeat": "2026-11-02T17:05:58+02:00",
+    "phase": "waiting"
+}

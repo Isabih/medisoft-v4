@@ -243,11 +243,20 @@ final class DashboardHealthChecker
         if ($pid <= 0) {
             return false;
         }
-        if (function_exists('posix_kill')) {
-            return @posix_kill($pid, 0);
+        if (@is_dir('/proc/' . $pid)) {
+            return true;
+        }
+        if (function_exists('posix_kill') && @posix_kill($pid, 0)) {
+            return true;
+        }
+        if (!is_dir('/proc')) {
+            $out = [];
+            $code = 1;
+            @exec('ps -p ' . $pid . ' -o pid= 2>/dev/null', $out, $code);
+            return $code === 0 && trim(implode('', $out)) !== '';
         }
 
-        return is_dir('/proc/' . $pid);
+        return false;
     }
 
     private function humanAge(int $seconds): string

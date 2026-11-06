@@ -1,24 +1,33 @@
 <?php
 /**
- * eye 001 — core tables of the eye-care module (service 3; PLANS/03-eye-care §5).
+ * eye 001 — eye_visit, eye_complaint, eye_assessment (PLANS/03-eye-care §5).
  *
- * No FK into any host table (patients, clientts, services…): host ids are checked by the models.
- * FKs between eye_ tables only. Codes are in care/config/eye-catalogue.json and stored as numbers,
- * never as labels.
+ * No foreign key into a host table. The complaint and assessment rows reference eye_visit only.
+ * Codes are catalogue numbers. NULL assessment codes mean not assessed. A complaint row exists
+ * only when that symptom was selected.
  *
- *   eye_visit      one row per (patient, visit date, service 3). context 1 campaign · 2 regular;
- *                  treatment_type 1 eyewear · 2 pharmacotherapy · 3 both.
- *   eye_complaint  one row per TICKED symptom (leaf code 1-24); absence = not present.
- *                  affected_eye 1 RE · 2 LE · 3 BE · 4 none; NULL = ticked, eye not stated yet.
- *   eye_assessment one row per assessed item (1-11); right_code / left_code are the item's answer
- *                  codes; NULL = not assessed (never defaulted to "normal").
+ * Repeatable: CREATE TABLE IF NOT EXISTS. Centres that already applied the standalone eye runner's
+ * 001 share this ledger (eye_schema_migrations); adopt records this file when the tables are already there.
  */
 return [
-    'name'   => 'create_eye_visit_complaint_assessment',
+    'name'   => 'eye_visit, eye_complaint, eye_assessment',
     'tables' => ['eye_visit', 'eye_complaint', 'eye_assessment'],
-    'verify' => fn(PDO $db, ModuleMigrationModel $m) =>
-        $m->tableExists('eye_visit') && $m->tableExists('eye_complaint') && $m->tableExists('eye_assessment'),
-    'up'     => function (PDO $db, ModuleMigrationModel $m) {
+    'verify' => function (PDO $db, ModuleMigrationModel $m): bool {
+        foreach (['eye_visit', 'eye_complaint', 'eye_assessment'] as $t) {
+            if (!$m->tableExists($t)) return false;
+        }
+        $need = [
+            'eye_visit' => ['id', 'patient_id', 'visit_date', 'service_id', 'context', 'other_symptoms', 'treatment_type', 'treatment_action', 'education', 'user_id', 'created_at', 'updated_at'],
+            'eye_complaint' => ['id', 'visit_id', 'symptom_code', 'affected_eye', 'created_at'],
+            'eye_assessment' => ['id', 'visit_id', 'item_no', 'right_code', 'left_code', 'created_at'],
+        ];
+        foreach ($need as $t => $cols) {
+            $have = $m->columns($t);
+            foreach ($cols as $c) if (!in_array($c, $have, true)) return false;
+        }
+        return true;
+    },
+    'up' => function (PDO $db, ModuleMigrationModel $m): void {
         $m->exec("CREATE TABLE IF NOT EXISTS `eye_visit` (
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
             `patient_id` INT NOT NULL,
@@ -70,7 +79,9 @@ return [
                 (`left_code` IS NULL OR `left_code` BETWEEN 1 AND 3))
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     },
-    'down'   => function (PDO $db, ModuleMigrationModel $m) {
-        foreach (['eye_assessment', 'eye_complaint', 'eye_visit'] as $t) $m->exec("DROP TABLE IF EXISTS `$t`");
+    'down' => function (PDO $db, ModuleMigrationModel $m): void {
+        $m->exec('DROP TABLE IF EXISTS `eye_assessment`');
+        $m->exec('DROP TABLE IF EXISTS `eye_complaint`');
+        $m->exec('DROP TABLE IF EXISTS `eye_visit`');
     },
 ];

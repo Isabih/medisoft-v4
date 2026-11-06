@@ -572,7 +572,9 @@ body .modal-backdrop { z-index: 1060; }
 }
 .hz-care-body .hz-imci #v-pills-tab .nav-link .hz-step { margin-top: 1px; }
 .hz-care-body .hz-imci #v-pills-tab .nav-link.active { background: var(--hz-primary-light); border-left-color: var(--hz-primary); border-bottom-color: transparent; }
-.hz-care-body .hz-imci #v-pills-tab .nav-link[hidden] { display: none; }
+.hz-care-body .hz-imci #v-pills-tab .nav-link[hidden],
+#v-pills-tab .nav-link.hz-scr-retired,
+.tab-pane.hz-scr-retired { display: none !important; }
 .hz-care-body .hz-imci #v-pills-tabContent {
   flex: 1 1 auto; min-width: 0; border: 1px solid var(--hz-border) !important; border-radius: var(--hz-radius); padding: 16px !important;
 }
@@ -1165,6 +1167,26 @@ body > #referralModal.hz-ref .btn-close.btn-close-white { background: rgba(255,2
 .hz-inv-pay { margin-top: 14px; }
 .hz-inv-paybtn { width: 100%; height: 42px; font-size: 14px; font-weight: 700; border-radius: 9px; justify-content: center; }
 .hz-inv-payhint { display: block; font-size: 11px; color: var(--hz-muted); margin-top: 7px; line-height: 1.45; }
+/* Payment panel of the Invoice step: Cash or Irembo (care/js/care-modal.js, amounts from app/api/pay_visit.php) */
+.hz-pm { margin-top: 14px; }
+.hz-pm-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.hz-pm-seg button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px; background: var(--hz-surface, #fff); border: 1px solid var(--hz-border); border-radius: 9px; color: var(--hz-text); font-size: 13px; cursor: pointer; }
+.hz-pm-seg button i { font-size: 18px; color: var(--hz-muted); }
+.hz-pm-seg button b { font-weight: 600; }
+.hz-pm-seg button.is-on { border: 2px solid var(--hz-primary); background: var(--hz-primary-light); color: var(--hz-primary-dark); padding: 9px 5px; }
+.hz-pm-seg button.is-on i { color: var(--hz-primary); }
+.hz-pm-box[hidden] { display: none; }
+.hz-pm-box label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 600; color: var(--hz-muted); }
+.hz-pm-box input { width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--hz-border); border-radius: 8px; background: #fff; font-size: 14px; color: var(--hz-text); }
+.hz-pm-box input:focus { outline: none; border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); }
+.hz-pm-chg, .hz-pm-note { display: block; margin-top: 6px; font-size: 11.5px; line-height: 1.45; color: var(--hz-muted); }
+.hz-pm-err { margin: 8px 0 0; font-size: 12px; color: var(--hz-danger); }
+.hz-pm-err:empty { display: none; }
+.hz-pm .hz-inv-paybtn { margin-top: 10px; }
+.hz-pm-rules { margin-top: 12px; padding: 0; border: 0; background: none; font-size: 12px; color: var(--hz-muted); }
+.hz-pm-rules summary { padding: 0; font-size: 12px; font-weight: 600; color: var(--hz-muted); cursor: pointer; }
+.hz-pm-rules ul { margin: 6px 0 0; padding-left: 16px; line-height: 1.5; }
+.hz-pm-print { width: 100%; margin-top: 10px; justify-content: center; }
 .hz-inv-paid, .hz-inv-paynone, .hz-inv-fail, .hz-inv-confirm { margin-top: 14px; border-radius: 9px; padding: 11px 12px; font-size: 12px; }
 .hz-inv-paid { background: var(--hz-success-bg); color: #1e6b32; }
 .hz-inv-paynone { background: #e9edf2; color: var(--hz-muted); }

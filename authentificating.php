@@ -54,7 +54,7 @@ if ($username != NULL && $password != NULL) {
 
 		if ($_SESSION['post'] == 'Verification') {
 			$_SESSION['veri'] = 'Verification';
-			header("Location: applications-fichex.php"); // Modify to go to the page you would like
+			header("Location: cbhi/cbhi_dash.php"); // Verification users land on the CBHI dashboard (old landing page: applications-fichex.php)
 			exit;
 		}
 

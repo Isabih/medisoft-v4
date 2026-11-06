@@ -180,44 +180,90 @@
     return P;
     };
 
-    /* Dentistry (service 9, 14 Oct 2026, PLANS/08-dental §6 phase 3). The adult profile unchanged (same
-       screening, IITT limits, fever todo, outcome), plus the dental delta. The dental steps themselves —
-       History (shared), Oral examination, Presumptive diagnosis, Follow-up & next visit, the tooth selector
-       under Acts, HIV detail under Screening, action taken / education — are built by care/js/dental-modal.js
-       (window.HZ_DENTAL_UI) from the markup in opd/sections/dental.php, through the engine's optional hooks.
-       The vitals gate keeps the adult rule: every step but the first two and the last two. */
+    /* Dentistry (service 9). The adult profile unchanged (same screening save rules, IITT limits, fever
+       todo, outcome), plus the dental delta. Dental records are NOT extra care-modal tabs: care/js/dental-modal.js
+       mounts them as an internal sidebar inside the shared Screening step (tab 4, labelled Dental Records).
+       The tooth selector stays under Acts, and action taken / education stay on Diagnosis / Treatment.
+       The vitals gate is the adult one: positions 3–10 (Complaints through Referral). */
     PROFILES.dental = function (ctx) {
         var P = PROFILES.adult(ctx);
         var UI = window.HZ_DENTAL_UI;
         if (!UI || !ctx.rules.dental) throw new Error('care-profiles.js: the dental profile needs js/dental-modal.js and the dental catalogue (window.HZ_DN_CATALOGUE).');
         var adultTodo = P.todo;
+        P.assessRow = 'Dental Records';
         P.doneText = 'Vitals, complaint, fever history, diagnosis, outcome and the dental follow-up are recorded.';
         P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
         P.extend = function (x) { UI.extend(x, ctx); };
         P.stepIcons = UI.stepIcons;
-        P.gateRange = function (total) { return [3, total - 2]; };
+        P.gateRange = function () { return [3, 11]; };
         P.invoiceNote = function (line) { return UI.invoiceNote(line); };
         P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
         return P;
     };
 
-    /* Eye-care (service 3, 22 Oct 2026, PLANS/03-eye-care §6 phase 3). The adult profile unchanged (same
-       screening, IITT limits, fever todo, outcome), plus the eye-care delta: the structured eye complaint
-       under Complaints, the WHO Eye assessment step, the campaign / regular context, treatment type, action
-       taken and education. Built by care/js/eye-modal.js (window.HZ_EYE_UI) from the markup in
-       opd/sections/eye.php and the catalogue window.HZ_EYE_CATALOGUE, through the engine's optional hooks.
-       The vitals gate keeps the adult rule: every step but the first two and the last two. */
-    PROFILES.eye = function (ctx) {
+    /* Nutrition (service resolved by name, 16 Oct 2026, PLANS/09-nutrition Phase 3). The adult profile unchanged
+       (same screening, IITT limits, outcome), plus the nutrition delta built by care/js/nut-modal.js
+       (window.HZ_NUT_UI) through the same optional hooks as dental: Programme, Anthropometry and Follow-up
+       steps, distribution details under Treatment, discharge under Outcome. bpOptionalUnder5: a child seen
+       on a nutrition visit saves vitals without blood pressure, as PCIME does (care-modal.js Vitals step). */
+    PROFILES.nutrition = function (ctx) {
         var P = PROFILES.adult(ctx);
-        var UI = window.HZ_EYE_UI;
-        if (!UI || !window.HZ_EYE_CATALOGUE) throw new Error('care-profiles.js: the eye profile needs js/eye-modal.js and the eye catalogue (window.HZ_EYE_CATALOGUE).');
+        var UI = window.HZ_NUT_UI;
+        if (!UI) throw new Error('care-profiles.js: the nutrition profile needs js/nut-modal.js.');
         var adultTodo = P.todo;
-        P.doneText = 'Vitals, complaint, fever history, diagnosis, outcome and the eye-care record are recorded.';
+        P.doneText = 'Vitals, complaint, diagnosis, outcome and the nutrition follow-up are recorded.';
         P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
         P.extend = function (x) { UI.extend(x, ctx); };
         P.stepIcons = UI.stepIcons;
-        P.gateRange = function (total) { return [3, total - 2]; };
+        P.gateRange = function (total) { return [3, total - 1]; };
         P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
+        P.bpOptionalUnder5 = true;
+        P.referToNutrition = false;   // the generic "Refer to nutrition" action is for the other profiles
+        return P;
+    };
+
+    /* Mental Health (service 11). The adult profile unchanged. Programme sections are an internal
+       sidebar inside tab 4 (labelled Mental Health Records), built by care/js/mental-modal.js.
+       No extra top-level tab. The vitals gate stays the adult one: positions 3–10. */
+    PROFILES.mental = function (ctx) {
+        var P = PROFILES.adult(ctx);
+        var UI = window.HZ_MH_UI;
+        if (!UI) throw new Error('care-profiles.js: the mental profile needs js/mental-modal.js.');
+        var adultTodo = P.todo;
+        P.assessRow = 'Mental Health Records';
+        P.doneText = 'Vitals, complaint, fever history, diagnosis and outcome are recorded.';
+        P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
+        P.extend = function (x) { UI.extend(x, ctx); };
+        P.gateRange = function () { return [3, 11]; };
+        P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
+        return P;
+    };
+
+    /* Primary eye care (service 3). The adult profile unchanged, plus the eye delta in
+       care/js/eye-modal.js: structured complaints, an Eye assessment step, consultation context,
+       treatment action and prescribed-to. Host medicines and Dépistage Œil stay as they are. */
+    PROFILES.eye = function (ctx) {
+        var P = PROFILES.adult(ctx);
+        var UI = window.HZ_EYE_UI;
+        if (!UI) throw new Error('care-profiles.js: the eye profile needs js/eye-modal.js.');
+        var adultTodo = P.todo;
+        P.doneText = 'Vitals, complaint, diagnosis, outcome and the eye record are recorded.';
+        P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
+        P.extend = function (x) { UI.extend(x, ctx); };
+        P.stepIcons = UI.stepIcons;
+        P.gateRange = function (total) { return [3, Math.max(3, total - 1)]; };
+        P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
+        return P;
+    };
+
+    /* Inpatient is not a queue service. This profile is used only when opd-adult.php is opened
+       for a linked admission (?ipd=). Step 4 is labelled Inpatient. Other services keep Screening. */
+    PROFILES.inpatient = function (ctx) {
+        var P = PROFILES.adult(ctx);
+        var UI = window.HZ_IPD_UI;
+        if (!UI) throw new Error('care-profiles.js: the inpatient profile needs js/ipd-modal.js.');
+        P.assessRow = 'Inpatient';
+        P.extend = function (x) { UI.extend(x, ctx); };
         return P;
     };
 

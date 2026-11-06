@@ -1,11 +1,15 @@
 {
-  "_about": "Eye-care (service 3) catalogue: the question banks and codes of the eye_ tables. Read by PHP (app/models/eye/EyeRules.php) and by JS (window.HZ_EYE_CATALOGUE). Only the codes are stored, never the labels. Source: eBuzima Primary Eye Care, read 7 Oct 2026 (PLANS/03-eye-care/primary-eye-care-requirements.md). Wording is Medisoft's; the order and the leaf set follow eBuzima.",
+  "_about": "Primary eye care (service 3) catalogue. PHP validates codes from this file; the care modal renders the labels. Only codes are stored. Wording is the eBuzima Primary Eye Care form (PLANS/03-eye-care/primary-eye-care-requirements.md). Group headings are not symptom codes.",
   "version": 1,
   "service_id": 3,
   "host_service_name": "OPHTALMOLOGY",
+  "clinical_signoff": {
+    "confirmed": false,
+    "note": "Question banks are eBuzima's, copied as served. The centre's eye nurse has not signed them off. No referral and no normal result is derived from an answer."
+  },
   "contexts": [
     { "code": 1, "label": "Campaign" },
-    { "code": 2, "label": "Regular consultation" }
+    { "code": 2, "label": "Regular Consultation" }
   ],
   "default_context": 2,
   "eyes": [
@@ -16,73 +20,149 @@
   ],
   "other_symptom_code": 24,
   "symptom_groups": [
-    { "key": "redness", "label": "Redness", "symptoms": [
-      { "code": 1, "label": "Redness on one area" },
-      { "code": 2, "label": "Redness everywhere" } ] },
-    { "key": "pain", "label": "Pain", "symptoms": [
-      { "code": 3, "label": "Severe pain" },
-      { "code": 4, "label": "Pain not severe" } ] },
-    { "key": "general", "label": "Other eye signs", "symptoms": [
-      { "code": 5, "label": "Itchiness" },
-      { "code": 6, "label": "Discharge" },
-      { "code": 7, "label": "Eyes do not look straight" },
-      { "code": 8, "label": "Change in colour of eyes" } ] },
-    { "key": "vision", "label": "Loss of vision", "symptoms": [
-      { "code": 9,  "label": "Blurry far vision" },
-      { "code": 10, "label": "Near vision" },
-      { "code": 11, "label": "Gradual" },
-      { "code": 12, "label": "Sudden" } ] },
-    { "key": "injury", "label": "Eye injury", "symptoms": [
-      { "code": 13, "label": "Chemical" },
-      { "code": 14, "label": "Hot liquid / fire" },
-      { "code": 15, "label": "Foreign body" },
-      { "code": 16, "label": "Knock / blow" } ] },
-    { "key": "lids", "label": "Lids and eyeball", "symptoms": [
-      { "code": 17, "label": "Whole eye ball swollen" },
-      { "code": 18, "label": "Lump on lids" },
-      { "code": 19, "label": "Growth on eyeball" },
-      { "code": 20, "label": "Lashes turn in" } ] },
-    { "key": "size", "label": "Size", "symptoms": [
-      { "code": 21, "label": "One eye looks bigger" },
-      { "code": 22, "label": "One eye smaller" },
-      { "code": 23, "label": "Both eyes changed in size" } ] },
-    { "key": "other", "label": "Other", "symptoms": [
-      { "code": 24, "label": "Other symptoms", "needs_text": true } ] }
+    {
+      "key": "redness",
+      "label": "Redness",
+      "symptoms": [
+        { "code": 1, "label": "Redness on one area" },
+        { "code": 2, "label": "Redness everywhere" }
+      ]
+    },
+    {
+      "key": "pain",
+      "label": "Pain",
+      "symptoms": [
+        { "code": 3, "label": "Severe pain" },
+        { "code": 4, "label": "Pain not severe" }
+      ]
+    },
+    {
+      "key": "other_listed",
+      "label": "Other listed symptoms",
+      "symptoms": [
+        { "code": 5, "label": "Itchiness" },
+        { "code": 6, "label": "Discharge" },
+        { "code": 7, "label": "Eyes do not look straight" },
+        { "code": 8, "label": "Change in colour of eyes" }
+      ]
+    },
+    {
+      "key": "vision",
+      "label": "Loss of vision",
+      "symptoms": [
+        { "code": 9, "label": "Blurry far vision" },
+        { "code": 10, "label": "Near vision" },
+        { "code": 11, "label": "Gradual" },
+        { "code": 12, "label": "Sudden" }
+      ]
+    },
+    {
+      "key": "injury",
+      "label": "Eye injury",
+      "symptoms": [
+        { "code": 13, "label": "Chemical" },
+        { "code": 14, "label": "Hot liquid / fire" },
+        { "code": 15, "label": "Foreign body" },
+        { "code": 16, "label": "Knock / blow" }
+      ]
+    },
+    {
+      "key": "lids",
+      "label": "Lids",
+      "symptoms": [
+        { "code": 17, "label": "Whole eye ball swollen" },
+        { "code": 18, "label": "Lump on lids" },
+        { "code": 19, "label": "Growth on eyeball" },
+        { "code": 20, "label": "Lashes turn in" }
+      ]
+    },
+    {
+      "key": "size",
+      "label": "Size",
+      "symptoms": [
+        { "code": 21, "label": "One eye looks bigger" },
+        { "code": 22, "label": "One eye smaller" },
+        { "code": 23, "label": "Both eyes changed in size" }
+      ]
+    },
+    {
+      "key": "other",
+      "label": "Other",
+      "symptoms": [
+        { "code": 24, "label": "Other symptoms", "needs_text": true }
+      ]
+    }
   ],
   "assessment_items": [
-    { "no": 1,  "label": "Is the white part of the eye clear with a few red veins?", "kind": "yes_no" },
-    { "no": 2,  "label": "Is the black part of the eye shiny?", "kind": "yes_no" },
-    { "no": 3,  "label": "Are both eyes the same size?", "kind": "yes_no", "both_eyes": true },
-    { "no": 4,  "label": "Do the eyes look straight ahead?", "kind": "yes_no", "both_eyes": true },
-    { "no": 5,  "label": "Do the eyelids open and close normally?", "kind": "yes_no" },
-    { "no": 6,  "label": "Are the eyelashes normal?", "kind": "yes_no" },
-    { "no": 7,  "label": "Are there any other signs of abnormality?", "kind": "yes_no" },
-    { "no": 8,  "label": "How is the distance vision?", "kind": "choice", "key": "distance", "options": [
-      { "code": 1, "label": "Cannot see 6/60", "short": "< 6/60" },
-      { "code": 2, "label": "Cannot see 6/12", "short": "< 6/12" },
-      { "code": 3, "label": "Can see 6/12",    "short": "6/12 +" } ] },
-    { "no": 9,  "label": "What is the result of the pinhole test?", "kind": "choice", "key": "pinhole", "options": [
-      { "code": 1, "label": "Passed (can see 6/12 with pinhole)",     "short": "Passed" },
-      { "code": 2, "label": "Failed (cannot see 6/12 with pinhole)", "short": "Failed" } ] },
-    { "no": 10, "label": "Was the adjustable glasses test completed successfully?", "kind": "choice", "key": "glasses", "options": [
-      { "code": 1, "label": "Test completed successfully",     "short": "Completed" },
-      { "code": 2, "label": "Test not completed successfully", "short": "Not completed" } ] },
-    { "no": 11, "label": "How is the near vision?", "kind": "choice", "key": "near", "options": [
-      { "code": 1, "label": "Can see N8",    "short": "N8 seen" },
-      { "code": 2, "label": "Cannot see N8", "short": "N8 not seen" } ] }
+    { "no": 1, "label": "Is the white part of the eye clear with a few red veins?", "kind": "yes_no" },
+    { "no": 2, "label": "Is the black part of the eye shiny?", "kind": "yes_no" },
+    { "no": 3, "label": "Are both eyes the same size?", "kind": "yes_no", "both_eyes": true },
+    { "no": 4, "label": "Do the eyes look straight ahead?", "kind": "yes_no", "both_eyes": true },
+    { "no": 5, "label": "Do the eyelids open and close normally?", "kind": "yes_no" },
+    { "no": 6, "label": "Are the eyelashes normal?", "kind": "yes_no" },
+    { "no": 7, "label": "Are there any other signs of abnormality?", "kind": "yes_no" },
+    {
+      "no": 8,
+      "label": "How is the distance vision?",
+      "kind": "choice",
+      "key": "distance",
+      "options": [
+        { "code": 1, "label": "Cannot see 6/60", "short": "< 6/60" },
+        { "code": 2, "label": "Cannot see 6/12", "short": "< 6/12" },
+        { "code": 3, "label": "Can see 6/12", "short": "6/12" }
+      ]
+    },
+    {
+      "no": 9,
+      "label": "What is the result of the pinhole test?",
+      "kind": "choice",
+      "key": "pinhole",
+      "options": [
+        { "code": 1, "label": "Passed (can see 6/12 with pinhole)", "short": "Passed" },
+        { "code": 2, "label": "Failed (cannot see 6/12 with pinhole)", "short": "Failed" }
+      ]
+    },
+    {
+      "no": 10,
+      "label": "Was the adjustable glasses test completed successfully?",
+      "kind": "choice",
+      "key": "glasses",
+      "options": [
+        { "code": 1, "label": "Test Completed Successfully", "short": "Completed" },
+        { "code": 2, "label": "Test Not Completed Successfully", "short": "Not completed" }
+      ]
+    },
+    {
+      "no": 11,
+      "label": "How is the near vision?",
+      "kind": "choice",
+      "key": "near",
+      "options": [
+        { "code": 1, "label": "Can see N8", "short": "N8" },
+        { "code": 2, "label": "Cannot see N8", "short": "Not N8" }
+      ]
+    }
   ],
   "yes_no": [
     { "code": 1, "label": "Yes" },
     { "code": 2, "label": "No" }
   ],
   "treatment_types": [
-    { "code": 1, "label": "Vision correction options (eyewear)" },
-    { "code": 2, "label": "Ocular pharmacotherapy (treatments)" },
+    { "code": 1, "label": "Vision Correction Options (Eyewear)" },
+    { "code": 2, "label": "Ocular Pharmacotherapy (Treatments)" },
     { "code": 3, "label": "Both" }
   ],
   "distance_item": 8,
   "pinhole_item": 9,
-  "near_item": 11,
   "glasses_item": 10,
-  "clinical_signoff": { "confirmed": false, "note": "Question banks are eBuzima's, copied as served. Festus / the centre's eye nurse sign off the clinical content (requirements §8). No referral hint and no 'normal' is derived from any answer (D1)." }
+  "near_item": 11,
+  "host_screening": {
+    "group": "Dépistage Œil",
+    "writes": false,
+    "options": [
+      { "id": 42, "label": "Yes" },
+      { "id": 43, "label": "No" },
+      { "id": 44, "label": "Pas fait" }
+    ]
+  }
 }

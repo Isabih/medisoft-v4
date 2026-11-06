@@ -130,7 +130,7 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 	</script>
 </head>
 
-<body class="hz-body">
+<body class="hz-body hz-bldetails-page">
 	<div class="hz-app">
 		<?php include __DIR__ . '/sections/sidebar.php'; ?>
 

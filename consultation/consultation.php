@@ -322,6 +322,16 @@ $service_name = htmlspecialchars($client['service']);
                                 <div class="border border-danger mt-5 shadow rounded">
                                     <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                                 </div>
+                                <?php
+                                    /* Cash / Irembo payment (rules in app/api/pay_visit.php). Read from the URL: the partials above overwrite $code and $service. */
+                                    $hzpClient = (int) ($_GET['client_id'] ?? 0);
+                                    $hzpDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_GET['date'] ?? '')) ? $_GET['date'] : date('Y-m-d');
+                                    $hzpService = (int) ($_GET['service'] ?? 0);
+                                    if ($hzpClient > 0 && $hzpService > 0): ?>
+                                    <link rel="stylesheet" href="../care/css/pay-panel.css?v=<?= @filemtime(__DIR__ . '/../care/css/pay-panel.css') ?: 1 ?>">
+                                    <div id="hzPayPanel" class="hzp" data-client="<?= $hzpClient ?>" data-date="<?= htmlspecialchars($hzpDate) ?>" data-service="<?= $hzpService ?>" data-api="../app/api/"></div>
+                                    <script src="../care/js/pay-panel.js?v=<?= @filemtime(__DIR__ . '/../care/js/pay-panel.js') ?: 1 ?>"></script>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>

@@ -6,6 +6,8 @@
     migrationWarn: document.getElementById('migrationWarn'),
     cTotal: document.getElementById('cTotal'),
     cUploaded: document.getElementById('cUploaded'),
+    cAvgUpload: document.getElementById('cAvgUpload'),
+    cMinMaxUpload: document.getElementById('cMinMaxUpload'),
     cPending: document.getElementById('cPending'),
     cError: document.getElementById('cError'),
     cDirty: document.getElementById('cDirty'),
@@ -26,6 +28,10 @@
     servicesList: document.getElementById('servicesList'),
     toolConsole: document.getElementById('toolConsole'),
     queueBody: document.getElementById('queueBody'),
+    queuePager: document.getElementById('queuePager'),
+    queuePageLabel: document.getElementById('queuePageLabel'),
+    btnPagePrev: document.getElementById('btnPagePrev'),
+    btnPageNext: document.getElementById('btnPageNext'),
     logBody: document.getElementById('logBody'),
     filterFrom: document.getElementById('filterFrom'),
     filterTo: document.getElementById('filterTo'),
@@ -104,6 +110,12 @@
   function renderSummary(s) {
     els.cTotal.textContent = s.total ?? 0;
     els.cUploaded.textContent = s.uploaded ?? 0;
+    if (els.cAvgUpload) els.cAvgUpload.textContent = s.avg_upload_label || '—';
+    if (els.cMinMaxUpload) {
+      els.cMinMaxUpload.textContent = Number(s.upload_duration_sample || 0) > 0
+        ? `${s.min_upload_label || '—'} / ${s.max_upload_label || '—'}`
+        : '—';
+    }
     els.cPending.textContent = s.pending ?? 0;
     els.cError.textContent = s.error ?? 0;
     els.cDirty.textContent = s.needs_resync ?? 0;
@@ -292,12 +304,13 @@
       } else if (from === today && to === today) {
         msg = 'No FULL_E_TRANSFER rows for today. Try Last 30 days / All staged, or Run generate now if Transfers Dashboard shows referrals.';
       }
-      els.queueBody.innerHTML = `<tr><td colspan="7">${esc(msg)}</td></tr>`;
+      els.queueBody.innerHTML = `<tr><td colspan="8">${esc(msg)}</td></tr>`;
       return;
     }
     els.queueBody.innerHTML = items.map((row) => {
       const id = esc(row.encount_id);
       const chip = statusClass(row.status_label);
+      const durState = esc(row.upload_duration_state || '');
       return `<tr>
         <td>${esc(row.visit_date)}</td>
         <td>
@@ -306,6 +319,7 @@
         </td>
         <td><code style="font-size:0.75rem">${esc(row.transfer_id || '—')}</code></td>
         <td><span class="status-chip ${chip}">${esc(row.status_label)}</span></td>
+        <td><span class="um-duration ${durState}">${esc(row.upload_duration_label || '—')}</span></td>
         <td>${esc(row.rhie_last_sync_action || '—')}
           ${row.rhie_last_http_status != null ? `<div class="muted" style="color:var(--muted);font-size:0.72rem">HTTP ${esc(row.rhie_last_http_status)}</div>` : ''}
         </td>
@@ -335,42 +349,69 @@
     </tr>`).join('');
   }
 
+  let queuePage = 1;
+  const QUEUE_PAGE_SIZE = 25;
+
+  function renderPager(list) {
+    if (!els.queuePager) return;
+    const total = Number(list.total || 0);
+    const pages = Math.max(1, Number(list.pages || 1));
+    const page = Math.max(1, Math.min(pages, Number(list.page || queuePage)));
+    queuePage = page;
+    els.queuePager.hidden = total <= QUEUE_PAGE_SIZE;
+    if (els.queuePageLabel) {
+      els.queuePageLabel.textContent = `Page ${page} / ${pages} · ${total} rows`;
+    }
+    if (els.btnPagePrev) els.btnPagePrev.disabled = page <= 1;
+    if (els.btnPageNext) els.btnPageNext.disabled = page >= pages;
+  }
+
+  function reloadFromPageOne() {
+    queuePage = 1;
+    return loadAll();
+  }
+
   async function loadAll() {
     const listParams = {
       status: els.filterStatus.value,
       from: els.filterFrom.value,
       to: els.filterTo.value,
       q: els.filterQ.value,
-      limit: 80,
+      limit: QUEUE_PAGE_SIZE,
+      offset: (queuePage - 1) * QUEUE_PAGE_SIZE,
     };
 
-    // Parallel local API calls — do not wait on HIE network.
-    const [overview, list, log] = await Promise.all([
+    const list = await api('list', { params: listParams });
+    renderSummary(list.summary || {});
+    renderQueue(list.items || [], list.referral_bridge || {});
+    renderPager(list);
+
+    api('bridge', { params: { from: listParams.from, to: listParams.to } })
+      .then((bridgeData) => {
+        const bridge = bridgeData.referral_bridge || bridgeData || {};
+        renderBridge(bridge);
+        renderQueue(list.items || [], bridge);
+      })
+      .catch(() => {});
+
+    Promise.all([
       api('overview'),
-      api('list', { params: listParams }),
       api('sync_log', { params: { limit: 40 } }),
-    ]);
-
-    renderSummary(list.summary || overview.summary || {});
-    renderBridge(list.referral_bridge || overview.referral_bridge || {});
-    renderUploadHealth(overview.upload_health || {});
-    renderServices(overview);
-    renderLiveAndLogs(overview);
-    renderQueue(list.items || [], list.referral_bridge || overview.referral_bridge || {});
-    renderLog(log || []);
-
-    // Background HIE probe (short timeout) — updates badge without blocking the page.
-    api('hie_ping')
-      .then((data) => {
+    ]).then(([overview, log]) => {
+      renderUploadHealth(overview.upload_health || {});
+      renderServices(overview);
+      renderLiveAndLogs(overview);
+      renderLog(log || []);
+      return api('hie_ping').then((data) => {
         if (data && data.hie) {
           overview.hie = data.hie;
           renderServices(overview);
         }
-      })
-      .catch(() => {
+      }).catch(() => {
         overview.hie = { connection_status: 'offline', reachable: false };
         renderServices(overview);
       });
+    }).catch((e) => showConsole(e.message));
   }
 
   function renderLiveAndLogs(overview) {
@@ -582,6 +623,24 @@
     `;
   }
 
+  function prereqLabel(pr) {
+    if (!pr || !pr.found) return '';
+    const bits = [
+      pr.patient_uploaded ? 'Client registry ✓' : 'Client registry ✗',
+      pr.visit_uploaded ? 'Visit ✓' : 'Visit ✗',
+      pr.transfer_status === 1 ? 'Transfer ✓' : 'Transfer pending',
+    ];
+    return `<span class="um-prereq">${bits.map(esc).join(' · ')}</span>`;
+  }
+
+  function formHasData(form) {
+    if (!form || typeof form !== 'object') return false;
+    return Boolean(
+      form.client_name || form.upid || form.diagnosis || form.reason
+      || form.hospital || form.receiving_facility || form.transfer_id
+    );
+  }
+
   function showPreviewTab(tab) {
     const formTab = tab !== 'json';
     if (els.btnTabForm) els.btnTabForm.classList.toggle('active', formTab);
@@ -601,17 +660,37 @@
       const data = await api('preview', { params: { encount_id: encountId } });
       const sum = data.payload_summary || {};
       const form = data.form_view || {};
+      const warn = Array.isArray(data.warnings) ? data.warnings : [];
+      const errs = Array.isArray(data.errors) ? data.errors : [];
       els.previewMeta.innerHTML = `
-        <span>Stage: <strong>${esc(data.stage)}</strong></span>
-        <span>Hash: <code>${esc((data.content_hash || '').slice(0, 12))}…</code></span>
+        <span>Stage: <strong>${esc(data.stage || '—')}</strong></span>
+        <span>Hash: <code>${esc((data.content_hash || '').slice(0, 12) || '—')}${data.content_hash ? '…' : ''}</code></span>
         <span>Patient: <strong>${esc(form.client_name || sum.subject || '—')}</strong></span>
         <span>Diagnosis: <strong>${esc((sum.diagnosis_displays || []).join(', ') || form.diagnosis || 'none')}</strong></span>
-        ${data.errors?.length ? `<span style="color:#f87171">${esc(data.errors.join('; '))}</span>` : ''}
+        ${prereqLabel(data.prerequisites)}
+        ${warn.length ? `<span class="um-warn">${esc(warn.join('; '))}</span>` : ''}
+        ${errs.length ? `<span class="um-err">${esc(errs.join('; '))}</span>` : ''}
       `;
       if (els.previewForm) {
-        els.previewForm.innerHTML = renderTransferForm(form);
+        if (formHasData(form) || data.payload) {
+          els.previewForm.innerHTML = renderTransferForm(form);
+        } else {
+          els.previewForm.innerHTML = `
+            <div class="xfer-row" style="color:#b91c1c">
+              Preview has no form data yet.
+              ${errs.length ? esc(errs.join('; ')) : 'Check referral/visit staging for this transfer.'}
+            </div>`;
+        }
       }
-      els.previewJson.textContent = JSON.stringify(data.payload || data, null, 2);
+      els.previewJson.textContent = JSON.stringify({
+        success: data.success,
+        stage: data.stage,
+        errors: errs,
+        warnings: warn,
+        prerequisites: data.prerequisites || null,
+        payload_summary: sum,
+        payload: data.payload || null,
+      }, null, 2);
       showPreviewTab('form');
     } catch (e) {
       els.previewMeta.textContent = e.message;
@@ -726,12 +805,26 @@
   }
 
   document.getElementById('btnRefresh').addEventListener('click', () => loadAll().catch((e) => showConsole(e.message)));
-  document.getElementById('btnFilter').addEventListener('click', () => loadAll().catch((e) => showConsole(e.message)));
+  document.getElementById('btnFilter').addEventListener('click', () => reloadFromPageOne().catch((e) => showConsole(e.message)));
+  if (els.btnPagePrev) {
+    els.btnPagePrev.addEventListener('click', () => {
+      if (queuePage > 1) {
+        queuePage -= 1;
+        loadAll().catch((e) => showConsole(e.message));
+      }
+    });
+  }
+  if (els.btnPageNext) {
+    els.btnPageNext.addEventListener('click', () => {
+      queuePage += 1;
+      loadAll().catch((e) => showConsole(e.message));
+    });
+  }
   document.getElementById('btnRangeToday').addEventListener('click', () => {
     const t = todayYmd();
     els.filterFrom.value = t;
     els.filterTo.value = t;
-    loadAll().catch((e) => showConsole(e.message));
+    reloadFromPageOne().catch((e) => showConsole(e.message));
   });
   document.getElementById('btnRange30').addEventListener('click', () => {
     const to = new Date();
@@ -740,19 +833,19 @@
     const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     els.filterFrom.value = ymd(from);
     els.filterTo.value = ymd(to);
-    loadAll().catch((e) => showConsole(e.message));
+    reloadFromPageOne().catch((e) => showConsole(e.message));
   });
   document.getElementById('btnRangePending').addEventListener('click', () => {
     els.filterFrom.value = '';
     els.filterTo.value = '';
     els.filterStatus.value = 'pending';
-    loadAll().catch((e) => showConsole(e.message));
+    reloadFromPageOne().catch((e) => showConsole(e.message));
   });
   document.getElementById('btnRangeAll').addEventListener('click', () => {
     els.filterFrom.value = '';
     els.filterTo.value = '';
     els.filterStatus.value = '';
-    loadAll().catch((e) => showConsole(e.message));
+    reloadFromPageOne().catch((e) => showConsole(e.message));
   });
   document.getElementById('btnCheckStatus').addEventListener('click', () => serviceAction('status').catch((e) => showConsole(e.message)));
   document.getElementById('btnRestart').addEventListener('click', () => {

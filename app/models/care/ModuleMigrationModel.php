@@ -10,7 +10,14 @@
  *   module   prefix   ledger                    migrations
  *   dental   dn_      dn_schema_migrations      db/migrations/dental/NNN_slug.php
  *   care     care_    care_schema_migrations    db/migrations/care/NNN_slug.php
+ *   nutrition nut_    nut_schema_migrations     db/migrations/nutrition/NNN_slug.php
+ *   mental   mh_      mh_schema_migrations      db/migrations/mental/NNN_slug.php
+ *   ipd      ipd_     ipd_schema_migrations     db/migrations/ipd/NNN_slug.php
  *   eye      eye_     eye_schema_migrations     db/migrations/eye/NNN_slug.php
+ *   surgery  sg_      sg_schema_migrations      db/migrations/surgery/NNN_slug.php
+ *
+ * Optional keys used by Settings → Database Migrations: label, requires (module ids that
+ * must have no pending migration), selftest (true when that module has a read-only self-test).
  *
  * Boundary guard (spec §6 phase 1 "boundary guard on dn_"): every statement run through exec()
  * must name only objects that start with the module prefix; anything else aborts the run. So a
@@ -22,9 +29,14 @@
 class ModuleMigrationModel
 {
     const MODULES = [
-        'dental' => ['prefix' => 'dn_',   'dir' => 'dental'],
-        'eye'    => ['prefix' => 'eye_',  'dir' => 'eye'],
-        'care'   => ['prefix' => 'care_', 'dir' => 'care'],
+        'dental'    => ['prefix' => 'dn_',   'dir' => 'dental',    'label' => 'Dental',        'selftest' => true],
+        'care'      => ['prefix' => 'care_', 'dir' => 'care',      'label' => 'Care',          'selftest' => false],
+        'nutrition' => ['prefix' => 'nut_',  'dir' => 'nutrition', 'label' => 'Nutrition',     'selftest' => true],
+        'mental'    => ['prefix' => 'mh_',   'dir' => 'mental',    'label' => 'Mental Health', 'requires' => ['care'], 'selftest' => true],
+        'ipd'       => ['prefix' => 'ipd_',  'dir' => 'ipd',       'label' => 'Inpatient',     'requires' => ['care'], 'selftest' => true],
+        'eye'       => ['prefix' => 'eye_',  'dir' => 'eye',       'label' => 'Eye care',      'selftest' => true],
+        'asrh'      => ['prefix' => 'asrh_', 'dir' => 'asrh',      'label' => 'Adolescent Sexual and Reproductive Health', 'selftest' => true],        // 29 Oct 2026, PLANS/10-asrh
+        'surgery'   => ['prefix' => 'sg_',   'dir' => 'surgery',   'label' => 'Surgery',       'requires' => ['care'], 'selftest' => true],         // 2 Nov 2026, PLANS/12-surgery
     ];
 
     private PDO $db;
@@ -33,6 +45,7 @@ class ModuleMigrationModel
     private string $ledger;
     private string $dir;
     private string $backupDir;
+    private bool $locked = false;
 
     public function __construct(PDO $db, string $module, ?string $migrationsDir = null, ?string $backupDir = null)
     {
@@ -152,7 +165,9 @@ class ModuleMigrationModel
             $a = $applied[$v] ?? null;
             $state = $a ? ($a['checksum'] === $mig['checksum'] ? ($a['adopted'] ? 'adopted' : 'applied') : 'applied (file edited!)') : 'pending';
             $rows[] = ['version' => $v, 'name' => $mig['name'], 'file' => $mig['file'], 'state' => $state,
-                'in_db' => (bool) ($mig['def']['verify'])($this->db, $this), 'applied_at' => $a['applied_at'] ?? null];
+                'tables' => array_values($mig['def']['tables'] ?? []),
+                'in_db' => (bool) ($mig['def']['verify'])($this->db, $this),
+                'applied_at' => $a['applied_at'] ?? null, 'applied_by' => $a['applied_by'] ?? null];
         }
         return ['module' => $this->module, 'database' => $this->databaseName(), 'ledger' => $this->ledgerExists(), 'migrations' => $rows];
     }
@@ -164,17 +179,24 @@ class ModuleMigrationModel
 
     public function adopt(string $by): array
     {
-        $this->ensureLedger();
-        $applied = $this->applied(); $done = [];
-        foreach ($this->available() as $v => $mig) {
-            if (isset($applied[$v])) continue;
-            if (($mig['def']['verify'])($this->db, $this)) { $this->record($v, $mig, $by, true, 0); $done[] = $v; }
+        $this->lock();
+        try {
+            $this->ensureLedger();
+            $applied = $this->applied(); $done = [];
+            foreach ($this->available() as $v => $mig) {
+                if (isset($applied[$v])) continue;
+                if (($mig['def']['verify'])($this->db, $this)) { $this->record($v, $mig, $by, true, 0); $done[] = $v; }
+            }
+            return $done;
+        } finally {
+            $this->unlock();
         }
-        return $done;
     }
 
     public function up(string $by): array
     {
+        $this->lock();
+        try {
         $available = $this->available();
         if (!$this->ledgerExists()) {
             foreach ($available as $mig) if (($mig['def']['verify'])($this->db, $this)) {
@@ -201,6 +223,9 @@ class ModuleMigrationModel
             $log[] = "$v applied — {$mig['name']}" . ($backup ? " (backup: $backup)" : '');
         }
         return ['ok' => true, 'log' => $log ?: ['nothing pending']];
+        } finally {
+            $this->unlock();
+        }
     }
 
     /**
@@ -209,6 +234,8 @@ class ModuleMigrationModel
      */
     public function down(string $by): array
     {
+        $this->lock();
+        try {
         $applied = $this->applied();
         if (!$applied) return ['ok' => true, 'log' => ['nothing applied']];
         $v = array_key_last($applied);
@@ -220,6 +247,28 @@ class ModuleMigrationModel
         ($def['down'])($this->db, $this);
         $this->db->prepare("DELETE FROM `{$this->ledger}` WHERE version = ?")->execute([$v]);
         return ['ok' => true, 'log' => ["$v reverted by $by" . ($backup ? " (backup: $backup)" : '')]];
+        } finally {
+            $this->unlock();
+        }
+    }
+
+    /** One named lock per module so two Apply clicks cannot run the same migration together. */
+    private function lock(): void
+    {
+        $name = 'medisoft_mig_' . $this->module;
+        $got = $this->db->query('SELECT GET_LOCK(' . $this->db->quote($name) . ', 0)')->fetchColumn();
+        if ((string) $got !== '1') {
+            throw new RuntimeException('Another ' . $this->module . ' migration is already running');
+        }
+        $this->locked = true;
+    }
+
+    private function unlock(): void
+    {
+        if (!$this->locked) return;
+        $name = 'medisoft_mig_' . $this->module;
+        $this->db->query('SELECT RELEASE_LOCK(' . $this->db->quote($name) . ')');
+        $this->locked = false;
     }
 
     private function record(string $v, array $mig, string $by, bool $adopted, int $ms): void

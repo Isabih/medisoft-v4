@@ -98,7 +98,7 @@ async function fetchOrders(code, date, insu, cat) {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
       if (printBtn) printBtn.style.display = "none";
       if (payerBtn) payerBtn.style.display = "inline-block";
-    } else if ((totalAmount > 0 && insu === "PRIVE") || insu === "GBV") {
+    } else if (totalAmount > 0 && insu === "PRIVE") {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
       if (printBtn) printBtn.style.display = "none";
       if (payerBtn) payerBtn.style.display = "inline-block";
@@ -190,14 +190,14 @@ $(document).ready(function () {
           setText("total_insured", totalInsured.toFixed(2));
         }
 
-        if (insurance === "PRIVE" || insurance === "GBV") {
+        if (insurance === "PRIVE") {
           const insuredSum = totalInsured + totalAmbulance + totalNotInsured;
           setText("insured", insuredSum.toFixed(2));
         } else {
           setText("insured", totalInsured.toFixed(2));
         }
 
-        if (insurance === "PRIVE" || insurance === "GBV") {
+        if (insurance === "PRIVE") {
           const tmSum = totalInsured + totalAmbulance + totalNotInsured;
           setText("tm", tmSum.toFixed(2));
         } else if (musaPercentageMode) {
@@ -209,7 +209,7 @@ $(document).ready(function () {
         const insuredAmbulance = totalInsured + totalAmbulance;
         setText("insured_ambulance", insuredAmbulance.toFixed(2));
 
-        if (insurance === "PRIVE" || insurance === "GBV") {
+        if (insurance === "PRIVE") {
           const assurance = totalInsured + totalAmbulance + totalNotInsured;
           setText("assurance", assurance.toFixed(2));
         } else if (musaPercentageMode) {
@@ -223,7 +223,7 @@ $(document).ready(function () {
         }
 
         // const toBePaid = insurance === "PRIVE" ? totalInsured + totalNotInsured + totalAmbulance : totalNotInsured + tm + totalAmbulance;
-        if (insurance === "PRIVE" || insurance === "GBV") {
+        if (insurance === "PRIVE") {
           toBePaid = totalInsured + totalNotInsured + totalAmbulance;
         } else if (insurance === "MUSA") {
           if (musaPercentageMode) {

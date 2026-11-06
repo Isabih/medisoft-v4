@@ -1,8 +1,10 @@
 <?php
 /**
- * opd/sections/dental.php — the ONLY new markup of the care modal's 'dental' profile (Dentistry,
- * PLANS/08-dental §6 phase 3). Included by opd/opd-adult.php for dental services only. Hidden here;
- * care/js/dental-modal.js moves each block into its step when the modal is built.
+ * opd/sections/dental.php — markup for the Dentistry care-modal profile (PLANS/08-dental).
+ * Included by opd/opd-adult.php for dental services only. Hidden here; care/js/dental-modal.js
+ * moves History, Oral examination, Presumptive diagnosis, Follow-up and the HIV detail into the
+ * Screening tab's Dental Records sidebar. Action taken, education and the tooth chart stay on
+ * Diagnosis, Treatment and Acts.
  *
  * Every input carries data-dn-store (visit = dn_visit via app/api/dental/visit.php, history =
  * care_visit_history via app/api/care/history.php) and data-dn-field; nothing is prefilled, every

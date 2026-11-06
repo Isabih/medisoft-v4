@@ -156,5 +156,33 @@
         };
     })(window.HZ_DN_CATALOGUE);
 
-    window.HZ_RULES = { bands: HZ_BANDS, bandForDays: hzBandForDays, limits: HZ_VITAL_LIMITS, iitt: HZ_IITT, anc: HZ_ANC, maternity: HZ_MAT, dental: HZ_DENTAL };
+    /* PHQ-9. Mirrors app/models/mental/Phq9Rules.php.
+       Kroenke K, Spitzer RL, Williams JBW. J Gen Intern Med. 2001;16(9):606-613.
+       Items 1–8 count at a score of 2 or more. Item 9 counts at 1 or more.
+       The server recalculates; this copy only updates the screen before the answer returns. */
+    var HZ_PHQ = {
+        version: 'kroenke2001',
+        citation: 'Kroenke, Spitzer & Williams 2001',
+        flagText: 'Item 9 is positive. The wording of this flag is pending clinical approval (decision D4).',
+        flagApproved: false,
+        severity: function (total) {
+            if (total <= 4) return 1;
+            if (total <= 9) return 2;
+            if (total <= 14) return 3;
+            if (total <= 19) return 4;
+            return 5;
+        },
+        summarise: function (scores) {
+            var i, total = 0, counted = 0;
+            for (i = 1; i <= 9; i++) if (scores[i] === undefined || scores[i] === null || scores[i] === '') return null;
+            for (i = 1; i <= 9; i++) total += Number(scores[i]);
+            for (i = 1; i <= 8; i++) if (Number(scores[i]) >= 2) counted++;
+            if (Number(scores[9]) >= 1) counted++;
+            var core = Number(scores[1]) >= 2 || Number(scores[2]) >= 2;
+            var algorithm = core && counted >= 5 ? 'mdd_possible' : (core && counted >= 2 ? 'other_depressive' : 'none');
+            return { total: total, severity: this.severity(total), algorithm: algorithm, item9_positive: Number(scores[9]) >= 1 ? 1 : 0, rule_version: this.version };
+        }
+    };
+
+    window.HZ_RULES = { bands: HZ_BANDS, bandForDays: hzBandForDays, limits: HZ_VITAL_LIMITS, iitt: HZ_IITT, anc: HZ_ANC, maternity: HZ_MAT, dental: HZ_DENTAL, phq: HZ_PHQ };
 })();

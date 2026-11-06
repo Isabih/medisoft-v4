@@ -84,6 +84,13 @@
 .hz-dep .checks td { vertical-align: top; padding: 9px 18px; font-size: 13.5px; border-top: 1px solid var(--hz-border); }
 .hz-dep .checks tr:first-child td { border-top: 0; }
 .hz-dep .checks td:first-child { white-space: nowrap; width: 1%; font-weight: 700; color: var(--hz-text); }
+.hz-dep .checks td.et-fix-cell { width: 1%; white-space: nowrap; text-align: right; }
+.hz-dep #et-db-checkup thead th {
+  font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase;
+  color: var(--hz-muted); background: var(--hz-gray-bg); border-bottom: 1px solid var(--hz-border);
+  padding: 8px 18px;
+}
+.hz-dep #et-db-checkup td:nth-child(2) { width: 1%; white-space: nowrap; font-weight: 700; }
 .hz-dep .text-success { color: var(--hz-success) !important; }
 .hz-dep .text-warning { color: var(--hz-warning) !important; }
 .hz-dep .text-danger  { color: var(--hz-danger) !important; }
@@ -110,13 +117,6 @@
 @media (max-width: 640px) {
   .hz-dep .card-body { padding: 14px; }
   .hz-dep .checks td { padding: 8px 12px; }
-}
-
-/* ---------- Eye-care page (same look as the other deployment pages) ---------- */
-.hz-dep #eye-fixes li { font-size: 13.5px; }
-.hz-dep pre#eye-log {
-  white-space: pre-wrap; max-height: 320px; overflow: auto; font-size: 12px;
-  background: var(--hz-gray-bg) !important; border: 1px solid var(--hz-border) !important; border-radius: 8px !important; color: var(--hz-text);
 }
 
 /* ---------- HIV Care page extras (import tabs, forms, progress) ---------- */
@@ -150,12 +150,3 @@
 .hz-dep .bg-light { background: var(--hz-gray-bg) !important; }
 .hz-dep .border { border: 1px solid var(--hz-border) !important; }
 .hz-dep .rounded { border-radius: 8px !important; }
-
-/* ---------- Pharmacy page (same look as the other deployment pages) ---------- */
-.hz-dep #ph-fixes li { font-size: 13.5px; }
-.hz-dep pre#ph-log {
-  white-space: pre-wrap; max-height: 320px; overflow: auto; font-size: 12px;
-  background: var(--hz-gray-bg) !important; border: 1px solid var(--hz-border) !important; border-radius: 8px !important; color: var(--hz-text);
-}
-.hz-dep #ph .checks thead th { font-size: 12px; font-weight: 700; color: var(--hz-muted); padding: 8px 16px; border-top: 0; }
-.hz-dep #ph-send-rows td:first-child { width: 30%; }

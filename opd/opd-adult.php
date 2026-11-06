@@ -50,7 +50,14 @@ function redirectIfNotSame($target, $currentFile)
 	}
 }
 
-if ($client['age_group'] == 'White') {
+/* Nutrition (PLANS/09-nutrition Phase 3, 16 Oct 2026): a nutrition visit opens this page with the nutrition
+   profile regardless of age -- the under-5 redirect to PCIME below applies to the other services only. The
+   service id is read by name from `services` (hz_is_nutrition_service), never typed. */
+$hz_nutrition_page = hz_is_nutrition_service($service, $dbh);
+
+if ($hz_nutrition_page) {
+	/* stays here: routing for this service is the 'else' branch's case 18 / adult-page rule */
+} elseif ($client['age_group'] == 'White') {
 	redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date", $currentFile);
 } elseif ($client['age_group'] == 'Yellow') {
 	redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
@@ -67,6 +74,7 @@ if ($client['age_group'] == 'White') {
 			case 13:
 			case 15:
 			case 18:
+			case 19:
 				redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
 				break;
 			case 10:
@@ -84,6 +92,7 @@ if ($client['age_group'] == 'White') {
 			case 13:
 			case 15:
 			case 18:
+			case 19:
 				redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
 				break;
 			case 10:
@@ -109,7 +118,9 @@ try {
 	$hz_sn = $dbh->prepare("SELECT service FROM services WHERE id = ?");
 	$hz_sn->execute([$service]);
 	$hz_svc_url_name = (string) $hz_sn->fetchColumn();
+	$hz_svc_label = hz_service_label($service, $hz_svc_url_name);
 } catch (Throwable $e) { /* the sidebar title falls back to 'OPD' */ }
+if (!isset($hz_svc_label)) $hz_svc_label = $hz_svc_url_name;
 if (!empty($code)) {
 	try {
 		$hz_qs = $dbh->prepare("SELECT c.service_id, s.service
@@ -127,7 +138,7 @@ $hz_in_queue = isset($hz_queued[$service]);
 $hz_years = hz_age_years($client['age'] ?? '', $date);
 $hz_rules_label = $hz_years === null ? 'Age unknown: HR, RR, BP not graded'
                 : ($hz_years >= HZ_IITT_ADULT_MIN_YEARS ? 'Adult limits, 12 and over'
-                : ($hz_years >= HZ_IITT_CHILD_MIN_YEARS ? 'Child limits, 5 to 11' : 'Under 5: belongs in PCIME'));
+                : ($hz_years >= HZ_IITT_CHILD_MIN_YEARS ? 'Child limits, 5 to 11' : ($hz_nutrition_page ? 'Under 5: WHO growth standards' : 'Under 5: belongs in PCIME')));
 
 $hz_shell = '../care/';   // the shared shell (worklist, care modal, styles, APIs) lives in care/
 $hz_adult = true;
@@ -139,18 +150,42 @@ if ($hz_dental) {
 	$hz_dn_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/dn-catalogue.json'), true);
 	if (!is_array($hz_dn_catalogue)) $hz_dental = false;   // no catalogue: fall back to the adult profile rather than half a dental one
 }
-/* Eye-care (PLANS/03-eye-care, 22 Oct 2026): same page, care-modal profile 'eye' -- the adult profile plus
-   the eye-care delta (markup sections/eye.php, behaviour ../care/js/eye-modal.js, questions in
-   ../care/config/eye-catalogue.json). The host calls service 3 OPHTALMOLOGY; the screens say Eye-care. */
+/* Mental Health (service 11): same page, profile 'mental'. Tab 4 is labelled Mental Health Records. */
+$hz_mental = hz_is_mental_service($service);
+$hz_mh_catalogue = null;
+if ($hz_mental) {
+	$hz_mh_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/mh-catalogue.json'), true);
+	if (!is_array($hz_mh_catalogue)) $hz_mental = false;
+}
+/* Primary eye care (service 3): same page, profile 'eye'. The host service name stays OPHTALMOLOGY. */
 $hz_eye = hz_is_eye_service($service);
 $hz_eye_catalogue = null;
 if ($hz_eye) {
 	$hz_eye_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/eye-catalogue.json'), true);
-	if (!is_array($hz_eye_catalogue)) $hz_eye = false;   // no catalogue: fall back to the adult profile rather than half an eye-care one
-	else $hz_svc_url_name = hz_service_label($service, $hz_svc_url_name);
+	if (!is_array($hz_eye_catalogue)) $hz_eye = false;
 }
+/* Inpatient has no services.id. The Screening label becomes Inpatient only when this
+   consultation was opened from a stay that belongs to the patient on the page. */
+$hz_ipd = false;
+$hz_ipd_row = null;
+$hz_ipd_id = isset($_GET['ipd']) ? (int) $_GET['ipd'] : 0;
+if ($hz_ipd_id > 0 && !empty($code)) {
+	try {
+		require_once __DIR__ . '/../app/models/ipd/AdmissionModel.php';
+		$hz_try = (new AdmissionModel($dbh))->find($hz_ipd_id);
+		if ($hz_try && (int) $hz_try['patient_id'] === (int) $code) {
+			$hz_ipd = true;
+			$hz_ipd_row = $hz_try;
+		}
+	} catch (Throwable $e) {
+		$hz_ipd = false;
+	}
+}
+$hz_ipd_catalogue = $hz_ipd ? json_decode((string) @file_get_contents(__DIR__ . '/../care/config/ipd-catalogue.json'), true) : null;
+if ($hz_ipd && !is_array($hz_ipd_catalogue)) $hz_ipd = false;
+$hz_eye_ui = $hz_eye && !$hz_ipd;
 $hz_module = 'OPD Module';
-$hz_wl = ['title' => ($hz_svc_url_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_url_name))) : 'OPD') . ' worklist'];
+$hz_wl = ['title' => ($hz_svc_label !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_label))) : 'OPD') . ' worklist'];
 $date_opd = $date;
 
 /* One screening group = one radio set. Ids, names and the onclick handler
@@ -194,9 +229,15 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
-	<link rel="stylesheet" href="../care/css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
-	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=1"><?php endif; ?>
-	<?php if ($hz_eye): ?><link rel="stylesheet" href="../care/css/eye.css?v=1"><?php endif; ?>
+	<link rel="stylesheet" href="../care/css/hearts.css?v=130">
+	<!-- Care modal backdrop is solid on this page: the consultation page behind the popup is not shown while it is open (2026-10-27, requested).
+	     Remove this block to get the translucent backdrop back. -->
+	<style>.hz-care { background: var(--hz-gray-bg, #eef2f8); backdrop-filter: none; }</style>
+	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=2"><?php endif; ?>
+	<?php if ($hz_nutrition_page): ?><link rel="stylesheet" href="../care/css/nut-modal.css?v=1"><?php endif; ?>
+	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=1"><?php endif; ?>
+	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=1"><?php endif; ?>
+	<?php if ($hz_ipd): ?><link rel="stylesheet" href="../care/css/ipd.css?v=2"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
@@ -364,7 +405,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						<?php
 						/* The pill names the service in the URL, and warns from THIS date's
 						   queue rows rather than from getClientInfo()'s undated row. */
-						$hz_pill = $hz_svc_url_name !== '' ? htmlspecialchars($hz_svc_url_name) : $service_name;
+						$hz_pill = $hz_svc_label !== '' ? htmlspecialchars($hz_svc_label) : $service_name;
 						if (empty($code) || $hz_in_queue || (!$hz_queued && $client['service_id'] == $_GET['service'])) {
 							echo $hz_pill;
 						} elseif ($hz_queued) {
@@ -440,7 +481,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 							aria-selected="true"><span class="hz-step">1</span> Consultation (drugs,acts,diag,..)</button>
 						<button class="nav-link mb-1" id="v-GroupName0Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName0Div" type="button" role="tab" aria-controls="v-GroupName0Div"
-							aria-selected="false"><span class="hz-step">2</span> History of fever within 48 hours</button>
+							aria-selected="false"><span class="hz-step">2</span> History of fever in the last 48 hours</button>
 						<!-- Outcome result: 2026-10-11 (ported from medisoftn, 2026-09-23). The A/H/R/C/D outcome
 						     block (care/sections/outcome-opd.php, saved by care/js/host-outcome.js) is shown here as the
 						     second screening step instead of as its own top-level care step. See the matching pane below and the
@@ -448,6 +489,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						<button class="nav-link mb-1" id="v-GroupNameOutcomeDiv-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupNameOutcomeDiv" type="button" role="tab" aria-controls="v-GroupNameOutcomeDiv"
 							aria-selected="false"><span class="hz-step">3</span> Outcome result</button>
+						<!-- The dépistage groups below are screening sections of the care modal (see imciSections). -->
 						<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName1Div" type="button" role="tab" aria-controls="v-GroupName1Div"
 							aria-selected="false"><span class="hz-step">4</span> Dépistage TB, TB Screening</button>
@@ -494,7 +536,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					     (updateFeverHistorySelection + the fetch of the saved answer). -->
 					<div class="tab-pane fade" id="v-GroupName0Div" role="tabpanel" aria-labelledby="v-GroupName0Div-tab">
 						<section class="questions"><div class="row"><div class="col-md-4">
-							<?php hz_scr_group('History of fever within 48 hours', 'required', 'fever_history', 'updateFeverHistorySelection', [
+							<?php hz_scr_group('History of fever in the last 48 hours', 'required', 'fever_history', 'updateFeverHistorySelection', [
 								[35, 'O = Oui', 'Fever in the last 48 h: yes'],
 								[36, 'N = Non', 'Fever in the last 48 h: no'],
 							]); ?>
@@ -705,7 +747,9 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</script>
 
 				<?php if ($hz_dental) require __DIR__ . '/sections/dental.php'; ?>
-				<?php if ($hz_eye) require __DIR__ . '/sections/eye.php'; ?>
+				<?php if ($hz_mental) require __DIR__ . '/sections/mental-health.php'; ?>
+				<?php if ($hz_eye_ui) require __DIR__ . '/sections/eye.php'; ?>
+				<?php if ($hz_ipd) require __DIR__ . '/../care/sections/ipd-tab.php'; ?>
 
 				<!-- ===== Care modal ===== -->
 				<div class="hz-care" id="hzCare" hidden>
@@ -724,10 +768,10 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</div>
 				<?php
 				$hz_care = [
-					'profile'     => $hz_eye ? 'eye' : ($hz_dental ? 'dental' : 'adult'),
+					'profile'     => $hz_ipd ? 'inpatient' : ($hz_eye_ui ? 'eye' : ($hz_mental ? 'mental' : ($hz_nutrition_page ? 'nutrition' : ($hz_dental ? 'dental' : 'adult')))),
 					'clientId'    => (int) $code,
 					'service'     => (int) $service,
-					'serviceName' => $hz_svc_url_name !== '' ? $hz_svc_url_name : $service_name,
+					'serviceName' => $hz_svc_label !== '' ? $hz_svc_label : $service_name,
 					'date'        => $date,
 					'insurance'   => $insu ?? '',
 					'ageYears'    => $hz_years,                                   // as of the visit date, parsed like the worklist
@@ -738,7 +782,8 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					// rulesLabel is left unset: sections/patient.php already prints the same badge in the header
 					'autoOpen'    => !empty($code),
 					'imciFirst'   => 'v-GroupName0Div',
-					'assessTitle' => 'Screening',
+					'assessTitle' => $hz_ipd ? 'Inpatient' : ($hz_mental ? 'Mental Health Records' : ($hz_dental ? 'Dental Records' : 'Screening')),
+					'ipdAdmission'=> $hz_ipd ? (int) $hz_ipd_row['id'] : null,
 					'api'         => '../care/api/',
 					'worklist'    => '../care/worklist.php',
 					'imciSections' => [
@@ -757,14 +802,24 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<?php if ($hz_dental): ?>
 				<script>window.HZ_DN_CATALOGUE = <?= json_encode($hz_dn_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<?php endif; ?>
-				<?php if ($hz_eye): ?>
-				<script>window.HZ_EYE_CATALOGUE = <?= json_encode($hz_eye_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+				<script src="../care/js/care-rules.js?v=3"></script>
+				<script src="../care/js/care-profiles.js?v=7"></script>
+				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=2"></script><?php endif; ?>
+				<?php if ($hz_nutrition_page): ?><script src="../care/js/nut-modal.js?v=2"></script><?php endif; ?>
+				<?php if ($hz_mental): ?>
+				<script>window.HZ_MH_CATALOGUE = <?= json_encode($hz_mh_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+				<script src="../care/js/mental-modal.js?v=1"></script>
 				<?php endif; ?>
-				<script src="../care/js/care-rules.js?v=2"></script>
-				<script src="../care/js/care-profiles.js?v=3"></script>
-				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=1"></script><?php endif; ?>
-				<?php if ($hz_eye): ?><script src="../care/js/eye-modal.js?v=1"></script><?php endif; ?>
-				<script src="../care/js/care-modal.js?v=37"></script>
+				<?php if ($hz_eye_ui): ?>
+				<script>window.HZ_EYE_CATALOGUE = <?= json_encode($hz_eye_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+				<script src="../care/js/eye-modal.js?v=1"></script>
+				<?php endif; ?>
+				<?php if ($hz_ipd): ?>
+				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
+				<script src="../care/js/ipd-app.js?v=2"></script>
+				<script src="../care/js/ipd-modal.js?v=1"></script>
+				<?php endif; ?>
+				<script src="../care/js/care-modal.js?v=48"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->
@@ -775,6 +830,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<script src="js/opd.js?v=3"></script>
 	<script src="js/consultation.js"></script>
 	<script src="../app/views/js/manage_orders.js"></script>
+	<script src="../care/js/ipd-entry.js?v=1"></script>
 </body>
 
 </html>

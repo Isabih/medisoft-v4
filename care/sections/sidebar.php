@@ -8,6 +8,8 @@
  *   $hz_maternity = true   Maternity menu  : Worklist · Dashboard · Register & reports  (+ Clinical services, Reception, Kwivuza)
  *   $hz_anc = true         Antenatal menu  : Worklist · Dashboard · Appointments · Register & reports  (+ the same links)
  *   $hz_adult = true       OPD menu        : <service> worklist · Reports  (+ Kwivuza)        — needs $service
+ *   $hz_asrh = true        ASRH menu       : Today's queue · Overview · IEC · Counselling · Monthly report · Daily register
+ *                          (also on the adult pages of service 19)
  *   (none)                 PCIME menu      : IMCI worklist · Reports  (+ Kwivuza)
  * Optional: $hz_shell = path from the page to care/ ('' on the care pages, '../care/' from opd/, cpn/, pcmi/;
  * $hz_pcmi is the old name), $hz_wl_link = the worklist URL the page wants, $hz_wl['title'] = its label.
@@ -20,9 +22,52 @@ $hz_pcmi  = $hz_shell;   // old name, still read by a few pages
 $hz_sb_adult     = isset($hz_adult) && $hz_adult;
 $hz_sb_anc       = isset($hz_anc) && $hz_anc;
 $hz_sb_maternity = isset($hz_maternity) && $hz_maternity;
+/* Nutrition (PLANS/09-nutrition): its own pages ($hz_nutrition) and its queue / consultation page (an adult-page
+   service whose id is read by name, hz_is_nutrition_service) share one menu. */
+$hz_sb_nut_id    = function_exists('hz_nutrition_service_id') ? hz_nutrition_service_id() : null;
+$hz_sb_nutrition = (isset($hz_nutrition) && $hz_nutrition) || ($hz_sb_adult && $hz_sb_nut_id !== null && (int) $service === $hz_sb_nut_id);
+
+/* ASRH (PLANS/10-asrh): its registers page ($hz_asrh) and its queue / consultation page (adult-page service 19,
+   db/migrations/2026_10_21_service_asrh.sql) share one menu. */
+$hz_sb_asrh = (isset($hz_asrh) && $hz_asrh) || ($hz_sb_adult && isset($service) && (int) $service === 19);
 
 /* ---- the menu, per module ---------------------------------------------------------------- */
-if ($hz_sb_maternity) {           // 6 Oct 2026: one Maternity menu, one page per job (Festus)
+if ($hz_sb_asrh) {                // 29 Oct 2026: ASRH IEC group + individual counselling registers
+    $hz_sb_asrh_id = isset($service) && (int) $service > 0 ? (int) $service : 19;
+    $hz_sb = [
+        'brand'    => 'ASRH',
+        'sections' => [[
+            'label' => 'ASRH', 'id' => 'hzAsrhNav',
+            'items' => [
+                ['href' => $hz_pcmi . 'worklist.php?service=' . $hz_sb_asrh_id, 'icon' => 'worklist', 'text' => 'Today&rsquo;s queue', 'active' => $hz_page === 'worklist.php' || $hz_page === 'opd-adult.php'],
+                ['href' => $hz_pcmi . 'asrh.php',                  'icon' => 'dashboard', 'text' => 'Overview',               'active' => $hz_page === 'asrh.php' && (($_GET['tab'] ?? 'overview') === 'overview')],
+                ['href' => $hz_pcmi . 'asrh.php?tab=iec',          'icon' => 'calendar',  'text' => 'IEC group sessions',     'active' => $hz_page === 'asrh.php' && ($_GET['tab'] ?? '') === 'iec'],
+                ['href' => $hz_pcmi . 'asrh.php?tab=counselling',  'icon' => 'person',    'text' => 'Individual counselling', 'active' => $hz_page === 'asrh.php' && ($_GET['tab'] ?? '') === 'counselling'],
+                ['href' => $hz_pcmi . 'asrh.php?tab=report',       'icon' => 'report',    'text' => 'Monthly report',         'active' => $hz_page === 'asrh.php' && ($_GET['tab'] ?? '') === 'report'],
+                ['href' => $hz_pcmi . 'reports.php?service=' . $hz_sb_asrh_id, 'icon' => 'report', 'text' => 'Daily register', 'active' => $hz_page === 'reports.php'],
+            ],
+        ]],
+        'links' => ['services', 'reception', 'kwivuza'],
+    ];
+} elseif ($hz_sb_nutrition) {           // 15-16 Oct 2026: the nutrition programme (PLANS/09-nutrition, Phase 3)
+    $hz_sb_items = $hz_sb_nut_id !== null
+        ? [['href' => $hz_pcmi . 'worklist.php?service=' . $hz_sb_nut_id, 'icon' => 'worklist', 'text' => 'Today&rsquo;s queue', 'active' => $hz_page === 'worklist.php' || $hz_page === 'opd-adult.php']]
+        : [];
+    $hz_sb = [
+        'brand'    => 'Nutrition',
+        'sections' => [[
+            'label' => 'Nutrition', 'id' => 'hzNutNav',
+            'items' => array_merge($hz_sb_items, [
+                ['href' => $hz_pcmi . 'nut-programme.php', 'icon' => 'calendar',  'text' => 'Programme',              'active' => in_array($hz_page, ['nut-programme.php', 'nut-patient.php'], true)],
+                ['href' => $hz_pcmi . 'nut-growth.php',    'icon' => 'dashboard', 'text' => 'Growth monitoring',      'active' => $hz_page === 'nut-growth.php'],
+                ['href' => $hz_pcmi . 'nut-reports.php',   'icon' => 'report',    'text' => 'Register &amp; reports', 'active' => $hz_page === 'nut-reports.php'],
+            ], $hz_sb_nut_id !== null ? [   // the shell's daily register of the queue, as every adult queue has
+                ['href' => $hz_pcmi . 'reports.php?service=' . $hz_sb_nut_id, 'icon' => 'report', 'text' => 'Daily register', 'active' => $hz_page === 'reports.php'],
+            ] : []),
+        ]],
+        'links' => ['services', 'reception', 'kwivuza'],
+    ];
+} elseif ($hz_sb_maternity) {           // 6 Oct 2026: one Maternity menu, one page per job (Festus)
     $hz_sb_link = isset($hz_wl_link) ? $hz_wl_link : ($hz_pcmi . 'worklist.php?service=5');
     $hz_sb = [
         'brand'    => 'Maternity',
@@ -71,6 +116,13 @@ if ($hz_sb_maternity) {           // 6 Oct 2026: one Maternity menu, one page pe
         $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'dn-tarif-gap.php?service=' . (int) $service, 'icon' => 'report',
             'text' => 'Dental tariff gap', 'active' => $hz_page === 'dn-tarif-gap.php'];
     }
+}
+
+if (empty($hz_ipd_nav)) {
+    $hz_sb['sections'][0]['items'][] = [
+        'href' => $hz_pcmi . 'ipd-census.php', 'icon' => 'worklist',
+        'text' => 'Inpatient census', 'active' => $hz_page === 'ipd-census.php',
+    ];
 }
 
 /* ---- the icons (20×20 line icons from css/hearts.css .hz-nav svg) and the links out --------- */

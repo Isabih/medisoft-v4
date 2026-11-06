@@ -1,0 +1,920 @@
+{
+    "meta": {
+        "generated_at": "2026-11-02T17:05:14+02:00",
+        "facility": {
+            "facility_name": "BUHABWA",
+            "location_id": "0496",
+            "environment": "Development",
+            "hie_url": "https://devhie.moh.gov.rw:5000"
+        },
+        "connection_status": "slow",
+        "environment": "Development"
+    },
+    "topbar": {
+        "title": "RHIE Integration Platform",
+        "facility": "BUHABWA",
+        "environment": "Development",
+        "current_time": "2026-11-02T17:05:14+02:00",
+        "last_refresh": "2026-11-02T17:05:14+02:00",
+        "connection_status": "slow",
+        "latency_ms": 7354
+    },
+    "overview": {
+        "patients": {
+            "uploaded": 3,
+            "pending": 317,
+            "errors": 0,
+            "today": 3
+        },
+        "visit_encounters": {
+            "uploaded": 4,
+            "pending": 0,
+            "errors": 0,
+            "today": 4
+        },
+        "transfer_encounters": {
+            "uploaded": 0,
+            "pending": 0,
+            "errors": 0,
+            "today": 0
+        },
+        "full_transfer_encounters": {
+            "uploaded": 4,
+            "pending": 0,
+            "errors": 0,
+            "today": 4
+        },
+        "observations": {
+            "complaint": {
+                "uploaded": 0,
+                "pending": 3,
+                "errors": 0,
+                "today": 0
+            },
+            "vital": {
+                "uploaded": 0,
+                "pending": 46,
+                "errors": 0,
+                "today": 0
+            },
+            "diagnosis": {
+                "uploaded": 1,
+                "pending": 2,
+                "errors": 0,
+                "today": 1
+            },
+            "lab_request": {
+                "uploaded": 0,
+                "pending": 0,
+                "errors": 0,
+                "today": 0
+            },
+            "lab": {
+                "uploaded": 0,
+                "pending": 0,
+                "errors": 0,
+                "today": 0
+            },
+            "medication": {
+                "uploaded": 0,
+                "pending": 2,
+                "errors": 0,
+                "today": 0
+            }
+        }
+    },
+    "pipeline": [
+        {
+            "key": "patients",
+            "label": "Patients",
+            "icon": "\ud83d\udc64",
+            "pending": 317,
+            "uploading": 0,
+            "completed": 3,
+            "failed": 0
+        },
+        {
+            "key": "visits",
+            "label": "Visit Encounters",
+            "icon": "\ud83c\udfe5",
+            "pending": 0,
+            "uploading": 0,
+            "completed": 4,
+            "failed": 0
+        },
+        {
+            "key": "transfers",
+            "label": "Transfer Encounters",
+            "icon": "\ud83d\udd04",
+            "pending": 0,
+            "uploading": 0,
+            "completed": 0,
+            "failed": 0
+        },
+        {
+            "key": "full_transfers",
+            "label": "Full Transfer Encounters",
+            "icon": "\ud83d\udce6",
+            "pending": 0,
+            "uploading": 0,
+            "completed": 4,
+            "failed": 0
+        },
+        {
+            "key": "complaint",
+            "label": "Complaint",
+            "icon": "\ud83d\udcdd",
+            "pending": 3,
+            "uploading": 0,
+            "completed": 0,
+            "failed": 0
+        },
+        {
+            "key": "vitals",
+            "label": "Vital Signs",
+            "icon": "\ud83d\udc93",
+            "pending": 46,
+            "uploading": 0,
+            "completed": 0,
+            "failed": 0
+        },
+        {
+            "key": "diagnosis",
+            "label": "Diagnosis",
+            "icon": "\ud83e\ude7a",
+            "pending": 2,
+            "uploading": 0,
+            "completed": 1,
+            "failed": 0
+        },
+        {
+            "key": "lab_request",
+            "label": "Lab Request",
+            "icon": "\ud83d\udccb",
+            "pending": 0,
+            "uploading": 0,
+            "completed": 0,
+            "failed": 0
+        },
+        {
+            "key": "laboratory",
+            "label": "Lab Result",
+            "icon": "\ud83e\uddea",
+            "pending": 0,
+            "uploading": 0,
+            "completed": 0,
+            "failed": 0
+        },
+        {
+            "key": "medication",
+            "label": "Medication",
+            "icon": "\ud83d\udc8a",
+            "pending": 2,
+            "uploading": 0,
+            "completed": 0,
+            "failed": 0
+        }
+    ],
+    "fhir_resources": [
+        {
+            "resource": "Patient",
+            "key": "patient",
+            "uploaded": 3,
+            "pending": 317,
+            "failed": 0
+        },
+        {
+            "resource": "Visit Encounter",
+            "key": "visit_encounter",
+            "uploaded": 4,
+            "pending": 0,
+            "failed": 0
+        },
+        {
+            "resource": "Transfer Encounter",
+            "key": "transfer_encounter",
+            "uploaded": 0,
+            "pending": 0,
+            "failed": 0
+        },
+        {
+            "resource": "Full Transfer Encounter",
+            "key": "full_transfer_encounter",
+            "uploaded": 4,
+            "pending": 0,
+            "failed": 0
+        },
+        {
+            "resource": "Complaint",
+            "key": "complaint",
+            "uploaded": 0,
+            "pending": 3,
+            "failed": 0
+        },
+        {
+            "resource": "Vital Signs",
+            "key": "vital",
+            "uploaded": 0,
+            "pending": 46,
+            "failed": 0
+        },
+        {
+            "resource": "Diagnosis",
+            "key": "diagnosis",
+            "uploaded": 1,
+            "pending": 2,
+            "failed": 0
+        },
+        {
+            "resource": "Lab Request",
+            "key": "lab_request",
+            "uploaded": 0,
+            "pending": 0,
+            "failed": 0
+        },
+        {
+            "resource": "Lab Result",
+            "key": "laboratory",
+            "uploaded": 0,
+            "pending": 0,
+            "failed": 0
+        },
+        {
+            "resource": "Medication",
+            "key": "medication",
+            "uploaded": 0,
+            "pending": 2,
+            "failed": 0
+        },
+        {
+            "resource": "Referral",
+            "key": "referral",
+            "uploaded": 4,
+            "pending": 0,
+            "failed": 0
+        }
+    ],
+    "batch_engine": {
+        "running": 0,
+        "idle": 1,
+        "failed": 0,
+        "locks": [],
+        "last_run": null,
+        "state": "idle"
+    },
+    "hie_api": {
+        "avg_response_ms": 7347.5699999999997089616954326629638671875,
+        "last_response_ms": 7347.5699999999997089616954326629638671875,
+        "current_latency": 7354,
+        "http_status": 200
+    },
+    "system_health": {
+        "api_reachable": {
+            "status": "yellow",
+            "label": "",
+            "value": "Slow"
+        },
+        "authentication": {
+            "status": "green",
+            "label": "",
+            "value": "OK"
+        },
+        "database": {
+            "status": "green",
+            "label": "",
+            "value": "OK"
+        },
+        "worker_status": {
+            "status": "green",
+            "label": "Worker Status",
+            "value": "Idle"
+        },
+        "cron_status": {
+            "status": "yellow",
+            "label": "Cron Status",
+            "value": "Unknown"
+        },
+        "disk_space": {
+            "status": "green",
+            "label": "Disk Space",
+            "value": "22.7% free (105.6 GB)"
+        },
+        "memory": {
+            "status": "green",
+            "label": "Memory",
+            "value": "6 MB / 1024M (0.6%)"
+        },
+        "cpu": {
+            "status": "green",
+            "label": "CPU",
+            "value": "N/A (shared host)"
+        },
+        "network": {
+            "status": "yellow",
+            "label": "",
+            "value": "Slow"
+        },
+        "hie": {
+            "reachable": true,
+            "authenticated": true,
+            "http_status": 200,
+            "latency_ms": 13059.79999999999927240423858165740966796875,
+            "last_response_ms": 13056.469999999999345163814723491668701171875,
+            "avg_response_ms": 13056.469999999999345163814723491668701171875,
+            "connection_status": "slow",
+            "curl_error": null,
+            "endpoint": "https://devhie.moh.gov.rw:5000/shr/Encounter"
+        }
+    },
+    "statistics": {
+        "uploads_today": 0,
+        "uploads_per_hour": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "success_rate": 100,
+        "failure_rate": 0,
+        "avg_upload_time_ms": 0,
+        "avg_response_time_ms": 0,
+        "sample_size": 0,
+        "pending_vs_uploaded": {
+            "patients": {
+                "uploaded": 3,
+                "pending": 317
+            },
+            "visits": {
+                "uploaded": 4,
+                "pending": 0
+            },
+            "observations": {
+                "uploaded": 5,
+                "pending": 53
+            }
+        },
+        "queue_length": 0
+    },
+    "upload_queue": [],
+    "errors": [],
+    "activity": [],
+    "reconciliation": {
+        "local_uploaded": {
+            "patients": 3,
+            "visit_encounters": 4
+        },
+        "hie_verified": null,
+        "pending_verification": 0,
+        "missing_on_hie": 0,
+        "duplicate_uuids": 0,
+        "last_reconciliation": null,
+        "last_reconciliation_at": null,
+        "full_reconciliation": null
+    },
+    "batch_history": [],
+    "services": [
+        {
+            "service": "rhie-sync",
+            "state": "running",
+            "pid": 44407,
+            "started_at": "2026-11-02T16:01:47+01:00",
+            "last_execution": "2026-11-02T17:04:30+02:00",
+            "next_execution": "2026-11-02T17:06:30+02:00",
+            "memory_mb": 6,
+            "cpu_pct": null,
+            "uptime_seconds": 221,
+            "message": "Cycle completed",
+            "updated_at": "2026-11-02T17:05:27+02:00",
+            "last_heartbeat": "2026-11-02T17:05:27+02:00",
+            "phase": "waiting",
+            "cycle": 2,
+            "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
+            "last_cycle_results": {
+                "patient_registry": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": true,
+                    "exit_code": 0,
+                    "duration": 0.2099999999999999922284388276239042170345783233642578125
+                },
+                "generate_encounters": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": false,
+                    "exit_code": 0,
+                    "duration": 0.7199999999999999733546474089962430298328399658203125
+                },
+                "visit_encounter": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": true,
+                    "exit_code": 0,
+                    "duration": 0.1000000000000000055511151231257827021181583404541015625
+                },
+                "referral_summary": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": true,
+                    "exit_code": 0,
+                    "duration": 0.289999999999999980015985556747182272374629974365234375
+                },
+                "full_transfer_encounter": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": true,
+                    "exit_code": 0,
+                    "duration": 0.190000000000000002220446049250313080847263336181640625
+                },
+                "complaint": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": true,
+                    "exit_code": 0,
+                    "duration": 0.1000000000000000055511151231257827021181583404541015625
+                },
+                "vital_signs": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": true,
+                    "exit_code": 0,
+                    "duration": 0.1000000000000000055511151231257827021181583404541015625
+                },
+                "diagnosis": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": true,
+                    "exit_code": 0,
+                    "duration": 0.11000000000000000055511151231257827021181583404541015625
+                },
+                "lab_request": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": true,
+                    "exit_code": 0,
+                    "duration": 0.1000000000000000055511151231257827021181583404541015625
+                },
+                "lab_result": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": true,
+                    "exit_code": 0,
+                    "duration": 0.1000000000000000055511151231257827021181583404541015625
+                },
+                "medication": {
+                    "ok": true,
+                    "skipped": false,
+                    "no_work": true,
+                    "exit_code": 0,
+                    "duration": 0.11000000000000000055511151231257827021181583404541015625
+                }
+            },
+            "process_alive": true
+        },
+        {
+            "service": "rhie-health",
+            "state": "running",
+            "pid": 44411,
+            "started_at": "2026-11-02T17:01:48+02:00",
+            "last_execution": "2026-11-02T17:04:43+02:00",
+            "next_execution": "2026-11-02T17:05:43+02:00",
+            "memory_mb": 6,
+            "cpu_pct": null,
+            "uptime_seconds": 220,
+            "message": "All probes OK",
+            "updated_at": "2026-11-02T17:05:27+02:00",
+            "hie_status": "slow",
+            "last_heartbeat": "2026-11-02T17:05:27+02:00",
+            "phase": "waiting",
+            "process_alive": true
+        },
+        {
+            "service": "rhie-monitor",
+            "state": "running",
+            "pid": 44431,
+            "started_at": "2026-11-02T16:01:47+01:00",
+            "last_execution": "2026-11-02T16:03:51+01:00",
+            "next_execution": "2026-11-02T16:05:51+01:00",
+            "memory_mb": 2,
+            "cpu_pct": null,
+            "uptime_seconds": 221,
+            "message": "0 active alert(s)",
+            "updated_at": "2026-11-02T16:05:27+01:00",
+            "alert_count": 0,
+            "last_heartbeat": "2026-11-02T16:05:27+01:00",
+            "phase": "waiting",
+            "process_alive": true
+        },
+        {
+            "service": "rhie-dashboard",
+            "state": "running",
+            "pid": 44435,
+            "started_at": "2026-11-02T17:01:48+02:00",
+            "last_execution": "2026-11-02T17:04:36+02:00",
+            "next_execution": "2026-11-02T17:05:06+02:00",
+            "memory_mb": 6,
+            "cpu_pct": null,
+            "uptime_seconds": 220,
+            "message": "Cache refreshed",
+            "updated_at": "2026-11-02T17:05:07+02:00",
+            "http_pid": null,
+            "http_url": null,
+            "last_heartbeat": "2026-11-02T17:05:07+02:00",
+            "phase": "waiting",
+            "process_alive": true
+        }
+    ],
+    "alerts": {
+        "updated_at": "2026-11-02T16:03:51+01:00",
+        "alert_count": 0,
+        "alerts": [],
+        "queue": {
+            "recent_uploads": 0,
+            "failed_recent": 0,
+            "retry_queue": 0
+        }
+    },
+    "live": {
+        "live_execution": {
+            "heartbeat_at": "2026-11-02T17:05:27+02:00",
+            "sync_state": "waiting",
+            "display_status": "Waiting for new records",
+            "current_batch": null,
+            "current_stage": null,
+            "current_stage_label": null,
+            "current_resource_type": null,
+            "current_upid": null,
+            "current_record": null,
+            "processed_count": 0,
+            "total_count": 0,
+            "queue_remaining": null,
+            "percent_complete": 100,
+            "overall_percent_complete": 100,
+            "records_per_second": 0,
+            "eta_seconds": null,
+            "eta_human": null,
+            "last_successful_upload": null,
+            "pipeline": [
+                {
+                    "name": "patient_registry",
+                    "label": "Patient Registry",
+                    "state": "done",
+                    "percent": 100
+                },
+                {
+                    "name": "generate_encounters",
+                    "label": "Generate Encounters",
+                    "state": "done",
+                    "percent": 100
+                },
+                {
+                    "name": "visit_encounter",
+                    "label": "Visit Encounter",
+                    "state": "done",
+                    "percent": 100
+                },
+                {
+                    "name": "referral_summary",
+                    "label": "Referral Clinical Summary",
+                    "state": "done",
+                    "percent": 100
+                },
+                {
+                    "name": "full_transfer_encounter",
+                    "label": "Transfer Encounter",
+                    "state": "done",
+                    "percent": 100
+                },
+                {
+                    "name": "complaint",
+                    "label": "Complaint",
+                    "state": "done",
+                    "percent": 100
+                },
+                {
+                    "name": "vital_signs",
+                    "label": "Vital Signs",
+                    "state": "done",
+                    "percent": 100
+                },
+                {
+                    "name": "diagnosis",
+                    "label": "Diagnosis",
+                    "state": "done",
+                    "percent": 100
+                },
+                {
+                    "name": "lab_request",
+                    "label": "Laboratory Request",
+                    "state": "done",
+                    "percent": 100
+                },
+                {
+                    "name": "lab_result",
+                    "label": "Laboratory Result",
+                    "state": "done",
+                    "percent": 100
+                },
+                {
+                    "name": "medication",
+                    "label": "Medication",
+                    "state": "done",
+                    "percent": 100
+                }
+            ],
+            "hie_paused": false,
+            "message": "Waiting for new records",
+            "cycle_number": 2,
+            "cycle_started_at": "2026-11-02T17:04:28+02:00",
+            "updated_at": "2026-11-02T17:05:27+02:00",
+            "step_index": 10,
+            "step_total": 11,
+            "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
+            "cycle_had_work": true,
+            "next_cycle_in_seconds": 66
+        },
+        "workers": {
+            "rhie-sync": {
+                "state": "waiting",
+                "phase": "waiting",
+                "display_status": "Waiting for new records",
+                "percent_complete": 100,
+                "worker": "rhie-sync",
+                "heartbeat_at": "2026-11-02T17:05:27+02:00"
+            },
+            "rhie-monitor": {
+                "state": "running",
+                "phase": "sleep",
+                "display_status": "Waiting for next monitor cycle",
+                "alert_count": 0,
+                "failed_recent": 0,
+                "worker": "rhie-monitor",
+                "heartbeat_at": "2026-11-02T16:03:51+01:00",
+                "next_in_seconds": 120
+            },
+            "rhie-dashboard": {
+                "state": "running",
+                "phase": "sleep",
+                "display_status": "Waiting for next cache refresh",
+                "worker": "rhie-dashboard",
+                "heartbeat_at": "2026-11-02T17:04:36+02:00",
+                "next_in_seconds": 30
+            },
+            "rhie-health": {
+                "state": "running",
+                "phase": "sleep",
+                "display_status": "Waiting for next health check",
+                "hie_status": "slow",
+                "latency_ms": 9766.100000000000363797880709171295166015625,
+                "worker": "rhie-health",
+                "heartbeat_at": "2026-11-02T17:04:43+02:00",
+                "next_in_seconds": 60
+            }
+        },
+        "services": [
+            {
+                "service": "rhie-sync",
+                "state": "running",
+                "pid": 44407,
+                "started_at": "2026-11-02T16:01:47+01:00",
+                "last_execution": "2026-11-02T17:04:30+02:00",
+                "next_execution": "2026-11-02T17:06:30+02:00",
+                "memory_mb": 6,
+                "cpu_pct": null,
+                "uptime_seconds": 221,
+                "message": "Cycle completed",
+                "updated_at": "2026-11-02T17:05:27+02:00",
+                "last_heartbeat": "2026-11-02T17:05:27+02:00",
+                "phase": "waiting",
+                "cycle": 2,
+                "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
+                "last_cycle_results": {
+                    "patient_registry": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": true,
+                        "exit_code": 0,
+                        "duration": 0.2099999999999999922284388276239042170345783233642578125
+                    },
+                    "generate_encounters": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": false,
+                        "exit_code": 0,
+                        "duration": 0.7199999999999999733546474089962430298328399658203125
+                    },
+                    "visit_encounter": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": true,
+                        "exit_code": 0,
+                        "duration": 0.1000000000000000055511151231257827021181583404541015625
+                    },
+                    "referral_summary": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": true,
+                        "exit_code": 0,
+                        "duration": 0.289999999999999980015985556747182272374629974365234375
+                    },
+                    "full_transfer_encounter": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": true,
+                        "exit_code": 0,
+                        "duration": 0.190000000000000002220446049250313080847263336181640625
+                    },
+                    "complaint": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": true,
+                        "exit_code": 0,
+                        "duration": 0.1000000000000000055511151231257827021181583404541015625
+                    },
+                    "vital_signs": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": true,
+                        "exit_code": 0,
+                        "duration": 0.1000000000000000055511151231257827021181583404541015625
+                    },
+                    "diagnosis": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": true,
+                        "exit_code": 0,
+                        "duration": 0.11000000000000000055511151231257827021181583404541015625
+                    },
+                    "lab_request": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": true,
+                        "exit_code": 0,
+                        "duration": 0.1000000000000000055511151231257827021181583404541015625
+                    },
+                    "lab_result": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": true,
+                        "exit_code": 0,
+                        "duration": 0.1000000000000000055511151231257827021181583404541015625
+                    },
+                    "medication": {
+                        "ok": true,
+                        "skipped": false,
+                        "no_work": true,
+                        "exit_code": 0,
+                        "duration": 0.11000000000000000055511151231257827021181583404541015625
+                    }
+                },
+                "process_alive": true
+            },
+            {
+                "service": "rhie-health",
+                "state": "running",
+                "pid": 44411,
+                "started_at": "2026-11-02T17:01:48+02:00",
+                "last_execution": "2026-11-02T17:04:43+02:00",
+                "next_execution": "2026-11-02T17:05:43+02:00",
+                "memory_mb": 6,
+                "cpu_pct": null,
+                "uptime_seconds": 220,
+                "message": "All probes OK",
+                "updated_at": "2026-11-02T17:05:27+02:00",
+                "hie_status": "slow",
+                "last_heartbeat": "2026-11-02T17:05:27+02:00",
+                "phase": "waiting",
+                "process_alive": true
+            },
+            {
+                "service": "rhie-monitor",
+                "state": "running",
+                "pid": 44431,
+                "started_at": "2026-11-02T16:01:47+01:00",
+                "last_execution": "2026-11-02T16:03:51+01:00",
+                "next_execution": "2026-11-02T16:05:51+01:00",
+                "memory_mb": 2,
+                "cpu_pct": null,
+                "uptime_seconds": 221,
+                "message": "0 active alert(s)",
+                "updated_at": "2026-11-02T16:05:27+01:00",
+                "alert_count": 0,
+                "last_heartbeat": "2026-11-02T16:05:27+01:00",
+                "phase": "waiting",
+                "process_alive": true
+            },
+            {
+                "service": "rhie-dashboard",
+                "state": "running",
+                "pid": 44435,
+                "started_at": "2026-11-02T17:01:48+02:00",
+                "last_execution": "2026-11-02T17:04:36+02:00",
+                "next_execution": "2026-11-02T17:05:06+02:00",
+                "memory_mb": 6,
+                "cpu_pct": null,
+                "uptime_seconds": 220,
+                "message": "Cache refreshed",
+                "updated_at": "2026-11-02T17:05:07+02:00",
+                "http_pid": null,
+                "http_url": null,
+                "last_heartbeat": "2026-11-02T17:05:07+02:00",
+                "phase": "waiting",
+                "process_alive": true
+            }
+        ],
+        "database_totals": {
+            "patients": {
+                "uploaded": 3,
+                "pending": 317,
+                "errors": 0,
+                "today": 3
+            },
+            "visit_encounters": {
+                "uploaded": 4,
+                "pending": 0,
+                "errors": 0,
+                "today": 4
+            },
+            "transfer_encounters": {
+                "uploaded": 0,
+                "pending": 0,
+                "errors": 0,
+                "today": 0
+            },
+            "full_transfer_encounters": {
+                "uploaded": 4,
+                "pending": 0,
+                "errors": 0,
+                "today": 4
+            },
+            "observations": {
+                "complaint": {
+                    "uploaded": 0,
+                    "pending": 3,
+                    "errors": 0,
+                    "today": 0
+                },
+                "vital": {
+                    "uploaded": 0,
+                    "pending": 46,
+                    "errors": 0,
+                    "today": 0
+                },
+                "diagnosis": {
+                    "uploaded": 1,
+                    "pending": 2,
+                    "errors": 0,
+                    "today": 1
+                },
+                "lab_request": {
+                    "uploaded": 0,
+                    "pending": 0,
+                    "errors": 0,
+                    "today": 0
+                },
+                "lab": {
+                    "uploaded": 0,
+                    "pending": 0,
+                    "errors": 0,
+                    "today": 0
+                },
+                "medication": {
+                    "uploaded": 0,
+                    "pending": 2,
+                    "errors": 0,
+                    "today": 0
+                }
+            }
+        },
+        "meta": {
+            "generated_at": "2026-11-02T17:05:28+02:00",
+            "heartbeat_age_seconds": 1,
+            "is_stale": false,
+            "hie_paused": false,
+            "poll_interval_seconds": 3
+        }
+    },
+    "cache": {
+        "generated_at": "2026-11-02T17:05:28+02:00",
+        "source": "RhieDashboardCache"
+    }
+}

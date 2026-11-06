@@ -75,7 +75,20 @@ final class GetFullTransferEncounterModel
 
         $visit = $this->getVisitEncounter($clientId, $date);
         if ($visit === null) {
-            return null;
+            require_once __DIR__ . '/../lib/RhieReferralVisitMatcher.php';
+            $matched = RhieReferralVisitMatcher::resolveVisitForReferral($this->db, $clientId, $date);
+            if ($matched !== null && trim((string) ($matched['encount_id'] ?? '')) !== '') {
+                $visit = [
+                    'encount_id' => (string) $matched['encount_id'],
+                    'visit_rhie_status' => null,
+                ];
+            }
+        }
+        if ($visit === null) {
+            $visit = [
+                'encount_id' => null,
+                'visit_rhie_status' => null,
+            ];
         }
 
         $referral = $this->getReferral($clientId, $date);
@@ -89,7 +102,7 @@ final class GetFullTransferEncounterModel
         }
 
         return array_merge($transfer, [
-            'parent_visit_id'   => $visit['encount_id'],
+            'parent_visit_id'   => $visit['encount_id'] ?? null,
             'visit_encounter'   => $visit,
             'patient'           => $this->getPatient($clientId),
             'practitioner'      => $this->getPractitioner($clientId, $date),
@@ -109,11 +122,25 @@ final class GetFullTransferEncounterModel
         ]);
     }
 
+    public function getEncountIdByClientAndDate(int $clientId, string $date): ?string
+    {
+        $stmt = $this->db->prepare(
+            "SELECT encount_id FROM encounter_main
+             WHERE client_id = :client_id AND date = :date AND type = 'FULL_E_TRANSFER'
+             LIMIT 1"
+        );
+        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $id = $stmt->fetchColumn();
+
+        return $id === false ? null : (string) $id;
+    }
+
     /**
      * @return array<string, mixed>|null
      */
     public function getTransfer(string $encountId): ?array
     {
+        // Any rhie_status — Preview, Upload, and Resync must work on uploaded rows too.
         $sql = "SELECT
                     ft.encount_id,
                     ft.client_id,
@@ -124,18 +151,17 @@ final class GetFullTransferEncounterModel
                     c.time AS visit_time,
                     ft.rhie_status
                 FROM encounter_main ft
-                INNER JOIN upid_patients up
+                LEFT JOIN upid_patients up
                     ON up.patient_id = ft.client_id
-                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
-                INNER JOIN clientts c
+                LEFT JOIN clientts c
                     ON c.client_id = ft.client_id
                    AND c.date = ft.date
                    AND c.deleted = 0
                 WHERE ft.encount_id = :encount_id
                   AND ft.type = 'FULL_E_TRANSFER'
-                  AND ft.rhie_status = " . RhieStatus::PENDING . "
-                  AND " . RhieReferralScope::existsReferral('ft.client_id') . "
-                  " . RhieProcessingBaseline::onOrAfter('ft.date') . "
+                ORDER BY
+                    CASE WHEN up.status = " . RhieStatus::UPID_UPLOADED . " THEN 0 ELSE 1 END,
+                    CASE WHEN up.upid = ft.upid THEN 0 ELSE 1 END
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -193,7 +219,7 @@ final class GetFullTransferEncounterModel
                 WHERE client_id = :client_id
                   AND date = :date
                   AND type = 'VISIT_ENCOUNTER'
-                  AND rhie_status = " . RhieStatus::UPLOADED . "
+                ORDER BY CASE WHEN rhie_status = " . RhieStatus::UPLOADED . " THEN 0 ELSE 1 END, id DESC
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -457,6 +483,7 @@ final class GetFullTransferEncounterModel
         $vehicleRegCol = $this->referralCol('vehicle_registration');
         $transportCommentsCol = $this->referralCol('transport_comments');
         $recordedByCol = $this->referralCol('recorded_by');
+        $receivingServiceCol = $this->referralCol('receiving_service');
         $providerJoin = $this->columnExists('referral', 'provider_facility_id')
             ? 'LEFT JOIN reference_hospital pf ON pf.id = r.provider_facility_id'
             : 'LEFT JOIN reference_hospital pf ON 1 = 0';
@@ -492,6 +519,7 @@ final class GetFullTransferEncounterModel
                     {$vehicleRegCol},
                     {$transportCommentsCol},
                     {$recordedByCol},
+                    {$receivingServiceCol},
                     r.referral_status,
                     r.caregiver_id,
                     pf.name AS provider_facility_name,

@@ -60,8 +60,23 @@ while (!$runtime->shouldShutdown()) {
 
     try {
         $cache = new RhieDashboardCache($config);
-        $cache->refresh();
-        $runtime->log('info', 'Dashboard cache refreshed');
+        $cached = $cache->readCached();
+        $cacheAge = null;
+        if (is_array($cached) && !empty($cached['cache']['generated_at'])) {
+            $ts = strtotime((string) $cached['cache']['generated_at']);
+            if ($ts !== false) {
+                $cacheAge = time() - $ts;
+            }
+        }
+        // Prefer dashboard_daemon for heavy refresh; keep sync cycles snappy.
+        if ($cacheAge !== null && $cacheAge <= 90) {
+            $runtime->log('info', 'Dashboard cache fresh (' . $cacheAge . 's) — skip refresh');
+        } else {
+            $runtime->heartbeat(['phase' => 'dashboard_cache']);
+            $runtime->log('info', 'Refreshing dashboard cache...');
+            $cache->refresh();
+            $runtime->log('info', 'Dashboard cache refreshed');
+        }
     } catch (Throwable $e) {
         $runtime->log('warn', 'Dashboard cache refresh failed: ' . $e->getMessage());
     }
@@ -69,10 +84,37 @@ while (!$runtime->shouldShutdown()) {
     $duration = round(microtime(true) - $cycleStarted, 2);
     $failed = array_filter($results, static fn ($r) => empty($r['ok']) && empty($r['skipped']));
 
+    // Clinical uploads must not alarm the transfer-focused status when core steps succeeded.
+    $softSteps = [
+        'complaint', 'vital_signs', 'diagnosis',
+        'lab_request', 'lab_result', 'medication', 'referral_summary',
+    ];
+    $blockingFailed = array_filter(
+        $failed,
+        static fn ($r, $name) => !in_array((string) $name, $softSteps, true),
+        ARRAY_FILTER_USE_BOTH
+    );
+    $softFailed = array_filter(
+        $failed,
+        static fn ($r, $name) => in_array((string) $name, $softSteps, true),
+        ARRAY_FILTER_USE_BOTH
+    );
+
     $hiePaused = $runtime->isHiePaused();
     $displayStatus = $hiePaused
         ? 'Paused (HIE unavailable)'
         : ($cycleHadWork ? 'Cycle completed' : 'Waiting for new records');
+
+    if (!empty($blockingFailed)) {
+        $statusMessage = count($blockingFailed) . ' step(s) failed: ' . implode(', ', array_keys($blockingFailed));
+        $syncState = 'failed';
+    } elseif (!empty($softFailed)) {
+        $statusMessage = $displayStatus . ' · clinical warn: ' . implode(', ', array_keys($softFailed));
+        $syncState = 'running';
+    } else {
+        $statusMessage = $displayStatus;
+        $syncState = 'running';
+    }
 
     $liveTracker->publishLiveExecution([
         'sync_state' => $hiePaused ? 'paused' : ($cycleHadWork ? 'cycle_complete' : 'waiting'),
@@ -84,11 +126,11 @@ while (!$runtime->shouldShutdown()) {
         'last_cycle_seconds' => $duration,
         'cycle_had_work' => $cycleHadWork,
         'hie_paused' => $hiePaused,
-        'message' => empty($failed) ? $displayStatus : count($failed) . ' step(s) failed',
+        'message' => $statusMessage,
     ]);
 
     (new RhieServiceStatus($config))->write('rhie-sync', [
-        'state' => empty($failed) ? 'running' : 'failed',
+        'state' => $syncState,
         'last_execution' => date('c'),
         'last_cycle_seconds' => $duration,
         'last_cycle_results' => array_map(static fn ($r) => [
@@ -98,11 +140,13 @@ while (!$runtime->shouldShutdown()) {
             'exit_code' => $r['exit_code'],
             'duration' => $r['duration'],
         ], $results),
-        'message' => empty($failed) ? $displayStatus : count($failed) . ' step(s) failed',
+        'message' => $statusMessage,
     ]);
 
-    if (!empty($failed)) {
-        $runtime->log('warn', count($failed) . ' pipeline step(s) failed — will retry next cycle');
+    if (!empty($blockingFailed)) {
+        $runtime->log('warn', count($blockingFailed) . ' pipeline step(s) failed — will retry next cycle');
+    } elseif (!empty($softFailed)) {
+        $runtime->log('warn', 'Clinical step(s) failed (non-blocking for transfers): ' . implode(', ', array_keys($softFailed)));
     } else {
         $runtime->log('info', "Sync cycle #{$cycleNumber} completed in {$duration}s — {$displayStatus}");
     }

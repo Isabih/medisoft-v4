@@ -1,51 +1,40 @@
 <?php
 /**
- * Shared entry for app/api/eye/*.php (same pattern as app/api/dental/_api.php).
- * Login required (api_auth_guard: 401 JSON). The DB comes from link2.php's Database, loaded
- * THROUGH the host Orders model, exactly once.
+ * Shared entry for app/api/eye/*.php.
+ * Login required (api_auth_guard: 401 JSON). Answers go through care/api/lib/respond.php.
+ * Writes: POST with Content-Type application/json only.
  */
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../../../api_auth_guard.php';
-require_once __DIR__ . '/../../models/Orders.php';   // brings link2.php (Database) exactly once
+require_once __DIR__ . '/../../../care/api/lib/respond.php';
+require_once __DIR__ . '/../../models/Orders.php';
 require_once __DIR__ . '/../../controllers/eye/EyeController.php';
 
-function ey_out(array $r): void
-{
-    $http = $r['http'] ?? 200;
-    unset($r['http']);
-    http_response_code($http);
-    echo json_encode($r, JSON_UNESCAPED_UNICODE);
-}
-
-/** A write must come as application/json (a cross-site form post cannot: CSRF guard). */
-function ey_is_json(): bool
-{
-    return stripos((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') === 0;
-}
-
-function ey_body(): ?array
-{
-    $in = json_decode((string) file_get_contents('php://input'), true);
-    return is_array($in) ? $in : null;
-}
-
-/** Runs one endpoint: $get(controller, $_GET) for GET, $post(controller, body) for POST. */
-function ey_api(?callable $get, ?callable $post): void
+function eye_api(?callable $get, ?callable $post): void
 {
     try {
-        $ctl = new EyeController((new Database())->connect(), (int) ($_SESSION['user_id'] ?? 0), (string) ($_SESSION['post'] ?? ''));
+        $uid = (int) ($_SESSION['user_id'] ?? 0);
+        $role = (string) ($_SESSION['post'] ?? '');
+        session_write_close();
+        $ctl = new EyeController((new Database())->connect(), $uid, $role);
         $m = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        if ($m === 'GET' && $get) { ey_out($get($ctl, $_GET)); return; }
+        if ($m === 'GET' && $get) hz_ok($get($ctl, $_GET));
         if ($m === 'POST' && $post) {
-            if (!ey_is_json()) { ey_out(['ok' => false, 'error' => 'Content-Type must be application/json', 'http' => 415]); return; }
-            $in = ey_body();
-            if ($in === null) { ey_out(['ok' => false, 'error' => 'Invalid JSON', 'http' => 400]); return; }
-            ey_out($post($ctl, $in));
-            return;
+            if (stripos((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) hz_fail('Content-Type must be application/json', 415);
+            $in = json_decode((string) file_get_contents('php://input'), true);
+            if (!is_array($in)) hz_fail('Invalid JSON', 400);
+            hz_ok($post($ctl, $in, (string) ($_GET['action'] ?? 'save')));
         }
-        ey_out(['ok' => false, 'error' => 'Method not allowed', 'http' => 405]);
+        hz_fail('Method not allowed', 405);
+    } catch (EyeDenied $e) {
+        hz_fail($e->getMessage(), 403);
+    } catch (InvalidArgumentException $e) {
+        hz_fail($e->getMessage(), 400);
+    } catch (DomainException $e) {
+        hz_fail($e->getMessage(), 409);
     } catch (Throwable $e) {
-        error_log('[eye api] ' . $e->getMessage());
-        ey_out(['ok' => false, 'error' => 'Server error: nothing was saved', 'http' => 500]);
+        error_log('[eye] ' . $e->getMessage());
+        $missing = stripos($e->getMessage(), "doesn't exist") !== false;
+        hz_fail($missing ? 'The eye tables are not installed on this database' : 'Server error: nothing was saved', 500);
     }
 }

@@ -102,9 +102,19 @@ body {
 .um-card-label { display: block; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .um-card strong { font-size: 1.25rem; font-weight: 650; }
 .um-card.ok strong { color: #4ade80; }
+.um-card.timing strong { color: #93c5fd; font-size: 1.05rem; }
 .um-card.pending strong { color: #60a5fa; }
 .um-card.error strong { color: #f87171; }
 .um-card.dirty strong { color: #fb923c; }
+.um-duration {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+.um-duration.uploaded { color: #4ade80; }
+.um-duration.waiting { color: #fbbf24; }
+.um-duration.unknown { color: var(--muted); }
 
 .um-cards-health {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -136,6 +146,10 @@ body {
 .um-panel {
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 12px 14px; margin-bottom: 12px;
+}
+.um-pager {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  padding: 10px 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem;
 }
 .um-panel-head {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
@@ -241,6 +255,9 @@ body {
   padding: 8px 12px; font-size: 0.8rem; color: var(--muted);
   border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px;
 }
+.um-preview-meta .um-prereq { color: var(--accent-2); }
+.um-preview-meta .um-warn { color: #fbbf24; }
+.um-preview-meta .um-err { color: #f87171; }
 .um-json {
   margin: 0; padding: 12px; overflow: auto; flex: 1;
   font-family: var(--mono); font-size: 0.72rem; background: #0b1220; color: #d1fae5;

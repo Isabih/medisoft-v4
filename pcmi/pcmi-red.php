@@ -94,7 +94,7 @@ function red_check_box($date, $code, $checked, $disabled)
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="../css/consultation.css">
     <link rel="stylesheet" href="css/accordion.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=130"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <script src="../transfert/js/referral.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -138,9 +138,9 @@ function red_check_box($date, $code, $checked, $disabled)
                             $hz_tq = $dbh->prepare("SELECT it.transfer_reason, s.service AS from_service
                                                     FROM internal_transfers it
                                                     LEFT JOIN services s ON it.from_service_id = s.id
-                                                    WHERE it.client_id = ? AND it.transfer_date = ? AND it.to_service_id = ?
-                                                    ORDER BY it.created_at DESC, it.id DESC LIMIT 1");   /* this visit's transfer to this service (2 Nov 2026) */
-                            $hz_tq->execute([$code, $date, (int) $service]);
+                                                    WHERE it.client_id = ?
+                                                    ORDER BY it.created_at DESC LIMIT 1");
+                            $hz_tq->execute([$code]);
                             $transfer_row = $hz_tq->fetch(PDO::FETCH_ASSOC);
                             if ($transfer_row) {
                                 echo '<div class="hz-patient-alert">';
@@ -1603,8 +1603,8 @@ function red_check_box($date, $code, $checked, $disabled)
                 ?>
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
                 <script src="../care/js/care-rules.js?v=1"></script>
-                <script src="../care/js/care-profiles.js?v=1"></script>
-                <script src="../care/js/care-modal.js?v=36"></script>
+                <script src="../care/js/care-profiles.js?v=7"></script>
+                <script src="../care/js/care-modal.js?v=48"></script>
 
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
@@ -1612,6 +1612,7 @@ function red_check_box($date, $code, $checked, $disabled)
 </body>
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
+<script src="../care/js/ipd-entry.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-</html>
+</html>

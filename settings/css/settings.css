@@ -120,10 +120,30 @@
    Settings" button on sub-pages, the Reception icon in the topbar). At phone
    width the topbar drops the user's name/role text (the initials avatar
    stays) so it fits without horizontal scrolling. */
+/* ---------- Database Migrations ---------- */
+.hz-mig-list { display: flex; flex-direction: column; gap: 14px; }
+.hz-mig-card { gap: 10px; }
+.hz-mig-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; }
+.hz-mig-meta div { min-width: 0; }
+.hz-mig-meta dt { font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--hz-muted); }
+.hz-mig-meta dd { margin: 0; font-size: 13px; color: var(--hz-text); overflow-wrap: anywhere; }
+.hz-mig-form { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.hz-mig-confirm { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13px; color: var(--hz-text); }
+.hz-mig-confirm input { margin-top: 3px; accent-color: var(--hz-primary); }
+.hz-mig-details { font-size: 13px; }
+.hz-mig-details summary { cursor: pointer; font-weight: 700; color: var(--hz-primary-dark); }
+.hz-mig-h { margin: 12px 0 6px; font-size: 13px; font-weight: 700; }
+.hz-mig-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.hz-mig-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.hz-mig-table th, .hz-mig-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--hz-border); vertical-align: top; white-space: nowrap; }
+.hz-mig-table td:last-child { white-space: normal; }
+.hz-mig-log { margin: 6px 0 0; padding-left: 18px; }
+
 @media (max-width: 640px) {
   .hz-set-page .hz-topbar { padding: 0 14px; gap: 8px; }
   .hz-set-page .hz-set-user-text { display: none; }
   .hz-set-grid { grid-template-columns: 1fr; }
   .hz-set-options { grid-template-columns: 1fr; }
   .hz-set-page .hz-rp-head-a { margin-left: 0; }
+  .hz-mig-form .hz-btn { width: 100%; justify-content: center; }
 }

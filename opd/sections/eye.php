@@ -1,88 +1,126 @@
 <?php
 /**
- * opd/sections/eye.php — the ONLY new markup of the care modal's 'eye' profile (Eye-care, service 3;
- * PLANS/03-eye-care §6 phase 3). Included by opd/opd-adult.php for eye-care services only. Hidden
- * here; care/js/eye-modal.js moves each block into its step when the modal is built.
- *
- * Fields carry data-ey-field (eye_visit via app/api/eye/visit.php): nothing is prefilled except what
- * the server stores, every field autosaves on its own and shows saving / saved / NOT saved. The
- * complaint grid and the WHO assessment are built by eye-modal.js from the catalogue
- * (window.HZ_EYE_CATALOGUE = care/config/eye-catalogue.json), so the questions live in one place.
- * Codes are the catalogue's and the server re-validates them.
- *
- * Needs from the page: nothing (the modal config HZ_CARE carries patient, date, service, age).
+ * Eye-care markup for the care modal (service 3). Hidden until care/js/eye-modal.js
+ * moves each block into the shared step. Nothing here is pre-selected.
+ * Needs $hz_eye_catalogue from opd-adult.php.
  */
-$ey_seg = function (string $field, array $opts) {
-    $name = 'ey_visit_' . $field;
-    echo '<div class="hz-seg hz-ey-seg" role="radiogroup">';
-    foreach ($opts as $code => $label) {
-        echo '<label class="hz-seg-opt"><input type="radio" name="' . $name . '" value="' . (int) $code . '" data-ey-field="' . $field . '">'
-           . '<b>' . htmlspecialchars($label) . '</b></label>';
+if (empty($hz_eye_catalogue) || !is_array($hz_eye_catalogue)) return;
+
+$eye_yes = $hz_eye_catalogue['yes_no'];
+$eye_seg = function (string $name, array $opts): void {
+    echo '<div class="hz-seg hz-eye-seg" role="radiogroup">';
+    foreach ($opts as $o) {
+        echo '<label class="hz-seg-opt"><input type="radio" name="' . htmlspecialchars($name) . '" value="' . (int) $o['code'] . '">'
+           . '<b>' . htmlspecialchars($o['label']) . '</b></label>';
     }
     echo '</div>';
 };
-$ey_text = function (string $field, string $label, string $hint = '', int $rows = 2) {
-    echo '<div class="hz-rx-f hz-ey-f"><label for="ey_visit_' . $field . '">' . htmlspecialchars($label)
-       . ($hint !== '' ? ' <small>' . htmlspecialchars($hint) . '</small>' : '') . '</label>'
-       . '<textarea class="form-control hz-ey-text" rows="' . $rows . '" id="ey_visit_' . $field . '" data-ey-field="' . $field . '"></textarea>'
-       . '<span class="hz-ey-state" aria-live="polite"></span></div>';
-};
-$ey_cat = $hz_eye_catalogue ?? [];
-$ey_ctx = [];
-foreach (($ey_cat['contexts'] ?? []) as $c) $ey_ctx[(int) $c['code']] = (string) $c['label'];
-$ey_tt = [];
-foreach (($ey_cat['treatment_types'] ?? []) as $c) $ey_tt[(int) $c['code']] = (string) $c['label'];
 ?>
 <div id="hzEyeSrc" hidden>
-
-    <!-- ===== Presenting eye complaint: the grid is built by eye-modal.js, under the Complaints step ===== -->
-    <div class="hz-rx hz-ey-card" id="eyComplaints">
+    <section class="hz-rx hz-eye-card" id="eyeComplaints">
         <div class="hz-cs-head"><div>
             <div class="hz-cs-title">Presenting eye complaint</div>
-            <div class="hz-cs-sub">Tick each symptom the patient reports and choose the affected eye. A symptom that is not ticked is recorded as not present. Each change saves on its own.</div>
-        </div><span class="hz-ey-state" id="eyCompState" aria-live="polite"></span></div>
-        <div id="eyCompBody"><div class="hz-rp-state is-busy" role="status"><i class="fas fa-circle-notch fa-spin"></i><b>Loading the eye complaint…</b></div></div>
-    </div>
+            <div class="hz-cs-sub">Tick a symptom, then say which eye. Only ticked symptoms are saved. Group headings are not.</div>
+        </div></div>
+        <?php foreach ($hz_eye_catalogue['symptom_groups'] as $g): ?>
+        <fieldset class="hz-eye-group">
+            <legend><?= htmlspecialchars($g['label']) ?></legend>
+            <?php foreach ($g['symptoms'] as $s):
+                $code = (int) $s['code'];
+                $other = !empty($s['needs_text']);
+            ?>
+            <div class="hz-eye-row" data-eye-row="<?= $code ?>">
+                <label class="hz-eye-tick">
+                    <input type="checkbox" data-eye-symptom="<?= $code ?>">
+                    <span class="hz-eye-name"><?= htmlspecialchars($s['label']) ?></span>
+                </label>
+                <div class="hz-eye-aff" role="radiogroup" aria-label="Affected eye for <?= htmlspecialchars($s['label']) ?>">
+                    <?php foreach ($hz_eye_catalogue['eyes'] as $e): ?>
+                    <label class="hz-eye-eye"><input type="radio" name="eye_aff_<?= $code ?>" value="<?= (int) $e['code'] ?>" data-short="<?= htmlspecialchars($e['short']) ?>">
+                        <span><?= htmlspecialchars($e['short']) ?></span> <small><?= htmlspecialchars($e['label']) ?></small></label>
+                    <?php endforeach; ?>
+                </div>
+                <?php if ($other): ?>
+                <label class="hz-eye-other" for="eyeOtherText">Describe the other symptoms
+                    <textarea id="eyeOtherText" class="form-control" rows="2" maxlength="4000"></textarea>
+                </label>
+                <?php endif; ?>
+            </div>
+            <?php endforeach; ?>
+        </fieldset>
+        <?php endforeach; ?>
+        <span class="hz-eye-state" id="eyeComplaintState" aria-live="polite"></span>
+    </section>
 
-    <!-- ===== Eye assessment step: the 11 WHO questions, built by eye-modal.js ===== -->
-    <div class="hz-rx hz-ey-card" id="eyAssessment">
+    <section class="hz-rx hz-eye-card" id="eyeAssess">
         <div class="hz-cs-head"><div>
             <div class="hz-cs-title">Eye assessment</div>
-            <div class="hz-cs-sub">The WHO primary eye care screen, answered for the right and the left eye. An unanswered question stays <b>not assessed</b>: nothing is filled in for you. Click an answer to record it, click it again to clear it. Questions 3 and 4 describe both eyes: answer once.</div>
-        </div><span class="hz-ey-state" id="eyAsmState" aria-live="polite"></span></div>
-        <div id="eyAsmBody"><div class="hz-rp-state is-busy" role="status"><i class="fas fa-circle-notch fa-spin"></i><b>Loading the eye assessment…</b></div></div>
-    </div>
+            <div class="hz-cs-sub">WHO primary eye care screen. An unanswered item stays not assessed. Nothing is marked normal in advance.</div>
+        </div></div>
+        <p class="hz-eye-hint" id="eyeScreenHint">Dépistage Œil (Yes, No, Pas fait) is the host screening answer. Saving this assessment does not change it.</p>
+        <div id="eyeScreenSlot"></div>
+        <?php foreach ($hz_eye_catalogue['assessment_items'] as $it):
+            $no = (int) $it['no'];
+            $opts = ($it['kind'] ?? '') === 'yes_no' ? $eye_yes : ($it['options'] ?? []);
+            $both = !empty($it['both_eyes']);
+        ?>
+        <div class="hz-eye-item" data-eye-item="<?= $no ?>">
+            <p class="hz-eye-q"><?= $no ?>. <?= htmlspecialchars($it['label']) ?></p>
+            <p class="hz-eye-na">Not assessed</p>
+            <?php if ($both): ?>
+            <div class="hz-eye-both">
+                <span class="hz-eye-side">Both eyes</span>
+                <?php $eye_seg('eye_both_' . $no, $opts); ?>
+                <p class="hz-eye-note">Asked once. The same answer is stored for the right eye and the left eye.</p>
+            </div>
+            <?php else: ?>
+            <div class="hz-eye-sides">
+                <div><span class="hz-eye-side">Right eye</span><?php $eye_seg('eye_re_' . $no, $opts); ?></div>
+                <div><span class="hz-eye-side">Left eye</span><?php $eye_seg('eye_le_' . $no, $opts); ?></div>
+            </div>
+            <?php endif; ?>
+        </div>
+        <?php endforeach; ?>
+        <span class="hz-eye-state" id="eyeAssessState" aria-live="polite"></span>
+    </section>
 
-    <!-- ===== Consultation step: campaign / regular ===== -->
-    <div class="hz-rx hz-ey-card" id="eyContext">
+    <section class="hz-rx hz-eye-card" id="eyeContext">
         <div class="hz-cs-head"><div>
             <div class="hz-cs-title">Consultation context</div>
-            <div class="hz-cs-sub" id="eyCtxSub">Eye care runs outreach campaigns as well as regular consultations; the eye-care register separates them.</div>
+            <div class="hz-cs-sub">A campaign visit is still this queue visit. Regular consultation is the default until you choose otherwise.</div>
         </div></div>
-        <div class="hz-rx-f hz-ey-f hz-ey-narrow">
-            <?php $ey_seg('context', $ey_ctx); ?>
-            <span class="hz-ey-state" aria-live="polite"></span>
+        <div class="hz-seg hz-eye-seg" id="eyeContextSeg" role="radiogroup" aria-label="Consultation context">
+            <?php foreach ($hz_eye_catalogue['contexts'] as $c): ?>
+            <label class="hz-seg-opt"><input type="radio" name="eye_context" value="<?= (int) $c['code'] ?>"><b><?= htmlspecialchars($c['label']) ?></b></label>
+            <?php endforeach; ?>
         </div>
-    </div>
+        <p class="hz-eye-hint" id="eyeContextHint"></p>
+        <span class="hz-eye-state" id="eyeContextState" aria-live="polite"></span>
+    </section>
 
-    <!-- ===== Diagnosis step: treatment / action taken ===== -->
-    <div class="hz-rx hz-ey-card" id="eyAction">
-        <div class="hz-cs-head"><div><div class="hz-cs-title">Treatment / action taken</div></div></div>
-        <?php $ey_text('treatment_action', 'What was done for the patient today', '', 2); ?>
-    </div>
+    <section class="hz-rx hz-eye-card" id="eyeAction">
+        <div class="hz-rx-f hz-eye-f">
+            <label for="eyeActionText">Treatment / action taken</label>
+            <textarea id="eyeActionText" class="form-control" rows="2" maxlength="4000"></textarea>
+            <span class="hz-eye-state" id="eyeActionState" aria-live="polite"></span>
+        </div>
+    </section>
 
-    <!-- ===== Treatment step: prescribed to + education ===== -->
-    <div class="hz-rx hz-ey-card" id="eyTreatment">
+    <section class="hz-rx hz-eye-card" id="eyeTreat">
         <div class="hz-cs-head"><div>
-            <div class="hz-cs-title">Eye treatment</div>
-            <div class="hz-cs-sub">The medicines, consumables and acts themselves stay in the Medication, Consumables and Acts tabs.</div>
+            <div class="hz-cs-title">Patient prescribed to</div>
+            <div class="hz-cs-sub">Medicines and consumables stay in the lists above. A prescription still needs a principal diagnosis.</div>
         </div></div>
-        <div class="hz-rx-f hz-ey-f">
-            <label>Patient prescribed to</label>
-            <?php $ey_seg('treatment_type', $ey_tt); ?>
-            <span class="hz-ey-state" aria-live="polite"></span>
-            <button type="button" class="hz-btn hz-btn-sm hz-ey-clear" id="eyTtClear" hidden>Clear</button>
+        <div class="hz-seg hz-eye-seg hz-eye-tx" id="eyeTxSeg" role="group" aria-label="Patient prescribed to">
+            <?php foreach ($hz_eye_catalogue['treatment_types'] as $t): ?>
+            <button type="button" class="hz-seg-opt" data-eye-tx="<?= (int) $t['code'] ?>" aria-pressed="false"><b><?= htmlspecialchars($t['label']) ?></b></button>
+            <?php endforeach; ?>
         </div>
-        <?php $ey_text('education', 'Education', 'advice given to the patient', 2); ?>
-    </div>
+        <span class="hz-eye-state" id="eyeTxState" aria-live="polite"></span>
+        <div class="hz-rx-f hz-eye-f">
+            <label for="eyeEduText">Education</label>
+            <textarea id="eyeEduText" class="form-control" rows="2" maxlength="4000"></textarea>
+            <span class="hz-eye-state" id="eyeEduState" aria-live="polite"></span>
+        </div>
+    </section>
 </div>

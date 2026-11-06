@@ -1,0 +1,2 @@
+-- broken: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER VIEW `view_ncd_lab_orders` AS select `o`.`client_id` AS `patient_id`,group_concat(distinct `a`.`act` separator ', ') AS `recent_labs`,max(`o`.`date`) AS `recent_lab_date` from (`orders` `o` join `acts` `a` on((`o`.`item` = `a`.`act_id`))) where ((`o`.`type` = 'laboratoire') and (`o`.`service` = 10) and (`o`.`status` = '1')) group by `o`.`client_id`;

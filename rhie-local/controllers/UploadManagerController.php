@@ -80,6 +80,14 @@ final class UploadManagerController
         return $health->checkHieConnectivity(4);
     }
 
+    public function referralBridge(?string $from = null, ?string $to = null): array
+    {
+        $fromDay = ($from !== null && $from !== '') ? $from : date('Y-m-d');
+        $toDay = ($to !== null && $to !== '') ? $to : date('Y-m-d');
+
+        return $this->model->getReferralBridgeStats($fromDay, $toDay, false);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -90,11 +98,31 @@ final class UploadManagerController
         $fromDay = ($from !== null && $from !== '') ? $from : date('Y-m-d');
         $toDay = ($to !== null && $to !== '') ? $to : date('Y-m-d');
 
+        $limit = max(1, min(100, $limit));
+        $offset = max(0, $offset);
+        $items = $this->model->listTransfers($filters, $limit, $offset);
+        $summary = $this->model->getSummaryCounts($from, $to);
+        $wantBridge = !empty($filters['include_bridge']);
+        $bridge = $wantBridge
+            ? $this->model->getReferralBridgeStats($fromDay, $toDay, false)
+            : [
+                'referrals' => null,
+                'staged' => null,
+                'not_staged' => null,
+                'from' => $fromDay,
+                'to' => $toDay,
+                'deferred' => true,
+            ];
+
         return [
-            'items' => $this->model->listTransfers($filters, $limit, $offset),
-            'summary' => $this->model->getSummaryCounts($from, $to),
-            // Bridge for filter range (optimized single-query why breakdown).
-            'referral_bridge' => $this->model->getReferralBridgeStats($fromDay, $toDay, true),
+            'items' => $items,
+            'summary' => $summary,
+            'referral_bridge' => $bridge,
+            'total' => (int) ($summary['total'] ?? 0),
+            'limit' => $limit,
+            'offset' => $offset,
+            'page' => (int) floor($offset / max(1, $limit)) + 1,
+            'pages' => max(1, (int) ceil(((int) ($summary['total'] ?? 0)) / max(1, $limit))),
             'filters' => [
                 'from' => $filters['from'] ?? '',
                 'to' => $filters['to'] ?? '',
@@ -109,6 +137,11 @@ final class UploadManagerController
      */
     public function preview(string $encountId): array
     {
+        try {
+            $this->db->exec('SET SESSION max_statement_time = 20');
+        } catch (Throwable $ignored) {
+        }
+
         $controller = $this->makeUploadController(true);
         $result = $controller->previewPayload($encountId);
 
@@ -127,24 +160,359 @@ final class UploadManagerController
             'validation' => $result['validation'] ?? null,
             'payload' => $payload,
             'form_view' => $formView,
+            'warnings' => $result['warnings'] ?? [],
+            'prerequisites' => $this->prerequisiteStatus($encountId),
         ];
+    }
+
+    /**
+     * Upload chain for one transfer:
+     * client registry → visit → FULL_E_TRANSFER → same-day clinical encounters.
+     *
+     * @return array<string, mixed>
+     */
+    public function uploadOne(string $encountId, bool $dryRun = false): array
+    {
+        if ($dryRun) {
+            $controller = $this->makeUploadController(true);
+            return $controller->processFullTransfer($encountId);
+        }
+
+        $chain = $this->runUploadChain($encountId);
+        if (isset($chain['payload'])) {
+            $chain['payload_preview'] = $chain['payload_summary'] ?? null;
+            unset($chain['payload']);
+        }
+
+        return $chain;
     }
 
     /**
      * @return array<string, mixed>
      */
-    public function uploadOne(string $encountId, bool $dryRun = false): array
+    private function runUploadChain(string $encountId): array
     {
-        $controller = $this->makeUploadController($dryRun);
-        $result = $controller->processFullTransfer($encountId);
+        require_once __DIR__ . '/../services/RealtimeTransferService.php';
+        require_once dirname(__DIR__, 2) . '/config/hie_link.php';
 
-        // Strip huge payload from API response unless dry-run preview requested
-        if (!$dryRun && isset($result['payload'])) {
-            $result['payload_preview'] = $result['payload_summary'] ?? null;
-            unset($result['payload']);
+        $read = new GetFullTransferEncounterModel($this->db);
+        $row = $read->getTransfer($encountId);
+        if ($row === null) {
+            return [
+                'encount_id' => $encountId,
+                'success' => false,
+                'stage' => 'fetch',
+                'errors' => ['FULL_E_TRANSFER not found'],
+                'steps' => [],
+            ];
         }
 
-        return $result;
+        $clientId = (int) ($row['client_id'] ?? 0);
+        $date = (string) ($row['date'] ?? $row['visit_date'] ?? '');
+        if ($clientId <= 0 || $date === '') {
+            return [
+                'encount_id' => $encountId,
+                'success' => false,
+                'stage' => 'fetch',
+                'errors' => ['Missing client_id/date on FULL_E_TRANSFER'],
+                'steps' => [],
+            ];
+        }
+
+        $referralId = 0;
+        try {
+            $stmt = $this->db->prepare(
+                'SELECT id FROM referral
+                 WHERE client_id = ? AND DATE(referral_date) = ? AND deleted = 0
+                 ORDER BY id DESC LIMIT 1'
+            );
+            $stmt->execute([$clientId, $date]);
+            $referralId = (int) ($stmt->fetchColumn() ?: 0);
+        } catch (Throwable $ignored) {
+        }
+
+        $facilityId = (int) (function_exists('resolveFacilityIdFromDbName')
+            ? (resolveFacilityIdFromDbName() ?? 0)
+            : 0);
+        if ($facilityId <= 0) {
+            $facilityId = 1;
+        }
+
+        $service = new RealtimeTransferService();
+        $hieResult = $service->processAfterReferralSave(
+            $this->db,
+            $facilityId,
+            $clientId,
+            $date,
+            $referralId,
+            false,
+            true,
+            true
+        );
+
+        $steps = $hieResult['steps'] ?? [];
+        $ok = !empty($hieResult['success']);
+
+        if (!$ok) {
+            $patientOk = false;
+            $visitOk = false;
+            foreach ($steps as $step) {
+                if (($step['step'] ?? '') === 'ensure_patient' && !empty($step['ok'])) {
+                    $patientOk = true;
+                }
+                if (($step['step'] ?? '') === 'visit_status_after_upload'
+                    && (int) ($step['status'] ?? 0) === RhieStatus::UPLOADED) {
+                    $visitOk = true;
+                }
+                if (($step['step'] ?? '') === 'visit_status'
+                    && (int) ($step['status'] ?? 0) === RhieStatus::UPLOADED) {
+                    $visitOk = true;
+                }
+            }
+            if ($patientOk && $visitOk) {
+                $direct = $this->makeUploadController(false)->processFullTransfer($encountId);
+                $steps[] = ['step' => 'upload_full_transfer_direct', 'response' => $direct];
+                $ok = !empty($direct['success']);
+                $hieResult['message'] = $direct['errors'][0] ?? $hieResult['message'] ?? null;
+                if ($ok) {
+                    $hieResult['message'] = 'Patient, visit and transfer sent to HIE.';
+                }
+            }
+        }
+
+        $clinical = $this->uploadSameDayClinicalEncounters($clientId, $date);
+        $steps[] = ['step' => 'upload_other_encounters', 'response' => $clinical];
+
+        return [
+            'encount_id' => $encountId,
+            'success' => $ok,
+            'stage' => $ok ? 'upload_chain' : 'prerequisites',
+            'message' => $hieResult['message']
+                ?? ($ok ? 'Upload chain completed' : 'Upload chain failed'),
+            'errors' => $ok ? [] : [($hieResult['message'] ?? 'Patient/visit/transfer upload failed')],
+            'steps' => $steps,
+            'clinical' => $clinical,
+            'prerequisites' => $this->prerequisiteStatus($encountId),
+            'status_after' => $read->getRhieStatus($encountId),
+        ];
+    }
+
+    /**
+     * Best-effort upload of pending same-day clinical rows for this patient.
+     *
+     * @return array{attempted:int,uploaded:int,failed:int,details:list<array<string,mixed>>}
+     */
+    public function uploadSameDayClinicalEncounters(int $clientId, string $date): array
+    {
+        $out = ['attempted' => 0, 'uploaded' => 0, 'failed' => 0, 'details' => []];
+        if ($clientId <= 0 || $date === '') {
+            return $out;
+        }
+
+        try {
+            $stmt = $this->db->prepare(
+                "SELECT encount_id, type FROM encounter_patients
+                 WHERE client_id = ? AND date = ?
+                   AND rhie_status IN (?, ?)
+                   AND type IN ('complaint','vital_sign','diagnostic','lab_request','lab','MEDICINE_ENCOUNTER','referral')
+                 ORDER BY FIELD(type,'complaint','vital_sign','diagnostic','lab_request','lab','MEDICINE_ENCOUNTER','referral'), encount_id
+                 LIMIT 40"
+            );
+            $stmt->execute([$clientId, $date, RhieStatus::PENDING, RhieStatus::ERROR]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable $e) {
+            $out['details'][] = ['error' => $e->getMessage()];
+            return $out;
+        }
+
+        if ($rows === []) {
+            return $out;
+        }
+
+        $hieClient = new RhieHieClient($this->hieConfig);
+        $map = [
+            'complaint' => static function (PDO $db, RhieHieClient $hie) {
+                require_once __DIR__ . '/UploadComplaintObservationController.php';
+                require_once __DIR__ . '/../models/GetComplaintObservationModel.php';
+                require_once __DIR__ . '/../models/ComplaintObservationUploadModel.php';
+                return new UploadComplaintObservationController(
+                    new GetComplaintObservationModel($db),
+                    new ComplaintObservationUploadModel($db),
+                    $hie,
+                    new RhieLogger('complaint_observation_um'),
+                    false
+                );
+            },
+            'vital_sign' => static function (PDO $db, RhieHieClient $hie) {
+                require_once __DIR__ . '/UploadVitalSignObservationController.php';
+                require_once __DIR__ . '/../models/GetVitalSignObservationModel.php';
+                require_once __DIR__ . '/../models/VitalSignObservationUploadModel.php';
+                return new UploadVitalSignObservationController(
+                    new GetVitalSignObservationModel($db),
+                    new VitalSignObservationUploadModel($db),
+                    $hie,
+                    new RhieLogger('vital_sign_observation_um'),
+                    false
+                );
+            },
+            'diagnostic' => static function (PDO $db, RhieHieClient $hie) {
+                require_once __DIR__ . '/UploadDiagnosisConditionController.php';
+                require_once __DIR__ . '/../models/GetDiagnosisConditionModel.php';
+                require_once __DIR__ . '/../models/DiagnosisConditionUploadModel.php';
+                return new UploadDiagnosisConditionController(
+                    new GetDiagnosisConditionModel($db),
+                    new DiagnosisConditionUploadModel($db),
+                    $hie,
+                    new RhieLogger('diagnosis_condition_um'),
+                    false
+                );
+            },
+            'lab_request' => static function (PDO $db, RhieHieClient $hie) {
+                require_once __DIR__ . '/UploadLabServiceRequestController.php';
+                require_once __DIR__ . '/../models/GetLabServiceRequestModel.php';
+                require_once __DIR__ . '/../models/LabServiceRequestUploadModel.php';
+                return new UploadLabServiceRequestController(
+                    new GetLabServiceRequestModel($db),
+                    new LabServiceRequestUploadModel($db),
+                    $hie,
+                    new RhieLogger('lab_service_request_um'),
+                    false
+                );
+            },
+            'lab' => static function (PDO $db, RhieHieClient $hie) {
+                require_once __DIR__ . '/UploadLabResultObservationController.php';
+                require_once __DIR__ . '/../models/GetLabResultObservationModel.php';
+                require_once __DIR__ . '/../models/LabResultObservationUploadModel.php';
+                return new UploadLabResultObservationController(
+                    new GetLabResultObservationModel($db),
+                    new LabResultObservationUploadModel($db),
+                    $hie,
+                    new RhieLogger('lab_result_observation_um'),
+                    false
+                );
+            },
+            'MEDICINE_ENCOUNTER' => static function (PDO $db, RhieHieClient $hie) {
+                require_once __DIR__ . '/UploadMedicationController.php';
+                require_once __DIR__ . '/../models/GetMedicationModel.php';
+                require_once __DIR__ . '/../models/MedicationUploadModel.php';
+                return new UploadMedicationController(
+                    new GetMedicationModel($db),
+                    new MedicationUploadModel($db),
+                    $hie,
+                    new RhieLogger('medication_um'),
+                    false
+                );
+            },
+            'referral' => static function (PDO $db, RhieHieClient $hie) {
+                require_once __DIR__ . '/UploadReferralSummaryObservationController.php';
+                require_once __DIR__ . '/../models/GetReferralSummaryObservationModel.php';
+                require_once __DIR__ . '/../models/ReferralSummaryObservationUploadModel.php';
+                return new UploadReferralSummaryObservationController(
+                    new GetReferralSummaryObservationModel($db),
+                    new ReferralSummaryObservationUploadModel($db),
+                    $hie,
+                    new RhieLogger('referral_summary_um'),
+                    false
+                );
+            },
+        ];
+
+        $controllers = [];
+        foreach ($rows as $row) {
+            $type = (string) ($row['type'] ?? '');
+            $id = (string) ($row['encount_id'] ?? '');
+            if ($type === '' || $id === '' || !isset($map[$type])) {
+                continue;
+            }
+            if (!isset($controllers[$type])) {
+                try {
+                    $controllers[$type] = $map[$type]($this->db, $hieClient);
+                } catch (Throwable $e) {
+                    $out['details'][] = ['type' => $type, 'error' => $e->getMessage()];
+                    continue;
+                }
+            }
+
+            $out['attempted']++;
+            try {
+                $ctrl = $controllers[$type];
+                $resp = match ($type) {
+                    'complaint' => $ctrl->processComplaint($id),
+                    'vital_sign' => $ctrl->processVitalSign($id),
+                    'diagnostic' => $ctrl->processDiagnosis($id),
+                    'lab_request' => $ctrl->processRequest($id),
+                    'lab' => $ctrl->processResult($id),
+                    'MEDICINE_ENCOUNTER' => $ctrl->processMedication($id),
+                    'referral' => $ctrl->processSummary($id),
+                    default => ['success' => false, 'errors' => ['Unknown type']],
+                };
+                $success = !empty($resp['success']);
+                if ($success) {
+                    $out['uploaded']++;
+                } else {
+                    $out['failed']++;
+                }
+                $out['details'][] = [
+                    'type' => $type,
+                    'encount_id' => $id,
+                    'success' => $success,
+                    'errors' => $resp['errors'] ?? [],
+                ];
+            } catch (Throwable $e) {
+                $out['failed']++;
+                $out['details'][] = [
+                    'type' => $type,
+                    'encount_id' => $id,
+                    'success' => false,
+                    'errors' => [$e->getMessage()],
+                ];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function prerequisiteStatus(string $encountId): array
+    {
+        $read = new GetFullTransferEncounterModel($this->db);
+        $row = $read->getTransfer($encountId);
+        if ($row === null) {
+            return ['found' => false];
+        }
+        $clientId = (int) ($row['client_id'] ?? 0);
+        $date = (string) ($row['visit_date'] ?? $row['date'] ?? '');
+
+        $upidStatus = null;
+        $visitStatus = null;
+        try {
+            $u = $this->db->prepare('SELECT status FROM upid_patients WHERE patient_id = ? LIMIT 1');
+            $u->execute([$clientId]);
+            $upidStatus = $u->fetchColumn();
+            $upidStatus = $upidStatus === false ? null : (int) $upidStatus;
+
+            $v = $this->db->prepare(
+                "SELECT rhie_status FROM encounter_main
+                 WHERE client_id = ? AND date = ? AND type = 'VISIT_ENCOUNTER' LIMIT 1"
+            );
+            $v->execute([$clientId, $date]);
+            $visitStatus = $v->fetchColumn();
+            $visitStatus = $visitStatus === false ? null : (int) $visitStatus;
+        } catch (Throwable $ignored) {
+        }
+
+        return [
+            'found' => true,
+            'client_id' => $clientId,
+            'date' => $date,
+            'patient_uploaded' => $upidStatus === RhieStatus::UPID_UPLOADED,
+            'upid_status' => $upidStatus,
+            'visit_uploaded' => $visitStatus === RhieStatus::UPLOADED,
+            'visit_status' => $visitStatus,
+            'transfer_status' => isset($row['rhie_status']) ? (int) $row['rhie_status'] : null,
+        ];
     }
 
     /**
@@ -153,6 +521,7 @@ final class UploadManagerController
     public function resetForResync(string $encountId): array
     {
         $write = new FullTransferEncounterUploadModel($this->db);
+        $write->rememberAcceptedForResync($encountId);
         $write->markPendingForResync($encountId, 'manual_reset_from_upload_manager');
         $write->logSyncAttempt($encountId, 'reset', true, null, null, 'manual_reset_from_upload_manager');
 
@@ -271,22 +640,31 @@ final class UploadManagerController
         }
 
         $status = new RhieServiceStatus($this->servicesConfig);
-        $current = $status->read('rhie-sync');
+        $current = $this->enrichServiceAlive($status->read('rhie-sync'));
         $pid = isset($current['pid']) ? (int) $current['pid'] : $this->readPidFile();
+
+        // Prefer keeping a healthy sync alive. spawnAllDaemons() stops PIDs first —
+        // on XAMPP/macOS the web user often cannot respawn them, which left Start
+        // destroying a working pipeline.
+        if ($this->pidAlive($pid) || !empty($current['process_alive'])) {
+            $nudged = $this->nudgeSyncRunNow();
+            $siblings = $this->ensureSiblingDaemonsRunning();
+
+            return [
+                'success' => true,
+                'message' => $nudged
+                    ? 'Sync already running (pid ' . ($pid ?: '?') . ') — requested an immediate cycle'
+                    : 'Sync already running (pid ' . ($pid ?: '?') . ')',
+                'method' => $nudged ? 'nudge_run_now' : 'already_running',
+                'pid' => $pid ?: null,
+                'siblings' => $siblings,
+            ];
+        }
 
         // Fallback without sudo: spawn all four daemons as the web user
         $all = $this->spawnAllDaemons();
         if (!empty($all['success'])) {
             return $all;
-        }
-
-        if ($this->pidAlive($pid)) {
-            return [
-                'success' => true,
-                'message' => 'Sync service is already running (pid ' . $pid . ') — run allow-web-control.sh to manage all services',
-                'method' => 'already_running',
-                'pid' => $pid,
-            ];
         }
 
         $hint = 'On the HC server run once: cd rhie-local/deploy && sudo ./allow-web-control.sh';
@@ -299,6 +677,38 @@ final class UploadManagerController
             'helper_tried' => $helper['message'] ?? null,
             'details' => $all['details'] ?? null,
         ];
+    }
+
+    /**
+     * Start missing companion daemons without touching a live rhie-sync.
+     *
+     * @return array<string, mixed>
+     */
+    private function ensureSiblingDaemonsRunning(): array
+    {
+        $map = [
+            'rhie-health' => 'health_daemon.php',
+            'rhie-monitor' => 'monitor_daemon.php',
+            'rhie-dashboard' => 'dashboard_daemon.php',
+        ];
+        $status = new RhieServiceStatus($this->servicesConfig);
+        $out = [];
+        foreach ($map as $svc => $file) {
+            $cur = $this->enrichServiceAlive($status->read($svc));
+            $pid = isset($cur['pid']) ? (int) $cur['pid'] : 0;
+            // Treat recent heartbeat as alive — Apache often cannot posix_kill other users' PIDs.
+            if (!empty($cur['process_alive']) || ($pid > 0 && $this->pidAlive($pid))) {
+                $out[$svc] = [
+                    'success' => true,
+                    'pid' => $pid ?: null,
+                    'message' => 'already running',
+                ];
+                continue;
+            }
+            $out[$svc] = $this->spawnNamedDaemon($svc, $file);
+        }
+
+        return $out;
     }
 
     /**
@@ -385,8 +795,11 @@ final class UploadManagerController
         }
 
         $outLog = rtrim($logDir, '/') . '/' . $serviceName . '_spawn.log';
+        $projectRoot = $this->servicesConfig['project_root'] ?? dirname(__DIR__, 2);
+        // Absolute paths + explicit cwd so Apache (daemon) spawn matches CLI.
         $cmd = sprintf(
-            'nohup %s %s >> %s 2>&1 & echo $!',
+            'cd %s && nohup %s %s >> %s 2>&1 & echo $!',
+            escapeshellarg($projectRoot),
             escapeshellarg($php),
             escapeshellarg($worker),
             escapeshellarg($outLog)
@@ -655,6 +1068,17 @@ final class UploadManagerController
         return false;
     }
 
+    private function nudgeSyncRunNow(): bool
+    {
+        $dir = rtrim((string) ($this->servicesConfig['state_dir'] ?? (dirname(__DIR__) . '/logs/service_state')), '/');
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
+            return false;
+        }
+        $path = $dir . '/rhie-sync.run_now';
+
+        return @file_put_contents($path, date('c') . "\n") !== false;
+    }
+
     /**
      * @deprecated Use startOrRestartSyncService()
      * @return array<string, mixed>
@@ -825,9 +1249,19 @@ final class UploadManagerController
 
     private function readLogTail(string $fileName, int $lines = 40): string
     {
-        $path = rtrim((string) ($this->servicesConfig['log_dir'] ?? (dirname(__DIR__) . '/logs')), '/') . '/' . $fileName;
+        $dir = rtrim((string) ($this->servicesConfig['log_dir'] ?? (dirname(__DIR__) . '/logs')), '/');
+        $path = $dir . '/' . $fileName;
+        if (!is_dir($dir)) {
+            return '(log folder missing: ' . $dir . ')';
+        }
+        if (!is_readable($dir) || !is_executable($dir)) {
+            return '(web server cannot open log folder: ' . $dir . ')';
+        }
+        if (!is_file($path)) {
+            return '(log not created yet: ' . $path . ')';
+        }
         if (!is_readable($path)) {
-            return '(log not readable: ' . $fileName . ')';
+            return '(web server cannot read: ' . $path . ')';
         }
         $size = filesize($path);
         if ($size === false || $size === 0) {

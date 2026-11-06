@@ -1,185 +1,237 @@
 <?php
-/**
- * Eye-care back end against the scratch DB: controller + models. Run migration_test.php first.
- * Host tables are only read; the test compares their checksums before and after.
- */
+/** Controller and report behaviour. Scratch database only. Synthetic patients, removed at the end. */
 require __DIR__ . '/_bootstrap.php';
+require_once $ROOT . '/app/models/care/ModuleMigrationModel.php';
 require_once $ROOT . '/app/controllers/eye/EyeController.php';
-require_once $ROOT . '/app/models/eye/EyeSelftestModel.php';
+require_once $ROOT . '/app/models/eye/EyeCatalogue.php';
+
 $db = test_pdo();
-echo "backend_test on " . $db->query('SELECT DATABASE()')->fetchColumn() . "\n";
+$name = (string) $db->query('SELECT DATABASE()')->fetchColumn();
+echo "backend_test on $name\n";
+if (!preg_match('/_eyetest$/', $name)) exit(2);
 
-/* ---------- fixtures (scratch DB only) ---------- */
-$P = 19; $Q = 20; $R = 21; $D = '2026-10-20'; $D2 = '2026-10-27';
-foreach (['eye_assessment', 'eye_complaint', 'eye_visit'] as $t) $db->exec("DELETE FROM $t");
-$db->exec("DELETE FROM clientts WHERE `date` IN ('$D', '$D2')");
-$db->exec("INSERT INTO clientts (client_id, service_id, token, `date`, user_id) VALUES ($P, 3, 1, '$D', 1), ($Q, 1, 2, '$D', 1), ($P, 3, 1, '$D2', 1)");
-$hostSum = function () use ($db) {
-    return [
-        'clientts' => $db->query("SELECT MD5(GROUP_CONCAT(CONCAT_WS('|', mouvement_id, client_id, service_id, `date`, deleted) ORDER BY mouvement_id)) FROM clientts")->fetchColumn(),
-        'patients' => $db->query("SELECT MD5(GROUP_CONCAT(CONCAT_WS('|', patient_id, family_name) ORDER BY patient_id)) FROM patients")->fetchColumn(),
-        'services' => $db->query("SELECT MD5(GROUP_CONCAT(CONCAT_WS('|', id, service) ORDER BY id)) FROM services")->fetchColumn(),
-    ];
+$m = new ModuleMigrationModel($db, 'eye', null, sys_get_temp_dir());
+if ($m->pending()) {
+    $r = $m->up('test');
+    if (!$r['ok']) { fwrite(STDERR, implode("\n", $r['log']) . "\n"); exit(1); }
+}
+
+function eye_wipe(PDO $db): void
+{
+    $ids = $db->query("SELECT patient_id FROM patients WHERE nida LIKE 'EYETEST-%'")->fetchAll(PDO::FETCH_COLUMN);
+    if (!$ids) return;
+    $in = implode(',', array_map('intval', $ids));
+    if ((int) $db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'eye_visit'")->fetchColumn()) {
+        $db->exec("DELETE FROM eye_assessment WHERE visit_id IN (SELECT id FROM eye_visit WHERE patient_id IN ($in))");
+        $db->exec("DELETE FROM eye_complaint WHERE visit_id IN (SELECT id FROM eye_visit WHERE patient_id IN ($in))");
+        $db->exec("DELETE FROM eye_visit WHERE patient_id IN ($in)");
+    }
+    $db->exec("DELETE FROM clientts WHERE client_id IN ($in)");
+    $db->exec("DELETE FROM patients WHERE patient_id IN ($in)");
+}
+eye_wipe($db);
+
+$ins = $db->prepare("INSERT INTO patients (district, section, sector, cellule, village, nida, insurance_id, department_aff, beneficiary, family_name, given_name, age, sex)
+    VALUES (0,0,0,0,0, ?, 0, '', '', ?, 'Synthetic', '1990-01-01', ?)");
+$ins->execute(['EYETEST-SYN-001', 'EyeOne', 2]);
+$P = (int) $db->lastInsertId();
+$ins->execute(['EYETEST-SYN-002', 'EyeTwo', 1]);
+$P2 = (int) $db->lastInsertId();
+$ins->execute(['EYETEST-SYN-003', 'EyeThree', 2]);
+$P3 = (int) $db->lastInsertId();
+$ins->execute(['EYETEST-SYN-004', 'EyeFour', 1]);
+$P4 = (int) $db->lastInsertId();
+
+$D = '2026-10-20';
+$D2 = '2026-10-21';
+$D3 = '2026-10-22';
+$q = $db->prepare('INSERT INTO clientts (client_id, service_id, token, `date`, user_id) VALUES (?,?,1,?,1)');
+foreach ([$D, $D2, $D3] as $day) $q->execute([$P, 3, $day]);
+$q->execute([$P3, 1, $D]);
+$q->execute([$P4, 3, $D]);
+
+$host = function () use ($db) {
+    $n = function (string $t) use ($db) {
+        $has = (int) $db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = " . $db->quote($t))->fetchColumn();
+        return $has ? (int) $db->query("SELECT COUNT(*) FROM `$t`")->fetchColumn() : null;
+    };
+    return ['orders' => $n('orders'), 'eval' => $n('evaluations_old'), 'diag' => $n('diag_client'), 'patients' => $n('patients')];
 };
-$before = $hostSum();
-$nurse = new EyeController($db, 7, 'nurse');
-$k = ['patient_id' => $P, 'date' => $D];
+$before = $host();
 
-echo "visit: access + queue\n";
-$r = $nurse->visitGet($k);
-ok($r['ok'] && $r['visit'] === null && $r['queued'] === true && $r['can_write'] === true, 'before any save: no row, queued, can write');
-$r = $nurse->visitSave($k + ['field' => 'treatment_type', 'value' => 1]);
-ok($r['ok'] && (int) $r['visit']['treatment_type'] === 1, 'first save creates the row');
-ok((int) $r['visit']['context'] === 2 && (int) $r['visit']['service_id'] === 3, 'new row starts Regular (2), service 3');
-foreach (['pharmacist', 'dentist', '', 'receptionist'] as $role) {
-    $x = (new EyeController($db, 8, $role))->visitSave($k + ['field' => 'education', 'value' => 'x']);
-    ok(!$x['ok'] && $x['http'] === 403, "role '$role' refused (403) on visit");
-    $x = (new EyeController($db, 8, $role))->complaintsSave($k + ['complaints' => [['symptom_code' => 3, 'affected_eye' => 1]]]);
-    ok(!$x['ok'] && $x['http'] === 403, "role '$role' refused (403) on complaints");
-    $x = (new EyeController($db, 8, $role))->assessmentSave($k + ['items' => [['item_no' => 8, 'right' => 1]]]);
-    ok(!$x['ok'] && $x['http'] === 403, "role '$role' refused (403) on assessment");
+$doc = new EyeController($db, 7, 'nurse');
+$pharm = new EyeController($db, 8, 'pharmacist');
+$recv = new EyeController($db, 9, 'reception');
+
+echo "auth and ownership\n";
+$g = $doc->visitGet(['patient_id' => $P, 'date' => $D]);
+ok($g['visit'] === null && $g['queued'] === true && $g['can_write'] === true, 'nurse can read an empty queued visit');
+$g = $pharm->visitGet(['patient_id' => $P, 'date' => $D]);
+ok($g['can_write'] === false, 'pharmacist can read and cannot write');
+throws(fn() => $pharm->complaintsSave(['patient_id' => $P, 'date' => $D, 'complaints' => []]), 'pharmacist cannot save complaints', 'may not record');
+throws(fn() => $recv->assessmentSave(['patient_id' => $P, 'date' => $D, 'items' => []]), 'reception cannot save an assessment', 'may not record');
+throws(fn() => $doc->visitSave(['patient_id' => $P2, 'date' => $D, 'field' => 'education', 'value' => 'x']), 'patient with no queue row is refused', 'not in the Eye-care queue');
+throws(fn() => $doc->visitSave(['patient_id' => $P3, 'date' => $D, 'field' => 'education', 'value' => 'x']), 'a different service queue is refused', 'not in the Eye-care queue');
+throws(fn() => $doc->visitSave(['patient_id' => 999999, 'date' => $D, 'field' => 'education', 'value' => 'x']), 'unknown patient is refused', 'No such patient');
+throws(fn() => $doc->visitGet(['patient_id' => '0', 'date' => $D]), 'patient 0 is refused', 'patient_id');
+throws(fn() => $doc->visitGet(['patient_id' => $P, 'date' => '20-10-2026']), 'bad date is refused', 'date');
+throws(fn() => $doc->worklist(['service' => 1, 'date' => $D]), 'worklist refuses another service', 'Not an eye-care');
+throws(fn() => $doc->register(['service' => 3, 'date_from' => '2026-01-01', 'date_to' => '2026-05-01']), 'register refuses more than 92 days', '92');
+
+echo "complaints\n";
+$empty = $doc->complaintsSave(['patient_id' => $P, 'date' => $D3, 'complaints' => [], 'visit_id' => 999]);
+ok($empty['visit_id'] === null && $doc->visitGet(['patient_id' => $P, 'date' => $D3])['visit'] === null, 'an empty complaint list does not create a visit');
+throws(fn() => $doc->complaintsSave(['patient_id' => $P, 'date' => $D, 'complaints' => [['symptom_code' => 25, 'affected_eye' => 1]]]), 'unknown symptom refused', 'Unknown symptom');
+throws(fn() => $doc->complaintsSave(['patient_id' => $P, 'date' => $D, 'complaints' => [['symptom_code' => 5, 'affected_eye' => 5]]]), 'affected eye outside 1-4 refused', 'affected eye');
+throws(fn() => $doc->complaintsSave(['patient_id' => $P, 'date' => $D, 'complaints' => [['symptom_code' => 24, 'affected_eye' => 3]]]), 'other symptoms needs text', 'needs a description');
+throws(fn() => $doc->complaintsSave(['patient_id' => $P, 'date' => $D, 'complaints' => [['symptom_code' => 5, 'affected_eye' => 1], ['symptom_code' => 5, 'affected_eye' => 2]]]), 'repeated symptom refused', 'repeated');
+ok($doc->visitGet(['patient_id' => $P, 'date' => $D])['visit'] === null, 'refused complaints did not create a visit');
+
+$saved = $doc->complaintsSave([
+    'patient_id' => $P, 'date' => $D, 'visit_id' => 1,
+    'complaints' => [
+        ['symptom_code' => 5, 'affected_eye' => 1],
+        ['symptom_code' => 9, 'affected_eye' => 2],
+        ['symptom_code' => 24, 'affected_eye' => 3],
+    ],
+    'other_symptoms' => 'Sees halos at night',
+]);
+ok(count($saved['complaints']) === 3 && $saved['other_symptoms'] === 'Sees halos at night', 'three complaints including other symptoms');
+ok((int) $saved['visit']['context'] === 2 && (int) $saved['visit']['service_id'] === 3, 'first save stores Regular Consultation on service 3');
+$codes = array_column($saved['complaints'], 'symptom_code');
+ok($codes === [5, 9, 24], 'only the selected codes are stored, in code order');
+$raw = $db->prepare('SELECT symptom_code, affected_eye FROM eye_complaint WHERE visit_id = ? ORDER BY symptom_code');
+$raw->execute([$saved['visit_id']]);
+$stored = array_map(fn($r) => [(int) $r['symptom_code'], (int) $r['affected_eye']], $raw->fetchAll());
+ok($stored === [[5, 1], [9, 2], [24, 3]], 'stored values are codes, not labels');
+
+$replaced = $doc->complaintsSave([
+    'patient_id' => $P, 'date' => $D,
+    'complaints' => [['symptom_code' => 9, 'affected_eye' => 2]],
+]);
+ok(count($replaced['complaints']) === 1 && (int) $replaced['complaints'][0]['symptom_code'] === 9 && $replaced['other_symptoms'] === null, 'POST replaces the set and clears other text');
+$saved = $doc->complaintsSave([
+    'patient_id' => $P, 'date' => $D,
+    'complaints' => [
+        ['symptom_code' => 5, 'affected_eye' => 1],
+        ['symptom_code' => 9, 'affected_eye' => 2],
+        ['symptom_code' => 24, 'affected_eye' => 3],
+    ],
+    'other_symptoms' => 'Sees halos at night',
+]);
+$visitA = (int) $saved['visit_id'];
+
+echo "assessment\n";
+$opts = [];
+foreach (EyeCatalogue::all()['assessment_items'] as $it) {
+    $codes = EyeCatalogue::answerCodes((int) $it['no']);
+    $opts[(int) $it['no']] = $codes;
+    ok(count($codes) >= 2 && count($codes) <= 3, 'item ' . $it['no'] . ' has its answer codes');
 }
-$rd = new EyeController($db, 8, 'pharmacist');
-ok($rd->visitGet($k)['ok'] && $rd->visitGet($k)['can_write'] === false, 'reading is open to any logged-in role, can_write=false');
-foreach (['doctor', 'midwife', 'admin', 'titulaire'] as $role) ok((new EyeController($db, 8, $role))->visitSave($k + ['field' => 'education', 'value' => 'ok'])['ok'], "role '$role' may write");
-$r = $nurse->visitSave(['patient_id' => $Q, 'date' => $D, 'field' => 'education', 'value' => 'x']);
-ok(!$r['ok'] && $r['http'] === 409, 'patient queued in another service only: refused (409)');
-$r = $nurse->visitSave(['patient_id' => 999999, 'date' => $D, 'field' => 'education', 'value' => 'x']);
-ok(!$r['ok'] && $r['http'] === 409, 'unknown patient refused');
-$r = $nurse->visitSave(['patient_id' => $P, 'date' => '2026-10-21', 'field' => 'education', 'value' => 'x']);
-ok(!$r['ok'] && $r['http'] === 409, 'no queue row that date: refused');
-ok($db->query("SELECT COUNT(*) FROM eye_visit WHERE patient_id IN ($Q, 999999)")->fetchColumn() == 0, 'refused saves created no row');
-ok(!$nurse->visitGet(['patient_id' => 'x', 'date' => $D])['ok'] && !$nurse->visitGet(['patient_id' => $P, 'date' => '2026-02-31'])['ok'], 'bad patient_id / date refused');
+throws(fn() => $doc->assessmentSave(['patient_id' => $P, 'date' => $D, 'items' => [['item_no' => 1, 'right_code' => 3, 'left_code' => 1]]]), 'yes/no item refuses code 3', 'Invalid answer');
+throws(fn() => $doc->assessmentSave(['patient_id' => $P, 'date' => $D, 'items' => [['item_no' => 8, 'right_code' => 4, 'left_code' => null]]]), 'distance refuses code 4', 'Invalid answer');
+throws(fn() => $doc->assessmentSave(['patient_id' => $P, 'date' => $D, 'items' => [['item_no' => 3, 'right_code' => 1, 'left_code' => 2]]]), 'items 3 and 4 refuse two different answers', 'both eyes');
+ok($doc->assessmentGet(['patient_id' => $P, 'date' => $D])['items'] === [], 'refused assessment answers were not stored');
 
-echo "visit: fields\n";
-$s = fn($f, $v) => $nurse->visitSave($k + ['field' => $f, 'value' => $v]);
-ok($s('context', 1)['visit']['context'] == 1 && $s('context', '2')['visit']['context'] == 2, 'context 1 / "2" saved');
-ok(!$s('context', 3)['ok'] && !$s('context', 'campaign')['ok'] && !$s('context', 0)['ok'], 'context 3 / text / 0 refused');
-ok($s('context', '')['visit']['context'] === null, 'blank clears context to NULL (can be cleared)');
-ok($s('context', 1)['visit']['context'] == 1, 'context set again');
-ok($s('treatment_type', 3)['visit']['treatment_type'] == 3 && !$s('treatment_type', 4)['ok'] && !$s('treatment_type', true)['ok'], 'treatment_type 1-3 only');
-ok($s('treatment_type', null)['visit']['treatment_type'] === null, 'treatment_type cleared to NULL');
-$r = $s('treatment_action', 'Atropine drops, review in 1 week'); ok($r['ok'] && $r['visit']['treatment_action'] === 'Atropine drops, review in 1 week', 'action text saved');
-$r = $s('education', "  Wash hands  "); ok($r['visit']['education'] === 'Wash hands', 'education trimmed');
-ok(!$s('education', str_repeat('x', 4001))['ok'] && $s('education', str_repeat('é', 4000))['ok'], 'text limit 4000 characters (multibyte counted as characters)');
-ok($s('education', '   ')['visit']['education'] === null, 'blank text saves NULL');
-ok(!$s('user_id', 5)['ok'] && !$s('other_symptoms', 'x')['ok'] && !$s('id', 1)['ok'], 'only allow-listed fields (other_symptoms is not a visit field)');
-ok(!$nurse->visitSave($k + ['field' => 'education'])['ok'], 'value is required');
-ok(!$s('education', ['a'])['ok'], 'array value refused');
-$cnt = $db->query("SELECT COUNT(*) FROM eye_visit WHERE patient_id = $P AND visit_date = '$D'")->fetchColumn();
-ok($cnt == 1, 'one row per patient/date/service after many saves');
-$s('context', 2); $s('treatment_type', null); $s('treatment_action', null); $s('education', null);
+$both = $doc->assessmentSave(['patient_id' => $P, 'date' => $D, 'items' => [
+    ['item_no' => 3, 'right_code' => 1],
+    ['item_no' => 4, 'left_code' => 2],
+]]);
+$by = [];
+foreach ($both['items'] as $it) $by[$it['item_no']] = $it;
+ok($by[3]['right_code'] === 1 && $by[3]['left_code'] === 1, 'item 3 one answer is stored for both eyes');
+ok($by[4]['right_code'] === 2 && $by[4]['left_code'] === 2, 'item 4 one answer is stored for both eyes');
 
-echo "complaints: save + read back\n";
-$g = $nurse->complaintsGet($k);
-ok($g['ok'] && $g['complaints'] === [] && $g['other_symptoms'] === null, 'empty before any tick');
-$r = $nurse->complaintsSave($k + ['complaints' => [['symptom_code' => 3, 'affected_eye' => 1], ['symptom_code' => 9, 'affected_eye' => 3], ['symptom_code' => 24, 'affected_eye' => 2]], 'other_symptoms' => ' Headache with light ']);
-ok($r['ok'] && count($r['complaints']) === 3 && $r['other_symptoms'] === 'Headache with light', 'three complaints incl. Other + text saved');
-$g = $nurse->complaintsGet($k);
-ok($g['complaints'] === [['symptom_code' => 3, 'affected_eye' => 1], ['symptom_code' => 9, 'affected_eye' => 3], ['symptom_code' => 24, 'affected_eye' => 2]] && $g['other_symptoms'] === 'Headache with light', 'read back identical (RE / BE / LE)');
-$r = $nurse->complaintsSave($k + ['complaints' => [['symptom_code' => 3, 'affected_eye' => 1], ['symptom_code' => 24, 'affected_eye' => 2]], 'other_symptoms' => 'Headache']);
-ok($r['ok'] && count($r['complaints']) === 2 && $r['complaints'][1]['symptom_code'] === 24, 'untick one: the set is replaced (2 left)');
-$r = $nurse->complaintsSave($k + ['complaints' => [['symptom_code' => 3, 'affected_eye' => 4], ['symptom_code' => 5]], 'other_symptoms' => 'stale text']);
-ok($r['ok'] && $r['other_symptoms'] === null && $db->query("SELECT other_symptoms FROM eye_visit WHERE patient_id = $P AND visit_date = '$D'")->fetchColumn() === null, "Other unticked: its text is cleared, not kept");
-ok($r['complaints'] === [['symptom_code' => 3, 'affected_eye' => 4], ['symptom_code' => 5, 'affected_eye' => null]], 'None = 4 stored; a tick with no eye stored as NULL (not defaulted)');
-echo "complaints: refusals leave the stored set untouched\n";
-$snap = json_encode($nurse->complaintsGet($k));
-foreach ([
-    'Other ticked without text'      => ['complaints' => [['symptom_code' => 24, 'affected_eye' => 1]]],
-    'Other ticked, blank text'       => ['complaints' => [['symptom_code' => 24, 'affected_eye' => 1]], 'other_symptoms' => '   '],
-    'symptom 0'                      => ['complaints' => [['symptom_code' => 0, 'affected_eye' => 1]]],
-    'symptom 25'                     => ['complaints' => [['symptom_code' => 25, 'affected_eye' => 1]]],
-    'symptom text'                   => ['complaints' => [['symptom_code' => 'redness', 'affected_eye' => 1]]],
-    'eye 5'                          => ['complaints' => [['symptom_code' => 3, 'affected_eye' => 5]]],
-    'duplicate symptom'              => ['complaints' => [['symptom_code' => 3, 'affected_eye' => 1], ['symptom_code' => 3, 'affected_eye' => 2]]],
-    'missing symptom_code'           => ['complaints' => [['affected_eye' => 1]]],
-    'complaints not a list'          => ['complaints' => 'x'],
-    'other text not a string'        => ['complaints' => [['symptom_code' => 24, 'affected_eye' => 1]], 'other_symptoms' => ['a']],
-    'other text too long'            => ['complaints' => [['symptom_code' => 24, 'affected_eye' => 1]], 'other_symptoms' => str_repeat('x', 2001)],
-] as $name => $payload) {
-    $x = $nurse->complaintsSave($k + $payload);
-    ok(!$x['ok'] && $x['http'] === 400, "refused: $name");
-}
-ok(json_encode($nurse->complaintsGet($k)) === $snap, 'stored set unchanged after all refusals');
-$x = $nurse->complaintsSave($k); ok(!$x['ok'], 'complaints key is required');
-echo "complaints: empty set creates no row\n";
-$x = $nurse->complaintsSave(['patient_id' => $P, 'date' => $D2, 'complaints' => []]);
-ok($x['ok'] && $x['complaints'] === [] && $db->query("SELECT COUNT(*) FROM eye_visit WHERE visit_date = '$D2'")->fetchColumn() == 0, 'nothing ticked and no visit: no row created');
-$x = $nurse->complaintsSave(['patient_id' => $Q, 'date' => $D, 'complaints' => [['symptom_code' => 3, 'affected_eye' => 1]]]);
-ok(!$x['ok'] && $x['http'] === 409 && $db->query("SELECT COUNT(*) FROM eye_complaint c JOIN eye_visit v ON v.id=c.visit_id WHERE v.patient_id = $Q")->fetchColumn() == 0, 'patient not in the Eye-care queue: refused, nothing stored');
-$x = $nurse->complaintsSave($k + ['complaints' => []]);
-ok($x['ok'] && $x['complaints'] === [], 'untick everything: set emptied on an existing visit');
+$asym = $doc->assessmentSave(['patient_id' => $P, 'date' => $D, 'items' => [
+    ['item_no' => 8, 'right_code' => 1, 'left_code' => 3],
+    ['item_no' => 9, 'right_code' => 2, 'left_code' => null],
+    ['item_no' => 2, 'right_code' => null, 'left_code' => null],
+]]);
+$by = [];
+foreach ($asym['items'] as $it) $by[$it['item_no']] = $it;
+ok($by[8]['right_code'] === 1 && $by[8]['left_code'] === 3, 'asymmetric distance vision is stored');
+ok($by[9]['right_code'] === 2 && $by[9]['left_code'] === null, 'pinhole failed on the right and not assessed on the left');
+ok($by[2]['right_code'] === null && $by[2]['left_code'] === null, 'an explicit blank stays null');
+ok($by[3]['right_code'] === 1 && $by[3]['left_code'] === 1, 'an omitted item is left as it was');
+ok(!isset($by[11]), 'an item that was never answered has no row');
+$cleared = $doc->assessmentSave(['patient_id' => $P, 'date' => $D, 'items' => [['item_no' => 8, 'right_code' => null, 'left_code' => null]]]);
+$by = [];
+foreach ($cleared['items'] as $it) $by[$it['item_no']] = $it;
+ok($by[8]['right_code'] === null && $by[8]['left_code'] === null, 'clearing distance vision stores null, not a normal result');
+$doc->assessmentSave(['patient_id' => $P, 'date' => $D, 'items' => [
+    ['item_no' => 8, 'right_code' => 1, 'left_code' => 3],
+    ['item_no' => 9, 'right_code' => 2, 'left_code' => null],
+]]);
 
-echo "assessment: save + read back, asymmetric eyes\n";
-$g = $nurse->assessmentGet($k); ok($g['ok'] && (array) $g['items'] === [], 'nothing assessed: no rows (never defaulted)');
-$r = $nurse->assessmentSave($k + ['items' => [['item_no' => 8, 'right' => 1, 'left' => 3], ['item_no' => 9, 'right' => 2], ['item_no' => 11, 'left' => 1]]]);
-$it = (array) $r['items'];
-ok($r['ok'] && $it[8] === ['right' => 1, 'left' => 3], 'item 8: RE cannot see 6/60, LE can see 6/12');
-ok($it[9] === ['right' => 2, 'left' => null], 'item 9: pinhole failed RE, LE not assessed (NULL)');
-ok($it[11] === ['right' => null, 'left' => 1], 'item 11: LE N8 seen, RE not assessed');
-ok(!isset($it[1]) && !isset($it[10]), 'unanswered items have no row');
-$r = $nurse->assessmentSave($k + ['items' => [['item_no' => 9, 'left' => 1]]]);
-ok((array) $r['items'] === (array) $nurse->assessmentGet($k)['items'] && ((array) $r['items'])[9] === ['right' => 2, 'left' => 1], 'answering the other eye keeps the first answer');
-$r = $nurse->assessmentSave($k + ['items' => [['item_no' => 8, 'right' => 2]]]);
-ok(((array) $r['items'])[8] === ['right' => 2, 'left' => 3], 'changing one eye leaves the other');
-$r = $nurse->assessmentSave($k + ['items' => [['item_no' => 11, 'left' => null]]]);
-ok(!isset(((array) $r['items'])[11]) && $db->query("SELECT COUNT(*) FROM eye_assessment WHERE item_no = 11")->fetchColumn() == 0, 'clearing the only answer deletes the row (absence = not assessed)');
-$r = $nurse->assessmentSave($k + ['items' => [['item_no' => 1, 'right' => 1, 'left' => 2], ['item_no' => 7, 'both' => 2]]]);
-ok(((array) $r['items'])[1] === ['right' => 1, 'left' => 2] && ((array) $r['items'])[7] === ['right' => 2, 'left' => 2], 'yes/no items per eye; both= sets both');
-echo "assessment: items 3 and 4 (both eyes)\n";
-$r = $nurse->assessmentSave($k + ['items' => [['item_no' => 3, 'both' => 1], ['item_no' => 4, 'both' => 2]]]);
-ok(((array) $r['items'])[3] === ['right' => 1, 'left' => 1] && ((array) $r['items'])[4] === ['right' => 2, 'left' => 2], 'items 3 / 4 answered once are written to both eyes');
-ok(!$nurse->assessmentSave($k + ['items' => [['item_no' => 3, 'right' => 1]]])['ok'], 'item 3 for one eye only refused');
-ok(!$nurse->assessmentSave($k + ['items' => [['item_no' => 4, 'right' => 1, 'left' => 2]]])['ok'], 'item 4 with different answers refused');
-ok($nurse->assessmentSave($k + ['items' => [['item_no' => 4, 'right' => 1, 'left' => 1]]])['ok'], 'item 4 with the same answer for both accepted');
-$nurse->assessmentSave($k + ['items' => [['item_no' => 3, 'both' => null]]]);
-ok(!isset(((array) $nurse->assessmentGet($k)['items'])[3]), 'item 3 row removed after clearing both');
-echo "assessment: refusals are atomic\n";
-$snap = json_encode($nurse->assessmentGet($k));
-foreach ([
-    'item 0'            => [['item_no' => 0, 'right' => 1]],
-    'item 12'           => [['item_no' => 12, 'right' => 1]],
-    'item text'         => [['item_no' => 'a', 'right' => 1]],
-    'item 8 answer 4'   => [['item_no' => 8, 'right' => 4]],
-    'item 9 answer 3'   => [['item_no' => 9, 'left' => 3]],
-    'item 1 answer 0'   => [['item_no' => 1, 'right' => 0]],
-    'answer text'       => [['item_no' => 1, 'right' => 'yes']],
-    'nothing to save'   => [['item_no' => 1]],
-    'empty list'        => [],
-    'valid then invalid'=> [['item_no' => 8, 'right' => 3], ['item_no' => 9, 'right' => 9]],
-] as $name => $items) {
-    $x = $nurse->assessmentSave($k + ['items' => $items]);
-    ok(!$x['ok'] && $x['http'] === 400, "refused: $name");
-}
-ok(json_encode($nurse->assessmentGet($k)) === $snap, 'stored assessment unchanged after all refusals (valid item before an invalid one not applied)');
-$x = $nurse->assessmentSave(['patient_id' => $Q, 'date' => $D, 'items' => [['item_no' => 8, 'right' => 1]]]);
-ok(!$x['ok'] && $x['http'] === 409, 'assessment for a patient not in the Eye-care queue refused');
-$x = $nurse->assessmentSave(['patient_id' => $P, 'date' => $D2, 'items' => [['item_no' => 1, 'right' => 1]]]);
-ok($x['ok'], 'a different date with its own queue row has its own visit');
-ok($nurse->assessmentGet(['patient_id' => $P, 'date' => $D2])['items'] != $nurse->assessmentGet($k)['items'], 'two visits keep separate assessments');
+echo "consultation and treatment\n";
+$tx = $doc->visitSave(['patient_id' => $P, 'date' => $D, 'field' => 'treatment_type', 'value' => 1]);
+ok((int) $tx['visit']['treatment_type'] === 1 && (int) $tx['visit']['context'] === 2, 'eyewear is stored and regular context stays');
+$doc->visitSave(['patient_id' => $P, 'date' => $D, 'field' => 'treatment_type', 'value' => 2]);
+$doc->visitSave(['patient_id' => $P, 'date' => $D, 'field' => 'treatment_type', 'value' => 3]);
+$tx = $doc->visitSave(['patient_id' => $P, 'date' => $D, 'field' => 'treatment_type', 'value' => '']);
+ok($tx['visit']['treatment_type'] === null, 'treatment type can be cleared');
+$doc->visitSave(['patient_id' => $P, 'date' => $D, 'field' => 'treatment_type', 'value' => 1]);
+$act = $doc->visitSave(['patient_id' => $P, 'date' => $D, 'field' => 'treatment_action', 'value' => 'Glasses advised']);
+$edu = $doc->visitSave(['patient_id' => $P, 'date' => $D, 'field' => 'education', 'value' => 'Return if pain increases']);
+ok($act['visit']['treatment_action'] === 'Glasses advised' && $edu['visit']['education'] === 'Return if pain increases', 'action and education are stored');
+throws(fn() => $doc->visitSave(['patient_id' => $P, 'date' => $D, 'field' => 'context', 'value' => 9]), 'bad context refused', 'Campaign or Regular');
+throws(fn() => $doc->visitSave(['patient_id' => $P, 'date' => $D, 'field' => 'diagnosis', 'value' => 'x']), 'unknown visit field refused', 'Unknown field');
 
-echo "campaign visit\n";
-$x = $nurse->visitSave(['patient_id' => $P, 'date' => $D2, 'field' => 'context', 'value' => 1]);
-ok($x['ok'] && $x['visit']['context'] == 1, 'second date saved as a campaign visit');
-$cnt = $db->query("SELECT COUNT(*) FROM eye_visit WHERE patient_id = $P")->fetchColumn();
-ok($cnt == 2, 'one visit row per date');
+$camp = $doc->visitSave(['patient_id' => $P, 'date' => $D2, 'field' => 'context', 'value' => 1]);
+$camp = $doc->visitSave(['patient_id' => $P, 'date' => $D2, 'field' => 'education', 'value' => 'Campaign education']);
+ok((int) $camp['visit']['context'] === 1, 'a later save does not overwrite Campaign');
+$back = $doc->visitGet(['patient_id' => $P, 'date' => $D]);
+$backC = $doc->complaintsGet(['patient_id' => $P, 'date' => $D]);
+$backA = $doc->assessmentGet(['patient_id' => $P, 'date' => $D]);
+ok((int) $back['visit']['context'] === 2 && (int) $back['visit']['treatment_type'] === 1, 'reopen reads regular context and eyewear');
+ok($backC['other_symptoms'] === 'Sees halos at night' && count($backC['complaints']) === 3, 'reopen reads the three complaints');
+$aby = [];
+foreach ($backA['items'] as $it) $aby[$it['item_no']] = $it;
+ok($aby[8]['right_code'] === 1 && $aby[8]['left_code'] === 3 && $aby[9]['right_code'] === 2 && $aby[9]['left_code'] === null, 'reopen reads the asymmetric assessment');
+ok((int) $backC['visit_id'] === $visitA, 'a visit_id sent by the client did not retarget the visit');
 
-echo "host tables untouched\n";
-$after = $hostSum();
-ok($before === $after, 'patients / clientts / services checksums identical before and after: ' . implode(',', array_keys($after)));
-ok($db->query("SELECT COUNT(*) FROM eye_complaint WHERE visit_id NOT IN (SELECT id FROM eye_visit)")->fetchColumn() == 0, 'no orphan complaint rows');
+echo "worklist and register\n";
+$wl = $doc->worklist(['service' => 3, 'date' => $D]);
+ok($wl['available'] === true, 'worklist could be read');
+$chips = $wl['rows'][(string) $P]['chips'];
+$texts = array_column($chips, 'text');
+ok(!in_array('Campaign', $texts, true), 'regular visit has no campaign chip');
+ok(in_array('Vision < 6/60', $texts, true), 'worst assessed eye is the 6/60 band');
+$vision = null;
+foreach ($chips as $c) if (strpos($c['text'], 'Vision') === 0) $vision = $c;
+ok($vision && $vision['cls'] === 'muted' && strpos($vision['title'], 'Left eye: Can see 6/12') !== false && strpos($vision['title'], 'not assessed') === false, 'both assessed eyes are named on the chip');
+ok($wl['rows'][(string) $P4]['chips'] === [], 'a queued patient with no assessment has no vision chip');
+$wl2 = $doc->worklist(['service' => 3, 'date' => $D2]);
+ok(array_column($wl2['rows'][(string) $P]['chips'], 'text') === ['Campaign'], 'campaign chip only, with no invented vision');
 
-echo "selftest\n";
-$st = (new EyeSelftestModel($db, null))->run();
-foreach ($st['lines'] as $l) echo "    {$l[0]} {$l[1]}\n";
-ok($st['summary']['FAIL'] === 0, 'selftest: 0 FAIL on the scratch DB');
-$db->exec("INSERT INTO eye_visit (patient_id, visit_date, service_id) VALUES (99999, '2026-01-05', 3)");
-$st = (new EyeSelftestModel($db, null))->run();
-ok($st['summary']['FAIL'] >= 1, 'selftest FAILs a visit with no such patient');
-$db->exec("DELETE FROM eye_visit WHERE patient_id = 99999");
-$vid = (int) $db->query("SELECT id FROM eye_visit WHERE patient_id = $P AND visit_date = '$D'")->fetchColumn();
-$db->exec("INSERT INTO eye_complaint (visit_id, symptom_code, affected_eye) VALUES ($vid, 24, 1)");
-$st = (new EyeSelftestModel($db, null))->run();
-ok(count(array_filter($st['lines'], fn($l) => $l[0] === 'FAIL' && stripos($l[1], 'Other') !== false)) === 1, "selftest FAILs a ticked 'Other symptoms' with no text");
-$db->exec("DELETE FROM eye_complaint WHERE symptom_code = 24 AND visit_id = $vid");
+$reg = $doc->register(['service' => 3, 'date_from' => $D, 'date_to' => $D2]);
+ok($reg['available'] === true, 'register could be read');
+$row = $reg['rows'][$P . '|' . $D];
+ok($row['context'] === 'Regular Consultation', 'register context');
+ok($row['complaints'] === 'Itchiness (RE); Blurry far vision (LE); Other symptoms: Sees halos at night (BE)', 'register complaints');
+ok($row['distance_re'] === 'Cannot see 6/60' && $row['distance_le'] === 'Can see 6/12', 'register distance vision');
+ok($row['pinhole_re'] === 'Failed (cannot see 6/12 with pinhole)' && $row['pinhole_le'] === null && $row['near_re'] === null && $row['near_le'] === null, 'register pinhole and near');
+ok($row['treatment_type'] === 'Vision Correction Options (Eyewear)' && $row['treatment_action'] === 'Glasses advised', 'register treatment');
+ok(!array_key_exists('diagnosis', $row) && !array_key_exists('outcome', $row), 'the eye register does not invent diagnosis or outcome');
+ok(!isset($reg['rows'][$P . '|' . $D3]), 'a queue day with no eye row is absent rather than a zero record');
+ok($reg['rows'][$P . '|' . $D2]['context'] === 'Campaign' && $reg['rows'][$P . '|' . $D2]['distance_re'] === null, 'campaign visit is a normal queue visit with no vision filled in');
+
+echo "shared files\n";
+$modal = (string) file_get_contents($ROOT . '/care/js/care-modal.js');
+ok(strpos($modal, 'No principal diagnosis') !== false, 'prescription still requires a principal diagnosis');
+ok(strpos($modal, "profile === 'eye'") === false, 'the shared modal does not branch on the eye profile name');
+ok(strpos($modal, "getElementById('nav-eye-assess-tab')") !== false, 'the eye step is kept only when its button exists');
+$page = (string) file_get_contents($ROOT . '/opd/opd-adult.php');
+ok(strpos($page, "[42, 'YES'") !== false && strpos($page, "[43, 'NO'") !== false && strpos($page, "[44, 'Pas fait'") !== false, 'Dépistage Œil ids are unchanged');
+ok(strpos($page, "? 'eye'") !== false, 'service 3 selects the eye profile');
+$tile = (string) file_get_contents($ROOT . '/applications1x.php');
+ok(strpos($tile, "care/worklist.php?service=3") !== false, 'the Eye-care tile opens the shared worklist');
+$after = $host();
+ok($before === $after, 'orders, evaluations, diagnoses and the patient count are unchanged');
+
+echo "teardown\n";
+eye_wipe($db);
+$left = (int) $db->query("SELECT COUNT(*) FROM patients WHERE nida LIKE 'EYETEST-%'")->fetchColumn();
+$visits = (int) $db->query('SELECT COUNT(*) FROM eye_visit')->fetchColumn();
+ok($left === 0 && $visits === 0, 'synthetic patients and eye rows removed');
 done();

@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
+    "nightly_kicked_at": 1792401357,
+=======
     "nightly_kicked_at": 1792141534,
+>>>>>>> 88d3f6f6214edafbe665001aa17c728128769b82
     "nightly_kick": "started",
     "owns": [
         "ncd_admin_units",
@@ -58,7 +62,35 @@
         "ncd_visit_checkins",
         "ncd_vitals"
     ],
+<<<<<<< HEAD
+    "owns_of": "1791792346:92574",
+    "views_healed_at": "2026-10-19T11:15:57+02:00",
+    "views_repair": {
+        "ncd_diagnoses": {
+            "state": "repaired",
+            "note": "re-created from its own definition (was: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist)"
+        },
+        "view_ncd_clients": {
+            "state": "repaired",
+            "note": "re-created from its own definition (was: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist)"
+        },
+        "view_ncd_vital_signs": {
+            "state": "repaired",
+            "note": "re-created from its own definition (was: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist)"
+        },
+        "view_ncd_lab_orders": {
+            "state": "repaired",
+            "note": "re-created from its own definition (was: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist)"
+        },
+        "view_ncd_medications": {
+            "state": "repaired",
+            "note": "re-created from its own definition (was: SQLSTATE[HY000]: General error: 1449 The user specified as a definer ('root'@'127.0.0.1') does not exist)"
+        }
+    },
+    "views_created": [],
+=======
     "owns_of": "1791886719:92574",
+>>>>>>> 88d3f6f6214edafbe665001aa17c728128769b82
     "appointments_recopied": true,
     "appointments_note": "3023 Medisoft NCD appointment(s) copied into ncd_appointments (0 -> 3023 rows)",
     "installed_at": "2026-10-14T10:13:18+02:00",

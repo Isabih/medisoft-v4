@@ -1,0 +1,16 @@
+{
+    "service": "rhie-health",
+    "state": "running",
+    "pid": 44411,
+    "started_at": "2026-11-02T17:01:48+02:00",
+    "last_execution": "2026-11-02T17:06:05+02:00",
+    "next_execution": "2026-11-02T17:07:05+02:00",
+    "memory_mb": 6,
+    "cpu_pct": null,
+    "uptime_seconds": 265,
+    "message": "All probes OK",
+    "updated_at": "2026-11-02T17:06:13+02:00",
+    "hie_status": "slow",
+    "last_heartbeat": "2026-11-02T17:06:13+02:00",
+    "phase": "waiting"
+}
