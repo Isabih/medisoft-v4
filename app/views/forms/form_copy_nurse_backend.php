@@ -9,7 +9,8 @@ $client_id = $_GET['client_id'] ?? null;
 $date = $_GET['date'] ?? date('Y-m-d');
 $service = $_GET['service'] ?? '';
 
-if (!$client_id || !$date || !$service) {
+/* 2 Nov 2026: these three go into a URL and into SQL further down - accept only what they should be */
+if (!is_string($client_id) || !ctype_digit($client_id) || !is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !is_string($service) || !ctype_digit($service)) {
 	die("Missing parameters.");
 }
 

@@ -3,17 +3,23 @@
 // $date = $_GET['date'] ?? null;
 include '../../../link.php';
 include 'form_copy_nurse_backend.php';
-$id = $_GET['client_id'] ?? null;
-$stmt = mysqli_query($link, "
+$id = (string) (int) ($_GET['client_id'] ?? 0);   // 2 Nov 2026: a number only; the query below is prepared ($date is checked in form_copy_nurse_backend.php)
+$result = null;
+$stmt = @mysqli_prepare($link, "
     SELECT it.transfer_reason, s.service AS from_service, t.service AS to_service
     FROM internal_transfers it
     LEFT JOIN services s ON it.from_service_id = s.id
     LEFT JOIN services t ON it.to_service_id = t.id
-    WHERE it.client_id = $id AND it.transfer_date = '$date'
-    ORDER BY it.created_at DESC LIMIT 1
+    WHERE it.client_id = ? AND it.transfer_date = ?
+    ORDER BY it.created_at DESC, it.id DESC LIMIT 1
 ");
-
-$result = mysqli_fetch_array($stmt, MYSQLI_ASSOC);
+if ($stmt) {
+    mysqli_stmt_bind_param($stmt, 'ss', $id, $date);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
+    $result = $res ? mysqli_fetch_array($res, MYSQLI_ASSOC) : null;
+    mysqli_stmt_close($stmt);
+}
 $transfer = $result['from_service'] ?? 'Unknown';
 $reason = $result['transfer_reason'] ?? 'Unknown';
 $to_service = $result['to_service'] ?? 'Unknown';
@@ -70,4 +76,4 @@ $to_service = $result['to_service'] ?? 'Unknown';
 			c.style.display = 'none'
 		}
 	});
-</script>
+</script>

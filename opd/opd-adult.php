@@ -128,7 +128,7 @@ if (!empty($code)) {
 		                        WHERE c.client_id = ? AND c.`date` = ? AND (c.deleted IS NULL OR c.deleted = 0)
 		                        ORDER BY c.`time` ASC");
 		$hz_qs->execute([(int) $code, $date]);
-		while ($hz_r = $hz_qs->fetch(PDO::FETCH_ASSOC)) $hz_queued[(int) $hz_r['service_id']] = (string) $hz_r['service'];
+		while ($hz_r = $hz_qs->fetch(PDO::FETCH_ASSOC)) $hz_queued[(int) $hz_r['service_id']] = hz_service_label($hz_r['service_id'], $hz_r['service']);
 	} catch (Throwable $e) { /* the pill falls back to the host's own label */ }
 }
 $hz_in_queue = isset($hz_queued[$service]);

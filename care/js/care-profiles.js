@@ -7,6 +7,7 @@
      adult      opd/opd-adult.php — the screening form, WHO IITT limits, fever history + outcome required
      anc        cpn/cpn.php — the ANC record as sub-pills, IITT + the 140/90 pregnancy BP rule, saved-row counts
      maternity  maternity/maternity.php — the maternity record as sub-pills, IITT without BP, outcome = Discharge status
+   (+ 'eye', Eye-care, service 3: the adult profile plus care/js/eye-modal.js.)
    Each factory receives ctx = { HZ (the page config), rules (window.HZ_RULES), esc (HTML escape),
    assessFromCounters (sub-pill counters → summary lines) } and returns P with:
      assessRow · assessHint · checkedHint · ranges() · flags(v) · vitalWarn(id, v) · growth · todo(list) · doneText

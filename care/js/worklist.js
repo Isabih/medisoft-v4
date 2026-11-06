@@ -386,7 +386,7 @@
         if (document.visibilityState === 'visible') { clearTimeout(poll.timer); tick(); }
     });
 
-    /* Profile 'extra' (Dentistry, 14 Oct 2026): per-patient chips from a read-only endpoint, merged here so
+    /* Profile 'extra' (Dentistry, 14 Oct 2026; Eye-care, 22 Oct 2026): per-patient chips from a read-only endpoint, merged here so
        api/worklist.php is untouched. A failed or partial read shows no chip -- never a made-up one. */
     var extra = { date: null, rows: {}, available: false, sig: '' };
     function loadExtra(date) {

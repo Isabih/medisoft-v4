@@ -29,10 +29,20 @@ safe_endpoint(function (): void {
         json_error('Could not connect to Medisoft DB', 500);
     }
 
-    $date = date('Y-m-d');
-    
-    $stmt = $mPdo->prepare("INSERT INTO internal_transfers (client_id, to_service_id, transfer_date, transfer_reason) VALUES (?, ?, ?, ?)");
-    $stmt->execute([$medisoftId, $toServiceId, $date, $reason]);
+    $date = clinical_date();   // the selected visit date
+    $lib = __DIR__ . '/../../APIs/opd/internal_transfer_lib.php';
+    if (!is_file($lib)) { json_error('Internal transfer needs APIs/opd/internal_transfer_lib.php next to the hearts360 folder', 500); }
+    require_once $lib;
 
-    json_response(['ok' => true, 'success' => true, 'message' => 'Internal transfer saved successfully']);
+    /* 2 Nov 2026: same routine as every other consultation page (APIs/opd/internal_transfer.php). Before, this only
+       wrote the log row, so the patient never appeared in the destination service's worklist. The sending service is
+       the NCD service of Medisoft (10) unless the page says otherwise. */
+    $userId = $_SESSION['user_id'] ?? null;
+    $role = $_SESSION['post'] ?? '';
+    if ($role !== '' && !hz_xfer_role_allowed($role)) { json_error('Your role is not allowed to transfer patients.', 403); }
+    $from = $body['from_service_id'] ?? 10;
+    $r = hz_xfer_run($mPdo, $medisoftId, $from, $toServiceId, $date, $reason, $userId);
+    if (!$r['ok']) { json_error($r['message'], 400); }
+
+    json_response(['ok' => true, 'success' => true, 'duplicate' => $r['duplicate'], 'message' => $r['duplicate'] ? $r['message'] : 'Internal transfer saved successfully']);
 }, 'save-internal-transfer');

@@ -11,7 +11,7 @@
  *
  * Keys: title · label · one/many (wording) · care (consultation page) · fiche (nurse form) ·
  *       groups[] {k, label, hint, dot?} · vitals[] [label, key, unit] · clear / clearHint (optional) ·
- *       extra / extraLabel (optional: per-patient chips merged client-side; Dentistry).
+ *       extra / extraLabel (optional: per-patient chips merged client-side; Dentistry, Eye-care).
  * Reads/writes: nothing.
  */
 
