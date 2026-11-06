@@ -338,7 +338,6 @@ $date_opd   = $date;
                     <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="hz-btn"><i class="far fa-id-card"></i> Fiche du Patient</a>
                     <a href="../anc_report.php" target="_blank" class="hz-btn"><i class="far fa-chart-bar"></i> ANC Report</a>
                     <button type="button" class="hz-btn" data-bs-toggle="modal" data-bs-target="#drsNoteModal"><i class="far fa-sticky-note"></i> Dr's Note</button>
-                    <button type="button" class="hz-btn hz-btn-warning" onclick="openInternalOrientation()"><i class="fas fa-random"></i> Internal Orientation</button>
 
                     <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
                         <input type="hidden" name="client_id" value="<?= $code ?>">
@@ -366,6 +365,7 @@ $date_opd   = $date;
                             const clientId = '<?= $code ?>';
                             if (!clientId) { hzXferMsg('Please select a patient first.', 'err'); return; }
                             hzXferMsg('');
+                            var hzXm = document.getElementById('internalOrientationModal'); if (hzXm && hzXm.parentNode !== document.body) document.body.appendChild(hzXm);   // 6 Nov 2026: above the backdrop (see care/js/host-orientation.js)
                             $('#internalOrientationModal').modal('show');
                         }
                         function hzXferMsg(text, kind) {

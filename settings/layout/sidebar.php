@@ -9,7 +9,7 @@
  * from an older, never-finished settings screen.
  *
  * Expects $hz_settings_page (set by the including page) to be 'overview',
- * 'insurance-billing', 'pf', 'ncd', 'etransfer', 'hiv', 'nutrition' or 'asrh', used only to highlight
+ * 'insurance-billing', 'pf', 'ncd', 'etransfer', 'hiv', 'nutrition', 'asrh', 'eye', 'pharmacy', 'internal-transfer' or 'tables', used only to highlight
  * the current item.
  * Links are relative to the page's <base> (the Medisoft root).
  */
@@ -70,6 +70,30 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
     <li>
       <a class="<?= $hz_settings_page === 'asrh' ? 'active' : '' ?>" href="settings/asrh_deployment.php">
         <i class="fas fa-user-friends"></i> ASRH Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'eye' ? 'active' : '' ?>" href="settings/eye_deployment.php">
+        <i class="fas fa-eye"></i> Eye-care Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'pharmacy' ? 'active' : '' ?>" href="settings/pharmacy_deployment.php">
+        <i class="fas fa-pills"></i> Pharmacy Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'internal-transfer' ? 'active' : '' ?>" href="settings/internal_transfer_deployment.php">
+        <i class="fas fa-random"></i> Internal Transfer
+      </a>
+    </li>
+  </ul>
+
+  <div class="hz-menu-label">Database tools</div>
+  <ul class="hz-nav">
+    <li>
+      <a class="<?= $hz_settings_page === 'tables' ? 'active' : '' ?>" href="settings/tables.php">
+        <i class="fas fa-database"></i> Table Resets
       </a>
     </li>
   </ul>

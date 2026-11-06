@@ -22,6 +22,10 @@
     window.openInternalOrientation = function () {
         if (!X.code) { hzXferMsg('Please select a patient first.', 'err'); return; }
         hzXferMsg('');
+        /* 6 Nov 2026: shown from the body, like the care popup's own dialogs. Left inside .hz-app the dialog (z-index 1065)
+           sits under the backdrop (body > .modal-backdrop, 1070 - care/css/hearts.css), so it could not be clicked. */
+        var m = document.getElementById('internalOrientationModal');
+        if (m && m.parentNode !== document.body) document.body.appendChild(m);
         $('#internalOrientationModal').modal('show');
     };
 

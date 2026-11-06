@@ -110,6 +110,7 @@
         'nav-consum-tab':     'Consumables',
         'nav-act-med-tab':    'Acts',
         'nav-hospital-tab':   'Hospitalisation',
+        'nav-internal-tab':   'Internal transfer',   // 6 Nov 2026: opens the Internal Orientation dialog (like Referral)
         'nav-sec-diag-tab':   '2nd diagnosis',
         'nav-notes-tab':      'Clinical notes',
         'nav-outcome-tab':    'Outcome',
@@ -127,6 +128,7 @@
         'Treatment':       '<path d="M10.6 20.4a5 5 0 0 1-7-7l6.8-6.8a5 5 0 0 1 7 7z"/><path d="M6.9 10.2l6.9 6.9"/>',
         'Hospitalisation': '<path d="M2.5 20.5V10"/><path d="M2.5 14.5h15a3.5 3.5 0 0 1 3.5 3.5v2.5"/><path d="M2.5 20.5h18.5"/><circle cx="7.6" cy="9.6" r="2.1"/>',
         'Referral':        '<path d="M20 12.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6.5"/><path d="M15 3h6v6"/><path d="M11 13L20.4 3.6"/>',
+        'Internal transfer': '<path d="M3.5 8h14l-3.4-3.4"/><path d="M20.5 16h-14l3.4 3.4"/>',
         'Clinical notes':  '<path d="M4 20.2h4L18.4 9.8a2.7 2.7 0 0 0-3.8-3.8L4 16.4z"/><path d="M13.6 6.6l3.8 3.8"/>',
         'Outcome':         '<path d="M5 21V4"/><path d="M5 5.2h12.6l-2.3 3.7 2.3 3.7H5"/>',
         'Invoice':         '<path d="M5.5 21V4.2a1 1 0 0 1 1.5-.9l2 1.2 2.5-1.3a1 1 0 0 1 1 0l2.5 1.3 2-1.2a1 1 0 0 1 1.5.9V21l-2.4-1.3a1 1 0 0 0-1 0L13 21l-2.6-1.3a1 1 0 0 0-1 0z"/><path d="M9.5 9.5h5M9.5 13.5h5"/>',
@@ -180,7 +182,7 @@
         'ordersHospTable':       'nav-hospital',
         'ordersSecDiagTable':    'nav-sec-diag'
     };
-    /* The care-modal bar is the same 12 steps on every service. Tab 4 keeps the profile's own
+    /* The care-modal bar is the same 12 steps on every service (13 where the page has the Internal transfer tab, 6 Nov 2026). Tab 4 keeps the profile's own
        assessment label (Screening, Dental Records, IMCI assessment, ANC record, Maternity record).
        Medication, consumables and acts stay inside Treatment; a second diagnosis stays inside
        Diagnosis. Any other top-level link (a service-specific step) is not shown. */
@@ -200,16 +202,18 @@
         }
         function take(el) { if (el && el.parentNode === nav) nav.appendChild(el); }
         order.forEach(function (id) { take(document.getElementById(id)); });
-        var ref = null;
+        var ref = null, xfer = null;
         nav.querySelectorAll('.nav-link').forEach(function (b) {
             if (b.getAttribute('data-bs-target') === '#referralModal') ref = b;
+            if (b.getAttribute('data-bs-target') === '#internalOrientationModal') xfer = b;   // 6 Nov 2026: Internal transfer, right after Referral
         });
         take(ref);
+        take(xfer);
         take(document.getElementById('nav-notes-tab'));
         take(document.getElementById('nav-invoice-tab'));
         if (keep['nav-outcome-tab']) take(document.getElementById('nav-outcome-tab'));
         nav.querySelectorAll('.nav-link').forEach(function (b) {
-            var isRef = b.getAttribute('data-bs-target') === '#referralModal';
+            var isRef = b.getAttribute('data-bs-target') === '#referralModal' || b.getAttribute('data-bs-target') === '#internalOrientationModal';
             if (!isRef && !keep[b.id || '']) b.hidden = true;
         });
     }
@@ -433,11 +437,13 @@
         if (P.extend) P.extend({ nav: nav, content: content, esc: hzEsc });   // profile content inside the shared steps (dental records)
         enforceSharedTabs(nav);
         // relabel + number the steps (text only) - after every step exists
-        var n = 0;
-        var gateTotal = nav.querySelectorAll('.nav-link:not([hidden])').length;
+        var n = 0, g = 0;   /* g = position without the Internal transfer tab (6 Nov 2026): that tab shows a number but is never gated, and the vitals gate counts the steps exactly as before */
+        var gateTotal = nav.querySelectorAll('.nav-link:not([hidden]):not(#nav-internal-tab)').length;
         var gate = P.gateRange ? P.gateRange(gateTotal) : ((HZ.profile === 'adult' || HZ.profile === 'imci') ? [3, 11] : null);
         nav.querySelectorAll('.nav-link:not([hidden])').forEach(function (b) {
             n++;
+            var isXfer = b.id === 'nav-internal-tab';
+            if (!isXfer) g++;
             var label = stepLabels[b.id] || (b.getAttribute('data-bs-target') === '#referralModal' ? 'Referral' : b.textContent.trim());
             b.innerHTML = '<span class="hz-step">' + n + '</span>' + stepIcon(label) + '<span class="hz-step-l">' + label + '</span>';
             /* "tab 3 to 10 can't be open before entering vital sign" (2026-09-27):
@@ -447,7 +453,7 @@
                so this stays correct automatically if the step count ever
                changes. Steps 1-2 (Overview, Vital signs) and the last one
                (Invoice) are left open; Clinical notes (11) is gated since 2026-10-27. */
-            if (gate && n >= gate[0] && n <= gate[1]) b.classList.add('hz-tab-gate');   // 2026-10-11: gated only on the OPD Adults + PCIME pages in this tree (the maternity/ANC steppers here differ - not verified)
+            if (gate && !isXfer && g >= gate[0] && g <= gate[1]) b.classList.add('hz-tab-gate');   // 2026-10-11: gated only on the OPD Adults + PCIME pages in this tree (the maternity/ANC steppers here differ - not verified)
         });
         applyVitalsGate();
         nav.querySelectorAll('.nav-link').forEach(function (b) { if (b.__hzCount) b.__hzCount(); });
