@@ -1,8 +1,9 @@
 <?php
 require_once __DIR__ . '/../models/Orders.php';
 require_once __DIR__ . '/../models/Hospitalized.php';
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+ini_set('display_errors', 0);   // a JSON API must not print warnings into its answer; they go to the error log
+ini_set('log_errors', 1);
+ini_set('display_startup_errors', 0);
 error_reporting(E_ALL);
 
 header("Content-Type: application/json");
@@ -52,6 +53,13 @@ class OrdersAPI
     if (!$input) {
       http_response_code(400);
       echo json_encode(["message" => "Invalid JSON input"]);
+      return;
+    }
+
+    if (($input['action'] ?? '') === 'set_exit') {
+      $result = $this->hospitalModel->setExitDate((int) ($input['id_hosp'] ?? 0), (int) ($input['client_id'] ?? 0), (string) ($input['exit_date'] ?? ''));
+      http_response_code(($result['status'] ?? '') === 'success' ? 200 : 400);
+      echo json_encode($result);
       return;
     }
 

@@ -100,7 +100,7 @@
 
     // tabs
     var current = window.HZ_RP.tab;
-    var exports = { daily: null, hmis: null, diag: null, dental: null };
+    var exports = { daily: null, hmis: null, diag: null, dental: null, mental: null, eye: null };
     function showTab(t) {
         current = t;
         document.querySelectorAll('#hzRpTabs button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t ? 'true' : 'false'); });
@@ -1179,7 +1179,179 @@
     state($('hzDBody'), 'idle', 'Choose a period, then run', 'The register lists every ' + RP.label + ' visit with vitals, diagnosis, medicines and outcome.');
     state($('hzHBody'), 'idle', 'Choose a month, then run', RP.adult ? 'Fills HMIS section II for 5 years and over: new and old cases, referrals, origin, insurance, priority diseases and eye/ear/oral diseases.' : 'Fills HMIS section III: children received, danger signs, classifications and treatment, by age column.');
     state($('hzXBody'), 'idle', 'Choose what to count, then run', 'Pick an HMIS indicator, or search for the diagnoses you want.');
+    // ---------- Mental health register (service 11 only). No HMIS section. ----------
+    var mRows = [], mFrom = '', mTo = '', mAvail = true;
+    var MH_ITEM9 = 'Item 9 is positive. The wording of this flag is pending clinical approval (decision D4).';
+    function mhKnown(v) {
+        if (!mAvail) return '<span class="hz-wl-none" title="The programme record could not be read">not known</span>';
+        return n(v);
+    }
+    function runMental() {
+        var from = $('hzMFrom').value, to = $('hzMTo').value;
+        if (!from || !to) return msg($('hzMBody'), 'Choose both dates.', true);
+        if (from > to) return msg($('hzMBody'), 'The start date is after the end date.', true);
+        loading($('hzMBody'), 'Reading the mental health register'); exports.mental = null; refreshExport();
+        $('hzMCaption').textContent = 'Running…'; busy($('hzMRun'), true);
+        var qs = '?service=' + RP.service + '&date_from=' + from + '&date_to=' + to;
+        Promise.all([getJSON(API_MOD + 'report_register.php' + qs), getJSON(API_MOD + 'mh_register.php' + qs)])
+            .then(function (res) {
+                var j = res[0], d = res[1];
+                if (j.status !== 'success') throw new Error(j.message || 'Register failed');
+                if (d.status !== 'success') throw new Error(d.message || 'Mental health register failed');
+                var mh = d.rows || {};
+                mAvail = !!d.available;
+                mRows = (j.rows || []).map(function (r) {
+                    ['diagnosis', 'diagnosis_sec', 'medicines'].forEach(function (k) { if (!Array.isArray(r[k])) r[k] = []; });
+                    r.mh = mh[r.client_id + '|' + r.date] || null;
+                    return r;
+                });
+                mFrom = from; mTo = to;
+                paintMental();
+            })
+            .catch(function (e) { state($('hzMBody'), 'err', 'Could not load the mental health register', e.message + '. Nothing is shown rather than a partial list.'); $('hzMCaption').textContent = 'Failed'; })
+            .then(function () { busy($('hzMRun'), false); });
+    }
+    function paintMental() {
+        var period = mFrom === mTo ? fmtD(mFrom) : fmtD(mFrom) + ' to ' + fmtD(mTo);
+        if (!mRows.length) {
+            $('hzMCaption').innerHTML = '<b>0</b> visits · ' + esc(period);
+            state($('hzMBody'), 'empty', 'No mental health visits in this period', 'Nothing was recorded in the ' + RP.label + ' queue between these dates.');
+            exports.mental = null; refreshExport(); return;
+        }
+        $('hzMCaption').innerHTML = '<b>' + mRows.length + '</b> visits · ' + esc(period)
+            + (mAvail ? '' : ' · <span class="hz-badge hz-badge-warning" title="The mental health tables could not be read">programme record not known</span>');
+        var h = '<table class="hz-rp-t hz-rp-t-reg"><thead><tr><th>#</th><th>Date</th><th>Patient</th><th>New / FU</th><th>Classification</th><th>Diagnosis</th><th>PHQ-9</th><th>Severity</th><th>Treatment</th><th>Medicines</th><th>Next appointment</th><th>Outcome</th><th>Programme</th></tr></thead><tbody>';
+        mRows.forEach(function (r, i) {
+            var x = r.mh;
+            var kind = !x ? mhKnown('') : (x.kind === 'followup' ? 'Follow-up' : (x.kind === 'initial' ? 'Initial' : mhKnown('')));
+            var phq = !x || !mAvail ? mhKnown('') : (typeof x.phq_total === 'number' ? '<span class="hz-rp-n">' + x.phq_total + '</span>' + (x.item9_positive === 1 ? ' <span class="hz-badge hz-badge-danger" title="' + esc(MH_ITEM9) + '">Item 9</span>' : '') : n(''));
+            var meds = r.medicines.map(function (m) { return esc(m.description) + (m.quantity ? ' <small>×' + esc(m.quantity) + '</small>' : ''); }).join('<br>');
+            var oc = r.outcome ? '<span class="hz-rp-oc is-' + r.outcome + '">' + esc(OUT[r.outcome] || r.outcome) + '</span>' : n('');
+            h += '<tr><td class="hz-rp-n">' + (i + 1) + '</td><td class="hz-rp-nowrap">' + esc(fmtD(r.date)) + '</td>'
+               + '<td><span class="hz-rp-kid">' + esc(r.name) + '</span><span class="hz-rp-kid-id">#' + r.client_id + '</span></td>'
+               + '<td class="hz-rp-nowrap">' + (typeof kind === 'string' && kind.indexOf('<') === 0 ? kind : esc(kind)) + '</td>'
+               + '<td>' + (!x ? mhKnown('') : mhKnown(x.classification)) + '</td>'
+               + '<td>' + (r.diagnosis.length ? esc(r.diagnosis.map(function (d) { return d.name; }).join('; ')) : n('')) + '</td>'
+               + '<td class="hz-rp-nowrap">' + phq + '</td>'
+               + '<td>' + (!x ? mhKnown('') : mhKnown(x.phq_severity)) + '</td>'
+               + '<td>' + (!x ? mhKnown('') : mhKnown(x.treatment_type)) + '</td>'
+               + '<td>' + clampHtml(meds, r.medicines.map(function (m) { return m.description; }).join('; ')) + '</td>'
+               + '<td class="hz-rp-nowrap">' + (!x ? mhKnown('') : (x.next_rdv ? esc(fmtD(x.next_rdv)) : n(''))) + '</td>'
+               + '<td class="hz-rp-nowrap">' + oc + '</td>'
+               + '<td>' + (!x ? mhKnown('') : mhKnown(x.programme_status)) + '</td></tr>';
+        });
+        $('hzMBody').innerHTML = h + '</tbody></table>';
+        var csv = [['#', 'Date', 'Patient ID', 'Name', 'New / follow-up', 'Classification', 'Diagnosis', 'PHQ-9 total', 'PHQ-9 severity', 'Item 9', 'Treatment type', 'Medicines', 'Next appointment', 'Outcome', 'Programme status']];
+        mRows.forEach(function (r, i) {
+            var x = r.mh || {};
+            csv.push([i + 1, r.date, r.client_id, r.name,
+                mAvail ? (x.kind === 'followup' ? 'follow-up' : (x.kind || '')) : '',
+                mAvail ? (x.classification || '') : '',
+                r.diagnosis.map(function (d) { return d.name; }).join('; '),
+                mAvail && typeof x.phq_total === 'number' ? x.phq_total : '',
+                mAvail ? (x.phq_severity || '') : '',
+                mAvail ? (x.item9_positive === 1 ? 'positive' : (x.item9_positive === 0 ? 'no' : '')) : '',
+                mAvail ? (x.treatment_type || '') : '',
+                r.medicines.map(function (m) { return m.description + (m.quantity ? ' x' + m.quantity : ''); }).join('; '),
+                mAvail ? (x.next_rdv || '') : '',
+                r.outcome ? OUT[r.outcome] : '',
+                mAvail ? (x.programme_status || '') : '']);
+        });
+        exports.mental = { file: RP.file + '-mental-register-' + mFrom + (mFrom === mTo ? '' : '_' + mTo) + '.csv', rows: csv,
+            title: RP.label + ' mental health register', meta: 'Service ' + RP.label + ' · ' + period + ' · ' + mRows.length + ' visit' + (mRows.length === 1 ? '' : 's') + (mAvail ? '' : ' · programme record not known') };
+        refreshExport();
+    }
+    if (RP.mental) {
+        $('hzMRun').addEventListener('click', runMental);
+        state($('hzMBody'), 'idle', 'Choose a period, then run', 'The register lists every ' + RP.label + ' visit with the programme record beside the diagnosis, medicines and outcome.');
+    }
+
+    var eRows = [], eFrom = '', eTo = '', eAvail = true;
+    function eyeCell(x, field) {
+        if (!eAvail) return '<span class="hz-wl-none" title="The eye record could not be read">not known</span>';
+        if (!x || x[field] === null || x[field] === undefined || x[field] === '') return n('');
+        return esc(x[field]);
+    }
+    function runEye() {
+        var from = $('hzEFrom').value, to = $('hzETo').value;
+        if (!from || !to) return msg($('hzEBody'), 'Choose both dates.', true);
+        if (from > to) return msg($('hzEBody'), 'The start date is after the end date.', true);
+        loading($('hzEBody'), 'Reading the eye register'); exports.eye = null; refreshExport();
+        $('hzECaption').textContent = 'Running…'; busy($('hzERun'), true);
+        var qs = '?service=' + RP.service + '&date_from=' + from + '&date_to=' + to;
+        Promise.all([getJSON(API_MOD + 'report_register.php' + qs), getJSON(API_MOD + 'eye_register.php' + qs)])
+            .then(function (res) {
+                var j = res[0], d = res[1];
+                if (j.status !== 'success') throw new Error(j.message || 'Register failed');
+                if (d.status !== 'success') throw new Error(d.message || 'Eye register failed');
+                var eye = d.rows || {};
+                eAvail = !!d.available;
+                eRows = (j.rows || []).map(function (r) {
+                    if (!Array.isArray(r.diagnosis)) r.diagnosis = [];
+                    r.eye = eye[r.client_id + '|' + r.date] || null;
+                    return r;
+                });
+                eFrom = from; eTo = to;
+                paintEye();
+            })
+            .catch(function (e) { state($('hzEBody'), 'err', 'Could not load the eye register', e.message + '. Nothing is shown rather than a partial list.'); $('hzECaption').textContent = 'Failed'; })
+            .then(function () { busy($('hzERun'), false); });
+    }
+    function paintEye() {
+        var period = eFrom === eTo ? fmtD(eFrom) : fmtD(eFrom) + ' to ' + fmtD(eTo);
+        if (!eRows.length) {
+            $('hzECaption').innerHTML = '<b>0</b> visits · ' + esc(period);
+            state($('hzEBody'), 'empty', 'No eye visits in this period', 'Nothing was recorded in the ' + RP.label + ' queue between these dates.');
+            exports.eye = null; refreshExport(); return;
+        }
+        $('hzECaption').innerHTML = '<b>' + eRows.length + '</b> visits · ' + esc(period)
+            + (eAvail ? '' : ' · <span class="hz-badge hz-badge-warning" title="The eye tables could not be read">eye record not known</span>');
+        var h = '<table class="hz-rp-t hz-rp-t-reg"><thead><tr><th>#</th><th>Visit</th><th>Patient</th><th>Age</th><th>Sex</th><th>Context</th><th>Complaints</th><th>Distance RE</th><th>Distance LE</th><th>Pinhole RE</th><th>Pinhole LE</th><th>Near RE</th><th>Near LE</th><th>Diagnosis</th><th>Treatment</th><th>Outcome</th></tr></thead><tbody>';
+        eRows.forEach(function (r, i) {
+            var x = r.eye;
+            var dx = r.diagnosis.map(function (d) { return d.name; }).join('; ');
+            var tx = !x || !eAvail ? eyeCell(x, 'treatment_type') : [x.treatment_type, x.treatment_action].filter(Boolean).map(esc).join('<br>') || n('');
+            var oc = r.outcome ? '<span class="hz-rp-oc is-' + r.outcome + '">' + esc(OUT[r.outcome] || r.outcome) + '</span>' : n('');
+            h += '<tr><td class="hz-rp-n">' + (i + 1) + '</td><td class="hz-rp-nowrap">' + esc(fmtD(r.date)) + '</td>'
+               + '<td><span class="hz-rp-kid">' + esc(r.name) + '</span><span class="hz-rp-kid-id">#' + r.client_id + '</span></td>'
+               + '<td class="hz-rp-nowrap">' + n(ageLbl(r.age_days)) + '</td><td>' + n(r.sex) + '</td>'
+               + '<td>' + eyeCell(x, 'context') + '</td><td>' + eyeCell(x, 'complaints') + '</td>'
+               + '<td>' + eyeCell(x, 'distance_re') + '</td><td>' + eyeCell(x, 'distance_le') + '</td>'
+               + '<td>' + eyeCell(x, 'pinhole_re') + '</td><td>' + eyeCell(x, 'pinhole_le') + '</td>'
+               + '<td>' + eyeCell(x, 'near_re') + '</td><td>' + eyeCell(x, 'near_le') + '</td>'
+               + '<td>' + (dx ? esc(dx) : n('')) + '</td><td>' + tx + '</td><td class="hz-rp-nowrap">' + oc + '</td></tr>';
+        });
+        $('hzEBody').innerHTML = h + '</tbody></table>';
+        var csv = [['#', 'Visit', 'Patient ID', 'Name', 'Age', 'Sex', 'Context', 'Complaints', 'Distance RE', 'Distance LE', 'Pinhole RE', 'Pinhole LE', 'Near RE', 'Near LE', 'Diagnosis', 'Treatment type', 'Treatment action', 'Outcome']];
+        eRows.forEach(function (r, i) {
+            var x = r.eye || {};
+            var known = eAvail;
+            csv.push([i + 1, r.date, r.client_id, r.name, ageLbl(r.age_days) || '', r.sex || '',
+                known ? (x.context || '') : '',
+                known ? (x.complaints || '') : '',
+                known ? (x.distance_re || '') : '',
+                known ? (x.distance_le || '') : '',
+                known ? (x.pinhole_re || '') : '',
+                known ? (x.pinhole_le || '') : '',
+                known ? (x.near_re || '') : '',
+                known ? (x.near_le || '') : '',
+                r.diagnosis.map(function (d) { return d.name; }).join('; '),
+                known ? (x.treatment_type || '') : '',
+                known ? (x.treatment_action || '') : '',
+                r.outcome ? (OUT[r.outcome] || r.outcome) : '']);
+        });
+        exports.eye = { file: RP.file + '-eye-register-' + eFrom + (eFrom === eTo ? '' : '_' + eTo) + '.csv', rows: csv,
+            title: RP.label + ' eye register', meta: 'Service ' + RP.label + ' · ' + period + ' · ' + eRows.length + ' visit' + (eRows.length === 1 ? '' : 's') + (eAvail ? '' : ' · eye record not known') };
+        refreshExport();
+    }
+    if (RP.eye) {
+        $('hzERun').addEventListener('click', runEye);
+        state($('hzEBody'), 'idle', 'Choose a period, then run', 'The register lists every ' + RP.label + ' visit with the eye complaints, vision and treatment beside the diagnosis and outcome.');
+    }
+
     showTab(current);
     if (current === 'daily') runDaily();
     if (current === 'dental' && RP.dental) runDental();
+    if (current === 'mental' && RP.mental) runMental();
+    if (current === 'eye' && RP.eye) runEye();
 })();

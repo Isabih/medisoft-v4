@@ -6735,11 +6735,33 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Service Type <span class="text-danger">*</span></label>
-                            <select class="form-control" name="service_type" id="service_type">
+                            <label class="form-label">Care setting (Inpatient / OPD / Emergency) <span class="text-danger">*</span></label>
+                            <select class="form-control" name="service_type" id="service_type" required>
                                 <option value="">Select</option>
-                                <option value="NCDs">NCDs</option>
+                                <option value="1">Inpatient</option>
+                                <option value="2">Outpatient (OPD)</option>
+                                <option value="3">Emergency</option>
+                            </select>
+                            <small class="text-muted d-block mt-1">HIE Encounter.class only. Pick Receiving service for the destination clinic when needed.</small>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Receiving service</label>
+                            <select class="form-control" name="receiving_service" id="receiving_service">
+                                <option value="">Select</option>
+                                <option value="Emergency">Emergency</option>
                                 <option value="OPD">OPD</option>
+                                <option value="NCDs">NCDs</option>
+                                <option value="Pediatric">Pediatric</option>
+                                <option value="Maternity">Maternity</option>
+                                <option value="OPD pediatric">OPD pediatric</option>
+                                <option value="OPD maternity">OPD maternity</option>
+                                <option value="Ophthalmology">Ophthalmology</option>
+                                <option value="Dentistry">Dentistry</option>
+                                <option value="Mental health">Mental health</option>
+                                <option value="Neonatologies">Neonatologies</option>
                             </select>
                         </div>
                     </div>

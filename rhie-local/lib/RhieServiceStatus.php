@@ -18,8 +18,8 @@ final class RhieServiceStatus
     public function __construct(?array $config = null)
     {
         $this->config = $config ?? require dirname(__DIR__) . '/config/services.php';
-        if (!is_dir($this->config['state_dir'])) {
-            mkdir($this->config['state_dir'], 0755, true);
+        if (is_dir($this->config['state_dir'])) {
+            self::shareWithWeb($this->config['state_dir']);
         }
     }
 
@@ -35,6 +35,7 @@ final class RhieServiceStatus
             'updated_at' => date('c'),
         ]);
         file_put_contents($path, json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        self::shareWithWeb($path);
     }
 
     /**
@@ -44,7 +45,16 @@ final class RhieServiceStatus
     {
         $path = $this->pathFor($serviceName);
         if (!is_readable($path)) {
-            return $this->defaultStatus($serviceName);
+            $status = $this->defaultStatus($serviceName);
+            $dir = dirname($path);
+            if (is_dir($dir) && (!is_readable($dir) || !is_executable($dir))) {
+                $status['message'] = 'Status folder is not readable by the web server';
+            } elseif (is_file($path)) {
+                $status['message'] = 'Status file is not readable by the web server';
+            } else {
+                $status['message'] = 'Service is not running';
+            }
+            return $status;
         }
 
         $data = json_decode((string) file_get_contents($path), true);
@@ -73,8 +83,24 @@ final class RhieServiceStatus
     private function enrichWithProcessInfo(array $status): array
     {
         $pid = isset($status['pid']) ? (int) $status['pid'] : 0;
-        if ($pid > 0 && $this->pidAlive($pid)) {
+        $alive = $pid > 0 && $this->pidAlive($pid);
+
+        // Web user often cannot posix_kill other users' PIDs; fall back to fresh heartbeat.
+        if (!$alive) {
+            $hb = $status['last_heartbeat'] ?? $status['updated_at'] ?? null;
+            if (is_string($hb) && $hb !== '') {
+                $ts = strtotime($hb);
+                if ($ts !== false && (time() - $ts) <= 180) {
+                    $alive = true;
+                }
+            }
+        }
+
+        if ($alive) {
             $status['process_alive'] = true;
+            if (($status['state'] ?? '') === 'stopped' && $pid > 0) {
+                $status['state'] = 'running';
+            }
             if (!empty($status['started_at'])) {
                 $started = strtotime((string) $status['started_at']);
                 if ($started !== false) {
@@ -116,14 +142,38 @@ final class RhieServiceStatus
         return rtrim($this->config['state_dir'], '/') . '/' . $serviceName . '.json';
     }
 
+    /** Leave logs and status files readable by the web server, even when the daemon umask is private. */
+    public static function shareWithWeb(string $path): void
+    {
+        if (is_dir($path)) {
+            @chmod($path, 0755);
+            return;
+        }
+        if (is_file($path)) {
+            @chmod($path, 0644);
+        }
+    }
+
     private function pidAlive(int $pid): bool
     {
         if ($pid <= 0) {
             return false;
         }
-        if (function_exists('posix_kill')) {
-            return @posix_kill($pid, 0);
+        // Prefer /proc: posix_kill(0) fails with EPERM for PIDs owned by another
+        // user (systemd service vs Apache), which looks like "dead" in the UI.
+        if (@is_dir('/proc/' . $pid)) {
+            return true;
         }
-        return is_dir('/proc/' . $pid);
+        if (function_exists('posix_kill') && @posix_kill($pid, 0)) {
+            return true;
+        }
+        if (!is_dir('/proc')) {
+            $out = [];
+            $code = 1;
+            @exec('ps -p ' . $pid . ' -o pid= 2>/dev/null', $out, $code);
+            return $code === 0 && trim(implode('', $out)) !== '';
+        }
+
+        return false;
     }
 }

@@ -1,4 +1,4 @@
-/*
+﻿/*
  * reception/css/reception.css
  *
  * Design-system theming for the Reception module. Loaded AFTER
@@ -34,6 +34,19 @@
 @import url("popup-worklist.css");
 /* the shared Waiting List's own column rules (also linked by Billing) */
 @import url("waiting-list.css");
+
+/* ---------- overall density: Reception reads a size smaller than
+   hearts.css's 14px base (scoped to this page only via body.hz-recp-page,
+   so Billing/Worklist elsewhere aren't affected). */
+body.hz-recp-page { font-size: 13px; }
+
+/* ---------- toolbar buttons + status tabs: hearts.css's .hz-btn/.hz-badge/
+   .hz-rp-tabs sizes (shared with every other page), shrunk here only. */
+body.hz-recp-page .hz-btn { padding: 6px 11px; font-size: 12px; }
+body.hz-recp-page .hz-btn i { font-size: 11px; }
+body.hz-recp-page .hz-btn-sm { padding: 4px 8px; font-size: 11px; }
+body.hz-recp-page .hz-badge { padding: 1px 8px; font-size: 10.5px; }
+body.hz-recp-page .hz-rp-tabs button { padding: 5px 11px; font-size: 11.5px; }
 
 /* ---------- content panels ----------
    #receptionSectionsContent is just the Worklist/Billing switcher (no panel
@@ -89,8 +102,8 @@
 /* Give every section a consistent page header (reusing hearts.css's own
    .hz-rp-head/.hz-rp-h1 page-title recipe, per the design system doc). */
 .hz-recp-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.hz-recp-head h1 { margin: 0; font-size: 19px; font-weight: 800; color: var(--hz-navy); letter-spacing: -.3px; }
-.hz-recp-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--hz-muted); }
+.hz-recp-head h1 { margin: 0; font-size: 17px; font-weight: 800; color: var(--hz-navy); letter-spacing: -.3px; }
+.hz-recp-head p { margin: 2px 0 0; font-size: 11.5px; color: var(--hz-muted); }
 
 /* ---------- Insurance cards (Worklist > Insurance modal) ---------- */
 .hz-recp-ins-grid {
@@ -112,10 +125,10 @@
   width: 34px; height: 34px; border-radius: 50%;
   background: var(--hz-primary-light); color: var(--hz-primary-dark);
   display: flex; align-items: center; justify-content: center;
-  font-size: 14px; margin-bottom: 4px;
+  font-size: 13px; margin-bottom: 4px;
 }
-.hz-recp-ins-name { font-size: 14px; font-weight: 700; color: var(--hz-text); }
-.hz-recp-ins-count { font-size: 12.5px; color: var(--hz-muted); }
+.hz-recp-ins-name { font-size: 13px; font-weight: 700; color: var(--hz-text); }
+.hz-recp-ins-count { font-size: 11.5px; color: var(--hz-muted); }
 .hz-recp-ins-count b { color: var(--hz-navy); font-variant-numeric: tabular-nums; }
 
 @media (max-width: 640px) {
@@ -126,19 +139,19 @@
 .hz-kwivuza-strip {
   display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;   /* 2026-10-11: moved to the right side */
   padding: 6px 24px; background: var(--hz-gray-bg); border-bottom: 1px solid var(--hz-border);
-  font-size: 12px;
+  font-size: 11px;
 }
 .hz-kwivuza-strip label { color: var(--hz-muted); font-weight: 600; margin: 0; }
 .hz-kwivuza-strip-input {
   height: 28px; border: 1px solid var(--hz-border); border-radius: 8px; padding: 0 9px;
-  font: inherit; font-size: 12px; color: var(--hz-text); background: #fff; width: 140px;
+  font: inherit; font-size: 11px; color: var(--hz-text); background: #fff; width: 140px;
 }
 .hz-kwivuza-strip-input:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); outline: 0; }
 
 /* ---------- error banner (was a bare .alert.alert-danger) ---------- */
 .hz-recp-error {
   margin-top: 14px; background: var(--hz-danger-bg); color: var(--hz-danger);
-  border-left: 4px solid var(--hz-danger); border-radius: 6px; padding: 10px 14px; font-size: 13px;
+  border-left: 4px solid var(--hz-danger); border-radius: 6px; padding: 10px 14px; font-size: 12px;
 }
 
 /* =========================================================================
@@ -162,7 +175,7 @@
 /* ---------- tables (§3.12, report density): no zebra, dividers only ---------- */
 .hz-app .tab-content table.table,
 .hz-modal-body table.table {
-  font-size: 13px !important;              /* list_patients.php sets an inline 14px */
+  font-size: 12px !important;              /* list_patients.php sets an inline 14px */
   color: var(--hz-text);
   background: #fff;
   border-color: var(--hz-border);
@@ -182,7 +195,7 @@
 .hz-modal-body table.table thead th {
   background: var(--hz-gray-bg);
   color: #7b8494;
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .6px;
@@ -201,7 +214,7 @@
 .hz-modal-body table.table .form-control,
 .hz-modal-body table.table .form-select,
 .hz-modal-body table.table select {
-  height: 30px; min-height: 30px; padding: 3px 8px; font-size: 12.5px;
+  height: 30px; min-height: 30px; padding: 3px 8px; font-size: 11.5px;
 }
 .hz-app .tab-content table.table select,
 .hz-modal-body table.table select { min-width: 120px; }
@@ -216,15 +229,15 @@
 /* ---------- buttons (§3.6) ---------- */
 .hz-app .tab-content .btn,
 .hz-modal-body .btn {
-  border-radius: 8px; font-size: 13px; font-weight: 500; line-height: 1.2; padding: 7px 12px;
+  border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 1.2; padding: 7px 12px;
   box-shadow: none;
 }
 .hz-app .tab-content .btn-sm,
-.hz-modal-body .btn-sm { font-size: 12px; padding: 5px 9px; }
+.hz-modal-body .btn-sm { font-size: 11px; padding: 5px 9px; }
 .hz-app .tab-content .btn.h6,
 .hz-modal-body .btn.h6 { margin-bottom: 0; }   /* legacy "h6" class on row buttons: no heading size/margin */
 .hz-app .tab-content .btn-sm.h6,
-.hz-modal-body .btn-sm.h6 { font-size: 12px; }
+.hz-modal-body .btn-sm.h6 { font-size: 11px; }
 .hz-app .tab-content .btn:focus-visible,
 .hz-modal-body .btn:focus-visible { outline: 2px solid var(--hz-primary); outline-offset: 2px; box-shadow: none; }
 .hz-app .tab-content .btn:disabled, .hz-modal-body .btn:disabled { opacity: .45; }
@@ -271,7 +284,7 @@
 /* ---------- badges (§3.14): tinted pills, colour + word ---------- */
 .hz-app .tab-content .badge, .hz-modal-body .badge {
   display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
-  font-size: 11.5px; font-weight: 600; line-height: 1.6;
+  font-size: 10.5px; font-weight: 600; line-height: 1.6;
 }
 .hz-app .tab-content .badge.bg-success, .hz-modal-body .badge.bg-success { background: var(--hz-success-bg) !important; color: #1e7d38 !important; }
 .hz-app .tab-content .badge.bg-danger,  .hz-modal-body .badge.bg-danger  { background: var(--hz-danger-bg) !important;  color: var(--hz-danger) !important; }
@@ -292,7 +305,7 @@
 .hz-app .tab-content .card-header, .hz-modal-body .card-header {
   background: var(--hz-gray-bg);
   border-bottom: 1px solid var(--hz-border);
-  font-size: 13.5px; font-weight: 700; color: var(--hz-navy);
+  font-size: 12.5px; font-weight: 700; color: var(--hz-navy);
 }
 .hz-app .tab-content .border-info, .hz-modal-body .border-info,
 .hz-app .tab-content .border-primary, .hz-modal-body .border-primary { border-color: var(--hz-border) !important; }
@@ -301,7 +314,7 @@
 .hz-modal-body h2:not([class*="hz-"]),
 .hz-modal-body h3:not([class*="hz-"]),
 .hz-modal-body h4:not([class*="hz-"]) {
-  font-size: 15px; font-weight: 700; color: var(--hz-navy); margin: 0 0 10px; line-height: 1.3;
+  font-size: 14px; font-weight: 700; color: var(--hz-navy); margin: 0 0 10px; line-height: 1.3;
 }
 
 /* ---------- forms (§3.10, legacy context: .form-control + the two overrides + focus ring) ---------- */
@@ -309,7 +322,7 @@
 .hz-app .tab-content .form-select,  .hz-modal-body .form-select {
   border-radius: 8px;
   border-color: var(--hz-border);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--hz-text);
 }
 .hz-app .tab-content .form-control:not(:disabled):not([readonly]),
@@ -326,14 +339,14 @@
 .hz-app .tab-content .form-label, .hz-modal-body .form-label,
 .hz-app .tab-content label {
   color: var(--hz-muted);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
   margin-bottom: 4px;
 }
 
 /* ---------- alerts (§3.16): inline contextual notice, left accent bar ---------- */
 .hz-app .tab-content .alert, .hz-modal-body .alert {
-  border: 0; border-left: 4px solid; border-radius: 6px; padding: 8px 12px; font-size: 13px;
+  border: 0; border-left: 4px solid; border-radius: 6px; padding: 8px 12px; font-size: 12px;
 }
 .hz-app .tab-content .alert-info, .hz-modal-body .alert-info,
 .hz-app .tab-content .alert-primary, .hz-modal-body .alert-primary { background: var(--hz-info-bg); border-left-color: var(--hz-primary); color: var(--hz-text); }
@@ -386,7 +399,7 @@
 /* ---------- patient list pager (11 Oct 2026) ----------
    The bar under Worklist > Existing Patients: "Showing a-b of N", page buttons, rows per page.
    Drawn by app/views/js/list_patient.js (#patientsPager). Tokens only. */
-.hz-pg { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; padding: 12px 2px 2px; font-size: 13px; color: var(--hz-muted, #6B7280); }
+.hz-pg { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; padding: 12px 2px 2px; font-size: 12px; color: var(--hz-muted, #6B7280); }
 .hz-pg[hidden] { display: none; }
 .hz-pg-info b { color: var(--hz-text, #1F2A37); font-weight: 700; }
 .hz-pg-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }

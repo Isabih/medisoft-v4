@@ -384,6 +384,12 @@ document.addEventListener("DOMContentLoaded", function () {
       // Fully covered
       percentageLabel.textContent = "Percentage";
       setPercentageOptions([100], 100);
+    } else if (insurance.value === "GBV") {
+      // GBV pays every insured item: the patient's share of insured lines is 0%
+      // (only not-insured items are billed to the patient)
+      percentageLabel.textContent = "Percentage";
+      setPercentageOptions([0], 0);
+      insuranceNumber.placeholder = "Card Nº";
     } else if (insurance.value === "prive") {
       // Fully covered
       percentageLabel.textContent = "Percentage";

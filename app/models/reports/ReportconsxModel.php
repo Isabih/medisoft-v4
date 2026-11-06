@@ -312,7 +312,7 @@ class ReportconsxModel
             1=>'OPD ADULTS',2=>'CPN',3=>'OPTHALMOLOGY',4=>'PF',
             5=>'Maternity',6=>'ARV',7=>'OPD KIDS',8=>'SURGERY',
             9=>'DENTISTRY',10=>'NCDs',11=>'MENTAL HEALTH',
-            12=>'BABYL',13=>'EMERGENCY',14=>'ECHOGRAPHY',15=>'PHYSIOTHERAPY'
+            12=>'BABYL',13=>'EMERGENCY',14=>'ECHOGRAPHY',15=>'PHYSIOTHERAPY',19=>'ASRH'
         ];
 
         foreach ($clients as $key => $row) {

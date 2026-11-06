@@ -1,0 +1,43 @@
+/* care/css/pay-panel.css: styles of care/js/pay-panel.js (the payment panel under the invoice on the NCD and
+   other-service consultation pages). Self-contained: these pages use Bootstrap, not the HEARTS shell. */
+.hzp { margin-top: 18px; background: #fff; border: 1px solid #d9dee6; border-radius: 10px; overflow: hidden; font-size: 13px; color: #1f2a37; max-width: 520px; }
+.hzp-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #1b3b6f; color: #fff; }
+.hzp-head h4 { margin: 0; font-size: 14px; font-weight: 700; color: #fff; }
+.hzp-chip { margin-left: auto; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,.16); color: #fff; }
+.hzp-chip.is-due { background: #fff3cd; color: #7c3d00; }
+.hzp-chip.is-paid { background: #d9f3e0; color: #1e6b32; }
+.hzp-link { border: 0; background: none; color: #cfe0ff; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 0; }
+.hzp-body { padding: 12px 14px 14px; }
+.hzp-led { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.hzp-led td { padding: 5px 0; border-bottom: 1px solid #edf0f4; color: #4b5563; }
+.hzp-led td:last-child { text-align: right; font-variant-numeric: tabular-nums; color: #1f2a37; }
+.hzp-led em { font-size: 11px; color: #7c3d00; font-style: normal; margin-left: 4px; }
+.hzp-led tr.is-due td { border-top: 2px solid #1b3b6f; border-bottom: 0; padding-top: 9px; font-weight: 700; color: #1b3b6f; font-size: 15px; }
+.hzp-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.hzp-seg button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 9px 6px; background: #fff; border: 1px solid #cfd6df; border-radius: 9px; cursor: pointer; color: #1f2a37; }
+.hzp-seg button small { font-size: 10.5px; color: #6b7280; }
+.hzp-seg button.is-on { border: 2px solid #2c7be5; background: #e1ecf9; color: #1b5db8; padding: 8px 5px; }
+.hzp-box[hidden] { display: none; }
+.hzp-box label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 600; color: #6b7280; }
+.hzp-box input { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #cfd6df; border-radius: 8px; font-size: 14px; }
+.hzp-box input:focus { outline: none; border-color: #2c7be5; box-shadow: 0 0 0 3px #e1ecf9; }
+.hzp-note { display: block; margin-top: 6px; font-size: 11.5px; line-height: 1.45; color: #6b7280; }
+.hzp-err { margin: 8px 0 0; font-size: 12px; color: #c62828; }
+.hzp-err:empty { display: none; }
+.hzp-btn { display: inline-block; text-align: center; padding: 8px 14px; border: 1px solid #cfd6df; border-radius: 8px; background: #fff; color: #1f2a37; font-size: 13px; text-decoration: none; cursor: pointer; }
+.hzp-btn.is-primary { background: #2c7be5; border-color: #2c7be5; color: #fff; font-weight: 700; }
+.hzp-btn:disabled { opacity: .6; cursor: default; }
+.hzp-wide { display: block; width: 100%; margin-top: 10px; height: 40px; line-height: 22px; }
+.hzp-ok, .hzp-none, .hzp-fail, .hzp-warn { border-radius: 9px; padding: 11px 12px; line-height: 1.5; }
+.hzp-ok b, .hzp-fail b, .hzp-warn b { display: block; font-size: 13px; margin-bottom: 2px; }
+.hzp-ok span, .hzp-fail span, .hzp-warn span { display: block; }
+.hzp-ok { background: #e6f5eb; color: #1e6b32; }
+.hzp-none { background: #e9edf2; color: #6b7280; }
+.hzp-fail { background: #fdecec; color: #c62828; }
+.hzp-fail .hzp-btn { margin-top: 9px; }
+.hzp-warn { background: #fef3e2; border: 1px solid #f0dcb8; color: #7c3d00; }
+.hzp-two { display: flex; gap: 8px; margin-top: 10px; }
+.hzp-two .hzp-btn { flex: 1; }
+.hzp .hzp-rules { margin-top: 12px; padding: 0; border: 0; background: none; font-size: 12px; color: #6b7280; }
+.hzp .hzp-rules summary { padding: 0; font-size: 12px; font-weight: 600; color: #6b7280; cursor: pointer; }
+.hzp-rules ul { margin: 6px 0 0; padding-left: 16px; line-height: 1.5; }

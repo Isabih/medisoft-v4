@@ -1,6 +1,9 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+/* A JSON API must not print PHP warnings: on a newer PHP (Ubuntu) one stray notice in front of the JSON makes the
+   browser fail to read the answer even though the order was saved ("Failed to submit drug order"). Log them instead. */
+ini_set('display_errors', 0);
+ini_set('display_startup_errors', 0);
+ini_set('log_errors', 1);
 error_reporting(E_ALL);
 
 require_once __DIR__ . '/../models/Orders.php';
@@ -91,6 +94,7 @@ class OrdersAPI
     $encounterResult = $this->ordersModel->insertEncounter($encounterData);
 
     if ($encounterResult['status'] !== 'success') {
+      $this->ordersModel->cancelFailedMedOrder($order_id);   // do not keep a billed line (and used stock) the user was told failed
       http_response_code(500);
       echo json_encode(["message" => "Encounter insert failed", "error" => $encounterResult['message']]);
       return;
@@ -110,6 +114,7 @@ class OrdersAPI
     $posoResult = $this->ordersModel->insertPosologie($posoData);
 
     if ($posoResult['status'] !== 'success') {
+      $this->ordersModel->cancelFailedMedOrder($order_id);   // same: undo the order and give the stock back
       http_response_code(500);
       echo json_encode(["message" => "Posologie insert failed", "error" => $posoResult['message']]);
       return;

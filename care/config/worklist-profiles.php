@@ -15,15 +15,46 @@
  * Reads/writes: nothing.
  */
 
-function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false): array
+function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false, bool $nutrition = false, bool $mental = false, bool $eye = false): array
 {
+    /* Nutrition (16 Oct 2026, PLANS/09-nutrition Phase 4): the adult queue, with weight and MUAC in the vitals
+       columns, age groups worded for a programme that is mostly children (an under-5 stays here: nutrition
+       visits open the nutrition page regardless of age), and 'extra' chips: arm, last degree, MUAC / oedema,
+       next RDV (api/nut_worklist_extra.php, read only). */
+    if ($nutrition && $adult) {
+        $p = hz_worklist_profile(false, false, true, $svcPretty);
+        $p['groups'] = [
+            ['k' => 'Under5', 'label' => 'Under 5',     'hint' => 'Children under 5 (WHO 2006 growth standards)'],
+            ['k' => 'Child',  'label' => '5 – 11',      'hint' => 'Child triage limits (WHO IITT, 5–12 year band)'],
+            ['k' => 'Adult',  'label' => '12 and over', 'hint' => 'Adult triage limits (WHO IITT, age 12 and over)'],
+        ];
+        $p['vitals'] = [['Wt', 'weight', 'kg'], ['MUAC', 'muac', ''], ['T', 'temp', '°'], ['SpO₂', 'spo2', '%'], ['HR', 'hr', '']];
+        return $p + ['extra' => 'api/nut_worklist_extra.php', 'extraLabel' => 'nutrition programme'];
+    }
     /* Dentistry (14 Oct 2026, PLANS/08-dental §6 phase 4): the adult profile unchanged (adult triage
        kept) + 'extra', a read-only endpoint whose per-patient chips (new / follow-up, next RDV) the
        worklist merges client-side, so api/worklist.php is untouched. */
+    /* Mental Health (service 11): adult triage kept. Chips come from a read-only endpoint.
+       Defaulter day counts are not applied. */
+    if ($mental && $adult) {
+        return hz_worklist_profile(false, false, true, $svcPretty) + [
+            'extra'         => 'api/mh_worklist_extra.php',
+            'extraLabel'    => 'mental health programme',
+            'programmePage' => 'mh-programme.php',
+        ];
+    }
     if ($dental && $adult) {
         return hz_worklist_profile(false, false, true, $svcPretty) + [
             'extra'      => 'api/dn_worklist_extra.php',
             'extraLabel' => 'dental follow-up',
+        ];
+    }
+    /* Primary eye care (service 3): adult triage kept. Chips: campaign, and the worst assessed
+       eye's distance-vision band once item 8 has an answer. Missing eyes are not inferred. */
+    if ($eye && $adult) {
+        return hz_worklist_profile(false, false, true, $svcPretty) + [
+            'extra'      => 'api/eye_worklist_extra.php',
+            'extraLabel' => 'eye care',
         ];
     }
     return $maternity ? [

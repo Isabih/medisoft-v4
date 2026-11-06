@@ -9,7 +9,7 @@
  * from an older, never-finished settings screen.
  *
  * Expects $hz_settings_page (set by the including page) to be 'overview',
- * 'insurance-billing', 'pf', 'ncd', 'etransfer' or 'hiv', used only to highlight
+ * 'insurance-billing', 'pf', 'ncd', 'etransfer', 'hiv', 'nutrition' or 'asrh', used only to highlight
  * the current item.
  * Links are relative to the page's <base> (the Medisoft root).
  */
@@ -31,6 +31,11 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
     <li>
       <a class="<?= $hz_settings_page === 'insurance-billing' ? 'active' : '' ?>" href="settings/insurance-billing.php">
         <i class="fas fa-shield-alt"></i> Insurance Billing
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'irembo' ? 'active' : '' ?>" href="settings/irembo.php">
+        <i class="fas fa-credit-card"></i> Irembo
       </a>
     </li>
   </ul>
@@ -55,6 +60,16 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
     <li>
       <a class="<?= $hz_settings_page === 'hiv' ? 'active' : '' ?>" href="settings/hiv_deployment.php">
         <i class="fas fa-ribbon"></i> HIV Care Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'nutrition' ? 'active' : '' ?>" href="settings/nutrition_deployment.php">
+        <i class="fas fa-apple-alt"></i> Nutrition Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'asrh' ? 'active' : '' ?>" href="settings/asrh_deployment.php">
+        <i class="fas fa-user-friends"></i> ASRH Deployment
       </a>
     </li>
   </ul>

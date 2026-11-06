@@ -47,6 +47,7 @@ $reports = [
     'irembo'   => ['Overview',        'Irembo',           'globe',     'journal/irembo_invoices.php',    'Invoices settled through Irembo'],
     'finder'   => ['Invoices & cash', 'Invoice finder',   'search',    'journal/invoice_finder.php',     'Look up an invoice by patient or number'],
     'souches'  => ['Invoices & cash', 'Souches',          'file',      'journal/souches_report.php',     'Receipt stubs issued by cashier'],
+    'historic' => ['Invoices & cash', 'Historic',         'clock',     'journal/receipt_history.php',    'All receipts of a patient, printable on one page'],
     'debts'    => ['Invoices & cash', 'Debts',            'alert',     'journal/debts.php',              'Patients with outstanding balances'],
     'analysis' => ['Audit',           'Analysis',         'activity',  'journal/analysis_report.php',    'Items not yet paid on a day — the manquant (loss)'],
     'deleted'  => ['Audit',           'Deleted items',    'trash',     'journal/deleted_report.php',     'Invoice lines removed, with who and when'],

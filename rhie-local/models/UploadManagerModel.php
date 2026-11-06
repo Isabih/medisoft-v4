@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../lib/RhieStatus.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
+require_once __DIR__ . '/../lib/RhieUploadDuration.php';
 
 /**
  * Read model for HIE Transfer Upload Manager (queues, counts, sync log).
@@ -54,6 +55,7 @@ final class UploadManagerModel
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        $timing = $this->getUploadDurationStats($from, $to);
 
         return [
             'total' => (int) ($row['total'] ?? 0),
@@ -61,7 +63,69 @@ final class UploadManagerModel
             'pending' => (int) ($row['pending'] ?? 0),
             'error' => (int) ($row['error'] ?? 0),
             'needs_resync' => (int) ($row['needs_resync'] ?? 0),
+            'avg_upload_minutes' => $timing['avg_minutes'],
+            'min_upload_minutes' => $timing['min_minutes'],
+            'max_upload_minutes' => $timing['max_minutes'],
+            'upload_duration_sample' => $timing['sample'],
+            'avg_upload_label' => $timing['avg_label'],
+            'min_upload_label' => $timing['min_label'],
+            'max_upload_label' => $timing['max_label'],
         ];
+    }
+
+    /**
+     * @return array{avg_minutes:?int,min_minutes:?int,max_minutes:?int,sample:int,avg_label:string,min_label:string,max_label:string}
+     */
+    private function getUploadDurationStats(?string $from, ?string $to): array
+    {
+        $where = ["ft.type = 'FULL_E_TRANSFER'", 'ft.rhie_status = ' . RhieStatus::UPLOADED];
+        $params = [];
+        $baseline = trim(RhieProcessingBaseline::onOrAfter('ft.date'));
+        if ($baseline !== '') {
+            $where[] = ltrim($baseline, ' AND');
+        }
+        if ($from !== null && $from !== '') {
+            $where[] = 'ft.date >= :from';
+            $params[':from'] = $from;
+        }
+        if ($to !== null && $to !== '') {
+            $where[] = 'ft.date <= :to';
+            $params[':to'] = $to;
+        }
+
+        $sql = "SELECT
+                    AVG(mins) AS avg_m,
+                    MIN(mins) AS min_m,
+                    MAX(mins) AS max_m,
+                    COUNT(*) AS sample
+                FROM (
+                    SELECT TIMESTAMPDIFF(MINUTE, r.referral_date, ft.rhie_uploaded_at) AS mins
+                    FROM encounter_main ft
+                    INNER JOIN referral r
+                        ON r.client_id = ft.client_id
+                       AND r.deleted = 0
+                       AND r.referral_date >= CONCAT(ft.date, ' 00:00:00')
+                       AND r.referral_date < DATE_ADD(ft.date, INTERVAL 1 DAY)
+                    WHERE " . implode(' AND ', $where) . "
+                      AND ft.rhie_uploaded_at IS NOT NULL
+                      AND ft.rhie_uploaded_at >= r.referral_date
+                ) t
+                WHERE mins IS NOT NULL";
+
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($params);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable $ignored) {
+            $row = [];
+        }
+
+        return RhieUploadDuration::summarizeStats([
+            'avg' => $row['avg_m'] ?? null,
+            'min' => $row['min_m'] ?? null,
+            'max' => $row['max_m'] ?? null,
+            'sample' => (int) ($row['sample'] ?? 0),
+        ]);
     }
 
     /**
@@ -249,6 +313,7 @@ final class UploadManagerModel
                     up.status AS upid_status,
                     p.beneficiary AS patient_name,
                     {$transferIdCol},
+                    r.referral_date,
                     r.id AS referral_id,
                     ve.encount_id AS parent_visit_id,
                     ve.rhie_status AS visit_rhie_status
@@ -279,6 +344,15 @@ final class UploadManagerModel
                 (int) $row['rhie_needs_resync']
             );
             $row['cause'] = $this->resolveCause($row);
+            $started = $row['referral_date'] ?? ($row['visit_date'] ? ((string) $row['visit_date'] . ' 00:00:00') : null);
+            $duration = RhieUploadDuration::fromTimestamps(
+                $started !== null ? (string) $started : null,
+                isset($row['rhie_uploaded_at']) ? (string) $row['rhie_uploaded_at'] : null,
+                (int) $row['rhie_status'] === RhieStatus::UPLOADED
+            );
+            $row['upload_minutes'] = $duration['minutes'];
+            $row['upload_duration_label'] = $duration['label'];
+            $row['upload_duration_state'] = $duration['state'];
         }
         unset($row);
 

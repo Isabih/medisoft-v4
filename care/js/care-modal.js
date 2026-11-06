@@ -1,11 +1,13 @@
 // Lives in care/js/ since 13 Sep 2026 (was pcmi/js/). Shared care modal for pcmi.php, pcmi-red.php, pcmi-yellow.php and, since 11 Sep
 // 2026, opd/opd-adult.php. Config comes from window.HZ_CARE.
 //
-// Five profiles, chosen by HZ.profile — 'imci' (default, the three PCIME pages), 'adult' (opd-adult.php),
-// 'anc' (cpn.php), 'maternity' (maternity.php), 'dental' (opd-adult.php for Dentistry, 14 Oct 2026).
+// Profiles, chosen by HZ.profile — 'imci' (default, the three PCIME pages), 'adult' (opd-adult.php),
+// 'anc' (cpn.php), 'maternity' (maternity.php), 'dental', 'nutrition', 'mental', 'inpatient', and 'eye'
+// (opd-adult.php for service 3). Eye assessment is kept in the step bar only when that button exists.
 // Optional profile hooks, all absent on the first four (so they behave exactly as before):
 // P.extend(ctx) adds steps after the shared ones exist · P.stepIcons · P.gateRange(total) ·
-// P.invoiceNote(line) · P.overviewRows(dl, none). Since 7 Oct 2026 (code quality pass) the profiles live in
+// P.invoiceNote(line) · P.overviewRows(dl, none) · P.bpOptionalUnder5 · P.referToNutrition (false hides the
+// Overview's "Refer to nutrition" action; 'nutrition' profile, 16 Oct 2026). Since 7 Oct 2026 (code quality pass) the profiles live in
 // js/care-profiles.js and the clinical limits in js/care-rules.js; both load before this file. Everything
 // that differs between the profiles is looked up through the P object; nothing else in this file tests
 // the profile.
@@ -156,11 +158,12 @@
        so this alone stops both a data-bs-toggle="tab" step and the Referral
        button, which opens its own modal instead of a tab pane - no separate
        click-interception needed for either case. */
-    var HZ_VITALS_GATE = false;   /* false = steps 3-10 open without vitals (2026-10-13) */
+    var HZ_VITALS_GATE = true;   /* true = steps 3-11 stay locked until vitals exist for the selected date */
     function applyVitalsGate() {
         var nav = document.getElementById('nav-tab'); if (!nav) return;
-        /* 2026-10-13 (requested): vital signs are NOT mandatory any more -- every step is open
-           whether or not vitals were recorded. Set HZ_VITALS_GATE = true to bring the old lock back. */
+        /* Vital signs are mandatory again (2026-10-27, requested): steps 3-11 are locked until
+           vitals are on record for the visit date on screen. Between 2026-10-13 and 2026-10-27
+           this was off; set HZ_VITALS_GATE = false to open every step regardless. */
         var unlocked = !HZ_VITALS_GATE || hzVitalsRecorded();
         nav.querySelectorAll('.nav-link.hz-tab-gate').forEach(function (b) {
             b.disabled = !unlocked;
@@ -177,6 +180,39 @@
         'ordersHospTable':       'nav-hospital',
         'ordersSecDiagTable':    'nav-sec-diag'
     };
+    /* The care-modal bar is the same 12 steps on every service. Tab 4 keeps the profile's own
+       assessment label (Screening, Dental Records, IMCI assessment, ANC record, Maternity record).
+       Medication, consumables and acts stay inside Treatment; a second diagnosis stays inside
+       Diagnosis. Any other top-level link (a service-specific step) is not shown. */
+    function enforceSharedTabs(nav) {
+        var order = [
+            'nav-overview-tab', 'nav-vital-sign-tab', 'nav-triage-tab'
+        ];
+        /* Eye assessment exists only when the eye profile added it. Other services have no such button. */
+        if (document.getElementById('nav-eye-assess-tab')) order.push('nav-eye-assess-tab');
+        order.push('nav-imci-tab', 'nav-consult-tab', 'nav-exam-tab', 'nav-diag-tab', 'nav-treat-tab', 'nav-hospital-tab');
+        var keep = {};
+        order.forEach(function (id) { keep[id] = 1; });
+        keep['nav-notes-tab'] = 1;
+        keep['nav-invoice-tab'] = 1;
+        if (!document.getElementById('v-GroupNameOutcomeDiv') && !document.getElementById('v-pills-outcome') && document.getElementById('nav-outcome-tab')) {
+            keep['nav-outcome-tab'] = 1;
+        }
+        function take(el) { if (el && el.parentNode === nav) nav.appendChild(el); }
+        order.forEach(function (id) { take(document.getElementById(id)); });
+        var ref = null;
+        nav.querySelectorAll('.nav-link').forEach(function (b) {
+            if (b.getAttribute('data-bs-target') === '#referralModal') ref = b;
+        });
+        take(ref);
+        take(document.getElementById('nav-notes-tab'));
+        take(document.getElementById('nav-invoice-tab'));
+        if (keep['nav-outcome-tab']) take(document.getElementById('nav-outcome-tab'));
+        nav.querySelectorAll('.nav-link').forEach(function (b) {
+            var isRef = b.getAttribute('data-bs-target') === '#referralModal';
+            if (!isRef && !keep[b.id || '']) b.hidden = true;
+        });
+    }
     function build() {
         var nav = document.getElementById('nav-tab');
         var content = document.getElementById('nav-tabContent');
@@ -279,6 +315,40 @@
             });
             var k = 0;
             pillsWrap.querySelectorAll('.nav-link:not([hidden]) .hz-step').forEach(function (st) { st.textContent = ++k; });
+            /* Pages without the OPD "Outcome result" screening pane (PCIME, ANC, maternity) used to get a
+               13th top-level Outcome tab, so Invoice was no longer step 12. The outcome block stays, as one
+               more section of the assessment step, and the care-modal bar stays the shared 12. */
+            if (!document.getElementById('v-GroupNameOutcomeDiv')) {
+                var pillNav = document.getElementById('v-pills-tab');
+                if (pillNav) {
+                var oSub = document.createElement('button');
+                oSub.type = 'button'; oSub.id = 'v-pills-outcome-tab'; oSub.className = 'nav-link mb-1';
+                oSub.setAttribute('data-bs-toggle', 'pill'); oSub.setAttribute('data-bs-target', '#v-pills-outcome');
+                oSub.setAttribute('role', 'tab');
+                oSub.innerHTML = '<span class="hz-step"></span> Outcome';
+                pillNav.appendChild(oSub);
+                var oSubPane = document.createElement('div');
+                oSubPane.id = 'v-pills-outcome'; oSubPane.className = 'tab-pane fade'; oSubPane.setAttribute('role', 'tabpanel');
+                var outcomeNode = document.querySelector('.hz-outcome');
+                if (outcomeNode) oSubPane.appendChild(outcomeNode);
+                else if (P.outcomePane) P.outcomePane(oSubPane);
+                var referEarly = document.getElementById('ordersreferTable');
+                if (referEarly) {
+                    var rcEarly = document.createElement('div');
+                    rcEarly.className = 'hz-orders hz-orders-refer';
+                    rcEarly.innerHTML = '<div class="hz-orders-title">Referrals this visit</div>';
+                    rcEarly.appendChild(referEarly);
+                    oSubPane.appendChild(rcEarly);
+                }
+                pillsContent.appendChild(oSubPane);
+                if (HZ.imciSections) HZ.imciSections['v-pills-outcome-tab'] = ['Outcome', 'Result of this visit'];
+                oSub.addEventListener('click', function () {
+                    var step = document.getElementById('nav-imci-tab');
+                    if (step && !step.classList.contains('active')) step.click();
+                });
+                var stO = oSub.querySelector('.hz-step'); if (stO) stO.textContent = String(++k);
+                }
+            }
             hzImciPolish(pillsWrap, pillsContent);
         }
         // move each order list under its step
@@ -293,12 +363,10 @@
             pane.appendChild(card);
         });
         hzNotesStep(nav, content);
-        // Outcome (A/H/R/C/D). Ported 2026-10-11 from medisoftn (2026-09-23, "Move the step 12 in screening"):
-        // when the host page has a Screening "Outcome result" pane (v-GroupNameOutcomeDiv - only
-        // opd/opd-adult.php does), the outcome block already lives there, so NO separate top-level
-        // Outcome step is built, and the "Referrals this visit" list joins it in that pane. Every other
-        // page (PCIME, CPN, maternity...) has no such pane and keeps the original last-step Outcome below,
-        // unchanged.
+        // Outcome (A/H/R/C/D). On opd-adult.php it already lives in the Screening pane
+        // (v-GroupNameOutcomeDiv). On PCIME, ANC and maternity it was folded into the assessment
+        // sub-navigation above (v-pills-outcome) so it is not a 13th care-modal tab. A page with
+        // neither still gets the original top-level Outcome step.
         var outcomeHome = document.getElementById('v-GroupNameOutcomeDiv');
         if (outcomeHome) {
             var referHome = document.getElementById('ordersreferTable');
@@ -309,7 +377,7 @@
                 rcHome.appendChild(referHome);
                 outcomeHome.appendChild(rcHome);
             }
-        } else {
+        } else if (!document.getElementById('v-pills-outcome')) {
         // last step: outcome (A/H/R/C/D) moved from the page + referral list
             var outcome = document.querySelector('.hz-outcome');
             var oBtn = document.createElement('button');
@@ -362,11 +430,12 @@
         hzVitalsPanel();
         hzInvoiceStep(nav, content);
         hzOverviewStep(nav, content);
-        if (P.extend) P.extend({ nav: nav, content: content, esc: hzEsc });   // profile-specific steps (dental)
+        if (P.extend) P.extend({ nav: nav, content: content, esc: hzEsc });   // profile content inside the shared steps (dental records)
+        enforceSharedTabs(nav);
         // relabel + number the steps (text only) - after every step exists
         var n = 0;
         var gateTotal = nav.querySelectorAll('.nav-link:not([hidden])').length;
-        var gate = P.gateRange ? P.gateRange(gateTotal) : ((HZ.profile === 'adult' || HZ.profile === 'imci') ? [3, 10] : null);
+        var gate = P.gateRange ? P.gateRange(gateTotal) : ((HZ.profile === 'adult' || HZ.profile === 'imci') ? [3, 11] : null);
         nav.querySelectorAll('.nav-link:not([hidden])').forEach(function (b) {
             n++;
             var label = stepLabels[b.id] || (b.getAttribute('data-bs-target') === '#referralModal' ? 'Referral' : b.textContent.trim());
@@ -376,8 +445,8 @@
                their order already varies per service/profile (P.growth,
                imciFirst, etc.), and "3 to 10" is what the user sees on screen,
                so this stays correct automatically if the step count ever
-               changes. Steps 1-2 (Overview, Vital signs) and 11+ (Clinical
-               notes, Invoice) are deliberately left open. */
+               changes. Steps 1-2 (Overview, Vital signs) and the last one
+               (Invoice) are left open; Clinical notes (11) is gated since 2026-10-27. */
             if (gate && n >= gate[0] && n <= gate[1]) b.classList.add('hz-tab-gate');   // 2026-10-11: gated only on the OPD Adults + PCIME pages in this tree (the maternity/ANC steppers here differ - not verified)
         });
         applyVitalsGate();
@@ -578,7 +647,7 @@
             if (!recheck()) { setState('Fix the values in red', 'is-bad'); return; }
             var need = [2, 3, 27, 28, 29, 20, 30];
             var under5 = (ageYears !== null && ageYears < 5);
-            if (!(HZ.service === 7 && under5)) need = need.concat([11, 12]);
+            if (!((HZ.service === 7 || P.bpOptionalUnder5) && under5)) need = need.concat([11, 12]);   // nutrition profile: as PCIME (16 Oct 2026)
             var vals = [], missing = [];
             need.forEach(function (id) {
                 var inp = grid.querySelector('[data-vital-id="' + id + '"]');
@@ -879,8 +948,8 @@
 
         var busy = false;
         function render() {
-            fetch(base_url + '../app/api/make_receipt.php?client_id=' + encodeURIComponent(HZ.clientId) +
-                  '&date=' + encodeURIComponent(HZ.date) + '&insu=' + encodeURIComponent(HZ.insurance) + '&all=1')   // all=1: settled lines stay listed after payment (28 Sep)
+            fetch(base_url + '../app/api/pay_visit.php?action=quote&client_id=' + encodeURIComponent(HZ.clientId) +
+                  '&date=' + encodeURIComponent(HZ.date) + '&all=1', { credentials: 'same-origin' })   // all=1: settled lines stay listed after payment (28 Sep)
               .then(function (r) { return r.json(); })
               .then(function (d) {
                 if (!d || d.status !== 'success') throw new Error('bad');
@@ -888,18 +957,17 @@
                 var non = Array.isArray(d.orders_not_insured) ? d.orders_not_insured : [];
                 var amb = Array.isArray(d.orders_ambulance) ? d.orders_ambulance : [];
                 var n = ins.length + non.length + amb.length;
+                /* the 0 Frw ticket already on the visit is shown once, as the ticket line below (paying raises it) */
+                if (d.pay && d.pay.ticket_pending && d.pay.ticket_zero_order) non = non.filter(function (o) { return !(o.type === 'TM' && Number(o.unityp) === 0); });
                 var paid = !!d.paid;
                 var due = Number(d.total_global);
 
-                var payBox;
-                if (!n) payBox = '<div class="hz-inv-paynone">Nothing billed yet, so there is nothing to pay.</div>';
-                else if (paid) payBox = '<div class="hz-inv-paid"><b>Settled</b><span>These lines are closed and can no longer be edited.</span></div>';
-                else payBox = '<div class="hz-inv-pay" id="hzInvPay">' +
-                        '<button type="button" class="hz-btn hz-btn-primary hz-inv-paybtn" id="hzInvPayBtn">' +
-                          '<i class="fas fa-money-bill-alt"></i> Pay ' + hzFr(due) + ' Frw</button>' +
-                        '<span class="hz-inv-payhint">Issues the receipt for the whole visit.</span></div>';
+                var payBox = payPanel(d, n);
 
-                var tot = Number(d.total_insured || 0) + Number(d.total_not_insured || 0) + Number(d.tm_ambulance || 0);
+                /* the hidden 0 Frw ticket is still charged: it is counted in the patient's share so the rows add up to the amount due */
+                var hid = (d.pay && d.pay.ticket_pending && d.pay.ticket_zero_order) ? Number(d.pay.ticket_amount || 0) : 0;
+                var famTot = Number(d.total_not_insured || 0) + hid;
+                var tot = Number(d.total_insured || 0) + famTot + Number(d.tm_ambulance || 0);
                 var pc = function (v) { return tot > 0 ? (Number(v || 0) / tot * 100).toFixed(1) : 0; };
                 var line = function (o, key, who) {
                     return '<tr class="is-' + who + '"><td class="hz-inv-n">' + esc(o.item_name) + (P.invoiceNote ? P.invoiceNote(o) : '') +
@@ -909,7 +977,7 @@
                 };
                 var section = function (title, arr, key, who) {
                     if (!arr.length) return '';
-                    var sub = arr.reduce(function (a, o) { return a + Number(o[key] || 0); }, 0);
+                    var sub = arr.reduce(function (a, o) { return a + Number(o[key] || 0); }, 0) + (who === 'fam' ? hid : 0);
                     return '<tr class="hz-inv-sec"><td colspan="2">' + title + '</td><td class="hz-inv-a">' + hzFr(sub) + '</td></tr>' +
                            arr.map(function (o) { return line(o, key, who); }).join('');
                 };
@@ -934,6 +1002,7 @@
                         (n ? '<table class="hz-inv-t"><tbody>' +
                               section('Covered by ' + (d.insu ? esc(d.insu) : 'insurance'), ins, 'line_total_insured', 'ins') +
                               section('Paid by the patient', non, 'line_total_not_insured', 'fam') +
+                              ticketRow(d) +
                               section('Ambulance', amb, 'line_total_ambulance', 'amb') +
                              '</tbody></table>'
                            : '<div class="hz-inv-empty">Nothing has been billed on this visit yet.</div>') +
@@ -942,13 +1011,13 @@
                     '<aside class="hz-inv-side">' +
                       (n ? '<div class="hz-inv-split" title="Share of this visit">' +
                             '<span class="is-ins" style="width:' + pc(d.total_insured) + '%"></span>' +
-                            '<span class="is-fam" style="width:' + pc(d.total_not_insured) + '%"></span>' +
+                            '<span class="is-fam" style="width:' + pc(famTot) + '%"></span>' +
                             (Number(d.tm_ambulance) ? '<span class="is-amb" style="width:' + pc(d.tm_ambulance) + '%"></span>' : '') +
                            '</div>' +
                            '<table class="hz-inv-led"><tbody>' +
                             foot('Insurance', d.total_insured) +
-                            foot('Patient', d.total_not_insured) +
-                            foot('Ticket mod\u00e9rateur', d.total_tm) +
+                            foot('Patient', famTot) +
+                            (d.pay && d.pay.ticket_zero_order ? '' : foot('Ticket mod\u00e9rateur', d.total_tm)) +   /* a 0 Frw ticket is already on the visit: no ticket row (the amount due still includes it) */
                             (Number(d.tm_ambulance) ? foot('Ambulance', d.tm_ambulance) : '') +
                             foot('Due today', d.total_global, 'hz-inv-duerow') +
                            '</tbody></table>'
@@ -957,18 +1026,7 @@
                     '</aside>' +
                   '</div>';
 
-                /* Never offer to settle an amount we could not read. A blank or NaN
-                   total would render "Issue the receipt for  Frw?" -- a confirmable
-                   payment with no figure. Disable it and say why instead. */
-                var pb = document.getElementById('hzInvPayBtn');
-                if (pb) {
-                    if (due === null || due === undefined || isNaN(due)) {
-                        pb.disabled = true;
-                        pb.title = 'The amount due could not be read, so no receipt can be issued from here.';
-                    } else {
-                        pb.addEventListener('click', function () { confirmPay(due); });
-                    }
-                }
+                wirePay(d);
               })
               .catch(function () {
                 pane.querySelector('.hz-ov-sheet').innerHTML =
@@ -977,48 +1035,171 @@
               });
         }
 
-        function confirmPay(due) {
+        /* ---- Payment panel: Cash or Irembo. Amounts and rules come from app/api/pay_visit.php (the server decides
+           what is due: insurance, category, MUSA percentage / ticket modérateur, ambulance); nothing here sets a price. ---- */
+        var pmMethod = 'CASH';
+        try { var savedM = localStorage.getItem('hzPmMethod'); if (savedM === 'CASH' || savedM === 'IREMBO') pmMethod = savedM; } catch (e) {}
+
+        function ticketRow(d) {
+            var p = d.pay || {};
+            if (!p.ticket_pending) return '';
+            if (p.ticket_zero_order) return '';   /* a 0 Frw ticket is already on the visit: no extra ticket line is shown (the ledger still counts it) */
+            return '<tr class="hz-inv-sec"><td colspan="2">Ticket modérateur</td><td class="hz-inv-a">' + hzFr(p.ticket_amount) + '</td></tr>' +
+                   '<tr class="is-fam"><td class="hz-inv-n">TM-' + esc(p.insu) + '<em>added when you pay</em></td>' +
+                   '<td class="hz-inv-q">1 × ' + hzFr(p.ticket_amount) + '</td><td class="hz-inv-a">' + hzFr(p.ticket_amount) + '</td></tr>';
+        }
+
+        function payPanel(d, n) {
+            var p = d.pay || {};
+            if (!n) return '<div class="hz-inv-paynone">Nothing billed yet, so there is nothing to pay.</div>';
+            if (d.paid) {
+                var r = d.last_receipt;
+                return '<div class="hz-inv-paid"><b>Settled' + (r ? ' · receipt ' + esc(r.receipt_id) : '') + '</b><span>' +
+                       (r ? 'Paid ' + (r.method === 'IREMBO' ? 'with Irembo' + (r.invoice ? ' (invoice ' + esc(r.invoice) + ')' : '') : 'in cash') + '. ' : '') +
+                       'These lines are closed and can no longer be edited.</span></div>' +
+                       (r ? '<a class="hz-btn hz-pm-print" target="_blank" rel="noopener" href="' + base_url + '../journal/receipt_copy.php?receipt=' +
+                            encodeURIComponent(r.receipt_id) + '&client_id=' + encodeURIComponent(HZ.clientId) + '"><i class="fas fa-print"></i> Print receipt</a>' : '');
+            }
+            if (!p.can_pay) return '<div class="hz-inv-paynone">' + esc(p.reason || 'This visit cannot be paid from here.') + '</div>';
+            var due = Number(p.due);
+            return '<div class="hz-pm" id="hzInvPay">' +
+                '<div class="hz-pm-seg" role="group" aria-label="Payment method">' +
+                  '<button type="button" data-m="CASH" class="' + (pmMethod === 'CASH' ? 'is-on' : '') + '"><i class="fas fa-money-bill-wave"></i><b>Cash</b></button>' +
+                  '<button type="button" data-m="IREMBO" class="' + (pmMethod === 'IREMBO' ? 'is-on' : '') + '"><i class="fas fa-mobile-alt"></i><b>Irembo</b></button></div>' +
+                /* Cash box (amount received / change) hidden (2026-11-01): the receipt is issued for the amount due. */
+                '<div class="hz-pm-box" data-for="IREMBO"' + (pmMethod === 'IREMBO' ? '' : ' hidden') + '>' +
+                  /* Payer phone field hidden (2026-11-01): pay_visit.php uses the patient's phone from the record, else a default. */
+                  '<span class="hz-pm-note">The Irembo window opens. The receipt is issued once Irembo confirms the payment.</span></div>' +
+                '<p class="hz-pm-err" id="hzPmErr" role="alert"></p>' +
+                '<button type="button" class="hz-btn hz-btn-primary hz-inv-paybtn" id="hzPmGo"></button>' +
+                '<details class="hz-pm-rules"><summary>How this amount is calculated</summary><ul>' +
+                  (p.rules || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' +
+              '</div>';
+        }
+
+        function wirePay(d) {
+            var box = document.getElementById('hzInvPay'); if (!box) return;
+            var p = d.pay, due = Number(p.due);
+            var go = document.getElementById('hzPmGo'), err = document.getElementById('hzPmErr');
+            if (due === null || due === undefined || isNaN(due)) { go.disabled = true; go.textContent = 'The amount due could not be read'; return; }   // no figure, no receipt
+            function refresh() {
+                [].forEach.call(box.querySelectorAll('.hz-pm-seg button'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-m') === pmMethod); });
+                [].forEach.call(box.querySelectorAll('.hz-pm-box'), function (x) { x.hidden = x.getAttribute('data-for') !== pmMethod; });
+                err.textContent = '';
+                go.innerHTML = pmMethod === 'CASH'
+                    ? '<i class="fas fa-receipt"></i> Receive ' + hzFr(due) + ' Frw, issue receipt'
+                    : '<i class="fas fa-credit-card"></i> Pay ' + hzFr(due) + ' Frw with Irembo';
+            }
+            [].forEach.call(box.querySelectorAll('.hz-pm-seg button'), function (b) {
+                b.addEventListener('click', function () {
+                    pmMethod = b.getAttribute('data-m');
+                    try { localStorage.setItem('hzPmMethod', pmMethod); } catch (e) {}
+                    refresh();
+                });
+            });
+            go.addEventListener('click', function () {
+                if (pmMethod === 'CASH') {
+                    confirmPay({ method: 'CASH' }, due, p);
+                } else {
+                    if (Math.round(due) <= 0) { err.textContent = 'The amount due is 0 Frw, so there is nothing to pay by Irembo. Use Cash to close the visit.'; return; }
+                    confirmPay({ method: 'IREMBO' }, due, p);
+                }
+            });
+            refresh();
+        }
+
+        function confirmPay(pay, due, p) {
             var box = document.getElementById('hzInvPay'); if (!box || busy) return;
-            if (due === null || due === undefined || isNaN(due)) return;   // no figure, no receipt
+            var how = pay.method === 'CASH' ? 'in cash' : 'with Irembo';
             box.innerHTML =
-              '<div class="hz-inv-confirm"><b>Issue the receipt for ' + hzFr(due) + ' Frw?</b>' +
-              '<span>Every line billed today is marked as settled and can no longer be edited or removed.</span>' +
+              '<div class="hz-inv-confirm"><b>Issue the receipt for ' + hzFr(due) + ' Frw paid ' + how + '?</b>' +
+              '<span>' + (p.ticket_pending ? 'The ' + hzFr(p.ticket_amount) + ' Frw ticket modérateur is added to the visit. ' : '') +
+              (pay.method === 'IREMBO' ? 'The Irembo window opens next; the lines are settled only after Irembo confirms.' :
+                                          'Every line billed today is marked as settled and can no longer be edited or removed.') + '</span>' +
               '<div class="hz-inv-cbtns"><button type="button" class="hz-btn" id="hzInvNo">Cancel</button>' +
               '<button type="button" class="hz-btn hz-btn-primary" id="hzInvYes">Confirm payment</button></div></div>';
             document.getElementById('hzInvNo').addEventListener('click', render);
-            document.getElementById('hzInvYes').addEventListener('click', function () { doPay(this); });
+            document.getElementById('hzInvYes').addEventListener('click', function () { doPay(this, pay); });
         }
-        function doPay(el) {
+
+        function payFailed(msg) {
+            busy = false;
+            var box = document.getElementById('hzInvPay');
+            if (box) {
+                box.innerHTML = '<div class="hz-inv-fail"><b>Not paid</b><span>' + esc(msg) + '</span>' +
+                                '<button type="button" class="hz-btn" id="hzInvBack">Back</button></div>';
+                document.getElementById('hzInvBack').addEventListener('click', render);
+            }
+        }
+        function paidOk(title, text) {
+            busy = false;
+            var box = document.getElementById('hzInvPay');
+            if (box) box.innerHTML = '<div class="hz-inv-paid"><b>' + esc(title) + '</b><span>' + esc(text) + '</span></div>';
+            setTimeout(render, 900);
+        }
+
+        function doPay(el, pay) {
             if (busy) return; busy = true;
-            el.disabled = true; el.innerHTML = 'Issuing receipt…';
-            fetch(base_url + '../app/api/insert_receipt.php', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ client_id: '' + HZ.clientId + '', receipt_date: '' + HZ.date + '', all: 1 })
+            el.disabled = true; el.innerHTML = pay.method === 'IREMBO' ? 'Creating the Irembo invoice…' : 'Issuing receipt…';
+            fetch(base_url + '../app/api/pay_visit.php', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+                body: JSON.stringify({ action: 'pay', client_id: '' + HZ.clientId + '', date: '' + HZ.date + '', service: HZ.service,
+                                       method: pay.method, received: pay.received, phone: pay.phone })
             })
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                busy = false;
-                var box = document.getElementById('hzInvPay');
-                if (res && res.status === 'success') {
-                    if (box) box.innerHTML = '<div class="hz-inv-paid"><b>Receipt ' + esc(res.receipt_id) + ' issued</b>' +
-                        '<span>' + esc(res.total_items) + ' line' + (res.total_items > 1 ? 's' : '') + ' settled.</span></div>';
-                    setTimeout(render, 900);
-                } else if (box) {
-                    box.innerHTML = '<div class="hz-inv-fail"><b>Not paid</b><span>' +
-                        esc((res && res.message) || 'The server did not confirm the payment.') + '</span>' +
-                        '<button type="button" class="hz-btn" id="hzInvBack">Back</button></div>';
-                    document.getElementById('hzInvBack').addEventListener('click', render);
+                if (!res || res.status !== 'success') { payFailed((res && res.message) || 'The server did not confirm the payment.'); return; }
+                if (pay.method === 'CASH') {
+                    paidOk('Receipt ' + res.receipt_id + ' issued',
+                           res.total_items + ' line' + (res.total_items > 1 ? 's' : '') + ' settled in cash' +
+                           (res.change > 0 ? ' · change ' + hzFr(res.change) + ' Frw' : '') + '.');
+                } else {
+                    openIrembo(res);
                 }
             })
-            .catch(function () {
-                busy = false;
-                var box = document.getElementById('hzInvPay');
-                if (box) box.innerHTML = '<div class="hz-inv-fail"><b>Not paid</b>' +
-                    '<span>The server could not be reached. Nothing was charged. Check with the cashier.</span>' +
-                    '<button type="button" class="hz-btn" id="hzInvBack">Back</button></div>';
-                var b = document.getElementById('hzInvBack'); if (b) b.addEventListener('click', render);
-            });
+            .catch(function () { payFailed('The server could not be reached. Nothing was charged. Check with the cashier.'); });
         }
+
+        /* Irembo: the invoice exists; show the Irembo window, and issue the receipt only when Irembo confirms. */
+        function openIrembo(res) {
+            var inv = res && res.irembo && res.irembo.invoiceNumber;
+            if (!inv) { payFailed('Irembo did not return an invoice number.'); return; }
+            var box = document.getElementById('hzInvPay');
+            if (box) box.innerHTML = '<div class="hz-inv-confirm"><b>Waiting for Irembo…</b><span>Invoice ' + esc(inv) + '. Complete the payment in the Irembo window.</span></div>';
+            fetch(base_url + '../app/api/irembo_public_settings.php', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (k) {
+                if (!k || k.status !== 'success' || !k.publicKey) throw new Error((k && k.message) || 'No Irembo public key is saved.');
+                return new Promise(function (resolve, reject) {
+                    if (window.IremboPay) return resolve(k.publicKey);
+                    var s = document.createElement('script');
+                    s.src = 'https://dashboard.irembopay.com/assets/payment/inline.js';
+                    s.onload = function () { resolve(k.publicKey); };
+                    s.onerror = function () { reject(new Error('The Irembo window could not be loaded. Check the internet connection.')); };
+                    document.head.appendChild(s);
+                });
+            })
+            .then(function (publicKey) {
+                IremboPay.initiate({
+                    publicKey: publicKey, invoiceNumber: inv, locale: IremboPay.locale.EN,
+                    callback: function (err) {
+                        if (err) { payFailed('The Irembo payment was not completed. Nothing is settled: try again, or choose Cash.'); return; }
+                        fetch(base_url + '../app/api/confirm_irembo_payment.php', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+                            body: JSON.stringify({ invoiceNumber: inv, client_id: HZ.clientId, date: HZ.date })
+                        })
+                        .then(function (r) { return r.json(); })
+                        .then(function (c) {
+                            if (c && c.status === 'success') paidOk('Receipt ' + c.receipt_id + ' issued', c.total_items + ' line' + (c.total_items > 1 ? 's' : '') + ' settled with Irembo.');
+                            else payFailed('Irembo took the payment but the receipt could not be issued: ' + ((c && c.message) || 'unknown error') + '. Tell the cashier before the patient leaves.');
+                        })
+                        .catch(function () { payFailed('Irembo took the payment but the receipt could not be issued (server not reached). Tell the cashier before the patient leaves.'); });
+                    }
+                });
+            })
+            .catch(function (e) { payFailed(e && e.message ? e.message : 'Irembo could not be started.'); });
+        }
+
         btn.addEventListener('click', render);
         render();
     }
@@ -1060,9 +1241,10 @@
             var comps = cw ? [].slice.call(cw.querySelectorAll('.badge')).map(function (b) { return b.textContent.trim(); })
                                .filter(function (t) { return t && t !== '×' && t !== 'No plaintes'; }) : null;
             // IMCI findings: every ticked box in the assessment, by its own label
-            var imci = [], imciPane = document.getElementById('v-pills-tabContent');
+            var imci = [], imciPane = document.getElementById('nav-imci') || document.getElementById('v-pills-tabContent');
             if (imciPane) {
                 imciPane.querySelectorAll('input[type=checkbox]:checked, input[type=radio]:checked').forEach(function (el) {
+                    if (el.hasAttribute('data-dn-field')) return;   /* dental fields have their own overview rows */
                     var lab = el.id ? imciPane.querySelector('label[for="' + el.id + '"]') : null;
                     /* data-hz names the finding with its group ("TB: presumptive") where the
                        label alone ("Positif") would be meaningless in a summary line */
@@ -1089,7 +1271,7 @@
             var grand = known.length ? known.reduce(function (a, b) { return a + b; }, 0) : null;
             var dx = listOf('diag-data', 'ordersDiagTable'), dx2 = listOf('secdiag-data', 'ordersSecDiagTable');
             var notes = document.querySelectorAll('#nav-notes tbody tr').length;
-            var outcome = P.outcomeOf ? P.outcomeOf() : [].slice.call(document.querySelectorAll('#nav-outcome input[type=checkbox]:checked, #nav-outcome input[type=radio]:checked, #v-GroupNameOutcomeDiv input[name="outcome_selection"]:checked'))
+            var outcome = P.outcomeOf ? P.outcomeOf() : [].slice.call(document.querySelectorAll('#nav-outcome input[type=checkbox]:checked, #nav-outcome input[type=radio]:checked, #v-GroupNameOutcomeDiv input[name="outcome_selection"]:checked, #v-pills-outcome input[type=checkbox]:checked, #v-pills-outcome input[type=radio]:checked'))
                 .map(function (c) { var l = c.closest('label'); return l ? l.textContent.replace(/\s+/g, ' ').trim() : ''; });
             if (!imci.length && P.assessSummary) imci = P.assessSummary();
 
@@ -1113,7 +1295,7 @@
             if (!anyVital) todo.push(['Vital signs not recorded', 'nav-vital-sign-tab']);
             if (comps !== null && !comps.length) todo.push(['No complaint recorded', 'nav-triage-tab']);
             if (dx.n === 0) todo.push(['No principal diagnosis, so medication cannot be prescribed', 'nav-diag-tab']);
-            if (!outcome.length) todo.push(['No outcome chosen', document.getElementById('nav-outcome-tab') ? 'nav-outcome-tab' : 'nav-imci-tab']);   // 2026-10-11: Screening when the OPD page has no separate Outcome step
+            if (!outcome.length) todo.push(['No outcome chosen', document.getElementById('nav-outcome-tab') ? 'nav-outcome-tab' : (document.getElementById('v-pills-outcome-tab') ? 'v-pills-outcome-tab' : 'nav-imci-tab')]);
             P.todo(todo);
 
             var esc2 = esc;
@@ -1144,7 +1326,14 @@
                       flags.map(function (f) { return '<span><em>' + esc2(f[0]) + '</em> ' + esc2(f[1]) + '</span>'; }).join('') + '</div>'
                   : '') +
                 '<div class="hz-ov-now">' +
-                  '<div class="hz-ov-nh"><span>This visit</span><i>' + esc(HZ.date) + '</i></div>' +
+                  '<div class="hz-ov-nh"><span>This visit</span><i>' + esc(HZ.date) + '</i>' +
+                    /* "Refer to nutrition" (PLANS/09-nutrition §2.7, D7, 16 Oct 2026): every profile but nutrition's own. Opens the
+                       referral form in a new tab (this consultation stays open); it writes a referral, never an enrolment. */
+                    (HZ.clientId && P.referToNutrition !== false
+                      ? '<a class="hz-btn hz-btn-sm hz-ov-refer" style="margin-left:auto" target="_blank" rel="noopener" title="Write a referral to the nutrition programme (opens in a new tab)" href="' +
+                        esc(String(HZ.api).replace(/api\/?$/, '') + 'nut-patient.php?patient_id=' + encodeURIComponent(HZ.clientId) + '&tab=referral&from=' + encodeURIComponent(HZ.service)) +
+                        '">Refer to nutrition</a>'
+                      : '') + '</div>' +
                   '<dl class="hz-ov-dl">' +
                     dl('Vitals', vitalsLine, 'hz-ov-vit') +
                     dl('Complaint', comps === null ? none('\u2013') : (comps.length ? comps.map(esc2).join(dot) : none('none recorded'))) +

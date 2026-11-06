@@ -120,7 +120,7 @@ $date_opd   = $date;
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/accordion.css">
     <link rel="stylesheet" href="../css/consultation.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=130"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <!-- ANC forms' stylesheet, versioned here so a bump is made in one place
          (the ANC sections also link it; same file, later link wins) -->
     <link rel="stylesheet" href="../anc/assets/css/anc.css?v=12">
@@ -451,8 +451,8 @@ $date_opd   = $date;
                 ?>
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
                 <script src="../care/js/care-rules.js?v=1"></script>
-                <script src="../care/js/care-profiles.js?v=1"></script>
-                <script src="../care/js/care-modal.js?v=32"></script>
+                <script src="../care/js/care-profiles.js?v=7"></script>
+                <script src="../care/js/care-modal.js?v=48"></script>
                 <script src="../care/js/host-outcome.js?v=1"></script>
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
@@ -495,6 +495,7 @@ $date_opd   = $date;
     <script src="js/opd.js"></script>
     <script src="js/consultation.js"></script>
     <script src="../app/views/js/manage_orders.js"></script>
+    <script src="../care/js/ipd-entry.js?v=1"></script>
 </body>
 
 </html>

@@ -25,7 +25,7 @@ if (!function_exists('lab_service_name')) {
         static $services = [
             1 => 'OPD', 2 => 'CPN', 3 => 'OPHTALMOLOGY', 4 => 'PF', 5 => 'MATERNITY', 6 => 'ARV',
             7 => 'PCMIE', 8 => 'SURGERY', 9 => 'DENTISTRY', 10 => 'NCDs', 11 => 'MENTAL HEALTH',
-            12 => 'BABYL', 13 => 'EMERGENCY', 14 => 'ECHOGRAPHY', 15 => 'PHYSIOTHERAPY',
+            12 => 'BABYL', 13 => 'EMERGENCY', 14 => 'ECHOGRAPHY', 15 => 'PHYSIOTHERAPY', 19 => 'ASRH',
             '' => 'Reception', 0 => 'Reception',
         ];
         return $services[$id] ?? 'Unknown';

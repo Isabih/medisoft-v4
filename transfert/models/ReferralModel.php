@@ -32,144 +32,73 @@ class ReferralModel
       $this->conn->beginTransaction();
 
       $calendarDate = date('Y-m-d', strtotime((string) $data['referral_date']));
-      $this->assertNoActiveReferralForClientOnDate((int) $data['client_id'], $calendarDate);
+      $existingId = $this->findActiveReferralIdForClientOnDate((int) $data['client_id'], $calendarDate);
+      $isUpdate = $existingId !== null;
 
-      $columns = [
-        'client_id',
-        'referral_type',
-        'referral_date',
-        'referral_reason_id',
-        'reference_hospital_id',
-        'referral_status',
-        'ambulance_call_time',
-        'departure_time',
-        'receiving_clinician_contact',
-        'receiving_clinician_name',
-        'receiving_clinician_title',
-        'insurance_type',
-        'caregiver_id',
-        'caregiver_contact',
-        'service_type',
-      ];
-
-      $optionalColumns = [
-        'rhie_transfer_type'    => 'rhie_transfer_type',
-        'transport_type'        => 'transport_type',
-        'ambulance_source'      => 'ambulance_source',
-        'provider_facility_id'  => 'provider_facility_id',
-        'private_provider_name' => 'private_provider_name',
-        'provider_phone'        => 'provider_phone',
-        'parent_referral_id'    => 'parent_referral_id',
-        'transport_required'    => 'transport_required',
-        'ambulance_id'          => 'ambulance_id',
-        'vehicle_registration'  => 'vehicle_registration',
-        'transport_comments'    => 'transport_comments',
-        'recorded_by'             => 'recorded_by',
-      ];
-
-      foreach ($optionalColumns as $column => $dataKey) {
-        if ($this->tableHasColumn('referral', $column)) {
-          $columns[] = $column;
-        }
+      if ($isUpdate) {
+        $referralId = $this->updateReferralRow($existingId, $data);
+      } else {
+        $referralId = $this->insertReferralRow($data);
       }
 
-      $placeholders = array_map(static fn (string $c): string => ':' . $c, $columns);
-      $sql = 'INSERT INTO referral (' . implode(', ', $columns) . ') VALUES (' . implode(', ', $placeholders) . ')';
-
-      $params = [
-        ':client_id' => $data['client_id'],
-        ':referral_type' => $data['referral_type'],
-        ':referral_date' => $data['referral_date'],
-        ':referral_reason_id' => $data['referral_reason_id'],
-        ':reference_hospital_id' => $data['receiving_facility_id'],
-        ':referral_status' => $data['referral_status'],
-        ':ambulance_call_time' => $data['ambulance_call_time'],
-        ':departure_time' => $data['departure_time'],
-        ':receiving_clinician_contact' => $data['receiving_clinician_contact'],
-        ':receiving_clinician_name' => $data['receiving_clinician_name'],
-        ':receiving_clinician_title' => $data['receiving_clinician_title'],
-        ':insurance_type' => $data['insurance_type'],
-        ':caregiver_id' => $data['caregiver_id'],
-        ':caregiver_contact' => $data['caregiver_contact'],
-        ':service_type' => $data['service_type'],
-      ];
-
-      if ($this->tableHasColumn('referral', 'rhie_transfer_type')) {
-        $params[':rhie_transfer_type'] = $data['rhie_transfer_type'] ?? 2;
-      }
-      if ($this->tableHasColumn('referral', 'transport_type')) {
-        $params[':transport_type'] = $data['transport_type'] ?? null;
-      }
-      if ($this->tableHasColumn('referral', 'ambulance_source')) {
-        $params[':ambulance_source'] = $data['ambulance_source'] ?? null;
-      }
-      if ($this->tableHasColumn('referral', 'provider_facility_id')) {
-        $params[':provider_facility_id'] = $data['provider_facility_id'] ?? null;
-      }
-      if ($this->tableHasColumn('referral', 'private_provider_name')) {
-        $params[':private_provider_name'] = $data['private_provider_name'] ?? null;
-      }
-      if ($this->tableHasColumn('referral', 'provider_phone')) {
-        $params[':provider_phone'] = $data['provider_phone'] ?? null;
-      }
-      if ($this->tableHasColumn('referral', 'parent_referral_id')) {
-        $params[':parent_referral_id'] = $data['parent_referral_id'] ?? null;
-      }
-      if ($this->tableHasColumn('referral', 'transport_required')) {
-        $params[':transport_required'] = $data['transport_required'] ?? 0;
-      }
-      if ($this->tableHasColumn('referral', 'ambulance_id')) {
-        $params[':ambulance_id'] = $data['ambulance_id'] ?? null;
-      }
-      if ($this->tableHasColumn('referral', 'vehicle_registration')) {
-        $params[':vehicle_registration'] = $data['vehicle_registration'] ?? null;
-      }
-      if ($this->tableHasColumn('referral', 'transport_comments')) {
-        $params[':transport_comments'] = $data['transport_comments'] ?? null;
-      }
-      if ($this->tableHasColumn('referral', 'recorded_by')) {
-        $params[':recorded_by'] = $data['recorded_by'] ?? null;
-      }
-
-      $stmt = $this->conn->prepare($sql);
-      try {
-        $stmt->execute($params);
-      } catch (PDOException $e) {
-        if ($this->isDuplicateKeyException($e)) {
-          throw new ReferralDuplicateException(self::DUPLICATE_REFERRAL_MESSAGE, 0, $e);
-        }
-        throw $e;
-      }
-
-      $referralId = (int) $this->conn->lastInsertId();
       if ($referralId <= 0) {
-        throw new RuntimeException('Referral insert did not return an ID. Is the referral table migrated?');
+        throw new RuntimeException('Referral save did not return an ID. Is the referral table migrated?');
       }
 
-      $this->assignTransferIdentity($referralId, (int) $data['client_id'], (string) $data['referral_date']);
+      // Keep existing transfer_id on update; assign only when missing (new or legacy rows).
+      $this->assignTransferIdentityIfMissing($referralId, (int) $data['client_id'], (string) $data['referral_date']);
 
       $this->conn->commit();
 
       $diagWarning = $this->insertDiagClientForReferral($data);
 
+      $out = [
+        'referral_id' => $referralId,
+        'updated' => $isUpdate,
+      ];
       if ($diagWarning !== null) {
-        return [
-          'referral_id' => $referralId,
-          'diag_warning' => $diagWarning,
-        ];
+        $out['diag_warning'] = $diagWarning;
       }
 
-      return $referralId;
+      return $out;
     } catch (ReferralDuplicateException $e) {
+      // Race: another insert won — treat as update of that row.
       if ($this->conn->inTransaction()) {
         $this->conn->rollBack();
       }
 
-      return [
-        'success' => false,
-        'duplicate' => true,
-        'message' => self::DUPLICATE_REFERRAL_MESSAGE,
-      ];
+      try {
+        $this->conn->beginTransaction();
+        $calendarDate = date('Y-m-d', strtotime((string) $data['referral_date']));
+        $existingId = $this->findActiveReferralIdForClientOnDate((int) $data['client_id'], $calendarDate);
+        if ($existingId === null) {
+          throw $e;
+        }
+        $referralId = $this->updateReferralRow($existingId, $data);
+        $this->assignTransferIdentityIfMissing($referralId, (int) $data['client_id'], (string) $data['referral_date']);
+        $this->conn->commit();
+        $diagWarning = $this->insertDiagClientForReferral($data);
+
+        $out = [
+          'referral_id' => $referralId,
+          'updated' => true,
+        ];
+        if ($diagWarning !== null) {
+          $out['diag_warning'] = $diagWarning;
+        }
+
+        return $out;
+      } catch (Throwable $inner) {
+        if ($this->conn->inTransaction()) {
+          $this->conn->rollBack();
+        }
+
+        return [
+          'success' => false,
+          'duplicate' => true,
+          'message' => self::DUPLICATE_REFERRAL_MESSAGE,
+        ];
+      }
     } catch (Throwable $e) {
       if ($this->conn->inTransaction()) {
         $this->conn->rollBack();
@@ -183,16 +112,16 @@ class ReferralModel
   }
 
   /**
-   * Final race-safe check inside the open write transaction.
-   * Locks matching active rows (FOR UPDATE) before INSERT.
+   * Lock + return active referral id for client/day, or null if none.
    */
-  private function assertNoActiveReferralForClientOnDate(int $clientId, string $calendarDate): void
+  private function findActiveReferralIdForClientOnDate(int $clientId, string $calendarDate): ?int
   {
     $stmt = $this->conn->prepare(
       'SELECT id FROM referral
        WHERE client_id = :client_id
          AND DATE(referral_date) = :referral_date
          AND deleted = 0
+       ORDER BY id DESC
        LIMIT 1
        FOR UPDATE'
     );
@@ -200,10 +129,183 @@ class ReferralModel
       ':client_id' => $clientId,
       ':referral_date' => $calendarDate,
     ]);
+    $id = $stmt->fetchColumn();
 
-    if ($stmt->fetchColumn() !== false) {
+    return $id === false ? null : (int) $id;
+  }
+
+  /**
+   * @param array<string, mixed> $data
+   */
+  private function insertReferralRow(array $data): int
+  {
+    $columns = $this->referralWriteColumns();
+    $placeholders = array_map(static fn (string $c): string => ':' . $c, $columns);
+    $sql = 'INSERT INTO referral (' . implode(', ', $columns) . ') VALUES (' . implode(', ', $placeholders) . ')';
+    $params = $this->referralWriteParams($data, $columns);
+
+    $stmt = $this->conn->prepare($sql);
+    try {
+      $stmt->execute($params);
+    } catch (PDOException $e) {
+      if ($this->isDuplicateKeyException($e)) {
+        throw new ReferralDuplicateException(self::DUPLICATE_REFERRAL_MESSAGE, 0, $e);
+      }
+      throw $e;
+    }
+
+    return (int) $this->conn->lastInsertId();
+  }
+
+  /**
+   * @param array<string, mixed> $data
+   */
+  private function updateReferralRow(int $referralId, array $data): int
+  {
+    $columns = $this->referralWriteColumns();
+    // Never overwrite transfer identity during nurse update.
+    $columns = array_values(array_filter(
+      $columns,
+      static fn (string $c): bool => !in_array($c, ['transfer_id', 'qr_code'], true)
+    ));
+
+    $sets = [];
+    foreach ($columns as $column) {
+      $sets[] = $column . ' = :' . $column;
+    }
+    $sql = 'UPDATE referral SET ' . implode(', ', $sets) . ' WHERE id = :id AND deleted = 0';
+    $params = $this->referralWriteParams($data, $columns);
+    $params[':id'] = $referralId;
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute($params);
+
+    return $referralId;
+  }
+
+  /**
+   * @return list<string>
+   */
+  private function referralWriteColumns(): array
+  {
+    $columns = [
+      'client_id',
+      'referral_type',
+      'referral_date',
+      'referral_reason_id',
+      'reference_hospital_id',
+      'referral_status',
+      'ambulance_call_time',
+      'departure_time',
+      'receiving_clinician_contact',
+      'receiving_clinician_name',
+      'receiving_clinician_title',
+      'insurance_type',
+      'caregiver_id',
+      'caregiver_contact',
+      'service_type',
+    ];
+
+    $optionalColumns = [
+      'receiving_service',
+      'rhie_transfer_type',
+      'transport_type',
+      'ambulance_source',
+      'provider_facility_id',
+      'private_provider_name',
+      'provider_phone',
+      'parent_referral_id',
+      'transport_required',
+      'ambulance_id',
+      'vehicle_registration',
+      'transport_comments',
+      'recorded_by',
+    ];
+
+    foreach ($optionalColumns as $column) {
+      if ($this->tableHasColumn('referral', $column)) {
+        $columns[] = $column;
+      }
+    }
+
+    return $columns;
+  }
+
+  /**
+   * @param array<string, mixed> $data
+   * @param list<string> $columns
+   * @return array<string, mixed>
+   */
+  private function referralWriteParams(array $data, array $columns): array
+  {
+    $map = [
+      'client_id' => $data['client_id'] ?? null,
+      'referral_type' => $data['referral_type'] ?? null,
+      'referral_date' => $data['referral_date'] ?? null,
+      'referral_reason_id' => $data['referral_reason_id'] ?? null,
+      'reference_hospital_id' => $data['receiving_facility_id'] ?? null,
+      'referral_status' => $data['referral_status'] ?? null,
+      'ambulance_call_time' => $data['ambulance_call_time'] ?? null,
+      'departure_time' => $data['departure_time'] ?? null,
+      'receiving_clinician_contact' => $data['receiving_clinician_contact'] ?? null,
+      'receiving_clinician_name' => $data['receiving_clinician_name'] ?? null,
+      'receiving_clinician_title' => $data['receiving_clinician_title'] ?? null,
+      'insurance_type' => $data['insurance_type'] ?? null,
+      'caregiver_id' => $data['caregiver_id'] ?? null,
+      'caregiver_contact' => $data['caregiver_contact'] ?? null,
+      'service_type' => $data['service_type'] ?? null,
+      'receiving_service' => $data['receiving_service'] ?? null,
+      'rhie_transfer_type' => $data['rhie_transfer_type'] ?? 2,
+      'transport_type' => $data['transport_type'] ?? null,
+      'ambulance_source' => $data['ambulance_source'] ?? null,
+      'provider_facility_id' => $data['provider_facility_id'] ?? null,
+      'private_provider_name' => $data['private_provider_name'] ?? null,
+      'provider_phone' => $data['provider_phone'] ?? null,
+      'parent_referral_id' => $data['parent_referral_id'] ?? null,
+      'transport_required' => $data['transport_required'] ?? 0,
+      'ambulance_id' => $data['ambulance_id'] ?? null,
+      'vehicle_registration' => $data['vehicle_registration'] ?? null,
+      'transport_comments' => $data['transport_comments'] ?? null,
+      'recorded_by' => $data['recorded_by'] ?? null,
+    ];
+
+    $params = [];
+    foreach ($columns as $column) {
+      $params[':' . $column] = $map[$column] ?? null;
+    }
+
+    return $params;
+  }
+
+  /**
+   * Final race-safe check inside the open write transaction.
+   * @deprecated Prefer findActiveReferralIdForClientOnDate + upsert.
+   */
+  private function assertNoActiveReferralForClientOnDate(int $clientId, string $calendarDate): void
+  {
+    if ($this->findActiveReferralIdForClientOnDate($clientId, $calendarDate) !== null) {
       throw new ReferralDuplicateException(self::DUPLICATE_REFERRAL_MESSAGE);
     }
+  }
+
+  private function assignTransferIdentityIfMissing(int $referralId, int $clientId, string $referralDate): void
+  {
+    if (!$this->tableHasColumn('referral', 'transfer_id')) {
+      return;
+    }
+
+    $stmt = $this->conn->prepare(
+      'SELECT transfer_id, qr_code FROM referral WHERE id = :id LIMIT 1'
+    );
+    $stmt->execute([':id' => $referralId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    $existingTransferId = trim((string) ($row['transfer_id'] ?? ''));
+    $existingQr = trim((string) ($row['qr_code'] ?? ''));
+    if ($existingTransferId !== '' && $existingQr !== '') {
+      return;
+    }
+
+    $this->assignTransferIdentity($referralId, $clientId, $referralDate);
   }
 
   private function assignTransferIdentity(int $referralId, int $clientId, string $referralDate): void
@@ -330,7 +432,7 @@ class ReferralModel
       ]);
     }
 
-    // Reset FULL_E_TRANSFER rhie_status so the batch can re-send with the corrected transfer-id.
+    // Reset FULL_E_TRANSFER so the batch can re-send (same Encounter UUID → PUT update on HIE).
     $encountStmt = $this->conn->prepare(
       'SELECT encount_id, rhie_status
        FROM encounter_main
@@ -351,15 +453,22 @@ class ReferralModel
       $before = (int) ($encountRow['rhie_status'] ?? 0);
 
       if ($encountId !== '') {
-        $updEncounter = $this->conn->prepare(
-          'UPDATE encounter_main
-           SET rhie_status = :status, rhie_uploaded_at = NULL
-           WHERE encount_id = :encount_id AND type = \'FULL_E_TRANSFER\''
+        require_once __DIR__ . '/../../rhie-local/models/FullTransferEncounterUploadModel.php';
+        $uploadModel = new FullTransferEncounterUploadModel($this->conn);
+        $uploadModel->markPendingForResync(
+          $encountId,
+          $needCollect ? 'transfer_id_collected' : 'transfer_identity_refresh'
         );
-        $updEncounter->execute([
-          ':status' => RhieStatus::PENDING,
-          ':encount_id' => $encountId,
-        ]);
+        $uploadModel->logSyncAttempt(
+          $encountId,
+          'reset',
+          true,
+          null,
+          null,
+          $needCollect ? 'transfer_id_collected' : 'transfer_identity_refresh',
+          $clientId,
+          $newTransferId !== '' ? $newTransferId : null
+        );
 
         $afterStmt = $this->conn->prepare(
           'SELECT rhie_status FROM encounter_main WHERE encount_id = :encount_id LIMIT 1'

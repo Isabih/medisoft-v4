@@ -103,13 +103,16 @@ final class GetDiagnosisConditionModel
 
         $pendingEligible = $this->countPending();
 
-        $invalidDbCode = (int) $this->db->query(
-            "SELECT COUNT(*) FROM encounter_patients ep
-             INNER JOIN diag_client dc ON dc.id = ep.source_id
-             INNER JOIN diags d ON d.id = dc.diag_id
-             WHERE ep.type = 'diagnostic' AND ep.rhie_status = " . RhieStatus::PENDING . "
-             AND (d.code IS NULL OR TRIM(d.code) = '' OR d.code = 'NUM-00')"
-        )->fetchColumn();
+        $invalidDbCode = 0;
+        if ($this->columnExists('diags', 'code')) {
+            $invalidDbCode = (int) $this->db->query(
+                "SELECT COUNT(*) FROM encounter_patients ep
+                 INNER JOIN diag_client dc ON dc.id = ep.source_id
+                 INNER JOIN diags d ON d.id = dc.diag_id
+                 WHERE ep.type = 'diagnostic' AND ep.rhie_status = " . RhieStatus::PENDING . "
+                 AND (d.code IS NULL OR TRIM(d.code) = '' OR d.code = 'NUM-00')"
+            )->fetchColumn();
+        }
 
         $unmapped = (int) $this->db->query(
             "SELECT COUNT(*) FROM encounter_patients ep
@@ -128,7 +131,7 @@ final class GetDiagnosisConditionModel
         $missingTransfer = (int) $this->db->query(
             "SELECT COUNT(*) FROM encounter_patients ep
              LEFT JOIN encounter_main te ON te.client_id = ep.client_id AND te.date = ep.date
-              AND te.type = 'E_TRANSFER' AND te.rhie_status = " . RhieStatus::UPLOADED . "
+              AND te.type IN ('FULL_E_TRANSFER', 'E_TRANSFER') AND te.rhie_status = " . RhieStatus::UPLOADED . "
              WHERE ep.type = 'diagnostic' AND ep.rhie_status = " . RhieStatus::PENDING . "
              AND te.encount_id IS NULL"
         )->fetchColumn();
@@ -169,8 +172,36 @@ final class GetDiagnosisConditionModel
         ];
     }
 
+    private function columnExists(string $table, string $column): bool
+    {
+        static $cache = [];
+        $key = $table . '.' . $column;
+        if (array_key_exists($key, $cache)) {
+            return $cache[$key];
+        }
+
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?'
+        );
+        $stmt->execute([$table, $column]);
+        $cache[$key] = (int) $stmt->fetchColumn() > 0;
+
+        return $cache[$key];
+    }
+
     private function baseSelectSql(): string
     {
+        // Older Medisoft diags tables have english/french only — no code column.
+        // ICD-11 mapping uses diag_id + english via RhieDiagnosisIcd11Mapper.
+        $dbCodeSelect = $this->columnExists('diags', 'code')
+            ? 'd.code AS db_code'
+            : 'NULL AS db_code';
+
+        $deletedFilter = $this->columnExists('clientts', 'deleted')
+            ? 'AND c.deleted = 0'
+            : '';
+
         return "SELECT
                     ep.encount_id,
                     ep.client_id,
@@ -178,7 +209,7 @@ final class GetDiagnosisConditionModel
                     ep.source_id,
                     ep.rhie_status,
                     dc.diag_id,
-                    d.code AS db_code,
+                    {$dbCodeSelect},
                     d.english AS diagnosis_text,
                     up.upid AS patient_upid,
                     up.status AS upid_status,
@@ -199,11 +230,12 @@ final class GetDiagnosisConditionModel
                    AND ve.type = 'VISIT_ENCOUNTER' AND ve.rhie_status = " . RhieStatus::UPLOADED . "
                 INNER JOIN encounter_main te
                     ON te.client_id = ep.client_id AND te.date = ep.date
-                   AND te.type = 'E_TRANSFER' AND te.rhie_status = " . RhieStatus::UPLOADED . "
+                   AND te.type IN ('FULL_E_TRANSFER', 'E_TRANSFER')
+                   AND te.rhie_status = " . RhieStatus::UPLOADED . "
                 INNER JOIN upid_patients up
                     ON up.patient_id = ep.client_id AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 INNER JOIN clientts c
-                    ON c.client_id = ep.client_id AND c.date = ep.date AND c.deleted = 0
+                    ON c.client_id = ep.client_id AND c.date = ep.date {$deletedFilter}
                 INNER JOIN patients p ON p.patient_id = ep.client_id
                 LEFT JOIN users u ON u.id = dc.user";
     }

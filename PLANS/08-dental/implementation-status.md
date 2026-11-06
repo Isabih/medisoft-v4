@@ -54,8 +54,8 @@ Recovery: `action=down` reverts the latest migration of a module (backup written
 
 ## 5. Tests (see `tests/dental/README.md`)
 
-rules 115/115 · migration 28/28 · backend 82/82 (scratch DB `<dev>_dntest`) · headless UI 49/49 · anonymous 401 on every endpoint · regressions: adult modal DOM identical, worklist/reports for services 1/2/5/7/11 unchanged except cache tags.
-**Not done:** a live test in a logged-in browser on an exercise DB with a test patient (needs Festus to name both, and the migrations run there).
+rules 115/115 · migration 28/28 · backend 82/82 (scratch DB `<dev>_dntest`) · headless UI 64/64 · anonymous 401 on every endpoint · regressions: adult modal DOM identical, worklist/reports for services 1/2/5/7/11 unchanged except cache tags.
+**Not done:** a live test in a logged-in browser on an exercise DB with a test patient (needs Festus to name both, and the migrations run there). The 25 Oct 2026 care-modal pass re-checked the headless dental UI (64/64) and a headless render of OPD services 1, 3 and 11, maternity, ANC and IMCI: each shows the same 12 care-modal tabs, with tab 4 labelled Screening, Dental Records, Maternity record, ANC record or IMCI assessment.
 
 ## 6. Known limits
 

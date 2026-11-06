@@ -82,6 +82,18 @@ $hz_settings_crumb = 'Overview';
               </a>
             </div>
           </section>
+          <section class="hz-set-card" aria-labelledby="hzSetIremboTitle">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-credit-card"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetIremboTitle">Irembo</h3>
+            </div>
+            <p class="hz-set-card-desc">Everything about the Irembo e-payment: keys and account settings (stored encrypted), status checks, recent activity and the log.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/irembo.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
         </div>
 
         <h2 class="hz-set-label">Deployments</h2>
@@ -131,6 +143,30 @@ $hz_settings_crumb = 'Overview';
             <p class="hz-set-card-desc">Check and keep up to date the HIV Care module: files, hiv_ tables and views, migrations and OpenMRS imports.</p>
             <div class="hz-set-card-foot">
               <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/hiv_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_nut">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-apple-alt"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_nut">Nutrition</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the Nutrition module: files, nut_ tables and migrations, the Nutrition service (18) and the nutrition products.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/nutrition_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_asrh">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-user-friends"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_asrh">ASRH</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the ASRH registers: files, asrh_ tables and migrations (IEC group sessions, individual counselling) and the ASRH service (19).</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/asrh_deployment.php">
                 <i class="fas fa-arrow-right"></i> Open
               </a>
             </div>

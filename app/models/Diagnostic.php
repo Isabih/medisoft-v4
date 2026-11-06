@@ -17,7 +17,14 @@ class Diagnostic
 
         try {
             // Insert into hospital
-            $diag_sec = $data['diag_id_sec'] ?? 0;
+            // number columns must get numbers: a strict MySQL (Ubuntu) refuses '' or text such as 'finished' for an int column
+            $num = function ($v) {
+                return is_numeric($v) ? (int) $v : 0;
+            };
+            $data['diag_id'] = $num($data['diag_id'] ?? 0);
+            $data['service'] = $num($data['service'] ?? 0);
+            $data['rhie_status'] = $num($data['rhie_status'] ?? 0);
+            $diag_sec = $num($data['diag_id_sec'] ?? 0);
             $ref = $data['ref'] ?? ''; // Default value for ref if not provided
             $user = $_SESSION['name'] ?? ''; // session user name
             $user_id = $_SESSION['user_id'] ?? ''; // Default value for user if not provided

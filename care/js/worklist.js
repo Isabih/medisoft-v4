@@ -319,7 +319,7 @@
                     '<td class="hz-wl-tok">' + queueCell(r) + '</td>' +
                     '<td class="hz-wl-p"><b>' + esc(r.name) + '</b>' +
                         '<em>' + esc(r.upid || ('Code ' + r.client_id)) + (r.sex ? ' · ' + esc(r.sex) : '') +
-                        (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em>' + extraCell(r) + '</td>' +
+                        (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em>' + extraCell(r) + ipdCell(r) + '</td>' +
                     '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                         '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
                     '<td>' + vitalsCell(r) + '</td>' +
@@ -408,6 +408,14 @@
     function extraCell(r) {
         if (!WL.extra || extra.date !== dateEl.value) return '';
         var x = extra.rows[r.client_id]; if (!x) return '';
+        /* Nutrition (16 Oct 2026, PLANS/09-nutrition): a row may carry ready chips {text, cls, title}; cls is one of
+           the hz-badge colours. Dentistry rows carry no chips and keep the branch below. */
+        if (Array.isArray(x.chips)) {
+            return x.chips.length ? '<span class="hz-wl-xchips">' + x.chips.map(function (c) {
+                var cls = /^(info|muted|success|warning|danger)$/.test(c.cls) ? c.cls : 'muted';
+                return '<span class="hz-badge hz-badge-' + cls + '"' + (c.title ? ' title="' + esc(c.title) + '"' : '') + '>' + esc(c.text) + '</span>';
+            }).join('') + '</span>' : '';
+        }
         var out = x.kind === 'followup'
             ? '<span class="hz-badge hz-badge-info" title="Last ' + esc(WL.label) + ' visit ' + esc(x.previous_visit || '') + '">Follow-up</span>'
             : '<span class="hz-badge hz-badge-muted" title="No earlier ' + esc(WL.label) + ' visit on record">New</span>';
@@ -417,6 +425,33 @@
         }
         if (x.rdv_set) out += '<span class="hz-badge hz-badge-muted" title="Next RDV recorded today">Next RDV ' + esc(x.rdv_set) + '</span>';
         return '<span class="hz-wl-xchips">' + out + '</span>';
+    }
+
+    /* Inpatient bed chip for any queue. A missing table or a failed read shows nothing. */
+    var ipdExtra = { date: null, rows: {}, available: false, sig: '' };
+    function chipHtml(chips) {
+        return chips.map(function (c) {
+            var cls = /^(info|muted|success|warning|danger)$/.test(c.cls) ? c.cls : 'muted';
+            return '<span class="hz-badge hz-badge-' + cls + '"' + (c.title ? ' title="' + esc(c.title) + '"' : '') + '>' + esc(c.text) + '</span>';
+        }).join('');
+    }
+    function loadIpd(date) {
+        fetch(base_url + 'api/ipd_worklist_extra.php?date=' + encodeURIComponent(date))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (!d || d.status !== 'success') throw new Error('bad');
+                var sig = JSON.stringify(d.rows) + d.available;
+                if (ipdExtra.date === date && ipdExtra.sig === sig) return;
+                ipdExtra = { date: date, rows: d.rows || {}, available: !!d.available, sig: sig };
+                var y = window.scrollY; draw(); window.scrollTo(0, y);
+            })
+            .catch(function () { ipdExtra = { date: date, rows: {}, available: false, sig: '' }; });
+    }
+    function ipdCell(r) {
+        if (ipdExtra.date !== dateEl.value || !ipdExtra.available) return '';
+        var x = ipdExtra.rows[r.client_id] || ipdExtra.rows[String(r.client_id)];
+        if (!x || !Array.isArray(x.chips) || !x.chips.length) return '';
+        return '<span class="hz-wl-xchips">' + chipHtml(x.chips) + '</span>';
     }
 
     function load(opts) {
@@ -436,7 +471,7 @@
 
                 var sig = sigOf(d);
                 if (opts.silent) {
-                    if (sig === poll.sig) { refreshWaits(); loadExtra(dateEl.value); return; }   // nothing moved (extra chips can still change)
+                    if (sig === poll.sig) { refreshWaits(); loadExtra(dateEl.value); loadIpd(dateEl.value); return; }   // nothing moved (extra chips can still change)
                     if (busy()) { poll.pending = true; return; }        // wait for them to finish
                 }
                 poll.sig = sig;
@@ -463,6 +498,7 @@
                     draw();
                 }
                 loadExtra(dateEl.value);
+                loadIpd(dateEl.value);
             })
             .catch(function () {
                 if (opts.silent) {
