@@ -284,8 +284,6 @@ $service_name = htmlspecialchars($client['service']);
                                 <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
                                     data-bs-target="#drsNoteModal">Dr's Note</button>
                                 <button class="btn btn-info position-relative m-2">Edit</button>
-                                <button class="btn btn-warning position-relative m-2"
-                                    onclick="openInternalOrientation()">Internal Orientation</button>
                                 <form action="../app/views/complete_token.php" method="post">
                                     <input type="hidden" name="client_id" value="<?= $code ?>">
                                     <input type="hidden" name="date" value="<?= $date ?>">
@@ -352,6 +350,7 @@ function openInternalOrientation() {
         alert('Please select a patient first.');
         return;
     }
+    var hzXm = document.getElementById('internalOrientationModal'); if (hzXm && hzXm.parentNode !== document.body) document.body.appendChild(hzXm);   // 6 Nov 2026: above the backdrop (see care/js/host-orientation.js)
     $('#internalOrientationModal').modal('show');
 }
 

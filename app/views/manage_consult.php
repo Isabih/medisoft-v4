@@ -34,6 +34,14 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
     data-bs-target="#referralModal">
     <?= substr('REFERENCE', 0, 8); ?>
 </button>
+        <!-- Internal transfer (6 Nov 2026): moved here from the page's action bar. Like REFERENCE it is a tab that
+             opens a dialog instead of a pane: the same shared dialog as before (care/sections/orientation-modal.php,
+             openInternalOrientation() in care/js/host-orientation.js): service list + reason. The script below
+             removes the tab on a page that has no such dialog (PCIME red / yellow). -->
+        <button type="button" class="nav-link border border-info mr-1" id="nav-internal-tab"
+            data-bs-target="#internalOrientationModal"
+            onclick="if (typeof openInternalOrientation === 'function') openInternalOrientation();"
+            title="Send this patient to another service in the facility"><?= substr('INTERNAL TRANSFER', 0, 8); ?></button>
         <button class="nav-link border border-info mr-1" id="nav-sec-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-sec-diag" type="button" role="tab" aria-controls="nav-sec-diag"
             aria-selected="false"><?= substr('2nd DIAG  FOUNDATION', 0, 10) . "...."; ?></button>
@@ -41,6 +49,12 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
     </div>
 
 </nav>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var b = document.getElementById('nav-internal-tab');
+        if (b && !document.getElementById('internalOrientationModal')) b.remove();
+    });
+</script>
 <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
     style="height: 320px; background:#daf0f0;">
     <div class="tab-pane show active fade mx-1 my-2" id="nav-vital-sign" role="tabpanel"

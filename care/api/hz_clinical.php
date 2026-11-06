@@ -252,10 +252,18 @@ const HZ_IITT_ADULT_MIN_YEARS = 12;   // IITT's own split between its two tools
  * Services whose consultation page is opd/opd-adult.php (the redirect map in
  * app/views/complete_token.php and opd/opd-adult.php): OPD Adults,
  * Ophthalmology, Dentistry, Mental Health, Emergency, Physiotherapy,
- * Inter-transfer. One definition, so the worklist, the search and the page
- * agree on which queues are "adult".
+ * Nutrition (18), ASRH (19), Inter-transfer (20, 6 Nov 2026). One definition,
+ * so the worklist, the search and the page agree on which queues are "adult".
  */
-const HZ_ADULT_PAGE_SERVICES = [1, 3, 9, 11, 13, 15, 18, 19];
+const HZ_ADULT_PAGE_SERVICES = [1, 3, 9, 11, 13, 15, 18, 19, 20];
+
+/**
+ * Inter-transfer (service 20, 6 Nov 2026): the queue of patients another service sent here through
+ * "Internal transfer" (the tab of the consultation pages, care/sections/orientation-modal.php). It opens
+ * the OPD-style worklist and opd/opd-adult.php, like OPD Adults. Row added by
+ * db/migrations/2026_11_06_service_inter_transfer.sql; checked on Settings > Internal Transfer.
+ */
+const HZ_INTER_TRANSFER_SERVICE = 20;
 
 function hz_is_adult_service($service)
 {

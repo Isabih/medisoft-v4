@@ -86,6 +86,8 @@ if (isset($_POST['completed'])) {
         $redirect = "../../opd/opd-adult.php?service=15&client_id=$client_id&date=$date";
       else if ($service == 18)
         $redirect = "../../opd/opd-adult.php?service=18&client_id=$client_id&date=$date";
+      else if ($service == 20)   // Inter-transfer (6 Nov 2026): same page as OPD Adults
+        $redirect = "../../opd/opd-adult.php?service=20&client_id=$client_id&date=$date";
       else if ($service == 19)
         $redirect = "../../opd/opd-adult.php?service=19&client_id=$client_id&date=$date";
 
