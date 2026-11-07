@@ -142,7 +142,8 @@ session_start();
             'EMERGENCY'        => 'M2.4 6.2h8.2v7.6H2.4ZM10.6 8.6h3.2l2.8 2.6v2.6h-6ZM5.4 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M13.6 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M6.5 8.2v2.6M5.2 9.5h2.6',
             'ULTRA-SOUND'      => 'M1.8 12.8V7.2M5.4 15V5M9 12.8V7.2M12.6 15V5M16.2 12.8V7.2',
             'PHYSIOTHERAPY'    => 'M2.6 8v4M5 6.4v7.2M15 6.4v7.2M17.4 8v4M5 10h10',
-            'INTER-TRANSFER'   => 'M3 7.2h11.4l-2.6-2.6M17 12.8H5.6l2.6 2.6',
+            // Stethoscope -- doctors and specialists (7 Nov 2026; the tile used to show two transfer arrows).
+            'INTER-TRANSFER'   => 'M5 3v4.5a3.8 3.8 0 0 0 7.6 0V3M3.8 3h2.4M11.4 3h2.4M8.8 11.3v1.9a3.4 3.4 0 0 0 6.8 0V12M15.6 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3',
             'TRANSFERS'        => 'M3 7.2h11.4l-2.6-2.6M17 12.8H5.6l2.6 2.6',
         ];
         $d = $paths[$title] ?? 'M10 3.6v12.8M3.6 10h12.8';   // generic medical mark
@@ -234,7 +235,7 @@ session_start();
      * report a total across every service before drawing any of them.
      */
     $hzl_cards = [];
-    function hzl_service_card(string $title, string $link, string $group, string $description = ''): void
+    function hzl_service_card(string $title, string $link, string $group, string $description = '', string $label = ''): void
     {
         global $hzl_cards;
         if (!$title || $link === '#') {
@@ -243,6 +244,7 @@ session_start();
         $color = hzl_service_color($title);
         $hzl_cards[] = [
             'title'   => $title,
+            'label'   => $label !== '' ? $label : $title,   // what the tile shows; $title stays the key for icon, colour and description
             'link'    => $link,
             'group'   => $group,
             'desc'    => $description ?: hzl_service_description($title),
@@ -318,7 +320,7 @@ session_start();
     // own id, 20 (db/migrations/2026_11_06_service_inter_transfer.sql): the queue of patients another service sent
     // here through the "Internal transfer" tab. It opens the same OPD-style worklist as OPD ADULTS. (Not the TRANSFERS
     // tile below, which is the RHIE e-transfer / referral module.)
-    hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=20',          'other');
+    hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=20',          'other', '', 'DOCTORS&SPECIALIST');   // 7 Nov 2026: shown as DOCTORS&SPECIALIST
     hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers');
 
     /* Summary across the whole board, so the first thing on screen answers
@@ -471,7 +473,7 @@ session_start();
                 <?php if ($hzl_busy): ?>
                     <?php foreach ($hzl_busy as $b): ?>
                         <a class="hzl-sum-chip" href="<?= htmlspecialchars($b['link']) ?>">
-                            <?= htmlspecialchars($b['title']) ?><b><?= $b['waiting'] ?></b>
+                            <?= htmlspecialchars($b['label']) ?><b><?= $b['waiting'] ?></b>
                         </a>
                     <?php endforeach; ?>
                 <?php else: ?>
@@ -510,7 +512,7 @@ session_start();
                                 false claim is made; the tooltip is there for anyone
                                 who wonders why this one never shows a number. */ ?>
                                 <?php if (!$c['counted']): ?>title="Opens by direct link &mdash; no queue count here" <?php endif; ?>
-                                data-find="<?= htmlspecialchars(strtolower($c['title'] . ' ' . $c['desc'])) ?>">
+                                data-find="<?= htmlspecialchars(strtolower($c['title'] . ' ' . $c['label'] . ' ' . $c['desc'])) ?>">
                                 <span class="hzl-card-top">
                                     <span class="hzl-chip"><?= hzl_service_icon($c['title']) ?></span>
                                     <?php /* Nobody waiting prints nothing at all. A "0 waiting"
@@ -524,7 +526,7 @@ session_start();
                                         <span class="hzl-wait"><i></i><?= $c['waiting'] ?> waiting</span>
                                     <?php endif; ?>
                                 </span>
-                                <span class="hzl-name"><?= htmlspecialchars($c['title']) ?></span>
+                                <span class="hzl-name"><?= htmlspecialchars($c['label']) ?></span>
                                 <span class="hzl-desc" title="<?= htmlspecialchars($c['desc']) ?>"><?= htmlspecialchars($c['desc']) ?></span>
                             </a>
                         <?php endforeach; ?>
