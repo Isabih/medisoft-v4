@@ -467,6 +467,16 @@
         hzOverviewStep(nav, content);
         if (P.extend) P.extend({ nav: nav, content: content, esc: hzEsc });   // profile content inside the shared steps (dental records)
         enforceSharedTabs(nav);
+        /* 7 Nov 2026: Internal transfer leaves the stepper and takes the free space in the patient header, left of
+           Patient History. It is the same button (same id, same dialog), so the steps after it renumber by themselves. */
+        (function () {
+            var side = document.querySelector('#hzCareHead .hz-patient-side'), xb = document.getElementById('nav-internal-tab');
+            if (!side || !xb || xb.parentNode === side) return;
+            xb.className = 'hz-btn hz-btn-ghost hz-xfer-btn';
+            xb.innerHTML = stepIcon('Internal transfer') + '<span>Internal transfer</span>';
+            xb.setAttribute('title', 'Send this patient to another service in the facility');
+            side.insertBefore(xb, side.firstChild);
+        })();
         // relabel + number the steps (text only) - after every step exists
         var n = 0, g = 0;   /* g = position without the Internal transfer tab (6 Nov 2026): that tab shows a number but is never gated, and the vitals gate counts the steps exactly as before */
         var gateTotal = nav.querySelectorAll('.nav-link:not([hidden]):not(#nav-internal-tab)').length;
