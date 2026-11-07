@@ -147,7 +147,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
-	<link rel="stylesheet" href="../care/css/hearts.css?v=130">
+	<link rel="stylesheet" href="../care/css/hearts.css?v=131">
 	<!-- Care modal backdrop is solid on this page: the consultation page behind the popup is not shown while it is open (2026-10-27, requested).
 	     Remove this block to get the translucent backdrop back. -->
 	<style>.hz-care { background: var(--hz-gray-bg, #eef2f8); backdrop-filter: none; }</style>
@@ -715,7 +715,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script>window.HZ_SG_CATALOGUE = <?= json_encode($hz_sg_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<script src="../care/js/surgery-modal.js?v=1"></script>
 				<?php endif; ?>
-				<script src="../care/js/care-modal.js?v=53"></script>
+				<script src="../care/js/care-modal.js?v=54"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->

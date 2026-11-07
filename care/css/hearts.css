@@ -139,6 +139,9 @@ html, body.hz-body {
 .hz-btn-danger { background: var(--hz-danger-bg); border-color: #f5b5bb; color: var(--hz-danger); }
 .hz-btn-ghost { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); color: #fff; }
 .hz-btn-ghost:hover { background: rgba(255,255,255,.22); color: #fff; }
+/* Internal transfer button in the care header (moved out of the stepper, 7 Nov 2026) */
+.hz-patient-side .hz-xfer-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+.hz-patient-side .hz-xfer-btn .hz-ico { width: 15px; height: 15px; flex: none; }
 .hz-btn-sm { padding: 5px 9px; font-size: 12px; }
 
 .hz-app .hz-actions .btn-warning { background: var(--hz-accent) !important; border-color: var(--hz-accent) !important; color: #fff !important; }
