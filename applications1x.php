@@ -276,7 +276,7 @@ session_start();
     // made for OPD Adults stopped at OPD Adults. Service 1 is the one that has
     // been write-tested end to end; the others share its page and its queue.
     hzl_service_card('OPD ADULTS',       'care/worklist.php?service=1',           'clinic');
-    hzl_service_card('OPHTHALMOLOGY',    'care/worklist.php?service=3',           'clinic');
+    hzl_service_card('EYE-CARE',         'care/worklist.php?service=3',           'clinic', '', 'EYE CARE');   // 7 Nov 2026: was OPHTHALMOLOGY (plus icon, "Medical service"); EYE-CARE carries the eye icon and description
     hzl_service_card('CPN',              'care/worklist.php?service=2',            'clinic');   // straight to the ANC worklist (13 Sep 2026)
     hzl_service_card('MATERNITY',        'care/worklist.php?service=5',           'clinic');   // straight to the maternity worklist (6 Oct 2026, module promoted)
     hzl_service_card('PCIME KIDS',       'care/worklist.php?service=7',           'clinic');
@@ -321,7 +321,7 @@ session_start();
     // here through the "Internal transfer" tab. It opens the same OPD-style worklist as OPD ADULTS. (Not the TRANSFERS
     // tile below, which is the RHIE e-transfer / referral module.)
     hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=20',          'other', '', 'DOCTORS&SPECIALIST');   // 7 Nov 2026: shown as DOCTORS&SPECIALIST
-    hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers');
+    hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers', 'E-TRANSFERS');   // 7 Nov 2026: shown as E-TRANSFERS
 
     /* Summary across the whole board, so the first thing on screen answers
    "where are people waiting right now?" without reading 16 tiles. */
@@ -546,7 +546,7 @@ session_start();
    cards, so it stays correct if a service moves between the two kinds. */
     $hzl_direct = array_map(
         function ($c) {
-            return ucwords(strtolower($c['title']));
+            return ucwords(strtolower($c['label']));
         },
         array_values(array_filter($hzl_cards, function ($c) {
             return !$c['counted'];

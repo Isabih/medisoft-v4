@@ -59,7 +59,7 @@ try {
             'tables' => ['expected' => count($expected), 'present' => count($expected) - count($missing), 'missing' => $missing],
             'migrations' => ['total' => count($st['migrations']), 'applied' => $applied, 'pending' => $pending, 'edited' => $edited],
             'counts' => $counts, 'catalogue' => $cat,
-            'service' => ['id' => 3, 'name' => $svc, 'ok' => strtoupper(trim($svc)) === 'OPHTALMOLOGY'],
+            'service' => ['id' => 3, 'name' => $svc, 'ok' => in_array(strtoupper(trim($svc)), ['OPHTALMOLOGY', 'EYE CARE'], true)],
             'access' => ['write_roles' => EyeAccess::WRITE_ROLES, 'migrate_roles' => EyeAccess::MIGRATE_ROLES],
             'can_migrate' => true, 'state' => $state]);
 } catch (Throwable $e) {
