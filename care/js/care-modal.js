@@ -167,10 +167,36 @@
            vitals are on record for the visit date on screen. Between 2026-10-13 and 2026-10-27
            this was off; set HZ_VITALS_GATE = false to open every step regardless. */
         var unlocked = !HZ_VITALS_GATE || hzVitalsRecorded();
+        var caseOk = hzCaseChosen();
         nav.querySelectorAll('.nav-link.hz-tab-gate').forEach(function (b) {
-            b.disabled = !unlocked;
-            b.title = unlocked ? '' : 'Record vital signs for this visit first';
+            var needCase = b.classList.contains('hz-tab-case') && !caseOk;   /* 7 Nov 2026: tab 4 onward also wait for NC / AC */
+            b.disabled = !unlocked || needCase;
+            b.title = !unlocked ? 'Record vital signs for this visit first' : (needCase ? 'Choose the case type (NC or AC) in Triage first' : '');
         });
+        var need = document.getElementById('hzCaseNeed');
+        if (need) need.hidden = caseOk;
+        /* 7 Nov 2026 (OPD adults): Diagnosis (tab 7) stays shut until every Screening section has an entry
+           and the patient has a complaint on the selected date. Only that one tab; it never opens a tab the other rules keep shut. */
+        var dxb = document.getElementById('nav-diag-tab');
+        if (dxb && HZ.profile === 'adult') {
+            var why = hzDxWhy();
+            if (why) { dxb.disabled = true; dxb.title = why; }
+        }
+    }
+    function hzDxWhy() {
+        var zr = document.querySelectorAll('input[name="zone"]');   /* 7 Nov 2026: the zone (Z / HZ / HD) is mandatory too */
+        if (zr.length && ![].some.call(zr, function (r) { return r.checked; })) return 'Choose the zone (Z, HZ or HD) in the patient header first';
+        var s = window.hzScreen;
+        if (s && s.done < s.req) return 'Complete all ' + s.req + ' Screening sections first (' + s.done + ' of ' + s.req + ' done)';
+        var lbl = document.getElementById('plaintes-label');
+        if (lbl && !lbl.querySelector('.remove-item')) return 'No complaint for this date: add one in Complaints first';
+        return '';
+    }
+    /* Case type (NC / AC) is mandatory before Screening (tab 4) and every step after it. Pages without the triage radios are not gated. */
+    function hzCaseChosen() {
+        var nc = document.getElementById('pcm2'), ac = document.getElementById('pcm3');
+        if (!nc || !ac) return true;
+        return !!(nc.checked || ac.checked);
     }
     var orderMap = {   /* order-list cell  ->  step pane */
         'ordersConsultTable':    'nav-consult',
@@ -225,6 +251,11 @@
         var ph = document.querySelector('.hz-content > .hz-patient');
         var head = document.getElementById('hzCareHead');
         if (ph && head) head.insertBefore(ph, head.firstChild);
+        /* 7 Nov 2026 (OPD adults): the photo takes the top-right corner, so the close button joins Patient History on the left */
+        if (ph && head && ph.classList.contains('hz-has-photo')) {
+            var pSide = ph.querySelector('.hz-patient-side'), pClose = head.querySelector('.hz-care-close');
+            if (pSide && pClose) pSide.appendChild(pClose);
+        }
         hzBandMark(head);
         var navWrap = nav.parentElement;           // <nav>
         document.getElementById('hzCareStepper').appendChild(navWrap);
@@ -255,7 +286,7 @@
             main.appendChild(plaintes);
             var side = document.createElement('div'); side.className = 'hz-cmp-card hz-cmp-side';
             side.innerHTML = '<div class="hz-cmp-title">Visit details</div>' +
-                '<div class="hz-cmp-field"><div class="hz-cmp-k">Case type</div><div class="hz-seg" id="hzSegCase"></div></div>' +
+                '<div class="hz-cmp-field"><div class="hz-cmp-k">Case type <span style="color:#c62828">*</span></div><div class="hz-seg" id="hzSegCase"></div><div id="hzCaseNeed" style="margin-top:6px;font-size:12px;color:#c62828">Required: choose NC or AC to open Screening (tab 4).</div></div>' +
                 '<div class="hz-cmp-field"><div class="hz-cmp-k">Transf\u00e9r\u00e9e par CHW</div><label class="hz-switch" id="hzSwChw"><span class="hz-switch-track"><span class="hz-switch-thumb"></span></span><span class="hz-switch-text">Oui - referred by a community health worker</span></label></div>';
             var seg = side.querySelector('#hzSegCase');
             [[nc, 'NC', 'Nouveau cas'], [ac, 'AC', 'Ancien cas']].forEach(function (x) {
@@ -453,9 +484,17 @@
                so this stays correct automatically if the step count ever
                changes. Steps 1-2 (Overview, Vital signs) and the last one
                (Invoice) are left open; Clinical notes (11) is gated since 2026-10-27. */
-            if (gate && !isXfer && g >= gate[0] && g <= gate[1]) b.classList.add('hz-tab-gate');   // 2026-10-11: gated only on the OPD Adults + PCIME pages in this tree (the maternity/ANC steppers here differ - not verified)
+            if (gate && !isXfer && g >= gate[0] && g <= gate[1]) b.classList.add('hz-tab-gate');
+            if (gate && !isXfer && g === 4 && g <= gate[1]) b.classList.add('hz-tab-gate', 'hz-tab-case');   /* NC / AC required for tab 4 (Screening) only */   // 2026-10-11: gated only on the OPD Adults + PCIME pages in this tree (the maternity/ANC steppers here differ - not verified)
         });
         applyVitalsGate();
+        ['pcm2', 'pcm3'].forEach(function (id) { var r = document.getElementById(id); if (r) r.addEventListener('change', applyVitalsGate); });
+        document.querySelectorAll('input[name="zone"]').forEach(function (r) { r.addEventListener('change', applyVitalsGate); });
+        var zk = document.querySelector('.hz-kv-zone .hz-k');
+        if (zk && HZ.profile === 'adult' && !zk.querySelector('b')) zk.insertAdjacentHTML('beforeend', ' <b style="color:#ff8a80" title="Required to open Diagnosis">*</b>');
+        var plb = document.getElementById('plaintes-label');
+        if (plb && window.MutationObserver) new MutationObserver(applyVitalsGate).observe(plb, { childList: true, subtree: true });   /* complaint added / removed */
+        [800, 2500, 6000].forEach(function (ms) { setTimeout(applyVitalsGate, ms); });   /* the saved case type can be ticked a moment after the modal is built */
         nav.querySelectorAll('.nav-link').forEach(function (b) { if (b.__hzCount) b.__hzCount(); });
         document.querySelectorAll('#hzCare .modal').forEach(function (m) { document.body.appendChild(m); });
         var vf = document.getElementById('vitals-filter-date');
@@ -2537,7 +2576,7 @@
             return n;
         }
         function refresh() {
-            var done = 0;
+            var done = 0, req = 0, reqDone = 0;
             btns.forEach(function (b) {
                 var pane = document.querySelector(b.getAttribute('data-bs-target')); var badge = b.querySelector('.hz-imci-n');
                 if (!pane || !badge) return;
@@ -2545,12 +2584,17 @@
                 badge.textContent = n ? n : '';
                 badge.classList.toggle('is-on', n > 0);
                 if (n) done++;
+                /* a section with no field of its own cannot be filled in, so it is not required */
+                var hasField = n > 0 || [].some.call(pane.querySelectorAll('input:not([type=hidden]), select, textarea'), function (el) { return !el.closest('.modal'); });
+                if (hasField) { req++; if (n) reqDone++; }
             });
-            var d = document.getElementById('hzImciDone'); if (d) d.textContent = done + ' of ' + btns.length + ' sections have entries';
+            var d = document.getElementById('hzImciDone'); if (d) d.textContent = done + ' of ' + btns.length + ' sections have entries' + (HZ.profile === 'adult' ? ' · all required for Diagnosis' : '');
+            if (HZ.profile === 'adult') { window.hzScreen = { done: reqDone, req: req }; applyVitalsGate(); }
         }
         content.addEventListener('change', refresh);
         content.addEventListener('input', refresh);
         var ticks = 0, tm = setInterval(function () { refresh(); if (++ticks > 12) clearInterval(tm); }, 700);
+        if (HZ.profile === 'adult') setInterval(refresh, 3000);   /* saved entries can arrive late: keep the Diagnosis lock in step with them */
         content.querySelectorAll('.tab-pane').forEach(function (pane) {
             if (pane.id !== 'v-pills-home' && pane.textContent.trim() === '...') {
                 pane.innerHTML = '<div class="hz-imci-empty"><b>Nothing to capture here yet.</b><br>This section has no fields in the current Medisoft form.</div>';
