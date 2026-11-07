@@ -6,10 +6,10 @@
 <!-- Design tokens & global styles -->
 <link href="assets/css/variables.css?v=20260720i" rel="stylesheet"/>
 <link href="assets/css/base.css?v=20260720i" rel="stylesheet"/>
-<link href="assets/css/layout.css?v=20260720i" rel="stylesheet"/>
+<link href="assets/css/layout.css?v=20260721a" rel="stylesheet"/>
 <link href="assets/css/components.css?v=20260901e" rel="stylesheet"/>
 <link href="assets/css/pages.css?v=20260901a" rel="stylesheet"/>
-<link href="assets/css/modals.css?v=20260901e" rel="stylesheet"/>
+<link href="assets/css/modals.css?v=20261107c" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260720i" rel="stylesheet"/>
 <style>
     /* Open Care modal: current diagnoses are disabled/read-only clinical history */
@@ -4734,6 +4734,7 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 <div class="mt"><button id="btn-open-medisoft-file" type="button" title="Open patient file in Medisoft (fiche MUSA)" style="padding:3px 10px;font-size:11px;border-radius:6px;background:#1e40af;color:white;border:none;cursor:pointer;font-weight:700;"><svg class="h-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 4.5H19.5V10.5"/><path d="M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg> Patient file</button></div>
 </div>
 </div>
+<div class="care-photo" id="c-photo" hidden><img alt="Citizen photo" title="Citizen photo (National ID Registry)"/></div>
 <button class="care-hie-btn" data-action="open-hie-modal" type="button" title="Open patient history from HIE"><svg class="h-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 4.5H19.5V10.5"/><path d="M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg> Patient History (HIE)</button>
 <button aria-label="Close" class="close-btn" data-action="close-care-modal"><svg class="h-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5 17.5 17.5"/><path d="M17.5 6.5 6.5 17.5"/></svg></button>
 </div>
@@ -6851,7 +6852,7 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 <script src="assets/js/data.js?v=20260720i"></script>
 <script src="assets/js/helpers.js?v=20260720i"></script>
 <script src="assets/js/cvd-risk.js?v=20260720i"></script>
-<script src="assets/js/modals.js?v=20260925e"></script>
+<script src="assets/js/modals.js?v=20261107c"></script>
 <script src="assets/js/tabs.js?v=20260831b"></script>
 <script src="assets/js/worklist.js?v=20260923a"></script>
 <script src="assets/js/patients.js?v=20260923a"></script>

@@ -105,7 +105,7 @@ if ($hz_eye) {
     $tab = 'daily';
 }
 $hz_wl = ['title' => $hz_adult ? $hz_svc_pretty . ' worklist' : 'IMCI worklist'];   // sidebar link title
-$hz_module = $hz_adult ? 'OPD Module' : 'PCIME Module';                            // navbar / sidebar
+$hz_module = $hz_adult ? $hz_svc_pretty . ' Module' : 'PCIME Module';                            // navbar / sidebar
 $hz_nav_title = 'Reports';                                                          // navbar page name
 
 $hz_facility = '';
@@ -127,7 +127,7 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link rel="stylesheet" href="css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="css/hearts.css?v=127"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <title><?= htmlspecialchars($hz_rp['title']) ?></title>
     <script>
     const base_url = "<?= BASE_URL ?>";

@@ -973,6 +973,8 @@ window.cvdCholToMmol = cvdCholToMmol;
         }
       }
       document.getElementById('c-ava').textContent = ava;
+      ovClearCitizenPhoto();
+      ovPhotoFromRow();
       document.getElementById('c-name').textContent = nameWithAge;
       ovUpdateVisitDateBadge(tr);
       document.getElementById('c-sub').textContent = [id, condition || 'NCD', phone, 'CBHI Active'].filter(Boolean).join(' · ');
@@ -1202,6 +1204,70 @@ window.cvdCholToMmol = cvdCholToMmol;
   }
   window.updateCareConditionHeader = ovUpdateConditionHeader;
 
+  /* Citizen photo (National ID Registry) in the care header avatar, same lookup the Medisoft pages use
+     (app/views/forms/fetch_citizen.php: NIDA first, else UPID). Falls back to the initials when there is none. */
+  var ovPhotoCache = {};
+  function ovClearCitizenPhoto() {
+    var box = document.getElementById('c-photo'), head = document.querySelector('.care-modal .modal-header');
+    if (box) { box.hidden = true; var im = box.querySelector('img'); if (im) im.removeAttribute('src'); }
+    if (head) head.classList.remove('has-citizen-photo');
+    window.ovPhotoKey = '';
+  }
+  function ovShowCitizenPhoto(src) {
+    var box = document.getElementById('c-photo'), head = document.querySelector('.care-modal .modal-header');
+    if (!box || !src) return;
+    box.querySelector('img').src = src; box.hidden = false;
+    if (head) head.classList.add('has-citizen-photo');
+  }
+  /* The overview API can be unavailable (its backend is down or still loading), so the photo does not wait for it:
+     the worklist row already carries the Medisoft patient id, and Medisoft itself knows the NIDA / UPID. */
+  function ovPhotoFromRow() {
+    var cp = window.currentCarePatient || {};
+    var mid = String(cp.medisoftPatientId || '').replace(/\D/g, '') || String(ovCleanClientCode(cp.code || cp.id || '')).replace(/\D/g, '');
+    if (!mid) return;
+    fetch('../app/api/patient_ids.php?client_id=' + encodeURIComponent(mid), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var cur = window.currentCarePatient || {};
+        var now = String(cur.medisoftPatientId || '').replace(/\D/g, '') || String(ovCleanClientCode(cur.code || cur.id || '')).replace(/\D/g, '');
+        if (j && j.status === 'ok' && now === mid) ovLoadCitizenPhoto(j.nida, j.upid);   /* still the same patient on screen */
+      })
+      .catch(function () { /* no photo: the initials stay */ });
+  }
+  function ovLoadCitizenPhoto(nida, upid) {
+    var raw = String(nida || '').trim(), nid = raw.replace(/\D/g, ''), upi = String(upid || '').trim();
+    var attempts = [];
+    if (nid.length === 16 && raw.toUpperCase().indexOf('TP') !== 0) attempts.push({ documentType: 'NID', documentNumber: nid });
+    if (upi && upi.toUpperCase().indexOf('TP') !== 0 && upi.length >= 8) attempts.push({ documentType: 'UPI', documentNumber: upi });
+    var key = attempts.map(function (x) { return x.documentNumber; }).join('|');
+    if (!key || window.ovPhotoKey === key) return;
+    window.ovPhotoKey = key;
+    if (ovPhotoCache[key]) { ovShowCitizenPhoto(ovPhotoCache[key]); return; }
+    function photoFrom(j) {
+      var p = '';
+      if (j && typeof j.photo === 'string') p = j.photo;
+      else if (j && j.data && typeof j.data.photo === 'string') p = j.data.photo;
+      else if (j && j.data && j.data.photo && j.data.photo[0] && j.data.photo[0].data) p = j.data.photo[0].data;
+      return String(p || '').trim();
+    }
+    (function pull(i) {
+      if (i >= attempts.length) return;
+      fetch('../app/views/forms/fetch_citizen.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(attempts[i]) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var p = photoFrom(j);
+          if (j && j.status === 'ok' && p) {
+            var src = p.indexOf('data:') === 0 ? p : 'data:image/jpeg;base64,' + p;
+            ovPhotoCache[key] = src;
+            if (window.ovPhotoKey === key) ovShowCitizenPhoto(src);   /* the modal may have moved on to another patient */
+            return;
+          }
+          pull(i + 1);
+        })
+        .catch(function () { pull(i + 1); });
+    })(0);
+  }
+
   function renderCareOverview(d) {
     if (!d || !d.patient) return;
     var p = d.patient, der = d.derived || {}, v = d.latest_vitals || null;
@@ -1229,6 +1295,7 @@ window.cvdCholToMmol = cvdCholToMmol;
     if (window.currentCarePatient) {
       window.currentCarePatient.medisoftPatientId = p.medisoft_patient_id || window.currentCarePatient.medisoftPatientId || null;
     }
+    ovLoadCitizenPhoto(p.nida, p.upid);
     var clientIdEl = document.getElementById('c-client-id');
     if (clientIdEl) {
       var fallbackClientId = ovCleanClientCode(p.patient_code || (window.currentCarePatient && window.currentCarePatient.code) || '');

@@ -43,7 +43,7 @@ if (hz_is_surgery_service($service)) {   // Surgery (PLANS/12-surgery): its own 
     foreach ($hz_wl['groups'] as &$hz_g) if ($hz_g['k'] === 'Under5') $hz_g['hint'] = 'Under 5: IITT limits do not apply';
     unset($hz_g);
 }
-$hz_module = $hz_maternity ? 'Maternity Module' : ($hz_anc ? 'CPN Module' : ($hz_nutrition_q ? 'Nutrition' : ($hz_adult ? 'OPD Module' : 'PCIME Module')));   // read by sections/navbar.php and sidebar.php
+$hz_module = $hz_maternity ? 'Maternity Module' : ($hz_anc ? 'CPN Module' : ($hz_nutrition_q ? 'Nutrition' : ($hz_adult ? $hz_svc_pretty . ' Module' : 'PCIME Module')));   // read by sections/navbar.php and sidebar.php
 
 $hz_services = [];
 try {
@@ -60,7 +60,7 @@ try {
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link rel="stylesheet" href="css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="css/hearts.css?v=127"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <?php if (hz_is_dental_service($service)): ?><link rel="stylesheet" href="css/dental.css?v=1"><?php endif; ?>
     <?php if (hz_is_eye_service($service)): ?><link rel="stylesheet" href="css/eye.css?v=1"><?php endif; ?>
 

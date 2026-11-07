@@ -186,7 +186,7 @@ if ($hz_ipd_id > 0 && !empty($code)) {
 $hz_ipd_catalogue = $hz_ipd ? json_decode((string) @file_get_contents(__DIR__ . '/../care/config/ipd-catalogue.json'), true) : null;
 if ($hz_ipd && !is_array($hz_ipd_catalogue)) $hz_ipd = false;
 $hz_eye_ui = $hz_eye && !$hz_ipd;
-$hz_module = 'OPD Module';
+$hz_module = ($hz_svc_label !== '' ? str_replace('Opd', 'OPD', ucwords(strtolower($hz_svc_label))) : 'OPD') . ' Module';
 $hz_wl = ['title' => ($hz_svc_label !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_label))) : 'OPD') . ' worklist'];
 $date_opd = $date;
 
@@ -231,7 +231,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
-	<link rel="stylesheet" href="../care/css/hearts.css?v=130">
+	<link rel="stylesheet" href="../care/css/hearts.css?v=133">
 	<!-- Care modal backdrop is solid on this page: the consultation page behind the popup is not shown while it is open (2026-10-27, requested).
 	     Remove this block to get the translucent backdrop back. -->
 	<style>.hz-care { background: var(--hz-gray-bg, #eef2f8); backdrop-filter: none; }</style>

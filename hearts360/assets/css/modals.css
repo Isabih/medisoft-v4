@@ -370,6 +370,31 @@
     border-color: rgba(255,255,255,0.7);
     transform: translateX(-50%) translateY(-1px);
   }
+  /* ===== Care modal header, tidied (7 Nov 2026) =====
+     avatar | name + visit date, one details line | Patient History + close, vitals strip below.
+     The history button used to float in the middle of the bar; it now sits with the close button at the right. */
+  .care-modal .modal-header { gap: 16px; padding: 16px 22px 14px; }
+  .care-modal .modal-header .ava-lg { width: 52px; height: 52px; font-size: 18px; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.22); }
+  /* the citizen photo owns the top-right corner of the care header; Patient History and the close button sit just left of it */
+  .care-modal .modal-header.has-citizen-photo { padding-right: 140px; }
+  .care-photo { position: absolute; top: 14px; right: 22px; bottom: 14px; width: 92px; border-radius: 10px; overflow: hidden; background: #fff; border: 2px solid rgba(255,255,255,.65); box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  .care-photo[hidden] { display: none; }
+  .care-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+  .care-modal .modal-header .pat-name { font-size: 19px; letter-spacing: .1px; }
+  .care-modal .modal-header .pat-sub { display: inline-block; margin-top: 4px; font-size: 12.5px; }
+  .care-modal .modal-header #c-client-id::before { content: "\00b7"; margin: 0 8px; opacity: .6; }
+  .care-modal .modal-header .care-hie-btn {
+    position: static; transform: none; align-self: flex-start; margin-left: auto;
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    height: 34px; padding: 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .02em; box-shadow: none;
+  }
+  .care-modal .modal-header .care-hie-btn:hover { transform: none; }
+  .care-modal .modal-header .care-hie-btn svg { flex: none; }
+  .care-modal .modal-header .close-btn { margin-left: 0; flex: none; }
+  .care-modal .header-meta { gap: 0; padding: 8px 4px; align-items: center; margin-top: 10px; }
+  .care-modal .header-meta .mt { padding: 0 18px; }
+  .care-modal .header-meta .mt + .mt { border-left: 1px solid var(--border); }
+  .care-modal .header-meta .mt:last-child { align-self: center; }
   #hieModal { z-index: 140; }
   .care-modal .modal-header .close-btn:hover { background: rgba(255,255,255,0.25); color: white; border-color: white; }
   .care-modal .header-meta {

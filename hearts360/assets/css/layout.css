@@ -5,20 +5,22 @@
    ----------------------------------------------------------------------------- */
 
   /* ===== Topbar ===== */
+  /* Navy bar, same as the OPD / FP top bars: navy fill, white text, translucent white chips.
+     The logo sits on a white pill because the image is drawn for a white background. Height 56px (was ~81px). */
   .topbar {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 24px;
+    background: var(--navy);
+    border-bottom: 1px solid var(--navy-dark);
+    padding: 6px 24px;
     display: flex;
     align-items: center;
     gap: 16px;
     position: sticky; top: 0; z-index: 50;
   }
-  .logo { display: flex; align-items: center; gap: 10px; }
-  .logo img { height: 60px; width: auto; display: block; }
-  .logo-divider { height: 28px; width: 1px; background: var(--border); margin: 0 4px; }
-  .crumbs { color: var(--muted); font-size: 13px; }
-  .crumbs strong { color: var(--text); }
+  .logo { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 8px; padding: 0 10px; }
+  .logo img { height: 42px; width: auto; display: block; }
+  .logo-divider { height: 28px; width: 1px; background: rgba(255,255,255,.25); margin: 0 4px; }
+  .crumbs { color: rgba(255,255,255,.68); font-size: 13px; }
+  .crumbs strong { color: #fff; }
   .spacer { flex: 1; }
   .topbar .icon-btn {
     width: 36px; height: 36px;
@@ -32,11 +34,17 @@
     background: var(--primary); color: white;
     font-size: 10px; padding: 1px 5px; border-radius: 8px; font-weight: 600;
   }
-  .user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--border); border-radius: 20px; }
+  .user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid rgba(255,255,255,.16); border-radius: 20px; background: rgba(255,255,255,.12); color: #fff; }
+  .topbar .user-chip > div > div:last-child { color: rgba(255,255,255,.62) !important; }   /* role line has an inline muted colour */
+  .topbar .lang-switch { border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.12); }
+  .topbar .lang-switch button { color: rgba(255,255,255,.85); }
+  .topbar .lang-switch button + button { border-left-color: rgba(255,255,255,.16); }
+  .topbar .lang-switch button:hover { background: rgba(255,255,255,.18); }
+  .topbar .lang-switch button.active { background: var(--primary); color: #fff; }
   .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; display: grid; place-items: center; font-weight: 600; font-size: 12px; }
 
   /* ===== Layout ===== */
-  .shell { display: flex; min-height: calc(100vh - 57px); }
+  .shell { display: flex; min-height: calc(100vh - 56px); }
   .sidebar {
     width: 220px;
     background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
