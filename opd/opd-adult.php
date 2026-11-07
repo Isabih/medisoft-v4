@@ -75,6 +75,7 @@ if ($hz_nutrition_page) {
 			case 15:
 			case 18:
 			case 19:
+			case 20:   // Inter-transfer (6 Nov 2026): same page as OPD Adults
 				redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
 				break;
 			case 10:
@@ -93,6 +94,7 @@ if ($hz_nutrition_page) {
 			case 15:
 			case 18:
 			case 19:
+			case 20:   // Inter-transfer (6 Nov 2026): same page as OPD Adults
 				redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
 				break;
 			case 10:
@@ -424,7 +426,6 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						target="_blank" class="hz-btn"><i class="fas fa-print"></i> Fiche MUSA</a>
 					<a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="hz-btn"><i class="far fa-id-card"></i> Fiche du Patient</a>
 					<button type="button" class="hz-btn" data-bs-toggle="modal" data-bs-target="#drsNoteModal"><i class="far fa-sticky-note"></i> Dr's Note</button>
-					<button type="button" class="hz-btn hz-btn-warning" onclick="openInternalOrientation()"><i class="fas fa-random"></i> Internal Orientation</button>
 					<a href="../new.php?client_id=<?= $code ?>" target="_blank" class="hz-btn"><i class="fas fa-history"></i> Historique</a>
 
 					<form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
@@ -469,7 +470,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 
 					</script>
 					<script>window.HZ_XFER = { code: '<?= $code ?>', service: '<?= $service ?>', date: '<?= $date ?>' };</script>
-					<script src="../care/js/host-orientation.js?v=1"></script>
+					<script src="../care/js/host-orientation.js?v=2"></script>
 				</div>
 
 				<!-- ===== Stepper (was: vertical pills). The care modal turns these into
@@ -819,7 +820,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script src="../care/js/ipd-app.js?v=2"></script>
 				<script src="../care/js/ipd-modal.js?v=1"></script>
 				<?php endif; ?>
-				<script src="../care/js/care-modal.js?v=48"></script>
+				<script src="../care/js/care-modal.js?v=49"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->

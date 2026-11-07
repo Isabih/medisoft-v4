@@ -169,7 +169,7 @@ session_start();
             'EMERGENCY'       => 'Emergency medical care',
             'ULTRA-SOUND'     => 'Ultrasound imaging',
             'PHYSIOTHERAPY'   => 'Physical therapy services',
-            'INTER-TRANSFER'  => 'Internal patient transfers',
+            'INTER-TRANSFER'  => 'Patients sent here from another service',
             'TRANSFERS'       => 'View and analyse RHIE transfers',
         ];
 
@@ -314,10 +314,11 @@ session_start();
     hzl_service_card('EMERGENCY',        'care/worklist.php?service=13',          'clinic');
     hzl_service_card('ULTRA-SOUND',      'vitals/triage-consult.php?service=14',  'other');
     hzl_service_card('PHYSIOTHERAPY',    'care/worklist.php?service=15',          'other');
-    // INTER-TRANSFER tile hidden 16 Oct 2026: it pointed at service id 18, which no centre's `services` held and which
-    // is now NUTRITION (PLANS/09-nutrition §1; no visit was ever queued under 18). Pending Festus: give inter-transfer
-    // its own id, or retire it -- the TRANSFERS tile below is the transfer entry point.
-    // hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=18',          'other');
+    // INTER-TRANSFER: hidden 16 Oct 2026 because it pointed at service id 18 (now NUTRITION). Back 6 Nov 2026 with its
+    // own id, 20 (db/migrations/2026_11_06_service_inter_transfer.sql): the queue of patients another service sent
+    // here through the "Internal transfer" tab. It opens the same OPD-style worklist as OPD ADULTS. (Not the TRANSFERS
+    // tile below, which is the RHIE e-transfer / referral module.)
+    hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=20',          'other');
     hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers');
 
     /* Summary across the whole board, so the first thing on screen answers

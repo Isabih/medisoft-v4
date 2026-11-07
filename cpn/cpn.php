@@ -302,7 +302,7 @@ $date_opd   = $date;
 
                     </script>
                     <script>window.HZ_XFER = { code: '<?= $code ?>', service: '<?= $service ?>', date: '<?= $date ?>' };</script>
-                    <script src="../care/js/host-orientation.js?v=1"></script>
+                    <script src="../care/js/host-orientation.js?v=2"></script>
                 </div>
 
                 <!-- ===== Stepper (was: vertical pills). The care modal turns the host

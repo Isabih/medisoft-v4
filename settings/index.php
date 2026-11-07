@@ -171,6 +171,59 @@ $hz_settings_crumb = 'Overview';
               </a>
             </div>
           </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_eye">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-eye"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_eye">Eye-care</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the Eye-care module: files, eye_ tables, migrations and the selftest.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/eye_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_pharmacy">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-pills"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_pharmacy">Pharmacy</h3>
+            </div>
+            <p class="hz-set-card-desc">Check Dispensing and Stock, and control the sending of daily consumption and stock levels to RMS.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/pharmacy_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_xfer">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-random"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_xfer">Internal Transfer</h3>
+            </div>
+            <p class="hz-set-card-desc">Table setup for the patient transfer inside the facility: the internal_transfers log table, the INTER-TRANSFER service (20) and the places that use them.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/internal_transfer_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <h2 class="hz-set-label">Database tools</h2>
+
+        <div class="hz-set-grid">
+          <section class="hz-set-card" aria-labelledby="hzSetDep_tables">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-database"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_tables">Table Resets</h3>
+            </div>
+            <p class="hz-set-card-desc">Empties the chosen table (patients, orders, queue&hellip;) and restarts its numbering, or sets the HIE status back. Cannot be undone: take a backup first.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/tables.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
         </div>
       </main>
     </div>

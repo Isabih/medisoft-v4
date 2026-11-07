@@ -1,5 +1,8 @@
 <?php
-session_start();
+/* Admin only (6 Nov 2026): this page had no sign-in check of its own (only resets/execute.php did) and is now linked
+   from Settings. Same gate as every settings/ page; it must run before anything is printed. */
+require_once __DIR__ . '/admin_guard.php';
+medisoft_require_admin();
 // if (!isset($_SESSION['user_id']) || $_SESSION['user_id'] == 1) {
 //   die("<h3 style='color:red; text-align:center;'>Access Denied 000</h3>");
 // }

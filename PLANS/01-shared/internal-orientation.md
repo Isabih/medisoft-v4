@@ -47,3 +47,22 @@ Tested on a local copy: every refusal, the happy path, double submit, return tra
 - `app/views/complete_token.php` ("Complete") closes **every** open `clientts` row of the patient for that date, not only the page's service, so completing at the sender also closes the receiving service's row. Adding `AND service_id = :service` fixes it; left alone because it changes the Complete button for every service.
 - HIV Care / FP: decide first whether those patients should have a Medisoft queue row at all.
 - The dialog list (all services except 12/16/17) and the roles list live in `internal_transfer_lib.php` (constants at the top).
+
+## Update 6 Nov 2026: Internal Transfer service (20), the tab, Settings page
+
+**Request:** re-add the Internal-Transfer application on Clinical Services (receives the people sent into it, service 20), move the Internal transfer button into the tabs (same popup), re-add the table setup in Settings.
+
+| Part | What was done |
+|---|---|
+| Service 20 | `db/migrations/2026_11_06_service_inter_transfer.sql` adds `services` row (20, 'INTER-TRANSFER') only when id 20 is free and the name unused (idempotent, picked up by `db/auto_migrate.php`). Service 20 joins `HZ_ADULT_PAGE_SERVICES` (`care/api/hz_clinical.php`, constant `HZ_INTER_TRANSFER_SERVICE`), so the worklist is the OPD-style one; `opd/opd-adult.php` routes it to itself (both switches; before, it fell to consultation.php), `pcmi-yellow.php` likewise, and `app/views/complete_token.php` redirects Complete to it. |
+| Tile | `applications1x.php`: `INTER-TRANSFER` -> `care/worklist.php?service=20` (group 'other', description "Patients sent here from another service"). The old tile pointed at id 18 (now NUTRITION) and was hidden on 16 Oct. TRANSFERS (RHIE e-transfer) is unchanged. |
+| Tab | `app/views/manage_consult.php` (shared tab bar of OPD, PCIME, NCD, consultation, CPN-hearts): new `INTERNAL` tab next to REFERENCE, opens the same dialog (`care/sections/orientation-modal.php`, `openInternalOrientation()`), removed again by script on a page without the dialog (PCIME red/yellow). The care popup shows it as step "Internal transfer" after Referral (`care/js/care-modal.js`: whitelist, label, icon; it is never locked by the vitals gate and the gate counts the other steps exactly as before). The action-bar button was removed from opd-adult, pcmi, consultation, ncds, cpn-hearts. `cpn/cpn.php` and `maternity/maternity.php` do not use that tab bar: they keep their action-bar button. |
+| NCD page | `ncds/ncds.php` had its own reason-only dialog that always sent the patient to service id 18 (OPD ADULTS in the old copy, NUTRITION here). It now uses the shared dialog (service list + reason) and `host-orientation.js`. |
+| Dialog hidden behind its backdrop | `care/css/hearts.css` puts the page-level modals at z-index 1065 and the backdrop at 1070 (`body > .modal-backdrop`), so the dialog inside `.hz-app` could not be clicked. `openInternalOrientation()` (shared JS and the three inline copies) now moves the dialog to `<body>` first, like the care popup's own dialogs; the CSS was not touched. |
+| Settings | New page `settings/internal_transfer_deployment.php` (sidebar key `internal-transfer`) + `APIs/opd/internal_transfer_setup.php`: table check/creation (`internal_transfers`), service 20 check/creation, migrations ledger, counts, who is waiting in service 20, latest transfers (patient code and service names only), wiring checks. Opening the page changes nothing; two admin buttons with confirmation (Create the log table, Add service 20); POST needs an admin session and the `X-Requested-With: medisoft-settings` header. Eye-care and Pharmacy cards/sidebar items/CSS, lost in the 6 Nov update of the Settings index, were put back. `settings/tables.php` (the old "Table Resets" page) is linked again under "Database tools" and now has the admin guard it lacked. |
+
+Backups: `<file>.bak-2026-11-06-before-inter-transfer` next to each of the 18 edited files.
+
+Tested on a local copy (MariaDB, Playwright): Settings buttons and every state (missing, id 20 taken, name on another id, ready), idempotent migration, tile, worklist 20, transfer 1 -> 20 (queue row, sender closed, log), onward 20 -> 9, NCD 10 -> 20, same-service refusal, Complete redirect, the dialog reachable over the care popup, the tab on the OPD / NCD / consultation / PCIME pages.
+
+Not changed: `complete_token.php` still closes every open queue row of the patient for the date (recommendation of 2 Nov).
