@@ -443,3 +443,37 @@ body.hz-bldetails-page .hz-bl-t .form-control { font-size: 12px; }
 .hz-topbar .hz-avatar { background: var(--hz-primary); color: #fff; }
 .hz-topbar .hz-user-name { color: #fff; }
 .hz-topbar .hz-user-role { color: rgba(255,255,255,.62); }
+
+/* ===== Rapid Entry patient card (9 Nov 2026, white version): one compact white banner with a blue accent line.
+   Name + chips on the first line, every fact on the muted lines under it, the photo in the right corner.
+   Markup: detail/sections/patient.php. The older .hz-bl-prow rules above (flex, dots between facts) no longer apply. */
+.hz-bl-prow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 8px 12px; padding: 10px 14px;
+  background: #fff; color: var(--hz-text); border: 1px solid #dfe5ee; border-left: 4px solid var(--hz-primary, #2c7be5); border-radius: 10px; }
+body.hz-bldetails-page .hz-bl-prow > .bl-pat:first-child { margin: 0; font-size: 12px; color: var(--hz-text); }
+.bl-pat-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
+.bl-pat-name { font-size: 16px; font-weight: 700; letter-spacing: .2px; color: var(--hz-text); }
+.bl-chip { display: inline-block; padding: 1px 9px; border-radius: 999px; background: #e1ecf9; border: 1px solid #c7dbf5; color: var(--hz-primary-dark); font-size: 10.5px; font-weight: 600; }
+.bl-chip.is-alert { background: #fff3cd; border-color: #ffe08a; color: #7c3d00; }
+.bl-pat-meta { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 4px; font-size: 12px; color: var(--hz-muted); }
+.bl-pat-meta span + span::before { content: "\00b7"; margin: 0 7px; color: #c2c8d2; }
+.bl-pat-meta b { color: var(--hz-text); font-weight: 700; }
+.bl-pat-meta .bl-warn { color: #d97706; }
+.bl-pat-photo { position: relative; width: 66px; height: 82px; border-radius: 8px; overflow: hidden; background: #eef1f5; border: 1px solid #c5cdd6;
+  display: flex; align-items: center; justify-content: center; }
+.bl-pat-ph { font-size: 20px; font-weight: 700; color: #aab3c0; }
+.bl-pat-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.bl-pat-photo img[hidden] { display: none; }
+.bl-pat-photo.has-photo .bl-pat-ph { display: none; }
+@media (max-width: 700px) { .hz-bl-prow { grid-template-columns: 1fr; } .bl-pat-photo { order: -1; } }
+
+/* ===== Rapid Entry: tighter vertical spacing (9 Nov 2026) - page head, patient panel and the gaps between panels ===== */
+body.hz-bldetails-page .hz-content { padding-top: 10px; }
+body.hz-bldetails-page .hz-wl-head { margin-bottom: 8px; gap: 8px 16px; }
+body.hz-bldetails-page .hz-bl-patient, body.hz-bldetails-page .hz-bl-open { margin-bottom: 8px; }
+body.hz-bldetails-page .hz-bl-patient .hz-wl-listhead { padding: 5px 14px; }
+body.hz-bldetails-page .hz-bl-patient .hz-bl-prow { margin: 6px 10px; padding: 8px 12px; }
+body.hz-bldetails-page .hz-bl-patient .hz-wl-foot { padding: 6px 14px; }
+
+/* Last visit tag on the "Add items" strip: larger text */
+body.hz-bldetails-page .hz-billing-panel > .hz-wl-listhead .hz-wl-grp { font-size: 13px; padding: 4px 12px; letter-spacing: 0; }
+body.hz-bldetails-page .hz-billing-panel > .hz-wl-listhead .hz-wl-grp b { font-size: 14px; }

@@ -121,7 +121,7 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 	<link rel="stylesheet" href="../reception/css/modal.css?v=4"> <!-- the shared .hz-modal popup (Facture / Irembo / Waiting List) -->
 	<link rel="stylesheet" href="../reception/css/popup-worklist.css?v=2"> <!-- the shared Waiting List: worklist-in-a-popup layout -->
 	<link rel="stylesheet" href="../reception/css/waiting-list.css?v=1"> <!-- the shared Waiting List: its columns -->
-	<link rel="stylesheet" href="../billing/css/billing.css?v=29"> <!-- v10: summary cards back in their original order/layout, coloured headers only; v9: Receipt hidden; v8: Not Completed removed (Billing opens the shared Waiting List); v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
+	<link rel="stylesheet" href="../billing/css/billing.css?v=36"> <!-- v10: summary cards back in their original order/layout, coloured headers only; v9: Receipt hidden; v8: Not Completed removed (Billing opens the shared Waiting List); v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
 
 	<title>Medisoft Billing &middot; Rapid Entry</title>
 
@@ -296,7 +296,17 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 				</div>
 
 				<div class="hz-wl-panel hz-billing-panel hz-bl-open">
-					<div class="hz-wl-listhead"><span><b>Add items</b> &middot; consumables, acts, ambulance, invoice</span></div>
+					<div class="hz-wl-listhead"><span><b>Add items</b> &middot; consumables, acts, ambulance, invoice</span>
+						<?php if (!empty($bl_last) || isset($bl_last)): ?>
+						<div class="hz-bl-svc"><span class="hz-wl-grp is-muted">Last visit <?php
+							if ($bl_last) {
+								$bl_days = (int) (new DateTime($date))->diff(new DateTime($bl_last['date']))->days;
+								echo '<b>' . $bl_days . ' ' . ($bl_days === 1 ? 'day' : 'days') . ' ago</b>';
+							} else {
+								echo '<b>First visit</b>';
+							}
+						?></span></div>
+						<?php endif; ?></div>
 					<div class="hz-bl-pad">
 						<?php
 						require_once __DIR__ . '/../app/views/manage_reception.php';

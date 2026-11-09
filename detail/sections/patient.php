@@ -65,79 +65,52 @@ if ($code):
     }
 ?>
 
-<div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
-<div class="p-2 bd-highlight d-none d-md-block">- <?= htmlspecialchars($data['nida']); ?></div>
-<div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
-<div class="p-2 bd-highlight"><b>AGE:</b>
-    <font color=salmon size=+1>
-        <?php
-        if ($years < 1 && $mons < 1) {
-          echo $days . ' days';
-        } else if ($years < 1) {
-          echo $mons . ' mons';
-        } else {
-          echo $years . ' yrs';
-        }
+<?php
+  /* Patient card of the Rapid Entry page (billing/details.php, the only page that includes this file):
+     name + chips on top, the facts as label / value cells below, and a column kept for the citizen photo only. */
+  $bl_age = ($years < 1 && $mons < 1) ? $days . ' days' : (($years < 1) ? $mons . ' mons' : $years . ' yrs');
+  $bl_parts = preg_split('/\s+/', trim((string) $data['beneficiary']));
+  $bl_ini = strtoupper(substr($bl_parts[0] ?? '', 0, 1) . substr($bl_parts[1] ?? '', 0, 1));
+  $bl_cat = ($insu == 'MUSA') ? 'CAT ' . $categorie : ($insu == 'PRISONER' ? '' : $percentage . '%');
 
-        echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
-        ?>&nbsp;
+  /* Last visit = the most recent day before the selected date on which this patient has orders (deleted ones ignored). */
+  $bl_last = null;
+  try {
+    if (isset($dbh) && $dbh instanceof PDO) {
+      $q = $dbh->prepare("SELECT o.date, COALESCE(s.service, '') AS svc
+                            FROM orders o LEFT JOIN services s ON s.id = o.service
+                           WHERE o.client_id = ? AND o.date < ? AND o.deleted = 0
+                           ORDER BY o.date DESC, o.order_id DESC LIMIT 1");
+      $q->execute([$code, $date]);
+      $bl_last = $q->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+  } catch (Throwable $e) { $bl_last = null; }
+?>
+<div class="bl-pat">
+    <div class="bl-pat-top">
+        <span class="bl-pat-name"><?= strtoupper(htmlspecialchars($data['beneficiary'])) ?></span>
+        <span class="bl-chip"><?= htmlspecialchars($date) ?></span>
+        <?php if ($bl_cat !== ''): ?><span class="bl-chip"><?= htmlspecialchars($bl_cat) ?></span><?php endif; ?>
+        <?php if ($data['prisoner'] === 'Yes'): ?><span class="bl-chip is-alert">Prisoner</span><?php endif; ?>
+        <?php if ($data['disability'] === 'Yes'): ?><span class="bl-chip is-alert">Disability</span><?php endif; ?>
+    </div>
+    <div class="bl-pat-meta">
+        <span>Code <b><?= htmlspecialchars($data['client_id']) ?></b></span>
+        <span>Age <b><?= $bl_age ?></b> (<?= $day . ' ' . $mon . ' ' . $year ?>)</span>
+        <span>Gender <b><?= $gender ?></b></span>
+        <span>Insurance <b><?= htmlspecialchars($data['insurance']) ?></b> <?= htmlspecialchars($data['insurance_code']) ?></span>
+        <?php if (!empty($data['nida'])): ?><span>NIDA <?= htmlspecialchars($data['nida']) ?></span><?php endif; ?>
+        <span>Tel <?= htmlspecialchars($data['tel']) ?></span>
+        <span>UPID <?= $upid ? '<b>' . htmlspecialchars($data['upid']) . '</b>' : '<b class="bl-warn">No UPID</b>' ?></span>
+        <?php if ($insu == 'PRISONER') : ?><span>Station <b><?= htmlspecialchars($dep) ?></b></span><?php endif; ?>
+    </div>
 </div>
-<div class="p-2 bd-highlight d-none d-md-block">
-    <?php if ($insu == 'MUSA') {
-        echo "<strong>CAT::</strong> " . $categorie;
-      } else {
-        echo $percentage . "<strong>%</strong>";
-      } ?>&nbsp;
-</div>
-<div class="p-2 bd-highlight d-none d-md-block"><strong>Gender:</strong> <?= $gender ?>&nbsp;</div>
-<div class="p-2 bd-highlight"><strong>CODE:</strong><b
-        style="color: salmon;"><?= htmlspecialchars($data['client_id']); ?></b></div>
-<div class="p-2 bd-highlight d-none d-md-block"><strong>Insurance:</strong>
-    (<?= htmlspecialchars($data['insurance']) . ' : ' . htmlspecialchars($data['insurance_code']) ?>)&nbsp;</div>
-<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= htmlspecialchars($data['tel']); ?>&nbsp;</div>
-<div class="p-2 bd-highlight d-none d-md-block">
-    <strong>Prisoner:</strong><?= htmlspecialchars($data['prisoner']) ?>&nbsp;
-</div>
-<div class="p-2 bd-highlight d-none d-md-block"><strong>Disability:</strong>
-    <?= htmlspecialchars($data['disability']) ?>&nbsp;</div>
-<div class="p-2 bd-highlight d-none d-md-block"><strong>UPID:</strong>
-    <?php
-      if (!$upid) {
-        echo '<span style="color:salmon;">No UPID</span>';
-      } else {
-        echo htmlspecialchars($data['upid']);
-      }
-      ?>&nbsp;
-</div>
-<?php if ($insu == 'PRISONER') : ?>
-<div class="p-2 bd-highlight d-none d-md-block"><strong>Station:</strong>
-    <?= htmlspecialchars($dep) ?>&nbsp;
-</div>
-<?php endif; ?>
-<div class="citizen-photo-slot" id="citizenPhotoSlot" hidden
+<div class="bl-pat-photo" id="citizenPhotoSlot"
     data-nida="<?= htmlspecialchars((string) ($data['nida'] ?? ''), ENT_QUOTES) ?>"
     data-upid="<?= htmlspecialchars((string) ($data['upid'] ?? ''), ENT_QUOTES) ?>">
-    <img id="detailCitizenPhoto" alt="Citizen photo"
-        style="width: 96px; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid #c5cdd6; background: #eee; display: block;">
-    <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">Citizen photo</div>
+    <span class="bl-pat-ph"><?= htmlspecialchars($bl_ini) ?></span>
+    <img id="detailCitizenPhoto" alt="Citizen photo" title="Citizen photo (National ID Registry)" hidden>
 </div>
-<style>
-    .citizen-photo-slot {
-        position: absolute !important;
-        top: 8px;
-        right: 10px;
-        width: auto !important;
-        max-width: none !important;
-        flex: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        z-index: 3;
-        text-align: center;
-        background: #fff;
-        border-radius: 8px;
-    }
-    .citizen-photo-slot::before { content: none !important; }
-</style>
 <script>
 (function () {
     var slot = document.getElementById("citizenPhotoSlot");
@@ -168,12 +141,8 @@ if ($code):
         var img = document.getElementById("detailCitizenPhoto");
         if (!img) return;
         img.src = photo.indexOf("data:") === 0 ? photo : ("data:image/jpeg;base64," + photo);
-        slot.hidden = false;
-        if (slot.parentElement) {
-            slot.parentElement.style.position = "relative";
-            slot.parentElement.style.minHeight = "160px";
-            slot.parentElement.style.paddingRight = "130px";
-        }
+        img.hidden = false;
+        slot.classList.add("has-photo");
     }
 
     function pull(index) {
