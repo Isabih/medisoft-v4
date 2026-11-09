@@ -62,6 +62,8 @@ session_start();
 
     $db  = new Database(); // Medisoft standard
     $pdo = $db->connect(); // PDO instance
+    require_once __DIR__ . '/lib/services_names.php';
+    medisoft_sync_service_names($pdo);   // INTER-TRANSFER -> DOCTORS&SPECIALIST, OPHTALMOLOGY -> EYE CARE, each time this page opens
 
     if (!$pdo) {
         die('Database connection failed');

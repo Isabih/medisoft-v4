@@ -38,6 +38,8 @@ session_start();
 <?php
 include(__DIR__ . '/lib/library.php');
 require_once __DIR__ . '/settings/admin_guard.php'; // medisoft_is_admin(): gates the Medisoft Admin tile
+require_once __DIR__ . '/lib/services_names.php';
+medisoft_sync_service_names();   // INTER-TRANSFER -> DOCTORS&SPECIALIST, OPHTALMOLOGY -> EYE CARE, each time this page opens
 
 $hzx_post = isset($_SESSION['post']) ? $_SESSION['post'] : '';
 
