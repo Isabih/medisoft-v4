@@ -587,7 +587,7 @@ function injectUpdatePatientModal() {
     insurances.forEach((ins) => {
       const option = document.createElement("option");
       option.value = ins.id;
-      option.textContent = `${ins.insurance} --> (${ins.percentage}%)`;
+      option.textContent = ins.insurance + (Number(ins.categorie) > 0 ? " · CAT " + Number(ins.categorie) : (Number(ins.percentage) > 0 ? " · " + Number(ins.percentage) + "%" : ""));
 
       if (String(ins.id) === String(selectedId)) {
         option.selected = true;

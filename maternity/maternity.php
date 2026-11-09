@@ -129,7 +129,7 @@ $date_opd     = $date;
     <link rel="stylesheet" href="../labour-guide/labour.css">
     <link rel="stylesheet" href="css/accordion.css">
     <link rel="stylesheet" href="../css/consultation.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=131">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=132">
     <!-- forms friendliness layer (shared with ANC), scoped to .anc-card; segmented
          controls also fire blur so the labour-guide autosave triggers -->
     <link rel="stylesheet" href="../anc/assets/css/anc.css?v=11">
@@ -432,7 +432,7 @@ $date_opd     = $date;
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
                 <script src="../care/js/care-rules.js?v=1"></script>
                 <script src="../care/js/care-profiles.js?v=7"></script>
-                <script src="../care/js/care-modal.js?v=54"></script>
+                <script src="../care/js/care-modal.js?v=55"></script>
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
     </div><!-- /.hz-app -->

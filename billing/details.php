@@ -121,7 +121,7 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 	<link rel="stylesheet" href="../reception/css/modal.css?v=4"> <!-- the shared .hz-modal popup (Facture / Irembo / Waiting List) -->
 	<link rel="stylesheet" href="../reception/css/popup-worklist.css?v=2"> <!-- the shared Waiting List: worklist-in-a-popup layout -->
 	<link rel="stylesheet" href="../reception/css/waiting-list.css?v=1"> <!-- the shared Waiting List: its columns -->
-	<link rel="stylesheet" href="../billing/css/billing.css?v=36"> <!-- v10: summary cards back in their original order/layout, coloured headers only; v9: Receipt hidden; v8: Not Completed removed (Billing opens the shared Waiting List); v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
+	<link rel="stylesheet" href="../billing/css/billing.css?v=37"> <!-- v10: summary cards back in their original order/layout, coloured headers only; v9: Receipt hidden; v8: Not Completed removed (Billing opens the shared Waiting List); v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
 
 	<title>Medisoft Billing &middot; Rapid Entry</title>
 

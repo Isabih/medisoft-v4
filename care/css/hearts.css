@@ -2203,3 +2203,10 @@ body.hz-acctmodal-open { overflow: hidden; }
   .hz-acctmodal { padding: 10px; }
   .hz-acctmodal-box { height: min(92vh, 100%); }
 }
+
+/* 9 Nov 2026: patient name = link to the editable profile (overlay with an iframe) */
+.hz-patient-name .hz-name-link { color: inherit; text-decoration: none; border-bottom: 1px dashed rgba(255,255,255,.55); cursor: pointer; }
+.hz-patient-name .hz-name-link:hover { border-bottom-style: solid; text-decoration: none; color: #fff; }
+.hz-profile-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.hz-profile-box { width: min(1020px, 100%); height: min(780px, 100%); background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.hz-profile-box iframe { width: 100%; height: 100%; border: 0; display: block; }

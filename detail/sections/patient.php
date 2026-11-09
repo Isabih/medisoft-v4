@@ -88,7 +88,7 @@ if ($code):
 ?>
 <div class="bl-pat">
     <div class="bl-pat-top">
-        <span class="bl-pat-name"><?= strtoupper(htmlspecialchars($data['beneficiary'])) ?></span>
+        <a href="#" class="bl-pat-name bl-name-link" id="blNameLink" title="Open the patient profile (editable)"><?= strtoupper(htmlspecialchars($data['beneficiary'])) ?></a>
         <span class="bl-chip"><?= htmlspecialchars($date) ?></span>
         <?php if ($bl_cat !== ''): ?><span class="bl-chip"><?= htmlspecialchars($bl_cat) ?></span><?php endif; ?>
         <?php if ($data['prisoner'] === 'Yes'): ?><span class="bl-chip is-alert">Prisoner</span><?php endif; ?>
@@ -111,6 +111,25 @@ if ($code):
     <span class="bl-pat-ph"><?= htmlspecialchars($bl_ini) ?></span>
     <img id="detailCitizenPhoto" alt="Citizen photo" title="Citizen photo (National ID Registry)" hidden>
 </div>
+<script>
+(function () {
+    var nl = document.getElementById("blNameLink");
+    if (!nl) return;
+    function closeOv() { var o = document.getElementById("hzProfileOv"); if (o) o.remove(); }
+    nl.addEventListener("click", function (e) {
+        e.preventDefault(); closeOv();
+        var o = document.createElement("div"); o.id = "hzProfileOv"; o.className = "hz-profile-ov";
+        o.innerHTML = '<div class="hz-profile-box"><iframe title="Patient profile" src="../care/patient-profile.php?client_id=<?= (int) $data['client_id'] ?>"></iframe></div>';
+        o.addEventListener("click", function (ev) { if (ev.target === o) closeOv(); });
+        document.body.appendChild(o);
+    });
+    window.addEventListener("message", function (ev) {
+        if (ev.origin !== location.origin || !ev.data || !ev.data.hzProfile) return;
+        if (ev.data.hzProfile === "close") closeOv();
+        if (ev.data.hzProfile === "saved") setTimeout(function () { closeOv(); location.reload(); }, 600);
+    });
+})();
+</script>
 <script>
 (function () {
     var slot = document.getElementById("citizenPhotoSlot");

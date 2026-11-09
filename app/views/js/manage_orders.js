@@ -1423,7 +1423,7 @@ $(document).ready(function () {
 
           ordersDiagTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
-            <span><b class="text-dark">${diag.english}</b></span>
+            <span><b class="text-dark">${diag.english}</b>${(function(){var f=String(diag.french||"").split("/").pop().trim();return f && f.toLowerCase()!==String(diag.english||"").trim().toLowerCase()?' <span class="text-muted"> &middot; '+f+'</span>':"";})()}</span>
             <button class="btn btn-sm btn-danger delete-diag"
               data-id="${diag.id}" 
               data-client="${code}" 

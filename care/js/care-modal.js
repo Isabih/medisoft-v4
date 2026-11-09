@@ -477,6 +477,33 @@
             xb.setAttribute('title', 'Send this patient to another service in the facility');
             side.insertBefore(xb, side.firstChild);
         })();
+        /* 9 Nov 2026: the patient's name in the header is a link to the patient's profile (care/patient-profile.php),
+           everything on file and editable, shown in an overlay over the care modal. */
+        (function () {
+            var nm = document.querySelector('#hzCareHead .hz-patient-name'), cid = parseInt(HZ.clientId, 10);
+            if (!nm || !cid || nm.querySelector('.hz-name-link')) return;
+            var tn = null;
+            for (var i = 0; i < nm.childNodes.length; i++) { if (nm.childNodes[i].nodeType === 3 && nm.childNodes[i].nodeValue.trim()) { tn = nm.childNodes[i]; break; } }
+            if (!tn) return;
+            var a = document.createElement('a');
+            a.href = '#'; a.className = 'hz-name-link'; a.title = 'Open the patient profile (editable)';
+            a.textContent = tn.nodeValue.trim();
+            nm.replaceChild(a, tn);
+            nm.insertBefore(document.createTextNode(' '), a.nextSibling);
+            var close = function () { var o = document.getElementById('hzProfileOv'); if (o) o.remove(); };
+            a.addEventListener('click', function (e) {
+                e.preventDefault(); close();
+                var o = document.createElement('div'); o.id = 'hzProfileOv'; o.className = 'hz-profile-ov';
+                o.innerHTML = '<div class="hz-profile-box"><iframe title="Patient profile" src="../care/patient-profile.php?client_id=' + cid + '"></iframe></div>';
+                o.addEventListener('click', function (ev) { if (ev.target === o) close(); });
+                document.body.appendChild(o);
+            });
+            window.addEventListener('message', function (ev) {
+                if (ev.origin !== location.origin || !ev.data || !ev.data.hzProfile) return;
+                if (ev.data.hzProfile === 'close') close();
+                if (ev.data.hzProfile === 'saved') { setTimeout(function () { close(); location.reload(); }, 600); }
+            });
+        })();
         // relabel + number the steps (text only) - after every step exists
         var n = 0, g = 0;   /* g = position without the Internal transfer tab (6 Nov 2026): that tab shows a number but is never gated, and the vitals gate counts the steps exactly as before */
         var gateTotal = nav.querySelectorAll('.nav-link:not([hidden]):not(#nav-internal-tab)').length;

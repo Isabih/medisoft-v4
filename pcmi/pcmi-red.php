@@ -94,7 +94,7 @@ function red_check_box($date, $code, $checked, $disabled)
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="../css/consultation.css">
     <link rel="stylesheet" href="css/accordion.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=131"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=132"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <script src="../transfert/js/referral.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -1604,7 +1604,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
                 <script src="../care/js/care-rules.js?v=1"></script>
                 <script src="../care/js/care-profiles.js?v=7"></script>
-                <script src="../care/js/care-modal.js?v=54"></script>
+                <script src="../care/js/care-modal.js?v=55"></script>
 
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
