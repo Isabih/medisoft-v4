@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/cohort_rules.php';
 
 /**
  * GET api/facility-dashboard.php
@@ -177,8 +178,8 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
        request, ~12 s cold. Each block is now materialised ONCE into a
        per-request scratch table and the CTE bodies are redefined to read from
        it, so the query texts below are byte-for-byte unchanged and their
-       results identical. Column types are inferred by CREATE TABLE ... AS,
-       exactly as CTE materialisation infers them.
+       results identical. The shared scratch-table helper preserves inferred
+       result types and uses a GTID-safe create-then-insert path when required.
        Regular tables, not TEMPORARY: MySQL 8.0 cannot open a TEMPORARY table
        twice in one statement ("Can't reopen table"), and `merged` alone
        references htn twice. Unique per request, dropped in finally; a sweeper
@@ -208,19 +209,19 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
     $RAW = "SELECT n.client_id pid, DATE(n.date) dt, MAX(CASE WHEN n.vitael_id=$SYS THEN n.value END) sys, MAX(CASE WHEN n.vitael_id=$DIA THEN n.value END) dia FROM $S.ncds n JOIN htn h ON h.pid=n.client_id WHERE n.vitael_id IN ($SYS,$DIA) AND COALESCE(n.deleted,0)=0 AND n.date<=CURDATE() GROUP BY 1,2 "
          . ($hasVitalSign ? "UNION ALL SELECT v.patient_id, DATE(v.date), MAX(CASE WHEN v.vital_id=$SYS THEN v.value END), MAX(CASE WHEN v.vital_id=$DIA THEN v.value END) FROM $S.vital_sign v JOIN htn h ON h.pid=v.patient_id WHERE v.vital_id IN ($SYS,$DIA) AND v.date<=CURDATE() GROUP BY 1,2" : '');
     try {
-        $pdo->exec("CREATE TABLE $T_HTN (PRIMARY KEY (pid)) ENGINE=MEMORY AS $HTN");
+        ncd_create_scratch($pdo, $T_HTN, 'PRIMARY KEY (pid)', $HTN);
         $HTN = "SELECT pid FROM $T_HTN";
 
-        $pdo->exec("CREATE TABLE $T_RAW (INDEX USING BTREE (pid, dt)) ENGINE=MEMORY AS WITH htn AS ($HTN) $RAW");
+        ncd_create_scratch($pdo, $T_RAW, 'INDEX USING BTREE (pid, dt)', "WITH htn AS ($HTN) $RAW");
 
-        $pdo->exec("CREATE TABLE $T_MERGED (INDEX USING BTREE (pid, dt), INDEX USING BTREE (dt)) ENGINE=MEMORY AS
-                    SELECT pid, dt, MAX(sys) sys, MAX(dia) dia FROM $T_RAW u WHERE sys IS NOT NULL GROUP BY pid, dt");
+        ncd_create_scratch($pdo, $T_MERGED, 'INDEX USING BTREE (pid, dt), INDEX USING BTREE (dt)',
+            "SELECT pid, dt, MAX(sys) sys, MAX(dia) dia FROM $T_RAW u WHERE sys IS NOT NULL GROUP BY pid, dt");
         $MERGED = "SELECT pid, dt, sys, dia FROM $T_MERGED";
 
-        $pdo->exec("CREATE TABLE $T_BPD (INDEX USING BTREE (pid, dt)) ENGINE=MEMORY AS SELECT DISTINCT pid, dt FROM $T_RAW");
+        ncd_create_scratch($pdo, $T_BPD, 'INDEX USING BTREE (pid, dt)', "SELECT DISTINCT pid, dt FROM $T_RAW");
         $BPD = "SELECT pid, dt FROM $T_BPD";
 
-        $pdo->exec("CREATE TABLE $T_ENR (INDEX USING BTREE (pid), INDEX USING BTREE (e)) ENGINE=MEMORY AS WITH htn AS ($HTN) $ENR");
+        ncd_create_scratch($pdo, $T_ENR, 'INDEX USING BTREE (pid), INDEX USING BTREE (e)', "WITH htn AS ($HTN) $ENR");
         $ENR = "SELECT pid, e FROM $T_ENR";
 
     /* ---- Q1: register / under care / LTFU / denominator ------------------ */

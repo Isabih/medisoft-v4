@@ -1,6 +1,7 @@
 # Nothing in this module holds credentials any more: the database binding is
 # Medisoft's link.php (includes/db_link.php). link.php and config/database.php
 # here are committed compatibility shims.
+!/link.php
 .env
 db/local-override.php
 db/backups/
