@@ -2,88 +2,163 @@
 require __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../link.php';
 
-function medisoft_ncd_followup_report(string $month): array
+/* THE SELECTED PERIOD. The month picker gives the default (the whole month); From / To narrow or move it, and
+   either one on its own is enough. Every figure on the Reports page, the drill-down lists included, is computed
+   for exactly this range. Until 2026-11 only the community-checkup table honoured From/To, and the chronic table
+   and the follow-up table counted "the last 90 days before today" whatever period was chosen. */
+function hmis_period(string $month, ?string $from, ?string $to): array
+{
+    $ok = static function ($d): bool {
+        return is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) === 1
+            && checkdate((int) substr($d, 5, 2), (int) substr($d, 8, 2), (int) substr($d, 0, 4));
+    };
+    if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) !== 1) $month = date('Y-m');
+    $pf = $ok($from) ? $from : $month . '-01';
+    $pt = $ok($to) ? $to : date('Y-m-t', strtotime($pf));
+    if ($pt < $pf) { [$pf, $pt] = [$pt, $pf]; }
+    return [$pf, $pt];
+}
+
+function medisoft_ncd_followup_report(string $pf, string $pt): array
 {
     $pdo = new PDO(
         'mysql:host=' . MEDISOFT_HOST . ';port=' . MEDISOFT_PORT . ';dbname=' . MEDISOFT_DB . ';charset=utf8mb4',
         MEDISOFT_USER, MEDISOFT_PASS,
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
     );
-    // view_ncd_clients has no first-visit column on this schema (2026-09-20:
-    // only patient_id, name, age, gender, phone, last_visit_date, service_id,
-    // user_id actually exist here) - "first NCD visit" is derived instead from
-    // the earliest recorded ncds row per patient, the same definition already
-    // used successfully by api/facility-dashboard.php's own enrollment ($ENR)
-    // calculation on this same database.
-    $rows = $pdo->query(
+    $db = '`' . MEDISOFT_DB . '`';
+    // One row per patient with a recorded NCD diagnosis, and what that patient did around the selected period:
+    //   seen_in_period - a visit (service 10) inside [pf, pt]
+    //   seen_before    - a visit in the 90 days before the period began (the "active at the start" group)
+    //   last_to_end    - the latest visit up to the end of the period (to tell who has dropped out since)
+    // "First NCD visit" is the earliest recorded ncds row per patient, as elsewhere in this module.
+    $st = $pdo->prepare(
         "WITH enr AS (
             SELECT client_id AS patient_id, MIN(COALESCE(date_erollement, DATE(date))) AS first_visit
-              FROM `" . MEDISOFT_DB . "`.ncds WHERE COALESCE(deleted, 0) = 0 GROUP BY client_id
+              FROM $db.ncds WHERE COALESCE(deleted, 0) = 0 GROUP BY client_id
+         ), vis AS (
+            SELECT patient_id,
+                   MAX(CASE WHEN DATE(last_visit_date) BETWEEN :a1 AND :a2 THEN 1 ELSE 0 END) AS seen_in_period,
+                   MAX(CASE WHEN DATE(last_visit_date) >= DATE_SUB(:b1, INTERVAL 90 DAY) AND DATE(last_visit_date) < :b2 THEN 1 ELSE 0 END) AS seen_before,
+                   MAX(CASE WHEN DATE(last_visit_date) <= :c1 THEN DATE(last_visit_date) END) AS last_to_end
+              FROM $db.view_ncd_clients GROUP BY patient_id
          )
-         SELECT nd.patient_id, nd.ncd_diagnoses AS disease,
-                e.first_visit AS first_ncd_visit, v.last_visit_date AS last_ncd_visit
-           FROM `" . MEDISOFT_DB . "`.ncd_diagnoses nd
-           JOIN `" . MEDISOFT_DB . "`.view_ncd_clients v ON v.patient_id = nd.patient_id
+         SELECT nd.patient_id, nd.ncd_diagnoses AS disease, e.first_visit,
+                vis.seen_in_period, vis.seen_before, vis.last_to_end
+           FROM $db.ncd_diagnoses nd
+           JOIN vis ON vis.patient_id = nd.patient_id
            LEFT JOIN enr e ON e.patient_id = nd.patient_id
-          WHERE NULLIF(TRIM(nd.ncd_diagnoses), '') IS NOT NULL
-            AND v.last_visit_date >= (CURDATE() - INTERVAL 90 DAY)"
-    )->fetchAll();
+          WHERE NULLIF(TRIM(nd.ncd_diagnoses), '') IS NOT NULL"
+    );
+    $st->execute(['a1' => $pf, 'a2' => $pt, 'b1' => $pf, 'b2' => $pf, 'c1' => $pt]);
+    $rows = $st->fetchAll();
+
+    // Controlled = blood pressure under 140/90 in each of the three calendar months ending with the period's last month.
+    $months = [];
+    for ($i = 0; $i < 3; $i++) $months[] = date('Y-m', strtotime(substr($pt, 0, 7) . '-01 -' . $i . ' month'));
+    $vst = $pdo->prepare(
+        "SELECT patient_id, DATE_FORMAT(date, '%Y-%m') AS ym,
+                MAX(CASE WHEN vital_id = 11 THEN value END) AS systolic,
+                MAX(CASE WHEN vital_id = 12 THEN value END) AS diastolic
+           FROM $db.vital_sign
+          WHERE date >= :v1 AND date <= :v2
+          GROUP BY patient_id, DATE_FORMAT(date, '%Y-%m')"
+    );
+    $vst->execute(['v1' => end($months) . '-01', 'v2' => $pt]);
+    $normal = [];
+    foreach ($vst->fetchAll() as $v) {
+        if ($v['systolic'] !== null && $v['diastolic'] !== null && $v['systolic'] < 140 && $v['diastolic'] < 90) {
+            $normal[(int) $v['patient_id']][(string) $v['ym']] = true;
+        }
+    }
+
+    $asOf = min($pt, date('Y-m-d'));                                   // "dropped out" is judged at the end of the period, or today
+    $droppedBefore = date('Y-m-d', strtotime($asOf . ' -90 day'));     // not seen for 90 days ...
+    $droppedAfter  = date('Y-m-d', strtotime($asOf . ' -12 month'));   // ... but seen within the past year
+
     $out = [];
     foreach (['Diabetes Type I' => 'type 1', 'Diabetes Type II' => 'diabetes', 'Hypertension' => 'hypertension', 'Asthma' => 'asthma', 'Cancer' => 'cancer'] as $label => $match) {
-        $active = 0; $new = 0;
+        $c = ['active' => 0, 'new' => 0, 'dropped' => 0, 'controlled' => 0, 'start' => 0];
         foreach ($rows as $row) {
             $disease = strtolower((string) $row['disease']);
             $matches = str_contains($disease, $match);
             if ($label === 'Diabetes Type II') $matches = str_contains($disease, 'diabetes') && !str_contains($disease, 'type 1') && !str_contains($disease, 'gestational');
             if (!$matches) continue;
-            $active++;
-            if (substr((string) $row['first_ncd_visit'], 0, 7) === $month) $new++;
+            $seen = (int) $row['seen_in_period'] === 1;
+            if ((int) $row['seen_before'] === 1) $c['start']++;
+            if ($seen) {
+                $c['active']++;
+                $fv = (string) ($row['first_visit'] ?? '');
+                if ($fv !== '' && $fv >= $pf && $fv <= $pt) $c['new']++;
+                $m = $normal[(int) $row['patient_id']] ?? [];
+                if (count(array_intersect_key($m, array_flip($months))) === 3) $c['controlled']++;
+            } else {
+                $last = (string) ($row['last_to_end'] ?? '');
+                if ($last !== '' && $last < $droppedBefore && $last >= $droppedAfter) $c['dropped']++;
+            }
         }
-        $out[$label] = ['active' => $active, 'new' => $new, 'dropped' => 0, 'controlled' => 0];
+        $out[$label] = $c;
     }
-    $dropRows = $pdo->query(
-        "SELECT nd.ncd_diagnoses AS disease
-           FROM `" . MEDISOFT_DB . "`.ncd_diagnoses nd
-           JOIN `" . MEDISOFT_DB . "`.view_ncd_clients v ON v.patient_id = nd.patient_id
-          WHERE NULLIF(TRIM(nd.ncd_diagnoses), '') IS NOT NULL
-            AND v.last_visit_date < (CURDATE() - INTERVAL 90 DAY)
-            AND v.last_visit_date >= (CURDATE() - INTERVAL 12 MONTH)"
-    )->fetchAll();
-    foreach ($out as $label => &$counts) {
-        foreach ($dropRows as $row) {
+    return $out;
+}
+
+function medisoft_chronic_report(string $pf, string $pt): array
+{
+    $pdo = new PDO(
+        'mysql:host=' . MEDISOFT_HOST . ';port=' . MEDISOFT_PORT . ';dbname=' . MEDISOFT_DB . ';charset=utf8mb4',
+        MEDISOFT_USER, MEDISOFT_PASS,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+    );
+    $db = '`' . MEDISOFT_DB . '`';
+    // Patients with an NCD visit (service 10) inside the selected period, each ONCE. This used to be "every
+    // visit row in the last 90 days before today" - the same list for any month, and a patient seen three
+    // times was counted three times. NEW = first NCD visit falls inside the period; OLD = enrolled earlier.
+    // Age is taken at the start of the period.
+    $st = $pdo->prepare(
+        "WITH enr AS (
+            SELECT client_id AS patient_id, MIN(COALESCE(date_erollement, DATE(date))) AS first_visit
+              FROM $db.ncds WHERE COALESCE(deleted, 0) = 0 GROUP BY client_id
+         )
+         SELECT nd.ncd_diagnoses AS disease, p.sex AS sex, p.age AS dob, e.first_visit AS first_ncd_visit
+           FROM $db.ncd_diagnoses nd
+           JOIN (SELECT DISTINCT patient_id FROM $db.view_ncd_clients
+                  WHERE DATE(last_visit_date) BETWEEN :pf AND :pt) seen ON seen.patient_id = nd.patient_id
+           JOIN $db.patients p ON p.patient_id = nd.patient_id
+           LEFT JOIN enr e ON e.patient_id = nd.patient_id
+          WHERE NULLIF(TRIM(nd.ncd_diagnoses), '') IS NOT NULL"
+    );
+    $st->execute(['pf' => $pf, 'pt' => $pt]);
+    $rows = $st->fetchAll();
+    $defs = [
+        ['Suspected Cancer', '2A00-2F00', 'cancer'],
+        ['Asthma/Asthme', 'CA23', 'asthma'],
+        ['Other Chronic respiratory diseases/Autre maladies respiratoires chroniques', 'CA24-CB42', 'respiratory'],
+        ['Diabetes - Type 1', '5A10', 'type 1'],
+        ['Diabetes - Type 2', '5A11', 'type 2'],
+        ['Diabetes gestational/Diabetes sur grossesse', '5A12', 'gestational'],
+        ['Hypertension/Hypertension', 'BA00-BA04', 'hypertension'],
+    ];
+    $out = [];
+    foreach ($defs as [$condition, $icd, $match]) {
+        $r = ['condition'=>$condition,'icd'=>$icd,'new_0_39_m'=>0,'new_0_39_f'=>0,'new_40_m'=>0,'new_40_f'=>0,'old_0_39_m'=>0,'old_0_39_f'=>0,'old_40_m'=>0,'old_40_f'=>0];
+        foreach ($rows as $row) {
             $disease = strtolower((string) $row['disease']);
-            $matches = str_contains($disease, strtolower(str_replace(' Type I', '', str_replace(' Type II', '', $label))));
-            if ($label === 'Diabetes Type I') $matches = str_contains($disease, 'type 1');
-            if ($label === 'Diabetes Type II') $matches = str_contains($disease, 'diabetes') && !str_contains($disease, 'type 1') && !str_contains($disease, 'gestational');
-            if ($matches) $counts['dropped']++;
+            $matches = stripos($disease, $match) !== false;
+            if ($match === 'type 2') {
+                $matches = stripos($disease, 'diabetes') !== false
+                    && stripos($disease, 'type 1') === false
+                    && stripos($disease, 'gestational') === false;
+            }
+            if (!$matches) continue;
+            try { $age = (new DateTime((string) $row['dob']))->diff(new DateTime($pf))->y; }
+            catch (Throwable $e) { $age = 40; }   // an unreadable birth date still has to be counted somewhere; NCD clients are mostly 40+
+            $female = strtolower((string) $row['sex']) === 'female' || (string) $row['sex'] === '2';
+            $fv = (string) ($row['first_ncd_visit'] ?? '');
+            $isNew = $fv !== '' && $fv >= $pf && $fv <= $pt;
+            $bucket = ($isNew ? 'new_' : 'old_') . ($age >= 40 ? '40_' : '0_39_') . ($female ? 'f' : 'm');
+            $r[$bucket]++;
         }
-    }
-    unset($counts);
-    $normal = [];
-    $vitals = $pdo->query(
-        "SELECT patient_id, DATE_FORMAT(date, '%Y-%m') AS ym,
-                MAX(CASE WHEN vital_id = 11 THEN value END) AS systolic,
-                MAX(CASE WHEN vital_id = 12 THEN value END) AS diastolic
-           FROM `" . MEDISOFT_DB . "`.vital_sign
-          WHERE date >= (CURDATE() - INTERVAL 3 MONTH)
-          GROUP BY patient_id, DATE_FORMAT(date, '%Y-%m')"
-    )->fetchAll();
-    foreach ($vitals as $v) {
-        if ($v['systolic'] !== null && $v['diastolic'] !== null && $v['systolic'] < 140 && $v['diastolic'] < 90) {
-            $normal[(int) $v['patient_id']][(string) $v['ym']] = true;
-        }
-    }
-    foreach ($rows as $row) {
-        $months = $normal[(int) $row['patient_id']] ?? [];
-        if (count($months) < 3) continue;
-        foreach ($out as $label => &$counts) {
-            $disease = strtolower((string) $row['disease']);
-            $matches = str_contains($disease, strtolower(str_replace(' Type I', '', str_replace(' Type II', '', $label))));
-            if ($label === 'Diabetes Type I') $matches = str_contains($disease, 'type 1');
-            if ($label === 'Diabetes Type II') $matches = str_contains($disease, 'diabetes') && !str_contains($disease, 'type 1') && !str_contains($disease, 'gestational');
-            if ($matches) $counts['controlled']++;
-        }
-        unset($counts);
+        $out[] = $r;
     }
     return $out;
 }
@@ -96,8 +171,9 @@ function medisoft_community_checkup(string $month, ?string $from = null, ?string
         MEDISOFT_PASS,
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]
     );
-    $from = ($from && preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) ? $from . ' 00:00:00' : $month . '-01 00:00:00';
-    $to = ($to && preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) ? $to . ' 23:59:59' : date('Y-m-t 23:59:59', strtotime($from));
+    [$pf, $pt] = hmis_period($month, $from, $to);
+    $from = $pf . ' 00:00:00';
+    $to = $pt . ' 23:59:59';
     $args = ['from' => $from, 'to' => $to];
     $eligibility = "((mp.sex = 1 AND TIMESTAMPDIFF(YEAR, mp.age, :today_m) >= 40) OR (mp.sex = 2 AND TIMESTAMPDIFF(YEAR, mp.age, :today_f) >= 35))";
     $args['today_m'] = date('Y-m-d');
@@ -118,66 +194,6 @@ function medisoft_community_checkup(string $month, ?string $from = null, ?string
     $stmt->execute($args);
     foreach ($stmt->fetchAll() as $row) {
         $rows[$row['patient_id'] . '|' . $row['visit_date'] . '|' . $row['service']] = $row;
-    }
-
-    function medisoft_chronic_report(string $month): array
-    {
-        $pdo = new PDO(
-            'mysql:host=' . MEDISOFT_HOST . ';port=' . MEDISOFT_PORT . ';dbname=' . MEDISOFT_DB . ';charset=utf8mb4',
-            MEDISOFT_USER, MEDISOFT_PASS,
-            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
-        );
-        // Same first-visit derivation and column renames as
-        // medisoft_ncd_followup_report() above - view_ncd_clients on this
-        // schema has no first_ncd_visit/last_ncd_visit/date_of_birth columns,
-        // only age (which stores date of birth despite the name, matching
-        // patients.age elsewhere in this codebase) and last_visit_date.
-        $rows = $pdo->query(
-            "WITH enr AS (
-                SELECT client_id AS patient_id, MIN(COALESCE(date_erollement, DATE(date))) AS first_visit
-                  FROM `" . MEDISOFT_DB . "`.ncds WHERE COALESCE(deleted, 0) = 0 GROUP BY client_id
-             )
-             SELECT nd.ncd_diagnoses AS disease, v.gender AS sex, v.age AS dob,
-                    e.first_visit AS first_ncd_visit, v.last_visit_date AS last_ncd_visit
-               FROM `" . MEDISOFT_DB . "`.ncd_diagnoses nd
-               JOIN `" . MEDISOFT_DB . "`.view_ncd_clients v ON v.patient_id = nd.patient_id
-               LEFT JOIN enr e ON e.patient_id = nd.patient_id
-              WHERE NULLIF(TRIM(nd.ncd_diagnoses), '') IS NOT NULL
-                AND v.last_visit_date >= (CURDATE() - INTERVAL 90 DAY)"
-        )->fetchAll();
-        $defs = [
-            ['Suspected Cancer', '2A00-2F00', 'cancer'],
-            ['Asthma/Asthme', 'CA23', 'asthma'],
-            ['Other Chronic respiratory diseases/Autre maladies respiratoires chroniques', 'CA24-CB42', 'respiratory'],
-            ['Diabetes - Type 1', '5A10', 'type 1'],
-            ['Diabetes - Type 2', '5A11', 'type 2'],
-            ['Diabetes gestational/Diabetes sur grossesse', '5A12', 'gestational'],
-            ['Hypertension/Hypertension', 'BA00-BA04', 'hypertension'],
-        ];
-        $out = [];
-        foreach ($defs as [$condition, $icd, $match]) {
-            $r = ['condition'=>$condition,'icd'=>$icd,'new_0_39_m'=>0,'new_0_39_f'=>0,'new_40_m'=>0,'new_40_f'=>0,'old_0_39_m'=>0,'old_0_39_f'=>0,'old_40_m'=>0,'old_40_f'=>0];
-            foreach ($rows as $row) {
-                $disease = strtolower((string) $row['disease']);
-                $matches = stripos($disease, $match) !== false;
-                if ($match === 'type 2') {
-                    $matches = stripos($disease, 'diabetes') !== false
-                        && stripos($disease, 'type 1') === false
-                        && stripos($disease, 'gestational') === false;
-                }
-
-                if (!$matches) continue;
-                $dob = new DateTime((string) $row['dob']);
-                $age = $dob->diff(new DateTime($month . '-01'))->y;
-                $female = strtolower((string) $row['sex']) === 'female' || (string) $row['sex'] === '2';
-                $isNew = substr((string) $row['first_ncd_visit'], 0, 7) === $month;
-                $isCurrent = true;
-                $bucket = ($isNew ? 'new_' : 'old_') . ($age >= 40 ? '40_' : '0_39_') . ($female ? 'f' : 'm');
-                $r[$bucket]++;
-            }
-            $out[] = $r;
-        }
-        return $out;
     }
 
     $ancSql = "SELECT mp.patient_id, DATE(av.created_at) AS visit_date, 3 AS service, av.bp,
@@ -246,8 +262,10 @@ function medisoft_community_checkup(string $month, ?string $from = null, ?string
 safe_endpoint(function (): void {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $month = query_param('month', date('Y-m')); // e.g. "2026-04"
+        if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month) !== 1) $month = date('Y-m');
         $from = query_param('from');
         $to = query_param('to');
+        [$pf, $pt] = hmis_period($month, $from, $to);   // the selected period, as dates
         if (query_param('details') === '1') {
             $section = (string) query_param('section', '');
             $indicator = (string) query_param('indicator', '');
@@ -316,12 +334,13 @@ safe_endpoint(function (): void {
                 // the name), last_visit_date (not last_ncd_visit), phone (not
                 // telephone). gender already matches.
                 $rows = $pdoMs->query("SELECT nd.patient_id, v.name AS client_name, nd.ncd_diagnoses AS condition_name,
-                                             v.gender AS sex, v.age AS dob, v.last_visit_date AS visit_date,
+                                             v.gender AS sex, v.age AS dob, MAX(DATE(v.last_visit_date)) AS visit_date,
                                              v.phone AS phone,
                                              (SELECT current_medications FROM `" . MEDISOFT_DB . "`.view_ncd_medications vm WHERE vm.patient_id = nd.patient_id LIMIT 1) AS current_medication
                                       FROM `" . MEDISOFT_DB . "`.ncd_diagnoses nd
                                       JOIN `" . MEDISOFT_DB . "`.view_ncd_clients v ON v.patient_id = nd.patient_id
-                                      WHERE $where AND v.last_visit_date >= (CURDATE() - INTERVAL 90 DAY)
+                                      WHERE $where AND DATE(v.last_visit_date) BETWEEN '$pf' AND '$pt'
+                                      GROUP BY nd.patient_id, v.name, nd.ncd_diagnoses, v.gender, v.age, v.phone
                                       ORDER BY v.name LIMIT 1000")->fetchAll();
             }
             json_response(['ok' => true, 'section' => $section, 'indicator' => $indicator, 'data' => $rows]);
@@ -348,7 +367,7 @@ safe_endpoint(function (): void {
                 'table_vi' => [],
                 'table_b' => $tableB,
                 'table_c' => [],
-                'kpis' => ['total' => 0, 'new' => 0, 'old' => 0, 'male' => 0, 'female' => 0]
+                'kpis' => ['total' => 0, 'new' => 0, 'old' => 0, 'male' => 0, 'female' => 0, 'age_0_39' => 0, 'age_40_plus' => 0]
             ]);
         }
 
@@ -379,7 +398,7 @@ safe_endpoint(function (): void {
             LEFT JOIN ncd_condition_catalog cc ON cc.id = pc.condition_id
             LEFT JOIN " . MEDISOFT_DB . ".ncd_diagnoses nd ON nd.patient_id = p.medisoft_patient_id
             LEFT JOIN ncd_program_enrollments pe ON pe.patient_id = p.id AND pe.program = 'ncd'
-            LEFT JOIN ncd_encounters e ON e.patient_id = p.id AND e.voided_at IS NULL AND DATE_FORMAT(e.encounter_date, '%Y-%m') = ?
+            LEFT JOIN ncd_encounters e ON e.patient_id = p.id AND e.voided_at IS NULL AND DATE(e.encounter_date) BETWEEN ? AND ?
             WHERE (pc.id IS NOT NULL OR nd.patient_id IS NOT NULL)
               AND COALESCE(pe.care_status, 'active') NOT IN ('transferred', 'deceased', 'dropped_out', 'lost_to_follow_up')
               AND (
@@ -391,11 +410,11 @@ safe_endpoint(function (): void {
                     )
                   )
               AND (
-                    DATE_FORMAT(pe.enrollment_date, '%Y-%m') = ?
-                    OR DATE_FORMAT(e.encounter_date, '%Y-%m') = ?
+                    DATE(pe.enrollment_date) BETWEEN ? AND ?
+                    OR DATE(e.encounter_date) BETWEEN ? AND ?
                   )
         ");
-        $stmt->execute([$month, $month, $month]);
+        $stmt->execute([$pf, $pt, $pf, $pt, $pf, $pt]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $reportTable = [];
@@ -428,33 +447,35 @@ safe_endpoint(function (): void {
             foreach ($rows as $r) {
                 if (stripos($r['disease'], $meta['match']) === false) continue;
                 
-                $age = date_diff(date_create($r['dob']), date_create($month . '-01'))->y;
+                $age = date_diff(date_create($r['dob']), date_create($pf))->y;
                 $is40 = $age >= 40;
                 $isF = strtoupper($r['sex']) === 'F' || $r['sex'] == '2';
                 
-                $enrolledMonth = date('Y-m', strtotime($r['date_erollement']));
-                $visitedMonth = date('Y-m', strtotime($r['date']));
+                $enrolledDay = $r['date_erollement'] ? date('Y-m-d', strtotime($r['date_erollement'])) : '';
+                $visitedDay = $r['date'] ? date('Y-m-d', strtotime($r['date'])) : '';
+                $enrolledIn = $enrolledDay !== '' && $enrolledDay >= $pf && $enrolledDay <= $pt;
+                $visitedIn = $visitedDay !== '' && $visitedDay >= $pf && $visitedDay <= $pt;
                 $comment = strtolower((string)$r['comment']);
                 
                 // Active end of last month (1)
-                if ($enrolledMonth < $month && strpos($comment, 'drop out') === false && strpos($comment, 'die') === false && strpos($comment, 'transfer') === false) {
+                if ($enrolledDay !== '' && $enrolledDay < $pf && strpos($comment, 'drop out') === false && strpos($comment, 'die') === false && strpos($comment, 'transfer') === false) {
                     if ($colC) $tableC[1][$colC]++;
                 }
                 
-                if ($enrolledMonth === $month) {
+                if ($enrolledIn) {
                     if ($is40) { $isF ? $row['new_40_f']++ : $row['new_40_m']++; } 
                     else { $isF ? $row['new_0_39_f']++ : $row['new_0_39_m']++; }
                     $isF ? $totalNewF++ : $totalNewM++;
                     
                     if ($colC) $tableC[2][$colC]++; // New cases
-                } else if ($visitedMonth === $month) {
+                } else if ($visitedIn) {
                     if ($is40) { $isF ? $row['old_40_f']++ : $row['old_40_m']++; } 
                     else { $isF ? $row['old_0_39_f']++ : $row['old_0_39_m']++; }
                     $isF ? $totalOldF++ : $totalOldM++;
                 }
                 
                 // Status checks for Table C this month
-                if ($visitedMonth === $month || $enrolledMonth === $month) {
+                if ($visitedIn || $enrolledIn) {
                     if (strpos($comment, 'transfer') !== false && strpos($comment, 'in') !== false) {
                         if ($colC) $tableC[3][$colC]++; // Transferred in
                     }
@@ -479,14 +500,14 @@ safe_endpoint(function (): void {
             $reportTable[] = $row;
         }
         try {
-            $reportTable = medisoft_chronic_report($month);
+            $reportTable = medisoft_chronic_report($pf, $pt);
         } catch (Throwable $e) {
             error_log('[reports-hmis] Medisoft chronic report unavailable: ' . $e->getMessage());
         }
         try {
-            $followup = medisoft_ncd_followup_report($month);
+            $followup = medisoft_ncd_followup_report($pf, $pt);
             foreach ($followup as $label => $counts) {
-                $tableC[1][$label] = $counts['active'];
+                $tableC[1][$label] = $counts['start'];
                 $tableC[2][$label] = $counts['new'];
                 $tableC[6][$label] = $counts['dropped'];
                 $tableC[8][$label] = $counts['active'];
@@ -496,7 +517,10 @@ safe_endpoint(function (): void {
             error_log('[reports-hmis] Medisoft NCD follow-up report unavailable: ' . $e->getMessage());
         }
         $totalNewM = $totalNewF = $totalOldM = $totalOldF = 0;
+        $ageYoung = $ageOlder = 0;
         foreach ($reportTable as $reportRow) {
+            $ageYoung += (int) $reportRow['new_0_39_m'] + (int) $reportRow['new_0_39_f'] + (int) $reportRow['old_0_39_m'] + (int) $reportRow['old_0_39_f'];
+            $ageOlder += (int) $reportRow['new_40_m'] + (int) $reportRow['new_40_f'] + (int) $reportRow['old_40_m'] + (int) $reportRow['old_40_f'];
             $totalNewM += (int) $reportRow['new_0_39_m'] + (int) $reportRow['new_40_m'];
             $totalNewF += (int) $reportRow['new_0_39_f'] + (int) $reportRow['new_40_f'];
             $totalOldM += (int) $reportRow['old_0_39_m'] + (int) $reportRow['old_40_m'];
@@ -506,8 +530,8 @@ safe_endpoint(function (): void {
         json_response([
             'ok' => true,
             'month' => $month,
-            'from' => $from,
-            'to' => $to,
+            'from' => $pf,
+            'to' => $pt,
             'table_vi' => $reportTable,
             'table_b' => $tableB,
             'table_c' => $tableC,
@@ -516,7 +540,9 @@ safe_endpoint(function (): void {
                 'new' => $totalNewM + $totalNewF,
                 'old' => $totalOldM + $totalOldF,
                 'male' => $totalNewM + $totalOldM,
-                'female' => $totalNewF + $totalOldF
+                'female' => $totalNewF + $totalOldF,
+                'age_0_39' => $ageYoung,
+                'age_40_plus' => $ageOlder
             ]
         ]);
     }

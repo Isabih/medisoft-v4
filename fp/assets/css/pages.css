@@ -2159,6 +2159,14 @@ tr.elig-row-hidden { display: none; }
 .mstrip-chip.mstrip-unfinished { border-color: #FDE68A; background: #FFFBEB; color: #92400E; }
 .mstrip-chip.mstrip-unfinished .mstrip-count { background: #FDE68A; color: #92400E; }
 .mstrip-chip.mstrip-unfinished.active { border-color: #D97706; box-shadow: 0 0 0 2px #FDE68A; }
+/* "No method yet": sent to PF, no FP method - rose, apart from the amber Unfinished */
+.mstrip-chip.mstrip-nomethod { border-color: #FBCFE8; background: #FDF2F8; color: #9D174D; }
+.mstrip-chip.mstrip-nomethod .mstrip-icon { color: #DB2777; }
+.mstrip-chip.mstrip-nomethod .mstrip-count { background: #FBCFE8; color: #9D174D; }
+.mstrip-chip.mstrip-nomethod:hover { border-color: #DB2777; color: #9D174D; }
+.mstrip-chip.mstrip-nomethod.active { background: #DB2777; border-color: #DB2777; color: #fff; box-shadow: 0 0 0 2px #FBCFE8; }
+.mstrip-chip.mstrip-nomethod.active .mstrip-icon { color: #fff; }
+.mstrip-chip.mstrip-nomethod.active .mstrip-count { background: rgba(255,255,255,0.25); color: #fff; }
 
 .unfinished-note {
   padding: 8px 16px 0; font-size: 13.5px; color: var(--muted); line-height: 1.45;

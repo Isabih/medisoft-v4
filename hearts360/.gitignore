@@ -8,3 +8,8 @@ db/backups/
 _bundle/
 _src_bundle_*.json
 *.log
+db/_verify_expected.txt
+db/_cards_audit.php
+
+# merge backups (2026-09-30) - local only
+_merge_backup_*/

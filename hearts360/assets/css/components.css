@@ -861,3 +861,16 @@
   @media (prefers-reduced-motion: reduce) {
     .lab-toast.show, .lab-toast.show .lab-toast-bar { animation: none; }
   }
+
+/* =============================================================================
+   Reports page: loading state while the month or dates change (reports.js setReportLoading)
+   ============================================================================= */
+.report-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.report-status.is-loading { color: var(--primary); font-weight: 600; }
+.report-status.is-error { color: var(--danger, #dc2626); font-weight: 600; }
+.report-status-spin { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 14px; border: 2px solid rgba(44, 123, 229, .2); border-top-color: var(--primary); animation: pageLoadSpin .8s linear infinite; }
+.report-status-spin[hidden] { display: none; }
+#page-reports.report-loading .kpi-grid,
+#page-reports.report-loading table { opacity: .45; transition: opacity .15s ease; pointer-events: none; }
+#page-reports [data-action="export-report-pdf"]:disabled,
+#page-reports [data-action="submit-hmis"]:disabled { opacity: .55; cursor: progress; }

@@ -778,8 +778,8 @@
 
     // Right-rail "Auto-flagged patients" (same source as the Follow-up issue tab).
     const fl = s.flags || {};
-    setText('wl-flag-ltfu', (fl.ltfu || 0) + ' lost to follow-up');
-    setText('wl-flag-missed', (fl.missed || 0) + ' missed appointments');
+    setText('wl-flag-ltfu', (fl.ltfu || 0) + ' lost to follow-up (12 mo)');
+    setText('wl-flag-missed', (fl.missed || 0) + ' missed appointments (3 mo)');
     setText('wl-flag-uncontrolled', (fl.uncontrolled || 0) + ' uncontrolled cases');
 
     // Right-rail "Today's clinic flow" progress bars.
@@ -866,23 +866,10 @@
     }
     setFlow('wl-flow-completed', 'wl-flow-completed-fill', completed, total);
 
-    // Auto-flagged: the SAME numbers as the Follow-up page tabs (followup.php,
-    // same limit so the same cached queue is read).
-    // At most once a minute: the worklist refreshes every 15 s and the queue
-    // behind these two numbers only changes overnight.
-    if (typeof fetchFollowUpQueue === 'function' && Date.now() - wlFlagsAt > 60000) {
-      wlFlagsAt = Date.now();
-      fetchFollowUpQueue('all', 600).then(function (fu) {
-        const iss = fu && fu.counts && fu.counts.issues;
-        if (!iss) return;
-        wlFlags = iss;
-        setText('wl-flag-ltfu', (iss.ltfu || 0) + ' lost to follow-up');
-        setText('wl-flag-missed', (iss.missed || 0) + ' missed appointments');
-      }).catch(function () { /* keep the summary's numbers */ });
-    } else if (wlFlags) {
-      setText('wl-flag-ltfu', (wlFlags.ltfu || 0) + ' lost to follow-up');
-      setText('wl-flag-missed', (wlFlags.missed || 0) + ' missed appointments');
-    }
+    // 2026-10-01: the auto-flags stay on the summary's numbers (the register's rules
+    // and members). The follow-up queue is an outreach list - one issue per patient,
+    // only patients with a recorded condition - so overwriting with its counts made
+    // the card flip to different numbers a minute after loading.
   }
   var wlFlagsAt = 0, wlFlags = null;
 

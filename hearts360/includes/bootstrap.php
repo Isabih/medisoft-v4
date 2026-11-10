@@ -27,7 +27,8 @@ register_shutdown_function(static function (): void {
         /* A read that crashed answers like a read whose query failed: empty, 200,
            logged - the screen stays usable and the user sees no error. */
         http_response_code(200);
-        echo json_encode(['ok' => true, 'source' => 'empty-backend-placeholder', 'data' => [], 'degraded' => 'fatal at ' . $where],
+        echo json_encode(['ok' => true, 'source' => 'empty-backend-placeholder', 'data' => [], 'degraded' => 'fatal at ' . $where,
+                          'reason' => mb_substr((string) $e['message'], 0, 400)],
                          JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
         return;
     }
@@ -96,7 +97,25 @@ if (PHP_SAPI !== 'cli' && !headers_sent()) {
 /** The module's PDO handle - the facility's Medisoft database (module tables are ncd_*). */
 function db(): PDO
 {
-    return ncd_pdo();
+    static $tuned = false;
+    $pdo = ncd_pdo();
+    if (!$tuned) {
+        $tuned = true;
+        /* 2026-09-30: the same SQL must run on every centre's server. A stock Ubuntu
+           MySQL 8 enables ONLY_FULL_GROUP_BY and a 16 MB MEMORY-table cap, a XAMPP
+           server often does not - so a report that works on Windows failed on Ubuntu.
+           Align this connection only (the server and other applications are untouched). */
+        try {
+            $pdo->exec("SET SESSION sql_mode = TRIM(BOTH ',' FROM REPLACE(REPLACE(@@SESSION.sql_mode, 'ONLY_FULL_GROUP_BY', ''), ',,', ','))");
+        } catch (Throwable $e) { error_log('[hearts360] sql_mode not adjusted: ' . $e->getMessage()); }
+        try {
+            /* computed in PHP: MySQL refuses an expression like GREATEST() here (1232) */
+            $cur = $pdo->query('SELECT @@SESSION.max_heap_table_size, @@SESSION.tmp_table_size')->fetch(PDO::FETCH_NUM) ?: [0, 0];
+            $want = 268435456;   // 256 MB, only ever raised, never lowered
+            $pdo->exec('SET SESSION max_heap_table_size = ' . max((int) $cur[0], $want) . ', SESSION tmp_table_size = ' . max((int) $cur[1], $want));
+        } catch (Throwable $e) { error_log('[hearts360] heap size not adjusted: ' . $e->getMessage()); }
+    }
+    return $pdo;
 }
 
 function json_response(array $payload, int $status = 200): void
@@ -177,6 +196,41 @@ function visit_today(): ?string
 {
     $dt = visit_now();
     return $dt ? substr($dt, 0, 10) : null;
+}
+
+/** The clinical day of this request as YYYY-MM-DD: the worklist's selected date, else today. */
+function clinical_date(): string { return visit_today() ?? date('Y-m-d'); }
+/** The clinical moment: selected date + the clock's time, else now. */
+function clinical_now(): string { return visit_now() ?? date('Y-m-d H:i:s'); }
+/** Medisoft's orders.period for the clinical day ("September-2026"). */
+function clinical_period(): string { return date('F-Y', strtotime(clinical_date())); }
+
+/**
+ * The patient's encounter ON THE CLINICAL DAY (the worklist's selected date),
+ * open/draft first. NULL when that day has none. Everything a visit records -
+ * vitals, complaints, labs, diagnoses, medicines, consumables, POC tests - must
+ * hang off this one encounter, so a back-dated visit never lands on another
+ * day's encounter (2026-09-28: the "latest encounter, any date" lookup did that).
+ */
+function visit_encounter_id(PDO $pdo, int $patientId): ?int
+{
+    $st = $pdo->prepare("SELECT id FROM ncd_encounters
+                          WHERE patient_id = :p AND voided_at IS NULL AND DATE(encounter_date) = :d
+                          ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1");
+    $st->execute(['p' => $patientId, 'd' => clinical_date()]);
+    $id = $st->fetchColumn();
+    return $id ? (int) $id : null;
+}
+
+/** visit_encounter_id(), creating the encounter on the clinical day when there is none. */
+function visit_encounter_ensure(PDO $pdo, int $patientId, ?int $clinicianId = null): int
+{
+    $id = visit_encounter_id($pdo, $patientId);
+    if ($id) { return $id; }
+    $pdo->prepare("INSERT INTO ncd_encounters (patient_id, facility_id, clinician_id, encounter_type, status, encounter_date, created_at, updated_at)
+                   VALUES (:p, :f, :c, 'ncd_followup', 'open', :vd, NOW(), NOW())")
+        ->execute(['p' => $patientId, 'f' => current_facility_id(), 'c' => $clinicianId ?? current_user_id(), 'vd' => clinical_now()]);
+    return (int) $pdo->lastInsertId();
 }
 
 function request_json(): array
@@ -460,13 +514,17 @@ function query_patient_id(): int
     return $resolved;
 }
 
-function not_connected_fallback(string $resource): void
+function not_connected_fallback(string $resource, string $reason = ''): void
 {
     json_response([
         'ok' => true,
         'source' => 'empty-backend-placeholder',
         'resource' => $resource,
         'data' => [],
+        /* 2026-09-30: the reason travels with the placeholder, so a screen that refuses
+           to paint a degraded answer (the facility dashboard) can say what failed and
+           how to fix it instead of pointing the user at a server log. */
+        'reason' => mb_substr($reason, 0, 400),
         'message' => 'Database connection or data is not available yet. The static frontend demo remains functional via assets/js/data.js.',
     ]);
 }
@@ -486,7 +544,7 @@ function report_db_error(PDOException $e, string $resource): void
 
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     if ($method === 'GET') {
-        not_connected_fallback($resource); // reads degrade to demo data
+        not_connected_fallback($resource, $e->getMessage()); // reads degrade to demo data
     }
 
     // A genuine connection failure → 503; anything else (bad column, constraint,
@@ -534,7 +592,15 @@ function ncd_run_endpoint(callable $run, string $resource): void
         /* also retry when something else in this request already fixed a view (the
            enrolment sync does, and columns read before that were stale) */
         $healedBefore = !empty($GLOBALS['ncd_healed_in_request']);
-        if ((ncd_try_self_heal($e, $resource) || $healedBefore) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        $healed = ncd_try_self_heal($e, $resource) || $healedBefore;
+        /* A write is retried only for the foreign key to the old users table, and
+           only when the failed save was entirely rolled back and nothing was
+           committed earlier in this request (with_transaction tracks both) - so
+           a retry can never save anything twice. */
+        $writeSafe = !empty($GLOBALS['ncd_heal_write_safe']) && !empty($GLOBALS['ncd_tx_rolled_back'])
+                     && empty($GLOBALS['ncd_tx_committed']) && !db()->inTransaction();
+        if ($healed && (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' || $writeSafe)) {
+            $GLOBALS['ncd_heal_write_safe'] = false;
             $GLOBALS['ncd_healed_in_request'] = false;   // one retry only
             table_columns('', '', true);
             if (ob_get_level() > 0) { ob_clean(); }   // nothing of the failed attempt reaches the answer
@@ -560,6 +626,11 @@ function ncd_try_self_heal(PDOException $e, string $resource): bool
         if (ncd_is_host_view_error($e)) {
             foreach (ncd_host_views_repair(db()) as $v => $r) { if ($r['state'] === 'repaired') { $fixed[] = $v . ' repaired'; } }
             foreach (ncd_host_views_create(db())['views'] as $v => $r) { if ($r['state'] === 'created') { $fixed[] = $v . ' created'; } }
+        } elseif ((int) ($e->errorInfo[1] ?? 0) === 1452 && stripos($e->getMessage(), 'ncd_legacy_users') !== false) {
+            // a foreign key to the OLD module's users: drop it (see ncd_ai_drop_legacy_user_fks)
+            require_once __DIR__ . '/auto_install.php';
+            foreach (ncd_ai_drop_legacy_user_fks(db()) as $fk) { $fixed[] = 'foreign key ' . $fk . ' dropped'; }
+            if ($fixed) { $GLOBALS['ncd_heal_write_safe'] = true; }
         } elseif (($t = ncd_is_module_table_error($e)) !== null) {
             require_once __DIR__ . '/auto_install.php';
             $r = ncd_ai_tables_heal(ncd_pdo(), true);
@@ -591,7 +662,7 @@ function report_crash(Throwable $e, string $resource): void
 {
     error_log('[' . $resource . '] ' . get_class($e) . ': ' . $e->getMessage() . ' at ' . $e->getFile() . ':' . $e->getLine());
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
-        not_connected_fallback($resource);   // reads degrade quietly, exactly like a failed query
+        not_connected_fallback($resource, get_class($e) . ': ' . $e->getMessage());   // reads degrade quietly, exactly like a failed query
     }
     json_error(
         'Server error in ' . $resource . ': ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')',
@@ -622,11 +693,13 @@ function with_transaction(callable $work)
         $result = $work($pdo);
         if (!$inTransaction) {
             $pdo->commit();
+            $GLOBALS['ncd_tx_committed'] = true;    // see ncd_run_endpoint: never retry a write after a commit
         }
         return $result;
     } catch (Throwable $e) {
         if (!$inTransaction && $pdo->inTransaction()) {
             $pdo->rollBack();
+            $GLOBALS['ncd_tx_rolled_back'] = true;
         }
         throw $e;
     }
@@ -725,3 +798,4 @@ function medisoft_web_root(): string
 // Local snapshot of Medisoft's NCD vitals (performance plan step 2). Guarded so a
 // partial deployment without the file still boots; readers fall back to the view.
 if (is_file(__DIR__ . '/ms_vitals.php')) { require_once __DIR__ . '/ms_vitals.php'; }
+if (is_file(__DIR__ . '/cohort_rules.php')) { require_once __DIR__ . '/cohort_rules.php'; }

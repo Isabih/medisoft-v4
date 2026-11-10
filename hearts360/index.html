@@ -7,7 +7,7 @@
 <link href="assets/css/variables.css?v=20260720i" rel="stylesheet"/>
 <link href="assets/css/base.css?v=20260720i" rel="stylesheet"/>
 <link href="assets/css/layout.css?v=20260721a" rel="stylesheet"/>
-<link href="assets/css/components.css?v=20260901e" rel="stylesheet"/>
+<link href="assets/css/components.css?v=20261103a" rel="stylesheet"/>
 <link href="assets/css/pages.css?v=20260901a" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=20261107c" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260720i" rel="stylesheet"/>
@@ -2187,8 +2187,16 @@
 </style>
 
 <div class="ncd-dash-header">
-  <h1 class="ncd-main-title">Hypertension · this facility</h1>
+  <h1 class="ncd-main-title" id="fd-title">All NCD patients · this facility</h1>
   <div style="font-size:12px;color:var(--fd-muted)" id="fd-updated">Loading live data…</div>
+</div>
+<!-- The same disease tabs as the Patients page: each tab here is the same cohort, computed by the same rules, as the same tab there. -->
+<div class="disease-tabs" id="fd-dx-tabs" style="flex-wrap:wrap;margin:6px 0 14px">
+<div class="disease-tab active" data-dx="all">All patients <span class="count" data-fd-count="all">–</span></div>
+<div class="disease-tab" data-dx="htn">Hypertension <span class="count" data-fd-count="htn">–</span></div>
+<div class="disease-tab" data-dx="dm">Diabetes (T2DM) <span class="count" data-fd-count="dm">–</span></div>
+<div class="disease-tab" data-dx="asthma">Asthma / COPD <span class="count" data-fd-count="asthma">–</span></div>
+<div class="disease-tab" data-dx="hf">Heart Failure <span class="count" data-fd-count="hf">–</span></div>
 </div>
 
 <!-- ═══════════ AT A GLANCE ═══════════ -->
@@ -2288,7 +2296,7 @@
       <div class="svg-chart" id="fd-out-u-chart"></div>
     </div>
     <div>
-      <div class="fd-mini-meta">No visit in the past 3 months</div>
+      <div class="fd-mini-meta">No BP reading in the past 3 months</div>
       <div class="fd-mini-num" style="color:var(--fd-warn-ink)" id="fd-out-nv">—</div>
       <div class="fd-mini-meta" id="fd-out-nv-meta">&nbsp;</div>
       <div class="svg-chart" id="fd-out-nv-chart"></div>
@@ -2305,12 +2313,12 @@
 
 <div class="fd-sec">4 · Overdue &amp; retention</div>
 <div class="fd-grid-3">
-  <div class="fd-card"><div class="fd-cap"><h3>Overdue appointments</h3></div>
+  <div class="fd-card"><div class="fd-cap"><h3>Missed appointments</h3></div>
     <div class="fd-mini-num" style="color:var(--fd-bad-ink)" id="fd-ret-overdue">—</div>
-    <div class="fd-mini-meta">patients whose booked visit passed with no return · the Overdue tab has the full list</div></div>
-  <div class="fd-card"><div class="fd-cap"><h3>Slipping away</h3></div>
+    <div class="fd-mini-meta">a booking in the last 3 months passed with no visit that day, and the patient has not been seen since · same rule as the register and the follow-up queue</div></div>
+  <div class="fd-card"><div class="fd-cap"><h3>Not seen 6+ months</h3></div>
     <div class="fd-mini-num" style="color:var(--fd-warn-ink)" id="fd-ret-preltfu">—</div>
-    <div class="fd-mini-meta">8–12 months since last visit · still recoverable by one call</div></div>
+    <div class="fd-mini-meta">under care, but 6–12 months since the last contact · still recoverable by one call, before they become lost to follow-up</div></div>
   <div class="fd-card"><div class="fd-cap"><h3>Lost to follow-up (12 mo)</h3></div>
     <div class="fd-mini-num" id="fd-ret-ltfu">—</div>
     <div class="fd-mini-meta" id="fd-ret-ltfu-meta">no visit in the past 12 months</div></div>
@@ -2349,14 +2357,18 @@
 
 <div class="fd-sec">7 · Definitions</div>
 <div class="fd-card fd-mini-meta" style="line-height:1.65">
-  <b>Registered:</b> ever enrolled in the NCD program with an active hypertension diagnosis, excluding deceased and transferred patients. ·
-  <b>Under care:</b> registered with a BP recorded in the past 12 months. ·
-  <b>Cohort denominator:</b> under care and registered more than 3 months ago; BP controlled, not controlled and no-recent-visit share this denominator and add to 100%. ·
-  <b>Controlled:</b> BP &lt;140/90 at the latest visit in the past 3 months. ·
-  <b>Trend charts:</b> the same cohort definition evaluated at each month-end, plus today as the last point, so every chart ends exactly on its card. ·
-  <b>Protocol follow-up:</b> an uncontrolled reading (≥140/90) should be reviewed in about 30 days; on-time ≤45 days, late 46–90, missed beyond 90; the last 45 days are excluded so every reading has had its full window. ·
-  <b>Therapeutic inertia:</b> a repeat visit 21–120 days after an uncontrolled reading where no medicine was started, changed or stopped. ·
-  <b>Lost to follow-up:</b> no visit in 12 months, of all registered.
+  <b>One rule set:</b> every figure on this page is computed by the same rules as the Patients register, the Excel export, the follow-up queue, the worklist flags and the nightly job (includes/cohort_rules.php); the tab you pick here is the same tab on the Patients page. ·
+  <b>Registered:</b> members of the tab's cohort — a Medisoft NCD diagnosis, an active problem-list entry, a Medisoft diagnosis text, or (hypertension) anti-hypertensives on two or more dates; "All patients" is every NCD client. ·
+  <b>Contact:</b> a reception check-in for NCD, a closed consultation in this module, or any BP / glucose reading; a booking is never a contact. ·
+  <b>Under care:</b> a contact in the past 12 months and not transferred or deceased. ·
+  <b>Lost to follow-up:</b> no contact for 12 months. <b>Not seen 6+ months:</b> under care, but 6–12 months since the last contact. ·
+  <b>Newly enrolled:</b> enrolled less than 3 months ago — in care, not yet assessed. ·
+  <b>Cohort denominator:</b> under care and enrolled more than 3 months ago; controlled, not controlled and no reading 3+ months share it and add to 100%. ·
+  <b>Controlled:</b> latest reading in the past 3 months below 140/90 (Diabetes tab: latest glucose below 126 mg/dL). ·
+  <b>Missed appointment:</b> a booking in the past 3 months that passed with no visit that day, and no contact since. ·
+  <b>Trend charts:</b> the same definitions evaluated at each month-end, plus today as the last point, so every chart ends exactly on its card. ·
+  <b>Protocol follow-up:</b> an uncontrolled reading (≥140/90) should be reviewed in about 30 days; on-time ≤45 days, late 46–90, missed beyond 90; the last 45 days are excluded so every reading has had its full window. "Uncontrolled readings" counts readings over 12 months, not patients. ·
+  <b>Therapeutic inertia:</b> a repeat visit 21–120 days after an uncontrolled reading where no medicine was started, changed or stopped.
 </div>
 </div>
 <!-- ================= DIABETES DASHBOARD ================= -->
@@ -2387,29 +2399,29 @@
 <!-- Sub-stats per diagnosis -->
 <div class="patient-kpis" id="patientsStats">
 <div class="kpi-card kpi-good">
-<div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Active in care</span></div>
+<div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Under care</span></div>
 <b id="ps-active">0</b>
-<small id="ps-active-delta">- of total</small>
+<small id="ps-active-delta">- of registered · seen in the last 12 months</small>
 </div>
 <div class="kpi-card kpi-good">
 <div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Controlled</span></div>
 <b id="ps-controlled">0</b>
-<small id="ps-controlled-delta">- of active</small>
+<small id="ps-controlled-delta">- of under care, 3+ mo enrolled</small>
 </div>
 <div class="kpi-card kpi-bad">
 <div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Uncontrolled</span></div>
 <b id="ps-uncontrolled">0</b>
-<small id="ps-uncontrolled-delta">- of active</small>
+<small id="ps-uncontrolled-delta">- of under care, 3+ mo enrolled</small>
 </div>
 <div class="kpi-card kpi-warn">
-<div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Lost to follow-up</span></div>
-<b id="ps-lost">0</b>
-<small>Not seen &gt; 90 days</small>
+<div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">No reading 3+ months</span></div>
+<b id="ps-noreading">0</b>
+<small>Under care, no BP / glucose in 3 months</small>
 </div>
 <div class="kpi-card kpi-bad">
-<div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Dropped out</span></div>
-<b id="ps-inactive">0</b>
-<small>No visit in 12 months</small>
+<div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Lost to follow-up</span></div>
+<b id="ps-lost">0</b>
+<small id="ps-lost-delta">No contact in 12 months</small>
 </div>
 <div class="kpi-card kpi-info">
 <div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Transferred</span></div>
@@ -2422,14 +2434,14 @@
 <small>Recorded deaths</small>
 </div>
 <div class="kpi-card kpi-info">
-<div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Under confirmation</span></div>
+<div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Newly enrolled</span></div>
 <b id="ps-confirm">0</b>
-<small>No reading in 3 months, or newly enrolled</small>
+<small>Enrolled &lt; 3 months · not yet assessed</small>
 </div>
 <div class="kpi-card kpi-warn">
 <div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">Missed appointment</span></div>
 <b id="ps-missed">0</b>
-<small>Has a missed booking</small>
+<small>Missed a booking in the last 3 months, not seen since</small>
 </div>
 <div class="kpi-card kpi-bad">
 <div class="kpi-top"><span class="kpi-dot"></span><span class="kpi-label">High-risk</span></div>
@@ -2501,19 +2513,19 @@
 <div class="filter-wrap">
 <select class="filter-chip filter-select" id="ptStatus" aria-label="Filter by care status">
 <option value="">Status: All</option>
-<option value="active">Active</option>
-<option value="lost_to_follow_up">Lost to follow-up</option>
-<option value="dropped_out">Dropped out</option>
+<option value="active">Under care</option>
+<option value="lost_to_follow_up">Lost to follow-up (12 mo)</option>
 <option value="transferred">Transferred</option>
 <option value="deceased">Deceased</option>
 </select>
 </div>
 <div class="filter-wrap">
-<select class="filter-chip filter-select" id="ptControl" aria-label="Filter by control status">
-<option value="">Control: All</option>
+<select class="filter-chip filter-select" id="ptControl" aria-label="Filter by reading status">
+<option value="">Reading: All</option>
 <option value="controlled">Controlled</option>
 <option value="uncontrolled">Uncontrolled</option>
-<option value="unknown">Under confirmation</option>
+<option value="no_recent_reading">No reading 3+ months</option>
+<option value="new">Newly enrolled</option>
 </select>
 </div>
 <div class="filter-wrap">
@@ -2787,7 +2799,7 @@
 <div class="page-header">
 <div class="page-title">
 <h1>Reports</h1>
-<p>HMIS Health Center Monthly Report - Reporting period: <span id="report-period-text">April 2026</span></p>
+<p>HMIS Health Center Monthly Report - Reporting period: <span id="report-period-text">-</span></p>
 </div>
 <div class="page-actions">
 <button class="btn btn-blue" id="exportReportPdfBtn" data-action="export-report-pdf"><svg class="h-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4.5v10"/><path d="M8 11l4 4 4-4"/><path d="M4.5 17.5v1a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-1"/></svg> PDF</button>
@@ -2803,37 +2815,37 @@
 <div class="kpi-card kpi-blue">
 <div class="kpi-icon"></div>
 <div class="kpi-label">Total cases</div>
-<div class="kpi-value">1,994</div>
+<div class="kpi-value">-</div>
 </div>
 <div class="kpi-card kpi-green">
 <div class="kpi-icon">+</div>
 <div class="kpi-label">New cases</div>
-<div class="kpi-value">142</div>
+<div class="kpi-value">-</div>
 </div>
 <div class="kpi-card kpi-purple">
 <div class="kpi-icon"></div>
 <div class="kpi-label">Old cases</div>
-<div class="kpi-value">1,852</div>
+<div class="kpi-value">-</div>
 </div>
 <div class="kpi-card kpi-teal">
 <div class="kpi-icon"></div>
 <div class="kpi-label">Male</div>
-<div class="kpi-value">909</div>
+<div class="kpi-value">-</div>
 </div>
 <div class="kpi-card kpi-red">
 <div class="kpi-icon"></div>
 <div class="kpi-label">Female</div>
-<div class="kpi-value">1,085</div>
+<div class="kpi-value">-</div>
 </div>
 <div class="kpi-card kpi-amber">
 <div class="kpi-icon"></div>
 <div class="kpi-label">0 - 39 yrs</div>
-<div class="kpi-value">293</div>
+<div class="kpi-value">-</div>
 </div>
 <div class="kpi-card kpi-blue">
 <div class="kpi-icon"></div>
 <div class="kpi-label">&ge; 40 yrs</div>
-<div class="kpi-value">1,701</div>
+<div class="kpi-value">-</div>
 </div>
 </div>
 <!-- Filter strip -->
@@ -2846,10 +2858,10 @@
   <label class="filter-chip">From <input type="date" id="report-from" aria-label="Report from date" /></label>
   <label class="filter-chip">To <input type="date" id="report-to" aria-label="Report to date" /></label>
 </div>
-<div class="filter-wrap"><button class="filter-chip">Facility: Kinyinya HC <svg class="h-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9.5 12 15l6-5.5"/></svg></button></div>
+<div class="filter-wrap"><button class="filter-chip">Facility: <span data-facility-name>-</span> <svg class="h-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9.5 12 15l6-5.5"/></svg></button></div>
 <div class="filter-wrap"><button class="filter-chip">Status: Draft <svg class="h-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9.5 12 15l6-5.5"/></svg></button></div>
 <div style="flex:1;"></div>
-<div style="font-size:12px; color: var(--muted);">Auto-populated from clinical data - Last refreshed 09:42</div>
+<div class="report-status" id="report-status" role="status" aria-live="polite"><span class="report-status-spin" id="report-status-spin" hidden></span><span id="report-status-text">Auto-populated from clinical data</span></div>
 </div>
 </div>
 <!-- HMIS Section VI: Chronic -->
@@ -3054,7 +3066,7 @@
 <option value="all">All appointment reports</option>
 <option value="next">Next scheduled</option>
 <option value="missed">Missed clients</option>
-<option value="dropout">Drop out</option>
+<option value="dropout">No reading 3+ months</option>
 </select>
 <label class="filter-chip">From <input id="appointmentReportFrom" type="date"/></label>
 <label class="filter-chip">To <input id="appointmentReportTo" type="date"/></label>
@@ -3063,7 +3075,7 @@
 <div class="stats">
 <div class="stat s1"><div class="icon-pill"><svg class="h-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3.5 10h17"/></svg></div><div class="label">Next scheduled</div><div class="value" id="appointmentReportNextCount">0</div><div class="delta">booked upcoming visits</div></div>
 <div class="stat s3"><div class="icon-pill"><svg class="h-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.7 4.6 3.4 17a1.5 1.5 0 0 0 1.3 2.3h14.6a1.5 1.5 0 0 0 1.3-2.3L13.3 4.6a1.5 1.5 0 0 0-2.6 0Z"/><path d="M12 9.5v4"/><path d="M12 16.8h.01"/></svg></div><div class="label">Missed clients</div><div class="value" id="appointmentReportMissedCount">0</div><div class="delta">eligible for follow-up</div></div>
-<div class="stat s4"><div class="icon-pill"><svg class="h-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7.5" r="3.2"/><path d="M16.5 8.5 21 13"/><path d="M21 8.5 16.5 13"/></svg></div><div class="label">Drop out</div><div class="value" id="appointmentReportDropoutCount">0</div><div class="delta">3+ months without attendance</div></div>
+<div class="stat s4"><div class="icon-pill"><svg class="h-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7.5" r="3.2"/><path d="M16.5 8.5 21 13"/><path d="M21 8.5 16.5 13"/></svg></div><div class="label">No reading 3+ months</div><div class="value" id="appointmentReportDropoutCount">0</div><div class="delta">3+ months without attendance</div></div>
 </div>
 <div class="panel">
 <div class="panel-header">
@@ -3131,7 +3143,7 @@
 <div class="page-header">
 <div class="page-title">
 <h1>Follow-up</h1>
-<p>Patient outreach queue for missed appointments, lost to follow-up, dropouts and CHW escalation.</p>
+<p>Patient outreach queue for missed appointments, patients with no reading in 3 months, lost to follow-up and CHW escalation.</p>
 </div>
 <div class="page-actions">
 <button class="btn" id="followupSelectVisibleTop"><svg class="h-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5 10 17.5 19 6.5"/></svg> Select visible</button>
@@ -3141,8 +3153,8 @@
 <div class="followup-tabs" id="followupTabs">
 <div class="followup-tab active" data-issue="all">All <span class="count">0</span></div>
 <div class="followup-tab" data-issue="missed">Missed appointments <span class="count">0</span></div>
-<div class="followup-tab" data-issue="ltfu">Lost to follow-up <span class="count">0</span></div>
-<div class="followup-tab" data-issue="dropout">Dropouts <span class="count">0</span></div>
+<div class="followup-tab" data-issue="no_reading">No reading 3+ months <span class="count">0</span></div>
+<div class="followup-tab" data-issue="ltfu">Lost to follow-up (12 mo) <span class="count">0</span></div>
 </div>
 <div class="stats">
 <div class="stat s2"><div class="icon-pill"><svg class="h-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13.5a2 2 0 0 1-2 2H8l-4 3.5v-13a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z"/></svg></div><div class="label">Auto-texted</div><div class="value" data-followup-stat="auto-texted">45</div><div class="delta">first automatic SMS sent</div></div>
@@ -3387,14 +3399,14 @@
 <div class="info-item"><div class="lbl">Issue group</div><select aria-label="Choose issue group for common message" class="followup-issue-select" id="followupIssueGroupSelect">
 <option value="all">All follow-up issues</option>
 <option value="missed">Missed appointments</option>
-<option value="ltfu">Lost to follow-up</option>
-<option value="dropout">Dropouts</option>
+<option value="no_reading">No reading 3+ months</option>
+<option value="ltfu">Lost to follow-up (12 mo)</option>
 </select></div>
 <div class="info-item"><div class="lbl">Selected patients</div><div class="val" id="followupSelectedCount">0</div></div>
 </div>
 <div class="field" style="margin-bottom: 10px;">
 <label>SMS message</label>
-<textarea class="report-notes" id="followupCommonMessage">Muraho. Turabibutsa ko mufite ikibazo gisaba gukurikiranwa ku ivuriro rya Kinyinya. Mudusure vuba cyangwa muduhamagare kugira ngo duhuze gahunda.</textarea>
+<textarea class="report-notes" id="followupCommonMessage">Muraho. Turabibutsa ko mufite ikibazo gisaba gukurikiranwa ku ivuriro. Mudusure vuba cyangwa muduhamagare kugira ngo duhuze gahunda.</textarea>
 </div>
 <div class="add-btn-row">
 <button class="btn" id="followupSelectVisibleSide"><svg class="h-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5 10 17.5 19 6.5"/></svg> Select visible</button>
@@ -3999,7 +4011,7 @@
 <div class="label">Already arrived</div>
 <div class="value" id="stat-arrived">22</div>
 </div>
-<div class="stat s4">
+<div class="stat s4" id="stat-results-card" role="button" tabindex="0" title="Show the patients with lab exams and their results" style="cursor:pointer;">
 <div class="icon-pill"><svg class="h-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 4.5v5.2L5.2 17a1.6 1.6 0 0 0 1.4 2.5h10.8A1.6 1.6 0 0 0 18.8 17L14 9.7V4.5"/><path d="M9 4.5h6"/><path d="M7.6 14h8.8"/></svg></div>
 <div class="label">Got lab results</div>
 <div class="value" id="stat-results">9</div>
@@ -4096,22 +4108,22 @@
 <div aria-label="Go to Follow-up lost to follow-up list" class="alert-row auto-flag-row" data-followup-issue="ltfu" role="button" tabindex="0">
 <div class="ico" style="background: var(--info-bg); color: var(--info);"><svg class="h-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7.5" r="3.2"/><path d="M21 20v-1.2a3.3 3.3 0 0 0-2.6-3.2"/><path d="M16.8 4.8a3.1 3.1 0 0 1 0 5.4"/></svg></div>
 <div>
-<strong id="wl-flag-ltfu">15 lost to follow-up</strong>
-<div class="meta">Same count as Follow-up issue tab - Open follow-up list</div>
+<strong id="wl-flag-ltfu">– lost to follow-up (12 mo)</strong>
+<div class="meta">Same rules as the Patients register - Open follow-up list</div>
 </div>
 </div>
 <div aria-label="Go to Follow-up missed appointments list" class="alert-row auto-flag-row" data-followup-issue="missed" role="button" tabindex="0">
 <div class="ico" style="background: var(--warning-bg); color: var(--warning);"><svg class="h-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3.5 10h17"/></svg></div>
 <div>
-<strong id="wl-flag-missed">18 missed appointments</strong>
-<div class="meta">Same count as Follow-up issue tab - Open follow-up list</div>
+<strong id="wl-flag-missed">– missed appointments (3 mo)</strong>
+<div class="meta">Same rules as the Patients register - Open follow-up list</div>
 </div>
 </div>
 <div aria-label="Go to Follow-up uncontrolled cases list" class="alert-row auto-flag-row" data-followup-issue="uncontrolled" role="button" tabindex="0">
 <div class="ico" style="background: var(--danger-bg); color: var(--danger);"><svg class="h-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 12.5h4L10 6l4 12 2.5-5.5h4"/></svg></div>
 <div>
-<strong id="wl-flag-uncontrolled">12 uncontrolled cases</strong>
-<div class="meta">Same count as Follow-up issue tab - Open follow-up list</div>
+<strong id="wl-flag-uncontrolled">– uncontrolled cases</strong>
+<div class="meta">Same rules as the Patients register - Open follow-up list</div>
 </div>
 </div>
 </div>
@@ -4408,6 +4420,24 @@
 </div>
 
 <!-- ===== Insurance Eligibility Modal ===== -->
+<!-- ===== Lab results list: opened from the "Got lab results" card (2026-09-28) ===== -->
+<div aria-hidden="true" class="modal-overlay" id="labBoardModal">
+<div class="modal" style="max-width:760px">
+<div class="modal-header">
+<div style="flex:1;">
+<div style="font-weight:700;font-size:17px;color:#0f172a">Lab exams and results</div>
+<div style="font-size:13px;color:#64748b" id="labBoardSub"></div>
+</div>
+<button aria-label="Close" class="close-btn" data-lab-board-close type="button">&times;</button>
+</div>
+<div style="display:flex;gap:6px;padding:10px 22px;border-bottom:1px solid #eef2f7;">
+<button type="button" data-lab-filter="all" class="active" style="padding:5px 12px;border:1px solid #cbd5e1;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;background:#1e40af;color:#fff;">All</button>
+<button type="button" data-lab-filter="results" style="padding:5px 12px;border:1px solid #cbd5e1;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;background:#fff;color:#334155;">With results</button>
+<button type="button" data-lab-filter="waiting" style="padding:5px 12px;border:1px solid #cbd5e1;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;background:#fff;color:#334155;">Waiting</button>
+</div>
+<div class="modal-body" id="labBoardBody" style="padding:14px 22px;"></div>
+</div>
+</div>
 <div class="modal-overlay" id="insuranceEligibilityModal">
 <div class="modal" style="max-width:400px">
 <form id="insuranceEligibilityForm" autocomplete="off">
@@ -4729,6 +4759,7 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 <div class="mt"><span style="opacity:0.8;">Pulse</span><b id="c-pulse-header">88</b></div>
 <div class="mt"><span style="opacity:0.8;">Wt/Ht/BMI</span><b id="c-weight-header">72 kg - 162 cm - 27.4</b></div>
 <div class="mt"><span style="opacity:0.8;">Condition</span><b id="c-condition-header">Hypertension + Diabetes</b></div>
+<div class="mt"><span style="opacity:0.8;">Insurance</span><b id="c-insurance-header" title="">&ndash;</b></div>
 <div class="mt"><span style="opacity:0.8;">Allergy</span><b>None</b></div>
 <div class="mt"><span style="opacity:0.8;">Next visit</span><b id="c-next-header">Today</b></div>
 <div class="mt"><button id="btn-open-medisoft-file" type="button" title="Open patient file in Medisoft (fiche MUSA)" style="padding:3px 10px;font-size:11px;border-radius:6px;background:#1e40af;color:white;border:none;cursor:pointer;font-weight:700;"><svg class="h-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 4.5H19.5V10.5"/><path d="M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg> Patient file</button></div>
@@ -4743,11 +4774,12 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 <div class="care-tab" data-pane="c-vitals-trend"><span class="num">2</span>Vitals & Trends</div>
 <div class="care-tab" data-pane="c-complaints"><span class="num">3</span>Complaints</div>
 <div class="care-tab" data-pane="c-labs"><span class="num">4</span>Lab Tests</div>
-<div class="care-tab" data-pane="c-acts"><span class="num">5</span>Acts</div>
+<div class="care-tab" data-pane="c-acts"><span class="num">5</span>Acts&amp;Consult</div>
 <div class="care-tab" data-pane="c-diagnosis"><span class="num">6</span>Diagnosis</div>
 <div class="care-tab" data-pane="c-medication"><span class="num">7</span>Medication</div>
 <div class="care-tab" data-pane="c-appointment"><span class="num">8</span>Next Appointment</div>
 <div class="care-tab" data-pane="c-transfer"><span class="num">9</span>Transfer</div>
+<div class="care-tab" data-pane="c-history"><span class="num">10</span>Historic</div>
 </div>
 <div class="modal-body">
 <div class="modal-content">
@@ -6060,6 +6092,8 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
     </div>
     <div class="transfer-fit-grid" style="grid-template-columns: 1fr; margin-top:10px;">
       <section class="transfer-card" style="border:none; box-shadow:0 1px 3px rgba(0,0,0,0.1); border-radius:12px; background:#fff; padding:20px;">
+        <!-- the patient's insurance and the tariff that prices every act below (2026-09-28) -->
+        <div id="actInsuranceBanner" style="display:none; margin-bottom:14px; padding:10px 14px; border-radius:10px; border:1px solid #bfdbfe; background:#eff6ff; color:#1e3a8a; font-size:13px;"></div>
         <div class="transfer-main-fields">
           <div class="field" style="position:relative;">
             <label style="font-weight:600; color:#334155; margin-bottom:8px; display:block; font-size:13px; text-transform:uppercase; letter-spacing:0.5px;">Search Acts / Consultations</label>
@@ -6067,7 +6101,7 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
               <span style="position:absolute; left:14px; color:#94a3b8;"><svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg></span>
               <input type="text" id="actSearchInput" placeholder="Search nursing acts or consultations (e.g., Dressing, Consultation...)" autocomplete="off" style="width:100%; padding-left:42px; border:2px solid #e2e8f0; border-radius:8px; height:48px; font-size:15px; color:#0f172a; transition:border-color 0.2s, box-shadow 0.2s; outline:none;" onfocus="this.style.borderColor='#3b82f6'; this.style.boxShadow='0 0 0 3px rgba(59,130,246,0.1)'" onblur="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
             </div>
-            <div id="actSearchResults" style="position:absolute; background:#fff; border:1px solid #cbd5e1; width:100%; max-height:260px; overflow-y:auto; display:none; z-index:20; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-top:8px;"></div>
+            <div id="actSearchResults" style="position:absolute; top:100%; left:0; right:0; background:#fff; border:1px solid #cbd5e1; width:100%; max-height:260px; overflow-y:auto; display:none; z-index:20; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-top:4px;"></div>
           </div>
         </div>
         
@@ -6428,6 +6462,19 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 
 
 <!-- 9. Transfer -->
+<!-- 10. Historic: every past visit, read-only (2026-09-29, assets/js/care-history.js) -->
+<div class="tab-pane" id="pane-c-history">
+  <div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:12px;">
+    <div style="flex:1;">
+      <div class="section-title">Historic</div>
+      <div style="font-size:13px;color:#64748b;">All previous visits in every service: vitals, complaints, diagnoses, lab results, medicines, acts, consumables and transfers.</div>
+      <div style="font-size:12px;color:#94a3b8;margin-top:2px;" id="careHistorySub"></div>
+    </div>
+    <button type="button" class="btn btn-outline" id="careHistoryRefresh" style="padding:6px 12px;font-size:12px;">Refresh</button>
+  </div>
+  <div id="careHistoryBody"></div>
+</div>
+
 <div class="tab-pane" id="pane-c-transfer">
   <div class="transfer-fit">
     <div class="transfer-fit-head">
@@ -6453,7 +6500,7 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
           </div>
           <div class="field">
             <label>Destination facility / department</label>
-            <input id="transferDestination" list="transferFacilityList" placeholder="e.g. Kinyinya HC, Internal Medicine" type="text"/>
+            <input id="transferDestination" list="transferFacilityList" placeholder="e.g. District hospital, Internal Medicine" type="text"/>
             <datalist id="transferFacilityList"></datalist>
           </div>
           <div class="field">
@@ -6845,39 +6892,41 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
        safely reference all previously-declared functions.
        ========================================================================= -->
 <!-- API integration layer - wire to PHP/MySQL or REST in api.js -->
-<script src="assets/js/error-guard.js?v=20260923a"></script>
+<script src="assets/js/error-guard.js?v=20260928vd"></script>
 <script src="assets/js/loader.js?v=20260902b"></script>
 <script src="assets/js/icons.js?v=20260901a"></script>
-<script src="assets/js/api.js?v=20260923a"></script>
+<script src="assets/js/api.js?v=20260930m"></script>
 <script src="assets/js/data.js?v=20260720i"></script>
 <script src="assets/js/helpers.js?v=20260720i"></script>
 <script src="assets/js/cvd-risk.js?v=20260720i"></script>
 <script src="assets/js/modals.js?v=20261107c"></script>
 <script src="assets/js/tabs.js?v=20260831b"></script>
-<script src="assets/js/worklist.js?v=20260923a"></script>
-<script src="assets/js/patients.js?v=20260923a"></script>
+<script src="assets/js/worklist.js?v=20261001a"></script>
+<script src="assets/js/lab-board.js?v=20260928a"></script>
+<script src="assets/js/care-history.js?v=20260929b"></script>
+<script src="assets/js/patients.js?v=20260930m"></script>
 <script src="assets/js/calendar.js?v=20260720i"></script>
-<script src="assets/js/dashboard.js?v=20260901j"></script>
-<script src="assets/js/facility-dashboard.js?v=20260922a"></script>
-<script src="assets/js/reports.js?v=20260919a"></script>
+<script src="assets/js/dashboard.js?v=20260930m"></script>
+<script src="assets/js/facility-dashboard.js?v=20260930p"></script>
+<script src="assets/js/reports.js?v=20261103b"></script>
 <script src="assets/js/dropdowns.js?v=20260720i"></script>
 <script src="assets/js/settings.js?v=20260901a"></script>
 <script src="assets/js/stock.js?v=20260720i"></script>
 <script src="assets/js/filters.js?v=20260720i"></script>
 <script src="assets/js/navigation.js?v=20260901a"></script>
-<script src="assets/js/followup.js?v=20260923a"></script>
+<script src="assets/js/followup.js?v=20261103a"></script>
 <script src="assets/js/screening.js?v=20260919i"></script>
 <script src="assets/js/screenings-page.js?v=20260919b"></script>
-<script src="assets/js/appointment-report.js?v=20260901j"></script>
+<script src="assets/js/appointment-report.js?v=20260930a"></script>
 <script src="assets/js/daily-activity-report.js?v=20260901j"></script>
 <script src="assets/js/worklist-disease.js?v=20260811a"></script>
-<script src="assets/js/i18n.js?v=20260922rw2"></script>
+<script src="assets/js/i18n.js?v=20260929h"></script>
 <script src="assets/js/icd11.js?v=20260925d"></script>
 <script src="assets/js/hie.js?v=20260720i"></script>
 <script src="assets/js/transfer_referral.js?v=20260922a"></script>
 <script src="assets/js/exit-from-care.js?v=20260923a"></script>
 <script src="assets/js/ncd-diagnoses.js?v=20260720i"></script>
-<script src="assets/js/app.js?v=20260922b"></script>
+<script src="assets/js/app.js?v=20261103a"></script>
 <!-- ============================================================
        Auto-flagged patient alerts: compact interactive modal
        ----------------------------------------------------------

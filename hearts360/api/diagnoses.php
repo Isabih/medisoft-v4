@@ -195,8 +195,7 @@ safe_endpoint(function (): void {
             if ($given && is_numeric($given)) {
                 $eid = (int) $given;
             } elseif ($pid) {
-                $row = run_select("SELECT id FROM ncd_encounters WHERE patient_id = :p AND voided_at IS NULL ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1", ['p' => $pid]);
-                $eid = isset($row[0]['id']) ? (int) $row[0]['id'] : null;
+                $eid = visit_encounter_id(db(), (int) $pid);   // selected visit date
             }
             $note = null;
             if ($eid) {
@@ -215,7 +214,7 @@ safe_endpoint(function (): void {
             $params['encounter_id'] = (int) $encounterId;
         }
         if ($todayOnly) {
-            $sql .= ' AND DATE(diagnosed_at) = CURDATE()';
+            $sql .= ' AND DATE(diagnosed_at) = :vday'; $params['vday'] = clinical_date();
         }
         $sql .= ' ORDER BY diagnosed_at DESC, id DESC';
         $rows = run_select($sql, $params);

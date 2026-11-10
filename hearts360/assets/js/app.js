@@ -48,6 +48,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (elName) elName.textContent = u.name;
       if (elInitials) elInitials.textContent = initials;
       if (elRole) elRole.textContent = u.display_role || u.education_level || u.post || 'Unknown';
+      /* The facility's name comes from the Medisoft address table (api/me.php). Anything that shows it
+         carries data-facility-name; code that needs it in a string reads window.HEARTS_FACILITY. */
+      window.HEARTS_FACILITY = u.facility || null;
+      const facName = (u.facility && u.facility.name) || '';
+      document.querySelectorAll('[data-facility-name]').forEach(n => { n.textContent = facName || 'this facility'; });
+      document.dispatchEvent(new CustomEvent('facility:ready', { detail: window.HEARTS_FACILITY }));
     } else {
       // Not signed in. HEARTS360 runs inside the Medisoft install and uses
       // Medisoft's session, so the sign-in page is Medisoft's (2026-09-22).

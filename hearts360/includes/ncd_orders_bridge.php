@@ -203,6 +203,119 @@ defined('NCD_ACT_TARIFF_COLUMN') || define('NCD_ACT_TARIFF_COLUMN', [
     19 => 'td',
 ]);
 
+/**
+ * Medisoft's own tariff rule, by INSURANCE NAME (2026-09-28).
+ * Copied from laboratory/search/addLaboratory.php, the module that bills acts
+ * in Medisoft itself: patients.insurance_id -> insurances.id -> insurances.insurance,
+ * then the name picks the acts.* price column. The ids differ between centres
+ * (here UR is 9 and PRISONER 18), so the name - not the id - decides.
+ */
+defined('NCD_TARIFF_BY_INSURANCE') || define('NCD_TARIFF_BY_INSURANCE', [
+    'MUSA' => 'ta', 'CBHI' => 'ta', 'MUTUELLE' => 'ta', 'ALIGHT/UNHCR' => 'ta',
+    'RSSB' => 'tc', 'RAMA' => 'tc',
+    'MMI' => 'tb', 'UR' => 'tb',
+    'MEDIPLAN' => 'td', 'SANLAM' => 'td', 'RADIANT' => 'td', 'PRIME' => 'td', 'UBF' => 'td', 'EDEN CARE' => 'td',
+    'INDIGENT' => 'te', 'COMPASSION' => 'te', 'PRIVE' => 'te', 'PRIVATE' => 'te', 'PRISONER' => 'te',
+]);
+
+/** Human name of a tariff column, for the screen. */
+function ncd_tariff_label(?string $col): string
+{
+    return ['ta' => 'CBHI tariff (A)', 'tb' => 'MMI tariff (B)', 'tc' => 'RSSB tariff (C)', 'td' => 'private insurance tariff (D)', 'te' => 'private / cash tariff (E)'][$col ?? ''] ?? 'cash tariff';
+}
+
+/**
+ * patients.insurance_id -> the insurance, on this centre (cached per request).
+ * patients.insurance_id points to insurance_patients.id (one row per insurance +
+ * category / co-pay: id 3 = MUSA cat 3, id 6 = RSSB 15 %, id 62 = PRIVE), and
+ * insurance_patients.insu_id to insurances.id (the name). Where a centre has no
+ * insurance_patients table, patients.insurance_id is read as insurances.id.
+ * @return array{name:string,categorie:int,percentage:?int}|null
+ */
+function ncd_patient_insurance_row(int $patientInsuranceId): ?array
+{
+    static $rows = null;
+    if ($patientInsuranceId <= 0) { return null; }
+    if ($rows === null) {
+        $rows = [];
+        try {
+            foreach (db()->query('SELECT ip.id, i.insurance, ip.categorie, ip.percentage
+                                    FROM ' . MEDISOFT_DB . '.insurance_patients ip
+                                    JOIN ' . MEDISOFT_DB . '.insurances i ON i.id = ip.insu_id')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $rows[(int) $r['id']] = ['name' => trim((string) $r['insurance']), 'categorie' => (int) $r['categorie'], 'percentage' => (int) $r['percentage']];
+            }
+        } catch (\Throwable $e) {
+            try {
+                foreach (db()->query('SELECT id, insurance FROM ' . MEDISOFT_DB . '.insurances')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                    $rows[(int) $r['id']] = ['name' => trim((string) $r['insurance']), 'categorie' => 0, 'percentage' => null];
+                }
+            } catch (\Throwable $e2) { error_log('[acts] insurance tables not readable: ' . $e2->getMessage()); }
+        }
+    }
+    return $rows[$patientInsuranceId] ?? null;
+}
+
+/** Name of the insurance behind a patients.insurance_id (e.g. "MUSA"). */
+function ncd_insurance_name_by_id(int $patientInsuranceId): ?string
+{
+    $r = ncd_patient_insurance_row($patientInsuranceId);
+    return $r ? $r['name'] : null;
+}
+
+/** Which acts.* column an insurance is priced from; null = not recognised. */
+function ncd_tariff_column(int $insuranceId): ?string
+{
+    $name = ncd_insurance_name_by_id($insuranceId);
+    if ($name !== null) {
+        $key = strtoupper(preg_replace('/\s+/', ' ', $name));
+        if (isset(NCD_TARIFF_BY_INSURANCE[$key])) { return NCD_TARIFF_BY_INSURANCE[$key]; }
+        foreach (NCD_TARIFF_BY_INSURANCE as $k => $c) { if (strpos($key, $k) === 0) { return $c; } }   // "MUSA CAT 2", "RSSB (RAMA)"
+        return null;
+    }
+    // no insurances table / unknown id: the old per-id table
+    return NCD_ACT_TARIFF_COLUMN[$insuranceId] ?? null;
+}
+
+/**
+ * The patient's insurance as Medisoft has it (Medisoft patient id = patients.patient_id).
+ * @return array{id:int,insurance:?string,categorie:?int,copay_percent:?int,name:?string,card:?string,column:?string,tariff:string,known:bool}
+ */
+function ncd_patient_insurance(int $medisoftPatientId): array
+{
+    $out = ['id' => 0, 'insurance' => null, 'categorie' => null, 'copay_percent' => null, 'name' => null, 'card' => null, 'column' => null, 'tariff' => ncd_tariff_label(null), 'known' => false];
+    if ($medisoftPatientId <= 0) { return $out; }
+    try {
+        $cols = array_flip(array_map('strtolower', array_column(db()->query('SHOW COLUMNS FROM ' . MEDISOFT_DB . '.patients')->fetchAll(PDO::FETCH_ASSOC), 'Field')));
+        $sel = 'insurance_id' . (isset($cols['insurance_code']) ? ', insurance_code' : '') . (isset($cols['num_affiliation']) ? ', num_affiliation' : '');
+        $st = db()->prepare('SELECT ' . $sel . ' FROM ' . MEDISOFT_DB . '.patients WHERE patient_id = ? LIMIT 1');
+        $st->execute([$medisoftPatientId]);
+        $r = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+    } catch (\Throwable $e) {
+        error_log('[acts] patient insurance not readable: ' . $e->getMessage());
+        return $out;
+    }
+    $id = (int) ($r['insurance_id'] ?? 0);
+    $card = trim((string) ($r['insurance_code'] ?? '')) ?: trim((string) ($r['num_affiliation'] ?? ''));
+    $row = ncd_patient_insurance_row($id);
+    $col = ncd_tariff_column($id);
+    $name = null;
+    if ($row) {
+        // as Medisoft shows it: "MUSA cat 3", "RSSB 15%", "PRIVE"
+        $name = $row['name'] . ($row['categorie'] > 0 ? ' cat ' . $row['categorie'] : (!empty($row['percentage']) ? ' ' . $row['percentage'] . '%' : ''));
+    }
+    return [
+        'id' => $id,
+        'insurance' => $row['name'] ?? null,
+        'categorie' => $row && $row['categorie'] > 0 ? $row['categorie'] : null,
+        'copay_percent' => $row['percentage'] ?? null,
+        'name' => $name ?? ($id > 0 ? 'Insurance #' . $id . ' (not in the insurance list)' : 'No insurance recorded'),
+        'card' => $card !== '' && $card !== '0' ? $card : null,
+        'column' => $col,
+        'tariff' => ncd_tariff_label($col ?? 'te'),
+        'known' => $col !== null,
+    ];
+}
+
 function ncd_act_billing(array $actRow, int $insuranceId): array
 {
     $t = [
@@ -215,12 +328,12 @@ function ncd_act_billing(array $actRow, int $insuranceId): array
     $insured = (int)($actRow['insured'] ?? 0);
 
     // Cash rate: used when the act is not insurable, when the patient's
-    // insurance_id has no rule, or when the mapped column carries no price.
+    // insurance is not recognised, or when the mapped column carries no price.
     $unit = $t['te'] > 0 ? $t['te'] : $t['ta'];
     $column = null;
 
     if ($insured === 1) {
-        $col = NCD_ACT_TARIFF_COLUMN[$insuranceId] ?? null;
+        $col = ncd_tariff_column($insuranceId);
         if ($col !== null && $t[$col] > 0) {
             $unit = $t[$col];
             $column = $col;
@@ -234,12 +347,8 @@ function ncd_act_billing(array $actRow, int $insuranceId): array
 
 function ncd_insurance_label(int $insuranceId): ?string
 {
-    if ($insuranceId === 1) return 'CBHI/MUSA';
-    if ($insuranceId === 2) return 'RSSB/RAMA';
-    if ($insuranceId === 4) return 'MMI';
-    if ($insuranceId === 3) return 'Private';
-    if ($insuranceId > 0) return 'Other insurance';
-    return null;
+    if ($insuranceId <= 0) { return null; }
+    return ncd_insurance_name_by_id($insuranceId) ?? 'Other insurance';
 }
 
 /** Add link/trace columns on prescriptions once (MySQL has no ADD COLUMN IF NOT EXISTS). */
@@ -648,7 +757,12 @@ function push_rx_to_medisoft(PDO $pdo, int $rxId): array
 
         $pos    = mysqli_real_escape_string($m, $posText);
         $dur    = mysqli_real_escape_string($m, (string) ($rx['duration_days'] ?: $qty));
-        $period = date('F-Y'); $today = date('Y-m-d'); $now = date('Y-m-d H:i:s');
+        // the prescription's own clinical day (ordered_at follows the worklist's
+        // selected date), so a back-dated visit's medicines reach that day's fiche
+        $rxDay = (!empty($rx['ordered_at']) && preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $rx['ordered_at'])) ? substr((string) $rx['ordered_at'], 0, 10)
+               : (function_exists('clinical_date') ? clinical_date() : date('Y-m-d'));
+        $rxTs = strtotime($rxDay . ' ' . date('H:i:s')) ?: time();
+        $period = date('F-Y', $rxTs); $today = date('Y-m-d', $rxTs); $now = date('Y-m-d H:i:s', $rxTs);
         
         $user_id = resolve_medisoft_user_id($pdo);
         if ($user_id <= 0) {
@@ -680,7 +794,7 @@ function push_rx_to_medisoft(PDO $pdo, int $rxId): array
 
         mysqli_begin_transaction($m);
         if (!mysqli_query($m, "INSERT INTO " . MEDISOFT_DB . ".orders (client_id,item,type,quantity,unityp,service,period,time,date,status,insured,user)
-            VALUES ('$client','$prod','med',$qty,$unit,10,'$period','$now','$today','1',$ins,'$user_id')")) {
+            VALUES ('$client','$prod','med',$qty,$unit,10,'$period','$now','$today','finished',$ins,'$user_id')")) {
             $e = mysqli_error($m); mysqli_rollback($m);
             ncd_rx_note($pdo, $rxId, 'orders insert failed: ' . substr($e, 0, 110));
             return ['status' => 'error', 'message' => 'orders: ' . $e];
@@ -869,42 +983,70 @@ function ncd_sync_lab_results(PDO $pdo, int $patientId): void
     
     $m = ncd_medisoft_conn();
     if (!$m) return;
+
+    $deletedColumn = mysqli_query($m, "SHOW COLUMNS FROM " . MEDISOFT_DB . ".lab_results LIKE 'deleted'");
+    if (!$deletedColumn) {
+        error_log('[lab-sync] Could not inspect Medisoft lab_results columns: ' . mysqli_error($m));
+        return;
+    }
+    $deletedFilter = mysqli_num_rows($deletedColumn) > 0 ? ' AND COALESCE(deleted, 0) = 0' : '';
     
     // Find pending lab tests that map to Medisoft
     $stmt = $pdo->prepare("
-        SELECT lot.id AS lot_id, lot.lab_order_id, lot.test_id, lot.medisoft_order_id, c.act_id, c.unit, c.code AS test_code, c.name AS test_name
+        SELECT lot.id AS lot_id, lot.lab_order_id, lot.test_id, lot.medisoft_order_id,
+               lo.ordered_at, c.act_id, c.unit, c.code AS test_code, c.name AS test_name
         FROM ncd_lab_order_tests lot
+        JOIN ncd_lab_orders lo ON lo.id = lot.lab_order_id
         JOIN ncd_lab_test_catalog c ON c.id = lot.test_id
-        WHERE lot.status NOT IN ('result_ready', 'cancelled')
-          AND lot.lab_order_id IN (SELECT id FROM ncd_lab_orders WHERE patient_id = :p AND voided_at IS NULL)
-          AND c.act_id IS NOT NULL
+        WHERE lot.status <> 'cancelled'
+          AND NOT EXISTS (SELECT 1 FROM ncd_lab_results lr WHERE lr.lab_order_test_id = lot.id)
+          AND lo.patient_id = :p AND lo.voided_at IS NULL
     ");
     $stmt->execute(['p' => $patientId]);
     $pending = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     foreach ($pending as $row) {
-        $act_id = (int)$row['act_id'];
+        $act_id = (int)($row['act_id'] ?? 0);
+        if (!empty($row['medisoft_order_id'])) {
+            $poq = mysqli_query($m, "SELECT item, `date` FROM " . MEDISOFT_DB . ".orders WHERE order_id = " . (int)$row['medisoft_order_id'] . " LIMIT 1");
+            $por = $poq ? mysqli_fetch_assoc($poq) : null;
+            if ($por && (int) ($por['item'] ?? 0) > 0) { $act_id = (int) $por['item']; }
+            $pushedDate = substr(trim((string) ($por['date'] ?? '')), 0, 10);
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $pushedDate)) {
+                $pushedDate = substr((string) $row['ordered_at'], 0, 10);
+            }
+            $pushedDate = mysqli_real_escape_string($m, $pushedDate);
+            // Medisoft's result form may leave time unset; the linked order's
+            // date is the reliable lower bound.
+            $resultScope = "DATE(`date`) >= DATE('" . $pushedDate . "')";
+        } else {
+            // Some existing/manual Medisoft orders have no saved order_id link.
+            // Only accept an exact same-day result from the NCD service for the
+            // same patient and mapped test, avoiding unrelated old results.
+            $orderedDate = substr((string) $row['ordered_at'], 0, 10);
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $orderedDate)) { continue; }
+            $orderedDate = mysqli_real_escape_string($m, $orderedDate);
+            $resultScope = "service = 10 AND DATE(`date`) = DATE('" . $orderedDate . "')";
+        }
+        if ($act_id <= 0) {
+            $testName = mysqli_real_escape_string($m, trim((string) $row['test_name']));
+            if ($testName === '') { continue; }
+            $actQ = mysqli_query($m, "SELECT act_id FROM " . MEDISOFT_DB . ".acts
+                WHERE type = 'laboratoire' AND (act = '$testName' OR act LIKE '$testName%') LIMIT 1");
+            $actRow = $actQ ? mysqli_fetch_assoc($actQ) : null;
+            $act_id = (int) ($actRow['act_id'] ?? 0);
+            if ($act_id <= 0) { continue; }
+        }
 
-        // Only match a Medisoft result to THIS specific pushed order (by
-        // medisoft_order_id), and only accept a lab_results row timestamped at
-        // or after that order was created in Medisoft. Previously this matched
-        // by (patient, act_id) alone with no time bound, so any prior lab_results
-        // row for that patient+test — even weeks old, from an earlier visit —
-        // was silently attached to a brand-new "just ordered" test the moment
-        // sync ran, showing a stale "Result ready" before anyone had actually
-        // processed the new sample. A test never pushed to Medisoft
-        // (medisoft_order_id NULL — e.g. push failed or was skipped) has no
-        // authoritative Medisoft order to match against, so it's skipped here
-        // rather than risk the same coincidental-match bug.
-        if (empty($row['medisoft_order_id'])) { continue; }
-        $pushedAt = null;
-        $poq = mysqli_query($m, "SELECT time FROM " . MEDISOFT_DB . ".orders WHERE order_id = " . (int)$row['medisoft_order_id'] . " LIMIT 1");
-        $por = $poq ? mysqli_fetch_assoc($poq) : null;
-        if ($por && !empty($por['time'])) { $pushedAt = $por['time']; }
-        if (!$pushedAt) { continue; } // order_id no longer resolves in Medisoft — nothing safe to match against
-
-        $timeFilter = " AND time >= '" . mysqli_real_escape_string($m, $pushedAt) . "'";
-        $resQ = mysqli_query($m, "SELECT pos_neg_result, comment, time AS resulted_at FROM " . MEDISOFT_DB . ".lab_results WHERE client_id = " . (int)$mpid . " AND exam_id = " . $act_id . " AND deleted=0" . $timeFilter . " ORDER BY time DESC LIMIT 1");
+        $resQ = mysqli_query($m, "SELECT pos_neg_result, comment, `date` AS result_date, `time` AS result_time
+            FROM " . MEDISOFT_DB . ".lab_results
+            WHERE client_id = " . (int)$mpid . " AND exam_id = " . $act_id . "
+              " . $deletedFilter . " AND " . $resultScope . "
+            ORDER BY DATE(`date`) DESC, `time` DESC LIMIT 1");
+        if (!$resQ) {
+            error_log('[lab-sync] Medisoft result lookup failed for patient ' . (int)$mpid . ', act ' . $act_id . ': ' . mysqli_error($m));
+            continue;
+        }
         $resRow = $resQ ? mysqli_fetch_assoc($resQ) : null;
         if ($resRow) {
             $posNeg = trim($resRow['pos_neg_result'] ?? '');
@@ -921,7 +1063,16 @@ function ncd_sync_lab_results(PDO $pdo, int $patientId): void
             }
             if ($val === '') continue;
                 $num = is_numeric($val) ? (float)$val : null;
-                $dt = $resRow['resulted_at'] ?: date('Y-m-d H:i:s');
+                $resultDate = substr((string) ($resRow['result_date'] ?? ''), 0, 10);
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $resultDate)) { $resultDate = date('Y-m-d'); }
+                $resultTime = trim((string) ($resRow['result_time'] ?? ''));
+                if (preg_match('/^\d{1,2}:\d{2}:\d{2}(?:\.\d+)?$/', $resultTime)) {
+                    $dt = $resultDate . ' ' . $resultTime;
+                } elseif (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/', $resultTime)) {
+                    $dt = $resultTime;
+                } else {
+                    $dt = $resultDate . ' 00:00:00';
+                }
                 
                 // Determine result flag from Medisoft data if available
                 $flag = 'unknown';
@@ -1144,6 +1295,8 @@ function ncd_mark_medisoft_order_active(int $orderId): bool
  */
 function push_lab_to_medisoft(PDO $pdo, int $lotId, ?string $orderDate = null): array
 {
+    // no date given: the selected visit date of this request (2026-09-28)
+    if (!$orderDate && function_exists('clinical_date')) { $orderDate = clinical_date(); }
     try {
         ncd_ensure_lab_link_col($pdo);
         $row = $pdo->query("SELECT lot.id, lot.test_id, lot.medisoft_order_id, lo.patient_id
@@ -1227,7 +1380,7 @@ function push_lab_to_medisoft(PDO $pdo, int $lotId, ?string $orderDate = null): 
                 // marked them as already discharged, so they never appeared in the pending queue.
                 if (!mysqli_query($m, "INSERT INTO " . MEDISOFT_DB . ".orders
                         (client_id,item,type,quantity,unityp,service,period,time,date,status,insured,discharge,done,user)
-                     VALUES ('$client','$act','laboratoire',1,$unit,10,'$period','$now','$today','1',$ins,0,0,'$user_id')")) {
+                     VALUES ('$client','$act','laboratoire',1,$unit,10,'$period','$now','$today','finished',$ins,0,0,'$user_id')")) {
                     throw new \Exception('orders: ' . mysqli_error($m));
                 }
                 $oid = mysqli_insert_id($m); $orderIds[] = $oid; if ($firstOid === null) $firstOid = $oid;
@@ -1252,3 +1405,54 @@ function push_lab_to_medisoft(PDO $pdo, int $lotId, ?string $orderDate = null): 
 
 
 
+
+/**
+ * Brings Medisoft lab results into Hearts360 for every patient still waiting on a
+ * lab test ordered on $date. The worklist cards and row badges only read the local
+ * ncd_lab_results table, which used to be filled only when someone opened the Lab
+ * Tests tab or the lab list - so a result the lab had already entered stayed
+ * invisible on the worklist until then. Shared by worklist.php and
+ * worklist-summary.php; throttled so two requests (or two open tabs) do not both
+ * hit Medisoft. Returns the number of tests that got a result (0 when throttled).
+ */
+function ncd_sync_pending_lab_results(string $date, int $minSeconds = 15): int
+{
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) { return 0; }
+    $stamp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'h360_labsync_' . $date . '.stamp';
+    if (is_file($stamp) && (time() - (int) @filemtime($stamp)) < $minSeconds) { return 0; }
+    @touch($stamp);
+
+    $pdo = db();
+    $q = $pdo->prepare("SELECT DISTINCT lo.patient_id
+        FROM ncd_lab_orders lo
+        JOIN ncd_lab_order_tests lot ON lot.lab_order_id = lo.id
+       WHERE lo.voided_at IS NULL AND lo.status <> 'cancelled'
+         AND DATE(lo.ordered_at) = :d
+         AND lot.status <> 'cancelled'
+         AND NOT EXISTS (SELECT 1 FROM ncd_lab_results lr WHERE lr.lab_order_test_id = lot.id)
+         AND EXISTS (SELECT 1 FROM ncd_lab_test_catalog c WHERE c.id = lot.test_id)");
+    $q->execute(['d' => $date]);
+    $pids = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
+    if (!$pids) { return 0; }
+
+    $count = static function () use ($pdo, $date): int {
+        $stmt = $pdo->prepare("SELECT COUNT(*)
+            FROM ncd_lab_results lr
+            JOIN ncd_lab_order_tests lot ON lot.id = lr.lab_order_test_id
+            JOIN ncd_lab_orders lo ON lo.id = lot.lab_order_id
+            WHERE lo.voided_at IS NULL AND lo.status <> 'cancelled'
+              AND DATE(lo.ordered_at) = :d");
+        $stmt->execute(['d' => $date]);
+        return (int) $stmt->fetchColumn();
+    };
+    $before = $count();
+    foreach ($pids as $pid) {
+        try { ncd_sync_lab_results($pdo, $pid); } catch (\Throwable $e) { error_log('[lab-sync] ' . $pid . ': ' . $e->getMessage()); }
+    }
+    $got = max(0, $count() - $before);
+    if ($got > 0) {
+        // the cached KPI counts are now stale
+        foreach (glob(sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'h360_wlsum_*.json') ?: [] as $f) { @unlink($f); }
+    }
+    return $got;
+}

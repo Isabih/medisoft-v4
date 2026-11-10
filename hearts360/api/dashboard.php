@@ -91,69 +91,56 @@ safe_endpoint(function (): void {
         $dxJoin = '';
     }
 
-    $activeWhere = "COALESCE(pe.care_status, 'active') = 'active'";
-    $dxCol = ($hasDx || $hasNcdTypeValues) ? "IFNULL(nd.ncd_diagnoses, '')" : "''";
-    $genericNcdExistsExpr = "EXISTS(SELECT 1 FROM " . MEDISOFT_DB . ".ncds n0 WHERE n0.client_id = vnc.patient_id AND COALESCE(n0.deleted,0)=0)";
-    $isHtnExpr = ($hasDx || $hasNcdTypeValues)
-        ? "($dxCol LIKE '%Hypertension%')"
-        : $genericNcdExistsExpr;
-    $isDmExpr = ($hasDx || $hasNcdTypeValues)
-        ? "($dxCol LIKE '%Diabetes%')"
-        : "0";
-    $dxWhere = ($hasDx || $hasNcdTypeValues)
-        ? "(" . $dxCol . " LIKE '%Hypertension%' OR " . $dxCol . " LIKE '%Diabetes%')"
-        : $genericNcdExistsExpr;
-    $hasDxTextSource = ($hasDx || $hasNcdTypeValues);
-
+    /* ONE RULE SET (2026-09-30, includes/cohort_rules.php). One row per patient of the
+       union of the register (view_ncd_clients) and the HTN / DM cohorts; every column
+       comes from the shared helpers, so the Diabetes and Overdue tabs agree with the
+       HTN facility dashboard and the Patients register. */
+    ncd_materialise_readings();
     $today     = new DateTimeImmutable('today');
     $cutoff12  = $today->modify('-12 months')->format('Y-m-d');
     $cutoff6   = $today->modify('-6 months')->format('Y-m-d');
     $cutoff3   = $today->modify('-3 months')->format('Y-m-d');
     $thisMonth = $today->format('Y-m');
-
+    $careExpr = ncd_care_status_expr('pe.care_status', 'lc.last_contact');
+    $bpStatus = ncd_reading_status_expr('enr2.enrolled_on', 'lr.measured_at', 'lr.systolic_bp', 'lr.diastolic_bp', 'lr.blood_glucose', true);
     $rows = run_select(
         "SELECT
-            vnc.patient_id AS id,
+            u.pid AS id,
             vnc.gender AS sex,
             $ageExpr AS age,
-            $isHtnExpr AS is_htn,
-            $isDmExpr AS is_dm,
-            
-            (SELECT CASE 
-                     WHEN vs." . $vvsSysCol . " < 140 AND vs." . $vvsDiaCol . " < 90 THEN 'controlled'
-                     WHEN vs." . $vvsSysCol . " IS NOT NULL THEN 'uncontrolled'
-                ELSE 'unknown' END
-             FROM " . ms_vitals_src() . " vs
-             WHERE vs.patient_id = vnc.patient_id
-                 ORDER BY vs." . $vvsDateCol . " DESC LIMIT 1) AS htn_control,
-             
-            (SELECT CASE 
-                     WHEN vs." . $vvsGluCol . " < 126 THEN 'controlled'
-                     WHEN vs." . $vvsGluCol . " IS NOT NULL THEN 'uncontrolled'
-                ELSE 'unknown' END
-             FROM " . ms_vitals_src() . " vs
-             WHERE vs.patient_id = vnc.patient_id
-                 ORDER BY vs." . $vvsDateCol . " DESC LIMIT 1) AS dm_control,
-
-            CASE
-                WHEN $daysSinceExpr IS NULL THEN 'active'
-                WHEN $daysSinceExpr > 90 THEN 'lost_to_follow_up'
-                ELSE 'active'
-            END AS care_status,
-            
-            pe.enrollment_date AS enrollment_date,
+            (ch.pid IS NOT NULL) AS is_htn,
+            (cd.pid IS NOT NULL) AS is_dm,
+            ($bpStatus) AS bp_status,
+            CASE WHEN ($bpStatus) IN ('controlled','uncontrolled') THEN ($bpStatus) ELSE 'unknown' END AS htn_control,
+            (" . ncd_reading_status_expr('enr2.enrolled_on', 'gl.dt', 'lr.systolic_bp', 'lr.diastolic_bp', 'gl.glu', 'glucose') . ") AS dm_status,
+            gl.dt AS glucose_at,
+            ($careExpr) AS care_status,
+            enr2.enrolled_on AS enrollment_date,
             'Unassigned' AS sector,
-            vnc." . $vncLastVisitCol . " AS last_visit
-        FROM " . MEDISOFT_DB . ".view_ncd_clients vnc
-        LEFT JOIN ncd_program_enrollments pe ON pe.patient_id = vnc.patient_id AND pe.program = 'ncd'
-        $dxJoin
-        WHERE $activeWhere AND $dxWhere"
+            lc.last_contact AS last_visit,
+            lr.measured_at AS last_reading,
+            (ms.pid IS NOT NULL) AS has_missed
+        FROM (SELECT patient_id AS pid FROM " . MEDISOFT_DB . ".view_ncd_clients GROUP BY patient_id
+              UNION SELECT pid FROM (" . ncd_cohort_sql('htn') . ") c1
+              UNION SELECT pid FROM (" . ncd_cohort_sql('dm') . ") c2) u
+        LEFT JOIN (SELECT patient_id, MAX(gender) AS gender" . ($hasDobCol ? ", MAX(date_of_birth) AS date_of_birth" : "") . " FROM " . MEDISOFT_DB . ".view_ncd_clients GROUP BY patient_id) vnc ON vnc.patient_id = u.pid
+        LEFT JOIN (" . ncd_cohort_sql('htn') . ") ch ON ch.pid = u.pid
+        LEFT JOIN (" . ncd_cohort_sql('dm') . ") cd ON cd.pid = u.pid
+        LEFT JOIN ncd_patients p ON p.medisoft_patient_id = u.pid
+        LEFT JOIN ncd_program_enrollments pe ON pe.patient_id = p.id AND pe.program = 'ncd'
+        LEFT JOIN (" . ncd_last_contact_sql() . ") lc ON lc.pid = u.pid
+        LEFT JOIN (" . ncd_latest_reading_sql() . ") lr ON lr.pid = u.pid
+        LEFT JOIN (" . ncd_enrolment_sql() . ") enr2 ON enr2.pid = u.pid
+        LEFT JOIN (" . ncd_latest_glucose_sql() . ") gl ON gl.pid = u.pid
+        LEFT JOIN (" . ncd_missed_sql() . ") ms ON ms.pid = u.pid
+        WHERE (ch.pid IS NOT NULL OR cd.pid IS NOT NULL)
+          AND ($careExpr) NOT IN ('transferred','deceased')"
     );
 
     $htnRegistered = 0; $htnUnderCare = 0; $htnControlled = 0; $htnUncontrolled = 0;
     $htnNoVisit3 = 0; $htnLtfuLifecycle = 0; $htnNoVisit12 = 0; $htnNewMonth = 0; $htnVisitsMonth = 0;
     $dmRegistered = 0; $dmUnderCare = 0; $dmControlled = 0; $dmUncontrolled = 0; $dmNoVisit3 = 0;
-    $dmLtfuLifecycle = 0; $dmNewMonth = 0; $dmVisitsMonth = 0; $dmNoVisit6 = 0;
+    $dmLtfuLifecycle = 0; $dmNewMonth = 0; $dmVisitsMonth = 0; $dmNoVisit6 = 0; $dmMissedShared = 0; $dmNew3 = 0; $htnNew3 = 0;
     $como = [
         'htn_only' => ['registered' => 0, 'under_care' => 0],
         'dm_only'  => ['registered' => 0, 'under_care' => 0],
@@ -168,11 +155,12 @@ safe_endpoint(function (): void {
         $isHtn = ((int) $r['is_htn']) === 1;
         $isDm  = ((int) $r['is_dm']) === 1;
         $lastVisit = $r['last_visit'] ? substr((string) $r['last_visit'], 0, 10) : null;
+        $lastRead  = $r['last_reading'] ? substr((string) $r['last_reading'], 0, 10) : null;
         $hasRecent = $lastVisit !== null && $lastVisit >= $cutoff12;
-        $visit3    = $lastVisit !== null && $lastVisit >= $cutoff3;
+        $visit3    = $lastRead !== null && $lastRead >= $cutoff3;      /* reading in 3 months, like the facility dashboard */
         $visit6    = $lastVisit !== null && $lastVisit >= $cutoff6;
         $care      = $r['care_status'] ?: 'active';
-        $underCare = ($care === 'active') && $hasRecent;
+        $underCare = ($care === 'active');
         $enrM      = $r['enrollment_date'] ? substr((string) $r['enrollment_date'], 0, 7) : null;
         $newMonth  = $enrM === $thisMonth;
         $visitMon  = $lastVisit !== null && substr($lastVisit, 0, 7) === $thisMonth;
@@ -182,9 +170,10 @@ safe_endpoint(function (): void {
         if ($isHtn) {
             $htnRegistered++;
             if ($underCare) $htnUnderCare++;
-            if ($visit3 && $r['htn_control'] === 'controlled')   $htnControlled++;
-            if ($visit3 && $r['htn_control'] === 'uncontrolled') $htnUncontrolled++;
-            if (!$visit3)   $htnNoVisit3++;
+            if ($underCare && $r['bp_status'] === 'new') $htnNew3++;
+            if ($r['bp_status'] === 'controlled')   $htnControlled++;
+            if ($r['bp_status'] === 'uncontrolled') $htnUncontrolled++;
+            if ($r['bp_status'] === 'no_recent_reading') $htnNoVisit3++;
             if (!$hasRecent) $htnNoVisit12++;
             if ($care === 'lost_to_follow_up') $htnLtfuLifecycle++;
             if ($newMonth)  $htnNewMonth++;
@@ -208,10 +197,12 @@ safe_endpoint(function (): void {
         if ($isDm) {
             $dmRegistered++;
             if ($underCare) $dmUnderCare++;
-            if ($visit3 && $r['dm_control'] === 'controlled') $dmControlled++;
-            if ($visit3 && $r['dm_control'] === 'uncontrolled') $dmUncontrolled++;
-            if (!$visit3)   $dmNoVisit3++;
-            if (!$visit6)   $dmNoVisit6++;
+            if ($underCare && $r['dm_status'] === 'new') $dmNew3++;
+            if ($underCare && $r['dm_status'] === 'controlled') $dmControlled++;
+            if ($underCare && $r['dm_status'] === 'uncontrolled') $dmUncontrolled++;
+            if ($underCare && $r['dm_status'] === 'no_recent_reading') $dmNoVisit3++;
+            if ($underCare && !empty($r['has_missed'])) $dmMissedShared++;
+            if ($underCare && !$visit6) $dmNoVisit6++;
             if ($care === 'lost_to_follow_up') $dmLtfuLifecycle++;
             if ($newMonth)  $dmNewMonth++;
             if ($visitMon)  $dmVisitsMonth++;
@@ -245,35 +236,27 @@ safe_endpoint(function (): void {
 
     $pct = fn (int $n, int $d): int => $d > 0 ? (int) round($n / $d * 100) : 0;
 
-    $overdueSummary = run_select(
-        "SELECT COUNT(*) AS total,
-                COALESCE(SUM((CASE
-                    WHEN vnc." . $vncLastVisitCol . " IS NULL THEN 0
-                    ELSE TIMESTAMPDIFF(DAY, DATE(vnc." . $vncLastVisitCol . "), CURDATE()) > 30
-                END)), 0) AS over_30d,
-                0 AS no_phone
-           FROM " . MEDISOFT_DB . ".view_ncd_clients vnc
-           LEFT JOIN ncd_program_enrollments pe ON pe.patient_id = vnc.patient_id AND pe.program = 'ncd'
-          WHERE COALESCE(pe.care_status, 'active') = 'active'
-            AND COALESCE(TIMESTAMPDIFF(DAY, DATE(vnc." . $vncLastVisitCol . "), CURDATE()), 0) > 14"
-    )[0] ?? ['total' => 0, 'over_30d' => 0, 'no_phone' => 0];
-
-    $followupReview = 0;
-
+    /* Overdue tab = the shared missed-appointment rule (ncd_missed_sql): module bookings in
+       the last 3 months that passed with no visit that day - the same list the register's
+       "Missed appointment" card and the follow-up queue show. */
     $overdueRows = run_select(
-        "SELECT vnc.patient_id AS patient_code, vnc." . $vncNameCol . " AS full_name, '' AS phone,
-                                vnc." . $vncLastVisitCol . " AS last_appt,
-                                COALESCE(TIMESTAMPDIFF(DAY, DATE(vnc." . $vncLastVisitCol . "), CURDATE()), 0) AS days_overdue,
-                 " . ($hasDxTextSource ? "IFNULL(nd.ncd_diagnoses, 'NCD')" : "'NCD'") . " AS codes,
+        "SELECT m.pid AS patient_code,
+                COALESCE(NULLIF(TRIM(p.full_name), ''), CONCAT('MS-', m.pid)) AS full_name,
+                COALESCE(p.phone, '') AS phone,
+                m.missed_date AS last_appt,
+                DATEDIFF(CURDATE(), m.missed_date) AS days_overdue,
+                COALESCE((SELECT GROUP_CONCAT(DISTINCT cc.name ORDER BY cc.name SEPARATOR ', ') FROM ncd_patient_conditions pc JOIN ncd_condition_catalog cc ON cc.id = pc.condition_id WHERE pc.patient_id = p.id AND pc.status = 'active'), 'NCD') AS codes,
                 'Unassigned' AS sector
-           FROM " . MEDISOFT_DB . ".view_ncd_clients vnc
-                         LEFT JOIN ncd_program_enrollments pe ON pe.patient_id = vnc.patient_id AND pe.program = 'ncd'
-             $dxJoin
-                                                WHERE COALESCE(pe.care_status, 'active') = 'active'
-                                                    AND COALESCE(TIMESTAMPDIFF(DAY, DATE(vnc." . $vncLastVisitCol . "), CURDATE()), 0) > 14
-                        ORDER BY COALESCE(TIMESTAMPDIFF(DAY, DATE(vnc." . $vncLastVisitCol . "), CURDATE()), 0) DESC
-          LIMIT 250"
+           FROM (" . ncd_missed_sql() . ") m
+           JOIN ncd_patients p ON p.id = m.patient_id
+           LEFT JOIN ncd_program_enrollments pe ON pe.patient_id = p.id AND pe.program = 'ncd'
+          WHERE COALESCE(pe.care_status, 'active') NOT IN ('transferred','deceased')
+          ORDER BY days_overdue DESC"
     );
+    $overdueSummary = ['total' => count($overdueRows), 'over_30d' => 0, 'no_phone' => 0];
+    foreach ($overdueRows as $r) { if ((int) $r['days_overdue'] > 30) { $overdueSummary['over_30d']++; } if ($r['phone'] === '') { $overdueSummary['no_phone']++; } }
+    $overdueRows = array_slice($overdueRows, 0, 250);   /* the list is capped, the counts are not */
+    $followupReview = 0;
 
     $progLabel = function (?string $codes): string {
         $set = array_filter(array_map('trim', explode(',', (string) $codes)));
@@ -306,25 +289,8 @@ safe_endpoint(function (): void {
         ];
     }, $overdueRows);
 
-                $htnDxFilter = ($hasDxTextSource ? "(IFNULL(nd.ncd_diagnoses, '') LIKE '%Hypertension%')" : $genericNcdExistsExpr);
-                $dmDxFilter = ($hasDxTextSource ? "(IFNULL(nd.ncd_diagnoses, '') LIKE '%Diabetes%')" : "0=1");
-
-                $htnOverdue = (int) (run_select(
-                 "SELECT COUNT(*) AS n FROM " . MEDISOFT_DB . ".view_ncd_clients vnc
-                     LEFT JOIN ncd_program_enrollments pe ON pe.patient_id = vnc.patient_id AND pe.program = 'ncd'
-                                         $dxJoin
-                    WHERE COALESCE(pe.care_status, 'active') = 'active'
-                      AND COALESCE(TIMESTAMPDIFF(DAY, DATE(vnc." . $vncLastVisitCol . "), CURDATE()), 0) > 14
-                                                AND " . $htnDxFilter
-        )[0]['n'] ?? 0);
-        $dmMissed = (int) (run_select(
-                 "SELECT COUNT(*) AS n FROM " . MEDISOFT_DB . ".view_ncd_clients vnc
-                     LEFT JOIN ncd_program_enrollments pe ON pe.patient_id = vnc.patient_id AND pe.program = 'ncd'
-                                         $dxJoin
-                    WHERE COALESCE(pe.care_status, 'active') = 'active'
-                      AND COALESCE(TIMESTAMPDIFF(DAY, DATE(vnc." . $vncLastVisitCol . "), CURDATE()), 0) > 14
-                                                AND " . $dmDxFilter
-        )[0]['n'] ?? 0);
+    $htnOverdue = 0; foreach ($rows as $r) { if ((int) $r['is_htn'] === 1 && $r['care_status'] === 'active' && !empty($r['has_missed'])) { $htnOverdue++; } }
+    $dmMissed = $dmMissedShared;
 
     $dmTx = ['on_insulin' => 0, 'on_oral' => 0];
     $dmNoHba1c6 = 0;
@@ -338,23 +304,20 @@ safe_endpoint(function (): void {
             AND pe.enrollment_date >= DATE_SUB(DATE_FORMAT(CURDATE(), "%Y-%m-01"), INTERVAL ' . $monthsInt . ' MONTH)
           GROUP BY ym ORDER BY ym'
     );
-    /* DELIBERATELY still the hospital-wide Medisoft view, not the NCD snapshot
-       (2026-09-05, perf plan step 2). This series has NO patient filter: it
-       counts every BP reading in the hospital - maternity, OPD, everyone - as
-       an "NCD control" data point. That is almost certainly wrong for an NCD
-       dashboard, but it is a number clinicians see, so it is preserved
-       byte-for-byte until the user decides. Switching it to ms_vitals_src()
-       makes it NCD-only AND removes the last 2 s view scan from this page.
-       The two series were measured side by side; see claude/performance-step2.md. */
+    /* Monthly control rate over the HTN cohort's own readings (shared rule set):
+       share of patient-days with BP < 140/90. Until 2026-09-30 this counted every
+       BP reading in the hospital (maternity, OPD...) - not an NCD figure. */
     $control = run_select(
-        'SELECT DATE_FORMAT(vs.' . $vvsDateCol . ', "%Y-%m") AS ym,
-                SUM(vs.' . $vvsSysCol . ' < 140 AND vs.' . $vvsDiaCol . ' < 90) AS controlled,
+        'SELECT DATE_FORMAT(r.dt, "%Y-%m") AS ym,
+                SUM(r.sys < 140 AND r.dia < 90) AS controlled,
                 COUNT(*) AS total
-             FROM ' . MEDISOFT_DB . '.view_ncd_vital_signs vs
-            WHERE vs.' . $vvsDateCol . ' >= DATE_SUB(DATE_FORMAT(CURDATE(), "%Y-%m-01"), INTERVAL ' . $monthsInt . ' MONTH)
+           FROM (' . ncd_readings_sql() . ') r
+           JOIN (' . ncd_cohort_sql('htn') . ') h ON h.pid = r.pid
+          WHERE r.sys IS NOT NULL AND r.dia IS NOT NULL
+            AND r.dt >= DATE_SUB(DATE_FORMAT(CURDATE(), "%Y-%m-01"), INTERVAL ' . $monthsInt . ' MONTH)
           GROUP BY ym ORDER BY ym'
     );
-    
+
     $controlSeries = array_map(function ($r) {
         $t = (int) $r['total'];
         return ['ym' => $r['ym'], 'controlled' => (int) $r['controlled'], 'total' => $t,
@@ -377,7 +340,7 @@ safe_endpoint(function (): void {
                 'enrolled'        => $htnUnderCare,
                 'enrolled_new'    => $htnNewMonth,
                 'enrolled_dm'     => $dmRegistered,
-                'control_pct'     => $pct($htnControlled, $htnRegistered),
+                'control_pct'     => $pct($htnControlled, max(0, $htnUnderCare - $htnNew3)),   /* of under care, enrolled > 3 months - the register's denominator */
                 'control_delta'   => $controlDelta,
                 'missed'          => $htnNoVisit3,
                 'missed_pct'      => $pct($htnNoVisit3, $htnRegistered),
@@ -416,7 +379,12 @@ safe_endpoint(function (): void {
                 'enrolled_new' => $dmNewMonth,
                 'under_care'   => $dmUnderCare,
                 'under_care_pct' => $pct($dmUnderCare, $dmRegistered),
-                'control_pct'  => $pct($dmControlled, $dmRegistered),
+                'control_pct'  => $pct($dmControlled, max(0, $dmUnderCare - $dmNew3)),   /* of under care, enrolled > 3 months - the register's denominator */
+                'assessable'   => max(0, $dmUnderCare - $dmNew3),
+                'controlled'   => $dmControlled,
+                'uncontrolled' => $dmUncontrolled,
+                'no_reading'   => $dmNoVisit3,
+                'new'          => $dmNew3,
                 'missed'       => $dmMissed,
                 'missed_pct'   => $pct($dmMissed, $dmRegistered),
                 'ltfu'         => $dmLtfuLifecycle,

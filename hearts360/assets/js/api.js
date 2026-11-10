@@ -276,7 +276,12 @@ function worklistScopeQS(opts) {
 
 async function fetchCohorts(date, opts) {
   const rows = await getBackend('worklist.php?date=' + encodeURIComponent(date || '') + worklistScopeQS(opts), null);
-  const list = Array.isArray(rows) ? rows : [];
+  const all = Array.isArray(rows) ? rows : [];
+  // 2026-09-28: the day's list is the patients of THIS DAY (same as the
+  // calendar). Medisoft clients from earlier days still waiting for NCD
+  // enrolment (is_backlog = 1) appear only under "New Clients".
+  const isBacklog = (r) => Number((r && r.is_backlog) || 0) === 1;
+  const list = all.filter(r => !isBacklog(r));
   
   const sub = (pred, label) =>
     mapRowsToCohort(list.filter(pred), 'Showing {n} patients  ' + label);
@@ -284,12 +289,13 @@ async function fetchCohorts(date, opts) {
   
   return {
     today: fix(mapRowsToCohort(list, 'Showing {n} patients')),
-    new: fix(sub(function (r) {
+    new: fix(mapRowsToCohort(all.filter(function (r) {
+      if (isBacklog(r)) return true;   // waiting for enrolment since an earlier visit
       var cs = String((r && r.care_status) || '').toLowerCase();
       var hasLocal = !!(r && (r.patient_id || r.id));
       var enrolled = Number((r && r.has_local_enrollment) || 0) === 1;
       return (!hasLocal) || (!enrolled) || cs === '' || cs === 'new' || cs === 'pending' || cs === 'unknown';
-    }, 'New Clients pending NCD enrollment')),
+    }), 'Showing {n} patients  New Clients pending NCD enrollment (this day and the last 30 days)')),
     raised: fix(sub(r => r.visit_type === 'bp_confirmation', 'screened with raised BP, awaiting confirmation visit')),
     raisedBs: fix(sub(r => r.visit_type === 'bs_confirmation', 'screened with raised BS, awaiting confirmation')),
     controlled: fix(sub(r => r.control_status === 'controlled', "today's appointments with latest status controlled")),
@@ -328,7 +334,7 @@ async function checkInPatient(patientId, appointmentId, source) {
 
 function careStatusBadge(s) {
   const map = {
-    active: ['ok', 'Active'], dropped_out: ['', 'Dropped out'],
+    active: ['ok', 'Under care'], dropped_out: ['high', 'Lost to follow-up'],
     lost_to_follow_up: ['high', 'Lost to follow-up'], transferred: ['', 'Transferred'],
     deceased: ['', 'Deceased'],
   };
@@ -347,7 +353,8 @@ function mapPatientListRow(r) {
   const code = cleanClientIdentifier(r.patient_code || r.medisoft_patient_id || '');
   return [initials(r.full_name), r.full_name, sexAge, r.phone || '', r.conditions_text || '', badgeCls, badgeTxt,
     shortDate(r.last_visit_at), code || r.patient_code || '', r.facility_name || '',
-    r.control_status || 'unknown', r.care_status || '', r.id || '', r.medisoft_patient_id || '',
+    /* r[10]: reading status (controlled | uncontrolled | no_recent_reading | new); older servers send control_status only */
+    r.reading_status || r.control_status || 'unknown', r.care_status || '', r.id || '', r.medisoft_patient_id || '',
     // r[14]: NCD registration date as raw ISO (YYYY-MM-DD) - the earliest ncds
     // record per client, same derivation as the control-status grace period.
     String(r.registered_on || '').slice(0, 10)];
@@ -373,16 +380,21 @@ async function fetchPatientsView(dx) {
       stats: {
         active: 0, inactive: 0, controlled: 0, uncontrolled: 0,
         lost: 0, transferred: 0, deceased: 0,
-        under_confirmation: 0, recently_enrolled: 0,
-        missed_appt: 0, high_risk: 0, total: 0,
+        under_confirmation: 0, recently_enrolled: 0, no_recent_reading: 0,
+        missed_appt: 0, not_seen_6m: 0, high_risk: 0, total: 0,
       },
     };
   }
   const stats = inlineStats
     || (await getBackend('patients.php?summary=1&dx=' + encodeURIComponent(dx), null)) || {};
   const rows = list.map(mapPatientListRow);
+  // Registered per cohort (all/htn/dm/asthma/hf) computed server-side by the
+  // shared cohort rule - the disease-tab badges read these, never a word match.
+  const cohortCounts = listRes.data && listRes.data.cohort_counts && typeof listRes.data.cohort_counts === 'object'
+    ? listRes.data.cohort_counts : null;
   return {
     rows,
+    cohort_counts: cohortCounts,
     title: PATIENTS[dx] ? PATIENTS[dx].title : 'Patients',
     summary: 'Showing ' + rows.length + ' patients',
     stats: {
@@ -394,7 +406,9 @@ async function fetchPatientsView(dx) {
       // patients.js subtracts this from the control-% denominator, mirroring
       // the HTN facility dashboard's grace period.
       recently_enrolled: stats.recently_enrolled || 0,
+      no_recent_reading: stats.no_recent_reading || 0,
       missed_appt: stats.missed_appt || 0,
+      not_seen_6m: stats.not_seen_6m || 0,
       high_risk: stats.high_risk || 0, total: stats.total || 0,
     },
   };

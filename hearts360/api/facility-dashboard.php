@@ -63,13 +63,30 @@ require_method(['GET']);
    dashboard with "Cannot read properties of undefined (reading 'ctrl_pct')".
    Requiring every key the frontend actually dereferences makes a stale/short
    cache file fall through to a fresh recompute instead of being served. */
-$FD_CACHE_FILE = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'h360_fdash_' . md5('fd|' . $EMR_SCHEMA) . '.json';
+$FD_CACHE_FILE = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'h360_fdash_' . md5('fd|' . $EMR_SCHEMA . '|' . strtolower((string) ($_GET['dx'] ?? 'all'))) . '.json';
 $FD_REQUIRED_KEYS = ['kpis', 'cascade', 'protocol', 'series', 'queried', 'schema', 'facility'];
 if ((($_GET['fresh'] ?? '') !== '1') && is_file($FD_CACHE_FILE) && (time() - (int) @filemtime($FD_CACHE_FILE)) < 120) {
     $fdCached = json_decode((string) @file_get_contents($FD_CACHE_FILE), true);
     $fdCacheValid = is_array($fdCached) && ($fdCached['ok'] ?? false)
         && !array_diff($FD_REQUIRED_KEYS, array_keys($fdCached));
     if ($fdCacheValid) { header('X-H360-Cache: hit'); json_response($fdCached); }
+}
+
+/* ?heal=1 (2026-09-30): sent by the page on its third and last automatic attempt.
+   Repair the Medisoft NCD views and re-create any missing module table BEFORE
+   computing, so a problem the module can fix never reaches the user. */
+if (($_GET['heal'] ?? '') === '1') {
+    try {
+        require_once __DIR__ . '/../includes/host_views.php';
+        $fdFixed = [];
+        foreach (ncd_host_views_repair(db()) as $v => $r) { if (($r['state'] ?? '') === 'repaired') { $fdFixed[] = "$v repaired"; } }
+        foreach ((ncd_host_views_create(db())['views'] ?? []) as $v => $r) { if (($r['state'] ?? '') === 'created') { $fdFixed[] = "$v created"; } }
+        require_once __DIR__ . '/../includes/auto_install.php';
+        if (ncd_ai_tables_heal(ncd_pdo(), true) === 'healed') { $fdFixed[] = 'module tables healed'; }
+        if ($fdFixed) { table_columns('', '', true); error_log('[facility dashboard] heal=1: ' . implode(', ', $fdFixed)); }
+    } catch (Throwable $e) {
+        error_log('[facility dashboard] heal=1 failed: ' . $e->getMessage());
+    }
 }
 
 safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $DISTRICT_TARGETS, $DRUG_REGEX, $SYS, $DIA, $DIAG, $HTNV, $DMV, $TTT, $FD_CACHE_FILE): void {
@@ -148,47 +165,44 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
         $FACILITY_TARGET = $DISTRICT_TARGETS[strtolower(trim((string) $fname))] ?? null;
     }
     $FACILITY_TARGET = is_numeric($FACILITY_TARGET) ? (int) $FACILITY_TARGET : null;
+    if ((strtolower(trim((string) query_param('dx', 'all'))) ?: 'all') !== 'htn') { $FACILITY_TARGET = null; }   /* the catchment target is a hypertension figure */
     $pc = static fn($n, $d) => $d > 0 ? (int) round(100 * $n / $d) : 0;
     $try = static function (callable $f) { try { return $f(); } catch (Throwable $e) { return null; } };
 
-    /* ---- building blocks: EXACTLY the district pipeline's definitions ---- */
-    /* Register: recorded HTN diagnosis OR anti-HTN prescriptions on >=2
-       distinct dates (some centres treat without recording the diagnosis).
-       products join is numeric: prod_id INT vs ncds.ttt VARCHAR.            */
-    $HTN = "SELECT DISTINCT pid FROM ("
-         . "SELECT client_id pid FROM $S.ncds WHERE vitael_id=$DIAG AND value=$HTNV AND COALESCE(deleted,0)=0 "
-         . ($hasProducts
-            ? ("UNION ALL SELECT n.client_id FROM $S.ncds n JOIN $S.products p ON p.prod_id = CAST(n.ttt AS UNSIGNED) "
-             . "WHERE n.vitael_id=$TTT AND COALESCE(n.deleted,0)=0 AND p.description REGEXP '$DRUG_REGEX' "
-             . "GROUP BY n.client_id HAVING COUNT(DISTINCT DATE(n.date)) >= 2")
-            : '')
-         . ") cohort_union";
-    $BPD = "SELECT n.client_id pid, DATE(n.date) dt FROM $S.ncds n JOIN htn h ON h.pid=n.client_id WHERE n.vitael_id IN ($SYS,$DIA) AND COALESCE(n.deleted,0)=0 AND n.date<=CURDATE()"
-         . ($hasVitalSign ? " UNION SELECT v.patient_id, DATE(v.date) FROM $S.vital_sign v JOIN htn h ON h.pid=v.patient_id WHERE v.vital_id IN ($SYS,$DIA) AND v.date<=CURDATE()" : '');
-    $MERGED = "SELECT pid, dt, MAX(sys) sys, MAX(dia) dia FROM ("
-        . "SELECT n.client_id pid, DATE(n.date) dt, MAX(CASE WHEN n.vitael_id=$SYS THEN n.value END) sys, MAX(CASE WHEN n.vitael_id=$DIA THEN n.value END) dia FROM $S.ncds n JOIN htn h ON h.pid=n.client_id WHERE n.vitael_id IN ($SYS,$DIA) AND COALESCE(n.deleted,0)=0 AND n.date<=CURDATE() GROUP BY 1,2 "
-        . ($hasVitalSign ? "UNION ALL SELECT v.patient_id, DATE(v.date), MAX(CASE WHEN v.vital_id=$SYS THEN v.value END), MAX(CASE WHEN v.vital_id=$DIA THEN v.value END) FROM $S.vital_sign v JOIN htn h ON h.pid=v.patient_id WHERE v.vital_id IN ($SYS,$DIA) AND v.date<=CURDATE() GROUP BY 1,2" : '')
-        . ") u WHERE sys IS NOT NULL GROUP BY pid, dt";
-    $ENR = "SELECT n.client_id pid, MIN(COALESCE(n.date_erollement, DATE(n.date))) e FROM $S.ncds n JOIN htn h ON h.pid=n.client_id WHERE COALESCE(n.deleted,0)=0 GROUP BY n.client_id";
+    /* ---- building blocks: ONE RULE SET (2026-09-30, includes/cohort_rules.php) ----
+       The register (api/patients.php), the export, the follow-up queue and the nightly job
+       call the same functions, so this page's figures equal the register's HTN tab:
+         htn      = ncd_cohort_sql('htn')    Medisoft ncds diagnosis | module problem list |
+                                             Medisoft diagnosis text | anti-HTN drugs on >= 2 dates
+         raw      = readings per patient-day from ncds + vital_sign + ncd_vitals (module wins same day)
+         contacts = readings + NCD check-ins + closed module encounters   -> "under care" (12 mo)
+         enr      = earliest of Medisoft enrolment, module enrolment, first reading
+       Scratch MEMORY tables, one pass each, dropped in finally (see perf plan step 3). */
+    $LD = '`' . DB_NAME . '`';
+    ncd_materialise_readings();
+    /* The same disease tabs as the Patients register (2026-09-30): ?dx=all (default, the
+       whole NCD register = view_ncd_clients plus every cohort) | htn | dm | asthma | hf.
+       The cohort alias stays `htn` so the queries below read unchanged. The Diabetes tab is
+       assessed on glucose (< 126), every other tab on BP (< 140/90) - the register's rule. */
+    $DX = strtolower(trim((string) query_param('dx', 'all')));
+    if ($DX === '' || !isset(ncd_cohort_defs()[$DX])) { $DX = 'all'; }
+    if ($DX === 'all') {
+        $HTN = ncd_register_pids_sql();   /* same members as the Patients register */
+    } else {
+        $HTN = ncd_cohort_sql($DX);
+    }
+    $isGlu = ($DX === 'dm');
+    $ctrlOf = static fn(string $a): string => $isGlu ? "($a.glu < 126)" : "($a.sys<140 AND $a.dia<90)";
+    $BPD = "SELECT c.pid, c.dt FROM (" . ncd_contacts_sql() . ") c JOIN htn h ON h.pid = c.pid";
+    $MERGED = "SELECT r.pid, r.dt, r.sys, r.dia, r.glu FROM (" . ncd_readings_sql() . ") r JOIN htn h ON h.pid = r.pid WHERE "
+            . ($isGlu ? "r.glu IS NOT NULL" : "r.sys IS NOT NULL AND r.dia IS NOT NULL");
+    $ENR = "SELECT e.pid, e.enrolled_on AS e FROM (" . ncd_enrolment_sql() . ") e JOIN htn h ON h.pid = e.pid";
 
-    /* ---- BUILD EACH BLOCK ONCE (perf plan step 3, 2026-09-05) ------------
-       Before this, every query below re-derived `htn` (a REGEXP over 136k
-       orders rows), `merged` (full scans of ncds + vital_sign, neither indexed
-       on patient) and `enr` from scratch: htn ~14 times, merged ~9, enr ~7 per
-       request, ~12 s cold. Each block is now materialised ONCE into a
-       per-request scratch table and the CTE bodies are redefined to read from
-       it, so the query texts below are byte-for-byte unchanged and their
-       results identical. The shared scratch-table helper preserves inferred
-       result types and uses a GTID-safe create-then-insert path when required.
-       Regular tables, not TEMPORARY: MySQL 8.0 cannot open a TEMPORARY table
-       twice in one statement ("Can't reopen table"), and `merged` alone
-       references htn twice. Unique per request, dropped in finally; a sweeper
-       removes anything a crashed request left behind. */
     $pdo = db();
     $sfx = substr(md5(uniqid('', true)), 0, 10);
-    $LD = '`' . DB_NAME . '`';
     $T_HTN = "$LD.`ncd_scratch_htn_$sfx`";  $T_MERGED = "$LD.`ncd_scratch_merged_$sfx`";
     $T_ENR = "$LD.`ncd_scratch_enr_$sfx`";  $T_BPD = "$LD.`ncd_scratch_bpd_$sfx`";
+    $T_RAW = "$LD.`ncd_scratch_raw_$sfx`";
     try {
         foreach (run_select("SELECT table_name t FROM information_schema.tables
                               WHERE table_schema = :db AND table_name LIKE 'ncd_scratch_%'
@@ -196,41 +210,37 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
             try { $pdo->exec("DROP TABLE IF EXISTS $LD.`" . preg_replace('/[^A-Za-z0-9_]/', '', (string) ($stale['t'] ?? $stale['TABLE_NAME'] ?? '')) . '`'); } catch (Throwable $e) { /* ignore */ }
         }
     } catch (Throwable $e) { /* sweeper is best-effort */ }
-
-    /* MEMORY engine: InnoDB scratch tables cost 30-280 ms EACH in file creation
-       and fsync on this Windows box (measured: 1.2 s of DDL per request).
-       Indexes are declared inline so there is no ALTER. The tables are tiny
-       (hundreds to a few thousand rows), far below max_heap_table_size.
-       `merged` and `bpd` are both derived from ONE raw pass over ncds +
-       vital_sign: bpd is exactly the distinct (pid, dt) of that pass, merged is
-       its MAX() per (pid, dt) where sys is present - the same two arms, the
-       same filters, the same GROUP BY, read once instead of twice. */
-    $T_RAW = "$LD.`ncd_scratch_raw_$sfx`";
-    $RAW = "SELECT n.client_id pid, DATE(n.date) dt, MAX(CASE WHEN n.vitael_id=$SYS THEN n.value END) sys, MAX(CASE WHEN n.vitael_id=$DIA THEN n.value END) dia FROM $S.ncds n JOIN htn h ON h.pid=n.client_id WHERE n.vitael_id IN ($SYS,$DIA) AND COALESCE(n.deleted,0)=0 AND n.date<=CURDATE() GROUP BY 1,2 "
-         . ($hasVitalSign ? "UNION ALL SELECT v.patient_id, DATE(v.date), MAX(CASE WHEN v.vital_id=$SYS THEN v.value END), MAX(CASE WHEN v.vital_id=$DIA THEN v.value END) FROM $S.vital_sign v JOIN htn h ON h.pid=v.patient_id WHERE v.vital_id IN ($SYS,$DIA) AND v.date<=CURDATE() GROUP BY 1,2" : '');
     try {
-        ncd_create_scratch($pdo, $T_HTN, 'PRIMARY KEY (pid)', $HTN);
+        /* 2026-09-30: MEMORY first, InnoDB when this server refuses MEMORY (table full,
+           TEXT column on MariaDB) - same rows either way. */
+        /* GTID-safe as well: ncd_create_scratch() (includes/cohort_rules.php) avoids
+           CREATE ... SELECT on servers with enforce_gtid_consistency = ON (error 1786). */
+        $mkScratch = static function (string $table, string $keys, string $select) use ($pdo): void {
+            ncd_create_scratch($pdo, $table, $keys, $select);
+        };
+        $mkScratch($T_HTN, "PRIMARY KEY (pid)", $HTN);
         $HTN = "SELECT pid FROM $T_HTN";
 
-        ncd_create_scratch($pdo, $T_RAW, 'INDEX USING BTREE (pid, dt)', "WITH htn AS ($HTN) $RAW");
+        $mkScratch($T_MERGED, "INDEX USING BTREE (pid, dt), INDEX USING BTREE (dt)", "WITH htn AS ($HTN) $MERGED");
+        $MERGED = "SELECT pid, dt, sys, dia, glu FROM $T_MERGED";
 
-        ncd_create_scratch($pdo, $T_MERGED, 'INDEX USING BTREE (pid, dt), INDEX USING BTREE (dt)',
-            "SELECT pid, dt, MAX(sys) sys, MAX(dia) dia FROM $T_RAW u WHERE sys IS NOT NULL GROUP BY pid, dt");
-        $MERGED = "SELECT pid, dt, sys, dia FROM $T_MERGED";
-
-        ncd_create_scratch($pdo, $T_BPD, 'INDEX USING BTREE (pid, dt)', "SELECT DISTINCT pid, dt FROM $T_RAW");
+        $mkScratch($T_BPD, "INDEX USING BTREE (pid, dt)", "WITH htn AS ($HTN) $BPD");
         $BPD = "SELECT pid, dt FROM $T_BPD";
 
-        ncd_create_scratch($pdo, $T_ENR, 'INDEX USING BTREE (pid), INDEX USING BTREE (e)', "WITH htn AS ($HTN) $ENR");
+        $mkScratch($T_ENR, "INDEX USING BTREE (pid), INDEX USING BTREE (e)", "WITH htn AS ($HTN) $ENR");
         $ENR = "SELECT pid, e FROM $T_ENR";
 
     /* ---- Q1: register / under care / LTFU / denominator ------------------ */
-    $q1 = run_select("WITH htn AS ($HTN), bpd AS ($BPD), enr AS ($ENR), lb AS (SELECT pid, MAX(dt) mx FROM bpd GROUP BY pid)
+    /* Explicit exits recorded in the module (transferred / deceased) leave the cohort's
+       under-care and LTFU counts, exactly as on the register. */
+    $EXITS = "SELECT np.medisoft_patient_id pid FROM $LD.ncd_program_enrollments pe JOIN $LD.ncd_patients np ON np.id = pe.patient_id
+               WHERE pe.program = 'ncd' AND pe.care_status IN ('transferred','deceased') AND np.medisoft_patient_id IS NOT NULL";
+    $q1 = run_select("WITH htn AS ($HTN), bpd AS ($BPD), enr AS ($ENR), lb AS (SELECT pid, MAX(dt) mx FROM bpd GROUP BY pid), ex AS ($EXITS)
         SELECT COUNT(*) cohort,
-               COALESCE(SUM(l.mx IS NULL OR l.mx < CURDATE()-INTERVAL 12 MONTH),0) ltfu,
-               COALESCE(SUM(l.mx >= CURDATE()-INTERVAL 12 MONTH),0) under_care,
-               COALESCE(SUM(e.e < CURDATE()-INTERVAL 3 MONTH AND l.mx >= CURDATE()-INTERVAL 12 MONTH),0) den
-          FROM enr e LEFT JOIN lb l ON l.pid=e.pid")[0] ?? [];
+               COALESCE(SUM(x.pid IS NULL AND (l.mx IS NULL OR l.mx < CURDATE()-INTERVAL 12 MONTH)),0) ltfu,
+               COALESCE(SUM(x.pid IS NULL AND l.mx >= CURDATE()-INTERVAL 12 MONTH),0) under_care,
+               COALESCE(SUM(x.pid IS NULL AND e.e < CURDATE()-INTERVAL 3 MONTH AND l.mx >= CURDATE()-INTERVAL 12 MONTH),0) den
+          FROM htn h LEFT JOIN enr e ON e.pid=h.pid LEFT JOIN lb l ON l.pid=h.pid LEFT JOIN ex x ON x.pid=h.pid")[0] ?? [];
     $reg = (int) ($q1['cohort'] ?? 0); $under = (int) ($q1['under_care'] ?? 0);
     $ltfu = (int) ($q1['ltfu'] ?? 0); $den = (int) ($q1['den'] ?? 0);
 
@@ -238,8 +248,9 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
     $q2 = run_select("WITH htn AS ($HTN), enr AS ($ENR), merged AS ($MERGED),
         ranked AS (SELECT m.*, ROW_NUMBER() OVER (PARTITION BY m.pid ORDER BY m.dt DESC) rn FROM merged m WHERE m.dt >= CURDATE()-INTERVAL 3 MONTH),
         latest AS (SELECT * FROM ranked WHERE rn=1)
-      SELECT COUNT(*) with_bp, COALESCE(SUM(l.sys<140 AND l.dia<90),0) ctrl, COALESCE(SUM(NOT(l.sys<140 AND l.dia<90)),0) unc
-        FROM latest l JOIN enr e ON e.pid=l.pid AND e.e < CURDATE()-INTERVAL 3 MONTH")[0] ?? [];
+      SELECT COUNT(*) with_bp, COALESCE(SUM(" . $ctrlOf('l') . "),0) ctrl, COALESCE(SUM(NOT " . $ctrlOf('l') . "),0) unc
+        FROM latest l JOIN enr e ON e.pid=l.pid AND e.e < CURDATE()-INTERVAL 3 MONTH
+        WHERE l.pid NOT IN ($EXITS)")[0] ?? [];
     $ctrlN = (int) ($q2['ctrl'] ?? 0); $uncN = (int) ($q2['unc'] ?? 0);
     $nvN = $den - (int) ($q2['with_bp'] ?? 0);
 
@@ -248,18 +259,18 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
           SELECT CURDATE(), 0
           UNION ALL SELECT LAST_DAY(DATE_SUB(asof, INTERVAL 1 MONTH)), i+1 FROM mons WHERE i < 13
         ),
-        htn AS ($HTN), enr AS ($ENR), merged AS ($MERGED),
+        htn AS ($HTN), enr AS ($ENR), merged AS ($MERGED), bpd AS ($BPD),
         base AS (SELECT mo.asof, e.pid, (e.e < DATE_SUB(mo.asof, INTERVAL 3 MONTH)) elig
-                 FROM mons mo JOIN enr e ON e.e <= mo.asof),
-        lb AS (SELECT mo.asof, b.pid, MAX(b.dt) mx FROM mons mo JOIN merged b ON b.dt <= mo.asof GROUP BY mo.asof, b.pid),
-        l3 AS (SELECT mo.asof, b.pid, b.sys, b.dia,
+                 FROM mons mo JOIN enr e ON e.e <= mo.asof WHERE e.pid NOT IN ($EXITS)),
+        lb AS (SELECT mo.asof, b.pid, MAX(b.dt) mx FROM mons mo JOIN bpd b ON b.dt <= mo.asof GROUP BY mo.asof, b.pid),
+        l3 AS (SELECT mo.asof, b.pid, b.sys, b.dia, b.glu,
                       ROW_NUMBER() OVER (PARTITION BY mo.asof, b.pid ORDER BY b.dt DESC) rn
                FROM mons mo JOIN merged b ON b.dt <= mo.asof AND b.dt >= DATE_SUB(mo.asof, INTERVAL 3 MONTH))
         SELECT DATE_FORMAT(ba.asof,'%Y-%m') m,
           COALESCE(SUM(l.mx >= DATE_SUB(ba.asof, INTERVAL 12 MONTH)),0) uc,
           COALESCE(SUM(ba.elig AND l.mx >= DATE_SUB(ba.asof, INTERVAL 12 MONTH)),0) den,
-          COALESCE(SUM(ba.elig AND t.sys<140 AND t.dia<90),0) ctrl,
-          COALESCE(SUM(ba.elig AND t.pid IS NOT NULL AND NOT (t.sys<140 AND t.dia<90)),0) unc
+          COALESCE(SUM(ba.elig AND " . $ctrlOf('t') . "),0) ctrl,
+          COALESCE(SUM(ba.elig AND t.pid IS NOT NULL AND NOT " . $ctrlOf('t') . "),0) unc
         FROM base ba
         LEFT JOIN lb l ON l.asof = ba.asof AND l.pid = ba.pid
         LEFT JOIN l3 t ON t.asof = ba.asof AND t.pid = ba.pid AND t.rn = 1
@@ -276,7 +287,7 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
              COALESCE(SUM(DATEDIFF(nxt, dt) BETWEEN 46 AND 90),0) lt,
              COALESCE(SUM(nxt IS NULL OR DATEDIFF(nxt, dt) > 90),0) ms
         FROM seq
-       WHERE NOT (sys < 140 AND dia < 90)
+       WHERE NOT " . $ctrlOf('seq') . "
          AND dt BETWEEN CURDATE()-INTERVAL 12 MONTH AND CURDATE()-INTERVAL 45 DAY")[0] ?? [];
 
     /* Therapeutic inertia: prescription-day pairs 21-120 d apart, first day
@@ -292,12 +303,12 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
         seq AS (SELECT r.pid, r.dt, r.sig,
                        LEAD(r.dt)  OVER (PARTITION BY r.pid ORDER BY r.dt) ndt,
                        LEAD(r.sig) OVER (PARTITION BY r.pid ORDER BY r.dt) nsig,
-                       b.sys, b.dia
+                       b.sys, b.dia, b.glu
                   FROM rxd r LEFT JOIN merged b ON b.pid = r.pid AND b.dt = r.dt)
       SELECT COUNT(*) pairs, COALESCE(SUM(sig = nsig),0) inert
         FROM seq
        WHERE ndt IS NOT NULL AND DATEDIFF(ndt, dt) BETWEEN 21 AND 120
-         AND sys IS NOT NULL AND NOT (sys < 140 AND dia < 90)
+         AND " . ($isGlu ? 'glu' : 'sys') . " IS NOT NULL AND NOT " . $ctrlOf('seq') . "
          AND dt >= CURDATE()-INTERVAL 12 MONTH")[0] ?? ['pairs' => 0, 'inert' => 0];
     $inert = $inert ?: ['pairs' => 0, 'inert' => 0];
 
@@ -319,22 +330,17 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
                            WHEN TIMESTAMPDIFF(YEAR,STR_TO_DATE(LEFT(p.age,10),'%Y-%m-%d'),CURDATE())<70 THEN 2 ELSE 3 END band, COUNT(*) n
           FROM htn h JOIN $S.patients p ON p.patient_id=h.pid WHERE p.age REGEXP '^[0-9]{4}' GROUP BY p.sex, band"));
 
-    $overdueN = $try(fn() => (int) (run_select("WITH htn AS ($HTN),
-        la AS (SELECT pid, MAX(lastapp) lastapp FROM (
-                SELECT ap.client_id pid, MAX(ap.app_date) lastapp FROM $S.appointement ap JOIN htn h ON h.pid=ap.client_id
-                 WHERE COALESCE(ap.deleted,0)=0 AND ap.status=1 AND ap.app_date < CURDATE() GROUP BY ap.client_id
-                " . (table_exists('ncd_appointments') ? "UNION ALL
-                SELECT np.medisoft_patient_id pid, MAX(na.appointment_date) FROM ncd_appointments na JOIN ncd_patients np ON np.id = na.patient_id
-                  JOIN htn h ON h.pid = np.medisoft_patient_id
-                 WHERE na.status NOT IN ('cancelled','rescheduled') AND na.appointment_date < CURDATE() GROUP BY np.medisoft_patient_id" : "") . "
-               ) lax GROUP BY pid),
-        av AS (SELECT v.patient_id pid, MAX(DATE(v.date)) lastv FROM $S.vital_sign v WHERE v.date<=CURDATE() GROUP BY 1
-               UNION ALL SELECT e.client_id, MAX(e.date) FROM $S.encounters e WHERE e.date<=CURDATE() GROUP BY 1),
-        lv AS (SELECT pid, MAX(lastv) lastv FROM av GROUP BY pid)
-      SELECT COALESCE(SUM(lv.lastv IS NULL OR lv.lastv < la.lastapp),0) n FROM la LEFT JOIN lv ON lv.pid=la.pid")[0]['n'] ?? 0));
+    /* Missed appointment = the register's rule (ncd_missed_sql): a module booking in the last
+       3 months that passed with no visit that day. The old "overdue" (any past Medisoft
+       status-1 appointment later than the last visit) counted rows that are not attendance. */
+    $overdueN = $try(fn() => (int) (run_select("WITH htn AS ($HTN)
+      SELECT COUNT(DISTINCT m.pid) n FROM (" . ncd_missed_sql() . ") m JOIN htn h ON h.pid = m.pid")[0]['n'] ?? 0));
 
-    $preLtfuN = (int) ($try(fn() => run_select("WITH htn AS ($HTN), bpd AS ($BPD), lb AS (SELECT pid, MAX(dt) mx FROM bpd GROUP BY pid)
-      SELECT COUNT(*) n FROM lb WHERE mx BETWEEN CURDATE()-INTERVAL 365 DAY AND CURDATE()-INTERVAL 240 DAY")[0]['n'] ?? 0) ?? 0);
+    /* Not seen 6+ months = under care (contact within 12 months, no exit) whose last contact is
+       6-12 months old: the early warning before LTFU. Same rule as the register's not_seen_6m. */
+    $preLtfuN = (int) ($try(fn() => run_select("WITH htn AS ($HTN), bpd AS ($BPD), lb AS (SELECT pid, MAX(dt) mx FROM bpd GROUP BY pid), ex AS ($EXITS)
+      SELECT COUNT(*) n FROM lb LEFT JOIN ex x ON x.pid = lb.pid
+       WHERE x.pid IS NULL AND lb.mx >= CURDATE()-INTERVAL 12 MONTH AND lb.mx < CURDATE()-INTERVAL " . NCD_STALE_MONTHS . " MONTH")[0]['n'] ?? 0) ?? 0);
 
     $stock = $try(fn() => run_select("SELECT x.description name, x.balance FROM (
         SELECT p.description, s.balance, ROW_NUMBER() OVER (PARTITION BY s.prod_id ORDER BY s.date DESC, s.stock_id DESC) rn
@@ -342,7 +348,8 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
          WHERE p.description REGEXP '$DRUG_REGEX') x WHERE x.rn=1 ORDER BY x.balance+0 ASC LIMIT 8"));
 
     $today = $try(fn() => run_select("WITH htn AS ($HTN), merged AS ($MERGED)
-        SELECT (SELECT COUNT(DISTINCT e.client_id) FROM $S.encounters e JOIN htn h ON h.pid=e.client_id WHERE DATE(e.date)=CURDATE()) seen,
+        SELECT (SELECT COUNT(DISTINCT pid) FROM (SELECT e.client_id pid FROM $S.encounters e JOIN htn h ON h.pid=e.client_id WHERE DATE(e.date)=CURDATE()
+                  UNION SELECT np.medisoft_patient_id FROM $LD.ncd_encounters me JOIN $LD.ncd_patients np ON np.id = me.patient_id JOIN htn h ON h.pid = np.medisoft_patient_id WHERE DATE(me.encounter_date) = CURDATE() AND me.voided_at IS NULL) s) seen,
                (SELECT COUNT(*) FROM merged WHERE dt=CURDATE()) bp_taken")[0] ?? null);
 
     /* ---- ever on triple therapy (3+ distinct anti-HTN drugs in one day) --- */
@@ -364,7 +371,7 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
         $r = $try(fn() => run_select("WITH htn AS ($HTN), merged AS ($MERGED), enr AS ($ENR),
             coh AS (SELECT pid FROM enr WHERE e BETWEEN '$qs' AND '$qe'),
             lastq AS (SELECT b.pid, MAX(b.dt) md FROM merged b JOIN coh c ON c.pid=b.pid WHERE b.dt BETWEEN '$fs' AND '$fe' GROUP BY b.pid)
-          SELECT (SELECT COUNT(*) FROM coh) n, COUNT(*) seen, COALESCE(SUM(b.sys<140 AND b.dia<90),0) ctrl
+          SELECT (SELECT COUNT(*) FROM coh) n, COUNT(*) seen, COALESCE(SUM(" . $ctrlOf('b') . "),0) ctrl
             FROM lastq l JOIN merged b ON b.pid=l.pid AND b.dt=l.md")[0] ?? null);
         if ($r && (int) $r['n'] > 0) {
             $cohorts[] = ['q' => 'Q' . (int) ceil((int) date('n', $qt) / 3) . ' ' . date('Y', $qt),
@@ -386,9 +393,11 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
         $series['labels'][] = $m;
         $series['protected'][] = (int) $r['ctrl'];
         $series['uc'][] = (int) $r['uc'];
-        $series['c'][] = $pc((int) $r['ctrl'], $d2);
-        $series['u'][] = $pc((int) $r['unc'], $d2);
-        $series['nv'][] = $pc($d2 - (int) $r['ctrl'] - (int) $r['unc'], $d2);
+        /* No eligible cohort that month (nobody enrolled > 3 months earlier and still under
+           care) is "no data", not 0% - null lets the chart leave a gap instead of a false floor. */
+        $series['c'][] = $d2 > 0 ? $pc((int) $r['ctrl'], $d2) : null;
+        $series['u'][] = $d2 > 0 ? $pc((int) $r['unc'], $d2) : null;
+        $series['nv'][] = $d2 > 0 ? $pc($d2 - (int) $r['ctrl'] - (int) $r['unc'], $d2) : null;
         $cum += $enrolBy[$m] ?? 0;
         $series['cum'][] = $cum;
         $series['newM'][] = $enrolBy[$m] ?? 0;
@@ -401,6 +410,7 @@ safe_endpoint(function () use ($EMR_SCHEMA, $FACILITY_NAME, $FACILITY_TARGET, $D
     $payload = [
         'ok' => true,
         'queried' => date('Y-m-d'),
+        'dx' => $DX,
         'schema' => $S,
         'capabilities' => $capabilities,
         'notes' => $notes,

@@ -346,11 +346,15 @@
     color: white;
   }
 
+  /* in the header row, before the close button - it used to float over the
+     patient line and hide the phone / insurance (2026-09-28) */
   .care-hie-btn {
-    position: absolute;
-    left: 50%;
-    top: 26px;
-    transform: translateX(-50%);
+    position: static;
+    align-self: flex-start;
+    flex: 0 0 auto;
+    margin: 2px 12px 0 16px;
+    white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
     border: 1px solid rgba(255,255,255,0.32);
     background: rgba(255,255,255,0.16);
     color: #fff;
@@ -368,7 +372,7 @@
   .care-hie-btn:hover {
     background: rgba(255,255,255,0.26);
     border-color: rgba(255,255,255,0.7);
-    transform: translateX(-50%) translateY(-1px);
+    transform: translateY(-1px);
   }
   /* ===== Care modal header, tidied (7 Nov 2026) =====
      avatar | name + visit date, one details line | Patient History + close, vitals strip below.

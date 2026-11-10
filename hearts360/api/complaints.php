@@ -108,16 +108,10 @@ function consultation_act_row_for_education(PDO $pdo, ?string $educationLevel): 
     return null;
 }
 
-/** Current encounter id for a patient: latest non-voided, preferring open/draft. */
+/** The patient's encounter on the selected visit date (open/draft first). */
 function complaints_open_encounter(int $patientId): ?int
 {
-    $r = run_select(
-        "SELECT id FROM ncd_encounters
-         WHERE patient_id = :p AND voided_at IS NULL
-         ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1",
-        ['p' => $patientId]
-    );
-    return $r ? (int) $r[0]['id'] : null;
+    return visit_encounter_id(db(), $patientId);   // the encounter of the selected visit date
 }
 
 /** Automatically charges a consultation fee to Medisoft based on the nurse's education level. */
@@ -160,34 +154,34 @@ function auto_consultation_order(int $patientId, ?int $encounterId = null): void
         $ins->execute([':cid' => $clientId]);
         $insuId = (int)$ins->fetchColumn();
 
-        $visitChk = $pdo->prepare("SELECT mouvement_id FROM " . MEDISOFT_DB . ".clientts WHERE client_id = :cid AND date = CURDATE() AND service_id = 10 AND (deleted IS NULL OR deleted = 0) ORDER BY time DESC LIMIT 1");
-        $visitChk->execute([':cid' => $clientId]);
+        $visitChk = $pdo->prepare("SELECT mouvement_id FROM " . MEDISOFT_DB . ".clientts WHERE client_id = :cid AND date = :vd AND service_id = 10 AND (deleted IS NULL OR deleted = 0) ORDER BY time DESC LIMIT 1");
+        $visitChk->execute([':cid' => $clientId, ':vd' => clinical_date()]);
         if (!$visitChk->fetchColumn()) {
-            $visitIns = $pdo->prepare("INSERT INTO " . MEDISOFT_DB . ".clientts (client_id, service_id, token, date, user_id) VALUES (:cid, 10, 1, CURDATE(), :user)");
-            $visitIns->execute([':cid' => $clientId, ':user' => $msUserId]);
+            $visitIns = $pdo->prepare("INSERT INTO " . MEDISOFT_DB . ".clientts (client_id, service_id, token, date, user_id) VALUES (:cid, 10, 1, :vd, :user)");
+            $visitIns->execute([':cid' => $clientId, ':vd' => clinical_date(), ':user' => $msUserId]);
         }
         
         // Prevent duplicate order today for this patient and act
                 $chk = $pdo->prepare("
                         SELECT order_id FROM " . MEDISOFT_DB . ".orders 
                         WHERE client_id = :cid AND item = :act AND type = 'consultation' 
-                            AND service = 10 AND date = CURDATE() AND deleted = 0 
+                            AND service = 10 AND date = :vd AND deleted = 0 
                         LIMIT 1
                 ");
-        $chk->execute([':cid' => $clientId, ':act' => $actId]);
+        $chk->execute([':cid' => $clientId, ':act' => $actId, ':vd' => clinical_date()]);
         if ($chk->fetchColumn()) return; 
 
         $bill = ncd_act_billing($actRow, $insuId);
         $price = (float)$bill['unit'];
         $ins = (int)$bill['insured'];
-        $now = date('Y-m-d H:i:s');
-        $today = date('Y-m-d');
-        $period = date('F-Y');
+        $now = clinical_now();          // the selected visit date, not the server's today
+        $today = clinical_date();
+        $period = clinical_period();
 
         $insStmt = $pdo->prepare("
             INSERT INTO " . MEDISOFT_DB . ".orders 
             (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user, discharge, done)
-            VALUES (:cid, :item, 'consultation', 1, :price, 10, :period, :now, :today, '1', :ins, :user, 0, 0)
+            VALUES (:cid, :item, 'consultation', 1, :price, 10, :period, :now, :today, 'finished', :ins, :user, 0, 0)
         ");
         $insStmt->execute([
             ':cid' => $clientId,
@@ -247,20 +241,7 @@ safe_endpoint(function (): void {
         $result = with_transaction(function (PDO $pdo) use ($body, $patientId, $complaints, $none) {
             // Resolve / ensure an encounter to attach complaints to.
             $eid = (!empty($body['encounter_id']) && is_numeric($body['encounter_id'])) ? (int) $body['encounter_id'] : null;
-            if (!$eid) {
-                $open = $pdo->prepare("SELECT id FROM ncd_encounters WHERE patient_id = :p AND voided_at IS NULL ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1");
-                $open->execute(['p' => $patientId]);
-                $found = $open->fetchColumn();
-                $eid = $found ? (int) $found : null;
-            }
-            if (!$eid) {
-                $actorId = complaints_actor_user_id(null);
-                // encounter_date follows the visit date the user is working on.
-                $ins = $pdo->prepare("INSERT INTO ncd_encounters (patient_id, facility_id, clinician_id, encounter_type, status, encounter_date, created_at, updated_at)
-                    VALUES (:p, :f, :c, 'ncd_followup', 'open', COALESCE(:vd,NOW()), NOW(), NOW())");
-                $ins->execute(['p' => $patientId, 'f' => current_facility_id(), 'c' => $actorId, 'vd' => visit_now()]);
-                $eid = (int) $pdo->lastInsertId();
-            }
+            if (!$eid) { $eid = visit_encounter_ensure($pdo, (int) $patientId, complaints_actor_user_id(null)); }
 
             // Onset label → onset_window id (controlled vocabulary).
             $onsetLookup = $pdo->prepare('SELECT id FROM ncd_onset_window WHERE label = :l LIMIT 1');
@@ -350,7 +331,7 @@ safe_endpoint(function (): void {
             
             if (!empty($comments)) {
                 $combined = implode(" | ", $comments);
-                $date = date('Y-m-d');
+                $date = clinical_date();
                 require_once __DIR__ . '/../includes/ncd_orders_bridge.php';
                 $identity = complaints_actor_identity((int) $result['encounter_id']);
                 $msUid = resolve_medisoft_user_id(
@@ -406,7 +387,7 @@ safe_endpoint(function (): void {
             $medisoftId = $pdo->query("SELECT medisoft_patient_id FROM ncd_patients WHERE id = " . $patientId)->fetchColumn();
             if ($medisoftId) {
                 $combined = trim($body['complaint']);
-                $date = date('Y-m-d');
+                $date = clinical_date();
                 require_once __DIR__ . '/../includes/ncd_orders_bridge.php';
                 $identity = complaints_actor_identity((int) $body['encounter_id']);
                 $msUid = resolve_medisoft_user_id(

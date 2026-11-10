@@ -374,6 +374,12 @@ var FP_API = {
     return this._get('unfinished.php?limit=100');
   },
 
+  /* ---- sent to the PF service, no method yet (api/no-method.php) ---- */
+  async getNoMethod() {
+    if (this.mode === 'static') return { clients: [], count: 0 };
+    return this._get('no-method.php?limit=300');
+  },
+
   async getFollowupVisits(patientId) {
     if (this.mode === 'static') return { ready: false, visits: [] };
     return this._get('followup-visit.php?patient_id=' + encodeURIComponent(patientId));

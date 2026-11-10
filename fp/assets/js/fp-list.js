@@ -59,6 +59,9 @@ function renderFpListSections() {
   /* Ask once per page visit. The whole value of the chip is that the nurse sees
      there are three unfinished visits WITHOUT having to go looking. */
   if (FPL_UNFINISHED === null && window.FP_API && FP_API.mode === 'php') loadUnfinished();
+  if (FPL_NOMETHOD === null && window.FP_API && FP_API.mode === 'php') {
+    FP_API.getNoMethod().then(function (res) { FPL_NOMETHOD = (res && res.clients) || []; renderMethodCards(); applyActiveCard(); }).catch(function () {});
+  }
   populateMethodFilter();
   wireFpListControls();
   wireNewClientModal();
@@ -110,6 +113,7 @@ function renderMethodCards() {
 
   /* Started, not finished. Not a method - a different QUESTION - so it is set
      apart and switches the panel below rather than filtering the register. */
+  grid.appendChild(buildNoMethodChip());
   grid.appendChild(buildUnfinishedChip());
 
   applyActiveCard();
@@ -167,7 +171,97 @@ function buildUnfinishedChip() {
 
 function showUnfinishedPanel(on) {
   document.getElementById('fpl-unfinished-panel')?.classList.toggle('hidden', !on);
+  document.getElementById('fpl-nomethod-panel')?.classList.add('hidden');
   document.getElementById('fpl-registry-panel')?.classList.toggle('hidden', !!on);
+}
+
+/* ----------------------------------------------------------------------------
+   Sent to PF, no method yet
+   ----------------------------------------------------------------------------
+   Clients reception oriented to the PF service (clientts) who have no FP method.
+   NOT the Unfinished list: any client that has a started-and-not-finished
+   consultation is left out here and shown under Unfinished.
+---------------------------------------------------------------------------- */
+var FPL_NOMETHOD = null;      /* null = not asked yet */
+
+function fplNoMethodRows() {
+  var unf = {};
+  (FPL_UNFINISHED || []).forEach(function (c) { unf[c.patientId] = true; });
+  return (FPL_NOMETHOD || []).filter(function (c) { return !unf[c.patientId]; });
+}
+
+function buildNoMethodChip() {
+  var chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'mstrip-chip mstrip-nomethod';
+  chip.setAttribute('data-method', '__nomethod');
+  chip.innerHTML =
+    '<span class="mstrip-icon">' + fpIcon('users', 15) + '</span>' +
+    '<span class="mstrip-name">No method yet</span>' +
+    '<span class="mstrip-count">' + (FPL_NOMETHOD === null || FPL_UNFINISHED === null ? '-' : fplNoMethodRows().length) + '</span>';
+  chip.addEventListener('click', function () {
+    FPL_STATE.method = '__nomethod';
+    applyActiveCard();
+    document.getElementById('fpl-unfinished-panel')?.classList.add('hidden');
+    document.getElementById('fpl-registry-panel')?.classList.add('hidden');
+    document.getElementById('fpl-nomethod-panel')?.classList.remove('hidden');
+    if (FPL_UNFINISHED === null) loadUnfinished();
+    loadNoMethod(true);
+  });
+  return chip;
+}
+
+function loadNoMethod(force) {
+  var body = document.getElementById('fpl-nomethod-body');
+  if (!body) return;
+  if (!window.FP_API || FP_API.mode === 'static') {
+    body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted);">The demo copy has no database behind it.</td></tr>';
+    return;
+  }
+  if (FPL_NOMETHOD && !force) { renderNoMethod(); return; }
+  body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted);">Reading...</td></tr>';
+  FP_API.getNoMethod().then(function (res) {
+    FPL_NOMETHOD = (res && res.clients) || [];
+    renderNoMethod();
+    renderMethodCards();
+    applyActiveCard();
+  }).catch(function (err) {
+    body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--danger);">Could not read the list: ' +
+      fpEsc((err && err.message) || 'unknown error') + '</td></tr>';
+  });
+}
+
+function renderNoMethod() {
+  var body = document.getElementById('fpl-nomethod-body');
+  var sum = document.getElementById('fpl-nomethod-summary');
+  if (!body) return;
+  var rows = fplNoMethodRows();
+  if (sum) sum.textContent = rows.length === 0 ? 'Nobody waiting' : rows.length + (rows.length === 1 ? ' client' : ' clients') + ' without a method';
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted);">Every client sent to PF has a method or an unfinished consultation.</td></tr>';
+    return;
+  }
+  body.innerHTML = '';
+  rows.forEach(function (c) {
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><div class="pat"><div class="ava">' + initials(c.name) + '</div>' +
+        '<div class="info"><div class="name">' + fpEsc(c.name) + '</div>' +
+        '<div class="id">' + fpPidTag(c.patientId) + fpEsc(c.id) + '</div></div></div></td>' +
+      '<td>' + fplCell(c.age) + '</td>' +
+      '<td>' + fpEsc(typeof fmtDate === 'function' ? fmtDate(c.lastSent) : c.lastSent) +
+        (c.timesSent > 1 ? '<div class="unf-visit">' + c.timesSent + ' times</div>' : '') + '</td>' +
+      '<td>' + (c.consulted ? 'Consulted, no method' : 'Not seen yet') + '</td>' +
+      '<td>' + fplCell(c.phone) + '</td>' +
+      '<td><div class="row-actions-cell"><button class="btn btn-sm btn-blue row-start" type="button">Start consultation</button></div></td>';
+    tr.querySelector('.row-start').addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (typeof openConsultationFor === 'function') {
+        openConsultationFor({ patientId: c.patientId, upid: c.id, name: c.name, age: c.age, sex: c.sex, contact: c.phone });
+      }
+    });
+    body.appendChild(tr);
+  });
 }
 
 function loadUnfinished(force) {
@@ -356,7 +450,7 @@ function renderClientTable() {
   var rows = FP_CLIENTS.filter(function(c){
     /* '__unfinished' is a panel switch, not a method - the register behind it
        stays on "all" so it is correct the moment the panel closes again. */
-    var methodOk = FPL_STATE.method === 'all' || FPL_STATE.method === '__unfinished' ||
+    var methodOk = FPL_STATE.method === 'all' || FPL_STATE.method === '__unfinished' || FPL_STATE.method === '__nomethod' ||
                    c.method === FPL_STATE.method;
     var statusOk = FPL_STATE.status === 'all' || c.status === FPL_STATE.status;
     var searchOk = !search ||
