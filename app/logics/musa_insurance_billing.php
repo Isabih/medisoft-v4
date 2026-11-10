@@ -56,3 +56,32 @@ if (!function_exists('musa_insurance_billing')) {
     return round($lineTotal * ($patient_share / 100), 2);
   }
 }
+
+/* Helpers used by app/logics/InvoiceCalculationService.php (central payment). */
+if (!defined('MUSA_PERCENTAGE_ORDER_TYPES')) {
+  define('MUSA_PERCENTAGE_ORDER_TYPES', ['consultation', 'consommable', 'med', 'laboratoire', 'soins', 'hospitalisation']);
+}
+
+if (!function_exists('musa_patient_percentage')) {
+  /** Patient percentage from the address row (10 when the column is missing). */
+  function musa_patient_percentage(array $address): int
+  {
+    return isset($address['musa_patient_percentage'])
+      ? max(0, min(100, (int) $address['musa_patient_percentage']))
+      : 10;
+  }
+}
+
+if (!function_exists('musa_patient_share_total')) {
+  /** Patient's total share of insured order rows (type, quantity, unityp); other types are skipped. */
+  function musa_patient_share_total(array $orders, int $patientPercentage): float
+  {
+    $total = 0;
+    foreach ($orders as $order) {
+      if (in_array($order['type'], MUSA_PERCENTAGE_ORDER_TYPES, true)) {
+        $total += round(($order['quantity'] * $order['unityp']) * ($patientPercentage / 100), 2);
+      }
+    }
+    return (float) $total;
+  }
+}

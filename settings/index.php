@@ -94,6 +94,18 @@ $hz_settings_crumb = 'Overview';
               </a>
             </div>
           </section>
+          <section class="hz-set-card" aria-labelledby="hzSetIremboPayTitle">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-credit-card"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetIremboPayTitle">IremboPay</h3>
+            </div>
+            <p class="hz-set-card-desc">Automatic central IremboPay and local backup payment configuration, with the active payment mode.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/irembo-payment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
         </div>
 
         <h2 class="hz-set-label">Deployments</h2>

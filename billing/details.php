@@ -366,6 +366,8 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 		</div>
 	</div>
 
+<script src="../billing/js/cashier-payment-modal.js?v=20261031-fix2"></script>
+
 	<!-- Waiting List popup: the shared component, a direct child of <body>
 	     exactly as on Reception (reception/sections/waiting-list.php) -->
 	<?php include __DIR__ . '/../reception/sections/waiting-list.php'; ?>

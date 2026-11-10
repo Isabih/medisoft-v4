@@ -37,6 +37,9 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
       <a class="<?= $hz_settings_page === 'irembo' ? 'active' : '' ?>" href="settings/irembo.php">
         <i class="fas fa-credit-card"></i> Irembo
       </a>
+      <a class="<?= $hz_settings_page === 'irembo-payment' ? 'active' : '' ?>" href="settings/irembo-payment.php">
+        <i class="fas fa-credit-card"></i> IremboPay
+      </a>
     </li>
   </ul>
 
