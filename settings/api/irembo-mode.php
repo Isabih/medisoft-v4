@@ -35,6 +35,7 @@ require_once __DIR__ . '/../../app/logics/IremboPaymentMode.php';
 try {
     $pdo = (new Database())->connect();
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    IremboPaymentMode::ensureConfigured($pdo);
     $pdo->beginTransaction();
 
     // Serialize mode changes with invoice reservations

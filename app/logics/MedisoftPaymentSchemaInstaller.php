@@ -17,6 +17,7 @@ final class MedisoftPaymentSchemaInstaller
                 'client_id',
                 'visit_date',
                 'payment_method',
+                'gateway_source',
                 'status',
                 'expected_amount',
                 'currency',
@@ -45,6 +46,7 @@ final class MedisoftPaymentSchemaInstaller
                 client_id BIGINT NOT NULL,
                 visit_date DATE NOT NULL,
                 payment_method VARCHAR(20) NOT NULL,
+                gateway_source ENUM('central', 'local') NULL,
                 status VARCHAR(20) NOT NULL,
                 expected_amount DECIMAL(15,2) NOT NULL,
                 currency CHAR(3) NOT NULL DEFAULT 'RWF',
@@ -104,6 +106,16 @@ final class MedisoftPaymentSchemaInstaller
 
             $existing = $stmt->fetchAll(PDO::FETCH_COLUMN);
             $missing = array_diff($requiredColumns, $existing);
+
+            if ($table === 'payment_transactions' &&
+                in_array('gateway_source', $missing, true)) {
+                $pdo->exec("
+                    ALTER TABLE payment_transactions
+                    ADD COLUMN gateway_source ENUM('central', 'local') NULL
+                    AFTER payment_method
+                ");
+                $missing = array_diff($missing, ['gateway_source']);
+            }
 
             if ($missing) {
                 throw new RuntimeException(
