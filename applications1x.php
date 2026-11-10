@@ -237,12 +237,13 @@ session_start();
      * report a total across every service before drawing any of them.
      */
     $hzl_cards = [];
-    function hzl_service_card(string $title, string $link, string $group, string $description = '', string $label = ''): void
+    function hzl_service_card(string $title, string $link, string $group, string $description = '', string $label = '', ?int $countId = null): void
     {
         global $hzl_cards;
         if (!$title || $link === '#') {
             return;
         }
+        $sid = $countId ?: extract_service_id($link);   // 10 Nov 2026: tiles that open by direct link (ARV, FP, NCDs) pass the id of their queue so they show "n waiting" too
         $color = hzl_service_color($title);
         $hzl_cards[] = [
             'title'   => $title,
@@ -250,8 +251,8 @@ session_start();
             'link'    => $link,
             'group'   => $group,
             'desc'    => $description ?: hzl_service_description($title),
-            'waiting' => get_waiting_patients_count(extract_service_id($link)),
-            'counted' => extract_service_id($link) !== null,   // a link with no service id has nothing to count
+            'waiting' => get_waiting_patients_count($sid),
+            'counted' => $sid !== null,   // a link with no service id has nothing to count
             'color'   => $color,
             'tint'    => hzl_tint($color, 0.06),               // faint card wash on hover
             'border'  => hzl_tint($color, 0.24),               // hover border on the card
@@ -284,16 +285,16 @@ session_start();
     hzl_service_card('PCIME KIDS',       'care/worklist.php?service=7',           'clinic');
     // ARV triage card (old entry) replaced 2026-10-11 -- the ARV tile now opens the HIV Care module (hivcare/).
     // hzl_service_card('ARV',              'vitals/triage-consult.php?service=6',   'clinic');
-    hzl_service_card('ARV',              'hivcare/sso_bridge.php',                'clinic');
+    hzl_service_card('ARV',              'hivcare/sso_bridge.php',                'clinic', '', '', 6);
     // PF triage card hidden 2026-09-05 — the FAMILY PLANNING tile below is the entry point.
     // hzl_service_card('PF',               'vitals/triage-consult.php?service=4',   'clinic');
-    hzl_service_card('FAMILY PLANNING',  'fp/index.html',                         'clinic');
+    hzl_service_card('FAMILY PLANNING',  'fp/index.html',                         'clinic', '', '', 4);
     hzl_service_card('SURGERY',          'care/worklist.php?service=8',           'clinic');   // 2 Nov 2026: OPD-style worklist + opd/surgery.php (PLANS/12-surgery)
     hzl_service_card('DENTISTRY',        'care/worklist.php?service=9',           'clinic');
     // NCDs triage card hidden 22 Sep 2026 -- the HEARTS360 module (hearts360/) is the NCD
     // entry point now. It opens by direct link and signs in with this session.
     // hzl_service_card('NCDs',             'vitals/triage-consult.php?service=10',  'clinic');
-    hzl_service_card('NCDs',             'hearts360/sso_bridge.php',              'clinic');
+    hzl_service_card('NCDs',             'hearts360/sso_bridge.php',              'clinic', '', '', 10);
     hzl_service_card('MENTAL HEALTH',    'care/worklist.php?service=11',          'clinic');
     // 16 Oct 2026 (PLANS/09-nutrition D1): Nutrition is a queue service. Its id is read BY NAME from `services`
     // (app/models/nutrition/NutritionService.php), so the tile opens its worklist and counts who is waiting. A centre
