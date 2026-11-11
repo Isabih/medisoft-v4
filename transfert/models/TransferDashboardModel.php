@@ -573,12 +573,34 @@ final class TransferDashboardModel
         }
 
         try {
+            $visitStmt = $this->conn->prepare(
+                'SELECT COUNT(*) FROM clientts
+                 WHERE client_id = ?
+                   AND DATE(date) = ?
+                   AND deleted = 0'
+            );
+            try {
+                $visitStmt->execute([$clientId, $date]);
+            } catch (Throwable $e) {
+                // Older schemas may lack clientts.deleted
+                $visitStmt = $this->conn->prepare(
+                    'SELECT COUNT(*) FROM clientts WHERE client_id = ? AND DATE(date) = ?'
+                );
+                $visitStmt->execute([$clientId, $date]);
+            }
+            $hasVisit = (int) $visitStmt->fetchColumn() > 0;
+            if (!$hasVisit) {
+                return [
+                    'cause' => 'Transfer not queued — no same-day clinic visit (open a visit on the referral date)',
+                    'code' => 'no_same_day_visit',
+                ];
+            }
+
             $diagStmt = $this->conn->prepare(
                 "SELECT COUNT(*) FROM diag_client dc
                  INNER JOIN diags d ON d.id = dc.diag_id
                  WHERE dc.client_id = ?
                    AND DATE(dc.date) = ?
-                   AND dc.deleted = 0
                    AND dc.diag_id > 0
                    AND d.english IS NOT NULL
                    AND TRIM(d.english) != ''"
@@ -597,19 +619,19 @@ final class TransferDashboardModel
 
             if (!$hasDiag && !$hasVitals) {
                 return [
-                    'cause' => 'Transfer not queued — add same-day diagnosis and vitals/complaint, then save again',
+                    'cause' => 'Transfer not queued — add same-day diagnosis and vitals/complaint, then run generate',
                     'code' => 'missing_diag_and_vitals',
                 ];
             }
             if (!$hasDiag) {
                 return [
-                    'cause' => 'Transfer not queued — same-day diagnosis missing',
+                    'cause' => 'Transfer not queued — same-day diagnosis missing (required for Upload Manager staging)',
                     'code' => 'missing_diagnosis',
                 ];
             }
             if (!$hasVitals) {
                 return [
-                    'cause' => 'Transfer not queued — same-day vitals or complaint missing',
+                    'cause' => 'Transfer not queued — same-day vitals or complaint missing (required for Upload Manager staging)',
                     'code' => 'missing_vitals',
                 ];
             }
@@ -617,7 +639,7 @@ final class TransferDashboardModel
         }
 
         return [
-            'cause' => 'Transfer encounter not created yet — waiting for generate-encounters (will retry ASAP)',
+            'cause' => 'Transfer encounter not created yet — clinical data looks ready; wait for generate-encounters / Run generate now',
             'code' => 'no_encounter',
         ];
     }

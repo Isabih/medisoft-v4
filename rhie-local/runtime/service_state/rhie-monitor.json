@@ -1,16 +1,17 @@
 {
     "service": "rhie-monitor",
-    "state": "running",
-    "pid": 44431,
+    "state": "stopped",
+    "pid": null,
     "started_at": "2026-11-02T16:01:47+01:00",
-    "last_execution": "2026-11-02T16:05:55+01:00",
-    "next_execution": "2026-11-02T16:07:55+01:00",
+    "last_execution": "2026-11-02T16:07:57+01:00",
+    "next_execution": "2026-11-02T16:09:57+01:00",
     "memory_mb": 2,
     "cpu_pct": null,
-    "uptime_seconds": 264,
-    "message": "0 active alert(s)",
-    "updated_at": "2026-11-02T16:06:11+01:00",
+    "uptime_seconds": 371,
+    "message": "Received signal 15",
+    "updated_at": "2026-11-02T16:08:01+01:00",
     "alert_count": 0,
-    "last_heartbeat": "2026-11-02T16:06:11+01:00",
-    "phase": "waiting"
+    "last_heartbeat": "2026-11-02T16:07:59+01:00",
+    "phase": "waiting",
+    "stopped_at": "2026-11-02T16:08:01+01:00"
 }

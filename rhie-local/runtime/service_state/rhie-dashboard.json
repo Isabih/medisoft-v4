@@ -1,17 +1,18 @@
 {
     "service": "rhie-dashboard",
-    "state": "running",
-    "pid": 44435,
+    "state": "stopped",
+    "pid": null,
     "started_at": "2026-11-02T17:01:48+02:00",
-    "last_execution": "2026-11-02T17:05:28+02:00",
-    "next_execution": "2026-11-02T17:05:58+02:00",
+    "last_execution": "2026-11-02T17:07:46+02:00",
+    "next_execution": "2026-11-02T17:08:16+02:00",
     "memory_mb": 6,
     "cpu_pct": null,
-    "uptime_seconds": 250,
-    "message": "Cache refreshed",
-    "updated_at": "2026-11-02T17:05:58+02:00",
+    "uptime_seconds": 371,
+    "message": "Received signal 15",
+    "updated_at": "2026-11-02T17:08:01+02:00",
     "http_pid": null,
     "http_url": null,
-    "last_heartbeat": "2026-11-02T17:05:58+02:00",
-    "phase": "waiting"
+    "last_heartbeat": "2026-11-02T17:07:59+02:00",
+    "phase": "waiting",
+    "stopped_at": "2026-11-02T17:08:01+02:00"
 }

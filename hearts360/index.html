@@ -6695,35 +6695,39 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
                 <div class="alert alert-danger d-none" id="referralAlert"></div>
                 <form id="referralForm">
                     <input type="hidden" name="client_id" id="referral_client_id">
+                    <input type="hidden" name="service" id="referral_service" value="10">
+                    <input type="hidden" name="visit_date" id="referral_visit_date" value="">
                     <div class="p-2 mb-4 rounded" style="background-color: #f8f9fa; border: 1px solid #dee2e6; font-size: 0.9rem;">
                         <span class="text-danger">*</span> Required fields &nbsp;&nbsp;&nbsp; (Optional) Optional fields
+                        <div class="text-muted mt-1" style="font-size:0.85rem;">Same-day complaint, diagnosis, and clinic visit are required before HIE staging (Upload Manager).</div>
                     </div>
-                    
+
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label class="form-label">Referral Type <span class="text-danger">*</span></label>
-                            <select class="form-control" name="referral_type" id="referral_type">
+                            <select class="form-control" name="referral_type" id="referral_type" required>
                                 <option value="">Select</option>
                                 <option value="1">Emergency</option>
-                                <option value="2">Standard</option>
+                                <option value="2">Non-Emergency</option>
+                                <option value="3">Follow-Up</option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Referral Date <span class="text-danger">*</span></label>
-                            <input type="datetime-local" class="form-control" name="referral_date" id="referral_date">
+                            <input type="datetime-local" class="form-control" name="referral_date" id="referral_date" required>
                         </div>
                     </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label class="form-label">Receiving Facility <span class="text-danger">*</span></label>
-                            <select class="form-control" name="receiving_facility_id" id="receiving_facility_id">
+                            <select class="form-control" name="receiving_facility_id" id="receiving_facility_id" required>
                                 <option value="">Select receiving facility</option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Referral Reason <span class="text-danger">*</span></label>
-                            <select class="form-control" name="referral_reason_id" id="referral_reason_id">
+                            <select class="form-control" name="referral_reason_id" id="referral_reason_id" required>
                                 <option value="">Select referral reason</option>
                             </select>
                         </div>
@@ -6731,8 +6735,90 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 
                     <div class="row mb-3">
                         <div class="col-md-6">
+                            <label class="form-label">RHIE Transfer Type <span class="text-danger">*</span></label>
+                            <select class="form-control" name="rhie_transfer_type" id="rhie_transfer_type" required>
+                                <option value="2" selected>Referral</option>
+                                <option value="1">Normal Transfer</option>
+                                <option value="3">Counter Referral</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 referral-counter-parent d-none">
+                            <label class="form-label">Original Referral ID <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="parent_referral_id" id="parent_referral_id" min="1" placeholder="ID of the original outbound referral">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Transport Type <span class="text-danger">*</span></label>
+                            <select class="form-control" name="transport_type" id="transport_type" required>
+                                <option value="">Select</option>
+                                <option value="1">Ambulance</option>
+                                <option value="2">Private vehicle</option>
+                                <option value="3">Facility vehicle</option>
+                                <option value="4">Air ambulance</option>
+                                <option value="5">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 referral-transport-ambulance d-none">
+                            <label class="form-label">Ambulance Source <span class="text-danger">*</span></label>
+                            <select class="form-control" name="ambulance_source" id="ambulance_source">
+                                <option value="">Select</option>
+                                <option value="1">Facility-owned ambulance</option>
+                                <option value="2">Borrowed from another health facility</option>
+                                <option value="3">Private ambulance provider</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 referral-transport-borrowed d-none">
+                        <div class="col-md-12">
+                            <label class="form-label">Ambulance Provider Facility <span class="text-danger">*</span></label>
+                            <select class="form-control" name="provider_facility_id" id="provider_facility_id">
+                                <option value="">Select provider facility</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 referral-transport-private d-none">
+                        <div class="col-md-6">
+                            <label class="form-label">Private Provider Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="private_provider_name" id="private_provider_name" placeholder="Example Rwanda Ambulance Services">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Provider Phone <span class="text-muted">(Optional)</span></label>
+                            <input type="text" class="form-control" name="provider_phone" id="provider_phone" placeholder="+250788000000">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" name="transport_required" id="transport_required" value="1">
+                                <label class="form-check-label" for="transport_required">Transport required</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Ambulance ID <span class="text-muted">(Optional)</span></label>
+                            <input type="text" class="form-control" name="ambulance_id" id="ambulance_id" placeholder="AMB-041-03">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Vehicle Registration <span class="text-muted">(Optional)</span></label>
+                            <input type="text" class="form-control" name="vehicle_registration" id="vehicle_registration" placeholder="RAB 123 C">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Transport Comments <span class="text-muted">(Optional)</span></label>
+                            <textarea class="form-control" name="transport_comments" id="transport_comments" rows="2" placeholder="e.g. Sending facility ambulance unavailable."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
                             <label class="form-label">Referral Status <span class="text-danger">*</span></label>
-                            <select class="form-control" name="referral_status" id="referral_status">
+                            <select class="form-control" name="referral_status" id="referral_status" required>
                                 <option value="">Select</option>
                                 <option value="1">Pending</option>
                                 <option value="2">Completed</option>
@@ -6741,23 +6827,32 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Insurance Type <span class="text-danger">*</span></label>
-                            <select class="form-control" name="insurance_type" id="insurance_type">
+                            <select class="form-control" name="insurance_type" id="insurance_type" required>
                                 <option value="">Select</option>
-                                <option value="CBHI">CBHI</option>
-                                <option value="RSSB">RSSB</option>
-                                <option value="MMI">MMI</option>
-                                <option value="RAMA">RAMA</option>
+                                <option value="1">MUSA</option>
+                                <option value="2">RSSB</option>
+                                <option value="3">PRIVE</option>
+                                <option value="4">MMI</option>
+                                <option value="5">INDIGENT</option>
+                                <option value="6">PRIME</option>
+                                <option value="7">UBF</option>
+                                <option value="8">EDEN CARE</option>
+                                <option value="9">UR</option>
+                                <option value="10">SANLAM</option>
+                                <option value="11">RADIANT</option>
+                                <option value="12">PRISONER</option>
+                                <option value="13">SAVE THE CHILDREN</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label">Ambulance Call Time</label>
+                            <label class="form-label" for="ambulance_call_time">Ambulance Call Time</label>
                             <input type="datetime-local" class="form-control" name="ambulance_call_time" id="ambulance_call_time">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Departure Time</label>
+                            <label class="form-label" for="departure_time">Departure Time</label>
                             <input type="datetime-local" class="form-control" name="departure_time" id="departure_time">
                         </div>
                     </div>
@@ -6776,10 +6871,12 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label class="form-label">Clinician Title <span class="text-muted">(Optional)</span></label>
-                            <select class="form-control" name="clinician_title" id="clinician_title">
+                            <select class="form-control" name="receiving_clinician_title" id="receiving_clinician_title">
                                 <option value="">Select</option>
-                                <option value="Dr">Dr</option>
-                                <option value="Nurse">Nurse</option>
+                                <option value="1">Doctor</option>
+                                <option value="2">Nurse</option>
+                                <option value="3">Paramedic</option>
+                                <option value="4">Other</option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -6817,7 +6914,8 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label class="form-label">Referring Health Care Provider <span class="text-danger">*</span></label>
-                            <select class="form-control" name="referring_health_care_provider" id="referring_health_care_provider">
+                            <select class="form-control" name="caregiver_id" id="caregiver_id" required>
+                                <option value="">Select referring health care provider</option>
                             </select>
                         </div>
                         <div class="col-md-6">

@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const style = document.createElement('style');
   style.innerHTML = `
     #referralModal {
-        position: fixed; top: 0; left: 0; z-index: 10550; /* higher than careModal */
+        position: fixed; top: 0; left: 0; z-index: 10550;
         width: 100%; height: 100%;
         overflow-x: hidden; overflow-y: auto;
         outline: 0;
@@ -26,270 +26,443 @@ document.addEventListener("DOMContentLoaded", function () {
         box-shadow: 0 0.5rem 1rem rgba(0,0,0,.15);
     }
     #referralModal .row { display: flex; flex-wrap: wrap; margin-right: -15px; margin-left: -15px; }
-    #referralModal .col-md-6, #referralModal .col-md-4, #referralModal .col-md-8 {
+    #referralModal .col-md-6, #referralModal .col-md-4, #referralModal .col-md-8, #referralModal .col-md-12 {
         position: relative; width: 100%; padding-right: 15px; padding-left: 15px;
     }
     @media (min-width: 768px) {
         #referralModal .col-md-4 { flex: 0 0 33.333333%; max-width: 33.333333%; }
         #referralModal .col-md-6 { flex: 0 0 50%; max-width: 50%; }
         #referralModal .col-md-8 { flex: 0 0 66.666667%; max-width: 66.666667%; }
+        #referralModal .col-md-12 { flex: 0 0 100%; max-width: 100%; }
     }
     #referralModal .mb-3 { margin-bottom: 1rem; }
+    #referralModal .d-none { display: none !important; }
     #referralModal .form-control, #referralModal .select-consultation {
         display: block; width: 100%; padding: .375rem .75rem; font-size: 1rem;
         font-weight: 400; line-height: 1.5; color: #212529; background-color: #fff;
         background-clip: padding-box; border: 1px solid #ced4da;
-        appearance: auto; border-radius: .25rem; transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+        appearance: auto; border-radius: .25rem;
     }
+    #referralModal .form-control.is-invalid { border-color: #dc3545; }
+    #referralModal .invalid-feedback { display: block; width: 100%; margin-top: .25rem; font-size: .875em; color: #dc3545; }
     #referralModal .form-label { margin-bottom: .5rem; display: inline-block; font-weight: 600; font-size: 0.9rem; color: #495057; }
-    #referralModal .modal-header { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; padding: 1rem 1rem; border-bottom: 1px solid #dee2e6; border-top-left-radius: calc(.3rem - 1px); border-top-right-radius: calc(.3rem - 1px); }
+    #referralModal .modal-header { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; padding: 1rem; border-bottom: 1px solid #dee2e6; }
     #referralModal .modal-title { margin-bottom: 0; line-height: 1.5; font-size: 1.25rem; font-weight: 600; color: #212529; }
-    #referralModal .btn-close { box-sizing: content-box; width: 1em; height: 1em; padding: .25em .25em; color: #000; border: 0; border-radius: .25rem; opacity: .5; background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e") center/1em auto no-repeat; cursor: pointer; }
+    #referralModal .btn-close { box-sizing: content-box; width: 1em; height: 1em; padding: .25em; color: #000; border: 0; border-radius: .25rem; opacity: .5; background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e") center/1em auto no-repeat; cursor: pointer; }
     #referralModal .modal-body { position: relative; flex: 1 1 auto; padding: 1.5rem; }
-    #referralModal .modal-footer { display: flex; flex-wrap: wrap; flex-shrink: 0; align-items: center; justify-content: flex-end; padding: .75rem; border-top: 1px solid #dee2e6; border-bottom-right-radius: calc(.3rem - 1px); border-bottom-left-radius: calc(.3rem - 1px); gap: .5rem;}
-    #referralModal .btn { display: inline-block; font-weight: 400; line-height: 1.5; color: #212529; text-align: center; text-decoration: none; vertical-align: middle; cursor: pointer; user-select: none; background-color: transparent; border: 1px solid transparent; padding: .375rem .75rem; font-size: 1rem; border-radius: .25rem; transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out; }
+    #referralModal .modal-footer { display: flex; flex-wrap: wrap; flex-shrink: 0; align-items: center; justify-content: flex-end; padding: .75rem; border-top: 1px solid #dee2e6; gap: .5rem;}
+    #referralModal .btn { display: inline-block; font-weight: 400; line-height: 1.5; color: #212529; text-align: center; cursor: pointer; background-color: transparent; border: 1px solid transparent; padding: .375rem .75rem; font-size: 1rem; border-radius: .25rem; }
     #referralModal .btn-primary { color: #fff; background-color: #0d6efd; border-color: #0d6efd; }
     #referralModal .btn-secondary { color: #fff; background-color: #6c757d; border-color: #6c757d; }
+    #referralModal .form-check { display: block; min-height: 1.5rem; padding-left: 1.5em; }
+    #referralModal .form-check-input { float: left; margin-left: -1.5em; }
   `;
   document.head.appendChild(style);
 
-  /*
-  |--------------------------------------------------------------------------
-  | ELEMENTS & SETUP
-  |--------------------------------------------------------------------------
-  */
-  // Base URL pointing to Medisoft's API directory
-  const BASE_URL = "../transfert/api/";  // module lives inside medisoft/
+  const BASE_URL = "../transfert/api/";
+  const CAREGIVER_NO_PHONE_MESSAGE =
+    "This health care provider does not have a registered phone number. Please update the contact information before creating a referral.";
 
   const saveBtn = document.getElementById("saveReferralBtn");
   const referralReasonSelect = document.getElementById("referral_reason_id");
   const receivingFacilitySelect = document.getElementById("receiving_facility_id");
-  const referringHealthCareProviderSelect = document.getElementById("referring_health_care_provider");
+  const providerFacilitySelect = document.getElementById("provider_facility_id");
   const caregiverSelect = document.getElementById("caregiver_id");
   const caregiverContact = document.getElementById("caregiver_contact");
+  const referralForm = document.getElementById("referralForm");
 
-  if (!saveBtn) {
-    console.warn("Referral modal elements not found. Modal will still initialize for display.");
+  function todayYmd() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | LOAD REFERENCE DATA FROM MEDISOFT
-  |--------------------------------------------------------------------------
-  */
+  function fillFacilitySelect(selectEl, placeholder) {
+    if (!selectEl) return;
+    fetch(BASE_URL + "get_facilities.php")
+      .then((response) => response.json())
+      .then((data) => {
+        selectEl.innerHTML = `<option value="">${placeholder}</option>`;
+        (Array.isArray(data) ? data : []).forEach((facility) => {
+          const option = document.createElement("option");
+          option.value = facility.id;
+          option.textContent = facility.name;
+          selectEl.appendChild(option);
+        });
+      })
+      .catch((err) => console.warn("Could not load facilities:", err));
+  }
+
   if (referralReasonSelect) {
     fetch(BASE_URL + "get_reference_reason.php")
       .then((response) => response.json())
       .then((data) => {
         referralReasonSelect.innerHTML = '<option value="">Select referral reason</option>';
-        data.forEach((reason) => {
+        (Array.isArray(data) ? data : []).forEach((reason) => {
           const option = document.createElement("option");
           option.value = reason.id;
           option.textContent = reason.name;
           referralReasonSelect.appendChild(option);
         });
-      }).catch((err) => console.warn("Could not load referral reasons:", err));
+      })
+      .catch((err) => console.warn("Could not load referral reasons:", err));
   }
 
-  if (receivingFacilitySelect) {
-    fetch(BASE_URL + "get_facilities.php")
-      .then((response) => response.json())
-      .then((data) => {
-        receivingFacilitySelect.innerHTML = '<option value="">Select receiving facility</option>';
-        data.forEach((facility) => {
-          const option = document.createElement("option");
-          option.value = facility.id;
-          option.textContent = facility.name;
-          receivingFacilitySelect.appendChild(option);
-        });
-      }).catch((err) => console.warn("Could not load facilities:", err));
-  }
-
-  if (referringHealthCareProviderSelect) {
-    fetch(BASE_URL + "get_clinitian_post.php")
-      .then((response) => response.json())
-      .then((data) => {
-        referringHealthCareProviderSelect.innerHTML = '<option value="">Select referring health care provider</option>';
-        data.forEach((provider) => {
-          const option = document.createElement("option");
-          option.value = provider.id;
-          option.textContent = provider.fullname;
-          option.dataset.contact = provider.contact || "";
-          referringHealthCareProviderSelect.appendChild(option);
-        });
-      }).catch((err) => console.warn("Could not load health care providers:", err));
-
-    referringHealthCareProviderSelect.addEventListener("change", function () {
-      const selectedOption = referringHealthCareProviderSelect.options[referringHealthCareProviderSelect.selectedIndex];
-      if (caregiverContact) {
-        caregiverContact.value = selectedOption.dataset.contact || "";
-      }
-    });
-  }
+  fillFacilitySelect(receivingFacilitySelect, "Select receiving facility");
+  fillFacilitySelect(providerFacilitySelect, "Select provider facility");
 
   if (caregiverSelect) {
     fetch(BASE_URL + "get_clinitian_post.php")
       .then((response) => response.json())
       .then((data) => {
-        caregiverSelect.innerHTML = '<option value="">Select caregiver</option>';
-        data.forEach((caregiver) => {
+        caregiverSelect.innerHTML = '<option value="">Select referring health care provider</option>';
+        (Array.isArray(data) ? data : []).forEach((provider) => {
           const option = document.createElement("option");
-          option.value = caregiver.id;
-          option.textContent = caregiver.fullname;
-          option.dataset.contact = caregiver.contact || "";
+          option.value = provider.id;
+          option.textContent = provider.fullname;
+          option.dataset.contact = provider.contact || "";
           caregiverSelect.appendChild(option);
         });
-      }).catch((err) => console.warn("Could not load caregivers:", err));
+      })
+      .catch((err) => console.warn("Could not load health care providers:", err));
 
     caregiverSelect.addEventListener("change", function () {
       const selectedOption = caregiverSelect.options[caregiverSelect.selectedIndex];
       if (caregiverContact) {
-        caregiverContact.value = selectedOption.dataset.contact || "";
+        caregiverContact.value = selectedOption?.dataset?.contact || "";
       }
     });
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | CHECK INSURANCE ELIGIBILITY
-  |--------------------------------------------------------------------------
-  */
-  async function checkInsuranceEligibility(patientId) {
-    return null;
+  function clearFieldErrors() {
+    document.querySelectorAll("#referralForm .is-invalid").forEach((el) => el.classList.remove("is-invalid"));
+    document.querySelectorAll("#referralForm .invalid-feedback").forEach((el) => el.remove());
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | HANDLE HEARTS360 TRANSFER DROPDOWN TO OPEN THIS MODAL
-  |--------------------------------------------------------------------------
-  */
-  const transferTypeSelect = document.getElementById('transferType');
+  function showFieldError(field, message) {
+    if (!field) return;
+    field.classList.add("is-invalid");
+    const errorDiv = document.createElement("div");
+    errorDiv.className = "invalid-feedback";
+    errorDiv.innerText = message;
+    field.parentNode.appendChild(errorDiv);
+  }
+
+  function getSelectedCaregiverOption() {
+    if (!caregiverSelect || caregiverSelect.selectedIndex < 0) return null;
+    return caregiverSelect.options[caregiverSelect.selectedIndex];
+  }
+
+  function normalizeContactValue(value) {
+    return String(value || "").trim();
+  }
+
+  function toggleEmergencyRequiredMarker(field, isRequired) {
+    const label = field.closest(".mb-3")?.querySelector(".form-label");
+    if (!label) return;
+    let star = label.querySelector(".text-danger.emergency-req");
+    if (isRequired) {
+      if (!star) {
+        star = document.createElement("span");
+        star.className = "text-danger emergency-req";
+        star.textContent = " *";
+        label.appendChild(star);
+      }
+    } else if (star) {
+      star.remove();
+    }
+  }
+
+  function updateEmergencyFieldRequirements() {
+    const referralTypeSelect = document.getElementById("referral_type");
+    const ambulanceCallTime = document.getElementById("ambulance_call_time");
+    const departureTime = document.getElementById("departure_time");
+    if (!referralTypeSelect || !ambulanceCallTime || !departureTime) return;
+
+    const isEmergency = referralTypeSelect.value === "1";
+    ambulanceCallTime.required = isEmergency;
+    departureTime.required = isEmergency;
+    toggleEmergencyRequiredMarker(ambulanceCallTime, isEmergency);
+    toggleEmergencyRequiredMarker(departureTime, isEmergency);
+  }
+
+  function updateTransportFieldVisibility() {
+    const transportType = document.getElementById("transport_type");
+    const ambulanceSource = document.getElementById("ambulance_source");
+    const transportRequired = document.getElementById("transport_required");
+    const ambulanceWrap = document.querySelector(".referral-transport-ambulance");
+    const borrowedWrap = document.querySelector(".referral-transport-borrowed");
+    const privateWrap = document.querySelector(".referral-transport-private");
+
+    const isAmbulance = transportType?.value === "1";
+    const needsTransport = ["1", "3", "4"].includes(transportType?.value ?? "");
+
+    if (transportRequired) {
+      transportRequired.checked = needsTransport;
+    }
+
+    ambulanceWrap?.classList.toggle("d-none", !isAmbulance);
+    if (ambulanceSource) {
+      ambulanceSource.required = isAmbulance;
+    }
+
+    if (!isAmbulance) {
+      borrowedWrap?.classList.add("d-none");
+      privateWrap?.classList.add("d-none");
+      if (ambulanceSource) ambulanceSource.value = "";
+      return;
+    }
+
+    const source = ambulanceSource?.value ?? "";
+    borrowedWrap?.classList.toggle("d-none", source !== "2");
+    privateWrap?.classList.toggle("d-none", source !== "3");
+
+    const providerFacility = document.getElementById("provider_facility_id");
+    const privateName = document.getElementById("private_provider_name");
+    if (providerFacility) providerFacility.required = source === "2";
+    if (privateName) privateName.required = source === "3";
+  }
+
+  function updateRhieTransferTypeVisibility() {
+    const rhieType = document.getElementById("rhie_transfer_type");
+    const parentWrap = document.querySelector(".referral-counter-parent");
+    const parentInput = document.getElementById("parent_referral_id");
+    const isCounter = rhieType?.value === "3";
+    parentWrap?.classList.toggle("d-none", !isCounter);
+    if (parentInput) parentInput.required = isCounter;
+  }
+
+  function validateReferralForm(form) {
+    const errors = [];
+    const referralType = form.referral_type?.value?.trim() ?? "";
+    const referralDate = form.referral_date?.value?.trim() ?? "";
+    const receivingFacility = form.receiving_facility_id?.value?.trim() ?? "";
+    const referralReason = form.referral_reason_id?.value?.trim() ?? "";
+    const ambulanceCallTime = form.ambulance_call_time?.value?.trim() ?? "";
+    const departureTime = form.departure_time?.value?.trim() ?? "";
+    const referralStatus = form.referral_status?.value?.trim() ?? "";
+    const insuranceType = form.insurance_type?.value?.trim() ?? "";
+    const serviceType = form.service_type?.value?.trim() ?? "";
+    const caregiverId = form.caregiver_id?.value?.trim() ?? "";
+    const transportType = form.transport_type?.value?.trim() ?? "";
+    const ambulanceSource = form.ambulance_source?.value?.trim() ?? "";
+    const clientId = form.client_id?.value?.trim() ?? "";
+
+    if (clientId === "") errors.push("Client ID is required");
+    if (referralType === "") errors.push("Referral type is required");
+    if (referralDate === "") errors.push("Referral date is required");
+    if (receivingFacility === "") errors.push("Receiving facility is required");
+    if (referralReason === "") errors.push("Referral reason is required");
+    if (referralStatus === "") errors.push("Referral status is required");
+    if (insuranceType === "") errors.push("Insurance type is required");
+    if (serviceType === "") errors.push("Service type is required");
+
+    if (caregiverId === "") {
+      errors.push("Referring health care provider is required");
+    } else {
+      const contact = normalizeContactValue(getSelectedCaregiverOption()?.dataset.contact ?? "");
+      if (!contact) errors.push(CAREGIVER_NO_PHONE_MESSAGE);
+    }
+
+    if (referralType === "1") {
+      if (ambulanceCallTime === "") errors.push("Ambulance call time is required for emergency referrals");
+      if (departureTime === "") errors.push("Departure time is required for emergency referrals");
+    }
+
+    if (transportType === "") {
+      errors.push("Transport type is required");
+    }
+
+    if (transportType === "1") {
+      if (ambulanceSource === "") errors.push("Ambulance source is required when transport is ambulance");
+      if (ambulanceSource === "2" && (form.provider_facility_id?.value?.trim() ?? "") === "") {
+        errors.push("Provider facility is required when ambulance is borrowed from another facility");
+      }
+      if (ambulanceSource === "3" && (form.private_provider_name?.value?.trim() ?? "") === "") {
+        errors.push("Private provider name is required for private ambulance transport");
+      }
+    }
+
+    if (form.rhie_transfer_type?.value === "3" && (form.parent_referral_id?.value?.trim() ?? "") === "") {
+      errors.push("Original referral ID is required for counter-referral");
+    }
+
+    return errors;
+  }
+
+  function highlightValidationErrors(errors) {
+    const fieldMap = {
+      "Client ID": "client_id",
+      "Referral type": "referral_type",
+      "Referral date": "referral_date",
+      "Referral reason": "referral_reason_id",
+      "Receiving facility": "receiving_facility_id",
+      "Referral status": "referral_status",
+      "Insurance type": "insurance_type",
+      "Service type": "service_type",
+      "Referring health care provider": "caregiver_id",
+      "registered phone": "caregiver_id",
+      "Ambulance call time": "ambulance_call_time",
+      "Departure time": "departure_time",
+      "Transport type": "transport_type",
+      "Ambulance source": "ambulance_source",
+      "Provider facility": "provider_facility_id",
+      "Private provider": "private_provider_name",
+      "Original referral": "parent_referral_id",
+      Complaint: "referral_visit_date",
+      Diagnostic: "referral_visit_date",
+    };
+
+    errors.forEach((error) => {
+      for (const [key, name] of Object.entries(fieldMap)) {
+        if (error.toLowerCase().includes(key.toLowerCase())) {
+          showFieldError(document.querySelector(`#referralForm [name="${name}"]`), error);
+          break;
+        }
+      }
+    });
+  }
+
+  document.getElementById("referral_type")?.addEventListener("change", updateEmergencyFieldRequirements);
+  document.getElementById("transport_type")?.addEventListener("change", updateTransportFieldVisibility);
+  document.getElementById("ambulance_source")?.addEventListener("change", updateTransportFieldVisibility);
+  document.getElementById("rhie_transfer_type")?.addEventListener("change", updateRhieTransferTypeVisibility);
+  updateEmergencyFieldRequirements();
+  updateTransportFieldVisibility();
+  updateRhieTransferTypeVisibility();
+
+  const transferTypeSelect = document.getElementById("transferType");
   if (transferTypeSelect) {
-    transferTypeSelect.addEventListener('change', function() {
-      if (this.value === 'Referral to hospital') {
-        console.log("Transfer type changed to: Referral to hospital - opening modal");
-        
-        // Populate patient info into the modal
-        if (window.currentCarePatient) {
-          const form = document.getElementById("referralForm");
-          if (form && form.elements['client_id']) {
-            form.elements['client_id'].value = window.currentCarePatient.id;
-            console.log("Patient ID populated:", window.currentCarePatient.id);
-          }
-          
-          // SET THE TITLE ACCORDING TO USER'S SCREENSHOT
-          const modalTitle = document.getElementById('referralModalTitle');
-          if(modalTitle) {
-              const medisoftId = window.currentCarePatient.medisoft_patient_id || window.currentCarePatient.id;
-              const patientName = window.currentCarePatient.full_name || window.currentCarePatient.patient_name || "Unknown";
-              modalTitle.innerText = `Code: ${medisoftId} - Patient: ${patientName} service: 10`;
-          }
+    transferTypeSelect.addEventListener("change", function () {
+      if (this.value !== "Referral to hospital") return;
+
+      if (window.currentCarePatient) {
+        const form = document.getElementById("referralForm");
+        if (form?.elements?.client_id) {
+          form.elements.client_id.value = window.currentCarePatient.id;
         }
-        
-        // Show the modal
-        const referralModalEl = document.getElementById('referralModal');
-        if (!referralModalEl) {
-          console.error("Referral modal element not found!");
-          return;
+        const visitDateInput = document.getElementById("referral_visit_date");
+        if (visitDateInput) {
+          visitDateInput.value =
+            window.currentCarePatient.visit_date ||
+            window.currentCarePatient.date ||
+            todayYmd();
+        }
+        const referralDateInput = document.getElementById("referral_date");
+        if (referralDateInput && !referralDateInput.value) {
+          const now = new Date();
+          const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 16);
+          referralDateInput.value = local;
         }
 
-        referralModalEl.removeAttribute('aria-hidden');
-        referralModalEl.setAttribute('aria-modal', 'true');
-        
-        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-            try {
-              const modalInstance = new bootstrap.Modal(referralModalEl, { backdrop: 'static', keyboard: false });
-              modalInstance.show();
-              console.log("Modal shown using Bootstrap Modal");
-            } catch (err) {
-              console.warn("Bootstrap Modal error, using fallback:", err);
-              referralModalEl.classList.add('show');
-              referralModalEl.style.display = 'block';
-              referralModalEl.style.zIndex = '10550';
-              document.body.style.overflow = 'hidden';
-            }
-        } else {
-            referralModalEl.classList.add('show');
-            referralModalEl.style.display = 'block';
-            referralModalEl.style.visibility = 'visible';
-            referralModalEl.style.zIndex = '10550';
-            referralModalEl.setAttribute('aria-modal', 'true');
-            document.body.style.overflow = 'hidden';
+        const modalTitle = document.getElementById("referralModalTitle");
+        if (modalTitle) {
+          const medisoftId = window.currentCarePatient.medisoft_patient_id || window.currentCarePatient.id;
+          const patientName = window.currentCarePatient.full_name || window.currentCarePatient.patient_name || "Unknown";
+          modalTitle.innerText = `Code: ${medisoftId} - Patient: ${patientName} service: 10`;
         }
       }
+
+      const referralModalEl = document.getElementById("referralModal");
+      if (!referralModalEl) return;
+
+      clearFieldErrors();
+      updateEmergencyFieldRequirements();
+      updateTransportFieldVisibility();
+      updateRhieTransferTypeVisibility();
+
+      referralModalEl.removeAttribute("aria-hidden");
+      referralModalEl.setAttribute("aria-modal", "true");
+
+      if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+        try {
+          const modalInstance = new bootstrap.Modal(referralModalEl, { backdrop: "static", keyboard: false });
+          modalInstance.show();
+        } catch (err) {
+          referralModalEl.classList.add("show");
+          referralModalEl.style.display = "block";
+          referralModalEl.style.zIndex = "10550";
+          document.body.style.overflow = "hidden";
+        }
+      } else {
+        referralModalEl.classList.add("show");
+        referralModalEl.style.display = "block";
+        referralModalEl.style.visibility = "visible";
+        referralModalEl.style.zIndex = "10550";
+        document.body.style.overflow = "hidden";
+      }
     });
-  } else {
-    console.warn("Transfer type dropdown not found");
   }
 
-  // Handle manual close if fallback used
-  document.querySelectorAll('#referralModal [data-bs-dismiss="modal"]').forEach(btn => {
-      btn.addEventListener('click', () => {
-          const modal = document.getElementById('referralModal');
-          if(modal) {
-              modal.classList.remove('show');
-              modal.style.display = 'none';
-              modal.setAttribute('aria-hidden', 'true');
-              document.body.style.overflow = '';
-          }
-      });
+  document.querySelectorAll('#referralModal [data-bs-dismiss="modal"]').forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const modal = document.getElementById("referralModal");
+      if (modal) {
+        modal.classList.remove("show");
+        modal.style.display = "none";
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+    });
   });
 
-  window.closeReferralModal = function() {
-      const modal = document.getElementById('referralModal');
-      if (modal) {
-          if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-              const instance = bootstrap.Modal.getInstance(modal);
-              if (instance) {
-                  instance.hide();
-              } else {
-                  modal.classList.remove('show');
-                  modal.style.display = 'none';
-              }
-          } else {
-              modal.classList.remove('show');
-              modal.style.display = 'none';
-          }
-          modal.setAttribute('aria-hidden', 'true');
-          document.body.style.overflow = '';
-          console.log("Referral modal closed");
+  window.closeReferralModal = function () {
+    const modal = document.getElementById("referralModal");
+    if (!modal) return;
+    if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+      const instance = bootstrap.Modal.getInstance(modal);
+      if (instance) instance.hide();
+      else {
+        modal.classList.remove("show");
+        modal.style.display = "none";
       }
+    } else {
+      modal.classList.remove("show");
+      modal.style.display = "none";
+    }
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
   };
 
-  /*
-  |--------------------------------------------------------------------------
-  | SAVE REFERRAL (TO HEARTS360 API)
-  |--------------------------------------------------------------------------
-  */
   if (saveBtn) {
     saveBtn.addEventListener("click", function () {
-      let form = document.getElementById("referralForm");
-      let formData = new FormData(form);
+      const form = document.getElementById("referralForm");
+      if (!form) return;
 
-      // Make sure we have patient ID populated
-      if (window.currentCarePatient && window.currentCarePatient.id) {
-          formData.set('client_id', window.currentCarePatient.id);
+      clearFieldErrors();
+
+      if (window.currentCarePatient?.id) {
+        form.elements.client_id.value = window.currentCarePatient.id;
       }
-      
-      // Set service to 10 for NCD/Hearts360
-      formData.set('service', '10');
 
-      document.querySelectorAll("#referralForm .is-invalid").forEach((el) => {
-        el.classList.remove("is-invalid");
-      });
-      document.querySelectorAll("#referralForm .invalid-feedback").forEach((el) => {
-        el.remove();
-      });
+      const visitDateInput = form.elements.visit_date;
+      if (visitDateInput && !String(visitDateInput.value || "").trim()) {
+        const rd = String(form.elements.referral_date?.value || "").trim();
+        visitDateInput.value = rd ? rd.slice(0, 10) : todayYmd();
+      }
 
-      const hearts360ApiUrl = "api/transfer-referral.php";
+      form.elements.service.value = "10";
+
+      const clientErrors = validateReferralForm(form);
+      if (clientErrors.length) {
+        const alertBox = document.getElementById("referralAlert");
+        alertBox.className = "alert alert-danger";
+        alertBox.classList.remove("d-none");
+        alertBox.innerHTML = "Please correct highlighted fields:<br>" + clientErrors.map((e) => "• " + e).join("<br>");
+        highlightValidationErrors(clientErrors);
+        return;
+      }
+
+      const formData = new FormData(form);
 
       function parseApiJson(rawText) {
         try {
           return JSON.parse(rawText);
         } catch (e) {
-          const s = String(rawText || '');
-          const start = s.indexOf('{');
-          const end = s.lastIndexOf('}');
+          const s = String(rawText || "");
+          const start = s.indexOf("{");
+          const end = s.lastIndexOf("}");
           if (start !== -1 && end !== -1 && end > start) {
             return JSON.parse(s.slice(start, end + 1));
           }
@@ -297,7 +470,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }
 
-      fetch(hearts360ApiUrl, {
+      fetch("api/transfer-referral.php", {
         method: "POST",
         body: formData,
       })
@@ -306,11 +479,11 @@ document.addEventListener("DOMContentLoaded", function () {
           try {
             return parseApiJson(rawText);
           } catch (e) {
-            throw new Error("Invalid JSON returned from API.\\n\\nRAW RESPONSE:\\n" + rawText);
+            throw new Error("Invalid JSON returned from API.\n\nRAW RESPONSE:\n" + rawText);
           }
         })
         .then((data) => {
-          let alertBox = document.getElementById("referralAlert");
+          const alertBox = document.getElementById("referralAlert");
           alertBox.classList.remove("d-none");
 
           if (data.status === "success") {
@@ -321,60 +494,34 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             alertBox.innerHTML = msg;
             form.reset();
-            
-            setTimeout(() => {
-                const modal = document.getElementById('referralModal');
-                if(modal && modal.classList.contains('show')) {
-                    modal.classList.remove('show');
-                    modal.style.display = 'none';
-                }
-            }, 2000);
+            document.getElementById("referral_service").value = "10";
+            updateEmergencyFieldRequirements();
+            updateTransportFieldVisibility();
+            updateRhieTransferTypeVisibility();
 
+            setTimeout(() => {
+              const modal = document.getElementById("referralModal");
+              if (modal?.classList.contains("show")) {
+                modal.classList.remove("show");
+                modal.style.display = "none";
+              }
+            }, 2000);
           } else {
             alertBox.className = "alert alert-danger";
             if (data.errors && Array.isArray(data.errors)) {
-              alertBox.innerHTML = "Please correct highlighted fields";
-              data.errors.forEach((error) => {
-                const fieldMap = {
-                    "Client ID": "client_id",
-                    "Referral type": "referral_type",
-                    "Referral date": "referral_date",
-                    "Referral reason": "referral_reason_id",
-                    "Receiving facility": "receiving_facility_id",
-                    "Referral status": "referral_status",
-                    "Insurance type": "insurance_type",
-                    "Service type": "service_type",
-                    "Referring Health Care Provider": "referring_health_care_provider"
-                };
-                
-                for (const [key, name] of Object.entries(fieldMap)) {
-                    if (error.includes(key)) {
-                        showFieldError(document.querySelector(`[name="${name}"]`), error);
-                    }
-                }
-              });
+              alertBox.innerHTML = "Please correct highlighted fields:<br>" + data.errors.map((e) => "• " + e).join("<br>");
+              highlightValidationErrors(data.errors);
             } else {
               alertBox.innerHTML = data.message || "Unknown error occurred";
             }
           }
         })
         .catch((error) => {
-          let alertBox = document.getElementById("referralAlert");
+          const alertBox = document.getElementById("referralAlert");
           alertBox.className = "alert alert-danger";
           alertBox.classList.remove("d-none");
           alertBox.innerHTML = `<strong>Server Error</strong><br><br><pre style="white-space: pre-wrap; font-size: 13px; margin:0;">${error.message}</pre>`;
         });
     });
-  } else {
-    console.warn("Save Referral button not found on this page");
   }
 });
-
-function showFieldError(field, message) {
-  if (!field) return;
-  field.classList.add("is-invalid");
-  let errorDiv = document.createElement("div");
-  errorDiv.className = "invalid-feedback";
-  errorDiv.innerText = message;
-  field.parentNode.appendChild(errorDiv);
-}

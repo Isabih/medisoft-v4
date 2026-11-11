@@ -1,6 +1,6 @@
 {
     "meta": {
-        "generated_at": "2026-11-02T17:05:14+02:00",
+        "generated_at": "2026-11-02T17:07:40+02:00",
         "facility": {
             "facility_name": "BUHABWA",
             "location_id": "0496",
@@ -14,10 +14,10 @@
         "title": "RHIE Integration Platform",
         "facility": "BUHABWA",
         "environment": "Development",
-        "current_time": "2026-11-02T17:05:14+02:00",
-        "last_refresh": "2026-11-02T17:05:14+02:00",
+        "current_time": "2026-11-02T17:07:40+02:00",
+        "last_refresh": "2026-11-02T17:07:40+02:00",
         "connection_status": "slow",
-        "latency_ms": 7354
+        "latency_ms": 7285.600000000000363797880709171295166015625
     },
     "overview": {
         "patients": {
@@ -263,9 +263,9 @@
         "state": "idle"
     },
     "hie_api": {
-        "avg_response_ms": 7347.5699999999997089616954326629638671875,
-        "last_response_ms": 7347.5699999999997089616954326629638671875,
-        "current_latency": 7354,
+        "avg_response_ms": 7282.239999999999781721271574497222900390625,
+        "last_response_ms": 7282.239999999999781721271574497222900390625,
+        "current_latency": 7285.600000000000363797880709171295166015625,
         "http_status": 200
     },
     "system_health": {
@@ -297,7 +297,7 @@
         "disk_space": {
             "status": "green",
             "label": "Disk Space",
-            "value": "22.7% free (105.6 GB)"
+            "value": "22.5% free (104.7 GB)"
         },
         "memory": {
             "status": "green",
@@ -318,9 +318,9 @@
             "reachable": true,
             "authenticated": true,
             "http_status": 200,
-            "latency_ms": 13059.79999999999927240423858165740966796875,
-            "last_response_ms": 13056.469999999999345163814723491668701171875,
-            "avg_response_ms": 13056.469999999999345163814723491668701171875,
+            "latency_ms": 6382.8000000000001818989403545856475830078125,
+            "last_response_ms": 6380.8199999999997089616954326629638671875,
+            "avg_response_ms": 6380.8199999999997089616954326629638671875,
             "connection_status": "slow",
             "curl_error": null,
             "endpoint": "https://devhie.moh.gov.rw:5000/shr/Encounter"
@@ -398,94 +398,94 @@
             "state": "running",
             "pid": 44407,
             "started_at": "2026-11-02T16:01:47+01:00",
-            "last_execution": "2026-11-02T17:04:30+02:00",
-            "next_execution": "2026-11-02T17:06:30+02:00",
+            "last_execution": "2026-11-02T17:06:37+02:00",
+            "next_execution": "2026-11-02T17:08:37+02:00",
             "memory_mb": 6,
             "cpu_pct": null,
-            "uptime_seconds": 221,
+            "uptime_seconds": 359,
             "message": "Cycle completed",
-            "updated_at": "2026-11-02T17:05:27+02:00",
-            "last_heartbeat": "2026-11-02T17:05:27+02:00",
+            "updated_at": "2026-11-02T17:07:46+02:00",
+            "last_heartbeat": "2026-11-02T17:07:46+02:00",
             "phase": "waiting",
-            "cycle": 2,
-            "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
+            "cycle": 3,
+            "last_cycle_seconds": 3.220000000000000195399252334027551114559173583984375,
             "last_cycle_results": {
                 "patient_registry": {
                     "ok": true,
                     "skipped": false,
                     "no_work": true,
                     "exit_code": 0,
-                    "duration": 0.2099999999999999922284388276239042170345783233642578125
+                    "duration": 0.429999999999999993338661852249060757458209991455078125
                 },
                 "generate_encounters": {
                     "ok": true,
                     "skipped": false,
                     "no_work": false,
                     "exit_code": 0,
-                    "duration": 0.7199999999999999733546474089962430298328399658203125
+                    "duration": 1.0900000000000000799360577730112709105014801025390625
                 },
                 "visit_encounter": {
                     "ok": true,
                     "skipped": false,
                     "no_work": true,
                     "exit_code": 0,
-                    "duration": 0.1000000000000000055511151231257827021181583404541015625
+                    "duration": 0.11999999999999999555910790149937383830547332763671875
                 },
                 "referral_summary": {
                     "ok": true,
                     "skipped": false,
                     "no_work": true,
                     "exit_code": 0,
-                    "duration": 0.289999999999999980015985556747182272374629974365234375
+                    "duration": 0.11000000000000000055511151231257827021181583404541015625
                 },
                 "full_transfer_encounter": {
                     "ok": true,
                     "skipped": false,
                     "no_work": true,
                     "exit_code": 0,
-                    "duration": 0.190000000000000002220446049250313080847263336181640625
+                    "duration": 0.1000000000000000055511151231257827021181583404541015625
                 },
                 "complaint": {
                     "ok": true,
                     "skipped": false,
                     "no_work": true,
                     "exit_code": 0,
-                    "duration": 0.1000000000000000055511151231257827021181583404541015625
+                    "duration": 0.1700000000000000122124532708767219446599483489990234375
                 },
                 "vital_signs": {
                     "ok": true,
                     "skipped": false,
                     "no_work": true,
                     "exit_code": 0,
-                    "duration": 0.1000000000000000055511151231257827021181583404541015625
+                    "duration": 0.14000000000000001332267629550187848508358001708984375
                 },
                 "diagnosis": {
                     "ok": true,
                     "skipped": false,
                     "no_work": true,
                     "exit_code": 0,
-                    "duration": 0.11000000000000000055511151231257827021181583404541015625
+                    "duration": 0.13000000000000000444089209850062616169452667236328125
                 },
                 "lab_request": {
                     "ok": true,
                     "skipped": false,
                     "no_work": true,
                     "exit_code": 0,
-                    "duration": 0.1000000000000000055511151231257827021181583404541015625
+                    "duration": 0.11000000000000000055511151231257827021181583404541015625
                 },
                 "lab_result": {
                     "ok": true,
                     "skipped": false,
                     "no_work": true,
                     "exit_code": 0,
-                    "duration": 0.1000000000000000055511151231257827021181583404541015625
+                    "duration": 0.25
                 },
                 "medication": {
                     "ok": true,
                     "skipped": false,
                     "no_work": true,
                     "exit_code": 0,
-                    "duration": 0.11000000000000000055511151231257827021181583404541015625
+                    "duration": 0.34999999999999997779553950749686919152736663818359375
                 }
             },
             "process_alive": true
@@ -495,15 +495,15 @@
             "state": "running",
             "pid": 44411,
             "started_at": "2026-11-02T17:01:48+02:00",
-            "last_execution": "2026-11-02T17:04:43+02:00",
-            "next_execution": "2026-11-02T17:05:43+02:00",
+            "last_execution": "2026-11-02T17:07:25+02:00",
+            "next_execution": "2026-11-02T17:08:25+02:00",
             "memory_mb": 6,
             "cpu_pct": null,
-            "uptime_seconds": 220,
+            "uptime_seconds": 358,
             "message": "All probes OK",
-            "updated_at": "2026-11-02T17:05:27+02:00",
+            "updated_at": "2026-11-02T17:07:45+02:00",
             "hie_status": "slow",
-            "last_heartbeat": "2026-11-02T17:05:27+02:00",
+            "last_heartbeat": "2026-11-02T17:07:45+02:00",
             "phase": "waiting",
             "process_alive": true
         },
@@ -512,15 +512,15 @@
             "state": "running",
             "pid": 44431,
             "started_at": "2026-11-02T16:01:47+01:00",
-            "last_execution": "2026-11-02T16:03:51+01:00",
-            "next_execution": "2026-11-02T16:05:51+01:00",
+            "last_execution": "2026-11-02T16:05:55+01:00",
+            "next_execution": "2026-11-02T16:07:55+01:00",
             "memory_mb": 2,
             "cpu_pct": null,
-            "uptime_seconds": 221,
+            "uptime_seconds": 359,
             "message": "0 active alert(s)",
-            "updated_at": "2026-11-02T16:05:27+01:00",
+            "updated_at": "2026-11-02T16:07:45+01:00",
             "alert_count": 0,
-            "last_heartbeat": "2026-11-02T16:05:27+01:00",
+            "last_heartbeat": "2026-11-02T16:07:45+01:00",
             "phase": "waiting",
             "process_alive": true
         },
@@ -529,22 +529,22 @@
             "state": "running",
             "pid": 44435,
             "started_at": "2026-11-02T17:01:48+02:00",
-            "last_execution": "2026-11-02T17:04:36+02:00",
-            "next_execution": "2026-11-02T17:05:06+02:00",
+            "last_execution": "2026-11-02T17:07:02+02:00",
+            "next_execution": "2026-11-02T17:07:32+02:00",
             "memory_mb": 6,
             "cpu_pct": null,
-            "uptime_seconds": 220,
+            "uptime_seconds": 358,
             "message": "Cache refreshed",
-            "updated_at": "2026-11-02T17:05:07+02:00",
+            "updated_at": "2026-11-02T17:07:33+02:00",
             "http_pid": null,
             "http_url": null,
-            "last_heartbeat": "2026-11-02T17:05:07+02:00",
+            "last_heartbeat": "2026-11-02T17:07:33+02:00",
             "phase": "waiting",
             "process_alive": true
         }
     ],
     "alerts": {
-        "updated_at": "2026-11-02T16:03:51+01:00",
+        "updated_at": "2026-11-02T16:05:55+01:00",
         "alert_count": 0,
         "alerts": [],
         "queue": {
@@ -555,7 +555,7 @@
     },
     "live": {
         "live_execution": {
-            "heartbeat_at": "2026-11-02T17:05:27+02:00",
+            "heartbeat_at": "2026-11-02T17:07:46+02:00",
             "sync_state": "waiting",
             "display_status": "Waiting for new records",
             "current_batch": null,
@@ -643,14 +643,14 @@
             ],
             "hie_paused": false,
             "message": "Waiting for new records",
-            "cycle_number": 2,
-            "cycle_started_at": "2026-11-02T17:04:28+02:00",
-            "updated_at": "2026-11-02T17:05:27+02:00",
+            "cycle_number": 3,
+            "cycle_started_at": "2026-11-02T17:06:34+02:00",
+            "updated_at": "2026-11-02T17:07:46+02:00",
             "step_index": 10,
             "step_total": 11,
-            "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
+            "last_cycle_seconds": 3.220000000000000195399252334027551114559173583984375,
             "cycle_had_work": true,
-            "next_cycle_in_seconds": 66
+            "next_cycle_in_seconds": 52
         },
         "workers": {
             "rhie-sync": {
@@ -659,7 +659,7 @@
                 "display_status": "Waiting for new records",
                 "percent_complete": 100,
                 "worker": "rhie-sync",
-                "heartbeat_at": "2026-11-02T17:05:27+02:00"
+                "heartbeat_at": "2026-11-02T17:07:46+02:00"
             },
             "rhie-monitor": {
                 "state": "running",
@@ -668,7 +668,7 @@
                 "alert_count": 0,
                 "failed_recent": 0,
                 "worker": "rhie-monitor",
-                "heartbeat_at": "2026-11-02T16:03:51+01:00",
+                "heartbeat_at": "2026-11-02T16:05:55+01:00",
                 "next_in_seconds": 120
             },
             "rhie-dashboard": {
@@ -676,7 +676,7 @@
                 "phase": "sleep",
                 "display_status": "Waiting for next cache refresh",
                 "worker": "rhie-dashboard",
-                "heartbeat_at": "2026-11-02T17:04:36+02:00",
+                "heartbeat_at": "2026-11-02T17:07:02+02:00",
                 "next_in_seconds": 30
             },
             "rhie-health": {
@@ -684,9 +684,9 @@
                 "phase": "sleep",
                 "display_status": "Waiting for next health check",
                 "hie_status": "slow",
-                "latency_ms": 9766.100000000000363797880709171295166015625,
+                "latency_ms": 8602.29999999999927240423858165740966796875,
                 "worker": "rhie-health",
-                "heartbeat_at": "2026-11-02T17:04:43+02:00",
+                "heartbeat_at": "2026-11-02T17:07:25+02:00",
                 "next_in_seconds": 60
             }
         },
@@ -696,94 +696,94 @@
                 "state": "running",
                 "pid": 44407,
                 "started_at": "2026-11-02T16:01:47+01:00",
-                "last_execution": "2026-11-02T17:04:30+02:00",
-                "next_execution": "2026-11-02T17:06:30+02:00",
+                "last_execution": "2026-11-02T17:06:37+02:00",
+                "next_execution": "2026-11-02T17:08:37+02:00",
                 "memory_mb": 6,
                 "cpu_pct": null,
-                "uptime_seconds": 221,
+                "uptime_seconds": 359,
                 "message": "Cycle completed",
-                "updated_at": "2026-11-02T17:05:27+02:00",
-                "last_heartbeat": "2026-11-02T17:05:27+02:00",
+                "updated_at": "2026-11-02T17:07:46+02:00",
+                "last_heartbeat": "2026-11-02T17:07:46+02:00",
                 "phase": "waiting",
-                "cycle": 2,
-                "last_cycle_seconds": 2.220000000000000195399252334027551114559173583984375,
+                "cycle": 3,
+                "last_cycle_seconds": 3.220000000000000195399252334027551114559173583984375,
                 "last_cycle_results": {
                     "patient_registry": {
                         "ok": true,
                         "skipped": false,
                         "no_work": true,
                         "exit_code": 0,
-                        "duration": 0.2099999999999999922284388276239042170345783233642578125
+                        "duration": 0.429999999999999993338661852249060757458209991455078125
                     },
                     "generate_encounters": {
                         "ok": true,
                         "skipped": false,
                         "no_work": false,
                         "exit_code": 0,
-                        "duration": 0.7199999999999999733546474089962430298328399658203125
+                        "duration": 1.0900000000000000799360577730112709105014801025390625
                     },
                     "visit_encounter": {
                         "ok": true,
                         "skipped": false,
                         "no_work": true,
                         "exit_code": 0,
-                        "duration": 0.1000000000000000055511151231257827021181583404541015625
+                        "duration": 0.11999999999999999555910790149937383830547332763671875
                     },
                     "referral_summary": {
                         "ok": true,
                         "skipped": false,
                         "no_work": true,
                         "exit_code": 0,
-                        "duration": 0.289999999999999980015985556747182272374629974365234375
+                        "duration": 0.11000000000000000055511151231257827021181583404541015625
                     },
                     "full_transfer_encounter": {
                         "ok": true,
                         "skipped": false,
                         "no_work": true,
                         "exit_code": 0,
-                        "duration": 0.190000000000000002220446049250313080847263336181640625
+                        "duration": 0.1000000000000000055511151231257827021181583404541015625
                     },
                     "complaint": {
                         "ok": true,
                         "skipped": false,
                         "no_work": true,
                         "exit_code": 0,
-                        "duration": 0.1000000000000000055511151231257827021181583404541015625
+                        "duration": 0.1700000000000000122124532708767219446599483489990234375
                     },
                     "vital_signs": {
                         "ok": true,
                         "skipped": false,
                         "no_work": true,
                         "exit_code": 0,
-                        "duration": 0.1000000000000000055511151231257827021181583404541015625
+                        "duration": 0.14000000000000001332267629550187848508358001708984375
                     },
                     "diagnosis": {
                         "ok": true,
                         "skipped": false,
                         "no_work": true,
                         "exit_code": 0,
-                        "duration": 0.11000000000000000055511151231257827021181583404541015625
+                        "duration": 0.13000000000000000444089209850062616169452667236328125
                     },
                     "lab_request": {
                         "ok": true,
                         "skipped": false,
                         "no_work": true,
                         "exit_code": 0,
-                        "duration": 0.1000000000000000055511151231257827021181583404541015625
+                        "duration": 0.11000000000000000055511151231257827021181583404541015625
                     },
                     "lab_result": {
                         "ok": true,
                         "skipped": false,
                         "no_work": true,
                         "exit_code": 0,
-                        "duration": 0.1000000000000000055511151231257827021181583404541015625
+                        "duration": 0.25
                     },
                     "medication": {
                         "ok": true,
                         "skipped": false,
                         "no_work": true,
                         "exit_code": 0,
-                        "duration": 0.11000000000000000055511151231257827021181583404541015625
+                        "duration": 0.34999999999999997779553950749686919152736663818359375
                     }
                 },
                 "process_alive": true
@@ -793,15 +793,15 @@
                 "state": "running",
                 "pid": 44411,
                 "started_at": "2026-11-02T17:01:48+02:00",
-                "last_execution": "2026-11-02T17:04:43+02:00",
-                "next_execution": "2026-11-02T17:05:43+02:00",
+                "last_execution": "2026-11-02T17:07:25+02:00",
+                "next_execution": "2026-11-02T17:08:25+02:00",
                 "memory_mb": 6,
                 "cpu_pct": null,
-                "uptime_seconds": 220,
+                "uptime_seconds": 358,
                 "message": "All probes OK",
-                "updated_at": "2026-11-02T17:05:27+02:00",
+                "updated_at": "2026-11-02T17:07:45+02:00",
                 "hie_status": "slow",
-                "last_heartbeat": "2026-11-02T17:05:27+02:00",
+                "last_heartbeat": "2026-11-02T17:07:45+02:00",
                 "phase": "waiting",
                 "process_alive": true
             },
@@ -810,15 +810,15 @@
                 "state": "running",
                 "pid": 44431,
                 "started_at": "2026-11-02T16:01:47+01:00",
-                "last_execution": "2026-11-02T16:03:51+01:00",
-                "next_execution": "2026-11-02T16:05:51+01:00",
+                "last_execution": "2026-11-02T16:05:55+01:00",
+                "next_execution": "2026-11-02T16:07:55+01:00",
                 "memory_mb": 2,
                 "cpu_pct": null,
-                "uptime_seconds": 221,
+                "uptime_seconds": 359,
                 "message": "0 active alert(s)",
-                "updated_at": "2026-11-02T16:05:27+01:00",
+                "updated_at": "2026-11-02T16:07:45+01:00",
                 "alert_count": 0,
-                "last_heartbeat": "2026-11-02T16:05:27+01:00",
+                "last_heartbeat": "2026-11-02T16:07:45+01:00",
                 "phase": "waiting",
                 "process_alive": true
             },
@@ -827,16 +827,16 @@
                 "state": "running",
                 "pid": 44435,
                 "started_at": "2026-11-02T17:01:48+02:00",
-                "last_execution": "2026-11-02T17:04:36+02:00",
-                "next_execution": "2026-11-02T17:05:06+02:00",
+                "last_execution": "2026-11-02T17:07:02+02:00",
+                "next_execution": "2026-11-02T17:07:32+02:00",
                 "memory_mb": 6,
                 "cpu_pct": null,
-                "uptime_seconds": 220,
+                "uptime_seconds": 358,
                 "message": "Cache refreshed",
-                "updated_at": "2026-11-02T17:05:07+02:00",
+                "updated_at": "2026-11-02T17:07:33+02:00",
                 "http_pid": null,
                 "http_url": null,
-                "last_heartbeat": "2026-11-02T17:05:07+02:00",
+                "last_heartbeat": "2026-11-02T17:07:33+02:00",
                 "phase": "waiting",
                 "process_alive": true
             }
@@ -906,15 +906,15 @@
             }
         },
         "meta": {
-            "generated_at": "2026-11-02T17:05:28+02:00",
-            "heartbeat_age_seconds": 1,
+            "generated_at": "2026-11-02T17:07:46+02:00",
+            "heartbeat_age_seconds": 0,
             "is_stale": false,
             "hie_paused": false,
             "poll_interval_seconds": 3
         }
     },
     "cache": {
-        "generated_at": "2026-11-02T17:05:28+02:00",
+        "generated_at": "2026-11-02T17:07:46+02:00",
         "source": "RhieDashboardCache"
     }
 }

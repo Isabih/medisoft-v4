@@ -136,7 +136,7 @@
       els.bridgeAlert.classList.remove('hidden');
       els.bridgeAlert.innerHTML = esc(
         `Transfers Dashboard has ${referrals} EMR referral(s) in this date range, but ${notStaged} are not staged as FULL_E_TRANSFER yet`
-      ) + '. If services are running, wait for rhie-sync generate (or click <strong>Run generate now</strong>), then Refresh. Use <strong>All pending</strong> to see older queued transfers.';
+      ) + '. Upload Manager only lists staged transfers. Fix the gaps below (same-day visit + diagnosis + vitals/complaint + real UPID + referral reason), then click <strong>Run generate now</strong> / wait for rhie-sync, then Refresh.';
     } else if (referrals > 0 && staged > 0 && notStaged === 0) {
       els.bridgeAlert.classList.remove('hidden');
       els.bridgeAlert.textContent = `All ${referrals} EMR referral(s) in range are staged for HIE. Queue cards below are the upload status.`;
@@ -151,19 +151,25 @@
   function renderGapReasons(why, notStaged) {
     if (!els.gapReasons) return;
     const labels = {
-      ready_to_stage: 'Ready — will stage on generate',
-      no_visit_encounter: 'Missing VISIT_ENCOUNTER (run generate / sync first)',
-      no_same_day_visit: 'No same-day clinic visit (clientts)',
-      no_same_day_diagnosis: 'No same-day diagnosis',
-      no_same_day_vitals: 'No same-day vital signs',
-      missing_upid: 'Patient not in upid_patients',
+      ready_to_stage: 'Ready — will stage on next generate',
+      no_visit_encounter: 'Missing VISIT_ENCOUNTER — run generate / sync first',
+      no_same_day_visit: 'No same-day clinic visit (clientts) — open a visit on the referral date',
+      no_same_day_diagnosis: 'No same-day diagnosis — add diagnostic before transfer can stage',
+      no_same_day_vitals: 'No same-day vitals/complaint — add vitals (and complaint) on the referral date',
+      missing_upid: 'Patient not in upid_patients — register / link UPID',
       placeholder_upid: 'Placeholder UPID (UP…) — register patient on HIE first',
-      missing_referral_reason: 'Missing referral reason',
+      missing_referral_reason: 'Missing referral reason on the transfer form',
     };
     const parts = [];
     Object.keys(labels).forEach((key) => {
       const n = Number(why[key] || 0);
       if (n > 0) parts.push(`<li><strong>${n}</strong> — ${esc(labels[key])}</li>`);
+    });
+    // Surface unknown keys from the API so new gap codes still show.
+    Object.keys(why || {}).forEach((key) => {
+      if (labels[key]) return;
+      const n = Number(why[key] || 0);
+      if (n > 0) parts.push(`<li><strong>${n}</strong> — ${esc(key)}</li>`);
     });
     if (!parts.length || notStaged <= 0) {
       els.gapReasons.classList.add('hidden');
@@ -171,7 +177,9 @@
       return;
     }
     els.gapReasons.classList.remove('hidden');
-    els.gapReasons.innerHTML = `<h3>Why not staged (${notStaged})</h3><ul>${parts.join('')}</ul>`;
+    els.gapReasons.innerHTML = `<h3>Why not staged (${notStaged})</h3>`
+      + `<p class="muted">These EMR referrals appear on Transfers Dashboard but not in the HIE queue until clinical/same-day data is complete.</p>`
+      + `<ul>${parts.join('')}</ul>`;
   }
 
   function formatWhen(iso) {
