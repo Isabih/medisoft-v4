@@ -641,10 +641,12 @@ function showButtons($id, $date)
   <tr>
     <td></td>
     <td colspan="">
-      <button class="save" onclick="updateCache(<?php echo $id; ?>,<?php echo $datez; ?>)">
+      <?php /* 11 Nov 2026: empty blue button removed
+<button class="save" onclick="updateCache(<?php echo $id; ?>,<?php echo $datez; ?>)">
         <!-- <i class="fa fa-check"></i>&emsp; -->
         <!-- <img src="../img/verified.png" width="45" height="45"> -->
       </button>&emsp;
+*/ ?>
       <?php
       $resultc = mysqli_query($con, "SELECT voucher_rssb FROM orders WHERE date = '$date' AND client_id=$id AND deleted = 0");
       while ($row_vouch = mysqli_fetch_array($resultc)) {
@@ -652,7 +654,7 @@ function showButtons($id, $date)
       }
       if ($vouch == 0) {
       ?>
-        <input type="text" id="voucher" class="" placeholder="voucher" style="height:35px;width:75px;border-radius:4px;background:white;box-shadow: inset 0 2px 4px #ccc;" value="">&emsp;
+        <input type="text" id="voucher" class="" placeholder="voucher" style="height:35px;width:75px;border-radius:4px;background:white;box-shadow: inset 0 2px 4px #ccc;" value="">
         <button style="height:35px;width:45px;border-radius:4px;background:#09d;" onclick="updateVouch(<?php echo $id; ?>,<?php echo $datez; ?>),searchPatient('<?php echo $date; ?>','PATIENT_DATE')">
           <i class="fa fa-save"></i>
         </button>
@@ -816,7 +818,7 @@ function showButtons($id, $date)
 
       ?>
       <button class="print" onclick="scrape_rssb('<?= htmlspecialchars($id) ?>','<?= htmlspecialchars($his_id) ?>','<?= $years ?>','<?= htmlspecialchars(json_encode($his_name)) ?>','<?= $his_phone_nbr ?>','<?= $date ?>','<?= htmlspecialchars(json_encode($nurse)) ?>','<?= htmlspecialchars(json_encode($med_m2)) ?>','<?= htmlspecialchars(addslashes(json_encode($diag))) ?>','<?= htmlspecialchars(json_encode($consu)) ?>','<?= htmlspecialchars(json_encode($lab)) ?>','<?= htmlspecialchars(json_encode($act)) ?>','<?= htmlspecialchars(json_encode($conso_c2)) ?>','<?= htmlspecialchars(json_encode($ref)) ?>','<?= htmlspecialchars(json_encode($hosp)) ?>','<?= htmlspecialchars(json_encode($amb_a2)) ?>');alert('RSSB Data clicked..!');">RSSB DATA</button>
-      <iframe src="../scrape_login/get_voucher.php" frameborder="0" style="background-color: #ccc;width:60px;height: 40px;border-radius:15px;"></iframe>
+      <?php /* 11 Nov 2026: grey voucher box removed: <iframe src="../scrape_login/get_voucher.php"></iframe> */ ?>
     </td>
   </tr>
   <tr>
@@ -845,10 +847,12 @@ function showButtons2($id, $date, $column)
   <tr>
     <td></td>
     <td colspan="">
-      <button class="save" onclick="updateCache(<?php echo $id; ?>,<?php echo $datez; ?>)">
+      <?php /* 11 Nov 2026: empty blue button removed
+<button class="save" onclick="updateCache(<?php echo $id; ?>,<?php echo $datez; ?>)">
         <!-- <i class="fa fa-check"></i>&emsp; -->
         <!-- <img src="../img/verified.png" width="45" height="45"> -->
       </button>&emsp;
+*/ ?>
 
       <?php
       $resultc = mysqli_query($con, "SELECT voucher_rssb FROM orders WHERE date = '$date' AND client_id=$id AND deleted=0");
@@ -857,7 +861,7 @@ function showButtons2($id, $date, $column)
       }
       if ($vouch == 0) {
       ?>
-        <input type="text" id="voucher" class="" placeholder="voucher" style="height:35px;width:75px;border-radius:4px;background:white;box-shadow: inset 0 2px 4px #ccc;" value="">&emsp;
+        <input type="text" id="voucher" class="" placeholder="voucher" style="height:35px;width:75px;border-radius:4px;background:white;box-shadow: inset 0 2px 4px #ccc;" value="">
         <button style="height:35px;width:45px;border-radius:4px;background:#09d;" onclick="updateVouch(<?php echo $id; ?>,<?php echo $datez; ?>),searchPatient('<?php echo $date; ?>','PATIENT_DATE')">
           <i class="fa fa-save"></i>
         </button>
@@ -1036,7 +1040,7 @@ function showButtons2($id, $date, $column)
 
       ?>
       <button class="print" onclick="scrape_rssb('<?= htmlspecialchars($id) ?>','<?= htmlspecialchars($his_id) ?>','<?= $years ?>','<?= htmlspecialchars(json_encode($his_name)) ?>','<?= $his_phone_nbr ?>','<?= $date ?>','<?= htmlspecialchars(json_encode($nurse)) ?>','<?= htmlspecialchars(json_encode($med_m1)) ?>','<?= htmlspecialchars(addslashes(json_encode($diag))) ?>','<?= htmlspecialchars(json_encode($consu)) ?>','<?= htmlspecialchars(json_encode($lab)) ?>','<?= htmlspecialchars(json_encode($act)) ?>','<?= htmlspecialchars(json_encode($conso_c1)) ?>','<?= htmlspecialchars(json_encode($ref)) ?>','<?= htmlspecialchars(json_encode($hosp)) ?>','<?= htmlspecialchars(json_encode($amb_a1)) ?>');alert('RSSB Data clicked..!');">RSSB DATA</button>
-      <iframe src="../scrape_login/get_voucher.php" frameborder="0" style="background-color: #ccc;width:60px;height: 40px;border-radius:15px;"></iframe>
+      <?php /* 11 Nov 2026: grey voucher box removed: <iframe src="../scrape_login/get_voucher.php"></iframe> */ ?>
 
     </td>
   </tr>
