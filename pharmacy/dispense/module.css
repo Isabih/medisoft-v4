@@ -383,3 +383,19 @@ tbody tr:hover .mini-trend .ar { opacity: .2; }
 .topbar #logoutBtn { background: #fff; color: #1B3B6F; border-color: #fff; }
 .dx-txt { display: inline-block; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; font-size: 12.5px; }
 :root { --topbar-h: 50px; }
+
+/* ---- 11 Nov 2026: smaller Dashboard (tiles, charts, spacing) ---- */
+#page-Dashboard .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 8px; }
+#page-Dashboard .kpi-card { padding: 8px 12px; min-height: 0; gap: 2px; }
+#page-Dashboard .kpi-card .kpi-ico { width: 24px; height: 24px; }
+#page-Dashboard .kpi-card .kpi-ico svg { width: 14px; height: 14px; }
+#page-Dashboard .kpi-name { font-size: 10.5px; }
+#page-Dashboard .kpi-value { font-size: 19px; line-height: 1.1; }
+#page-Dashboard .kpi-value small { font-size: 11px; }
+#page-Dashboard .kpi-desc { font-size: 11px; }
+#page-Dashboard .grid-2 { gap: 8px; margin-bottom: 8px; }
+#page-Dashboard .panel-header { padding: 8px 14px; }
+#page-Dashboard .panel-header h2 { font-size: 13px; }
+#page-Dashboard .panel-body { padding: 8px 14px 10px; }
+#page-Dashboard .tbl th, #page-Dashboard .tbl td { padding: 5px 12px; font-size: 12px; }
+#page-Dashboard .bar-row { margin: 3px 0; }

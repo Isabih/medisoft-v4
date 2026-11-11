@@ -23,7 +23,7 @@ $role = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
 $canDispense = in_array($role, ['pharmacist', 'nurse', 'accountant', 'titulaire', 'admin', 'Verification', 'manager'], true);
 $canOverride = in_array($role, ['admin', 'titulaire'], true);
 $canManage   = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
-$v = '20261111-diag2';   // cache-buster, bump after every change
+$v = '20261111-dash3';   // cache-buster, bump after every change
 /* Open one visit straight away. `client` is our own name for it; `code` and a POST body are what the old
    screens send (lib/section/inservice.php posts to pointage.php?code=..&date=.., and so does medecines1x.php),
    so the same links keep working now that they point here. */
@@ -75,6 +75,7 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
 <div class="shell">
   <aside class="sidebar">
     <div class="nav-section">Dispensing</div>
+    <div class="nav-item" data-page="Dashboard"><span class="nav-icon" data-icon="dashboard"></span><span class="nav-label">Dashboard</span></div>
     <div class="nav-item active" data-page="Queue"><span class="nav-icon" data-icon="list"></span><span class="nav-label">Queue</span><span class="nav-count hot hidden" id="navWaiting">0</span></div>
     <div class="nav-item" data-page="Dispense"><span class="nav-icon" data-icon="pill"></span><span class="nav-label">Dispense</span></div>
     <div class="nav-item" data-page="History"><span class="nav-icon" data-icon="clock"></span><span class="nav-label">History</span></div>
@@ -85,6 +86,28 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
 
   <main class="content">
 
+    <!-- ---------- Dashboard ---------- -->
+    <section class="page hidden" id="page-Dashboard">
+      <div class="page-header">
+        <div class="page-title"><h1>Dispensing dashboard</h1><p><span id="dbDateLabel">Today</span>. The day at a glance. <span class="muted" id="dbStamp">loading</span></p></div>
+        <div class="page-actions">
+          <div class="date-wrap" id="dbDateWrap"><span class="date-label">Day</span><input type="date" id="dbDate"><button type="button" id="dbToday" disabled>Today</button></div>
+          <button class="btn" data-action="refresh-dashboard"><span class="h-icon" data-icon="refresh"></span> Refresh</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="dbKpis"></div>
+      <div class="grid-2 r-charts">
+        <div class="panel"><div class="panel-header"><h2>Last 14 days</h2><span class="sub">patients diagnosed and patients with medicine</span></div><div class="panel-body" id="dbTrend"></div></div>
+        <div class="panel"><div class="panel-header"><h2>Where patients come from</h2><span class="sub">diagnosed that day, by service</span></div><div class="panel-body" id="dbSvc"></div></div>
+      </div>
+      <div class="panel" style="margin-bottom:8px"><div class="panel-header"><h2>Nurses and diagnosed patients</h2><span class="sub" id="dbStaffSub"></span></div>
+        <div class="table-wrap"><table class="tbl" id="dbStaff"><thead><tr><th>Nurse</th><th>Post</th><th class="num">Patients diagnosed</th><th class="num">Medicines ordered</th><th class="num">Units</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="grid-2 r-charts">
+        <div class="panel"><div class="panel-header"><h2>Most dispensed medicines</h2><span class="sub" id="dbTopSub"></span></div><div class="panel-body" id="dbTop"></div></div>
+        <div class="panel"><div class="panel-header"><h2>Lowest stock</h2><span class="sub" id="dbLowSub"></span></div>
+          <div class="table-wrap"><table class="tbl" id="dbLow"><thead><tr><th>Medicine</th><th class="num">In stock</th></tr></thead><tbody></tbody></table></div></div>
+      </div>
+    </section>
     <!-- ---------- Queue ---------- -->
     <section class="page" id="page-Queue">
       <div class="page-header">

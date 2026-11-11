@@ -650,6 +650,49 @@
   var rMonth = H.today().slice(0, 7), rTab = 'overview', rFrom = H.today().slice(0, 8) + '01', rTo = H.today();
   var rTables = {}, rLoaded = {};
   Nav.register('Reports', function () { loadReport(rTab); });
+
+  /* ============================================================== Dashboard */
+  var dbDate = H.today();
+  Nav.register('Dashboard', loadDashboard);
+  function loadDashboard(silent) {
+    Api.get('dashboard', { date: dbDate }, { silent: !!silent }).then(function (r) {
+      if (!r.ok) return fail(r, 'Could not load the dashboard');
+      var d = r.data, t = d.today, isToday = dbDate === H.today();
+      document.getElementById('dbDateLabel').textContent = isToday ? 'Today, ' + H.fmtDate(dbDate) : H.fmtDate(dbDate);
+      document.getElementById('dbStamp').textContent = 'updated ' + d.generated_at;
+      document.getElementById('dbKpis').innerHTML =
+        tile('--primary', 'list', 'Diagnosed', fmt(t.diagnosed) + ' <small>patients</small>', '<b>' + fmt(t.no_medicine) + '</b> with no medicine ordered') +
+        tile('--warning', 'clock', 'Waiting', fmt(t.waiting) + ' <small>patients</small>', '<b>' + fmt(t.unpaid) + '</b> still to pay at reception') +
+        tile('--success', 'check', 'Dispensed', fmt(t.dispensed) + ' <small>patients</small>', '<b>' + fmt(t.units_handed) + '</b> units handed over') +
+        tile('--purple', 'pill', 'Units ordered', fmt(t.units_ordered) + ' <small>units</small>', '<b>' + fmt(Math.max(0, t.units_ordered - t.units_handed)) + '</b> still to hand over') +
+        tile('--danger', 'alert', 'Out of stock', fmt(d.stock_out) + ' <small>medicines</small>', d.stock_out ? 'at zero or below' : 'nothing at zero');
+      var tr = d.trend || [], any = tr.some(function (x) { return x.diagnosed || x.medicine; });
+      var tb = document.getElementById('dbTrend');
+      tb.innerHTML = any ? '<div id="dbTrendChart"></div><div class="chart-legend"><span><i style="background:var(--primary)"></i> Diagnosed</span><span><i style="background:var(--success)"></i> With medicine</span></div>' : '<div class="empty-state-small"><span class="h-icon" data-icon="inbox"></span> No diagnosis or medicine in these 14 days</div>';
+      if (any) Charts.line('#dbTrendChart', { labels: tr.map(function (x) { return x.date.slice(8); }), series: [{ name: 'Diagnosed', values: tr.map(function (x) { return x.diagnosed; }) }, { name: 'With medicine', values: tr.map(function (x) { return x.medicine; }), color: getComputedStyle(document.documentElement).getPropertyValue('--success').trim() }], height: 120 });
+      var sv = document.getElementById('dbSvc');
+      sv.innerHTML = d.services.length ? '' : '<div class="empty-state-small"><span class="h-icon" data-icon="inbox"></span> Nobody diagnosed this day</div>';
+      if (d.services.length) Charts.hbars('#dbSvc', { rows: d.services.map(function (s) { return { label: s.service, value: s.patients }; }) });
+      var sf = d.staff || [], sTot = sf.reduce(function (a, x) { return a + x.patients; }, 0);
+      document.getElementById('dbStaffSub').textContent = sf.length ? sf.length + ' staff, ' + fmt(sTot) + ' diagnoses recorded' : '';
+      document.querySelector('#dbStaff tbody').innerHTML = sf.length ? sf.map(function (x) { return '<tr><td><b>' + esc(x.name) + '</b></td><td>' + (x.post ? esc(x.post) : '<span class="muted">-</span>') + '</td><td class="num"><b>' + fmt(x.patients) + '</b></td><td class="num">' + fmt(x.drug_lines) + '</td><td class="num">' + fmt(x.drug_units) + '</td></tr>'; }).join('')
+        : '<tr><td colspan="5"><div class="table-empty">' + Icons.svg('inbox') + '<span>Nobody diagnosed this day</span></div></td></tr>';
+      document.getElementById('dbTopSub').textContent = d.top.length ? 'units ordered in ' + monthLabel(d.month_label) : '';
+      var tp = document.getElementById('dbTop');
+      tp.innerHTML = d.top.length ? '' : '<div class="empty-state-small"><span class="h-icon" data-icon="inbox"></span> Nothing ordered this month</div>';
+      if (d.top.length) Charts.hbars('#dbTop', { rows: d.top.map(function (x) { return { label: x.description, value: x.qty }; }) });
+      document.getElementById('dbLowSub').textContent = d.stock_out ? fmt(d.stock_out) + ' at zero or below' : 'lowest 5 products';
+      document.querySelector('#dbLow tbody').innerHTML = d.low.length ? d.low.map(function (l) { return '<tr><td><b>' + esc(l.description) + '</b></td><td class="num' + (l.qty <= 0 ? ' text-danger bold' : '') + '">' + fmt(l.qty) + '</td></tr>'; }).join('')
+        : '<tr><td colspan="2"><div class="table-empty">' + Icons.svg('inbox') + '<span>No products</span></div></td></tr>';
+      Icons.hydrate(document.getElementById('page-Dashboard'));
+    });
+  }
+  (function () {
+    var di = document.getElementById('dbDate'); if (!di) return;
+    di.value = dbDate;
+    di.addEventListener('change', function () { if (di.value) { dbDate = di.value; document.getElementById('dbToday').disabled = dbDate === H.today(); loadDashboard(); } });
+    document.getElementById('dbToday').addEventListener('click', function () { dbDate = H.today(); di.value = dbDate; this.disabled = true; loadDashboard(); });
+  })();
   function money(v) { v = +v || 0; return v >= 1e9 ? (v / 1e9).toFixed(2) + ' B' : v >= 1e6 ? (v / 1e6).toFixed(1) + ' M' : fmt(Math.round(v)); }
   function tile(tok, icon, label, value, desc) {
     return '<div class="kpi-card kpi-rich" style="--c:var(' + tok + ')"><span class="kpi-top"><span class="kpi-ico">' + Icons.svg(icon) + '</span></span>' +
@@ -1007,6 +1050,7 @@
       if ((t = e.target.closest('[data-action]'))) {
         switch (t.dataset.action) {
           case 'refresh-queue': loadQueue(); break;
+          case 'refresh-dashboard': loadDashboard(); break;
           case 'reload-visit': if (cur) loadVisit(cur.client, cur.date); break;
           case 'print': window.print(); break;
           case 'refresh-count': loadCount(); break;
