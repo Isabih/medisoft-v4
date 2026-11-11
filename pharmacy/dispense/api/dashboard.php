@@ -73,7 +73,7 @@ $staff = [];
 foreach ($staffRows as $s) {
     $g = $drugBy[(string) $s['uid']] ?? null;
     $staff[] = ['name' => $s['fullname'] ?: ('User #' . $s['uid']), 'post' => (string) $s['post'], 'patients' => (int) $s['patients'],
-                'drug_lines' => $g ? (int) $g['lines_n'] : 0, 'drug_units' => $g ? (int) $g['units'] : 0];
+                'drug_patients' => $g ? (int) $g['pts'] : 0, 'drug_lines' => $g ? (int) $g['lines_n'] : 0, 'drug_units' => $g ? (int) $g['units'] : 0];
 }
 
 ok([

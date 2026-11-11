@@ -23,7 +23,7 @@ $role = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
 $canDispense = in_array($role, ['pharmacist', 'nurse', 'accountant', 'titulaire', 'admin', 'Verification', 'manager'], true);
 $canOverride = in_array($role, ['admin', 'titulaire'], true);
 $canManage   = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
-$v = '20261111-dash6O';   // cache-buster, bump after every change
+$v = '20261111-dash9O';   // cache-buster, bump after every change
 /* Open one visit straight away. `client` is our own name for it; `code` and a POST body are what the old
    screens send (lib/section/inservice.php posts to pointage.php?code=..&date=.., and so does medecines1x.php),
    so the same links keep working now that they point here. */
@@ -101,7 +101,7 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
         <div class="panel"><div class="panel-header"><h2>Where patients come from</h2><span class="sub">diagnosed that day, by service</span></div><div class="panel-body" id="dbSvc"></div></div>
       </div>
       <div class="panel" style="margin-bottom:8px"><div class="panel-header"><h2>Nurses and diagnosed patients</h2><span class="sub" id="dbStaffSub"></span></div>
-        <div class="table-wrap"><table class="tbl" id="dbStaff"><thead><tr><th>Nurse</th><th>Post</th><th class="num">Patients diagnosed</th><th class="num">Medicines ordered</th><th class="num">Units</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="table-wrap"><table class="tbl" id="dbStaff"><thead><tr><th>Nurse</th><th>Post</th><th class="num">Patients diagnosed</th><th class="num">Patients with medicine</th><th class="num">Medicines ordered</th><th class="num">Units</th></tr></thead><tbody></tbody></table></div></div>
     </section>
     <!-- ---------- Queue ---------- -->
     <section class="page" id="page-Queue">
