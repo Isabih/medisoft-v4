@@ -144,6 +144,13 @@ document.addEventListener("DOMContentLoaded", function () {
    * doesn't silently produce an empty dropdown if the `services` table uses
    * one spelling over the other.
    * ---------------------------------------------------------------------- */
+  /* 11 Nov 2026: besides PCIME KIDS, a patient under 5 can also be sent to Physiotherapy, Dentistry, Surgery and
+     Nutrition (matched by name, like the PCIME check). */
+  function isUnder5ExtraService(serviceName) {
+    const upper = String(serviceName || "").toUpperCase();
+    return upper.includes("PHYSIO") || upper.includes("DENTIST") || upper.includes("SURGERY") || upper.includes("NUTRITION");
+  }
+
   function isPcimeService(serviceName) {
     const upper = String(serviceName || "").toUpperCase();
     return upper.includes("PCIME") || upper.includes("PCMIE");
@@ -196,7 +203,7 @@ document.addEventListener("DOMContentLoaded", function () {
       ) {
         return;
       }
-      if (restrictToPcime && !isPcimeService(service.service)) {
+      if (restrictToPcime && !isPcimeService(service.service) && !isUnder5ExtraService(service.service)) {
         return;
       }
       optionsHtml += `<option value="${service.id}">${service.service}</option>`;
