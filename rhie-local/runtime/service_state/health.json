@@ -1,5 +1,5 @@
 {
-    "checked_at": "2026-11-02T17:06:05+02:00",
+    "checked_at": "2026-11-02T17:07:25+02:00",
     "system_health": {
         "api_reachable": {
             "status": "yellow",
@@ -29,7 +29,7 @@
         "disk_space": {
             "status": "green",
             "label": "Disk Space",
-            "value": "22.6% free (105.5 GB)"
+            "value": "22.5% free (104.7 GB)"
         },
         "memory": {
             "status": "green",
@@ -50,9 +50,9 @@
             "reachable": true,
             "authenticated": true,
             "http_status": 200,
-            "latency_ms": 10446.600000000000363797880709171295166015625,
-            "last_response_ms": 10445.27000000000043655745685100555419921875,
-            "avg_response_ms": 10445.27000000000043655745685100555419921875,
+            "latency_ms": 10554,
+            "last_response_ms": 10552.22999999999956344254314899444580078125,
+            "avg_response_ms": 10552.22999999999956344254314899444580078125,
             "connection_status": "slow",
             "curl_error": null,
             "endpoint": "https://devhie.moh.gov.rw:5000/shr/Encounter"
@@ -62,9 +62,9 @@
         "reachable": true,
         "authenticated": true,
         "http_status": 200,
-        "latency_ms": 8908.5,
-        "last_response_ms": 8907.0400000000008731149137020111083984375,
-        "avg_response_ms": 8907.0400000000008731149137020111083984375,
+        "latency_ms": 8602.29999999999927240423858165740966796875,
+        "last_response_ms": 8600.239999999999781721271574497222900390625,
+        "avg_response_ms": 8600.239999999999781721271574497222900390625,
         "connection_status": "slow",
         "curl_error": null,
         "endpoint": "https://devhie.moh.gov.rw:5000/shr/Encounter"
