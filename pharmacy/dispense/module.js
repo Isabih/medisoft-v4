@@ -42,7 +42,7 @@
   }).catch(function () {});
 
   /* ============================================================== Queue */
-  var qTable = null, qRows = [], qFilter = 'waiting', qDate = H.today(), qTimer = null;
+  var qTable = null, qRows = [], qFilter = 'diagnosed', qDate = H.today(), qTimer = null;
   Nav.register('Queue', loadQueue);
   function loadQueue(silent) {
     Api.get('queue', { date: qDate }, { silent: !!silent }).then(function (r) {
@@ -50,8 +50,9 @@
       qRows = r.data || []; var s = r.stats;
       document.getElementById('qDateLabel').textContent = qDate === H.today() ? 'Today, ' + H.fmtDate(qDate) : H.fmtDate(qDate);
       document.getElementById('qStamp').textContent = 'updated ' + r.generated_at;
-      var counts = { waiting: 0, unpaid: 0, dispensed: 0 };
-      qRows.forEach(function (x) { if (x.status === 'unpaid') { counts.unpaid++; counts.waiting++; } else counts[x.status]++; });
+      var counts = { waiting: 0, unpaid: 0, dispensed: 0, diagnosed: 0 };
+      qRows.forEach(function (x) { if (x.diagnosed) counts.diagnosed++; if (x.status === 'unpaid') { counts.unpaid++; counts.waiting++; } else if (x.status === 'waiting' || x.status === 'dispensed') counts[x.status]++; });
+      document.getElementById('pc-diagnosed').textContent = counts.diagnosed;
       document.getElementById('pc-waiting').textContent = counts.waiting; document.getElementById('pc-unpaid').textContent = counts.unpaid; document.getElementById('pc-dispensed').textContent = counts.dispensed; document.getElementById('pc-all').textContent = qRows.length;
       var nw = document.getElementById('navWaiting'); nw.textContent = s.waiting; nw.classList.toggle('hidden', !s.waiting);
       renderNextUp(s);
@@ -61,12 +62,12 @@
           rows: [], pageSize: 15, pager: '#qPager', empty: 'Nobody in this list',
           rowAttrs: function (x) { return 'data-client="' + esc(x.client_id) + '" data-date="' + esc(qDate) + '"'; },
           columns: [
-            { key: 'since', cls: 'nowrap', render: function (x) { return (x.since ? '<b>' + esc(x.since) + '</b> ' : '') + (x.status !== 'dispensed' ? waitBadge(x.wait_minutes) : ''); } },
+            { key: 'since', cls: 'nowrap', render: function (x) { return (x.since ? '<b>' + esc(x.since) + '</b> ' : '') + (x.status === 'waiting' || x.status === 'unpaid' ? waitBadge(x.wait_minutes) : ''); } },
             { key: 'name', render: function (x) { return personCell(x, true); }, search: function (x) { return x.name + ' ' + x.client_id; } },
             { key: 'insurance_label', render: function (x) { return '<span class="ins-chip' + (x.is_musa ? ' musa' : '') + '">' + esc(x.insurance_label) + '</span>'; } },
             { key: 'service', cls: 'nowrap' },
-            { key: 'lines', cls: 'num ordered', render: function (x) { var l = x.status === 'dispensed' ? x.done_lines : x.waiting_lines, u = x.status === 'dispensed' ? x.done_units : x.waiting_units; return '<b>' + fmt(l) + '</b> medicine' + (l === 1 ? '' : 's') + ' <span class="muted small">, ' + fmt(u) + ' units</span>' + (x.cons_waiting ? '<div class="muted small">plus ' + x.cons_waiting + ' consumable' + (x.cons_waiting === 1 ? '' : 's') + '</div>' : ''); } },
-            { key: 'a', cls: 'no-print', render: function (x) { return '<div class="row-actions"><button class="care-btn' + (x.status === 'dispensed' ? ' ghost' : x.status === 'unpaid' ? ' outline' : '') + '" data-open-visit="' + esc(x.client_id) + '" data-visit-date="' + esc(qDate) + '">' + (x.status === 'dispensed' ? 'View' : x.status === 'unpaid' ? 'Open' : 'Dispense') + '</button></div>'; } }
+            { key: 'lines', cls: 'num ordered', render: function (x) { if (x.status === 'nomed') return '<span class="muted small">No medicine ordered</span>'; var l = x.status === 'dispensed' ? x.done_lines : x.waiting_lines, u = x.status === 'dispensed' ? x.done_units : x.waiting_units; return '<b>' + fmt(l) + '</b> medicine' + (l === 1 ? '' : 's') + ' <span class="muted small">, ' + fmt(u) + ' units</span>' + (x.cons_waiting ? '<div class="muted small">plus ' + x.cons_waiting + ' consumable' + (x.cons_waiting === 1 ? '' : 's') + '</div>' : ''); } },
+            { key: 'a', cls: 'no-print', render: function (x) { return '<div class="row-actions"><button class="care-btn' + (x.status === 'dispensed' || x.status === 'nomed' ? ' ghost' : x.status === 'unpaid' ? ' outline' : '') + '" data-open-visit="' + esc(x.client_id) + '" data-visit-date="' + esc(qDate) + '">' + (x.status === 'dispensed' || x.status === 'nomed' ? 'View' : x.status === 'unpaid' ? 'Open' : 'Dispense') + '</button></div>'; } }
           ]
         });
         document.getElementById('qSearch').addEventListener('input', H.debounce(function (e) { qTable.search(e.target.value); }, 200));
@@ -78,7 +79,7 @@
     });
   }
   function applyQFilter() {
-    qTable.setRows(qRows.filter(function (x) { return qFilter === 'all' ? true : qFilter === 'waiting' ? x.status !== 'dispensed' : x.status === qFilter; }));
+    qTable.setRows(qRows.filter(function (x) { return qFilter === 'all' ? true : qFilter === 'diagnosed' ? !!x.diagnosed : qFilter === 'waiting' ? (x.status === 'waiting' || x.status === 'unpaid') : x.status === qFilter; }));
     kbRow(-1);
   }
   /* the one patient to serve next: waiting, paid, oldest first (unpaid ones cannot be served yet) */

@@ -361,3 +361,25 @@ tbody tr:hover .mini-trend .ar { opacity: .2; }
 .rq-waiting.none-waiting .panel-header .pill-count { background: var(--success-bg); color: var(--success); }
 .rq-waiting tbody tr { cursor: pointer; }
 #rqWaitTable td:first-child { white-space: nowrap; }
+
+/* ---- 11 Nov 2026: navy top bar (the project blue, like the Applications / care headers), slightly shorter ---- */
+.topbar { background: #1B3B6F; border-bottom: 0; min-height: 50px; padding: 6px 24px; color: #fff; }
+.topbar .logo img { height: 32px; background: #fff; border-radius: 8px; padding: 3px 8px; }
+.topbar .logo-fallback { background: #fff; color: #1B3B6F; border-radius: 8px; padding: 4px 10px; }
+.topbar .logo-divider { background: rgba(255,255,255,.25); }
+.topbar .crumbs { color: rgba(255,255,255,.75); }
+.topbar .crumbs strong { color: #fff; }
+.topbar .icon-btn, .topbar .icon-btn .h-icon { color: #fff; }
+.topbar .icon-btn:hover { background: rgba(255,255,255,.14); }
+.topbar .icon-btn.round { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28); color: #fff; }
+.topbar .icon-btn .badge-dot { background: #FFC857; color: #122C56; }
+.topbar .btn.small { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); color: #fff; }
+.topbar .btn.small:hover { background: rgba(255,255,255,.2); }
+.topbar .ctx-chip { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28); color: #fff; }
+.topbar .ctx-chip .h-icon { color: #fff; }
+.topbar .user-chip { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.28); color: #fff; }
+.topbar .user-chip .role { color: rgba(255,255,255,.7); }
+.topbar .user-chip .avatar { background: #fff; color: #1B3B6F; }
+.topbar #logoutBtn { background: #fff; color: #1B3B6F; border-color: #fff; }
+.dx-txt { display: inline-block; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; font-size: 12.5px; }
+:root { --topbar-h: 50px; }

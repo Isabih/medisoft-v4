@@ -23,7 +23,7 @@ $role = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
 $canDispense = in_array($role, ['pharmacist', 'nurse', 'accountant', 'titulaire', 'admin', 'Verification', 'manager'], true);
 $canOverride = in_array($role, ['admin', 'titulaire'], true);
 $canManage   = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
-$v = '20260928-autosync1';   // cache-buster, bump after every change
+$v = '20261111-diag2';   // cache-buster, bump after every change
 /* Open one visit straight away. `client` is our own name for it; `code` and a POST body are what the old
    screens send (lib/section/inservice.php posts to pointage.php?code=..&date=.., and so does medecines1x.php),
    so the same links keep working now that they point here. */
@@ -101,7 +101,8 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
         <div class="panel">
           <div class="panel-header"><h2>Patients</h2>
             <div class="status-tabs ml-auto" data-tabs="qFilter" id="qTabs">
-              <div class="status-tab warning active" data-value="waiting">Waiting <span class="pill-count" id="pc-waiting">0</span></div>
+              <div class="status-tab active" data-value="diagnosed">Diagnosed <span class="pill-count" id="pc-diagnosed">0</span></div>
+              <div class="status-tab warning" data-value="waiting">Waiting <span class="pill-count" id="pc-waiting">0</span></div>
               <div class="status-tab danger" data-value="unpaid">Not paid <span class="pill-count" id="pc-unpaid">0</span></div>
               <div class="status-tab success" data-value="dispensed">Dispensed <span class="pill-count" id="pc-dispensed">0</span></div>
               <div class="status-tab" data-value="all">All <span class="pill-count" id="pc-all">0</span></div>
