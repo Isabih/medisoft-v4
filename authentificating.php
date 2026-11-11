@@ -66,11 +66,13 @@ if ($username != NULL && $password != NULL) {
 
 		if ($_SESSION['post'] == 'accountant') {
 			$_SESSION['acc'] = 'accountant';
+			header("Location: reception/index.php"); // accountants and titulaires start at reception (11 Nov 2026)
+			exit;
 		}
 
 		if ($_SESSION['post'] == 'titulaire') {
 			$_SESSION['titu'] = 'titulaire';
-			header("Location: dashboard.php"); // Modify to go to the page you would like
+			header("Location: reception/index.php"); // titulaires start at reception (11 Nov 2026); old landing page: dashboard.php
 			exit;
 		}
 		if ($_SESSION['post'] == 'pharmacist') {
