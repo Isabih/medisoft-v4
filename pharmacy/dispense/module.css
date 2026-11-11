@@ -411,3 +411,4 @@ tbody tr:hover .mini-trend .ar { opacity: .2; }
 .ls-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px 18px; }
 @media (max-width: 1100px) { .ls-form { grid-template-columns: 1fr 1fr; } .ls-form .ls-med, .ls-form .ls-comment { grid-column: 1 / -1; } }
 @media (max-width: 760px) { .ls-form { grid-template-columns: 1fr; } }
+@media (max-width: 1180px) { #page-Dashboard .grid-2 > .panel[style*="grid-column"] { grid-column: auto !important; } }

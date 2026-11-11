@@ -677,13 +677,6 @@
       document.getElementById('dbStaffSub').textContent = sf.length ? sf.length + ' staff, ' + fmt(sTot) + ' diagnoses recorded' : '';
       document.querySelector('#dbStaff tbody').innerHTML = sf.length ? sf.map(function (x) { return '<tr><td><b>' + esc(x.name) + '</b></td><td>' + (x.post ? esc(x.post) : '<span class="muted">-</span>') + '</td><td class="num"><b>' + fmt(x.patients) + '</b></td><td class="num">' + fmt(x.drug_lines) + '</td><td class="num">' + fmt(x.drug_units) + '</td></tr>'; }).join('')
         : '<tr><td colspan="5"><div class="table-empty">' + Icons.svg('inbox') + '<span>Nobody diagnosed this day</span></div></td></tr>';
-      document.getElementById('dbTopSub').textContent = d.top.length ? 'units ordered in ' + monthLabel(d.month_label) : '';
-      var tp = document.getElementById('dbTop');
-      tp.innerHTML = d.top.length ? '' : '<div class="empty-state-small"><span class="h-icon" data-icon="inbox"></span> Nothing ordered this month</div>';
-      if (d.top.length) Charts.hbars('#dbTop', { rows: d.top.map(function (x) { return { label: x.description, value: x.qty }; }) });
-      document.getElementById('dbLowSub').textContent = d.stock_out ? fmt(d.stock_out) + ' at zero or below' : 'lowest 5 products';
-      document.querySelector('#dbLow tbody').innerHTML = d.low.length ? d.low.map(function (l) { return '<tr><td><b>' + esc(l.description) + '</b></td><td class="num' + (l.qty <= 0 ? ' text-danger bold' : '') + '">' + fmt(l.qty) + '</td></tr>'; }).join('')
-        : '<tr><td colspan="2"><div class="table-empty">' + Icons.svg('inbox') + '<span>No products</span></div></td></tr>';
       Icons.hydrate(document.getElementById('page-Dashboard'));
     });
   }
