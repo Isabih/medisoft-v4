@@ -10,7 +10,7 @@
   <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css">
   <link rel="stylesheet" href="kwivuza.css">
-  <script src="js/manage_kwivuza.js"></script>
+  <script src="js/manage_kwivuza.js?v=20261101"></script>
 
 </head>
 
@@ -71,4 +71,4 @@
   </div>
 </body>
 
-</html>
+</html>

@@ -105,12 +105,18 @@ function searchPatient($date, $column)
       }
 
       $per = date('F-Y', strtotime($date));
-      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders,patients WHERE orders.period = '$per'  AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
+
+      // month totals by date range: orders.period has no index (a full scan of orders on every search)
+
+      $mf = date('Y-m-01', strtotime($date));
+
+      $mt = date('Y-m-t', strtotime($date));
+      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders,patients WHERE orders.date BETWEEN '$mf' AND '$mt'  AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($rowq = mysqli_fetch_array($resmon)) {
         $mon = $rowq['num'];
       }
 
-      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders,patients WHERE orders.period = '$per' AND orders.voucher_rssb !=0 AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
+      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders,patients WHERE orders.date BETWEEN '$mf' AND '$mt' AND orders.voucher_rssb !=0 AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($rowqa = mysqli_fetch_array($resmona)) {
         $mona = $rowqa['num'];
       }
@@ -159,12 +165,18 @@ function searchPatientDate($date, $ids, $column)
       }
 
       $per = date('F-Y', strtotime($date));
-      $resmon = mysqli_query($con, "SELECT count(DISTINCT orders.client_id ) as num FROM orders,patients WHERE orders.period = '$per'  AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
+
+      // month totals by date range: orders.period has no index (a full scan of orders on every search)
+
+      $mf = date('Y-m-01', strtotime($date));
+
+      $mt = date('Y-m-t', strtotime($date));
+      $resmon = mysqli_query($con, "SELECT count(DISTINCT orders.client_id ) as num FROM orders,patients WHERE orders.date BETWEEN '$mf' AND '$mt'  AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($rowq = mysqli_fetch_array($resmon)) {
         $mon = $rowq['num'];
       }
 
-      $resmona = mysqli_query($con, "SELECT count(DISTINCT orders.client_id ) as num FROM orders,patients WHERE orders.period = '$per' AND orders.voucher_rssb !=0   AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
+      $resmona = mysqli_query($con, "SELECT count(DISTINCT orders.client_id ) as num FROM orders,patients WHERE orders.date BETWEEN '$mf' AND '$mt' AND orders.voucher_rssb !=0   AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3)");
       while ($rowqa = mysqli_fetch_array($resmona)) {
         $mona = $rowqa['num'];
       }
@@ -219,12 +231,15 @@ function searchPatientCode($id, $column)
       $dated = $row['date'];
       $vou_rssb = $row['voucher_rssb'];
       $per = date('F-Y', strtotime($dated));
-      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'  AND deleted = 0");
+      // month totals by date range: orders.period has no index (a full scan of orders on every search)
+      $mf = date('Y-m-01', strtotime($dated));
+      $mt = date('Y-m-t', strtotime($dated));
+      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date BETWEEN '$mf' AND '$mt'  AND deleted = 0");
       while ($rowq = mysqli_fetch_array($resmon)) {
         $mon = $rowq['num'];
       }
 
-      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND deleted = 0 AND voucher_rssb !=0");
+      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date BETWEEN '$mf' AND '$mt' AND deleted = 0 AND voucher_rssb !=0");
       while ($rowqa = mysqli_fetch_array($resmona)) {
         $mona = $rowqa['num'];
       }
@@ -273,12 +288,15 @@ function searchPatientCodeAndDate($id, $dat, $column)
       $dated = $row['date'];
       $vou_rssb = $row['voucher_rssb'];
       $per = date('F-Y', strtotime($dated));
-      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'   AND deleted = 0");
+      // month totals by date range: orders.period has no index (a full scan of orders on every search)
+      $mf = date('Y-m-01', strtotime($dated));
+      $mt = date('Y-m-t', strtotime($dated));
+      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date BETWEEN '$mf' AND '$mt'   AND deleted = 0");
       while ($rowq = mysqli_fetch_array($resmon)) {
         $mon = $rowq['num'];
       }
 
-      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND deleted = 0 AND voucher_rssb !=0");
+      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date BETWEEN '$mf' AND '$mt' AND deleted = 0 AND voucher_rssb !=0");
       while ($rowqa = mysqli_fetch_array($resmona)) {
         $mona = $rowqa['num'];
       }
@@ -1085,4 +1103,4 @@ function updateVouch($id, $date, $vou)
     xhttp.open("GET", "../scrape_login/sending.php?client_id=" + cid + "&id=" + id + "&age=" + age + "&name=" + name + "&telephone=" + telephone + "&date=" + date + "&nurse=" + nurse + "&med=" + med + "&diag=" + diag + "&consu=" + consu + "&lab=" + lab + "&act=" + act + "&conso=" + conso + "&ref=" + ref + "&hosp=" + hosp + "&amb=" + amb, true);
     xhttp.send();
   }
-</script>
+</script>
