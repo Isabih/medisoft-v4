@@ -23,7 +23,7 @@ $role = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
 $canDispense = in_array($role, ['pharmacist', 'nurse', 'accountant', 'titulaire', 'admin', 'Verification', 'manager'], true);
 $canOverride = in_array($role, ['admin', 'titulaire'], true);
 $canManage   = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
-$v = '20261111-dash3O';   // cache-buster, bump after every change
+$v = '20261111-dash6O';   // cache-buster, bump after every change
 /* Open one visit straight away. `client` is our own name for it; `code` and a POST body are what the old
    screens send (lib/section/inservice.php posts to pointage.php?code=..&date=.., and so does medecines1x.php),
    so the same links keep working now that they point here. */
@@ -150,7 +150,7 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
           <div class="insight">
             <h3><span class="h-icon" data-icon="search"></span> Not in the list?</h3>
             <div class="field typeahead"><input id="pSearch" placeholder="Name, patient code or insurance code" autocomplete="off"></div>
-            <div class="hint" style="margin-top:6px">Use this for a prescription from another day. You can look up any patient here.</div>
+            <div class="hint" style="margin-top:6px">Finds any patient who has a token on the day chosen above, even one without a diagnosis.</div>
             <div id="pResult"></div>
           </div>
         </aside>

@@ -26,7 +26,9 @@ $med = dq($pdo, 'SELECT client_id, SUM(CASE WHEN done <> 2 AND quantity > 0 THEN
                         SUM(quantity) AS ou
                  FROM orders WHERE date = ? AND type = \'med\' AND deleted = 0 AND item <> ? GROUP BY client_id', [$date, EXCLUDED_ITEM]);
 $waiting = 0; $unpaid = 0; $dispensed = 0; $unitsOrdered = 0; $unitsHanded = 0; $medClients = [];
+$dxSet = []; foreach (dq($pdo, 'SELECT DISTINCT client_id FROM diag_client WHERE date = ? AND deleted = 0 AND (diag_id > 0 OR diag_id_sec > 0)', [$date]) as $r0) $dxSet[(string) $r0['client_id']] = 1;   // only patients with a diagnosis count, like the queue
 foreach ($med as $m) {
+    if (!isset($dxSet[(string) $m['client_id']])) continue;
     $medClients[(string) $m['client_id']] = 1;
     $unitsOrdered += (int) $m['ou']; $unitsHanded += (int) $m['du'];
     if ((int) $m['w'] > 0) { $waiting++; if (unpaid_lines($pdo, (string) $m['client_id'], $date)) $unpaid++; }

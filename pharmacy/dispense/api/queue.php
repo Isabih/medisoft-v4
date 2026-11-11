@@ -45,6 +45,9 @@ $cons = $pdo->prepare('SELECT client_id, SUM(CASE WHEN done <> 2 AND quantity > 
 $cons->execute([$date]);
 $consBy = []; foreach ($cons->fetchAll() as $c) $consBy[(string) $c['client_id']] = $c;
 
+/* A patient with no diagnosis that day is not listed (the "Not in the list?" search on the page still finds anyone). */
+$groups = array_values(array_filter($groups, function ($g) use ($dxBy) { return isset($dxBy[(string) $g['client_id']]); }));
+
 prefetch_patients($pdo, array_column($groups, 'client_id'));   // one query for the whole list, not one per patient
 $names = service_names($pdo);
 $now = new DateTime(); $isToday = ($date === date('Y-m-d'));
