@@ -2210,3 +2210,7 @@ body.hz-acctmodal-open { overflow: hidden; }
 .hz-profile-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .hz-profile-box { width: min(1020px, 100%); height: min(780px, 100%); background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
 .hz-profile-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* 11 Nov 2026: patient ID on the same line as the name (worklist rows) */
+.hz-wl-p .hz-wl-nm { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.hz-wl-p .hz-wl-id { display: inline-block; padding: 0 7px; border-radius: 999px; background: #E4EAF4; color: #1B3B6F; font-size: 10.5px; font-weight: 700; line-height: 17px; white-space: nowrap; }

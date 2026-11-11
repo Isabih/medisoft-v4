@@ -60,7 +60,7 @@ try {
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link rel="stylesheet" href="css/hearts.css?v=127"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="css/hearts.css?v=128"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <?php if (hz_is_dental_service($service)): ?><link rel="stylesheet" href="css/dental.css?v=1"><?php endif; ?>
     <?php if (hz_is_eye_service($service)): ?><link rel="stylesheet" href="css/eye.css?v=1"><?php endif; ?>
 
@@ -177,7 +177,7 @@ try {
     </div>
 
     <script>window.HZ_WL = { service: <?= (int) $service ?>, profile: <?= json_encode($hz_wl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, hasServices: <?= count($hz_services) ? 'true' : 'false' ?> };</script>
-    <script src="js/worklist.js?v=4"></script>
+    <script src="js/worklist.js?v=7"></script>
     <?php endif; ?>
 
 </body>

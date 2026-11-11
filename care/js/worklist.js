@@ -317,9 +317,8 @@
                 }
                 return band + '<tr class="hz-wl-r' + (r.severity ? ' is-' + r.severity : '') + (r.completed ? ' is-done' : '') + '">' +
                     '<td class="hz-wl-tok">' + queueCell(r) + '</td>' +
-                    '<td class="hz-wl-p"><b>' + esc(r.name) + '</b>' +
-                        '<em>' + esc(r.upid || ('Code ' + r.client_id)) + (r.sex ? ' · ' + esc(r.sex) : '') +
-                        (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em>' + extraCell(r) + ipdCell(r) + '</td>' +
+                    '<td class="hz-wl-p"><div class="hz-wl-nm"><b>' + esc(r.name) + '</b><span class="hz-wl-id" title="Patient code">Code ' + esc(r.client_id) + '</span></div>' +
+                        '<em>' + [r.upid, r.sex, r.insurance].filter(Boolean).map(esc).join(' · ') + '</em>' + extraCell(r) + ipdCell(r) + '</td>' +
                     '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                         '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
                     '<td>' + vitalsCell(r) + '</td>' +
@@ -556,8 +555,8 @@
                    '&date=' + encodeURIComponent(r.last_visit || dateEl.value);
         return '<tr class="hz-wl-r">' +
             '<td class="hz-wl-tok">' + dash + '</td>' +
-            '<td class="hz-wl-p"><b>' + esc(r.name) + '</b><em>' +
-                esc(r.upid || ('Code ' + r.client_id)) + (r.sex ? ' · ' + esc(r.sex) : '') + '</em></td>' +
+            '<td class="hz-wl-p"><div class="hz-wl-nm"><b>' + esc(r.name) + '</b><span class="hz-wl-id" title="Patient code">Code ' + esc(r.client_id) + '</span></div><em>' +
+                [r.upid, r.sex].filter(Boolean).map(esc).join(' · ') + '</em></td>' +
             '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                 '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
             '<td class="hz-wl-lastseen" colspan="3">' + when + '</td>' +
