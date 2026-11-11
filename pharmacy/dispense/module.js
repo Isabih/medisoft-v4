@@ -1011,10 +1011,80 @@
       { key: 'comment', render: function (x) { return x.comment ? esc(x.comment) : '<span class="muted">none</span>'; }, search: function (x) { return x.comment; } },
       { key: 'qty', cls: 'num', render: function (x) { return fmt(x.qty); } },
       { key: 'unit_price', cls: 'num', render: function (x) { return fmt(x.unit_price, x.unit_price % 1 ? 2 : 0); } },
-      { key: 'value', cls: 'num', render: function (x) { return fmt(x.value); } }
+      { key: 'value', cls: 'num', render: function (x) { return fmt(x.value); } },
+      { key: 'by', render: function (x) { return x.by ? esc(x.by) : '<span class="muted">-</span>'; }, search: function (x) { return x.by; } }
     ] }).setRows(rows);
-    foot('rLossFoot', [{ html: '' }, { html: 'Total' }, { html: '' }, { html: '' }, { html: '' }, { html: '' }, { html: fmt(r.total_value), cls: 'num' }]);
+    foot('rLossFoot', [{ html: '' }, { html: 'Total' }, { html: '' }, { html: '' }, { html: '' }, { html: '' }, { html: fmt(r.total_value), cls: 'num' }, { html: '' }]);
   }
+
+  /* ---- Losses: Record losses / Losses historic ---- */
+  var lsProduct = null, lsReady = false;
+  function lsEl(id) { return document.getElementById(id); }
+  function lsShow(which) {
+    document.querySelectorAll('#rt-losses .ls-pane').forEach(function (el) { el.classList.toggle('hidden', el.id !== 'ls-' + which); });
+    if (which === 'record') lsLoadReasons(); else loadReport('losses');
+  }
+  function lsLoadReasons() {
+    if (lsReady) return;
+    Api.get('losses', { action: 'products', q: '' }, { silent: true }).then(function (r) {
+      if (!r.ok) return;
+      lsReady = true;
+      lsEl('lsReason').innerHTML = '<option value="">Select a reason</option>' + (r.reasons || []).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+    });
+  }
+  function lsUpdateSummary() {
+    var qty = parseInt(lsEl('lsQty').value, 10) || 0, box = lsEl('lsSummary');
+    if (!lsProduct || !qty) { box.innerHTML = ''; return; }
+    var after = lsProduct.counter_qty - qty, value = qty * lsProduct.unit_price;
+    box.innerHTML = '<div class="alert-box' + (after < 0 ? ' danger' : '') + '"><div><b>' + esc(lsProduct.description) + '</b>: ' + fmt(lsProduct.counter_qty) + ' at the counter now, ' +
+      (after < 0 ? '<b>not enough stock for this loss.</b>' : '<b>' + fmt(after) + '</b> after the loss') + '<span>Value lost: ' + fmt(Math.round(value)) + ' RWF</span></div></div>';
+  }
+  /* the comment box only appears when the reason is Other; any other reason is explained by itself */
+  function lsToggleComment() {
+    var other = lsEl('lsReason').value === 'Other';
+    lsEl('lsCommentWrap').classList.toggle('hidden', !other);
+    if (!other) lsEl('lsComment').value = '';
+  }
+  function lsReset() {
+    lsProduct = null;
+    ['lsProduct', 'lsProductId', 'lsQty', 'lsComment'].forEach(function (id) { lsEl(id).value = ''; });
+    lsEl('lsReason').value = ''; lsToggleComment(); lsEl('lsDate').value = H.today(); lsEl('lsDate').max = H.today();
+    lsEl('lsProductHint').textContent = 'Search a medicine to see how much is at the counter.'; lsEl('lsSummary').innerHTML = '';
+  }
+  function lsSave() {
+    var qty = parseInt(lsEl('lsQty').value, 10) || 0, reason = lsEl('lsReason').value, comment = lsEl('lsComment').value.trim();
+    if (!lsProduct) { UI.toast('Pick a medicine', 'Choose one from the list', { type: 'warning' }); lsEl('lsProduct').focus(); return; }
+    if (qty <= 0) { UI.toast('Enter the quantity lost', 'It must be greater than zero', { type: 'warning' }); lsEl('lsQty').focus(); return; }
+    if (qty > lsProduct.counter_qty) { UI.toast('Not enough stock', 'Only ' + fmt(lsProduct.counter_qty) + ' at the counter', { type: 'warning' }); return; }
+    if (!reason) { UI.toast('Choose a reason', '', { type: 'warning' }); lsEl('lsReason').focus(); return; }
+    if (reason === 'Other' && !comment) { UI.toast('Write a comment', 'Explain the loss when the reason is Other', { type: 'warning' }); lsEl('lsComment').focus(); return; }
+    var btn = lsEl('lsSave'); btn.disabled = true;
+    Api.post('losses', { product: lsProduct.prod_id, qtty: qty, date: lsEl('lsDate').value, reason: reason, comment: comment }, { action: 'record' }).then(function (r) {
+      btn.disabled = !CAN;
+      if (!r.ok) return fail(r, 'Could not record the loss');
+      UI.toast('Loss recorded', fmt(qty) + ' x ' + r.data.description + '. ' + fmt(r.data.counter_qty) + ' left at the counter.', { type: 'success', ms: 3500 });
+      lsReset();
+      delete rLoaded.losses; rLoaded.inventory = null; rLoaded.overview = null;   // the history, inventory and overview now differ
+      lsEl('lsProduct').focus();
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    lsEl('lsTabs').addEventListener('tab:change', function (e) { e.stopPropagation(); lsShow(e.detail.value); });
+    UI.typeahead(lsEl('lsProduct'), {
+      source: function (q) { return Api.get('losses', { action: 'products', q: q }, { silent: true }).then(function (r) { return (r.data || []).map(function (p) { return { code: fmt(p.counter_qty), label: p.description, p: p }; }); }); },
+      onPick: function (it) {
+        lsProduct = it.p; lsEl('lsProductId').value = it.p.prod_id;
+        lsEl('lsProductHint').innerHTML = '<b>' + esc(it.p.description) + '</b>: ' + fmt(it.p.counter_qty) + ' at the counter now. Type the quantity lost.';
+        lsEl('lsQty').focus(); lsUpdateSummary();
+      }
+    });
+    lsEl('lsProduct').addEventListener('input', function () { lsProduct = null; lsEl('lsProductId').value = ''; lsUpdateSummary(); });
+    lsEl('lsQty').addEventListener('input', lsUpdateSummary);
+    lsEl('lsReason').addEventListener('change', function () { lsToggleComment(); if (lsEl('lsReason').value === 'Other') lsEl('lsComment').focus(); });
+    lsEl('lsSave').addEventListener('click', lsSave);
+    lsEl('lsClear').addEventListener('click', lsReset);
+    lsReset(); lsLoadReasons();
+  });
   document.addEventListener('DOMContentLoaded', function () {
     var mi = document.getElementById('rMonth'); mi.value = rMonth; mi.max = rMonth;
     mi.addEventListener('change', function () { if (mi.value) { rMonth = mi.value; document.getElementById('rThisMonth').disabled = rMonth === H.today().slice(0, 7); loadReport(rTab); } });

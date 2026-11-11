@@ -399,3 +399,15 @@ tbody tr:hover .mini-trend .ar { opacity: .2; }
 #page-Dashboard .panel-body { padding: 8px 14px 10px; }
 #page-Dashboard .tbl th, #page-Dashboard .tbl td { padding: 5px 12px; font-size: 12px; }
 #page-Dashboard .bar-row { margin: 3px 0; }
+/* Losses: Record losses / Losses historic */
+.ls-tabs { margin: 0 0 14px; }
+.ls-form { display: grid; grid-template-columns: 2fr 1fr 1fr 2fr; gap: 14px 18px; align-items: start; padding: 18px 20px 6px; }
+.ls-form .ls-reason { max-width: 360px; }
+.ls-form .ls-comment.hidden { display: none; }
+.ls-form textarea { min-height: 38px; }
+.ls-form .ls-wide { grid-column: 1 / -1; }
+.ls-summary { padding: 0 20px; }
+.ls-summary:empty { display: none; }
+.ls-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px 18px; }
+@media (max-width: 1100px) { .ls-form { grid-template-columns: 1fr 1fr; } .ls-form .ls-med, .ls-form .ls-comment { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .ls-form { grid-template-columns: 1fr; } }

@@ -132,10 +132,10 @@ if ($tab === 'requisitions') {
 
 /* ------------------------------------------------------------------ losses (perte1.php) */
 if ($tab === 'losses') {
-    $r = rows($pdo, 'SELECT p.description, p.unit_price, pe.id_perte, pe.comment, pe.date, pe.prod_id, pe.qtty
-                     FROM perte pe JOIN products p ON pe.prod_id = p.prod_id ORDER BY pe.time DESC LIMIT 200');
+    $r = rows($pdo, 'SELECT p.description, p.unit_price, pe.id_perte, pe.comment, pe.date, pe.prod_id, pe.qtty, u.fullname
+                     FROM perte pe JOIN products p ON pe.prod_id = p.prod_id LEFT JOIN users u ON u.id = pe.user_id ORDER BY pe.time DESC, pe.id_perte DESC LIMIT 200');
     $total = 0; foreach ($r as $x) $total += (float) $x['unit_price'] * (int) $x['qtty'];
-    $out = array_map(function ($x) { return ['id' => (int) $x['id_perte'], 'description' => $x['description'], 'date' => $x['date'], 'comment' => (string) $x['comment'], 'qty' => (int) $x['qtty'], 'unit_price' => (float) $x['unit_price'], 'value' => round((float) $x['unit_price'] * (int) $x['qtty'])]; }, $r);
+    $out = array_map(function ($x) { return ['id' => (int) $x['id_perte'], 'description' => $x['description'], 'date' => $x['date'], 'comment' => (string) $x['comment'], 'qty' => (int) $x['qtty'], 'by' => (string) ($x['fullname'] ?? ''), 'unit_price' => (float) $x['unit_price'], 'value' => round((float) $x['unit_price'] * (int) $x['qtty'])]; }, $r);
     ok($out, ['total_value' => round($total), 'count' => count($out)]);
 }
 

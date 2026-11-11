@@ -23,7 +23,7 @@ $role = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
 $canDispense = in_array($role, ['pharmacist', 'nurse', 'accountant', 'titulaire', 'admin', 'Verification', 'manager'], true);
 $canOverride = in_array($role, ['admin', 'titulaire'], true);
 $canManage   = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
-$v = '20261111-dash3';   // cache-buster, bump after every change
+$v = '20261111-dash3L';   // cache-buster, bump after every change
 /* Open one visit straight away. `client` is our own name for it; `code` and a POST body are what the old
    screens send (lib/section/inservice.php posts to pointage.php?code=..&date=.., and so does medecines1x.php),
    so the same links keep working now that they point here. */
@@ -317,9 +317,35 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
       </div>
 
       <div class="r-tab hidden" id="rt-losses">
+        <div class="status-tabs ls-tabs" id="lsTabs">
+          <div class="status-tab active" data-value="record"><span class="h-icon" data-icon="plus"></span>Record losses</div>
+          <div class="status-tab" data-value="history"><span class="h-icon" data-icon="clock"></span>Losses historic</div>
+        </div>
+
+        <div class="panel r-panel ls-pane" id="ls-record">
+          <div class="panel-header"><h2>Record a loss</h2><span class="sub">Medicine lost at the counter (expired, damaged, missing...). The quantity is taken off the counter stock.</span></div>
+          <div class="ls-form">
+            <div class="field ls-wide ls-reason"><label for="lsReason">Reason <span class="req">*</span></label><select id="lsReason"><option value="">Select a reason</option></select></div>
+            <div class="field ls-med"><label for="lsProduct">Medicine <span class="req">*</span></label>
+              <div class="typeahead"><input id="lsProduct" placeholder="Type a medicine name, then pick it from the list" autocomplete="off"><input type="hidden" id="lsProductId"></div>
+              <div class="hint" id="lsProductHint">Search a medicine to see how much is at the counter.</div>
+            </div>
+            <div class="field"><label for="lsQty">Quantity lost <span class="req">*</span></label><input type="number" id="lsQty" min="1" inputmode="numeric" placeholder="Qty"></div>
+            <div class="field"><label for="lsDate">Date of the loss <span class="req">*</span></label><input type="date" id="lsDate"></div>
+            <div class="field ls-comment hidden" id="lsCommentWrap"><label for="lsComment">Comment <span class="req">*</span></label><textarea id="lsComment" rows="1" maxlength="250" placeholder="What happened?"></textarea></div>
+          </div>
+          <div class="ls-summary" id="lsSummary"></div>
+          <div class="ls-actions">
+            <button class="btn" id="lsClear" type="button">Clear</button>
+            <button class="btn btn-primary" id="lsSave" type="button" data-need-dispense><span class="h-icon" data-icon="check"></span> Record loss</button>
+          </div>
+        </div>
+
+        <div class="ls-pane hidden" id="ls-history">
         <div class="panel r-panel">
           <div class="toolbar"><div class="search"><span class="h-icon" data-icon="search"></span><input id="rLossSearch" placeholder="Search a medicine or comment"><button class="clear" aria-label="Clear">×</button></div><span class="result-count ml-auto" id="rLossCount"></span></div>
-          <div class="table-wrap r-scroll"><table class="tbl" id="rLossTable"><thead><tr><th>#</th><th data-sort="description" class="sortable">Medicine <span class="h-icon" data-icon="sort"></span></th><th data-sort="date" class="sortable">Date <span class="h-icon" data-icon="sort"></span></th><th>Comment</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num sortable" data-sort="value">Value (RWF) <span class="h-icon" data-icon="sort"></span></th></tr></thead><tbody></tbody><tfoot id="rLossFoot"></tfoot></table></div>
+          <div class="table-wrap r-scroll"><table class="tbl" id="rLossTable"><thead><tr><th>#</th><th data-sort="description" class="sortable">Medicine <span class="h-icon" data-icon="sort"></span></th><th data-sort="date" class="sortable">Date <span class="h-icon" data-icon="sort"></span></th><th>Comment</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num sortable" data-sort="value">Value (RWF) <span class="h-icon" data-icon="sort"></span></th><th>Recorded by</th></tr></thead><tbody></tbody><tfoot id="rLossFoot"></tfoot></table></div>
+        </div>
         </div>
       </div>
     </section>
