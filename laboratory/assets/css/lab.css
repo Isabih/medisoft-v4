@@ -418,5 +418,8 @@ a.nav-item, a.nav-item:hover { text-decoration: none; }
 .lab-row.has-panel.has-overall .lab-row-input { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lab-row.has-panel.has-overall .lab-row-input > select.lab-select { display: block; order: -1; width: 150px; flex: 0 0 auto; }
 .lab-row.has-panel.has-overall .lab-row-input > .lp-row { flex: 1 1 220px; }
-/* urinalysis: the free text box appears when the selector says Others */
-.lab-row.has-panel.has-overall.ov-others .lab-row-input > input.lab-comment { display: block; width: 220px; flex: 0 1 220px; order: 0; }
+/* 12 Nov 2026: on every panel exam: selector, the "Others" comment box and the values button */
+.lab-row.has-panel.has-overall .lab-row-input > select.lab-select { order: -2; }
+.lab-row.has-panel.has-overall .lab-row-input > input.lp-other { display: none; order: -1; flex: 1 1 170px; min-width: 130px; }
+.lab-row.has-panel.has-overall.is-other .lab-row-input > input.lp-other { display: block; }
+.lab-row.has-panel.has-overall .lab-row-input > .lp-row { order: 0; flex: 1 1 100%; }

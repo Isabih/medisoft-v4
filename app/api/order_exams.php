@@ -106,6 +106,12 @@ class OrdersAPI
 
     $result = $this->ordersModel->updateExam($examData);
 
+    if (is_array($result) && ($result['status'] ?? '') === 'locked') {
+      http_response_code(409);
+      echo json_encode(["status" => "locked", "message" => $result['message']]);
+      return;
+    }
+
     if ($result) {
       http_response_code(200);
       echo json_encode(["status" => "success", "message" => "Exam updated successfully"]);

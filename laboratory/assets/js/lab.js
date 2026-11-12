@@ -409,6 +409,45 @@
     var tag = wrap.querySelector('.lp-flag'); if (fl) { wrap.classList.add(fl === 'H' ? 'lp-high' : 'lp-low'); if (tag) tag.textContent = fl; }
     return fl;
   }
+  /* 12 Nov 2026: every panel exam keeps the Positif / Negatif / Others / Not done selector; on "Others" a
+     "Value / comment" box (like Urea) appears. Its text is the panel's Note, so it is stored in the same result
+     string as the recorded values ("WBC 6.2; Note ...") through the unchanged process.php. */
+  function syncOther(row) {
+    var sel = D.getElementById('dataResult' + row.dataset.i);
+    row.classList.toggle('is-other', !!sel && sel.value === '2');
+  }
+  function ensureOther(row, parsed) {
+    var input = row.querySelector('.lab-row-input'); if (!input) return;
+    var o = input.querySelector('.lp-other');
+    if (!o) {
+      o = D.createElement('input'); o.type = 'text'; o.className = 'lp-other'; o.placeholder = 'Value / comment'; o.autocomplete = 'off';
+      o.setAttribute('aria-label', 'Other result, value or comment'); input.appendChild(o);
+    }
+    if (D.activeElement !== o) o.value = parsed.__note || '';
+    o.disabled = global.LABORATORY_ANSWERS_LOCKED === true || row.classList.contains('is-gated') || row.classList.contains('is-rejected');
+    syncOther(row);
+  }
+  function composeFromParsed(parsed, panel, note) {
+    var parts = [];
+    panel.fields.forEach(function (f) {
+      var v = parsed[f.key]; if (v == null || v === '') return;
+      var fl = parsed.__flags[f.key] || flagFor(f, v);
+      parts.push(f.key + ' ' + v + (fl ? ' (' + fl + ')' : ''));
+    });
+    return parts.join('; ') + (note ? (parts.length ? '; ' : '') + 'Note ' + note : '');
+  }
+  var otherTimers = {};
+  D.addEventListener('input', function (e) {
+    var t = e.target; if (!t.matches || !t.matches('.lp-other')) return;
+    var row = t.closest('.lab-row'); if (!row || !row._panel) return; var i = row.dataset.i;
+    (otherTimers[i] = otherTimers[i] || debounce(function () {
+      var o = row.querySelector('.lp-other'), cm = D.getElementById('dataComment' + i); if (!o || !cm) return;
+      var text = composeFromParsed(parseComment(cm.value, row._panel), row._panel, String(o.value || '').trim().replace(/;/g, ','));
+      if (text.length > COMMENT_MAX) { toast('Too long to save', 'Shorten the comment. The result string must stay under ' + COMMENT_MAX + ' characters.', { type: 'danger', ms: 4000 }); return; }
+      cm.value = text; saveRow(i);
+    }, 700))();
+  });
+  D.addEventListener('change', function (e) { var t = e.target; if (t.matches && t.matches('[data-lab-result]')) { var rw = t.closest('.lab-row'); if (rw && rw.classList.contains('has-overall')) syncOther(rw); } });
   /* Row: replace the plain controls with value chips + a Record/Edit button */
   function renderRowSummary(row, panel) {
     var i = row.dataset.i, input = row.querySelector('.lab-row-input'); if (!input) return;
@@ -429,18 +468,9 @@
     hydrate(box);
     row.classList.add('has-panel');
     var sel = D.getElementById('dataResult' + i);
-    if (panel.overall) { row.classList.add('has-overall'); syncOverall(row); }   /* the Positif / Negatif / Others selector stays on the row (urinalysis) */
+    if (panel.overall !== false) { row.classList.add('has-overall'); ensureOther(row, parsed); }   /* the Positif / Negatif / Others selector stays on the row, with a box for Others */
     else if (sel) { sel.value = '2'; sel.dataset.v = '2'; }
   }
-  /* urinalysis: the "Value / comment" box shows only while the selector says Others, like on Urea */
-  function syncOverall(row) {
-    var s = D.getElementById('dataResult' + row.dataset.i);
-    row.classList.toggle('ov-others', !!s && s.value === '2');
-  }
-  D.addEventListener('change', function (e) {
-    var s = e.target; if (!s || !s.matches || !s.matches('select[data-lab-result]')) return;
-    var row = s.closest('.lab-row'); if (row && row.classList.contains('has-overall')) syncOverall(row);
-  });
   function initPanels(root) {
     (root || D).querySelectorAll('.lab-row').forEach(function (row) { var p = panelFor(row); if (p) { row._panel = p; renderRowSummary(row, p); } });
   }
@@ -515,7 +545,7 @@
     if (!c.base) { toast('Nothing to save', 'Enter at least one value.', { type: 'warning', ms: 2500 }); return; }
     var row = modalRow, panel = modalPanel, i = row.dataset.i;
     var cm = D.getElementById('dataComment' + i), sel = D.getElementById('dataResult' + i);
-    if (cm) cm.value = c.text; if (sel && (!panel.overall || sel.value === '')) { sel.value = '2'; sel.dataset.v = '2'; if (panel.overall) syncOverall(row); }   /* an overall result already chosen on the row is kept */
+    if (cm) cm.value = c.text; if (sel && (panel.overall === false || sel.value === '')) { sel.value = '2'; sel.dataset.v = '2'; if (panel.overall !== false) syncOther(row); }   /* an overall result already chosen on the row is kept */
     UI.closeModal(m);
     renderRowSummary(row, panel);
     saveRow(i);
