@@ -1,229 +1,211 @@
 <?php
 session_start();
-$percentage = $_SESSION['percentage'];
+$percentage = $_SESSION['percentage'] ?? 0;
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
+/* 12 Nov 2026: restyled like the other launcher pages (applications1x.php / applicationsx.php): the same
+   hearts-launcher.css shell -- navy top bar, summary strip with a search box, tiles with an icon chip, footer.
+   The reports, their links and the nurse / pharmacist quick-info frame are unchanged. */
+
+$hzl_user = isset($_SESSION['name']) ? $_SESSION['name'] : '';
+$hzl_post = isset($_SESSION['post']) ? $_SESSION['post'] : '';
+$hzl_initials = $hzl_user !== '' ? strtoupper(substr(trim($hzl_user), 0, 1)) : '?';
+if (preg_match('/\s([A-Za-z])/', trim($hzl_user), $hzl_m)) $hzl_initials .= strtoupper($hzl_m[1]);
+
+/* title => [link, description, colour, 20x20 icon path] */
+$hzl_reports = [
+    ['Generate JSON',      'registre/export.php',                                                                'Export data in JSON format',          '#334155', 'M7.4 6 3.4 10l4 4M12.6 6l4 4-4 4M11 4.6 9 15.4'],
+    ['FORMS',              $percentage == 1 ? 'fiche-ten/fiche-musax.php' : 'fiche/fiche-musax.php',            'Access patient forms and documents',  '#1D4ED8', 'M5.4 3h6l3.6 3.6V16a1 1 0 0 1-1 1H5.4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM11.2 3v3.8h3.8M7 10h6M7 13h6'],
+    ['PDF DOWNLOADS',      'fiche-musa-pdf.php',                                                                 'Download reports as PDF files',       '#B91C1C', 'M5.4 3h6l3.6 3.6V16a1 1 0 0 1-1 1H5.4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM11.2 3v3.8h3.8M10 9.4v4.4M8.2 12l1.8 1.8 1.8-1.8'],
+    ['REPORTS',            'reports_musa.php',                                                                   'View comprehensive system reports',   '#047857', 'M4 16V9M8.7 16V4M13.4 16v-5M17 16H3'],
+    ['PATIENTS SERVICES',  'manager/dashboard.php',                                                              'Patient service utilization data',    '#6D28D9', 'M6.6 3.6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8M13.4 3.6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8M3.4 16.4v-3.2a3.2 3.2 0 0 1 6.4 0v3.2M10.2 16.4v-3.2a3.2 3.2 0 0 1 6.4 0v3.2'],
+];
+
+/* a soft tint of the tile colour (same rule as applications1x.php) */
+function hzl_tint(string $hex, float $weight): string
+{
+    $hex = ltrim($hex, '#');
+    $c = [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
+    foreach ($c as &$v) $v = (int) round($v * $weight + 255 * (1 - $weight));
+    return sprintf('#%02X%02X%02X', $c[0], $c[1], $c[2]);
+}
+
+$hzl_quick = ($hzl_post === 'nurse' || $hzl_post === 'pharmacist');   // these two roles keep the quick-info frame
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 
 <head>
     <meta charset="utf-8">
-    <title>Reports & Analytics - Medisoft HCIS</title>
-    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
-    <script src="bootstrap/js/jquery.min.js"></script>
-    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reports &amp; Analytics - Medisoft</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-    <link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-    <link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="css/home.css">
-    <?php //include(__DIR__ . '/navbar.php'); 
-  ?>
-    <?php include(__DIR__ . '/lib/library.php'); ?>
+    <link rel="stylesheet" href="css/hearts-launcher.css?v=14">
+    <link rel="stylesheet" href="care/css/hearts.css?v=114"> <!-- only for .hz-acctmodal-* (the My Account popup) -->
     <?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
-    <style>
-    body {
-        margin: 0;
-        padding: 0;
-        background-image: url("img/31.jpg");
-        background-size: cover;
-        background-attachment: fixed;
-        font-family: "Arial", sans-serif;
-    }
+</head>
 
-    .modern-reports-container {
-        background: white;
-        min-height: 100vh;
-        padding: 25px;
-        margin-left: 25px;
-        margin-right: 25px;
-        border-radius: 2px;
-    }
+<body class="hzl-body">
 
-    .reports-header {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 20px;
-        padding: 2rem;
-        margin-bottom: 2rem;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    }
+    <header class="hzl-topbar">
+        <a href="applicationsx.php" class="hzl-brand">
+            <img src="img/medisoft.jpeg" alt="Medisoft" class="hzl-logo">
+        </a>
+        <div class="hzl-head-text">
+            <h1>Reports &amp; Analytics</h1>
+            <p><?= date('l, j F Y') ?></p>
+        </div>
+        <div class="hzl-spacer d-flex align-items-center justify-content-center"></div>
+        <a href="kwivuza.php" target="_blank" rel="noopener" class="hzl-btn">Kwivuza</a>
+        <a href="homex.php" class="hzl-icon-btn" title="Reception"><i class="fas fa-home"></i></a>
+        <a href="applicationsx.php" class="hzl-icon-btn" title="All applications"><i class="fas fa-qrcode"></i></a>
+        <?php if ($hzl_user !== ''): ?>
+            <a class="hzl-user" id="hzAcctBtn" href="care/myaccount.php" title="My account"
+                aria-haspopup="dialog" aria-controls="hzAcctModal">
+                <span class="hzl-avatar"><?= htmlspecialchars($hzl_initials) ?></span>
+                <span>
+                    <b><?= htmlspecialchars(substr($hzl_user, 0, 28)) ?></b>
+                    <i><?= htmlspecialchars($hzl_post) ?></i>
+                </span>
+            </a>
+        <?php endif; ?>
+        <a href="logout.php" class="hzl-btn hzl-btn-primary">Logout</a>
+    </header>
 
-    .reports-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 1.5rem;
-        margin-bottom: 2rem;
-    }
+    <main class="hzl-main">
 
-    .modern-report-card {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        padding: 1.5rem;
-        text-decoration: none;
-        color: inherit;
-        transition: all 0.3s ease;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        position: relative;
-        overflow: hidden;
-    }
+        <section class="hzl-summary">
+            <div class="hzl-sum-figure">
+                <b><?= count($hzl_reports) ?></b>
+                <span>reports and exports</span>
+            </div>
+            <div class="hzl-sum-list">
+                <span class="hzl-sum-none">Generate reports, download forms and export data.</span>
+            </div>
+            <label class="hzl-find">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="8.8" cy="8.8" r="5.4" />
+                    <path d="m12.8 12.8 4 4" />
+                </svg>
+                <input type="search" id="hzlFind" placeholder="Find a report" autocomplete="off" spellcheck="false" aria-label="Find a report">
+                <kbd id="hzlKbd">/</kbd>
+            </label>
+        </section>
 
-    .modern-report-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
-        text-decoration: none;
-        color: inherit;
-    }
+        <div class="hzl-board">
+            <section class="hzl-group" data-group="reports">
+                <div class="hzl-group-head">
+                    <h2>Reports and exports</h2>
+                    <span>Forms, PDF downloads, JSON export and service reports</span>
+                </div>
+                <div class="hzl-grid">
+                    <?php foreach ($hzl_reports as [$title, $link, $desc, $color, $icon]): ?>
+                        <a class="hzl-card"
+                            href="<?= htmlspecialchars($link) ?>"
+                            style="--c:<?= $color ?>;--c-bg:<?= hzl_tint($color, 0.06) ?>;--c-bd:<?= hzl_tint($color, 0.24) ?>"
+                            data-find="<?= htmlspecialchars(strtolower($title . ' ' . $desc)) ?>">
+                            <span class="hzl-card-top">
+                                <span class="hzl-chip"><svg class="hzl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="<?= $icon ?>" /></svg></span>
+                            </span>
+                            <span class="hzl-name"><?= htmlspecialchars($title) ?></span>
+                            <span class="hzl-desc" title="<?= htmlspecialchars($desc) ?>"><?= htmlspecialchars($desc) ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </section>
 
-    .modern-report-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: linear-gradient(90deg, #FF6B6B, #4ECDC4);
-    }
-
-    .report-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 1rem;
-        color: white;
-        font-size: 1.5rem;
-    }
-
-    .report-title {
-        font-size: 1.1rem;
-        font-weight: 600;
-        color: #2d3748;
-        margin-bottom: 0.5rem;
-    }
-
-    .report-description {
-        font-size: 0.9rem;
-        color: #718096;
-        line-height: 1.4;
-    }
-
-    .sidebar-panel {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        padding: 1.5rem;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        height: fit-content;
-    }
-
-    @media (max-width: 768px) {
-        .reports-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .modern-reports-container {
-            padding: 25px 15px;
-        }
-    }
-
-    @media (min-width: 769px) and (max-width: 1024px) {
-        .reports-grid {
-            grid-template-columns: repeat(3, 1fr);
-        }
-    }
-    </style>
-
-    <div class="modern-reports-container">
-        <!-- <div class="container-fluid"> -->
-        <div class="reports-header text-center">
-
-            <?php
-      require __DIR__ . "/php/header.php";
-      createHeaderApp('home', 'Reports & Analytics', 'Generate reports and export data');
-      ?>
+            <?php if ($hzl_quick): ?>
+                <section class="hzl-group" data-group="quick">
+                    <div class="hzl-group-head">
+                        <h2>Quick info</h2>
+                    </div>
+                    <div style="border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; background: #fff;">
+                        <iframe src="iframe.php" title="Quick info" style="width: 100%; height: 400px; border: none;"></iframe>
+                    </div>
+                </section>
+            <?php endif; ?>
         </div>
 
-        <div class="row">
-            <div class="col-lg-3">
-                <div class="sidebar-panel">
-                    <h5 class="mb-3" style="color: #2d3748;">Quick Info</h5>
-                    <?php
-          if ($_SESSION['post'] == 'nurse' || $_SESSION['post'] == 'pharmacist') {
-            echo '<div style="border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">';
-            echo '<iframe src="iframe.php" style="width: 100%; height: 400px; border: none;"></iframe>';
-            echo '</div>';
-          } else {
-            echo '<div class="text-center p-4">';
-            echo '<i class="fas fa-chart-line" style="font-size: 3rem; color: #FF6B6B; margin-bottom: 1rem;"></i>';
-            echo '<h6 style="color: #2d3748;">Reports Center</h6>';
-            echo '<p class="text-muted small">Data Analytics & Exports</p>';
-            echo '</div>';
-          }
-          ?>
+        <p class="hzl-nomatch" id="hzlNoMatch" hidden>No report matches that.</p>
+
+    </main>
+
+    <footer class="hzl-foot">
+        <span class="hzl-foot-brand">Medisoft &middot; Reports &amp; Analytics</span>
+        <span class="hzl-foot-meta"><b><?= count($hzl_reports) ?></b> reports</span>
+    </footer>
+
+    <script>
+        (function() {
+            'use strict';
+            /* Filter the tiles as you type (a view filter only). */
+            var find = document.getElementById('hzlFind');
+            var kbd = document.getElementById('hzlKbd');
+            var none = document.getElementById('hzlNoMatch');
+            if (!find) return;
+            var cards = [].slice.call(document.querySelectorAll('.hzl-card'));
+            var groups = [].slice.call(document.querySelectorAll('.hzl-group[data-group="reports"]'));
+
+            function apply() {
+                var q = find.value.trim().toLowerCase();
+                kbd.hidden = !!q;
+                var shown = 0;
+                cards.forEach(function(c) {
+                    var hit = !q || c.dataset.find.indexOf(q) > -1;
+                    c.hidden = !hit;
+                    if (hit) shown++;
+                });
+                groups.forEach(function(g) {
+                    g.hidden = !g.querySelector('.hzl-card:not([hidden])');
+                });
+                none.hidden = shown > 0;
+            }
+            find.addEventListener('input', apply);
+            find.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    find.value = '';
+                    apply();
+                    return;
+                }
+                if (e.key === 'Enter') {
+                    var first = document.querySelector('.hzl-card:not([hidden])');
+                    if (first) window.location.href = first.href;
+                }
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+                var t = e.target,
+                    tag = t && t.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                e.preventDefault();
+                find.focus();
+                find.select();
+            });
+        })();
+    </script>
+
+    <!-- "My Account" popup: the same markup and script as applications1x.php, so the user badge opens the safe
+         session-scoped profile instead of the old userprofile.php link. -->
+    <div class="hz-acctmodal" id="hzAcctModal" hidden>
+        <div class="hz-acctmodal-box" role="dialog" aria-modal="true" aria-labelledby="hzAcctModalTitle">
+            <div class="hz-acctmodal-head">
+                <div>
+                    <h2 id="hzAcctModalTitle">My Account</h2>
+                    <p class="hz-acctmodal-sub">Profile, password and security questions.</p>
                 </div>
+                <button type="button" class="hz-acctmodal-x" data-acct-close aria-label="Close">&times;</button>
             </div>
-
-            <div class="col-lg-9">
-                <div class="reports-grid">
-                    <?php
-          function modern_report_card($title, $icon, $link, $description = '')
-          {
-            echo '<a href="' . $link . '" class="modern-report-card">';
-            echo '<div class="report-icon"><i class="fas fa-' . get_report_icon_class($title) . '"></i></div>';
-            echo '<div class="report-title">' . $title . '</div>';
-            echo '<div class="report-description">' . ($description ?: get_report_description($title)) . '</div>';
-            echo '</a>';
-          }
-
-          function get_report_icon_class($title)
-          {
-            $icons = [
-              'Generate JSON' => 'code',
-              'FORMS' => 'file-alt',
-              'PDF DOWNLOADS' => 'file-pdf',
-              'REPORTS' => 'chart-bar',
-              'PATIENTS SERVICES' => 'users'
-            ];
-            return $icons[$title] ?? 'file';
-          }
-
-          function get_report_description($title)
-          {
-            $descriptions = [
-              'Generate JSON' => 'Export data in JSON format',
-              'FORMS' => 'Access patient forms and documents',
-              'PDF DOWNLOADS' => 'Download reports as PDF files',
-              'REPORTS' => 'View comprehensive system reports',
-              'PATIENTS SERVICES' => 'Patient service utilization data'
-            ];
-            return $descriptions[$title] ?? 'Report generation tool';
-          }
-
-          modern_report_card('Generate JSON', 'img/json.png', 'registre/export.php');
-
-          if ($percentage == 1) {
-            modern_report_card('FORMS', 'img/report.jpg', 'fiche-ten/fiche-musax.php');
-          } else {
-            modern_report_card('FORMS', 'img/report.jpg', 'fiche/fiche-musax.php');
-          }
-
-          modern_report_card('PDF DOWNLOADS', 'img/pdf1.png', 'fiche-musa-pdf.php');
-          modern_report_card('REPORTS', 'img/report3.png', 'reports_musa.php');
-          modern_report_card('PATIENTS SERVICES', 'img/report3.png', 'manager/dashboard.php');
-          // modern_report_card('PATIENTS SERVICES', 'img/report3.png', 'user_service_display.php');
-          ?>
-                </div>
+            <div class="hz-acctmodal-body">
+                <div class="hz-acctmodal-msg" id="hzAcctMsg">Loading your account&hellip;</div>
+                <iframe id="hzAcctFrame" title="My Account" src="about:blank"></iframe>
             </div>
         </div>
-        <!-- </div> -->
     </div>
-    <?php include(__DIR__ . '/foot.php'); ?>
+    <script src="care/js/account-modal.js?v=1"></script>
+</body>
+
+</html>

@@ -75,15 +75,18 @@ $name = $_SESSION['name'];
             margin-right: 10px;
         }
 
+        /* 12 Nov 2026: the project navy instead of the red-to-teal gradient */
+        .sidebar h5 { color: #1B3B6F; font-weight: 700; letter-spacing: .02em; }
+
         .sidebar a:hover {
-            background: rgba(255, 107, 107, 0.1);
-            color: #FF6B6B;
+            background: #E4EAF4;
+            color: #1B3B6F;
         }
 
         .sidebar a.active {
-            background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+            background: #1B3B6F;
             color: white;
-            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+            box-shadow: 0 4px 12px rgba(27, 59, 111, 0.28);
         }
     </style>
 </head>
@@ -122,6 +125,15 @@ $name = $_SESSION['name'];
                 <i class="bi bi-database"></i> RSSB DATA
             </a>
 
+            <!-- 2026-09-30: patient signatures for a selected day (signatures_musa.php) -->
+            <a href="#" onclick="loadPage('signatures_musa.php', this)">
+                <i class="bi bi-pen"></i> Signatures
+            </a>
+
+            <a href="#" onclick="loadPage('update_nurses.php', this)">
+                <i class="bi bi-person-gear"></i> Update Nurses
+            </a>
+
         </div>
 
         <!-- RIGHT CONTENT -->
@@ -154,4 +166,4 @@ function loadPage(url, element) {
 </script>
 
 </body>
-</html>
+</html>
