@@ -88,6 +88,13 @@ $name = $_SESSION['name'];
             color: white;
             box-shadow: 0 4px 12px rgba(27, 59, 111, 0.28);
         }
+
+        /* 12 Nov 2026: the whole left panel in the project navy (white text, translucent hover / active), like the Settings and Billing sidebars */
+        .sidebar { background: linear-gradient(180deg, #1B3B6F 0%, #122C56 100%); backdrop-filter: none; box-shadow: 0 6px 20px rgba(18, 44, 86, 0.28); }
+        .sidebar h5 { color: #fff; }
+        .sidebar a { color: rgba(255, 255, 255, 0.82); }
+        .sidebar a:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+        .sidebar a.active { background: rgba(255, 255, 255, 0.20); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 #FFC857; }
     </style>
 </head>
 
