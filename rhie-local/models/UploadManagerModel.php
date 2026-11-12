@@ -602,7 +602,7 @@ final class UploadManagerModel
             'placeholder_upid' => 'Placeholder UPID (UP…) — register patient on HIE first',
             'missing_referral_reason' => 'Missing referral reason on the transfer form',
             'no_same_day_visit' => 'No same-day clinic visit (clientts) — open a visit on the referral date',
-            'no_visit_encounter' => 'Missing VISIT_ENCOUNTER — run generate / sync first',
+            'no_visit_encounter' => 'Missing VISIT_ENCOUNTER — Start / restart all services, then Run generate now',
             'no_same_day_diagnosis' => 'No same-day diagnosis — add diagnostic before transfer can stage',
             'no_same_day_vitals' => 'No same-day vitals/complaint — add vitals (and complaint) on the referral date',
             'ready_to_stage' => 'Clinical data ready — click Run generate now / wait for rhie-sync',

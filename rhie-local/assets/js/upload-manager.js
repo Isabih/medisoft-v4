@@ -289,7 +289,9 @@
         <div class="muted">${esc(svc.message || '')}</div>
       </div>`;
     }).join('') || '<div class="muted">No service status yet</div>')
-      + `<div class="muted" style="margin-top:6px">${aliveCount}/${services.length || 4} services running — transfer needs rhie-sync at minimum</div>`;
+      + (aliveCount === 0
+        ? `<div class="um-alert um-alert-warn" style="margin-top:8px">All RHIE services are STOPPED — Not staged rows stay on “Missing VISIT_ENCOUNTER” until you click <strong>Start / restart all services</strong>, then <strong>Run generate now</strong>.</div>`
+        : `<div class="muted" style="margin-top:6px">${aliveCount}/${services.length || 4} services running — transfer needs rhie-sync at minimum</div>`);
   }
 
   function todayYmd() {
