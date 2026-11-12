@@ -229,7 +229,10 @@ body {
 .status-chip.pending { background: rgba(37,99,235,.2); color: #93c5fd; }
 .status-chip.error { background: rgba(220,38,38,.2); color: #fca5a5; }
 .status-chip.needs-resync { background: rgba(194,65,12,.25); color: #fdba74; }
+.status-chip.not-staged { background: rgba(234,179,8,.22); color: #fde68a; }
 .status-chip.other { background: rgba(148,163,184,.2); color: #cbd5e1; }
+.um-row-unstaged td { background: rgba(234,179,8,.06); }
+.um-row-unstaged .cause { color: #fbbf24; font-weight: 500; }
 
 .um-modal {
   position: fixed; inset: 0; background: rgba(0,0,0,.65); display: flex;

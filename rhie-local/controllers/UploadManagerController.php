@@ -100,7 +100,28 @@ final class UploadManagerController
 
         $limit = max(1, min(100, $limit));
         $offset = max(0, $offset);
-        $items = $this->model->listTransfers($filters, $limit, $offset);
+        $status = strtolower(trim((string) ($filters['status'] ?? '')));
+
+        $unstaged = [];
+        if ($status === '' || $status === 'not_staged') {
+            // Show Dashboard referrals that never staged, with per-row gap reasons.
+            if ($offset === 0 || $status === 'not_staged') {
+                $unstaged = $this->model->listUnstagedReferrals($filters, $status === 'not_staged' ? $limit : 100);
+            }
+        }
+
+        if ($status === 'not_staged') {
+            $items = $unstaged;
+            $total = count($unstaged);
+        } else {
+            $items = $this->model->listTransfers($filters, $limit, $offset);
+            if ($unstaged !== []) {
+                $items = array_merge($unstaged, $items);
+            }
+            $summaryForTotal = $this->model->getSummaryCounts($from, $to);
+            $total = (int) ($summaryForTotal['total'] ?? 0);
+        }
+
         $summary = $this->model->getSummaryCounts($from, $to);
         $wantBridge = !empty($filters['include_bridge']);
         $bridge = $wantBridge
@@ -118,11 +139,12 @@ final class UploadManagerController
             'items' => $items,
             'summary' => $summary,
             'referral_bridge' => $bridge,
-            'total' => (int) ($summary['total'] ?? 0),
+            'unstaged_count' => count($unstaged),
+            'total' => $total,
             'limit' => $limit,
             'offset' => $offset,
             'page' => (int) floor($offset / max(1, $limit)) + 1,
-            'pages' => max(1, (int) ceil(((int) ($summary['total'] ?? 0)) / max(1, $limit))),
+            'pages' => max(1, (int) ceil($total / max(1, $limit))),
             'filters' => [
                 'from' => $filters['from'] ?? '',
                 'to' => $filters['to'] ?? '',

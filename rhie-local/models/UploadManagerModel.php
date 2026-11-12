@@ -473,6 +473,144 @@ final class UploadManagerModel
     }
 
     /**
+     * EMR referrals that appear on Transfers Dashboard but are not FULL_E_TRANSFER yet,
+     * with the first failing staging gate (same order as generate).
+     *
+     * @param array<string, mixed> $filters
+     * @return list<array<string, mixed>>
+     */
+    public function listUnstagedReferrals(array $filters = [], int $limit = 100): array
+    {
+        $limit = max(1, min(200, $limit));
+        $from = trim((string) ($filters['from'] ?? ''));
+        $to = trim((string) ($filters['to'] ?? ''));
+        if ($from === '') {
+            $from = date('Y-m-d');
+        }
+        if ($to === '') {
+            $to = date('Y-m-d');
+        }
+        $toExclusive = date('Y-m-d', strtotime($to . ' +1 day'));
+
+        $hasTransferId = $this->columnExists('referral', 'transfer_id');
+        $transferIdCol = $hasTransferId
+            ? 'r.transfer_id'
+            : "'' AS transfer_id";
+
+        $diagDeleted = $this->columnExists('diag_client', 'deleted')
+            ? 'AND dc.deleted = 0'
+            : '';
+
+        $params = [
+            ':from_date' => $from . ' 00:00:00',
+            ':to_exclusive' => $toExclusive . ' 00:00:00',
+        ];
+        $qSql = '';
+        if (!empty($filters['q'])) {
+            $transferQ = $hasTransferId ? ' OR r.transfer_id LIKE :q' : '';
+            $qSql = " AND (up.upid LIKE :q OR p.beneficiary LIKE :q{$transferQ} OR CAST(r.id AS CHAR) LIKE :q)";
+            $params[':q'] = '%' . $filters['q'] . '%';
+        }
+
+        $sql = "SELECT
+                    r.id AS referral_id,
+                    r.client_id,
+                    DATE(r.referral_date) AS visit_date,
+                    r.referral_date,
+                    {$transferIdCol},
+                    up.upid,
+                    up.status AS upid_status,
+                    p.beneficiary AS patient_name,
+                    CASE
+                        WHEN up.upid IS NULL OR TRIM(up.upid) = '' THEN 'missing_upid'
+                        WHEN up.upid LIKE 'UP%' THEN 'placeholder_upid'
+                        WHEN r.referral_reason_id IS NULL OR TRIM(CAST(r.referral_reason_id AS CHAR)) = '' THEN 'missing_referral_reason'
+                        WHEN NOT EXISTS (
+                            SELECT 1 FROM clientts c
+                            WHERE c.client_id = r.client_id AND DATE(c.date) = DATE(r.referral_date)
+                        ) THEN 'no_same_day_visit'
+                        WHEN NOT EXISTS (
+                            SELECT 1 FROM encounter_main ve
+                            WHERE ve.client_id = r.client_id
+                              AND ve.type = 'VISIT_ENCOUNTER'
+                              AND ve.date = DATE(r.referral_date)
+                        ) THEN 'no_visit_encounter'
+                        WHEN NOT EXISTS (
+                            SELECT 1 FROM diag_client dc
+                            INNER JOIN diags d ON d.id = dc.diag_id
+                            WHERE dc.client_id = r.client_id
+                              AND DATE(dc.date) = DATE(r.referral_date)
+                              {$diagDeleted}
+                              AND dc.diag_id > 0
+                              AND d.english IS NOT NULL
+                              AND TRIM(d.english) != ''
+                        ) THEN 'no_same_day_diagnosis'
+                        WHEN NOT EXISTS (
+                            SELECT 1 FROM vital_sign vs
+                            WHERE vs.patient_id = r.client_id
+                              AND DATE(vs.date) = DATE(r.referral_date)
+                              AND vs.vital_id IN (2, 3, 5, 8, 9, 11, 12, 20, 27, 29, 30)
+                        ) THEN 'no_same_day_vitals'
+                        ELSE 'ready_to_stage'
+                    END AS gap_code
+                FROM referral r
+                LEFT JOIN upid_patients up ON up.patient_id = r.client_id
+                LEFT JOIN patients p ON p.patient_id = r.client_id
+                WHERE r.deleted = 0
+                  AND r.referral_date >= :from_date
+                  AND r.referral_date < :to_exclusive
+                  AND NOT EXISTS (
+                      SELECT 1 FROM encounter_main ft
+                      WHERE ft.client_id = r.client_id
+                        AND ft.date = DATE(r.referral_date)
+                        AND ft.type = 'FULL_E_TRANSFER'
+                  )
+                  {$qSql}
+                ORDER BY r.referral_date DESC, r.id DESC
+                LIMIT {$limit}";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        foreach ($rows as &$row) {
+            $gap = (string) ($row['gap_code'] ?? 'no_encounter');
+            $row['row_kind'] = 'unstaged_referral';
+            $row['encount_id'] = 'unstaged:' . (int) ($row['referral_id'] ?? 0);
+            $row['rhie_status'] = null;
+            $row['rhie_needs_resync'] = 0;
+            $row['status_label'] = 'Not staged';
+            $row['gap_code'] = $gap;
+            $row['cause'] = $this->gapCauseLabel($gap);
+            $row['upload_minutes'] = null;
+            $row['upload_duration_label'] = '—';
+            $row['upload_duration_state'] = 'waiting';
+            $row['rhie_last_sync_action'] = null;
+            $row['rhie_last_http_status'] = null;
+            $row['parent_visit_id'] = null;
+            $row['visit_rhie_status'] = null;
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    public function gapCauseLabel(string $gapCode): string
+    {
+        return match ($gapCode) {
+            'missing_upid' => 'Patient not in upid_patients — register / link UPID',
+            'placeholder_upid' => 'Placeholder UPID (UP…) — register patient on HIE first',
+            'missing_referral_reason' => 'Missing referral reason on the transfer form',
+            'no_same_day_visit' => 'No same-day clinic visit (clientts) — open a visit on the referral date',
+            'no_visit_encounter' => 'Missing VISIT_ENCOUNTER — run generate / sync first',
+            'no_same_day_diagnosis' => 'No same-day diagnosis — add diagnostic before transfer can stage',
+            'no_same_day_vitals' => 'No same-day vitals/complaint — add vitals (and complaint) on the referral date',
+            'ready_to_stage' => 'Clinical data ready — click Run generate now / wait for rhie-sync',
+            default => 'Not staged for HIE yet — check visit, diagnosis, vitals, UPID',
+        };
+    }
+
+    /**
      * Bridge EMR referrals (Transfers Dashboard) vs staged FULL_E_TRANSFER (this page).
      *
      * @return array{referrals:int,staged:int,not_staged:int,from:?string,to:?string,why_not_staged?:array<string,int>}
