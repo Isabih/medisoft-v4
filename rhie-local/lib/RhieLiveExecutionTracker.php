@@ -375,7 +375,7 @@ final class RhieLiveExecutionTracker
     private function writeJson(string $path, array $data): void
     {
         file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
-        if (class_exists('RhieServiceStatus')) {
+        if (class_exists('RhieServiceStatus') && method_exists('RhieServiceStatus', 'shareWithWeb')) {
             RhieServiceStatus::shareWithWeb($path);
         } else {
             @chmod($path, 0644);
@@ -387,7 +387,7 @@ final class RhieLiveExecutionTracker
         if (!is_dir($this->config['state_dir'])) {
             mkdir($this->config['state_dir'], 0755, true);
         }
-        if (class_exists('RhieServiceStatus')) {
+        if (class_exists('RhieServiceStatus') && method_exists('RhieServiceStatus', 'shareWithWeb')) {
             RhieServiceStatus::shareWithWeb($this->config['state_dir']);
         } else {
             @chmod($this->config['state_dir'], 0755);

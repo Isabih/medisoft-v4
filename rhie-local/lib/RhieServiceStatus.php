@@ -35,6 +35,7 @@ final class RhieServiceStatus
             'updated_at' => date('c'),
         ]);
         file_put_contents($path, json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        self::shareWithWeb($path);
     }
 
     /**
@@ -137,6 +138,21 @@ final class RhieServiceStatus
     private function pathFor(string $serviceName): string
     {
         return rtrim($this->config['state_dir'], '/') . '/' . $serviceName . '.json';
+    }
+
+    /**
+     * Make status/live JSON readable by Apache after daemon writes (umask 0022 → 0644/0755).
+     */
+    public static function shareWithWeb(string $path): void
+    {
+        if ($path === '' || !file_exists($path)) {
+            return;
+        }
+        if (is_dir($path)) {
+            @chmod($path, 0755);
+            return;
+        }
+        @chmod($path, 0644);
     }
 
     private function pidAlive(int $pid): bool
