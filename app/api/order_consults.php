@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/reception_guard.php';   // 12 Nov 2026: reception cannot delete consultation items
 require_once __DIR__ . '/../models/Orders.php';
 
 header("Content-Type: application/json");

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/reception_guard.php';   // 12 Nov 2026: reception cannot delete consultation items
 /* A JSON API must not print PHP warnings: on a newer PHP (Ubuntu) one stray notice in front of the JSON makes the
    browser fail to read the answer even though the order was saved ("Failed to submit drug order"). Log them instead. */
 ini_set('display_errors', 0);

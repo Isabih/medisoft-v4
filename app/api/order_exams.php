@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/reception_guard.php';   // 12 Nov 2026: reception cannot delete consultation items
 ini_set('display_errors', 0);   // a JSON API must not print warnings into its answer; they go to the error log
 ini_set('log_errors', 1);
 ini_set('display_startup_errors', 0);
