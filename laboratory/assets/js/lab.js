@@ -428,8 +428,19 @@
       + '<span class="h-icon" data-icon="' + (total ? 'edit' : 'plus') + '"></span> ' + (total ? 'Edit' : 'Record values') + '</button>';
     hydrate(box);
     row.classList.add('has-panel');
-    var sel = D.getElementById('dataResult' + i); if (sel) { sel.value = '2'; sel.dataset.v = '2'; }
+    var sel = D.getElementById('dataResult' + i);
+    if (panel.overall) { row.classList.add('has-overall'); syncOverall(row); }   /* the Positif / Negatif / Others selector stays on the row (urinalysis) */
+    else if (sel) { sel.value = '2'; sel.dataset.v = '2'; }
   }
+  /* urinalysis: the "Value / comment" box shows only while the selector says Others, like on Urea */
+  function syncOverall(row) {
+    var s = D.getElementById('dataResult' + row.dataset.i);
+    row.classList.toggle('ov-others', !!s && s.value === '2');
+  }
+  D.addEventListener('change', function (e) {
+    var s = e.target; if (!s || !s.matches || !s.matches('select[data-lab-result]')) return;
+    var row = s.closest('.lab-row'); if (row && row.classList.contains('has-overall')) syncOverall(row);
+  });
   function initPanels(root) {
     (root || D).querySelectorAll('.lab-row').forEach(function (row) { var p = panelFor(row); if (p) { row._panel = p; renderRowSummary(row, p); } });
   }
@@ -504,7 +515,7 @@
     if (!c.base) { toast('Nothing to save', 'Enter at least one value.', { type: 'warning', ms: 2500 }); return; }
     var row = modalRow, panel = modalPanel, i = row.dataset.i;
     var cm = D.getElementById('dataComment' + i), sel = D.getElementById('dataResult' + i);
-    if (cm) cm.value = c.text; if (sel) { sel.value = '2'; sel.dataset.v = '2'; }
+    if (cm) cm.value = c.text; if (sel && (!panel.overall || sel.value === '')) { sel.value = '2'; sel.dataset.v = '2'; if (panel.overall) syncOverall(row); }   /* an overall result already chosen on the row is kept */
     UI.closeModal(m);
     renderRowSummary(row, panel);
     saveRow(i);

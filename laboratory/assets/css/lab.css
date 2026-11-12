@@ -414,3 +414,9 @@ a.nav-item, a.nav-item:hover { text-decoration: none; }
 .lab-patient .header-meta .mt b { font-size: 13px; }
 .lab-patient .header-meta .mt-address { flex: 1 1 230px; margin: 0; min-width: 0; }
 .lab-patient .header-meta .mt-address b { white-space: normal; }
+/* 12 Nov 2026: panel exams that keep the overall result selector (urinalysis): selector + values button on one row */
+.lab-row.has-panel.has-overall .lab-row-input { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lab-row.has-panel.has-overall .lab-row-input > select.lab-select { display: block; order: -1; width: 150px; flex: 0 0 auto; }
+.lab-row.has-panel.has-overall .lab-row-input > .lp-row { flex: 1 1 220px; }
+/* urinalysis: the free text box appears when the selector says Others */
+.lab-row.has-panel.has-overall.ov-others .lab-row-input > input.lab-comment { display: block; width: 220px; flex: 0 1 220px; order: 0; }
