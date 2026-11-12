@@ -46,6 +46,9 @@ clear_locks_and_pids() {
   mkdir -p "${LOCK_DIR}" "${STATE_DIR}"
   rm -f "${LOCK_DIR}"/*.lock "${LOCK_DIR}"/*.service.lock 2>/dev/null || true
   rm -f "${STATE_DIR}"/*.pid 2>/dev/null || true
+  # Runtime fallback locks (when logs/ is not writable)
+  rm -f "${RHIE_ROOT}/runtime/locks"/*.lock "${RHIE_ROOT}/runtime/locks"/*.service.lock 2>/dev/null || true
+  rm -f "${RHIE_ROOT}/runtime/service_state"/*.pid 2>/dev/null || true
   # Legacy /tmp locks from older RHIE_LOCK_DIR=/tmp
   rm -f /tmp/rhie-*.service.lock /tmp/rhie_*.lock 2>/dev/null || true
   rm -f "${TMPDIR:-/tmp}"/rhie-*.service.lock "${TMPDIR:-/tmp}"/rhie_*.lock 2>/dev/null || true

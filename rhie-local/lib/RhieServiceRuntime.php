@@ -16,6 +16,8 @@ final class RhieServiceRuntime
     private ?RhieServiceStatus $status = null;
     private ?RhieLiveExecutionTracker $liveTracker = null;
 
+    private int $bootFailCode = 0;
+
     public function __construct(string $serviceName, string $logChannel, ?array $config = null)
     {
         $this->serviceName = $serviceName;
@@ -24,6 +26,12 @@ final class RhieServiceRuntime
         $this->startedAt = microtime(true);
         $this->ensureDirectories();
         $this->status = new RhieServiceStatus($this->config);
+    }
+
+    /** Exit code for failed boot(): 0 = duplicate instance, 1 = hard failure */
+    public function bootFailCode(): int
+    {
+        return $this->bootFailCode;
     }
 
     public function setLiveTracker(?RhieLiveExecutionTracker $tracker): void
@@ -43,8 +51,22 @@ final class RhieServiceRuntime
 
     public function boot(): bool
     {
-        if (!$this->acquireServiceLock()) {
+        $this->bootFailCode = 0;
+        $acquired = $this->acquireServiceLock();
+        if ($acquired === 'busy') {
+            $this->bootFailCode = 0;
             $this->log('error', 'Another instance is already running — exiting.');
+            return false;
+        }
+        if ($acquired !== true) {
+            $this->bootFailCode = 1;
+            $msg = 'Cannot acquire service lock at ' . $this->lockPath()
+                . ' — check RHIE_LOCK_DIR permissions (logs/locks). User='
+                . (function_exists('posix_getpwuid') && function_exists('posix_geteuid')
+                    ? ((posix_getpwuid(posix_geteuid())['name'] ?? '?'))
+                    : get_current_user());
+            $this->log('error', $msg);
+            fwrite(STDERR, $msg . PHP_EOL);
             return false;
         }
 
@@ -110,6 +132,35 @@ final class RhieServiceRuntime
         return is_readable($this->config['hie_pause_flag']);
     }
 
+    private function isGenerateStep(array $step): bool
+    {
+        $name = (string) ($step['name'] ?? '');
+
+        return $name === 'generate_encounters'
+            || $name === 'generate_encounters_backfill'
+            || str_starts_with($name, 'generate_');
+    }
+
+    /**
+     * Extra CLI args from pipeline step config (e.g. --scope=hot).
+     */
+    private function stepExtraArgs(array $step): string
+    {
+        if (empty($step['args']) || !is_array($step['args'])) {
+            return '';
+        }
+
+        $out = '';
+        foreach ($step['args'] as $arg) {
+            $arg = trim((string) $arg);
+            if ($arg !== '') {
+                $out .= ' ' . escapeshellarg($arg);
+            }
+        }
+
+        return $out;
+    }
+
     public function sleepUntilNextCycle(int $seconds): void
     {
         $next = time() + $seconds;
@@ -123,11 +174,6 @@ final class RhieServiceRuntime
         }
 
         while ($seconds > 0 && !$this->shouldShutdown()) {
-            if ($this->consumeRunNowNudge()) {
-                $this->log('info', 'Run-now nudge received — starting next cycle early');
-                break;
-            }
-
             $chunk = min(2, $seconds);
             sleep($chunk);
             $seconds -= $chunk;
@@ -137,35 +183,6 @@ final class RhieServiceRuntime
             }
             $this->heartbeat(['phase' => $hiePaused ? 'paused' : 'waiting']);
         }
-    }
-
-    public function runNowNudgePath(): string
-    {
-        $dir = rtrim((string) ($this->config['state_dir'] ?? (dirname(__DIR__) . '/logs/service_state')), '/');
-
-        return $dir . '/' . $this->serviceName . '.run_now';
-    }
-
-    public function requestRunNow(): bool
-    {
-        $path = $this->runNowNudgePath();
-        $dir = dirname($path);
-        if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
-            return false;
-        }
-
-        return @file_put_contents($path, date('c') . "\n") !== false;
-    }
-
-    private function consumeRunNowNudge(): bool
-    {
-        $path = $this->runNowNudgePath();
-        if (!is_file($path)) {
-            return false;
-        }
-        @unlink($path);
-
-        return true;
     }
 
     /**
@@ -185,7 +202,7 @@ final class RhieServiceRuntime
             return ['ok' => true, 'exit_code' => 0, 'duration' => 0, 'stdout' => '', 'stderr' => '', 'skipped' => true, 'no_work' => false];
         }
 
-        if ($this->isHiePaused() && ($step['name'] ?? '') !== 'generate_encounters') {
+        if ($this->isHiePaused() && !$this->isGenerateStep($step)) {
             $this->log('warn', 'HIE paused — skipping upload step: ' . $step['name']);
             $this->liveTracker?->completeBatchStep($step, true, false);
             return ['ok' => true, 'exit_code' => 0, 'duration' => 0, 'stdout' => '', 'stderr' => 'hie_paused', 'skipped' => true, 'no_work' => false];
@@ -205,7 +222,8 @@ final class RhieServiceRuntime
         $php = $this->config['php_binary'];
         $timeout = (int) $this->config['subprocess_timeout_seconds'];
         $limitArg = !empty($step['limit']) ? ' --limit=' . $limit : '';
-        $cmd = $this->buildBatchShellCommand($lockPath, $php, $scriptPath, $limitArg, '', $timeout);
+        $extraArgs = $this->stepExtraArgs($step);
+        $cmd = $this->buildBatchShellCommand($lockPath, $php, $scriptPath, $limitArg, $extraArgs, $timeout);
 
         $this->log('info', 'Running batch: ' . ($step['name'] ?? basename($scriptPath)));
         $started = microtime(true);
@@ -226,9 +244,10 @@ final class RhieServiceRuntime
         $parser = $this->liveTracker?->getParser();
         $progressState = ['step_started_at' => $started, 'processed_count' => 0, 'total_count' => 0];
         $lastPublish = 0.0;
+        $lastServiceHb = 0.0;
         $noWork = false;
-        $exitCode = -1;
 
+        $exitCode = -1;
         while (true) {
             if ($this->shouldShutdown()) {
                 proc_terminate($process, 15);
@@ -262,14 +281,24 @@ final class RhieServiceRuntime
 
             $status = proc_get_status($process);
             if (!$status['running']) {
-                // Capture here: after this, proc_close() often returns -1.
+                // Must capture exitcode HERE — proc_close() returns -1 after proc_get_status saw exit
                 $exitCode = (int) $status['exitcode'];
                 break;
             }
 
-            if ($this->liveTracker !== null && (microtime(true) - $lastPublish) >= 0.5) {
+            $now = microtime(true);
+            if ($this->liveTracker !== null && ($now - $lastPublish) >= 0.5) {
                 $this->liveTracker->updateBatchProgress($step, $progressState, $stepIndex, $totalSteps);
-                $lastPublish = microtime(true);
+                $lastPublish = $now;
+            }
+            // Keep service status fresh during long batches so Upload Manager does not show "stale?".
+            if (($now - $lastServiceHb) >= 10.0) {
+                $this->heartbeat([
+                    'state' => 'running',
+                    'phase' => (string) ($step['name'] ?? 'batch'),
+                    'message' => 'Batch running: ' . (string) ($step['name'] ?? $lockName),
+                ]);
+                $lastServiceHb = $now;
             }
         }
 
@@ -294,7 +323,6 @@ final class RhieServiceRuntime
         }
         $duration = round(microtime(true) - $started, 2);
         $text = trim($stdout . "\n" . $stderr);
-        $exitCode = $this->resolveBatchExitCode($exitCode, $text);
 
         if ($exitCode === 1 && str_contains($text, 'already running')) {
             $this->log('warn', "Batch lock held for {$lockName} — skipped");
@@ -302,9 +330,11 @@ final class RhieServiceRuntime
             return ['ok' => true, 'exit_code' => 0, 'duration' => $duration, 'stdout' => $text, 'stderr' => '', 'skipped' => true, 'no_work' => false];
         }
 
+        // flock(1) uses sysexits EX_NOINPUT=66 when the lock file cannot be opened
         if ($exitCode === 66) {
             $hint = 'Cannot open lock file ' . $lockPath
-                . ' (exit 66). Fix: mkdir -p rhie-local/logs/locks && chown the service user; set RHIE_LOCK_DIR to that path.';
+                . ' (exit 66). Fix: mkdir -p rhie-local/logs/locks && chown the web/service user;'
+                . ' set RHIE_LOCK_DIR to that path (not /tmp).';
             $this->log('error', $hint);
             $text = trim($text . "\n" . $hint);
         }
@@ -322,7 +352,7 @@ final class RhieServiceRuntime
 
         if (!$ok && $text === '') {
             $text = sprintf(
-                'Batch %s exit=%d with no output (%.2ss). Often flock/timeout missing, a PHP fatal, or DB connect failure. Check errors.log; deploy latest RhieServiceRuntime.php and restart rhie-sync.',
+                'Batch %s exit=%d with no output (%.2ss). Often PHP fatal or DB connect failure. Check errors.log',
                 $step['name'] ?? $lockName,
                 $exitCode,
                 $duration
@@ -366,7 +396,7 @@ final class RhieServiceRuntime
             return ['ok' => true, 'exit_code' => 0, 'duration' => 0, 'stdout' => '', 'stderr' => '', 'skipped' => true];
         }
 
-        if ($this->isHiePaused() && ($step['name'] ?? '') !== 'generate_encounters') {
+        if ($this->isHiePaused() && !$this->isGenerateStep($step)) {
             $this->log('warn', 'HIE paused — skipping upload step: ' . $step['name']);
             return ['ok' => true, 'exit_code' => 0, 'duration' => 0, 'stdout' => '', 'stderr' => 'hie_paused', 'skipped' => true];
         }
@@ -385,7 +415,8 @@ final class RhieServiceRuntime
         $timeout = (int) $this->config['subprocess_timeout_seconds'];
 
         $limitArg = !empty($step['limit']) ? ' --limit=' . $limit : '';
-        $cmd = $this->buildBatchShellCommand($lockPath, $php, $scriptPath, $limitArg, '', $timeout);
+        $extraArgs = $this->stepExtraArgs($step);
+        $cmd = $this->buildBatchShellCommand($lockPath, $php, $scriptPath, $limitArg, $extraArgs, $timeout);
 
         $this->log('info', 'Running batch: ' . ($step['name'] ?? basename($scriptPath)));
         $started = microtime(true);
@@ -396,7 +427,6 @@ final class RhieServiceRuntime
 
         $duration = round(microtime(true) - $started, 2);
         $text = implode("\n", $output);
-        $exitCode = $this->resolveBatchExitCode($exitCode, $text);
 
         if ($exitCode === 1 && str_contains($text, 'already running')) {
             $this->log('warn', "Batch lock held for {$lockName} — skipped");
@@ -405,7 +435,7 @@ final class RhieServiceRuntime
 
         if ($exitCode === 66) {
             $hint = 'Cannot open lock file ' . $lockPath
-                . ' (exit 66). Fix: mkdir -p rhie-local/logs/locks && chown the service user; set RHIE_LOCK_DIR to that path.';
+                . ' (exit 66). Fix ownership of rhie-local/logs/locks or RHIE_LOCK_DIR.';
             $this->log('error', $hint);
             $text = trim($text . "\n" . $hint);
         }
@@ -413,16 +443,6 @@ final class RhieServiceRuntime
         $ok = in_array($exitCode, [0, 124], true);
         $level = $ok ? 'info' : 'error';
         $this->log($level, sprintf('Batch %s finished exit=%d duration=%ss', $step['name'] ?? $lockName, $exitCode, $duration));
-
-        if (!$ok && $text === '') {
-            $text = sprintf(
-                'Batch %s exit=%d with no output (%.2ss). Often flock/timeout missing, a PHP fatal, or DB connect failure.',
-                $step['name'] ?? $lockName,
-                $exitCode,
-                $duration
-            );
-            $this->log('error', $text);
-        }
 
         if (!$ok && $text !== '') {
             $this->appendErrorLog($step['name'] ?? $lockName, $text);
@@ -446,16 +466,15 @@ final class RhieServiceRuntime
 
         $line = sprintf('[%s] [%s] [%s] %s', date('Y-m-d H:i:s'), strtoupper($level), $this->serviceName, $message) . PHP_EOL;
         $file = $this->config['log_dir'] . '/' . $this->logChannel . '.log';
-        file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
-        RhieServiceStatus::shareWithWeb($file);
+        @file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
 
         if ($level === 'error') {
-            $errorLog = $this->config['log_dir'] . '/errors.log';
-            file_put_contents($errorLog, $line, FILE_APPEND | LOCK_EX);
-            RhieServiceStatus::shareWithWeb($errorLog);
+            @file_put_contents($this->config['log_dir'] . '/errors.log', $line, FILE_APPEND | LOCK_EX);
         }
 
-        if (PHP_SAPI === 'cli' && function_exists('posix_isatty') && defined('STDOUT') && posix_isatty(STDOUT)) {
+        // Under systemd, StandardOutput already appends to the same log file — avoid duplicates
+        $underSystemd = getenv('INVOCATION_ID') !== false && getenv('INVOCATION_ID') !== '';
+        if (PHP_SAPI === 'cli' && !$underSystemd) {
             echo $line;
         }
     }
@@ -471,9 +490,7 @@ final class RhieServiceRuntime
     private function appendErrorLog(string $context, string $text): void
     {
         $line = sprintf('[%s] [%s] %s', date('c'), $context, substr($text, 0, 2000)) . PHP_EOL;
-        $errorLog = $this->config['log_dir'] . '/errors.log';
-        file_put_contents($errorLog, $line, FILE_APPEND | LOCK_EX);
-        RhieServiceStatus::shareWithWeb($errorLog);
+        file_put_contents($this->config['log_dir'] . '/errors.log', $line, FILE_APPEND | LOCK_EX);
     }
 
     private function ensureDirectories(): void
@@ -486,15 +503,118 @@ final class RhieServiceRuntime
             if (!is_dir($dir)) {
                 @mkdir($dir, 0775, true);
             }
-            RhieServiceStatus::shareWithWeb($dir);
         }
     }
 
     /**
-     * Build batch shell command. If util-linux flock/timeout are missing from PATH
-     * (common under a minimal systemd Environment=), fall back to plain PHP —
-     * batch_helpers.php already uses PHP flock().
-     * Echoes __RHIE_EXIT:N__ so PHP can recover the real code when proc_* returns -1.
+     * @return true|string true on success, 'busy' if another live instance holds the lock, 'error' otherwise
+     */
+    private function acquireServiceLock()
+    {
+        $path = $this->lockPath();
+        $handle = @fopen($path, 'c+');
+        if ($handle === false) {
+            return 'error';
+        }
+
+        if (!flock($handle, LOCK_EX | LOCK_NB)) {
+            // Stale lock? Steal when recorded pid is dead or not our daemon.
+            rewind($handle);
+            $raw = stream_get_contents($handle);
+            $meta = is_string($raw) ? json_decode($raw, true) : null;
+            $oldPid = is_array($meta) ? (int) ($meta['pid'] ?? 0) : 0;
+            fclose($handle);
+
+            $holderAlive = $oldPid > 0 && $this->pidExists($oldPid);
+            $holderIsOurs = $holderAlive && $this->pidIsOurDaemon($oldPid);
+            if ($holderIsOurs) {
+                return 'busy';
+            }
+
+            // Dead pid, recycled pid, or foreign process — clear and retry once.
+            @unlink($path);
+            $handle = @fopen($path, 'c+');
+            if ($handle === false) {
+                return 'error';
+            }
+            if (!flock($handle, LOCK_EX | LOCK_NB)) {
+                fclose($handle);
+                return 'busy';
+            }
+        }
+
+        ftruncate($handle, 0);
+        fwrite($handle, json_encode([
+            'pid' => getmypid(),
+            'service' => $this->serviceName,
+            'started_at' => date('c'),
+        ], JSON_UNESCAPED_SLASHES));
+        fflush($handle);
+
+        $this->lockHandle = $handle;
+        return true;
+    }
+
+    private function pidExists(int $pid): bool
+    {
+        if ($pid <= 0) {
+            return false;
+        }
+        if (is_dir('/proc/' . $pid)) {
+            return true;
+        }
+        if (function_exists('posix_kill') && @posix_kill($pid, 0)) {
+            return true;
+        }
+        // macOS / no /proc
+        if (!is_dir('/proc')) {
+            $out = [];
+            $code = 1;
+            @exec('ps -p ' . $pid . ' -o pid= 2>/dev/null', $out, $code);
+            return $code === 0 && trim(implode('', $out)) !== '';
+        }
+
+        return false;
+    }
+
+    private function pidIsOurDaemon(int $pid): bool
+    {
+        if ($pid <= 0) {
+            return false;
+        }
+        $map = [
+            'rhie-sync' => 'workers/sync_daemon.php',
+            'rhie-health' => 'workers/health_daemon.php',
+            'rhie-monitor' => 'workers/monitor_daemon.php',
+            'rhie-dashboard' => 'workers/dashboard_daemon.php',
+        ];
+        $needle = $map[$this->serviceName] ?? ('workers/' . $this->serviceName);
+
+        if (is_readable('/proc/' . $pid . '/cmdline')) {
+            $cmd = str_replace("\0", ' ', (string) @file_get_contents('/proc/' . $pid . '/cmdline'));
+            return str_contains($cmd, $needle);
+        }
+
+        $out = [];
+        @exec('ps -p ' . $pid . ' -o command= 2>/dev/null', $out);
+        $cmd = trim(implode(' ', $out));
+
+        return $cmd !== '' && str_contains($cmd, $needle);
+    }
+
+    private function releaseServiceLock(): void
+    {
+        if (is_resource($this->lockHandle)) {
+            flock($this->lockHandle, LOCK_UN);
+            fclose($this->lockHandle);
+            $this->lockHandle = null;
+        }
+        @unlink($this->lockPath());
+    }
+
+    /**
+     * Build batch shell command. On macOS, util-linux `flock`/`timeout` are often missing
+     * (exit 127) — fall back to plain PHP; batch_helpers.php already uses PHP flock().
      */
     private function buildBatchShellCommand(
         string $lockPath,
@@ -512,23 +632,21 @@ final class RhieServiceRuntime
             $extraArgs
         );
 
-        if ($this->shellCommandExists('timeout')) {
+        $hasTimeout = $this->shellCommandExists('timeout');
+        $hasFlock = $this->shellCommandExists('flock');
+
+        if ($hasTimeout) {
             $inner = sprintf('timeout %d %s', max(1, $timeout), $inner);
         }
 
-        if ($this->shellCommandExists('flock')) {
-            $lockDir = dirname($lockPath);
-            if (!is_dir($lockDir)) {
-                @mkdir($lockDir, 0775, true);
-            }
+        if ($hasFlock) {
             if (!is_file($lockPath)) {
                 @touch($lockPath);
             }
-            $inner = sprintf('flock -n %s %s', escapeshellarg($lockPath), $inner);
+            return sprintf('flock -n %s %s 2>&1', escapeshellarg($lockPath), $inner);
         }
 
-        // Capture the shell exit even when PHP's proc_close/proc_get_status report -1.
-        return '( ' . $inner . ' ); ec=$?; echo "__RHIE_EXIT:${ec}__"; exit $ec';
+        return $inner . ' 2>&1';
     }
 
     private function shellCommandExists(string $name): bool
@@ -543,52 +661,6 @@ final class RhieServiceRuntime
         $cache[$name] = ($code === 0 && ($out[0] ?? '') !== '');
 
         return $cache[$name];
-    }
-
-    private function resolveBatchExitCode(int $exitCode, string &$text): int
-    {
-        if (preg_match('/__RHIE_EXIT:(-?\d+)__/', $text, $m)) {
-            $marked = (int) $m[1];
-            $text = trim(preg_replace('/(?:^|\n)__RHIE_EXIT:-?\d+__\s*$/', '', $text) ?? $text);
-            return $marked;
-        }
-
-        return $exitCode;
-    }
-
-    private function acquireServiceLock(): bool
-    {
-        $path = $this->lockPath();
-        $handle = fopen($path, 'c+');
-        if ($handle === false) {
-            return false;
-        }
-
-        if (!flock($handle, LOCK_EX | LOCK_NB)) {
-            fclose($handle);
-            return false;
-        }
-
-        ftruncate($handle, 0);
-        fwrite($handle, json_encode([
-            'pid' => getmypid(),
-            'service' => $this->serviceName,
-            'started_at' => date('c'),
-        ], JSON_UNESCAPED_SLASHES));
-        fflush($handle);
-
-        $this->lockHandle = $handle;
-        return true;
-    }
-
-    private function releaseServiceLock(): void
-    {
-        if (is_resource($this->lockHandle)) {
-            flock($this->lockHandle, LOCK_UN);
-            fclose($this->lockHandle);
-            $this->lockHandle = null;
-        }
-        @unlink($this->lockPath());
     }
 
     private function lockPath(): string

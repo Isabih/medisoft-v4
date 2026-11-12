@@ -816,15 +816,8 @@ final class UploadManagerController
             usleep(300000);
         }
 
-        $lockPath = rtrim($this->servicesConfig['lock_dir'] ?? sys_get_temp_dir(), '/') . '/' . $serviceName . '.service.lock';
-        $pidFile = rtrim($stateDir, '/') . '/' . $serviceName . '.pid';
-        if (is_file($lockPath)) {
-            $filePid = is_readable($pidFile) ? (int) trim((string) file_get_contents($pidFile)) : 0;
-            if ($filePid <= 0 || !$this->pidAlive($filePid)) {
-                @unlink($lockPath);
-                @unlink($pidFile);
-            }
-        }
+        // Always clear stale service locks before spawn (dead pid / recycled pid / leftover file).
+        $this->clearStaleServiceLock($serviceName, $stateDir);
 
         $outLog = rtrim($logDir, '/') . '/' . $serviceName . '_spawn.log';
         $projectRoot = $this->servicesConfig['project_root'] ?? dirname(__DIR__, 2);
@@ -1232,19 +1225,86 @@ final class UploadManagerController
     }
 
     /**
+     * Clear service.lock when the holder PID is dead or not our daemon.
+     */
+    private function clearStaleServiceLock(string $serviceName, ?string $stateDir = null): void
+    {
+        $lockDir = rtrim((string) ($this->servicesConfig['lock_dir'] ?? sys_get_temp_dir()), '/');
+        $stateDir = $stateDir ?? (string) ($this->servicesConfig['state_dir'] ?? ($lockDir . '/../service_state'));
+        $lockPath = $lockDir . '/' . $serviceName . '.service.lock';
+        $pidFile = rtrim($stateDir, '/') . '/' . $serviceName . '.pid';
+        $runtimeLock = dirname(__DIR__) . '/runtime/locks/' . $serviceName . '.service.lock';
+
+        $pids = [];
+        foreach ([$lockPath, $runtimeLock] as $path) {
+            if (!is_file($path) || !is_readable($path)) {
+                continue;
+            }
+            $raw = (string) file_get_contents($path);
+            $meta = json_decode($raw, true);
+            if (is_array($meta) && !empty($meta['pid'])) {
+                $pids[] = (int) $meta['pid'];
+            }
+        }
+        if (is_readable($pidFile)) {
+            $pids[] = (int) trim((string) file_get_contents($pidFile));
+        }
+
+        $map = [
+            'rhie-sync' => 'workers/sync_daemon.php',
+            'rhie-health' => 'workers/health_daemon.php',
+            'rhie-monitor' => 'workers/monitor_daemon.php',
+            'rhie-dashboard' => 'workers/dashboard_daemon.php',
+        ];
+        $needle = $map[$serviceName] ?? '';
+
+        $holderAlive = false;
+        foreach (array_unique(array_filter($pids)) as $pid) {
+            if (!$this->pidAlive((int) $pid)) {
+                continue;
+            }
+            if ($needle !== '' && !$this->pidCommandContains((int) $pid, $needle)) {
+                continue;
+            }
+            $holderAlive = true;
+            break;
+        }
+
+        if (!$holderAlive) {
+            @unlink($lockPath);
+            @unlink($runtimeLock);
+            @unlink($pidFile);
+        }
+    }
+
+    private function pidCommandContains(int $pid, string $needle): bool
+    {
+        if ($pid <= 0 || $needle === '') {
+            return false;
+        }
+        if (is_readable('/proc/' . $pid . '/cmdline')) {
+            $cmd = str_replace("\0", ' ', (string) @file_get_contents('/proc/' . $pid . '/cmdline'));
+            return str_contains($cmd, $needle);
+        }
+        $out = [];
+        @exec('ps -p ' . $pid . ' -o command= 2>/dev/null', $out);
+        return str_contains(trim(implode(' ', $out)), $needle);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function readLiveSyncBrief(): array
     {
         $status = new RhieServiceStatus($this->servicesConfig);
         $svc = $status->read('rhie-sync');
-        $svc = $this->enrichServiceAlive($svc);
         $liveFile = $this->servicesConfig['live_execution_file'] ?? '';
         $live = [];
         if (is_readable($liveFile)) {
             $decoded = json_decode((string) file_get_contents($liveFile), true);
             $live = is_array($decoded) ? $decoded : [];
         }
+        $svc = $this->enrichServiceAlive($svc, $live);
 
         return [
             'alive' => !empty($svc['process_alive']),
@@ -1259,18 +1319,22 @@ final class UploadManagerController
 
     /**
      * @param array<string, mixed> $status
+     * @param array<string, mixed> $live
      * @return array<string, mixed>
      */
-    private function enrichServiceAlive(array $status): array
+    private function enrichServiceAlive(array $status, array $live = []): array
     {
         $pid = isset($status['pid']) ? (int) $status['pid'] : 0;
         $alive = $pid > 0 && $this->pidAlive($pid);
         if (!$alive) {
-            $hb = $status['last_heartbeat'] ?? $status['updated_at'] ?? null;
-            if (is_string($hb) && $hb !== '') {
+            foreach ([$status['last_heartbeat'] ?? null, $status['updated_at'] ?? null, $live['heartbeat_at'] ?? null] as $hb) {
+                if (!is_string($hb) || $hb === '') {
+                    continue;
+                }
                 $ts = strtotime($hb);
-                if ($ts !== false && (time() - $ts) <= 180) {
+                if ($ts !== false && (time() - $ts) <= 600) {
                     $alive = true;
+                    break;
                 }
             }
         }

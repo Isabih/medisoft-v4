@@ -18,8 +18,8 @@ final class RhieServiceStatus
     public function __construct(?array $config = null)
     {
         $this->config = $config ?? require dirname(__DIR__) . '/config/services.php';
-        if (is_dir($this->config['state_dir'])) {
-            self::shareWithWeb($this->config['state_dir']);
+        if (!is_dir($this->config['state_dir'])) {
+            mkdir($this->config['state_dir'], 0755, true);
         }
     }
 
@@ -35,7 +35,6 @@ final class RhieServiceStatus
             'updated_at' => date('c'),
         ]);
         file_put_contents($path, json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
-        self::shareWithWeb($path);
     }
 
     /**
@@ -45,16 +44,7 @@ final class RhieServiceStatus
     {
         $path = $this->pathFor($serviceName);
         if (!is_readable($path)) {
-            $status = $this->defaultStatus($serviceName);
-            $dir = dirname($path);
-            if (is_dir($dir) && (!is_readable($dir) || !is_executable($dir))) {
-                $status['message'] = 'Status folder is not readable by the web server';
-            } elseif (is_file($path)) {
-                $status['message'] = 'Status file is not readable by the web server';
-            } else {
-                $status['message'] = 'Service is not running';
-            }
-            return $status;
+            return $this->defaultStatus($serviceName);
         }
 
         $data = json_decode((string) file_get_contents($path), true);
@@ -84,21 +74,25 @@ final class RhieServiceStatus
     {
         $pid = isset($status['pid']) ? (int) $status['pid'] : 0;
         $alive = $pid > 0 && $this->pidAlive($pid);
+        $via = $alive ? 'pid' : null;
 
-        // Web user often cannot posix_kill other users' PIDs; fall back to fresh heartbeat.
+        // Apache often cannot see /proc for systemd workers — use fresh heartbeat.
+        // Long generate batches can exceed 3 minutes; keep "alive" for 10 minutes of heartbeats.
         if (!$alive) {
             $hb = $status['last_heartbeat'] ?? $status['updated_at'] ?? null;
             if (is_string($hb) && $hb !== '') {
                 $ts = strtotime($hb);
-                if ($ts !== false && (time() - $ts) <= 180) {
+                if ($ts !== false && (time() - $ts) <= 600) {
                     $alive = true;
+                    $via = 'heartbeat';
                 }
             }
         }
 
         if ($alive) {
             $status['process_alive'] = true;
-            if (($status['state'] ?? '') === 'stopped' && $pid > 0) {
+            $status['alive_via'] = $via;
+            if (($status['state'] ?? '') === 'stopped' || ($status['state'] ?? '') === '') {
                 $status['state'] = 'running';
             }
             if (!empty($status['started_at'])) {
@@ -106,9 +100,12 @@ final class RhieServiceStatus
                 if ($started !== false) {
                     $status['uptime_seconds'] = time() - $started;
                 }
+            } elseif (!empty($status['last_heartbeat'])) {
+                // Keep existing uptime_seconds if daemon wrote it; else leave null
             }
         } else {
             $status['process_alive'] = false;
+            $status['alive_via'] = null;
             if (($status['state'] ?? '') === 'running') {
                 $status['state'] = 'stopped';
             }
@@ -142,31 +139,19 @@ final class RhieServiceStatus
         return rtrim($this->config['state_dir'], '/') . '/' . $serviceName . '.json';
     }
 
-    /** Leave logs and status files readable by the web server, even when the daemon umask is private. */
-    public static function shareWithWeb(string $path): void
-    {
-        if (is_dir($path)) {
-            @chmod($path, 0755);
-            return;
-        }
-        if (is_file($path)) {
-            @chmod($path, 0644);
-        }
-    }
-
     private function pidAlive(int $pid): bool
     {
         if ($pid <= 0) {
             return false;
         }
-        // Prefer /proc: posix_kill(0) fails with EPERM for PIDs owned by another
-        // user (systemd service vs Apache), which looks like "dead" in the UI.
-        if (@is_dir('/proc/' . $pid)) {
+        // /proc is authoritative on Linux even when we cannot signal another user's PID
+        if (is_dir('/proc/' . $pid)) {
             return true;
         }
         if (function_exists('posix_kill') && @posix_kill($pid, 0)) {
             return true;
         }
+        // macOS / no /proc
         if (!is_dir('/proc')) {
             $out = [];
             $code = 1;
