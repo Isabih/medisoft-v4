@@ -9,7 +9,7 @@
  * from an older, never-finished settings screen.
  *
  * Expects $hz_settings_page (set by the including page) to be 'overview',
- * 'insurance-billing', 'pf', 'ncd', 'etransfer', 'hiv', 'nutrition', 'asrh', 'eye', 'pharmacy', 'internal-transfer' or 'tables', used only to highlight
+ * 'insurance-billing', 'pf', 'ncd', 'etransfer', 'hiv', 'nutrition', 'asrh', 'eye', 'pharmacy', 'internal-transfer', 'maternity' or 'tables', used only to highlight
  * the current item.
  * Links are relative to the page's <base> (the Medisoft root).
  */
@@ -88,6 +88,11 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
     <li>
       <a class="<?= $hz_settings_page === 'internal-transfer' ? 'active' : '' ?>" href="settings/internal_transfer_deployment.php">
         <i class="fas fa-random"></i> Internal Transfer
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'maternity' ? 'active' : '' ?>" href="settings/maternity_deployment.php">
+        <i class="fas fa-baby"></i> Maternity Deployment
       </a>
     </li>
   </ul>
