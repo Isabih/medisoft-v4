@@ -100,6 +100,7 @@
 
   function statusClass(label) {
     const l = (label || '').toLowerCase();
+    if (l.includes('not staged')) return 'not-staged';
     if (l.includes('resync')) return 'needs-resync';
     if (l.includes('upload')) return 'uploaded';
     if (l.includes('pending')) return 'pending';
@@ -136,7 +137,7 @@
       els.bridgeAlert.classList.remove('hidden');
       els.bridgeAlert.innerHTML = esc(
         `Transfers Dashboard has ${referrals} EMR referral(s) in this date range, but ${notStaged} are not staged as FULL_E_TRANSFER yet`
-      ) + '. Upload Manager only lists staged transfers. Fix the gaps below (same-day visit + diagnosis + vitals/complaint + real UPID + referral reason), then click <strong>Run generate now</strong> / wait for rhie-sync, then Refresh.';
+      ) + '. Those rows appear below as <strong>Not staged</strong> with the Cause column. Fix gaps (visit + diagnosis + vitals/complaint + real UPID + referral reason), then <strong>Run generate now</strong> / wait for rhie-sync, then Refresh.';
     } else if (referrals > 0 && staged > 0 && notStaged === 0) {
       els.bridgeAlert.classList.remove('hidden');
       els.bridgeAlert.textContent = `All ${referrals} EMR referral(s) in range are staged for HIE. Queue cards below are the upload status.`;
@@ -178,7 +179,7 @@
     }
     els.gapReasons.classList.remove('hidden');
     els.gapReasons.innerHTML = `<h3>Why not staged (${notStaged})</h3>`
-      + `<p class="muted">These EMR referrals appear on Transfers Dashboard but not in the HIE queue until clinical/same-day data is complete.</p>`
+      + `<p class="muted">Same patients are listed in the queue as <strong>Not staged</strong> with the Cause column so staff can collect matching clinical gaps.</p>`
       + `<ul>${parts.join('')}</ul>`;
   }
 
@@ -288,7 +289,9 @@
         <div class="muted">${esc(svc.message || '')}</div>
       </div>`;
     }).join('') || '<div class="muted">No service status yet</div>')
-      + `<div class="muted" style="margin-top:6px">${aliveCount}/${services.length || 4} services running — transfer needs rhie-sync at minimum</div>`;
+      + (aliveCount === 0
+        ? `<div class="um-alert um-alert-warn" style="margin-top:8px">All RHIE services are STOPPED — Not staged rows stay on “Missing VISIT_ENCOUNTER” until you click <strong>Start / restart all services</strong>, then <strong>Run generate now</strong>.</div>`
+        : `<div class="muted" style="margin-top:6px">${aliveCount}/${services.length || 4} services running — transfer needs rhie-sync at minimum</div>`);
   }
 
   function todayYmd() {
@@ -316,28 +319,30 @@
       return;
     }
     els.queueBody.innerHTML = items.map((row) => {
+      const unstaged = row.row_kind === 'unstaged_referral' || String(row.encount_id || '').startsWith('unstaged:');
       const id = esc(row.encount_id);
       const chip = statusClass(row.status_label);
       const durState = esc(row.upload_duration_state || '');
-      return `<tr>
+      const actions = unstaged
+        ? `<span class="muted" style="font-size:0.75rem">Fix cause → Run generate</span>`
+        : `<button type="button" class="um-btn sm" data-act="preview" data-id="${id}">Preview</button>
+          <button type="button" class="um-btn sm primary" data-act="upload" data-id="${id}">Upload</button>
+          <button type="button" class="um-btn sm" data-act="reset" data-id="${id}">Resync</button>
+          <button type="button" class="um-btn sm" data-act="verify" data-id="${id}">Verify HIE</button>`;
+      return `<tr class="${unstaged ? 'um-row-unstaged' : ''}">
         <td>${esc(row.visit_date)}</td>
         <td>
           <div>${esc(row.patient_name || '—')}</div>
-          <div class="muted" style="color:var(--muted);font-size:0.75rem">${esc(row.upid || '')}</div>
+          <div class="muted" style="color:var(--muted);font-size:0.75rem">${esc(row.upid || '')}${unstaged && row.referral_id ? ` · ref #${esc(row.referral_id)}` : ''}</div>
         </td>
         <td><code style="font-size:0.75rem">${esc(row.transfer_id || '—')}</code></td>
         <td><span class="status-chip ${chip}">${esc(row.status_label)}</span></td>
         <td><span class="um-duration ${durState}">${esc(row.upload_duration_label || '—')}</span></td>
-        <td>${esc(row.rhie_last_sync_action || '—')}
-          ${row.rhie_last_http_status != null ? `<div class="muted" style="color:var(--muted);font-size:0.72rem">HTTP ${esc(row.rhie_last_http_status)}</div>` : ''}
+        <td>${unstaged ? '—' : esc(row.rhie_last_sync_action || '—')}
+          ${!unstaged && row.rhie_last_http_status != null ? `<div class="muted" style="color:var(--muted);font-size:0.72rem">HTTP ${esc(row.rhie_last_http_status)}</div>` : ''}
         </td>
         <td class="cause">${esc(row.cause || '')}</td>
-        <td class="um-actions">
-          <button type="button" class="um-btn sm" data-act="preview" data-id="${id}">Preview</button>
-          <button type="button" class="um-btn sm primary" data-act="upload" data-id="${id}">Upload</button>
-          <button type="button" class="um-btn sm" data-act="reset" data-id="${id}">Resync</button>
-          <button type="button" class="um-btn sm" data-act="verify" data-id="${id}">Verify HIE</button>
-        </td>
+        <td class="um-actions">${actions}</td>
       </tr>`;
     }).join('');
   }
@@ -855,6 +860,15 @@
     els.filterStatus.value = '';
     reloadFromPageOne().catch((e) => showConsole(e.message));
   });
+  const notStagedCard = els.cNotStaged && els.cNotStaged.closest('.um-card');
+  if (notStagedCard) {
+    notStagedCard.style.cursor = 'pointer';
+    notStagedCard.title = 'Show Not staged referrals with causes';
+    notStagedCard.addEventListener('click', () => {
+      els.filterStatus.value = 'not_staged';
+      reloadFromPageOne().catch((e) => showConsole(e.message));
+    });
+  }
   document.getElementById('btnCheckStatus').addEventListener('click', () => serviceAction('status').catch((e) => showConsole(e.message)));
   document.getElementById('btnRestart').addEventListener('click', () => {
     if (confirm('Start / restart ALL RHIE services (sync + health + monitor + dashboard)?')) {

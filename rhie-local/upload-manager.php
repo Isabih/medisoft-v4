@@ -97,6 +97,7 @@ $umJsVer = @filemtime(__DIR__ . '/assets/js/upload-manager.js') ?: time();
           <button type="button" class="um-btn sm" id="btnRangeAll" title="Show all staged FULL_E_TRANSFER">All staged</button>
           <select id="filterStatus">
             <option value="">All statuses</option>
+            <option value="not_staged">Not staged</option>
             <option value="pending">Pending</option>
             <option value="uploaded">Uploaded</option>
             <option value="error">Error</option>

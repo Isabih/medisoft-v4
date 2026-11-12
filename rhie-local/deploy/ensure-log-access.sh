@@ -49,8 +49,11 @@ fi
 GROUP="$(id -gn "${OWNER}" 2>/dev/null || echo "${OWNER}")"
 
 mkdir -p "${LOG_DIR}/service_state" "${LOG_DIR}/cache" "${LOG_DIR}/locks"
+# Runtime fallback used when logs/ is not writable by Apache
+mkdir -p "${RHIE_ROOT}/runtime/logs" "${RHIE_ROOT}/runtime/locks" "${RHIE_ROOT}/runtime/service_state" "${RHIE_ROOT}/runtime/cache"
 for f in sync.log errors.log health.log monitor.log dashboard.log; do
   touch "${LOG_DIR}/${f}"
+  touch "${RHIE_ROOT}/runtime/logs/${f}"
 done
 
 # Block direct download of logs. PHP still reads them from disk.
@@ -65,10 +68,11 @@ if [[ ! -f "${LOG_DIR}/.htaccess" ]]; then
 EOF
 fi
 
-chown -R "${OWNER}:${GROUP}" "${LOG_DIR}"
-find "${LOG_DIR}" -type d -exec chmod 0755 {} \;
-find "${LOG_DIR}" -type f -exec chmod 0644 {} \;
+chown -R "${OWNER}:${GROUP}" "${LOG_DIR}" "${RHIE_ROOT}/runtime"
+find "${LOG_DIR}" "${RHIE_ROOT}/runtime" -type d -exec chmod 0755 {} \;
+find "${LOG_DIR}" "${RHIE_ROOT}/runtime" -type f -exec chmod 0644 {} \;
 
 echo "Logs ready: ${LOG_DIR}"
+echo "Runtime fallback: ${RHIE_ROOT}/runtime/logs"
 echo "Owner: ${OWNER}:${GROUP}"
-ls -ld "${LOG_DIR}" "${LOG_DIR}/sync.log" "${LOG_DIR}/service_state"
+ls -ld "${LOG_DIR}" "${LOG_DIR}/sync.log" "${LOG_DIR}/service_state" "${RHIE_ROOT}/runtime/logs"
