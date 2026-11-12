@@ -110,6 +110,7 @@ body {
 .um-card.pending strong { color: #60a5fa; }
 .um-card.error strong { color: #f87171; }
 .um-card.dirty strong { color: #fb923c; }
+
 .um-duration {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -237,6 +238,49 @@ body {
 .status-chip.other { background: rgba(148,163,184,.2); color: #cbd5e1; }
 .um-row-unstaged td { background: rgba(234,179,8,.06); }
 .um-row-unstaged .cause { color: #fbbf24; font-weight: 500; }
+.um-actions .um-btn,
+.um-actions a.um-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.um-fix-checks {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.um-fix-checks li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  font-size: 0.82rem;
+}
+.um-fix-checks li.ok { border-color: rgba(34,197,94,.35); }
+.um-fix-checks li.fail { border-color: rgba(234,179,8,.45); background: rgba(234,179,8,.08); }
+.um-fix-mark {
+  width: 28px; height: 28px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.85rem;
+}
+.um-fix-checks li.ok .um-fix-mark { background: rgba(34,197,94,.2); color: #86efac; }
+.um-fix-checks li.fail .um-fix-mark { background: rgba(234,179,8,.25); color: #fde68a; }
+.um-fix-hint { margin-top: 2px; color: #fbbf24; font-size: 0.78rem; }
+.um-fix-links {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-top: 14px;
+}
+.um-fix-footer {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
 
 .um-modal {
   position: fixed; inset: 0; background: rgba(0,0,0,.65); display: flex;

@@ -175,6 +175,23 @@ $umJsVer = @filemtime(__DIR__ . '/assets/js/upload-manager.js') ?: time();
     </div>
   </div>
 
+  <div class="um-modal" id="fixModal" hidden>
+    <div class="um-modal-card">
+      <div class="um-modal-head">
+        <h3 id="fixTitle">View / Fix referral</h3>
+        <button type="button" class="um-btn" id="btnCloseFix">Close</button>
+      </div>
+      <div id="fixMeta" class="um-preview-meta"></div>
+      <div id="fixNext" class="um-alert um-alert-warn" style="margin-top:8px"></div>
+      <ul id="fixChecks" class="um-fix-checks"></ul>
+      <div id="fixLinks" class="um-fix-links"></div>
+      <div class="um-fix-footer">
+        <button type="button" class="um-btn sm" id="btnFixRefresh">Re-check</button>
+        <button type="button" class="um-btn sm primary" id="btnFixGenerate">Run generate now</button>
+      </div>
+    </div>
+  </div>
+
   <script src="assets/js/upload-manager.js?v=<?= (int) $umJsVer ?>"></script>
 </body>
 </html>

@@ -45,7 +45,18 @@
     previewFormWrap: document.getElementById('previewFormWrap'),
     btnTabForm: document.getElementById('btnTabForm'),
     btnTabJson: document.getElementById('btnTabJson'),
+    fixModal: document.getElementById('fixModal'),
+    fixTitle: document.getElementById('fixTitle'),
+    fixMeta: document.getElementById('fixMeta'),
+    fixNext: document.getElementById('fixNext'),
+    fixChecks: document.getElementById('fixChecks'),
+    fixLinks: document.getElementById('fixLinks'),
+    btnCloseFix: document.getElementById('btnCloseFix'),
+    btnFixRefresh: document.getElementById('btnFixRefresh'),
+    btnFixGenerate: document.getElementById('btnFixGenerate'),
   };
+
+  let currentFixReferralId = null;
 
   function esc(s) {
     return String(s ?? '')
@@ -323,8 +334,13 @@
       const id = esc(row.encount_id);
       const chip = statusClass(row.status_label);
       const durState = esc(row.upload_duration_state || '');
+      const refId = esc(row.referral_id || '');
+      const primaryFix = (row.fix_links || []).find((l) => l.primary) || (row.fix_links || [])[0];
       const actions = unstaged
-        ? `<span class="muted" style="font-size:0.75rem">Fix cause → Run generate</span>`
+        ? `<button type="button" class="um-btn sm primary" data-act="fix" data-id="${id}" data-ref="${refId}">View / Fix</button>
+          ${primaryFix && primaryFix.url
+            ? `<a class="um-btn sm" href="${esc(primaryFix.url)}" target="_blank" rel="noopener">Open to fix</a>`
+            : ''}`
         : `<button type="button" class="um-btn sm" data-act="preview" data-id="${id}">Preview</button>
           <button type="button" class="um-btn sm primary" data-act="upload" data-id="${id}">Upload</button>
           <button type="button" class="um-btn sm" data-act="reset" data-id="${id}">Resync</button>
@@ -714,6 +730,58 @@
     }
   }
 
+  function renderFixDetail(data) {
+    if (!els.fixModal) return;
+    currentFixReferralId = Number(data.referral_id || 0) || null;
+    if (els.fixTitle) {
+      els.fixTitle.textContent = `View / Fix · ${data.patient_name || 'Referral'} #${data.referral_id || ''}`;
+    }
+    if (els.fixMeta) {
+      els.fixMeta.innerHTML = [
+        `<strong>${esc(data.transfer_id || '—')}</strong>`,
+        `UPID ${esc(data.upid || '—')}`,
+        `visit ${esc(data.visit_date || '—')}`,
+        `<span class="status-chip ${statusClass(data.status_label)}">${esc(data.status_label || 'Not staged')}</span>`,
+      ].join(' · ');
+    }
+    if (els.fixNext) {
+      els.fixNext.textContent = data.next_step || data.cause || '';
+    }
+    if (els.fixChecks) {
+      const checks = data.checks || [];
+      els.fixChecks.innerHTML = checks.map((c) => `
+        <li class="${c.ok ? 'ok' : 'fail'}">
+          <span class="um-fix-mark">${c.ok ? '✓' : '!'}</span>
+          <div>
+            <strong>${esc(c.label)}</strong>
+            <div class="muted">${esc(c.detail || '')}</div>
+            ${c.ok ? '' : `<div class="um-fix-hint">${esc(c.fix_hint || '')}</div>`}
+          </div>
+        </li>`).join('') || '<li class="muted">No checklist</li>';
+    }
+    if (els.fixLinks) {
+      const links = data.fix_links || [];
+      els.fixLinks.innerHTML = links.map((l) => `
+        <a class="um-btn sm ${l.primary ? 'primary' : ''}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>
+      `).join('');
+    }
+    els.fixModal.hidden = false;
+  }
+
+  async function openFix(referralId, encountId) {
+    let id = Number(referralId || 0);
+    if (!id && String(encountId || '').startsWith('unstaged:')) {
+      id = Number(String(encountId).slice('unstaged:'.length));
+    }
+    if (!id) throw new Error('referral_id required');
+    if (els.fixMeta) els.fixMeta.textContent = 'Loading checklist…';
+    if (els.fixChecks) els.fixChecks.innerHTML = '';
+    if (els.fixLinks) els.fixLinks.innerHTML = '';
+    if (els.fixModal) els.fixModal.hidden = false;
+    const data = await api('unstaged_fix', { params: { referral_id: id } });
+    renderFixDetail(data);
+  }
+
   els.queueBody.addEventListener('click', async (ev) => {
     const btn = ev.target.closest('button[data-act]');
     if (!btn) return;
@@ -721,7 +789,9 @@
     const act = btn.getAttribute('data-act');
     btn.disabled = true;
     try {
-      if (act === 'preview') {
+      if (act === 'fix') {
+        await openFix(btn.getAttribute('data-ref'), id);
+      } else if (act === 'preview') {
         await openPreview(id);
       } else if (act === 'upload') {
         const data = await api('upload', { method: 'POST', body: { encount_id: id } });
@@ -745,6 +815,45 @@
       btn.disabled = false;
     }
   });
+
+  if (els.btnCloseFix) {
+    els.btnCloseFix.addEventListener('click', () => {
+      if (els.fixModal) els.fixModal.hidden = true;
+    });
+  }
+  if (els.fixModal) {
+    els.fixModal.addEventListener('click', (ev) => {
+      if (ev.target === els.fixModal) els.fixModal.hidden = true;
+    });
+  }
+  if (els.btnFixRefresh) {
+    els.btnFixRefresh.addEventListener('click', async () => {
+      if (!currentFixReferralId) return;
+      els.btnFixRefresh.disabled = true;
+      try {
+        await openFix(currentFixReferralId);
+        await loadAll();
+      } catch (e) {
+        showConsole('Error: ' + e.message);
+      } finally {
+        els.btnFixRefresh.disabled = false;
+      }
+    });
+  }
+  if (els.btnFixGenerate) {
+    els.btnFixGenerate.addEventListener('click', async () => {
+      els.btnFixGenerate.disabled = true;
+      try {
+        await serviceAction('run_generate');
+        if (currentFixReferralId) await openFix(currentFixReferralId);
+        await loadAll();
+      } catch (e) {
+        showConsole('Error: ' + e.message);
+      } finally {
+        els.btnFixGenerate.disabled = false;
+      }
+    });
+  }
 
   function formatServiceResult(data) {
     if (!data || typeof data !== 'object') return String(data);

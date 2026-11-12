@@ -589,10 +589,307 @@ final class UploadManagerModel
             $row['rhie_last_http_status'] = null;
             $row['parent_visit_id'] = null;
             $row['visit_rhie_status'] = null;
+            $row['fix_links'] = $this->buildFixLinks(
+                (int) ($row['client_id'] ?? 0),
+                (string) ($row['visit_date'] ?? ''),
+                (int) ($row['referral_id'] ?? 0),
+                (string) ($row['transfer_id'] ?? ''),
+                $gap
+            );
         }
         unset($row);
 
         return $rows;
+    }
+
+    /**
+     * Full checklist + deep links so staff can fix one unstaged referral at a time.
+     *
+     * @return array<string, mixed>
+     */
+    public function getUnstagedReferralDetail(int $referralId): array
+    {
+        if ($referralId <= 0) {
+            throw new InvalidArgumentException('referral_id required');
+        }
+
+        $hasTransferId = $this->columnExists('referral', 'transfer_id');
+        $transferIdCol = $hasTransferId ? 'r.transfer_id' : "'' AS transfer_id";
+        $reasonCol = $this->columnExists('referral', 'referral_reason_id')
+            ? 'r.referral_reason_id'
+            : 'NULL AS referral_reason_id';
+
+        $stmt = $this->db->prepare(
+            "SELECT
+                r.id AS referral_id,
+                r.client_id,
+                DATE(r.referral_date) AS visit_date,
+                r.referral_date,
+                {$transferIdCol},
+                {$reasonCol},
+                up.upid,
+                up.status AS upid_status,
+                p.beneficiary AS patient_name
+             FROM referral r
+             LEFT JOIN upid_patients up ON up.patient_id = r.client_id
+             LEFT JOIN patients p ON p.patient_id = r.client_id
+             WHERE r.id = :id AND r.deleted = 0
+             LIMIT 1"
+        );
+        $stmt->execute([':id' => $referralId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            throw new RuntimeException('Referral not found: ' . $referralId);
+        }
+
+        $clientId = (int) ($row['client_id'] ?? 0);
+        $visitDate = (string) ($row['visit_date'] ?? '');
+        $checks = $this->evaluateStagingChecks($clientId, $visitDate, $row);
+        $gap = 'ready_to_stage';
+        foreach ($checks as $check) {
+            if (empty($check['ok'])) {
+                $gap = (string) $check['code'];
+                break;
+            }
+        }
+
+        $staged = $this->hasFullTransfer($clientId, $visitDate);
+
+        return [
+            'referral_id' => $referralId,
+            'client_id' => $clientId,
+            'visit_date' => $visitDate,
+            'transfer_id' => (string) ($row['transfer_id'] ?? ''),
+            'patient_name' => (string) ($row['patient_name'] ?? ''),
+            'upid' => (string) ($row['upid'] ?? ''),
+            'gap_code' => $gap,
+            'cause' => $this->gapCauseLabel($gap),
+            'already_staged' => $staged,
+            'status_label' => $staged ? 'Staged' : 'Not staged',
+            'checks' => $checks,
+            'fix_links' => $this->buildFixLinks(
+                $clientId,
+                $visitDate,
+                $referralId,
+                (string) ($row['transfer_id'] ?? ''),
+                $gap
+            ),
+            'next_step' => $this->gapNextStep($gap, $staged),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @return list<array{code:string,label:string,ok:bool,detail:string,fix_hint:string}>
+     */
+    public function evaluateStagingChecks(int $clientId, string $visitDate, array $row = []): array
+    {
+        $upid = trim((string) ($row['upid'] ?? ''));
+        if ($upid === '' && $clientId > 0) {
+            $u = $this->db->prepare('SELECT upid, status FROM upid_patients WHERE patient_id = :id LIMIT 1');
+            $u->execute([':id' => $clientId]);
+            $urow = $u->fetch(PDO::FETCH_ASSOC) ?: [];
+            $upid = trim((string) ($urow['upid'] ?? ''));
+            $row['upid_status'] = $urow['status'] ?? null;
+        }
+
+        $reasonId = $row['referral_reason_id'] ?? null;
+        if ($reasonId === null && !empty($row['referral_id'])) {
+            try {
+                $r = $this->db->prepare('SELECT referral_reason_id FROM referral WHERE id = :id LIMIT 1');
+                $r->execute([':id' => (int) $row['referral_id']]);
+                $reasonId = $r->fetchColumn();
+            } catch (Throwable $ignored) {
+                $reasonId = null;
+            }
+        }
+
+        $hasVisit = false;
+        $hasVe = false;
+        $hasDiag = false;
+        $hasVitals = false;
+        if ($clientId > 0 && $visitDate !== '') {
+            $q = $this->db->prepare(
+                'SELECT 1 FROM clientts WHERE client_id = :c AND DATE(date) = :d LIMIT 1'
+            );
+            $q->execute([':c' => $clientId, ':d' => $visitDate]);
+            $hasVisit = (bool) $q->fetchColumn();
+
+            $q = $this->db->prepare(
+                "SELECT 1 FROM encounter_main
+                 WHERE client_id = :c AND type = 'VISIT_ENCOUNTER' AND date = :d
+                 LIMIT 1"
+            );
+            $q->execute([':c' => $clientId, ':d' => $visitDate]);
+            $hasVe = (bool) $q->fetchColumn();
+
+            $diagDeleted = $this->columnExists('diag_client', 'deleted') ? 'AND dc.deleted = 0' : '';
+            $q = $this->db->prepare(
+                "SELECT 1 FROM diag_client dc
+                 INNER JOIN diags d ON d.id = dc.diag_id
+                 WHERE dc.client_id = :c AND DATE(dc.date) = :d
+                   {$diagDeleted}
+                   AND dc.diag_id > 0
+                   AND d.english IS NOT NULL AND TRIM(d.english) != ''
+                 LIMIT 1"
+            );
+            $q->execute([':c' => $clientId, ':d' => $visitDate]);
+            $hasDiag = (bool) $q->fetchColumn();
+
+            $q = $this->db->prepare(
+                'SELECT 1 FROM vital_sign
+                 WHERE patient_id = :c AND DATE(date) = :d
+                   AND vital_id IN (2, 3, 5, 8, 9, 11, 12, 20, 27, 29, 30)
+                 LIMIT 1'
+            );
+            $q->execute([':c' => $clientId, ':d' => $visitDate]);
+            $hasVitals = (bool) $q->fetchColumn();
+        }
+
+        $upidOk = $upid !== '' && !str_starts_with($upid, 'UP');
+        $reasonOk = $reasonId !== null && trim((string) $reasonId) !== '';
+
+        return [
+            [
+                'code' => $upid === '' ? 'missing_upid' : ($upidOk ? 'upid_ok' : 'placeholder_upid'),
+                'label' => 'Real UPID',
+                'ok' => $upidOk,
+                'detail' => $upid !== '' ? $upid : 'No UPID linked',
+                'fix_hint' => 'Open patient chart and register / link a real HIE UPID',
+            ],
+            [
+                'code' => 'missing_referral_reason',
+                'label' => 'Referral reason',
+                'ok' => $reasonOk,
+                'detail' => $reasonOk ? 'Set' : 'Missing on transfer form',
+                'fix_hint' => 'Edit the transfer and set referral reason',
+            ],
+            [
+                'code' => 'no_same_day_visit',
+                'label' => 'Same-day clinic visit',
+                'ok' => $hasVisit,
+                'detail' => $hasVisit ? 'clientts visit exists' : 'No visit on ' . $visitDate,
+                'fix_hint' => 'Open a clinic visit for this patient on the referral date',
+            ],
+            [
+                'code' => 'no_visit_encounter',
+                'label' => 'VISIT_ENCOUNTER staged',
+                'ok' => $hasVe,
+                'detail' => $hasVe ? 'Present in encounter_main' : 'Not generated yet',
+                'fix_hint' => 'Start RHIE sync, then Run generate now',
+            ],
+            [
+                'code' => 'no_same_day_diagnosis',
+                'label' => 'Same-day diagnosis',
+                'ok' => $hasDiag,
+                'detail' => $hasDiag ? 'Diagnosis present' : 'No diagnosis on ' . $visitDate,
+                'fix_hint' => 'Add diagnosis on the clinical form for this visit date',
+            ],
+            [
+                'code' => 'no_same_day_vitals',
+                'label' => 'Same-day vitals / complaint',
+                'ok' => $hasVitals,
+                'detail' => $hasVitals ? 'Vitals present' : 'No vitals on ' . $visitDate,
+                'fix_hint' => 'Add vitals (and complaint) on the clinical form for this visit date',
+            ],
+        ];
+    }
+
+    /**
+     * @return list<array{key:string,label:string,url:string,primary?:bool}>
+     */
+    public function buildFixLinks(
+        int $clientId,
+        string $visitDate,
+        int $referralId,
+        string $transferId = '',
+        string $gapCode = ''
+    ): array {
+        $c = max(0, $clientId);
+        $d = preg_match('/^\d{4}-\d{2}-\d{2}$/', $visitDate) ? $visitDate : date('Y-m-d');
+        $links = [
+            [
+                'key' => 'clinical',
+                'label' => 'Open clinical form (vitals / diagnosis)',
+                'url' => '../app/views/forms/form_copy_nurse.php?client_id=' . $c . '&date=' . rawurlencode($d),
+            ],
+            [
+                'key' => 'transfer',
+                'label' => 'Open transfer form',
+                'url' => '../transfert/referral.php?client_id=' . $c . '&date=' . rawurlencode($d),
+            ],
+            [
+                'key' => 'chart',
+                'label' => 'Open patient chart',
+                'url' => '../fiche_display2.php?client_id=' . $c,
+            ],
+            [
+                'key' => 'dashboard',
+                'label' => 'Transfers Dashboard',
+                'url' => '../transfert/transfers_dashboard.php'
+                    . ($transferId !== '' ? ('?q=' . rawurlencode($transferId)) : ''),
+            ],
+            [
+                'key' => 'hearts360',
+                'label' => 'Open Hearts360',
+                'url' => '../hearts360/',
+            ],
+        ];
+
+        $primaryKey = match ($gapCode) {
+            'missing_upid', 'placeholder_upid' => 'chart',
+            'missing_referral_reason' => 'transfer',
+            'no_same_day_visit' => 'chart',
+            'no_same_day_diagnosis', 'no_same_day_vitals' => 'clinical',
+            'no_visit_encounter', 'ready_to_stage' => 'dashboard',
+            default => 'clinical',
+        };
+
+        foreach ($links as &$link) {
+            if ($link['key'] === $primaryKey) {
+                $link['primary'] = true;
+            }
+        }
+        unset($link);
+
+        // Put primary first for the modal CTA.
+        usort($links, static function (array $a, array $b): int {
+            return ((int) !empty($b['primary'])) <=> ((int) !empty($a['primary']));
+        });
+
+        return $links;
+    }
+
+    public function gapNextStep(string $gapCode, bool $alreadyStaged = false): string
+    {
+        if ($alreadyStaged) {
+            return 'Already staged — Refresh the Upload Manager queue.';
+        }
+
+        return match ($gapCode) {
+            'missing_upid', 'placeholder_upid' => 'Fix UPID on the patient chart, then return here and Refresh.',
+            'missing_referral_reason' => 'Edit the transfer form, set referral reason, then Refresh.',
+            'no_same_day_visit' => 'Open a same-day clinic visit, then Refresh / Run generate.',
+            'no_same_day_diagnosis' => 'Add diagnosis on the clinical form for the referral date, then Refresh.',
+            'no_same_day_vitals' => 'Add vitals/complaint on the clinical form for the referral date, then Refresh.',
+            'no_visit_encounter', 'ready_to_stage' => 'Start / restart all services, then Run generate now, then Refresh.',
+            default => 'Fix the failing checklist item, then Refresh / Run generate.',
+        };
+    }
+
+    private function hasFullTransfer(int $clientId, string $visitDate): bool
+    {
+        if ($clientId <= 0 || $visitDate === '') {
+            return false;
+        }
+        $q = $this->db->prepare(
+            "SELECT 1 FROM encounter_main
+             WHERE client_id = :c AND type = 'FULL_E_TRANSFER' AND date = :d
+             LIMIT 1"
+        );
+        $q->execute([':c' => $clientId, ':d' => $visitDate]);
+
+        return (bool) $q->fetchColumn();
     }
 
     public function gapCauseLabel(string $gapCode): string

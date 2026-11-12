@@ -155,6 +155,16 @@ final class UploadManagerController
     }
 
     /**
+     * Checklist + fix deep-links for one unstaged EMR referral.
+     *
+     * @return array<string, mixed>
+     */
+    public function unstagedFix(int $referralId): array
+    {
+        return $this->model->getUnstagedReferralDetail($referralId);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function preview(string $encountId): array
