@@ -549,7 +549,7 @@ final class UploadManagerModel
                             SELECT 1 FROM vital_sign vs
                             WHERE vs.patient_id = r.client_id
                               AND DATE(vs.date) = DATE(r.referral_date)
-                              AND vs.vital_id IN (2, 3, 5, 8, 9, 11, 12, 20, 27, 29, 30)
+                              AND vs.vital_id IN (2, 3, 5, 11, 12, 20, 27, 29, 30)
                         ) THEN 'no_same_day_vitals'
                         ELSE 'ready_to_stage'
                     END AS gap_code
@@ -739,7 +739,7 @@ final class UploadManagerModel
             $q = $this->db->prepare(
                 'SELECT 1 FROM vital_sign
                  WHERE patient_id = :c AND DATE(date) = :d
-                   AND vital_id IN (2, 3, 5, 8, 9, 11, 12, 20, 27, 29, 30)
+                   AND vital_id IN (2, 3, 5, 11, 12, 20, 27, 29, 30)
                  LIMIT 1'
             );
             $q->execute([':c' => $clientId, ':d' => $visitDate]);
@@ -1099,7 +1099,7 @@ final class UploadManagerModel
                            SELECT 1 FROM vital_sign vs
                            WHERE vs.patient_id = r.client_id
                              AND DATE(vs.date) = DATE(r.referral_date)
-                             AND vs.vital_id IN (2, 3, 5, 8, 9, 11, 12, 20, 27, 29, 30)
+                             AND vs.vital_id IN (2, 3, 5, 11, 12, 20, 27, 29, 30)
                          ) THEN 1 ELSE 0 END) AS no_same_day_vitals,
                     SUM(CASE
                         WHEN EXISTS (
@@ -1134,7 +1134,7 @@ final class UploadManagerModel
                            SELECT 1 FROM vital_sign vs
                            WHERE vs.patient_id = r.client_id
                              AND DATE(vs.date) = DATE(r.referral_date)
-                             AND vs.vital_id IN (2, 3, 5, 8, 9, 11, 12, 20, 27, 29, 30)
+                             AND vs.vital_id IN (2, 3, 5, 11, 12, 20, 27, 29, 30)
                          ) THEN 0
                         ELSE 1 END) AS ready_to_stage
                 FROM referral r
