@@ -257,3 +257,6 @@ body.td-dash .td-table thead th { background: #E4EAF4; color: #1B3B6F; font-size
 body.td-dash .td-table td { font-size: .85rem; padding-top: .4rem; padding-bottom: .4rem; }
 body.td-dash .td-empty { padding: 1.5rem 0; }
 body.td-dash .td-empty .bi-inbox { font-size: 2rem !important; }
+
+/* 13 Nov 2026: the auto-refresh note under the filters */
+body.td-dash .td-updated { padding: .25rem 1rem; font-size: .72rem; color: #64748b; text-align: right; background: #fbfdff; border-bottom: 1px solid #e2e8f0; }

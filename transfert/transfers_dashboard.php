@@ -173,6 +173,7 @@ if (preg_match('/\s([A-Za-z])/', trim($hzlUser), $hzlM)) $hzlInitials .= strtoup
                 </button>
             </div>
         </div>
+        <div class="td-updated no-print" id="tdUpdated" role="status">Auto-refresh every minute</div>
         <div id="collectAllStatus" class="alert d-none no-print py-2" role="status"></div>
 
         <div id="transfersLoading" class="text-center py-3 d-none no-print">

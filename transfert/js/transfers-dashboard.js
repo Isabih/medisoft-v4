@@ -360,7 +360,8 @@
       });
   }
 
-  function loadTransfers(resetPage) {
+  let loadSeq = 0;
+  function loadTransfers(resetPage, silent) {
     if (resetPage) page = 1;
     const params = new URLSearchParams({
       from: els.from?.value || "",
@@ -373,15 +374,18 @@
     if (els.rhieStatus?.value) params.set("rhie_status", els.rhieStatus.value);
     if (els.upid?.value.trim()) params.set("upid", els.upid.value.trim());
 
-    els.loading?.classList.remove("d-none");
+    if (!silent) els.loading?.classList.remove("d-none");   // the 1-minute background refresh redraws quietly, no spinner
+    const mySeq = ++loadSeq;   // typing searches fast: only the newest answer may draw
     fetch(BASE + "list_transfers.php?" + params.toString())
       .then((r) => r.json())
       .then((res) => {
+        if (mySeq !== loadSeq) return;
         if (res.status === "success") {
           setCards(res.summary || {});
           setMissingCount(res.summary || {});
           renderRows(res.items || []);
           renderPager(res);
+          markRefreshed();
         }
       })
       .catch(console.error)
@@ -706,7 +710,16 @@
   els.apply?.addEventListener("click", () => loadTransfers(true));
   els.collectAll?.addEventListener("click", collectAllMissing);
   els.upid?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") loadTransfers(true);
+    if (e.key === "Enter") {
+      window.clearTimeout(upidTimer);
+      loadTransfers(true);
+    }
+  });
+  /* Search as you type: the list is reloaded 0.4 s after the last keystroke (and when the box is cleared). */
+  let upidTimer = null;
+  els.upid?.addEventListener("input", () => {
+    window.clearTimeout(upidTimer);
+    upidTimer = window.setTimeout(() => loadTransfers(true), 400);
   });
   els.btnPrev?.addEventListener("click", () => {
     if (page > 1) {
@@ -717,6 +730,27 @@
   els.btnNext?.addEventListener("click", () => {
     page += 1;
     loadTransfers(false);
+  });
+  /* Auto-refresh: every minute the list and the tiles are reloaded in place (same filters, same page), without a spinner.
+     Nothing is refreshed while the tab is hidden; coming back to the tab refreshes at once when a minute has passed.
+     These background requests do not count as user activity for the 15-minute idle sign-out. */
+  const REFRESH_MS = 60000;
+  let lastRefresh = 0;
+  function markRefreshed() {
+    lastRefresh = Date.now();
+    const el = document.getElementById("tdUpdated");
+    if (el) {
+      const t = new Date();
+      el.textContent = "Auto-refresh every minute · updated " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") + ":" + String(t.getSeconds()).padStart(2, "0");
+    }
+  }
+  function refreshQuietly() {
+    if (document.hidden) return;
+    loadTransfers(false, true);
+  }
+  window.setInterval(refreshQuietly, REFRESH_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && Date.now() - lastRefresh >= REFRESH_MS) refreshQuietly();
   });
   document.addEventListener("DOMContentLoaded", () => loadTransfers(true));
 })();

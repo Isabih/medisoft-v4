@@ -400,7 +400,9 @@
     return loadAll();
   }
 
+  let loadAllSeq = 0;   // typing searches fast: only the newest answer may draw
   async function loadAll() {
+    const mySeq = ++loadAllSeq;
     const listParams = {
       status: els.filterStatus.value,
       from: els.filterFrom.value,
@@ -411,6 +413,7 @@
     };
 
     const list = await api('list', { params: listParams });
+    if (mySeq !== loadAllSeq) return;
     renderSummary(list.summary || {});
     renderQueue(list.items || [], list.referral_bridge || {});
     renderPager(list);
@@ -928,6 +931,18 @@
 
   document.getElementById('btnRefresh').addEventListener('click', () => loadAll().catch((e) => showConsole(e.message)));
   document.getElementById('btnFilter').addEventListener('click', () => reloadFromPageOne().catch((e) => showConsole(e.message)));
+  /* Search as you type: the queue is reloaded 0.4 s after the last keystroke (also when the box is cleared); Enter searches at once. */
+  let filterQTimer = null;
+  els.filterQ.addEventListener('input', () => {
+    window.clearTimeout(filterQTimer);
+    filterQTimer = window.setTimeout(() => reloadFromPageOne().catch((e) => showConsole(e.message)), 400);
+  });
+  els.filterQ.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      window.clearTimeout(filterQTimer);
+      reloadFromPageOne().catch((er) => showConsole(er.message));
+    }
+  });
   if (els.btnPagePrev) {
     els.btnPagePrev.addEventListener('click', () => {
       if (queuePage > 1) {
