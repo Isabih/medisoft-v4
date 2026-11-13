@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../lib/RhieStatus.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieUploadDuration.php';
+require_once __DIR__ . '/../lib/RhieTransferUploadPolicy.php';
 
 /**
  * Read model for HIE Transfer Upload Manager (queues, counts, sync log).
@@ -456,11 +457,12 @@ final class UploadManagerModel
             if ($transferId === '') {
                 return 'Missing transfer_id — collect ID first';
             }
-            if ((int) ($row['visit_rhie_status'] ?? 0) !== RhieStatus::UPLOADED) {
-                return 'Visit encounter not uploaded yet';
-            }
             if ((int) ($row['upid_status'] ?? 0) !== RhieStatus::UPID_UPLOADED) {
                 return 'Patient not registered on HIE';
+            }
+            if (RhieTransferUploadPolicy::requireVisitForUpload()
+                && (int) ($row['visit_rhie_status'] ?? 0) !== RhieStatus::UPLOADED) {
+                return 'Visit encounter not uploaded yet — sync will auto-upload it';
             }
 
             return 'Queued for create/update upload';

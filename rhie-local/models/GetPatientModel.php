@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
+require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
@@ -49,8 +50,19 @@ final class GetPatientModel
      *
      * @return list<array{upid: string, patient_id: int}>
      */
-    public function getPendingUpidsForUpload(int $limit = 0): array
+    public function getPendingUpidsForUpload(int $limit = 0, bool $transferHotOnly = false): array
     {
+        $hotFilter = '';
+        if ($transferHotOnly) {
+            $hot = "'" . RhieSyncPriority::hotSinceDate() . "'";
+            $hotFilter = " AND EXISTS (
+                SELECT 1 FROM referral rh
+                WHERE rh.client_id = up.patient_id
+                  AND rh.deleted = 0
+                  AND DATE(rh.referral_date) >= {$hot}
+            )";
+        }
+
         $sql = "SELECT DISTINCT up.upid, up.patient_id
                 FROM upid_patients up
                 " . RhieReferralScope::joinReferral('up.patient_id') . "
@@ -67,7 +79,8 @@ final class GetPatientModel
                   AND p.age IS NOT NULL
                   AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
                   " . RhieProcessingBaseline::andPatientHasBaselineActivity('up.patient_id') . "
-                ORDER BY up.upid ASC";
+                  {$hotFilter}
+                " . RhieSyncPriority::sqlOrderByRecentReferral('up.patient_id', 'up.upid ASC');
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;

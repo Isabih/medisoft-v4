@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
+require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
 /**
@@ -24,10 +25,12 @@ final class GetVisitEncounterModel
 
     /**
      * Pending visit encounters eligible for upload.
+     * Transfer-linked / hot visits are uploaded first so FULL_E_TRANSFER is not blocked
+     * behind a large historical backlog.
      *
      * @return list<array<string, mixed>>
      */
-    public function getPendingVisits(int $limit = 0): array
+    public function getPendingVisits(int $limit = 0, bool $hotOnly = false): array
     {
         $sql = "SELECT
                     em.encount_id,
@@ -55,12 +58,20 @@ final class GetVisitEncounterModel
                 LEFT JOIN users u ON u.id = c.user_id
                 LEFT JOIN address ad ON ad.address_id = 1
                 WHERE em.type = 'VISIT_ENCOUNTER'
-                  AND em.rhie_status = " . RhieStatus::PENDING . "
+                  AND em.rhie_status IN (" . RhieStatus::PENDING . ', ' . RhieStatus::ERROR . ")
                   AND " . RhieReferralScope::existsReferral('em.client_id') . "
                   AND up.upid NOT LIKE 'UP%'
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   " . RhieProcessingBaseline::onOrAfter('em.date') . "
-                ORDER BY em.date ASC, em.client_id ASC";
+                  " . ($hotOnly ? RhieSyncPriority::sqlHotDateFilter('em.date') : '') . "
+                " . RhieSyncPriority::sqlOrderByTransferLinkedVisit(
+                    'em.client_id',
+                    'em.date',
+                    'em.rhie_status',
+                    RhieStatus::PENDING,
+                    RhieStatus::ERROR,
+                    'em.client_id ASC'
+                );
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;
@@ -98,7 +109,7 @@ final class GetVisitEncounterModel
                 LEFT JOIN address ad ON ad.address_id = 1
                 WHERE em.encount_id = :encount_id
                   AND em.type = 'VISIT_ENCOUNTER'
-                  AND em.rhie_status = " . RhieStatus::PENDING . "
+                  AND em.rhie_status IN (" . RhieStatus::PENDING . ', ' . RhieStatus::ERROR . ")
                   AND " . RhieReferralScope::existsReferral('em.client_id') . "
                   " . RhieProcessingBaseline::onOrAfter('em.date') . "
                 LIMIT 1";

@@ -20,6 +20,7 @@ require_once __DIR__ . '/../models/GetFullTransferEncounterModel.php';
 require_once __DIR__ . '/../models/FullTransferEncounterUploadModel.php';
 
 $dryRun = in_array('--dry-run', $argv ?? [], true);
+$hotOnly = in_array('--hot-only', $argv ?? [], true);
 $limit  = null;
 
 foreach ($argv ?? [] as $arg) {
@@ -36,7 +37,11 @@ $hieClient = new RhieHieClient($hieConfig);
 $logger = new RhieLogger('full_transfer_encounter');
 $controller = new UploadFullTransferEncounterController($readModel, $writeModel, $hieClient, $logger, $dryRun);
 
-$pending = $readModel->getPendingFullTransfers($limit ?? 0);
+// Before uploading, auto-reset ERROR / dirty rows so they re-enter the pending pool without
+// a manual "Retry" click in Upload Manager.
+$writeModel->autoResetErrorsForRetry($limit ?? 100, $hotOnly ? date('Y-m-d', strtotime('-1 day')) : null);
+
+$pending = $readModel->getPendingFullTransfers($limit ?? 0, $hotOnly);
 
 if ($pending === []) {
     rhieBatchChildDone('No pending FULL_E_TRANSFER encounters to upload.');

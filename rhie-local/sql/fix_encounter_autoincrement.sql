@@ -17,3 +17,12 @@ ALTER TABLE encounter_patients
 SET @m := (SELECT COALESCE(MAX(id),0)+1 FROM encounter_patients);
 SET @sql := CONCAT('ALTER TABLE encounter_patients AUTO_INCREMENT=', @m);
 PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+-- Sync attempt log (Upload Manager) — same dump defect
+ALTER TABLE rhie_upload_sync_log
+  MODIFY id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  ADD PRIMARY KEY (id);
+
+SET @m := (SELECT COALESCE(MAX(id),0)+1 FROM rhie_upload_sync_log);
+SET @sql := CONCAT('ALTER TABLE rhie_upload_sync_log AUTO_INCREMENT=', @m);
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;

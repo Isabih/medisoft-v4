@@ -80,6 +80,7 @@ final class UploadFullTransferEncounterController
             'referral_id'     => null,
             'client_id'       => null,
             'warnings'        => [],
+            'steps'           => [],
         ];
 
         $aggregate = $this->readModel->getAggregateByEncountId($encountId);
@@ -107,17 +108,36 @@ final class UploadFullTransferEncounterController
             }
         }
 
-        if (RhieTransferUploadPolicy::requireVisitForUpload()) {
+        // Auto-upload same-day visit when missing locally (visit-first gate, or partOf payload).
+        $needVisitUploaded = RhieTransferUploadPolicy::requireVisitForUpload()
+            || RhieTransferUploadPolicy::includePartOfInPayload();
+        if ($needVisitUploaded) {
             $visitStatus = (int) ($aggregate['visit_encounter']['visit_rhie_status'] ?? 0);
             if ($visitStatus !== RhieStatus::UPLOADED) {
                 if ($this->dryRun) {
                     $result['warnings'][] = 'Visit encounter not uploaded yet';
                 } else {
-                    $result['stage'] = 'visit_check';
-                    $result['errors'] = ['Parent visit encounter is not uploaded locally'];
-                    $this->logInfo('full_transfer_visit_not_uploaded', $result, $started);
+                    $visitHeal = $this->autoUploadParentVisit($aggregate);
+                    $result['steps'][] = ['step' => 'auto_upload_visit', 'response' => $visitHeal];
+                    if (!empty($visitHeal['success'])) {
+                        $aggregate = $this->readModel->getAggregateByEncountId($encountId) ?? $aggregate;
+                        $result['parent_visit_id'] = $aggregate['parent_visit_id']
+                            ?? $aggregate['visit_encounter']['encount_id']
+                            ?? $result['parent_visit_id'];
+                        $result['warnings'][] = 'Parent visit auto-uploaded before transfer';
+                    } elseif (RhieTransferUploadPolicy::requireVisitForUpload()) {
+                        $result['stage'] = 'visit_check';
+                        $result['errors'] = [
+                            $visitHeal['errors'][0]
+                                ?? 'Parent visit encounter is not uploaded locally',
+                        ];
+                        $this->logInfo('full_transfer_visit_not_uploaded', $result, $started);
 
-                    return $result;
+                        return $result;
+                    } else {
+                        $result['warnings'][] = $visitHeal['errors'][0]
+                            ?? 'Visit auto-upload failed — transfer continues (independent mode)';
+                    }
                 }
             }
         }
@@ -365,6 +385,37 @@ final class UploadFullTransferEncounterController
 
         return ($response['resourceType'] ?? '') === 'Encounter'
             && ($response['id'] ?? '') === $expectedId;
+    }
+
+    /**
+     * Auto-heal: upload same-day VISIT_ENCOUNTER when FULL_E is blocked on it.
+     * Avoids transfers sitting "Visit encounter not uploaded yet" until a manual retry.
+     *
+     * @param array<string, mixed> $aggregate
+     * @return array<string, mixed>
+     */
+    private function autoUploadParentVisit(array $aggregate): array
+    {
+        $visitId = trim((string) ($aggregate['parent_visit_id']
+            ?? $aggregate['visit_encounter']['encount_id']
+            ?? ''));
+        if ($visitId === '') {
+            return ['success' => false, 'errors' => ['No same-day VISIT_ENCOUNTER to auto-upload']];
+        }
+
+        require_once __DIR__ . '/UploadVisitEncounterController.php';
+        require_once __DIR__ . '/../models/GetVisitEncounterModel.php';
+        require_once __DIR__ . '/../models/VisitEncounterUploadModel.php';
+
+        $visitController = new UploadVisitEncounterController(
+            new GetVisitEncounterModel($this->readModel->getPdo()),
+            new VisitEncounterUploadModel($this->readModel->getPdo()),
+            $this->hieClient,
+            new RhieLogger('visit_encounter_autofix'),
+            false
+        );
+
+        return $visitController->processVisit($visitId);
     }
 
     private function isEmptyCreateResponse(array $http): bool
