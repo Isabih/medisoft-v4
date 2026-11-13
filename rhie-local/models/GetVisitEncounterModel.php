@@ -80,6 +80,45 @@ final class GetVisitEncounterModel
         return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
 
+
+    public function countPendingBlockingTransfers(?string $onOrAfterDate = null): int
+    {
+        $dateFilter = '';
+        if ($onOrAfterDate !== null && $onOrAfterDate !== '') {
+            $safe = preg_replace('/[^0-9\-]/', '', $onOrAfterDate) ?: '';
+            if ($safe !== '') {
+                $dateFilter = " AND em.date >= '" . str_replace("'", "''", $safe) . "'";
+            }
+        }
+        $sql = "SELECT COUNT(*)
+                FROM encounter_main em
+                INNER JOIN upid_patients up
+                    ON up.patient_id = em.client_id
+                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
+                WHERE em.type = 'VISIT_ENCOUNTER'
+                  AND em.rhie_status IN (" . RhieStatus::PENDING . ', ' . RhieStatus::ERROR . ")
+                  AND " . RhieReferralScope::existsReferral('em.client_id') . "
+                  AND up.upid NOT LIKE 'UP%'
+                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  " . RhieProcessingBaseline::onOrAfter('em.date') . "
+                  {$dateFilter}
+                  AND (
+                    EXISTS (
+                      SELECT 1 FROM referral rh
+                      WHERE rh.client_id = em.client_id
+                        AND rh.deleted = 0
+                        AND DATE(rh.referral_date) = em.date
+                    )
+                    OR EXISTS (
+                      SELECT 1 FROM encounter_main ft
+                      WHERE ft.client_id = em.client_id
+                        AND ft.date = em.date
+                        AND ft.type = 'FULL_E_TRANSFER'
+                    )
+                  )";
+        return (int) $this->db->query($sql)->fetchColumn();
+    }
+
     public function getVisitByEncountId(string $encountId): ?array
     {
         $sql = "SELECT

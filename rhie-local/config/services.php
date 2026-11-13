@@ -58,7 +58,7 @@ return [
 
     // Operational settings (env overrides)
     'process_start_date' => getenv('RHIE_PROCESSING_START_DATE') ?: getenv('PROCESS_START_DATE') ?: null,
-    'sync_interval_seconds' => max(60, (int) (getenv('RHIE_SYNC_INTERVAL_SECONDS') ?: getenv('SYNC_INTERVAL_SECONDS') ?: 900)),
+    'sync_interval_seconds' => max(60, (int) (getenv('RHIE_SYNC_INTERVAL_SECONDS') ?: getenv('SYNC_INTERVAL_SECONDS') : 120)),
     'max_batch_size' => max(1, (int) (getenv('RHIE_MAX_BATCH_SIZE') ?: getenv('MAX_BATCH_SIZE') ?: 25)),
     'max_retries' => max(0, (int) (getenv('RHIE_MAX_RETRIES') ?: getenv('MAX_RETRIES') ?: 3)),
     'api_timeout' => max(10, (int) (getenv('RHIE_API_TIMEOUT') ?: getenv('API_TIMEOUT') ?: 60)),
@@ -121,7 +121,7 @@ return [
 
     'hot_days' => max(1, min(30, (int) (getenv('RHIE_HOT_DAYS') ?: 1))),
     // When today's ready transfers are waiting, sync sleeps this long instead of full interval
-    'hot_sync_interval_seconds' => max(15, (int) (getenv('RHIE_HOT_SYNC_INTERVAL_SECONDS') ?: 30)),
+    'hot_sync_interval_seconds' => max(15, (int) (getenv('RHIE_HOT_SYNC_INTERVAL_SECONDS') : 15)),
     'enable_transfer_encounter' => filter_var(getenv('RHIE_ENABLE_TRANSFER_ENCOUNTER') ?: 'true', FILTER_VALIDATE_BOOLEAN),
     'subprocess_timeout_seconds' => max(60, (int) (getenv('RHIE_SUBPROCESS_TIMEOUT') ?: 600)),
     'restart_backoff_seconds' => max(5, (int) (getenv('RHIE_RESTART_BACKOFF') ?: 10)),

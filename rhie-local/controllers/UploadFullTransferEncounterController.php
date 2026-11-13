@@ -150,22 +150,33 @@ final class UploadFullTransferEncounterController
             return $result;
         }
 
-        // Hard guard: never upload FULL_E_TRANSFER payloads without a transfer-id.
-        // If transfer-id is missing, the receiving HIE side cannot route/track the transfer correctly.
+        // Auto-collect transfer_id/qr_code — no manual Collect click required.
         $transferId = trim((string) ($aggregate['referral']['transfer_id'] ?? ''));
         $qrCode = trim((string) ($aggregate['referral']['qr_code'] ?? ''));
         if ($transferId === '' || $qrCode === '') {
-            $msg = 'Missing transfer_id/qr_code on referral. Collect transfer ID before retrying RHIE upload.';
-            if ($this->dryRun) {
-                $result['warnings'][] = $msg;
-            } else {
-                $result['stage'] = 'transfer_id_check';
-                $result['errors'] = [$msg];
-                $this->writeModel->markError($encountId, $msg);
-                $result['status_after'] = $this->readModel->getRhieStatus($encountId);
-                $this->logInfo('full_transfer_missing_transfer_id', $result, $started);
+            if (!$this->dryRun) {
+                $autoCollected = $this->autoCollectTransferIdentity($aggregate);
+                if ($autoCollected) {
+                    $aggregate = $this->readModel->getAggregateByEncountId($encountId) ?? $aggregate;
+                    $result['referral_id'] = $aggregate['referral']['referral_id'] ?? $result['referral_id'];
+                    $transferId = trim((string) ($aggregate['referral']['transfer_id'] ?? ''));
+                    $qrCode = trim((string) ($aggregate['referral']['qr_code'] ?? ''));
+                    $result['warnings'][] = 'transfer_id/qr_code auto-collected before upload';
+                }
+            }
+            if ($transferId === '' || $qrCode === '') {
+                $msg = 'Missing transfer_id/qr_code on referral. Collect transfer ID before retrying RHIE upload.';
+                if ($this->dryRun) {
+                    $result['warnings'][] = $msg;
+                } else {
+                    $result['stage'] = 'transfer_id_check';
+                    $result['errors'] = [$msg];
+                    $this->writeModel->markError($encountId, $msg);
+                    $result['status_after'] = $this->readModel->getRhieStatus($encountId);
+                    $this->logInfo('full_transfer_missing_transfer_id', $result, $started);
 
-                return $result;
+                    return $result;
+                }
             }
         }
 
@@ -385,6 +396,39 @@ final class UploadFullTransferEncounterController
 
         return ($response['resourceType'] ?? '') === 'Encounter'
             && ($response['id'] ?? '') === $expectedId;
+    }
+
+    /**
+     * Assign transfer_id + qr_code when missing so sync can send without a manual Collect click.
+     *
+     * @param array<string, mixed> $aggregate
+     */
+    private function autoCollectTransferIdentity(array $aggregate): bool
+    {
+        $referralId = (int) ($aggregate['referral']['referral_id'] ?? 0);
+        if ($referralId <= 0) {
+            return false;
+        }
+
+        try {
+            $modelPath = dirname(__DIR__, 2) . '/transfert/models/ReferralModel.php';
+            if (!is_file($modelPath)) {
+                return false;
+            }
+            require_once $modelPath;
+            $result = (new ReferralModel())->collectTransferIdentityAndResetFullETransfer($referralId);
+
+            return !empty($result['collected'])
+                || (trim((string) ($result['transfer_id'] ?? '')) !== ''
+                    && trim((string) ($result['qr_code'] ?? '')) !== '');
+        } catch (Throwable $e) {
+            $this->logger->info('full_transfer_auto_collect_failed', [
+                'referral_id' => $referralId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
     }
 
     /**

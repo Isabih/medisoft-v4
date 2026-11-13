@@ -99,6 +99,25 @@ final class GetPatientModel
     /**
      * Read current upid_patients.status for verification.
      */
+
+    public function countPendingTransferPatients(?string $onOrAfterReferralDate = null): int
+    {
+        $dateFilter = '';
+        if ($onOrAfterReferralDate !== null && $onOrAfterReferralDate !== '') {
+            $safe = preg_replace('/[^0-9\-]/', '', $onOrAfterReferralDate) ?: '';
+            if ($safe !== '') {
+                $dateFilter = " AND r.referral_date >= '" . str_replace("'", "''", $safe) . " 00:00:00'";
+            }
+        }
+        $sql = "SELECT COUNT(DISTINCT up.patient_id)
+                FROM upid_patients up
+                INNER JOIN referral r ON r.client_id = up.patient_id AND r.deleted = 0 {$dateFilter}
+                WHERE up.status IN (0, 1, 3)
+                  AND up.upid NOT LIKE 'UP%'
+                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'";
+        return (int) $this->db->query($sql)->fetchColumn();
+    }
+
     public function getUpidStatus(string $upid): ?int
     {
         $stmt = $this->db->prepare('SELECT status FROM upid_patients WHERE upid = :upid LIMIT 1');

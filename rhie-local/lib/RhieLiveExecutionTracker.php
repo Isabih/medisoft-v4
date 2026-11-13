@@ -266,16 +266,33 @@ final class RhieLiveExecutionTracker
     }
 
     /**
+     * @param list<string>|null $onlyNames When set (transfer express), keep only these step names in order.
      * @return list<array<string, mixed>>
      */
-    public function enabledPipelineSteps(): array
+    public function enabledPipelineSteps(?array $onlyNames = null): array
     {
-        $steps = [];
+        $byName = [];
         foreach ($this->config['sync_pipeline'] as $step) {
             if (!empty($step['optional']) && empty($this->config['enable_transfer_encounter'])) {
                 continue;
             }
-            $steps[] = $step;
+            $name = (string) ($step['name'] ?? '');
+            if ($name === '') {
+                continue;
+            }
+            $byName[$name] = $step;
+        }
+
+        if ($onlyNames === null || $onlyNames === []) {
+            return array_values($byName);
+        }
+
+        $steps = [];
+        foreach ($onlyNames as $name) {
+            $name = (string) $name;
+            if (isset($byName[$name])) {
+                $steps[] = $byName[$name];
+            }
         }
 
         return $steps;

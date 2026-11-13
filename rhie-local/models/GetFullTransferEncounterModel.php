@@ -995,6 +995,51 @@ final class GetFullTransferEncounterModel
         return (int) $this->db->query($sql)->fetchColumn();
     }
 
+
+    public function countPendingReady(?string $onOrAfterDate = null): int
+    {
+        $dateFloor = '';
+        if ($onOrAfterDate !== null && $onOrAfterDate !== '') {
+            $safe = preg_replace('/[^0-9\-]/', '', $onOrAfterDate) ?: '';
+            if ($safe !== '') {
+                $dateFloor = " AND ft.date >= '" . $safe . "'";
+            }
+        }
+        $sql = "SELECT COUNT(*)
+                FROM encounter_main ft
+                INNER JOIN upid_patients up
+                    ON up.patient_id = ft.client_id
+                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
+                WHERE ft.type = 'FULL_E_TRANSFER'
+                  AND ft.rhie_status IN (" . RhieStatus::PENDING . ', ' . RhieStatus::ERROR . ")
+                  AND " . RhieReferralScope::existsReferral('ft.client_id') . "
+                  AND up.upid NOT LIKE 'UP%'
+                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  " . RhieProcessingBaseline::onOrAfter('ft.date') . "
+                  {$dateFloor}";
+        return (int) $this->db->query($sql)->fetchColumn();
+    }
+
+    public function countUnstagedHotReferrals(?string $onOrAfterDate = null): int
+    {
+        $from = $onOrAfterDate;
+        if ($from === null || $from === '') {
+            $from = RhieSyncPriority::hotSinceDate();
+        }
+        $safe = preg_replace('/[^0-9\-]/', '', (string) $from) ?: date('Y-m-d');
+        $sql = "SELECT COUNT(*)
+                FROM referral r
+                WHERE r.deleted = 0
+                  AND r.referral_date >= '{$safe} 00:00:00'
+                  AND NOT EXISTS (
+                    SELECT 1 FROM encounter_main ft
+                    WHERE ft.client_id = r.client_id
+                      AND ft.date = DATE(r.referral_date)
+                      AND ft.type = 'FULL_E_TRANSFER'
+                  )";
+        return (int) $this->db->query($sql)->fetchColumn();
+    }
+
     public function getRhieStatus(string $encountId): ?int
     {
         $stmt = $this->db->prepare(

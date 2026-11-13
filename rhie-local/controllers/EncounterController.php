@@ -52,9 +52,34 @@ class EncounterController
    *   skipped:list<array{referral_id:int, client_id:int, reason:string, detail?:string}>
    * }
    */
-  public function generateEncountersVisit($startDate)
+
+  /**
+   * @return array{0:string,1:string}
+   */
+  private function resolveGenerateBounds($startDate, $endDate = null): array
   {
-    $effectiveStart = RhieReferralScope::clampStartDate((string) $startDate);
+    $start = date('Y-m-d', strtotime((string) $startDate));
+    if ($start === '1970-01-01') {
+      $start = date('Y-m-d');
+    }
+    $start = RhieReferralScope::clampStartDate($start);
+    if ($endDate === null || $endDate === '') {
+      $end = date('Y-m-d');
+    } else {
+      $end = date('Y-m-d', strtotime((string) $endDate));
+      if ($end === '1970-01-01') {
+        $end = date('Y-m-d');
+      }
+    }
+    if ($end < $start) {
+      $end = $start;
+    }
+    return [$start, $end];
+  }
+
+  public function generateEncountersVisit($startDate, $endDate = null)
+  {
+    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
     $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('r.referral_date', '?');
     $deletedFilter = $this->clienttsHasDeletedColumn() ? ' AND c.deleted = 0' : '';
 
@@ -75,13 +100,13 @@ class EncounterController
             WHERE r.deleted = 0
               AND r.referral_reason_id IS NOT NULL
               AND TRIM(r.referral_reason_id) != ''
-              AND DATE(r.referral_date) BETWEEN ? AND CURRENT_DATE()
+              AND DATE(r.referral_date) BETWEEN ? AND ?
               {$minDateSql}
               AND u.upid NOT LIKE 'UP%'
             ORDER BY r.referral_date, r.client_id, r.id, c.mouvement_id ASC";
 
     $stmt = $this->db->prepare($sql);
-    $params = [$effectiveStart];
+    $params = [$effectiveStart, $effectiveEnd];
     $minReferralDate = RhieReferralScope::minReferralDate();
     if ($minReferralDate !== null) {
       $params[] = $minReferralDate;
@@ -236,9 +261,9 @@ class EncounterController
    *   skipped:list<array{referral_id:int, client_id:int, reason:string, detail?:string}>
    * }
    */
-  public function generateEncountersFullTransfer($startDate)
+  public function generateEncountersFullTransfer($startDate, $endDate = null)
   {
-    $effectiveStart = RhieReferralScope::clampStartDate((string) $startDate);
+    [$effectiveStart, $effectiveEnd] = $this->resolveGenerateBounds($startDate, $endDate);
     $minDateSql = RhieReferralScope::andReferralDateOnOrAfterBound('r.referral_date', '?');
 
     $sql = "SELECT
@@ -252,13 +277,13 @@ class EncounterController
             WHERE r.deleted = 0
               AND r.referral_reason_id IS NOT NULL
               AND TRIM(r.referral_reason_id) != ''
-              AND DATE(r.referral_date) BETWEEN ? AND CURRENT_DATE()
+              AND DATE(r.referral_date) BETWEEN ? AND ?
               {$minDateSql}
               AND u.upid NOT LIKE 'UP%'
             ORDER BY r.referral_date, r.client_id, r.id";
 
     $stmt = $this->db->prepare($sql);
-    $params = [$effectiveStart];
+    $params = [$effectiveStart, $effectiveEnd];
     $minReferralDate = RhieReferralScope::minReferralDate();
     if ($minReferralDate !== null) {
       $params[] = $minReferralDate;
