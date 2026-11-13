@@ -41,13 +41,18 @@ final class UploadManagerController
 
         // Fast local-only overview. HIE ping is deferred (see action=hie_ping) so a slow/down
         // HIE endpoint cannot block the Upload Manager page for minutes.
+        // Keep overview snappy: today-only summary, cheap health lookup, no all-time scan.
         return [
             'summary' => $this->model->getSummaryCounts($today, $today),
-            'summary_all_pending' => $this->model->getSummaryCounts(null, null),
+            'summary_all_pending' => [
+                'pending' => null,
+                'uploaded' => null,
+                'deferred' => true,
+            ],
             'referral_bridge' => $this->model->getReferralBridgeStats($today, $today, true),
             'upload_health' => $this->model->getUploadHealth(),
-            'sync_tail' => $this->readLogTail('sync.log', 25),
-            'errors_tail' => $this->readLogTail('errors.log', 15),
+            'sync_tail' => $this->readLogTail('sync.log', 15),
+            'errors_tail' => $this->readLogTail('errors.log', 10),
             'live_sync' => $this->readLiveSyncBrief(),
             'default_from' => $today,
             'default_to' => $today,

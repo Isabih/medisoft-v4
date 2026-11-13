@@ -73,7 +73,10 @@
         if (v !== '' && v != null) url += `&${encodeURIComponent(k)}=${encodeURIComponent(v)}`;
       });
     }
-    const init = { method, headers: {} };
+    const timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 20000;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    const init = { method, headers: {}, signal: ctrl ? ctrl.signal : undefined };
     if (method === 'POST') {
       init.headers['Content-Type'] = 'application/json';
       init.body = JSON.stringify({ action, ...(opts.body || {}) });
@@ -82,8 +85,13 @@
     try {
       res = await fetch(url, init);
     } catch (e) {
+      if (timer) clearTimeout(timer);
+      if (e && e.name === 'AbortError') {
+        throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s (${action}) — click Refresh`);
+      }
       throw new Error('Network error: ' + (e && e.message ? e.message : e));
     }
+    if (timer) clearTimeout(timer);
     const text = await res.text();
     let data;
     try {
