@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/idle_timeout.php';   // 13 Nov 2026: sign out after 15 minutes without activity (all pages)
 /**
  * settings/admin_guard.php
  *
