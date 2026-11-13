@@ -51,6 +51,20 @@ session_start();
         .hzl-profile-nudge i {
             font-size: 12px;
         }
+
+        /* 13 Nov 2026: a count that is not a queue (E-TRANSFERS pending) - slate, never amber (amber means someone is waiting) */
+        .hzl-count {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 700;
+            color: #334155;
+            background: #E2E8F0;
+            border: 1px solid #CBD5E1;
+        }
     </style>
     <?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
@@ -326,6 +340,22 @@ session_start();
     hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=20',          'other', '', 'DOCTORS&SPECIALIST');   // 7 Nov 2026: shown as DOCTORS&SPECIALIST
     hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers', 'E-TRANSFERS');   // 7 Nov 2026: shown as E-TRANSFERS
 
+    /* 13 Nov 2026: the E-TRANSFERS tile shows how many e-transfers (RHIE referrals) are still pending, i.e. not yet
+       completed or cancelled (referral.referral_status = 1, deleted ones ignored). It is a count of work to follow up,
+       not a queue, so it is kept apart from "waiting" (amber, and not part of the "waiting now" total above). */
+    $hzl_etr_pending = null;
+    try {
+        $hzl_etr_pending = (int) $pdo->query('SELECT COUNT(*) FROM referral WHERE deleted = 0 AND referral_status = 1')->fetchColumn();
+    } catch (Throwable $e) {
+        $hzl_etr_pending = null;   // table missing on this centre: no number rather than a wrong one
+    }
+    if ($hzl_etr_pending !== null) {
+        foreach ($hzl_cards as &$hzl_c) {
+            if ($hzl_c['title'] === 'TRANSFERS') $hzl_c['badge'] = $hzl_etr_pending . ' pending';
+        }
+        unset($hzl_c);
+    }
+
     /* Summary across the whole board, so the first thing on screen answers
    "where are people waiting right now?" without reading 16 tiles. */
     $hzl_waiting_total = 0;
@@ -527,6 +557,8 @@ session_start();
                                      which services those are. */ ?>
                                     <?php if ($c['waiting'] > 0): ?>
                                         <span class="hzl-wait"><i></i><?= $c['waiting'] ?> waiting</span>
+                                    <?php elseif (!empty($c['badge'])): ?>
+                                        <span class="hzl-count" title="E-transfers still pending: not yet completed or cancelled"><?= htmlspecialchars($c['badge']) ?></span>
                                     <?php endif; ?>
                                 </span>
                                 <span class="hzl-name"><?= htmlspecialchars($c['label']) ?></span>
