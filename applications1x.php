@@ -340,18 +340,18 @@ session_start();
     hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=20',          'other', '', 'DOCTORS&SPECIALIST');   // 7 Nov 2026: shown as DOCTORS&SPECIALIST
     hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers', 'E-TRANSFERS');   // 7 Nov 2026: shown as E-TRANSFERS
 
-    /* 13 Nov 2026: the E-TRANSFERS tile shows how many e-transfers (RHIE referrals) are still pending, i.e. not yet
-       completed or cancelled (referral.referral_status = 1, deleted ones ignored). It is a count of work to follow up,
-       not a queue, so it is kept apart from "waiting" (amber, and not part of the "waiting now" total above). */
+    /* 13 Nov 2026: the E-TRANSFERS tile shows how many e-transfers (RHIE referrals) were made TODAY, whatever their status
+       (referral.referral_date is today, deleted ones ignored). It is a count of activity, not a queue, so it is kept apart
+       from "waiting" (amber, and not part of the "waiting now" total above). */
     $hzl_etr_pending = null;
     try {
-        $hzl_etr_pending = (int) $pdo->query('SELECT COUNT(*) FROM referral WHERE deleted = 0 AND referral_status = 1')->fetchColumn();
+        $hzl_etr_pending = (int) $pdo->query('SELECT COUNT(*) FROM referral WHERE deleted = 0 AND referral_date >= CURDATE() AND referral_date < CURDATE() + INTERVAL 1 DAY')->fetchColumn();
     } catch (Throwable $e) {
         $hzl_etr_pending = null;   // table missing on this centre: no number rather than a wrong one
     }
     if ($hzl_etr_pending !== null) {
         foreach ($hzl_cards as &$hzl_c) {
-            if ($hzl_c['title'] === 'TRANSFERS') $hzl_c['badge'] = $hzl_etr_pending . ' pending';
+            if ($hzl_c['title'] === 'TRANSFERS') $hzl_c['badge'] = $hzl_etr_pending . ' today';
         }
         unset($hzl_c);
     }
@@ -558,7 +558,7 @@ session_start();
                                     <?php if ($c['waiting'] > 0): ?>
                                         <span class="hzl-wait"><i></i><?= $c['waiting'] ?> waiting</span>
                                     <?php elseif (!empty($c['badge'])): ?>
-                                        <span class="hzl-count" title="E-transfers still pending: not yet completed or cancelled"><?= htmlspecialchars($c['badge']) ?></span>
+                                        <span class="hzl-count" title="E-transfers made today"><?= htmlspecialchars($c['badge']) ?></span>
                                     <?php endif; ?>
                                 </span>
                                 <span class="hzl-name"><?= htmlspecialchars($c['label']) ?></span>
