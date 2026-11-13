@@ -32,7 +32,6 @@
     queuePageLabel: document.getElementById('queuePageLabel'),
     btnPagePrev: document.getElementById('btnPagePrev'),
     btnPageNext: document.getElementById('btnPageNext'),
-    logBody: document.getElementById('logBody'),
     filterFrom: document.getElementById('filterFrom'),
     filterTo: document.getElementById('filterTo'),
     filterStatus: document.getElementById('filterStatus'),
@@ -363,21 +362,6 @@
     }).join('');
   }
 
-  function renderLog(rows) {
-    if (!rows.length) {
-      els.logBody.innerHTML = '<tr><td colspan="6">No sync log yet (run migration + upload)</td></tr>';
-      return;
-    }
-    els.logBody.innerHTML = rows.map((r) => `<tr>
-      <td>${esc(r.created_at)}</td>
-      <td><code style="font-size:0.7rem">${esc((r.encount_id || '').slice(0, 8))}…</code></td>
-      <td>${esc(r.sync_action)}</td>
-      <td>${esc(r.http_status ?? '—')}</td>
-      <td>${Number(r.success) === 1 ? '✓' : '✗'}</td>
-      <td class="cause">${esc(r.error_message || '')}</td>
-    </tr>`).join('');
-  }
-
   let queuePage = 1;
   const QUEUE_PAGE_SIZE = 25;
 
@@ -426,14 +410,10 @@
       })
       .catch(() => {});
 
-    Promise.all([
-      api('overview'),
-      api('sync_log', { params: { limit: 40 } }),
-    ]).then(([overview, log]) => {
+    api('overview').then((overview) => {
       renderUploadHealth(overview.upload_health || {});
       renderServices(overview);
       renderLiveAndLogs(overview);
-      renderLog(log || []);
       return api('hie_ping').then((data) => {
         if (data && data.hie) {
           overview.hie = data.hie;

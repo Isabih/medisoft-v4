@@ -157,28 +157,6 @@ if (preg_match('/\s([A-Za-z])/', trim($umUser), $umM)) $umInitials .= strtoupper
       </div>
     </section>
 
-    <section class="um-panel">
-      <div class="um-panel-head">
-        <h2>Recent sync log</h2>
-      </div>
-      <div class="um-table-wrap">
-        <table class="um-table">
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Encounter</th>
-              <th>Action</th>
-              <th>HTTP</th>
-              <th>OK</th>
-              <th>Error / note</th>
-            </tr>
-          </thead>
-          <tbody id="logBody">
-            <tr><td colspan="6">Loading…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
   </div>
 
   <div class="um-modal" id="previewModal" hidden>
