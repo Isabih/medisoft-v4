@@ -8,6 +8,10 @@ $fromDefault = date('Y-m-d');
 $toDefault = date('Y-m-d');
 $tdCssVer = @filemtime(__DIR__ . '/css/transfers-dashboard.css') ?: time();
 $tdJsVer = @filemtime(__DIR__ . '/js/transfers-dashboard.js') ?: time();
+$hzlUser = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
+$hzlPost = isset($_SESSION['post']) ? (string) $_SESSION['post'] : '';
+$hzlInitials = $hzlUser !== '' ? strtoupper(substr(trim($hzlUser), 0, 1)) : '?';
+if (preg_match('/\s([A-Za-z])/', trim($hzlUser), $hzlM)) $hzlInitials .= strtoupper($hzlM[1]);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -17,31 +21,41 @@ $tdJsVer = @filemtime(__DIR__ . '/js/transfers-dashboard.js') ?: time();
     <title>Transfers Dashboard — Medisoft</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../css/hearts-launcher.css?v=14">
+    <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- only for .hz-acctmodal-* (the My Account popup) -->
     <link rel="stylesheet" href="css/transfers-dashboard.css?v=<?= (int) $tdCssVer ?>">
     <link rel="stylesheet" href="../rhie-local/assets/css/upload-manager.css?v=<?= (int) (@filemtime(__DIR__ . '/../rhie-local/assets/css/upload-manager.css') ?: time()) ?>">
 <?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
-<body class="td-page">
+<body class="td-page td-dash">
+<header class="hzl-topbar no-print">
+    <a href="../applicationsx.php" class="hzl-brand">
+        <img src="../img/medisoft.jpeg" alt="Medisoft" class="hzl-logo">
+    </a>
+    <div class="hzl-head-text">
+        <h1>Transfers Dashboard</h1>
+        <p>Referrals, normal transfers and counter-referrals &middot; <?= date('l, j F Y') ?></p>
+    </div>
+    <div class="hzl-spacer d-flex align-items-center justify-content-center"></div>
+    <a href="../applications1x.php" class="hzl-btn" title="Clinical Services"><i class="bi bi-grid"></i> Services</a>
+    <a href="../rhie-local/upload-manager.php" class="hzl-btn"><i class="bi bi-cloud-upload"></i> HIE Upload Manager</a>
+    <a href="transfer_metrics.php" class="hzl-btn"><i class="bi bi-bar-chart-line"></i> View Metrics</a>
+    <span data-ms-lang-slot></span>
+    <a href="../homex.php" class="hzl-icon-btn" title="Reception"><i class="bi bi-house-door-fill"></i></a>
+    <a href="../applicationsx.php" class="hzl-icon-btn" title="All applications"><i class="bi bi-grid-3x3-gap-fill"></i></a>
+    <?php if ($hzlUser !== ''): ?>
+        <a class="hzl-user" id="hzAcctBtn" href="../care/myaccount.php" title="My account" aria-haspopup="dialog" aria-controls="hzAcctModal">
+            <span class="hzl-avatar"><?= htmlspecialchars($hzlInitials) ?></span>
+            <span>
+                <b><?= htmlspecialchars(substr($hzlUser, 0, 28)) ?></b>
+                <i><?= htmlspecialchars($hzlPost) ?></i>
+            </span>
+        </a>
+    <?php endif; ?>
+    <a href="../logout.php" class="hzl-btn hzl-btn-primary">Logout</a>
+</header>
 <div class="container-fluid px-3 px-lg-4">
     <div class="td-shell">
-        <header class="td-header no-print">
-            <div>
-                <h1 class="td-title"><i class="bi bi-arrow-left-right me-2"></i>Transfers Dashboard</h1>
-                <p class="td-subtitle">View referrals, normal transfers, and counter-referrals with date filters</p>
-            </div>
-            <div class="td-actions">
-                <a href="../applications1x.php" class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-grid"></i> Services
-                </a>
-                <a href="../rhie-local/upload-manager.php" class="btn btn-outline-primary btn-sm">
-                    <i class="bi bi-cloud-upload"></i> HIE Upload Manager
-                </a>
-                <a href="transfer_metrics.php" class="btn btn-primary btn-sm">
-                    <i class="bi bi-bar-chart-line"></i> View Metrics
-                </a>
-                <span data-ms-lang-slot></span>
-            </div>
-        </header>
 
         <div class="td-cards no-print">
             <div class="td-card" style="--card-accent:#0b5ed7">
@@ -248,5 +262,23 @@ $tdJsVer = @filemtime(__DIR__ . '/js/transfers-dashboard.js') ?: time();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/transfers-dashboard.js?v=<?= (int) $tdJsVer ?>"></script>
+
+<!-- "My Account" popup: same markup and script as the other launcher pages -->
+<div class="hz-acctmodal" id="hzAcctModal" hidden>
+    <div class="hz-acctmodal-box" role="dialog" aria-modal="true" aria-labelledby="hzAcctModalTitle">
+        <div class="hz-acctmodal-head">
+            <div>
+                <h2 id="hzAcctModalTitle">My Account</h2>
+                <p class="hz-acctmodal-sub">Profile, password and security questions.</p>
+            </div>
+            <button type="button" class="hz-acctmodal-x" data-acct-close aria-label="Close">&times;</button>
+        </div>
+        <div class="hz-acctmodal-body">
+            <div class="hz-acctmodal-msg" id="hzAcctMsg">Loading your account&hellip;</div>
+            <iframe id="hzAcctFrame" title="My Account" src="about:blank"></iframe>
+        </div>
+    </div>
+</div>
+<script src="../care/js/account-modal.js?v=1"></script>
 </body>
 </html>

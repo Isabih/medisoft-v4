@@ -5,6 +5,12 @@
  */
 $umCssVer = @filemtime(__DIR__ . '/assets/css/upload-manager.css') ?: time();
 $umJsVer = @filemtime(__DIR__ . '/assets/js/upload-manager.js') ?: time();
+$umLightVer = @filemtime(__DIR__ . '/assets/css/upload-manager-light.css') ?: time();
+if (session_status() === PHP_SESSION_NONE) { @session_start(); }
+$umUser = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
+$umPost = isset($_SESSION['post']) ? (string) $_SESSION['post'] : '';
+$umInitials = $umUser !== '' ? strtoupper(substr(trim($umUser), 0, 1)) : '?';
+if (preg_match('/\s([A-Za-z])/', trim($umUser), $umM)) $umInitials .= strtoupper($umM[1]);
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,23 +18,41 @@ $umJsVer = @filemtime(__DIR__ . '/assets/js/upload-manager.js') ?: time();
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HIE Transfer Upload Manager</title>
   <link rel="stylesheet" href="assets/css/upload-manager.css?v=<?= (int) $umCssVer ?>">
+  <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/hearts-launcher.css?v=14">
+  <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- only for .hz-acctmodal-* (the My Account popup) -->
+  <link rel="stylesheet" href="assets/css/upload-manager-light.css?v=<?= (int) $umLightVer ?>">
 <?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
-<body>
+<body class="um-light">
+  <header class="hzl-topbar">
+    <a href="../applicationsx.php" class="hzl-brand">
+      <img src="../img/medisoft.jpeg" alt="Medisoft" class="hzl-logo">
+    </a>
+    <div class="hzl-head-text">
+      <h1>HIE Transfer Upload Manager</h1>
+      <p>Track FULL_E_TRANSFER create/update · today’s queue · start sync</p>
+    </div>
+    <div class="hzl-spacer"></div>
+    <span id="connBadge" class="um-badge offline">Checking…</span>
+    <button type="button" class="um-btn" id="btnRefresh">Refresh</button>
+    <a href="ops-dashboard.php" class="hzl-btn">Ops Dashboard</a>
+    <a href="../transfert/transfers_dashboard.php" class="hzl-btn">Transfers</a>
+    <span data-ms-lang-slot></span>
+    <a href="../homex.php" class="hzl-icon-btn" title="Reception"><i class="fas fa-home"></i></a>
+    <?php if ($umUser !== ''): ?>
+      <a class="hzl-user" id="hzAcctBtn" href="../care/myaccount.php" title="My account" aria-haspopup="dialog" aria-controls="hzAcctModal">
+        <span class="hzl-avatar"><?= htmlspecialchars($umInitials) ?></span>
+        <span>
+          <b><?= htmlspecialchars(substr($umUser, 0, 28)) ?></b>
+          <i><?= htmlspecialchars($umPost) ?></i>
+        </span>
+      </a>
+    <?php endif; ?>
+    <a href="../logout.php" class="hzl-btn hzl-btn-primary">Logout</a>
+  </header>
+
   <div class="um-app">
-    <header class="um-topbar">
-      <div>
-        <h1>HIE Transfer Upload Manager</h1>
-        <p class="um-sub">Track FULL_E_TRANSFER create/update · today’s queue · start sync</p>
-      </div>
-      <div class="um-topbar-actions">
-          <span data-ms-lang-slot></span>
-        <a class="um-link" href="ops-dashboard.php">Ops Dashboard</a>
-        <a class="um-link" href="../transfert/transfers_dashboard.php">Transfers</a>
-        <span id="connBadge" class="um-badge offline">Checking…</span>
-        <button type="button" class="um-btn" id="btnRefresh">Refresh</button>
-      </div>
-    </header>
 
     <div id="migrationWarn" class="um-alert hidden">
       Sync tracking columns missing. Run migration:
@@ -193,5 +217,23 @@ $umJsVer = @filemtime(__DIR__ . '/assets/js/upload-manager.js') ?: time();
   </div>
 
   <script src="assets/js/upload-manager.js?v=<?= (int) $umJsVer ?>"></script>
+
+  <!-- "My Account" popup: same markup and script as the other launcher pages -->
+  <div class="hz-acctmodal" id="hzAcctModal" hidden>
+    <div class="hz-acctmodal-box" role="dialog" aria-modal="true" aria-labelledby="hzAcctModalTitle">
+      <div class="hz-acctmodal-head">
+        <div>
+          <h2 id="hzAcctModalTitle">My Account</h2>
+          <p class="hz-acctmodal-sub">Profile, password and security questions.</p>
+        </div>
+        <button type="button" class="hz-acctmodal-x" data-acct-close aria-label="Close">&times;</button>
+      </div>
+      <div class="hz-acctmodal-body">
+        <div class="hz-acctmodal-msg" id="hzAcctMsg">Loading your account&hellip;</div>
+        <iframe id="hzAcctFrame" title="My Account" src="about:blank"></iframe>
+      </div>
+    </div>
+  </div>
+  <script src="../care/js/account-modal.js?v=1"></script>
 </body>
 </html>
