@@ -1,0 +1,3417 @@
+/* HTS Management - standalone module (Generic HTS Form, Nov-2026 revision) */
+const API = 'api/index.php';
+const state = { records: [], clients: [], worklist: [] };
+const today = () => new Date().toISOString().slice(0, 10);
+
+async function api(route, opts) {
+  const res = await fetch(`${API}?route=${route}`, opts);
+  const j = await res.json().catch(() => null);
+  if (!j || j.ok === false) throw new Error((j && j.error) || `HTTP ${res.status}`);
+  return j;
+}
+function toast(msg, bad) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.background = bad ? '#be123c' : '#0f172a'; t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+const esc = (v) => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const listText = (v) => Array.isArray(v) ? v.join(' | ') : (v ?? '');
+
+/* ─────────────── Form field definitions (template order) ─────────────── */
+const OPT = {
+  entryPoint: ['1. PITC - Provider-initiated (OPD, IPD, ANC, TB, STI)','2. CICT/VCT - Client-initiated','3. Community / Mobile outreach','4. Index testing - partner & family notification','5. ANC / PMTCT','6. Self-test confirmation','7. Blood safety / donor','8. Other, specify'],
+  marital: ['S - Single','M - Married','C - Coabiting','D - Divorced/Separated','W - Widow'],
+  education: ['1. None','2. Primary','3. Secondary','4. University'],
+  occupation: ['1. Unemployed','2. Permanent employee public/private sector','3. Business owner','4. Works in bars, restaurants, guest houses or hotels','5. Casual work','6. Student','7. Street vendor','8. Vocational work','9. Domestic worker','10. Driver','11. Other, specify'],
+  visitType: ['1. First HIV test / New testing','2. Retesting','3. Confirmatory testing (referred reactive)','4. Periodic retest (key population / PrEP / PEP)'],
+  testReason: ['1. Self-request','2. Provider-initiated (clinical indication)','3. Partner of index client','4. Prenatal (ANC)','5. TB / STI screening','6. Pre-PrEP / Pre-PEP','7. Blood safety','8. Routine / occupational','9. Other, specify'],
+  keyPop: ['General population','FSW - Female sex worker','MSM - Men who have sex with men','PWID - People who inject drugs','SDC - Serodiscordant couple partner','AGYW - Adolescent girl / young woman','Index sexual partner','Prisoner / Incarcerated','Other high risk, specify'],
+  prevHiv: ['N - Negative','P - Positive','Inc - Inconclusive','UK - Unknown'],
+  hivResult: ['N - Negative','P - Positive','Inc - Inconclusive'],
+  tResult: ['N - Negative','P - Positive','Inv - Invalid'],
+  t1Name: ['Determine HIV 1/2 ED','First Response HIV 1-2.0','SD BIOLINE HIV 1/2','Other, specify'],
+  t2Name: ['Stat-Pak HIV 1/2+O','First Response HIV 1-2.0','Other, specify'],
+  t3Name: ['Uni-Gold HIV','Other, specify'],
+  verifResult: ['1. Confirmed - both kits reactive (2nd draw)','2. Discordant - refer to NRL'],
+  finalResult: ['N - Negative','P - Positive','I - Inconclusive (retest in 14 days)'],
+  consent: ['1. Consented','2. Refused'],
+  disclosure: ['1. Yes - result disclosed','2. Pending disclosure','3. Refused result'],
+  referral: ['1. HIV Care / ART enrollment','2. PrEP services','3. PEP (<72h exposure)','4. VMMC','5. STI treatment','6. TB evaluation','7. FP services','8. Other, specify','9. None'],
+  retestPlan: ['1. No retest needed','2. Retest in 14 days (inconclusive)','3. Retest at 6 weeks','4. Retest at 3 months','5. Periodic retest (key population)'],
+  clientOutcome: ['1. Completed - result disclosed','2. Referred out','3. Refused result / left before result','4. Testing declined','5. Lost to follow-up','6. Died'],
+  yn: ['Y - Yes','N - No'],
+  ynu: ['Y - Yes','N - No','UK - Unknown'],
+  yndk: ['Y - Yes','N - No','DK - Do not know'],
+  yn3: ['1. Yes','2. No','3. Do not know'],
+  preg: ['P - Pregnant','NP - Not pregnant','N/A - Not applicable'],
+  tbSymptoms: ['1. Current cough','2. Fever','3. Night sweats','4. Weight loss','5. None'],
+  codeG: ['1. Vaginal pruritus','2. Unusual vaginal discharge','3. Increased vaginal discharge','4. Pain while urinating','5. Burning when passing urine','6. Genital itching','7. Genital ulcer','8. Anal discharge','9. Anal ulcer','10. Anal warts','11. Sore throat/difficulty swallowing','12. Vaginal itching','13. Vaginal irritation','14. Lower abdominal/pelvic pain','15. Urinary symptoms','16. None'],
+  sex: ['M','F'],
+};
+
+/* Lab exam catalog (Laboratory tab - orders sent to the laboratory service) */
+const LAB_EXAMS = {
+  eligExams: [
+    'HIV confirmatory test (laboratory - confirm rapid positive)'
+  ]
+};
+const LAB_RESULT_OPTS = ['', 'Requested', 'Done - Negative', 'Done - Positive', 'Done - Normal', 'Done - Abnormal', 'Pending', 'Not done'];
+
+const SECTIONS = [
+  { tab: 'elig', title: 'HIV Testing / Test VIH', fields: [
+    ['htsVisitDate','Test date / Date du test','date'],
+    ['htsVisitType','Visit type / Type de visite','select','visitType'],
+    ['htsEntryPoint','Entry point / Point d\'entrée','select','entryPoint'],
+    ['htsTestReason','Reason for testing / Motif du test','select','testReason'],
+    ['htsKeyPopulation','Client category / Catégorie du client','select','keyPop'],
+    ['htsEverTested','Ever tested for HIV before? / Déjà testé','select','yn3'],
+    ['htsLastTestDate','Date of last HIV test / Date du dernier test','date'],
+    ['htsLastTestResult','Result of last HIV test / Résultat précédent','select','prevHiv'],
+    ['htsSelfTested','Self-tested before this visit? / Autotest','select','yn3'],
+    ['htsOnPrEP','Currently on PrEP or PEP? / Sous PrEP ou PEP','select','yn3'],
+    ['htsRecentExposure','Recent HIV exposure <72h? / Exposition <72h','select','yn3'],
+    ['htsPregnancyStatus','Pregnancy status / Grossesse','select','preg'],
+    ['htsTbSymptoms','TB symptoms screening / Symptômes TB','multiselect','tbSymptoms'],
+    ['htsStiSymptoms','STI symptoms / Symptômes IST','multiselect','codeG'],
+    ['htsCurrentAge','Current age (yrs) / Âge actuel','number'],
+    ['htsPreTestCounseling','Pre-test information & counselling given / Info pré-test','select','yn'],
+    ['htsConsent','Consent for HIV testing / Consentement','select','consent'],
+    ['htsT1Name','T1 - First test (Determine or equivalent)','select','t1Name'],
+    ['htsT1Lot','T1 kit lot number / Lot T1'],
+    ['htsT1Expiry','T1 kit expiry / Expiration T1','date'],
+    ['htsT1Result','T1 result / Résultat T1','select','tResult'],
+    ['htsT2Name','T2 - Second test (Stat-Pak or equivalent)','select','t2Name'],
+    ['htsT2Lot','T2 kit lot number / Lot T2'],
+    ['htsT2Expiry','T2 kit expiry / Expiration T2','date'],
+    ['htsT2Result','T2 result / Résultat T2','select','tResult'],
+    ['htsT3Name','T3 - Tie-breaker (Uni-Gold)','select','t3Name'],
+    ['htsT3Lot','T3 kit lot number / Lot T3'],
+    ['htsT3Expiry','T3 kit expiry / Expiration T3','date'],
+    ['htsT3Result','T3 result / Résultat T3','select','tResult'],
+    ['htsVerifierName','Verifying clinician (≠ tester) / Clinicien vérificateur'],
+    ['htsVerifierResult','Verification - 2nd blood draw / Vérification','select','verifResult'],
+    ['htsTesterName','Tester / counsellor name / Testeur'],
+  ]},
+  { tab: 'follow', title: 'Result, linkage & outcome / Résultat, référence et issue', fields: [
+    ['htsFinalResult','FINAL result (auto-derived) / Résultat final','select','finalResult'],
+    ['htsEligLabs','Latest lab results / Résultats labo','labpanel'],
+    ['htsResultDisclosed','Result disclosed to client? / Résultat communiqué','select','disclosure'],
+    ['htsDisclosureDate','Disclosure date / Date de communication','date'],
+    ['htsPostTestCounseling','Post-test counselling done / Conseil post-test','select','yn'],
+    ['htsReferral','Referrals / Références','multiselect','referral'],
+    ['htsReferralDate','Referral date / Date de référence','date'],
+    ['htsPartnerNotified','Partner testing offered / Test du partenaire proposé','select','yn3'],
+    ['htsIndexContacts','Number of index contacts elicited / Contacts index','number'],
+    ['htsRetestPlan','Retest plan / Plan de re-test','select','retestPlan'],
+    ['htsNextVisitDate','Retest appointment date / Prochain RDV','date'],
+    ['htsClientOutcome','Session outcome / Issue de la séance','select','clientOutcome'],
+    ['htsVisitComment','Comment / Observation','textarea'],
+  ]},
+];
+/* Conditional sub-fields hidden until their parent answer requires them */
+const FIELD_WRAP_ID = {
+  htsLastTestDate: 'lastTestDateWrap',
+  htsLastTestResult: 'lastTestResWrap',
+  htsT2Name: 't2NameWrap',
+  htsT2Lot: 't2LotWrap',
+  htsT2Expiry: 't2ExpWrap',
+  htsT2Result: 't2ResWrap',
+  htsT3Name: 't3NameWrap',
+  htsT3Lot: 't3LotWrap',
+  htsT3Expiry: 't3ExpWrap',
+  htsT3Result: 't3ResWrap',
+  htsVerifierName: 'verifNameWrap',
+  htsVerifierResult: 'verifResWrap',
+  htsDisclosureDate: 'discDateWrap',
+  htsReferralDate: 'refDateWrap',
+  htsNextVisitDate: 'retestDateWrap',
+};
+
+/* Register columns - HTS session register */
+const REG_COLS = [
+  ['Test Date / Date test', r => r.data?.htsVisitDate || r.recordDate],
+  ['Client / Patient', r => r.data?.htsClientName || r.clientName || r.patientName],
+  ['UIC', r => r.data?.htsUic],
+  ['Visit Type', r => r.data?.htsVisitType],
+  ['Entry Point', r => r.data?.htsEntryPoint],
+  ['Test Reason', r => r.data?.htsTestReason],
+  ['Client Category', r => r.data?.htsKeyPopulation],
+  ['Ever Tested', r => r.data?.htsEverTested],
+  ['T1', r => [r.data?.htsT1Name, r.data?.htsT1Result].filter(Boolean).join(' - ')],
+  ['T2', r => [r.data?.htsT2Name, r.data?.htsT2Result].filter(Boolean).join(' - ')],
+  ['T3', r => [r.data?.htsT3Name, r.data?.htsT3Result].filter(Boolean).join(' - ')],
+  ['Final Result', r => r.data?.htsFinalResult],
+  ['Disclosed', r => r.data?.htsResultDisclosed],
+  ['Referral', r => listText(r.data?.htsReferral)],
+  ['Retest Plan', r => r.data?.htsRetestPlan],
+  ['Next RV', r => r.data?.htsNextVisitDate],
+  ['Outcome', r => r.data?.htsClientOutcome],
+];
+
+/* Resolve the client's generated UPID (falls back to whatever UIC was saved) */
+function uicOf(r) {
+  const d = r.data || {};
+  const c = state.clients.find(x =>
+    x.key === d.htsClientKey || x.key === r.clientId || x.key === d.htsRegistrationNumber ||
+    ('MS-' + d.htsRegistrationNumber) === x.key ||
+    (d.htsUic && (x.upid === d.htsUic || x.uic === d.htsUic)) ||
+    (d.htsClientName && x.name === d.htsClientName));
+  return c?.upid || c?.uic || d.htsUic || '';
+}
+/* Sheet 1 - client enrollment information only */
+const SHEET1_COLS = [
+  ['Registration date', r => r.data?.htsRegistrationDate],
+  ['Names (first and last name)', r => r.data?.htsClientName || r.clientName || r.patientName],
+  ['Unique Identification Code (UIC)', uicOf],
+  ['Residence - Province', r => r.data?.htsResidenceProvince],
+  ['Residence - District', r => r.data?.htsResidenceDistrict],
+  ['Residence - Sector', r => r.data?.htsResidenceSector],
+  ['Residence - Cell', r => r.data?.htsResidenceCell],
+  ['Residence - Village', r => r.data?.htsResidenceVillage],
+  ['Phone', r => r.data?.htsPhonePrimary],
+  ['Date of birth', r => r.data?.htsDateOfBirth],
+  ['Age', r => r.data?.htsAge || r.data?.htsCurrentAge],
+  ['Sex', r => r.data?.htsSex],
+  ['Marital status', r => r.data?.htsMaritalStatus],
+  ['Occupation', r => r.data?.htsOccupationCategory],
+];
+/* Sheet 2 - Enrollment & follow up: HIV Testing tab fields then Result/linkage/outcome */
+const SHEET2_COLS = [
+  ['Test date', r => r.data?.htsVisitDate || r.recordDate],
+  ['Client / Patient', r => r.data?.htsClientName || r.clientName || r.patientName],
+  ['Unique Identification Code (UIC)', uicOf],
+  ['Visit type', r => r.data?.htsVisitType],
+  ['Entry point', r => r.data?.htsEntryPoint],
+  ['Test reason', r => r.data?.htsTestReason],
+  ['Client category', r => r.data?.htsKeyPopulation],
+  ['Ever tested', r => r.data?.htsEverTested],
+  ['Last test date', r => r.data?.htsLastTestDate],
+  ['Last test result', r => r.data?.htsLastTestResult],
+  ['Self-tested', r => r.data?.htsSelfTested],
+  ['On PrEP/PEP', r => r.data?.htsOnPrEP],
+  ['Recent exposure', r => r.data?.htsRecentExposure],
+  ['Pregnancy status', r => r.data?.htsPregnancyStatus],
+  ['TB symptoms', r => listText(r.data?.htsTbSymptoms)],
+  ['STI symptoms', r => listText(r.data?.htsStiSymptoms)],
+  ['Current age', r => r.data?.htsCurrentAge],
+  ['Pre-test counselling', r => r.data?.htsPreTestCounseling],
+  ['Consent', r => r.data?.htsConsent],
+  ['T1 test name', r => r.data?.htsT1Name],
+  ['T1 lot', r => r.data?.htsT1Lot],
+  ['T1 expiry', r => r.data?.htsT1Expiry],
+  ['T1 result', r => r.data?.htsT1Result],
+  ['T2 test name', r => r.data?.htsT2Name],
+  ['T2 lot', r => r.data?.htsT2Lot],
+  ['T2 expiry', r => r.data?.htsT2Expiry],
+  ['T2 result', r => r.data?.htsT2Result],
+  ['T3 test name', r => r.data?.htsT3Name],
+  ['T3 lot', r => r.data?.htsT3Lot],
+  ['T3 expiry', r => r.data?.htsT3Expiry],
+  ['T3 result', r => r.data?.htsT3Result],
+  ['Verifying clinician', r => r.data?.htsVerifierName],
+  ['Verification result', r => r.data?.htsVerifierResult],
+  ['Tester / counsellor', r => r.data?.htsTesterName],
+  ['Final result', r => r.data?.htsFinalResult],
+  ['Result disclosed', r => r.data?.htsResultDisclosed],
+  ['Disclosure date', r => r.data?.htsDisclosureDate],
+  ['Post-test counselling', r => r.data?.htsPostTestCounseling],
+  ['Referrals', r => listText(r.data?.htsReferral)],
+  ['Referral date', r => r.data?.htsReferralDate],
+  ['Partner notified', r => r.data?.htsPartnerNotified],
+  ['Index contacts', r => r.data?.htsIndexContacts],
+  ['Retest plan', r => r.data?.htsRetestPlan],
+  ['Retest date', r => r.data?.htsNextVisitDate],
+  ['Outcome', r => r.data?.htsClientOutcome],
+  ['Comment', r => r.data?.htsVisitComment],
+];
+
+/* ─────────────── Navigation ─────────────── */
+const PAGE_TITLES = { dashboard: 'Dashboard', worklist: 'Worklist', clients: 'Clients', visit: 'HTS Visit', appointments: 'Appointments', labreport: 'Lab Report', pharmacy: 'Pharmacy', reports: 'Reports', admin: 'Admin' };
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById('page-' + page).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+  document.getElementById('crumbPage').textContent = PAGE_TITLES[page] || page;
+  if (page === 'dashboard') loadStats();
+  if (page === 'worklist') loadWorklist();
+  if (page === 'clients') loadClients();
+  if (page === 'appointments') renderAppointments();
+  if (page === 'labreport') loadLabReport();
+  if (page === 'pharmacy') loadPharm();
+  if (page === 'reports') { renderReport(); renderRegister(); }
+  if (page === 'admin') loadAdmin();
+}
+document.querySelectorAll('.nav-item').forEach(n => n.addEventListener('click', () => showPage(n.dataset.page)));
+
+/* ─────────────── Data loading ─────────────── */
+async function loadRecords() {
+  try { const j = await api('records'); state.records = j.records || []; } catch (e) { toast(e.message, true); }
+}
+async function loadStats() {
+  try {
+    const j = await api('stats');
+    const s = j.stats;
+    document.getElementById('statGrid').innerHTML = [
+      ['HTS Clients', s.totalClients, 'unique clients registered'],
+      ['Total Visits', s.totalVisits, 'initiation + follow-up'],
+      ['Visits This Month', s.monthVisits, new Date().toLocaleString('en', { month: 'long', year: 'numeric' })],
+      ['Initiations', s.clientsInitiated ?? s.initiations, 'clients started on HTS'],
+      ['Follow-ups', s.followups, 'continuation visits'],
+      ['Upcoming RVs', s.upcomingAppointments, 'scheduled appointments'],
+    ].map(([l, v, sub]) => `<div class="stat-card"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join('');
+    renderCharts(s);
+  } catch (e) { toast(e.message, true); }
+}
+function wlToday() { document.getElementById('wlDate').value = today(); loadWorklist(); }
+async function loadWorklist() {
+  const date = document.getElementById('wlDate').value || today();
+  try {
+    const j = await api('worklist&date=' + date);
+    state.worklist = j.worklist || [];
+    const s = j.stats || {};
+    document.getElementById('wlTotal').textContent = s.total ?? 0;
+    document.getElementById('wlWaiting').textContent = s.waiting ?? 0;
+    document.getElementById('wlServed').textContent = s.served ?? 0;
+    document.getElementById('wlExpected').textContent = s.expected ?? 0;
+    renderWorklist();
+  } catch (e) { toast(e.message, true); }
+}
+function renderWorklist() {
+  const q = (document.getElementById('wlSearch').value || '').toLowerCase();
+  const st = document.getElementById('wlStatus').value;
+  const list = (state.worklist || []).filter(r => {
+    if (st && r.status !== st) return false;
+    if (q && !(r.client_name + ' ' + r.phone + ' ' + r.nida + ' ' + r.client_id + ' ' + (r.uic || '')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const t = document.getElementById('worklistTable');
+  if (!list.length) { t.innerHTML = '<tbody><tr><td class="empty-state">No clients on the worklist for this day.</td></tr></tbody>'; return; }
+  const chipStyle = { Waiting: 'background:#fff7ed;color:#c2410c', 'In lab': 'background:#eff6ff;color:#1d4ed8', 'In service': 'background:#f0fdf4;color:#15803d', Served: '', Expected: '' };
+  t.innerHTML = `<thead><tr><th>#</th><th>Client</th><th>Gender</th><th>DOB</th><th>Phone</th><th>Service</th><th>Arrived</th><th>Status</th><th></th></tr></thead><tbody>` +
+    list.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r.client_name || ('#' + r.client_id))}</b></td><td>${esc({ '1': 'Male', '2': 'Female', M: 'Male', F: 'Female' }[String(r.gender)] ?? r.gender)}</td><td>${esc(r.dob || (r.age ? r.age + ' yrs' : ''))}</td><td>${esc(r.phone)}</td><td>${esc(r.service)}</td><td>${esc(r.time)}</td>
+      <td><span class="outcome-chip${r.status === 'Expected' ? ' off' : ''}"${chipStyle[r.status] ? ` style="${chipStyle[r.status]}"` : ''}>${esc(r.status)}</span></td>
+      <td>${r.status === 'Served' ? '' : `<button class="btn btn-primary" onclick='startWorklistVisit(${JSON.stringify({ ticket: r.ticket_id || null, client: r.client_id || null, name: r.client_name || "", sex: r.gender || "", dob: r.dob || "", phone: r.phone || "", nida: r.nida || "", uic: r.uic || "" }).replaceAll("'", "\\u0027")})'>Start HTS visit</button>`}</td></tr>`).join('') + '</tbody>';
+}
+function startWorklistVisit(r) {
+  const ticketId = r.ticket || null;
+  const clientId = r.client || null;
+  const name = r.name || '';
+  document.querySelector('[data-page="visit"]').click();
+  document.getElementById('editBanner').textContent = `Serving: ${name}${ticketId ? ' (ticket #' + ticketId + ')' : ''}`;
+  window._serveTicket = ticketId;
+  // Resolve to a full client row so Part 1 is populated like a searched client
+  let found = clientId ? state.clients.find(x => String(x.medisoftId) === String(clientId)) : null;
+  if (!found && r.uic) { found = state.clients.find(x => x.uic === r.uic || x.upid === r.uic); }
+  if (!found && name) { found = state.clients.find(x => x.name === name); }
+  if (found) { pickVisitClient(found.key); return; }
+  const key = clientId ? 'MS-' + clientId : (r.uic || name);
+  if (key) {
+    state.clients.push({ key, uic: r.uic || r.nida || key, name, sex: (r.sex || '').slice(0, 1).toUpperCase(), dob: r.dob || '', phone: r.phone || '',
+      medisoftId: clientId || '', nida: r.nida || '' });
+    pickVisitClient(key);
+  } else if (name) {
+    const el = document.querySelector('#formSections [data-k="htsClientName"]');
+    if (el && !el.value) el.value = name;
+  }
+}
+async function loadClients() {
+  try {
+    const j = await api('clients'); state.clients = j.clients || [];
+    renderClients();
+  } catch (e) { toast(e.message, true); }
+}
+function renderClients() {
+  const q = (document.getElementById('clientSearch').value || '').toLowerCase();
+  const list = state.clients.filter(c => !q || (c.name + ' ' + c.uic + ' ' + c.phone + ' ' + c.key).toLowerCase().includes(q));
+  const t = document.getElementById('clientsTable');
+  if (!list.length) { t.innerHTML = '<tbody><tr><td class="empty-state">No HTS clients found.</td></tr></tbody>'; return; }
+  t.innerHTML = `<thead><tr><th>#</th><th>Names</th><th>UIC</th><th>Sex</th><th>DOB</th><th>Phone</th><th>Registered</th><th>Last visit</th><th>Outcome</th><th></th></tr></thead><tbody>` +
+    list.map((c, i) => `<tr><td>${i + 1}</td><td><b>${esc(c.name)}</b></td><td>${esc(c.uic)}</td><td>${esc(c.sex)}</td><td>${esc(c.dob)}</td><td>${esc(c.phone)}</td><td>${esc(c.registrationDate)}</td><td>${esc(c.lastVisit)}</td>
+    <td>${c.outcome ? `<span class="outcome-chip${/stop|lost|died|transfer|refus|seroconv|hiv clinic/i.test(c.outcome) ? ' off' : ''}">${esc(c.outcome)}</span>` : ''}</td>
+    <td><button class="btn btn-secondary" onclick="openClientVisits('${esc(c.key)}')">Visits</button> <button class="btn btn-primary" onclick="newVisitFor('${esc(c.key)}')">+ Visit</button></td></tr>`).join('') + '</tbody>';
+}
+function openClientVisits(key) {
+  showPage('reports'); repView('register');
+  document.getElementById('regSearch').value = key;
+  renderRegister();
+}
+function repView(v) {
+  document.getElementById('repPeriodView').style.display = v === 'period' ? '' : 'none';
+  document.getElementById('repRegisterView').style.display = v === 'register' ? '' : 'none';
+  document.getElementById('repHmisView').style.display = v === 'hmis' ? '' : 'none';
+  document.querySelectorAll('[data-repview]').forEach(b => {
+    const on = b.dataset.repview === v;
+    b.classList.toggle('btn-primary', on); b.classList.toggle('btn-secondary', !on);
+  });
+  if (v === 'register') renderRegister();
+  if (v === 'hmis') renderHmis();
+}
+
+/* ─────────────── HMIS report (MoH / RBC monthly aggregate) ─────────────── */
+const HMIS_BANDS = [['<15', 0, 14], ['15-19', 15, 19], ['20-24', 20, 24], ['25-49', 25, 49], ['50+', 50, 200]];
+function hmisPeriodChange() {
+  const t = document.getElementById('hmisPeriodType').value;
+  document.getElementById('hmisMonth').style.display = t === 'month' ? '' : 'none';
+  document.getElementById('hmisQWrap').style.display = t === 'quarter' ? '' : 'none';
+  document.getElementById('hmisRange').style.display = t === 'range' ? '' : 'none';
+}
+function hmisPeriod() {
+  const t = document.getElementById('hmisPeriodType').value;
+  const pad = n => String(n).padStart(2, '0');
+  if (t === 'month') {
+    const v = document.getElementById('hmisMonth').value || today().slice(0, 7);
+    const [y, m] = v.split('-').map(Number);
+    return { from: `${y}-${pad(m)}-01`, to: `${y}-${pad(m)}-${pad(new Date(y, m, 0).getDate())}`, label: MONTHS[m - 1] + ' ' + y };
+  }
+  if (t === 'quarter') {
+    const q = +document.getElementById('hmisQuarter').value, y = +document.getElementById('hmisYear').value || new Date().getFullYear();
+    const m1 = (q - 1) * 3 + 1, m3 = m1 + 2;
+    return { from: `${y}-${pad(m1)}-01`, to: `${y}-${pad(m3)}-${pad(new Date(y, m3, 0).getDate())}`, label: `Q${q} ${y}` };
+  }
+  return { from: document.getElementById('hmisFrom').value || '2000-01-01', to: document.getElementById('hmisTo').value || today(), label: `${document.getElementById('hmisFrom').value || '…'} → ${document.getElementById('hmisTo').value || today()}` };
+}
+function hmisClientOf(r) {
+  const d = r.data || {};
+  const key = d.htsClientKey || r.clientId, uic = d.htsUic;
+  return (state.clients || []).find(c => c.key === key || c.key === uic || c.uic === uic || c.uic === key) || null;
+}
+function hmisSexOf(r) {
+  const d = r.data || {}, c = hmisClientOf(r);
+  const s = String(d.htsSex || c?.sex || '').trim().toUpperCase();
+  return s.startsWith('M') ? 'M' : s.startsWith('F') ? 'F' : '';
+}
+function hmisAgeOf(r) {
+  const d = r.data || {}, c = hmisClientOf(r);
+  const a = parseFloat(d.htsAge || d.htsCurrentAge);
+  if (!isNaN(a)) return a;
+  const dob = Date.parse(d.htsDateOfBirth || c?.dob || '');
+  if (isNaN(dob)) return null;
+  return Math.floor((Date.parse(r.recordDate || d.htsVisitDate || today()) - dob) / 31557600000);
+}
+function hmisBandOf(age) { const b = HMIS_BANDS.find(x => age >= x[1] && age <= x[2]); return b ? b[0] : 'Unknown'; }
+function hmisRecs() {
+  const p = hmisPeriod();
+  return { p, list: state.records.filter(r => { const d = r.recordDate || r.data?.htsVisitDate || ''; return d >= p.from && d <= p.to; }) };
+}
+const hmisMF = (list, test) => { const o = { m: 0, f: 0, t: 0 }; list.forEach(r => { if (!test(r)) return; const s = hmisSexOf(r); o.t++; if (s === 'M') o.m++; else if (s === 'F') o.f++; }); return o; };
+function hmisBandTable(list, test) {
+  const o = {}; HMIS_BANDS.concat([['Unknown', -1, -1]]).forEach(b => o[b[0]] = { m: 0, f: 0, t: 0 });
+  list.forEach(r => { if (!test(r)) return; const a = hmisAgeOf(r), b = a === null ? 'Unknown' : hmisBandOf(a), s = hmisSexOf(r); o[b].t++; if (s === 'M') o[b].m++; else if (s === 'F') o[b].f++; });
+  return o;
+}
+const hmisMFCells = o => `<td>${o.m}</td><td>${o.f}</td><td><b>${o.t}</b></td>`;
+function renderHmis() {
+  hmisPeriodChange();
+  const { p, list } = hmisRecs();
+  const isPos = r => /^P/i.test(r.data?.htsFinalResult || '');
+  const tested = r => /^[NP]/i.test(r.data?.htsFinalResult || '') || /reactive|negative/i.test(r.data?.htsT1Result || '');
+  const preg = r => /^P/i.test(r.data?.htsPregnancyStatus || '');
+  const refTo = (r, re) => { const v = r.data?.htsReferral; const s = Array.isArray(v) ? v.join(';') : (v || ''); return re.test(s); };
+  const rows = [
+    ['A. Clients tested for HIV', hmisMF(list, tested)],
+    ['A1. of which: first-time testers (new testing)', hmisMF(list, r => tested(r) && /first|new/i.test(r.data?.htsVisitType || ''))],
+    ['A2. of which: retesting clients', hmisMF(list, r => tested(r) && /retest/i.test(r.data?.htsVisitType || ''))],
+    ['A3. of which: key population tested', hmisMF(list, r => tested(r) && r.data?.htsKeyPopulation && !/^general/i.test(r.data.htsKeyPopulation))],
+    ['B. Tested HIV positive', hmisMF(list, r => tested(r) && isPos(r))],
+    ['C. Referred / linked to HIV Care & ART', hmisMF(list, r => isPos(r) && refTo(r, /hiv care|art/i))],
+    ['C1. Referred to PrEP services', hmisMF(list, r => refTo(r, /prep/i))],
+    ['D. Pregnant women tested', hmisMF(list, r => tested(r) && preg(r))],
+    ['D1. Pregnant women tested HIV positive', hmisMF(list, r => tested(r) && preg(r) && isPos(r))],
+  ];
+  const epRows = OPT.entryPoint.map(ep => [ep.replace(/^\d+\.\s*/, ''), hmisMF(list, r => tested(r) && (r.data?.htsEntryPoint || '') === ep)]);
+  const bandTested = hmisBandTable(list, tested), bandPos = hmisBandTable(list, r => tested(r) && isPos(r));
+  const yield_ = (o) => o.t ? (100 * o.t / (hmisMF(list, tested).t || 1)).toFixed(1) : '0.0';
+  let h = `<table class="data-table"><thead><tr><th>Indicator (MoH HTS)</th><th>Male</th><th>Female</th><th>Total</th><th>Yield %</th></tr></thead><tbody>`;
+  rows.forEach(([lbl, o]) => h += `<tr><td>${esc(lbl)}</td>${hmisMFCells(o)}<td></td></tr>`);
+  const tt = hmisMF(list, tested), tp = hmisMF(list, r => tested(r) && isPos(r));
+  h += `<tr style="background:#f0fdf4;font-weight:800;"><td>Positivity yield (B ÷ A)</td><td>${tt.m ? (100 * tp.m / tt.m).toFixed(1) : '0'}%</td><td>${tt.f ? (100 * tp.f / tt.f).toFixed(1) : '0'}%</td><td>${tt.t ? (100 * tp.t / tt.t).toFixed(1) : '0'}%</td><td></td></tr>`;
+  h += `<tr><td colspan="5" style="background:#f1f5f9;font-weight:800;">E. Tested by entry point</td></tr>`;
+  epRows.forEach(([lbl, o]) => h += `<tr><td style="padding-left:22px;">${esc(lbl)}</td>${hmisMFCells(o)}<td>${yield_(o)}%</td></tr>`);
+  h += `<tr><td colspan="5" style="background:#f1f5f9;font-weight:800;">F. Age-band disaggregation</td></tr></tbody></table>`;
+  h += `<table class="data-table"><thead><tr><th>Age band</th><th>Tested M</th><th>Tested F</th><th>Tested T</th><th>Positive M</th><th>Positive F</th><th>Positive T</th></tr></thead><tbody>` +
+    Object.keys(bandTested).map(b => `<tr><td><b>${b}</b></td><td>${bandTested[b].m}</td><td>${bandTested[b].f}</td><td>${bandTested[b].t}</td><td>${bandPos[b].m}</td><td>${bandPos[b].f}</td><td>${bandPos[b].t}</td></tr>`).join('') + '</tbody></table>';
+  /* MoH/RBC HMIS form - HTC Service Monthly Report (VCT, PIT) - moved from HIV Care */
+  const gap0 = { m: 0, f: 0, t: 0 };
+  const cplTested = list.filter(r => tested(r) && (/partner|couple/i.test(r.data?.htsTestReason || '') || /^1\.|^y/i.test(r.data?.htsPartnerNotified || '')));
+  const htcRows = [
+    ['HTC-1', 'Clients counseled and tested for HIV through HTC', hmisMF(list, tested), ''],
+    ['HTC-2', 'Clients tested HIV positive through HTC', hmisMF(list, r => tested(r) && isPos(r)), ''],
+    ['HTC-3', 'Total number of clients eligible for recency testing', gap0, 'Recency testing not captured in this module'],
+    ['HTC-4', 'Total number of clients tested for recency testing', gap0, 'Not captured'],
+    ['HTC-5', 'Total number of clients with recency HIV infection', gap0, 'Not captured'],
+    ['HTC-6', 'Number HIV+ clients linked to care and treatment', hmisMF(list, r => isPos(r) && refTo(r, /hiv care|art/i)), ''],
+    ['HTC-7', 'Couples counseled and tested for HIV through HTC', { m: 0, f: 0, t: cplTested.length }, 'Sessions flagged as partner / couple testing'],
+    ['HTC-8M', 'Discordant couples identified through HTC - male HIV+', gap0, 'Registered in the Discordant Couples module'],
+    ['HTC-8F', 'Discordant couples identified through HTC - female HIV+', gap0, 'Registered in the Discordant Couples module'],
+  ];
+  let hf = `<table class="data-table"><thead><tr><th colspan="5" style="background:#eef2ff;text-align:left;font-weight:800;">MoH/RBC HMIS Form — HTC Service Monthly Report (VCT, PIT) — HIV Testing and Counseling</th></tr><tr><th>Code</th><th style="text-align:left;">Indicator</th><th>Male</th><th>Female</th><th>Total</th></tr></thead><tbody>`;
+  htcRows.forEach(([c, l, o, n]) => hf += `<tr><td><b>${c}</b></td><td style="text-align:left;">${esc(l)}${n ? ` <span style="color:#94a3b8;font-size:11px;">· ${esc(n)}</span>` : ''}</td>${hmisMFCells(o)}</tr>`);
+  hf += '</tbody></table>';
+  document.getElementById('hmisMeta').textContent = `Reporting period: ${p.label} (${p.from} → ${p.to})  •  ${list.length} HTS record(s) in period  •  HMIS rule: counts aggregate on visit date, disaggregated by sex & age band`;
+  document.getElementById('hmisTable').innerHTML = hf + h;
+}
+function exportHmisXlsx() {
+  const { p, list } = hmisRecs();
+  const isPos = r => /^P/i.test(r.data?.htsFinalResult || '');
+  const tested = r => /^[NP]/i.test(r.data?.htsFinalResult || '') || /reactive|negative/i.test(r.data?.htsT1Result || '');
+  const preg = r => /^P/i.test(r.data?.htsPregnancyStatus || '');
+  const refTo = (r, re) => { const v = r.data?.htsReferral; const s = Array.isArray(v) ? v.join(';') : (v || ''); return re.test(s); };
+  const rows = [
+    ['Indicator', 'Male', 'Female', 'Total'],
+    ['A. Clients tested for HIV', ...Object.values(hmisMF(list, tested))],
+    ['A1. First-time testers', ...Object.values(hmisMF(list, r => tested(r) && /first|new/i.test(r.data?.htsVisitType || '')))],
+    ['A2. Retesting clients', ...Object.values(hmisMF(list, r => tested(r) && /retest/i.test(r.data?.htsVisitType || '')))],
+    ['A3. Key population tested', ...Object.values(hmisMF(list, r => tested(r) && r.data?.htsKeyPopulation && !/^general/i.test(r.data.htsKeyPopulation)))],
+    ['B. HIV positive', ...Object.values(hmisMF(list, r => tested(r) && isPos(r)))],
+    ['C. Linked to HIV Care / ART', ...Object.values(hmisMF(list, r => isPos(r) && refTo(r, /hiv care|art/i)))],
+    ['C1. Referred to PrEP', ...Object.values(hmisMF(list, r => refTo(r, /prep/i)))],
+    ['D. Pregnant women tested', ...Object.values(hmisMF(list, r => tested(r) && preg(r)))],
+    ['D1. Pregnant women HIV positive', ...Object.values(hmisMF(list, r => tested(r) && preg(r) && isPos(r)))],
+    [], ['E. Tested by entry point', 'Male', 'Female', 'Total'],
+    ...OPT.entryPoint.map(ep => [ep, ...Object.values(hmisMF(list, r => tested(r) && (r.data?.htsEntryPoint || '') === ep))]),
+    [], ['F. Age bands', 'Tested M', 'Tested F', 'Tested T', 'Positive M', 'Positive F', 'Positive T'],
+    ...(() => { const bt = hmisBandTable(list, tested), bp = hmisBandTable(list, r => tested(r) && isPos(r)); return Object.keys(bt).map(b => [b, bt[b].m, bt[b].f, bt[b].t, bp[b].m, bp[b].f, bp[b].t]); })(),
+    [], ['MoH/RBC HMIS Form - HTC Service Monthly Report (VCT, PIT)'],
+    ['Code', 'Indicator', 'Male', 'Female', 'Total', 'Note'],
+    ['HTC-1', 'Clients counseled and tested for HIV through HTC', ...Object.values(hmisMF(list, tested)), ''],
+    ['HTC-2', 'Clients tested HIV positive through HTC', ...Object.values(hmisMF(list, r => tested(r) && isPos(r))), ''],
+    ['HTC-3', 'Clients eligible for recency testing', 0, 0, 0, 'Not captured'],
+    ['HTC-4', 'Clients tested for recency testing', 0, 0, 0, 'Not captured'],
+    ['HTC-5', 'Clients with recency HIV infection', 0, 0, 0, 'Not captured'],
+    ['HTC-6', 'HIV+ clients linked to care and treatment', ...Object.values(hmisMF(list, r => isPos(r) && refTo(r, /hiv care|art/i))), ''],
+    ['HTC-7', 'Couples counseled and tested for HIV through HTC', 0, 0, list.filter(r => tested(r) && (/partner|couple/i.test(r.data?.htsTestReason || '') || /^1\.|^y/i.test(r.data?.htsPartnerNotified || ''))).length, 'Sessions flagged partner/couple'],
+    ['HTC-8M', 'Discordant couples identified - male HIV+', 0, 0, 0, 'See Discordant Couples module'],
+    ['HTC-8F', 'Discordant couples identified - female HIV+', 0, 0, 0, 'See Discordant Couples module'],
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['HMIS HIV Testing Services Report'], [`Period: ${p.label} (${p.from} → ${p.to})`], [], ...rows]), 'HMIS HTS');
+  XLSX.writeFile(wb, `HMIS_HTS_${p.from}_to_${p.to}.xlsx`);
+}
+function newVisitFor(key) {
+  document.querySelector('[data-page="visit"]').click();
+  pickVisitClient(key);
+}
+
+/* ─────────────── Visit form ─────────────── */
+function htsAlert(title, text) { toast(`${title}: ${text}`, true); }
+
+/* Option-specific verification modal (Code D selected option) */
+/* ───────────── Laboratory tab - same flow as the Medisoft lab service ───────────── */
+const labState = { acts: [], quick: [], loaded: false, search: '' };
+function currentLabClientId() {
+  const key = document.getElementById('visitClientKey')?.value || '';
+  const c = state.clients.find(x => x.key === key || x.uic === key);
+  return c && c.medisoftId ? (parseInt(c.medisoftId, 10) || 0) : 0;
+}
+async function initLabTab() {
+  const box = document.getElementById('labCatalogBox');
+  if (!box || labState.loaded) { refreshLabOrders(); return; }
+  box.innerHTML = '<div class="empty-state">Loading lab catalog…</div>';
+  try {
+    const pid = currentLabClientId();
+    const j = await api('lab-acts' + (pid ? `&client=${pid}` : ''));
+    labState.acts = j.acts || [];
+    labState.quick = j.quick || [];
+    labState.loaded = true;
+    renderLabCatalog();
+    refreshLabOrders();
+  } catch (e) {
+    box.innerHTML = `<div class="empty-state">Lab catalog unavailable: ${esc(e.message)}</div>`;
+  }
+}
+function labSearch(v) { labState.search = v.toLowerCase(); renderLabCatalog(); }
+function renderLabCatalog() {
+  const box = document.getElementById('labCatalogBox');
+  if (!box) return;
+  const q = labState.search;
+  const list = q ? labState.acts.filter(a => a.label.toLowerCase().includes(q)).slice(0, 40) : labState.acts;
+  const quickIds = new Set(labState.quick.map(a => a.actId));
+  const shown = new Set();
+  const row = a => {
+    shown.add(a.actId);
+    return `<label style="display:flex;align-items:center;gap:7px;padding:6px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:12.5px;font-weight:600;color:#334155;">
+      <input type="checkbox" class="lab-check" value="${a.actId}"/>
+      <span style="flex:1;">${esc(a.label)}${a.rapid ? ' <span style="font-size:10px;color:#0e7490;font-weight:800;">POC</span>' : ''}</span>
+      <span style="color:#64748b;font-size:11px;font-weight:700;">${a.price ? a.price.toLocaleString() + ' RWF' : '-'}</span>
+    </label>`;
+  };
+  const quickRows = !q ? labState.quick.map(row).join('') : '';
+  const rest = list.filter(a => !shown.has(a.actId));
+  box.innerHTML = `
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+      <input type="text" placeholder="🔍 Search exam…" value="${esc(labState.search)}" oninput="labSearch(this.value)" style="flex:1;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;"/>
+      <button class="btn btn-secondary" type="button" onclick="labSelectAll(true)">All</button>
+      <button class="btn btn-secondary" type="button" onclick="labSelectAll(false)">None</button>
+    </div>
+    ${quickRows ? `<div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#0e7490;margin:4px 0 2px;">Suggested HTS exams</div><div style="border:1px solid #dbe7f5;border-radius:8px;max-height:180px;overflow:auto;background:#f0fdfa;">${quickRows}</div>` : ''}
+    <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin:8px 0 2px;">All lab exams${q ? ` (${rest.length} match)` : ''}</div>
+    <div style="border:1px solid #e2e8f0;border-radius:8px;max-height:260px;overflow:auto;background:#fff;">${rest.map(row).join('') || '<div class="empty-state">No exams match.</div>'}</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+      <button class="btn btn-primary" type="button" onclick="sendLabOrders()">🧪 Send to laboratory / Envoyer au labo</button>
+    </div>`;
+}
+function labSelectAll(on) { document.querySelectorAll('#labCatalogBox .lab-check').forEach(c => { c.checked = on; }); }
+function labClientInfo() {
+  const key = document.getElementById('visitClientKey')?.value || '';
+  const c = state.clients.find(x => x.key === key || x.uic === key);
+  const fv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  return {
+    clientId: c && c.medisoftId ? (parseInt(c.medisoftId, 10) || 0) : 0,
+    clientName: (c && c.name) || fv('htsClientName'),
+    nida: (c && (c.nida || c.upid)) || fv('htsUic'),
+    sex: (c && c.sex) || fv('htsSex'),
+    dob: (c && c.dob) || fv('htsDateOfBirth'),
+    phone: (c && c.phone) || fv('htsPhonePrimary'),
+  };
+}
+async function sendLabOrders() {
+  const info = labClientInfo();
+  if (!info.clientId && !info.clientName && !info.nida) { toast('Search & pick a client above, or fill the client name + UIC in General details.', true); return; }
+  const items = [...document.querySelectorAll('#labCatalogBox .lab-check:checked')].map(c => +c.value);
+  if (!items.length) { toast('Select at least one exam.', true); return; }
+  const date = today(); // lab works on today's queue - always send with today's date
+  try {
+    const j = await api('lab-orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...info, date, items }) });
+    const parts = [`${j.ordered} sent to laboratory`];
+    if (j.skipped) parts.push(`${j.skipped} already requested`);
+    if (j.errors && j.errors.length) parts.push(`${j.errors.length} failed`);
+    toast(parts.join(' · '), j.ordered === 0);
+    refreshLabOrders();
+  } catch (e) { toast('Send failed: ' + e.message, true); }
+}
+async function refreshLabOrders() {
+  const box = document.getElementById('labOrdersInner') || document.getElementById('labOrdersBox');
+  if (!box) return;
+  const info = labClientInfo();
+  if (!info.clientId && !info.clientName && !info.nida) { box.innerHTML = '<div class="empty-state">Pick a client to see lab orders.</div>'; return; }
+  const date = today();
+  const qs = new URLSearchParams({ date });
+  if (info.clientId) qs.set('client', info.clientId);
+  if (info.nida) qs.set('nida', info.nida);
+  if (info.clientName) qs.set('clientName', info.clientName);
+  try {
+    const j = await api(`lab-orders&${qs}`);
+    const rows = (j.today || []).map(o => `
+      <tr><td>${esc(o.label)}${o.rapid ? ' <span style="font-size:10px;color:#0e7490;font-weight:800;">POC</span>' : ''}</td>
+        <td>${o.price ? o.price.toLocaleString() : '-'}</td>
+        <td>${o.result ? `<b style="color:${o.result.tone === 'bad' ? '#be123c' : o.result.tone === 'ok' ? '#047857' : '#92400e'}">${esc(o.result.label)}</b>${o.result.comment ? ` <small>(${esc(o.result.comment)})</small>` : ''}` : '<span style="color:#b45309;font-weight:700;">Pending</span>'}</td>
+        <td>${o.rapid && !o.result ? `<select id="poc-${o.actId}" style="padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:11px;">
+            <option value="3">Negative</option><option value="1">Positive</option><option value="2">Indeterminate</option>
+          </select> <button class="btn btn-secondary" type="button" style="padding:4px 8px;font-size:11px;" onclick="savePocResult(${o.actId})">Save</button>` : ''}</td></tr>`).join('');
+    const earlier = (j.earlier || []).map(e => `
+      <tr><td><small>${esc(e.date)}</small></td><td>${esc(e.label)}</td>
+        <td>${e.result ? `<b style="color:${e.result.tone === 'bad' ? '#be123c' : '#047857'}">${esc(e.result.label)}</b>` : ''}</td></tr>`).join('');
+    box.innerHTML = `
+      ${j.pendingCount ? `<div style="font-size:11px;color:#b45309;font-weight:700;margin-bottom:6px;">${j.pendingCount} pending at the lab</div>` : ''}
+      <table class="data-table"><thead><tr><th>Exam</th><th>Price</th><th>Status / Result</th><th>POC entry</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="4" class="empty-state">No lab orders for this visit yet.</td></tr>'}</tbody></table>
+      ${earlier ? `<div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#64748b;margin:10px 0 4px;">Earlier results (90 days)</div><table class="data-table"><tbody>${earlier}</tbody></table>` : ''}`;
+  } catch (e) { box.innerHTML = `<div class="empty-state">Could not load orders: ${esc(e.message)}</div>`; }
+}
+async function savePocResult(actId) {
+  const info = labClientInfo();
+  if (!info.clientId && !info.clientName && !info.nida) { toast('Search & pick a client first.', true); return; }
+  const sel = document.getElementById('poc-' + actId);
+  const date = today(); // must match the order's date - orders are sent with today's date
+  try {
+    const j = await api('lab-result', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...info, actId, result: sel ? sel.value : '3', date }) });
+    toast('Result saved: ' + (j.label || 'OK'));
+    refreshLabOrders();
+  } catch (e) { toast('Result failed: ' + e.message, true); }
+}
+/* ─────────────── Eligibility labs - latest results feed option checks ─────────────── */
+let _latestLabs = [], _latestLabsFor = '', _pendingOrders = [];
+async function fetchLatestLabs(force = false) {
+  const info = labClientInfo();
+  const who = String(info.clientId || info.nida || info.clientName || '');
+  if (!who) { _latestLabs = []; _latestLabsFor = ''; _pendingOrders = []; return []; }
+  if (!force && who === _latestLabsFor) return _latestLabs;
+  const qs = new URLSearchParams();
+  if (info.clientId) qs.set('client', info.clientId);
+  if (info.nida) qs.set('nida', info.nida);
+  if (info.clientName) qs.set('clientName', info.clientName);
+  try {
+    const j = await api('lab-latest&' + qs);
+    // Only the current visit date's results belong in this panel - an older
+    // result must not appear as "latest" inside today's Result & linkage tab.
+    _latestLabs = (j.results || []).filter(r => String(r.date || '').slice(0, 10) === today());
+    _latestLabsFor = who;
+  } catch (e) { _latestLabs = []; }
+  try {
+    const o = await api('lab-orders&any=1&' + qs);
+    _pendingOrders = (o.today || []).filter(t => t.status === 'pending');
+  } catch (e) { _pendingOrders = []; }
+  return _latestLabs;
+}
+// find the latest result matching an exam-name regex
+function labFind(re) { return _latestLabs.find(r => re.test(r.label || '')) || null; }
+// find a pending (ordered, not yet resulted) exam matching a regex
+function orderFind(re) { return _pendingOrders.find(r => re.test(r.label || '')) || null; }
+// numeric value from a result's comment/label (e.g. "Creatinine 1.2 mg/dL" → 1.2)
+function labNumber(row) {
+  if (!row) return null;
+  const m = String((row.comment || '') + ' ' + (row.result?.comment || '') + ' ' + (row.result?.label || '') + ' ' + (row.label || '')).match(/(\d+\.?\d*)/);
+  return m ? parseFloat(m[1]) : null;
+}
+// pos/neg text from a result row
+function labPosNeg(row) {
+  if (!row) return '';
+  const l = String(row.result?.label || '').toLowerCase();
+  if (l.includes('pos')) return 'Positive';
+  if (l.includes('neg')) return 'Negative';
+  if (l.includes('indet')) return 'Indeterminate';
+  return row.result?.label || '';
+}
+// Cockcroft–Gault per the Generic HTS Form - two paths by unit:
+//   mg/dL  : CrCl = (140 − Age) × Weight(kg) / (72   × Creatinine mg/dL)
+//   µmol/L : CrCl = (140 − Age) × Weight(kg) / (0.81 × Creatinine µmol/L)
+//   Female → result × 0.85.  SCr > 20 is treated as µmol/L.
+function calcCrCl(scr, age, weight, sex) {
+  if (!scr || !age) return null;
+  weight = weight > 0 ? weight : 60; // 60 kg assumed when weight is not yet entered (form convention)
+  let v = scr > 20 ? (140 - age) * weight / (0.81 * scr)
+                   : (140 - age) * weight / (72 * scr);
+  if (/^f/i.test(String(sex))) v *= 0.85;
+  return Math.round(v * 10) / 10;
+}
+/* Severity band per the form: Normal ≥90, mild 60–89, moderate 30–59, severe ≤29 mL/min */
+function crClClass(crcl) {
+  if (crcl == null) return '';
+  if (crcl >= 90) return 'Normal';
+  if (crcl >= 60) return 'Mild renal insufficiency';
+  if (crcl >= 30) return 'Moderate renal insufficiency';
+  return 'Severe renal insufficiency';
+}
+function eligSex() { return labClientInfo().sex || ''; }
+function eligAge() {
+  const fv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  const a = parseFloat(fv('htsCurrentAge') || fv('htsAge'));
+  if (a > 0) return a;
+  const dob = labClientInfo().dob || fv('htsDateOfBirth');
+  return dob ? Math.floor((Date.now() - Date.parse(dob)) / 31557600000) : null;
+}
+function eligWeight() {
+  const fv = k => parseFloat(document.querySelector(`#formSections [data-k="${k}"]`)?.value || '');
+  return fv('htsCurrentWeight') || fv('weight') || null;
+}
+// the key eligibility exams → {label, row, value}
+function eligLabSummary() {
+  const crRe = /creatinin|créat/i;
+  const crRow = labFind(crRe);
+  const scr = labNumber(crRow);
+  const crcl = scr != null ? calcCrCl(scr, eligAge(), eligWeight(), eligSex()) : null;
+  const mk = (label, re, show, extra = {}) => {
+    const row = labFind(re);
+    return { label, row, pend: (row || extra.noPend) ? null : orderFind(re), show, ...extra };
+  };
+  return [
+    mk('HIV test', /hiv|vih|ag\/ac|test.*vih/i, r => labPosNeg(r)),
+    mk('Creatinine', crRe, r => (scr != null ? scr + ' ' + (scr > 20 ? 'µmol/L' : 'mg/dL') : labPosNeg(r))),
+    mk('CrCl (calc)', crRe, () => crcl != null ? `${crcl} mL/min - ${crClClass(crcl)}` : '-', { val: crcl, warn: crcl != null && crcl <= 60, noPend: true }),
+    mk('HBsAg (Hep B)', /hbsag|hepatit?is?\s*b|antigène.*b|hvb|vhb/i, r => labPosNeg(r)),
+    mk('Hepatitis C', /hepatit?is?\s*c\s*igm|hcv\s*igm|vhc\s*igm|igm.*(hcv|vhc|hepatit?is?\s*c)|anti[-\s]?hcv/i, r => labPosNeg(r)),
+    mk('Pregnancy test', /pregnan|grossesse|hcg/i, r => labPosNeg(r)),
+  ];
+}
+async function renderEligLabs(force = false) {
+  const inner = document.getElementById('eligLabsInner');
+  if (!inner) return;
+  const info = labClientInfo();
+  if (!info.clientId && !info.nida && !info.clientName) { inner.innerHTML = '<div class="empty-state" style="padding:8px;">Pick a client to load lab results.</div>'; return; }
+  inner.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:4px;">Loading latest lab results…</div>';
+  await fetchLatestLabs(force);
+  const items = eligLabSummary();
+  const any = items.some(i => i.row || i.pend);
+  inner.innerHTML = any
+    ? `<table style="width:100%;border-collapse:collapse;font-size:12px;">` + items.map(i => {
+        const res = i.row ? i.show(i.row) : null;
+        const bad = res && /pos|positif|abnorm|< 60|warn/i.test(String(res)) || i.warn;
+        const good = res && /neg|négat|normal|mL\/min/i.test(String(res)) && !i.warn;
+        const cell = i.row
+          ? `<b style="color:${bad ? '#be123c' : good ? '#047857' : '#334155'};">${esc(res || '-')}</b> <small style="color:#94a3b8;">${i.row.date || ''}</small>`
+          : (i.pend
+            ? `<span style="color:#b45309;font-weight:700;">⏳ Ordered - pending at lab</span> <small style="color:#94a3b8;">${esc(i.pend.label)}</small>`
+            : '<span style="color:#cbd5e1;">not done</span>');
+        return `<tr style="border-bottom:1px solid #eef2f7;"><td style="padding:5px 4px;font-weight:700;color:#334155;">${i.label}</td>
+          <td style="padding:5px 4px;">${cell}</td></tr>`;
+      }).join('') + '</table>'
+    : '<div class="empty-state" style="padding:8px;">No lab results yet for this client.</div>';
+}
+
+/* Eligibility lab-order modal - same catalog as the Laboratory tab */
+let eligLabSearch = '';
+async function openEligLabModal() {
+  const info = labClientInfo();
+  if (!info.clientId && !info.nida && !info.clientName) { toast('Pick a client first.', true); return; }
+  document.getElementById('eligLabModal').style.display = 'flex';
+  const host = document.getElementById('eligLabActs');
+  if (!labState.loaded) {
+    host.innerHTML = '<div class="empty-state">Loading catalog…</div>';
+    try { const j = await api('lab-acts' + (info.clientId ? `&client=${info.clientId}` : '')); labState.acts = j.acts || []; labState.quick = j.quick || []; labState.loaded = true; }
+    catch (e) { host.innerHTML = `<div class="empty-state">Catalog unavailable: ${esc(e.message)}</div>`; return; }
+  }
+  renderEligLabActs();
+}
+function eligLabType(q) { eligLabSearch = q.toLowerCase(); renderEligLabActs(); }
+function renderEligLabActs() {
+  const host = document.getElementById('eligLabActs');
+  const q = eligLabSearch;
+  // HTS rule: laboratory orders exist only to confirm a positive rapid test → HIV acts only
+  const HIV_ONLY = /hiv|sida|vih/i;
+  const hivActs = labState.acts.filter(a => HIV_ONLY.test(a.label || ''));
+  const hivQuick = labState.quick.filter(a => HIV_ONLY.test(a.label || ''));
+  const list = q ? hivActs.filter(a => a.label.toLowerCase().includes(q)).slice(0, 40) : hivActs;
+  const quickIds = new Set(hivQuick.map(a => a.actId));
+  const row = a => `<label style="display:flex;align-items:center;gap:7px;padding:6px 9px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:12.5px;font-weight:600;color:#334155;">
+    <input type="checkbox" class="elig-lab-check" value="${a.actId}"/>
+    <span style="flex:1;">${esc(a.label)}${a.rapid ? ' <span style="font-size:10px;color:#0e7490;font-weight:800;">POC</span>' : ''}</span>
+    <span style="color:#64748b;font-size:11px;font-weight:700;">${a.price ? a.price.toLocaleString() + ' RWF' : '-'}</span></label>`;
+  const quickRows = !q ? hivQuick.map(row).join('') : '';
+  const rest = list.filter(a => !quickIds.has(a.actId));
+  host.innerHTML = `
+    <div style="font-size:11px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:6px 9px;margin-bottom:8px;">HIV confirmatory testing only - order when the rapid test is reactive/positive.</div>
+    <input type="text" placeholder="🔍 Search exam…" value="${esc(eligLabSearch)}" oninput="eligLabType(this.value)" style="width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;margin-bottom:8px;"/>
+    ${quickRows ? `<div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#0e7490;margin:2px 0;">Suggested HTS exams</div><div style="border:1px solid #dbe7f5;border-radius:8px;max-height:160px;overflow:auto;background:#f0fdfa;">${quickRows}</div>` : ''}
+    <div style="border:1px solid #e2e8f0;border-radius:8px;max-height:220px;overflow:auto;margin-top:${quickRows ? '8px' : '0'};">${rest.map(row).join('') || '<div class="empty-state" style="padding:8px;">No exams match.</div>'}</div>`;
+}
+async function sendEligLabOrders() {
+  const info = labClientInfo();
+  const items = [...document.querySelectorAll('.elig-lab-check:checked')].map(c => +c.value);
+  if (!items.length) { toast('Select at least one exam.', true); return; }
+  const date = today(); // lab works on today's queue - always send with today's date
+  try {
+    const j = await api('lab-orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...info, items, date }) });
+    document.getElementById('eligLabModal').style.display = 'none';
+    const parts = [`${j.ordered ?? items.length} sent to laboratory`];
+    if (j.skipped) parts.push(`${j.skipped} already requested`);
+    if (j.errors && j.errors.length) parts.push(`${j.errors.length} failed`);
+    toast(parts.join(' · '), (j.ordered ?? 0) === 0);
+    renderEligLabs(true); if (labState.loaded) refreshLabOrders();
+  } catch (e) { toast('Order failed: ' + e.message, true); }
+}
+
+/* Rapid tests - nurse answers at point of care, no laboratory order needed.
+   Results persist through lab_results and appear in the Lab Report. */
+const RAPID_LAB_TESTS = [
+  { sel: 'rapidHivResult', name: 'HIV 1/2 rapid test', re: /hiv.*rapid|rapid.*hiv|hiv 1.?2/i },
+];
+function rapidActId(re) {
+  const a = labState.acts.find(x => re.test(x.label || ''));
+  return a ? a.actId : 0;
+}
+async function openRapidLabModal() {
+  const info = labClientInfo();
+  if (!info.clientId && !info.nida && !info.clientName) { toast('Pick a client first.', true); return; }
+  if (!labState.loaded) {
+    try { const j = await api('lab-acts' + (info.clientId ? `&client=${info.clientId}` : '')); labState.acts = j.acts || []; labState.quick = j.quick || []; labState.loaded = true; }
+    catch (e) { toast('Lab catalog unavailable: ' + e.message, true); return; }
+  }
+  await fetchLatestLabs(true);
+  // prefill selects from the latest saved results for these exams
+  const missing = [];
+  RAPID_LAB_TESTS.forEach(t => {
+    const actId = rapidActId(t.re);
+    t.actId = actId;
+    const sel = document.getElementById(t.sel);
+    const row = actId ? _latestLabs.find(r => r.actId === actId) : null;
+    const pn = labPosNeg(row);
+    sel.value = pn === 'Positive' ? '1' : pn === 'Negative' ? '3' : pn === 'Indeterminate' ? '2' : '';
+    if (t.val) document.getElementById(t.val).value = row ? (labNumber(row) ?? '') : '';
+    if (!actId) missing.push(t.name);
+  });
+  const msg = document.getElementById('rapidLabMsg');
+  if (missing.length) {
+    msg.style.display = 'block'; msg.style.color = '#b45309';
+    msg.textContent = 'Not in the lab catalog (will be skipped): ' + missing.join(', ') + ' - add it under Laboratory acts.';
+  } else { msg.style.display = 'none'; }
+  document.getElementById('rapidLabModal').style.display = 'flex';
+}
+async function saveRapidLabs() {
+  const info = labClientInfo();
+  const msg = document.getElementById('rapidLabMsg');
+  const jobs = [];
+  for (const t of RAPID_LAB_TESTS) {
+    if (!t.actId) continue;
+    const result = document.getElementById(t.sel).value;
+    const num = t.val ? document.getElementById(t.val).value.trim() : '';
+    if (!result && !num) continue;
+    const comment = t.val && num ? `${num} units/volume` : '';
+    jobs.push({ t, p: api('lab-result', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...info, actId: t.actId, result: result || '', comment, date: today() }) }) });
+  }
+  if (!jobs.length) {
+    msg.style.display = 'block'; msg.style.color = '#b45309';
+    msg.textContent = 'Nothing to save - answer at least one rapid test.';
+    return;
+  }
+  let saved = 0; const errs = [];
+  for (const j of jobs) {
+    try { await j.p; saved++; } catch (e) { errs.push(e.message); }
+  }
+  msg.style.display = 'block';
+  if (!errs.length) {
+    document.getElementById('rapidLabModal').style.display = 'none';
+    toast(`Rapid results saved (${saved}) - visible in Lab Report`);
+    // HIV 1/2 rapid → also fill the eligibility HIV result field when still empty
+    const hivSel = document.getElementById('rapidHivResult');
+    if (hivSel && hivSel.value) {
+      const el = document.querySelector('#formSections [data-k="htsT1Result"]');
+      if (el && !el.value) { el.value = hivSel.value === '1' ? 'P - Positive' : hivSel.value === '3' ? 'N - Negative' : 'Inv - Invalid'; htsFieldCheck(el); }
+    }
+    renderEligLabs(true); if (labState.loaded) refreshLabOrders();
+  } else {
+    msg.style.color = '#be123c';
+    msg.textContent = `${saved} saved · ${errs.length} failed: ${errs[0]}`;
+  }
+}
+
+/* Sex rules - pregnancy field hidden for male clients */
+function applySexRules() {
+  const sex = String(document.querySelector('#formSections [data-k="htsSex"]')?.value || labClientInfo().sex || '');
+  const male = /^m/i.test(sex);
+  const el = document.querySelector('#formSections [data-k="htsPregnancyStatus"]');
+  const wrap = el ? el.closest('label') : null;
+  if (wrap) wrap.style.display = male ? 'none' : '';
+  if (el && male) el.value = '';
+}
+/* "Other, specify" - show a free-text input whenever an Other option is chosen */
+const OTHER_RE = /other|autre|specif|precis/i;
+function htsOtherCheck(el) {
+  const k = el.dataset?.k;
+  // single-select
+  if (el.tagName === 'SELECT' && k) {
+    const transferIn = k === 'htsVisitType' && /transfer in/i.test(el.value);
+    const isOther = OTHER_RE.test(el.value) || transferIn;
+    let inp = el.parentElement.querySelector(`input[data-k="${k}Other"]`);
+    if (isOther && !inp) {
+      inp = document.createElement('input');
+      inp.type = 'text'; inp.dataset.k = k + 'Other';
+      inp.placeholder = transferIn ? 'Facility client came from / Établissement d\'origine'
+        : (k === 'htsClientOutcome' ? 'Facility transferred to / Établissement destinataire' : 'Specify / Précisez…');
+      inp.style.marginTop = '4px';
+      const saved = window._otherValues?.[k + 'Other'];
+      if (saved) inp.value = saved;
+      el.parentElement.appendChild(inp);
+    }
+    if (inp && !isOther) inp.remove();
+    return;
+  }
+  // multiselect (checkbox inside .multi-check)
+  if (el.type === 'checkbox') {
+    const box = el.closest('.multi-check');
+    if (!box) return;
+    const kk = box.dataset.k;
+    const anyOther = [...box.querySelectorAll('input:checked')].some(i => OTHER_RE.test(i.value));
+    let inp = box.parentElement.querySelector(`input[data-k="${kk}Other"]`);
+    if (anyOther && !inp) {
+      inp = document.createElement('input');
+      inp.type = 'text'; inp.dataset.k = kk + 'Other';
+      inp.placeholder = 'Specify / Précisez…'; inp.style.marginTop = '4px'; inp.style.width = '100%';
+      const saved = window._otherValues?.[kk + 'Other'];
+      if (saved) inp.value = saved;
+      box.parentElement.appendChild(inp);
+    }
+    if (inp && !anyOther) inp.remove();
+  }
+}
+/* Gate tabs: registered clients skip Part 1 (already enrolled); new clients see it first. */
+const isDiscVisitType = () => /discontinuation/i.test(document.querySelector('#formSections [data-k="htsVisitType"]')?.value || '');
+function setPrepTabsVisible(show) {
+  // HTS Visit shows all forms stacked - every tab button stays reachable
+  // regardless of registration state (buttons scroll to their section).
+  document.querySelectorAll('.tab-bar button').forEach(b => { b.style.display = ''; });
+  const btn = document.getElementById('editPart1Btn');
+  if (btn) btn.style.display = 'none'; // Part 1 is never hidden anymore
+}
+// Re-open Part 1 - General details for editing (it is hidden once the client has saved details)
+function editPart1() {
+  window._editPart1 = true;
+  htsTabsGate();
+  const g = document.querySelector('.tab-bar button[data-tab="general"]');
+  if (g) showTab('general', g);
+}
+function htsHivPositive(v) {
+  v = String(v || '');
+  return /Positif|Positive/i.test(v) && !/N(é|e)gatif|Negative/i.test(v);
+}
+/* Save gate - a HTS session record must not be closed while the national algorithm
+   has not produced a final result (pending tests or an invalid chain block closure;
+   a positive result is fine - linkage/transfer is handled by the referral flow). */
+function saveBlockReason() {
+  const gv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  const out = gv('htsClientOutcome');
+  if (/completed|disclos|referred/i.test(out)) {
+    if (!gv('htsFinalResult')) {
+      return '⛔ Final HIV result missing - complete the T1 → T2 → T3 algorithm (and the 2nd-clinician verification when required) before closing the record.';
+    }
+    /* RBC validation rules - kit inventory locking, dual-operator, inconclusive mandate */
+    const visitDate = gv('htsVisitDate') || today();
+    const t1 = algoRes(gv('htsT1Result')), t2 = algoRes(gv('htsT2Result')), t3 = algoRes(gv('htsT3Result'));
+    const kitRule = (res, lotK, expK, tag) => {
+      if (!res) return '';
+      if (!(gv(lotK) || '').trim()) return `⛔ Kit inventory locking: ${tag} lot number is required before saving.`;
+      const exp = gv(expK);
+      if (exp && exp < visitDate) return `⛔ Kit inventory locking: the ${tag} kit expired on ${exp} - repeat the test with a valid kit.`;
+      return '';
+    };
+    let r = kitRule(t1, 'htsT1Lot', 'htsT1Expiry', 'T1'); if (r) return r;
+    r = kitRule(t2, 'htsT2Lot', 'htsT2Expiry', 'T2'); if (r) return r;
+    r = kitRule(t3, 'htsT3Lot', 'htsT3Expiry', 'T3'); if (r) return r;
+    const fin = gv('htsFinalResult');
+    if (fin.startsWith('P')) {
+      const verif = (gv('htsVerifierName') || '').trim();
+      const tester = (gv('htsTesterName') || '').trim();
+      if (!verif) return '⛔ RBC dual-operator rule: a positive result requires a second verifying clinician (2nd blood draw).';
+      if (tester && verif.toLowerCase() === tester.toLowerCase()) return '⛔ RBC dual-operator rule: the verifying clinician must be different from the tester.';
+      if (verifRes(gv('htsVerifierResult')) !== 'conf') return '⛔ RBC dual-operator rule: set the verification result - both kits reactive on the 2nd draw.';
+    }
+    if (fin.startsWith('I') && document.querySelector('#formSections [data-k="htsNextVisitDate"]')) {
+      const d = gv('htsNextVisitDate');
+      if (!d) return '⛔ RBC inconclusive mandate: schedule the mandatory retest appointment (14-30 days).';
+      const diff = (Date.parse(d) - Date.parse(visitDate)) / 86400000;
+      if (diff < 14 || diff > 30) return `⛔ RBC inconclusive mandate: the retest date must fall 14-30 days after the test (currently ${diff} days).`;
+    }
+  }
+  return '';
+}
+function applySaveGate() {
+  const reason = saveBlockReason();
+  document.querySelectorAll('button[onclick*="saveRecord"]').forEach(b => {
+    b.disabled = !!reason;
+    b.style.opacity = reason ? '.45' : '';
+    b.style.cursor = reason ? 'not-allowed' : '';
+    b.title = reason.replace(/^⛔\s*/, '');
+  });
+  const w = document.getElementById('saveBlockWarn');
+  if (w) { w.style.display = reason ? '' : 'none'; w.textContent = reason; }
+}
+function htsTabsGate() {
+  const saved = !!document.getElementById('editRecordId').value || !!window._part1Saved || !!window._clientRegistered;
+  setPrepTabsVisible(saved);
+  applySaveGate();
+}
+/* Chronic disease - ICD-11 search (shows when htsChronicDisease = Yes) */
+const chronicSel = new Map();
+function chronicToggle() {
+  const v = document.querySelector('#formSections [data-k="htsChronicDisease"]')?.value || '';
+  const w = document.getElementById('chronicWrap');
+  if (w) w.style.display = /^y|yes|oui/i.test(v) ? '' : 'none';
+}
+let chronicT;
+function chronicSearch(q) {
+  clearTimeout(chronicT);
+  const res = document.getElementById('chronicResults');
+  if (!q || q.trim().length < 2) { if (res) res.style.display = 'none'; return; }
+  chronicT = setTimeout(async () => {
+    try {
+      const j = await api('icd11&q=' + encodeURIComponent(q.trim()));
+      const items = j.results || [];
+      res.innerHTML = items.length ? items.map(t => `<div style="padding:6px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:12px;" onmousedown="chronicAdd(${JSON.stringify(t).replaceAll('"','&quot;')})">${esc(t)}</div>`).join('') : '<div style="padding:8px;color:#94a3b8;font-size:12px;">No matches</div>';
+      res.style.display = 'block';
+    } catch (e) { res.innerHTML = '<div style="padding:8px;color:#94a3b8;font-size:12px;">Search unavailable</div>'; res.style.display = 'block'; }
+  }, 300);
+}
+function chronicAdd(t) { chronicSel.set(t, t); document.getElementById('chronicResults').style.display = 'none'; document.getElementById('chronicQ').value = ''; chronicRender(); }
+function chronicDel(t) { chronicSel.delete(t); chronicRender(); }
+function chronicRender() {
+  const host = document.getElementById('chronicChips');
+  if (host) host.innerHTML = [...chronicSel.keys()].map(t => `<span style="display:inline-flex;align-items:center;gap:5px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;color:#1d4ed8;">${esc(t)}<b style="cursor:pointer;color:#be123c;" onclick="chronicDel(${JSON.stringify(t).replaceAll('"','&quot;')})">×</b></span>`).join('') || '<small style="color:#94a3b8;">Search & add chronic diseases…</small>';
+}
+/* ───────────── National HIV testing algorithm (T1 Determine → T2 Stat-Pak → T3 Uni-Gold) ───────────── */
+function algoVal(k) { return document.querySelector(`#formSections [data-k="${k}"]`)?.value || ''; }
+function algoRes(v) {
+  if (/inv/i.test(v)) return 'inv';
+  if (/^p\b|posit/i.test(v)) return 'pos';
+  if (/^n\b|n.gat|negative/i.test(v)) return 'neg';
+  return '';
+}
+let _htsLastFinal = '';
+/* RBC verification answer: '' | 'conf' (confirmed) | 'disc' (discordant → NRL) */
+function verifRes(v) {
+  if (/^1|confirm/i.test(v)) return 'conf';
+  if (/^2|discord|nrl/i.test(v)) return 'disc';
+  return '';
+}
+/* RBC dual-operator rule: a reactive chain (T1+/T2+, or discordant resolved by T3+)
+   requires a 2nd clinician performing a 2nd blood draw before the positive stands. */
+function htsVerifNeeded(t1, t2, t3) {
+  return (t1 === 'pos' && t2 === 'pos') || (t1 === 'pos' && t2 === 'neg' && t3 === 'pos');
+}
+/* Drives T2/T3 + verification visibility, derives the final result (RBC rules) and
+   reports the current step. Invalid results never advance the chain - the test must
+   be repeated first. Positives only stand after the dual-operator verification. */
+function htsAlgoUpdate() {
+  const set = (k, v) => { const e = document.querySelector(`#formSections [data-k="${k}"]`); if (e) e.value = v; };
+  const show = (id, on) => { const w = document.getElementById(id); if (w) w.style.display = on ? '' : 'none'; };
+  const t1 = algoRes(algoVal('htsT1Result')), t2 = algoRes(algoVal('htsT2Result')), t3 = algoRes(algoVal('htsT3Result'));
+  const refused = /refus/i.test(algoVal('htsConsent'));
+  const needT2 = t1 === 'pos', needT3 = t1 === 'pos' && t2 === 'neg';
+  show('t2NameWrap', needT2); show('t2LotWrap', needT2); show('t2ExpWrap', needT2); show('t2ResWrap', needT2);
+  show('t3NameWrap', needT3); show('t3LotWrap', needT3); show('t3ExpWrap', needT3); show('t3ResWrap', needT3);
+  if (!needT2) { ['htsT2Name', 'htsT2Lot', 'htsT2Expiry', 'htsT2Result'].forEach(k => set(k, '')); }
+  if (!needT3) { ['htsT3Name', 'htsT3Lot', 'htsT3Expiry', 'htsT3Result'].forEach(k => set(k, '')); }
+  const needVerif = htsVerifNeeded(t1, t2, t3);
+  show('verifNameWrap', needVerif); show('verifResWrap', needVerif);
+  if (!needVerif) { set('htsVerifierName', ''); set('htsVerifierResult', ''); }
+  const verif = verifRes(algoVal('htsVerifierResult'));
+  let fin = '', status = '', bad = false;
+  if (refused) status = '⚠ Consent refused - no HIV test can be performed. Counsel & document refusal.';
+  else if (t1 === 'inv') { status = '⚠ T1 INVALID - repeat T1 with a new device before continuing.'; bad = true; }
+  else if (t1 === 'neg') { fin = 'N - Negative'; status = '✔ T1 Negative → FINAL: HIV NEGATIVE.'; }
+  else if (t1 === 'pos') {
+    if (!t2) status = 'T1 Positive → perform T2 (Stat-Pak).';
+    else if (t2 === 'inv') { status = '⚠ T2 INVALID - repeat T2 with a new device.'; bad = true; }
+    else if (t2 === 'pos' || (t2 === 'neg' && t3 === 'pos')) {
+      const via = t2 === 'pos' ? 'T1+ / T2+' : 'Discordant + T3+';
+      if (!verif) status = `${via} → ⚠ RBC rule: a 2nd clinician must verify on a new blood draw before the positive stands.`;
+      else if (verif === 'disc') { fin = 'I - Inconclusive (retest in 14 days)'; status = `⚠ ${via} but verification DISCORDANT → INCONCLUSIVE - refer to NRL, retest in 14-30 days.`; bad = true; }
+      else { fin = 'P - Positive'; status = `✔ ${via} + verification confirmed → FINAL: HIV POSITIVE - refer to HIV Care / ART.`; }
+    }
+    else if (t2 === 'neg' && !t3) status = 'T1+ / T2- discordant → perform T3 (Uni-Gold tie-breaker).';
+    else if (t3 === 'inv') { fin = 'I - Inconclusive (retest in 14 days)'; status = '⚠ T3 INVALID → INCONCLUSIVE - retest in 14 days.'; bad = true; }
+    else if (t3 === 'neg') { fin = 'N - Negative'; status = '✔ Discordant + T3 Negative → FINAL: HIV NEGATIVE.'; }
+  } else status = 'Perform T1 (Determine HIV 1/2). A negative T1 ends the algorithm.';
+  /* Inconclusive mandate - force the retest plan & expose the appointment date */
+  if (fin.startsWith('I')) {
+    const rp = document.querySelector('#formSections [data-k="htsRetestPlan"]');
+    if (rp && (!rp.value || /no retest/i.test(rp.value))) rp.value = '2. Retest in 14 days (inconclusive)';
+    const w = document.getElementById('retestDateWrap'); if (w) w.style.display = '';
+  }
+  const box = document.getElementById('htsAlgoInner');
+  if (box) box.innerHTML = `<div style="font-size:12.5px;font-weight:800;color:${fin.startsWith('P') ? '#be123c' : fin ? '#047857' : bad ? '#b45309' : '#475569'};">${esc(status)}</div>`;
+  set('htsFinalResult', fin);
+  return fin;
+}
+function htsFieldCheck(el) {
+  const k = el.dataset.k, v = String(el.value || '');
+  htsOtherCheck(el);
+  if (k === 'htsDateOfBirth' && v) {
+    const age = Math.max(0, Math.floor((Date.now() - Date.parse(v)) / 31557600000));
+    ['htsAge', 'htsCurrentAge'].forEach(kk => { const e = document.querySelector(`#formSections [data-k="${kk}"]`); if (e) e.value = age; });
+  }
+  if (k === 'htsSex') applySexRules();
+  if (k === 'htsEverTested') {
+    const yes = /^1|^y|yes|oui/i.test(v);
+    ['lastTestDateWrap', 'lastTestResWrap'].forEach(id => { const w = document.getElementById(id); if (w) w.style.display = yes ? '' : 'none'; });
+    if (!yes) ['htsLastTestDate', 'htsLastTestResult'].forEach(kk => { const e = document.querySelector(`#formSections [data-k="${kk}"]`); if (e) e.value = ''; });
+  }
+  if (k === 'htsResultDisclosed') {
+    const dis = /^1|yes|oui/i.test(v);
+    const w = document.getElementById('discDateWrap'); if (w) w.style.display = dis ? '' : 'none';
+    if (!dis) { const e = document.querySelector('#formSections [data-k="htsDisclosureDate"]'); if (e) e.value = ''; }
+  }
+  if (k === 'htsRetestPlan') {
+    const need = v && !/^1|no retest/i.test(v);
+    const w = document.getElementById('retestDateWrap'); if (w) w.style.display = need ? '' : 'none';
+    if (!need) { const e = document.querySelector('#formSections [data-k="htsNextVisitDate"]'); if (e) e.value = ''; }
+  }
+  if (k === 'htsReferral') {
+    const has = document.querySelectorAll('#formSections [data-k="htsReferral"] input:checked').length > 0;
+    const w = document.getElementById('refDateWrap'); if (w) w.style.display = has ? '' : 'none';
+  }
+  if (k === 'htsRecentExposure' && /^1|^y|yes|oui/i.test(v)) {
+    toast('Recent exposure <72h - consider referral for PEP in addition to testing', true);
+  }
+  if (k === 'htsConsent' && /refus/i.test(v)) { htsAlgoUpdate(); toast('Consent refused - document and offer counselling', true); }
+  // Retest/appointment dates must fall on a working day - snap back otherwise
+  if ((k === 'htsNextVisitDate' || k === 'nextAppointmentDate') && v && !isWorkingDay(v)) {
+    const hol = closedReason(v);
+    const snapped = snapToWorkingDay(v);
+    el.value = snapped;
+    toast(`${v} is ${hol ? 'closed (' + hol + ')' : 'a non-working day'} - moved to previous working day ${snapped}`, true);
+  }
+  if (['htsT1Result', 'htsT2Result', 'htsT3Result', 'htsVerifierResult', 'htsConsent'].includes(k)) {
+    if (k === 'htsVerifierResult' && verifRes(v) === 'disc') {
+      toast('Verification discordant - refer the client to NRL and schedule a retest in 14-30 days', true);
+    }
+    const fin = htsAlgoUpdate();
+    if (fin && fin.startsWith('P') && !_htsLastFinal.startsWith('P')) {
+      // auto-tick the HIV Care/ART referral and offer the transfer dialog
+      document.querySelectorAll('#formSections [data-k="htsReferral"] input').forEach(i => { if (/hiv care|art/i.test(i.value)) i.checked = true; });
+      const refW = document.getElementById('refDateWrap'); if (refW) refW.style.display = '';
+      const rd = document.querySelector('#formSections [data-k="htsReferralDate"]'); if (rd && !rd.value) rd.value = today();
+      openHivPosModal();
+    }
+    _htsLastFinal = fin;
+  }
+  applySaveGate();
+}
+/* Re-apply all conditional visibility from current field values (after fill/reset). */
+function htsRestoreRules() {
+  const fin = htsAlgoUpdate();
+  _htsLastFinal = fin;
+  const yes = /^1|^y|yes|oui/i.test(algoVal('htsEverTested'));
+  ['lastTestDateWrap', 'lastTestResWrap'].forEach(id => { const w = document.getElementById(id); if (w) w.style.display = yes ? '' : 'none'; });
+  const dis = /^1|yes|oui/i.test(algoVal('htsResultDisclosed'));
+  const w1 = document.getElementById('discDateWrap'); if (w1) w1.style.display = dis ? '' : 'none';
+  const rp = algoVal('htsRetestPlan');
+  const w2 = document.getElementById('retestDateWrap'); if (w2) w2.style.display = (rp && !/^1|no retest/i.test(rp)) ? '' : 'none';
+  const has = document.querySelectorAll('#formSections [data-k="htsReferral"] input:checked').length > 0;
+  const w3 = document.getElementById('refDateWrap'); if (w3) w3.style.display = has ? '' : 'none';
+  applySexRules();
+}
+/* HIV positive → transfer to HIV Care enrollment queue */
+function openHivPosModal() {
+  const name = document.querySelector('#formSections [data-k="htsClientName"]')?.value || '-';
+  document.getElementById('hivPosName').textContent = name;
+  document.getElementById('hivPosModal').style.display = 'flex';
+}
+function closeHivPosModal() { document.getElementById('hivPosModal').style.display = 'none'; }
+async function confirmHivTransfer() {
+  const d = collectForm();
+  try {
+    const j = await api('transfer-to-hiv', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: d.htsClientName || '', nida: d.htsUic || '', sex: d.htsSex || '',
+        dob: d.htsDateOfBirth || '', phone: d.htsPhonePrimary || '',
+      })
+    });
+    toast(j.alreadyQueued ? 'Client already in ARV queue' : 'Client transferred to ARV enrollment queue - HIV Care module');
+  } catch (e) { toast('Transfer failed: ' + e.message, true); }
+  // An existing HTS client who seroconverted is also exited from the program
+  const c = currentVisitClient();
+  if (c) {
+    try {
+      await api('exit-client', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          clientKey: c.key, uic: c.uic || c.upid || '', name: c.name || '',
+          exitType: 'seroconversion', exitDate: today(),
+          notes: 'HIV test positive during HTS visit - transferred to HIV care.',
+        })
+      });
+      const oc = document.querySelector('#formSections [data-k="htsClientOutcome"]');
+      if (oc) { oc.value = EXIT_MAP.seroconversion.outcome; htsOtherCheck(oc); }
+      toast(`${c.name || 'Client'} exited from HTS - Seroconversion (sent to HIV Clinic)`);
+      loadClients();
+    } catch (e) { /* exit is best-effort - transfer already succeeded */ }
+  }
+  closeHivPosModal();
+}
+/* Exit from care - exit types mapped to Code N outcomes */
+const EXIT_MAP = {
+  died: { outcome: '6. Died', label: 'Died' },
+  lost: { outcome: '5. Lost to follow-up', label: 'Lost to follow-up' },
+  transfer: { outcome: '2. Referred out', label: 'Transfer out' },
+  seroconversion: { outcome: '2. Referred out', label: 'Seroconversion (HIV+) - sent to HIV Clinic' },
+  discontinuation: { outcome: '4. Testing declined', label: 'Discontinuation' },
+  refused: { outcome: '4. Testing declined', label: 'Refused' },
+};
+function currentVisitClient() {
+  const key = document.getElementById('visitClientKey').value;
+  return state.clients.find(x => x.key === key || x.uic === key) || null;
+}
+
+/* ---- Internal orientation (same flow as OPD service 1): queues the client on
+   the chosen Medisoft service's worklist (clientts ticket) and logs the move in
+   internal_transfers - the client stays in this module's care too. */
+let _orientServices = null;
+function openOrientModal() {
+  const c = currentVisitClient();
+  if (!c) { toast('Select a client first.', true); return; }
+  document.getElementById('orientClientName').textContent = c.name || '-';
+  document.getElementById('orientReason').value = '';
+  document.getElementById('orientMsg').textContent = '';
+  const sel = document.getElementById('orientService');
+  sel.innerHTML = '<option value="">Loading services…</option>';
+  document.getElementById('orientModal').style.display = 'flex';
+  (async () => {
+    try {
+      if (!_orientServices) { const j = await api('services'); _orientServices = j.services || []; }
+      sel.innerHTML = '<option value="">- Select service -</option>' + _orientServices.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+    } catch (e) { sel.innerHTML = '<option value="">(services unavailable)</option>'; }
+  })();
+}
+function closeOrientModal() { document.getElementById('orientModal').style.display = 'none'; }
+async function confirmOrient() {
+  const c = currentVisitClient();
+  if (!c) { toast('Select a client first.', true); return; }
+  const to = document.getElementById('orientService').value;
+  const reason = document.getElementById('orientReason').value.trim();
+  const msg = document.getElementById('orientMsg');
+  if (!to) { msg.textContent = 'Choose the service to send this client to.'; return; }
+  if (!reason) { msg.textContent = 'A reason is required for every orientation.'; return; }
+  const btn = document.getElementById('orientGo'); btn.disabled = true;
+  try {
+    const j = await api('orient-client', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId: c.medisoftId || 0, uic: c.uic || c.upid || '', name: c.name || '', toServiceId: to, reason })
+    });
+    toast(j.alreadyQueued ? `Client already on ${j.service} worklist (ticket #${j.ticket})` : `Oriented to ${j.service} - ticket #${j.ticket}. The client remains here too.`);
+    closeOrientModal();
+  } catch (e) { msg.textContent = 'Orientation failed: ' + e.message; }
+  btn.disabled = false;
+}
+function openExitModal() {
+  const c = currentVisitClient();
+  if (!c) { toast('Select a client first.', true); return; }
+  document.getElementById('exitClientName').textContent = c.name || '-';
+  document.getElementById('exitType').value = '';
+  document.getElementById('exitDestination').value = '';
+  document.getElementById('exitDestWrap').style.display = 'none';
+  document.getElementById('exitSeroNote').style.display = 'none';
+  // Prefill current/recent HIV status from the open visit (today's result, else previous)
+  const fv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  document.getElementById('exitHivStatus').value = fv('htsHivTestResult') || fv('htsPreviousHivResult') || '';
+  document.getElementById('exitHivStatusDate').value = fv('htsHivTestResult') ? (fv('htsVisitDate') || today()) : (fv('htsPreviousHivTestDate') || '');
+  document.getElementById('exitDate').value = today();
+  document.getElementById('exitNotes').value = '';
+  exitFacilityList();
+  document.getElementById('exitModal').style.display = 'flex';
+}
+function closeExitModal() { document.getElementById('exitModal').style.display = 'none'; }
+function exitTypeChange() {
+  const t = document.getElementById('exitType').value;
+  document.getElementById('exitDestWrap').style.display = t === 'transfer' ? '' : 'none';
+  document.getElementById('exitSeroNote').style.display = t === 'seroconversion' ? '' : 'none';
+  if (t === 'transfer') document.getElementById('exitDestination').focus();
+}
+async function exitFacilityList() {
+  const dl = document.getElementById('exitFacilityList');
+  if (dl.dataset.loaded) return;
+  try {
+    const j = await api('facilities');
+    dl.innerHTML = (j.facilities || []).map(f => `<option value="${esc(f.name)}"></option>`).join('');
+    dl.dataset.loaded = '1';
+  } catch (e) { /* free text still works */ }
+}
+async function confirmExit() {
+  const c = currentVisitClient();
+  if (!c) { toast('Select a client first.', true); return; }
+  const type = document.getElementById('exitType').value;
+  if (!EXIT_MAP[type]) { toast('Choose the exit type.', true); return; }
+  const destination = document.getElementById('exitDestination').value.trim();
+  if (type === 'transfer' && !destination) { toast('Specify where the client is going.', true); return; }
+  const exitDate = document.getElementById('exitDate').value || today();
+  if (!confirm(`Exit ${c.name || 'this client'} from the HTS program (${EXIT_MAP[type].label})?`)) return;
+  try {
+    await api('exit-client', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        clientKey: c.key, uic: c.uic || c.upid || '', name: c.name || '',
+        exitType: type, exitDate, destination,
+        hivStatus: document.getElementById('exitHivStatus').value,
+        hivStatusDate: document.getElementById('exitHivStatusDate').value,
+        notes: document.getElementById('exitNotes').value.trim(),
+      })
+    });
+    // reflect the exit on the open visit form
+    const oc = document.querySelector('#formSections [data-k="htsClientOutcome"]');
+    if (oc) {
+      oc.value = EXIT_MAP[type].outcome;
+      htsOtherCheck(oc);
+      const o = oc.parentElement.querySelector('input[data-k="htsClientOutcomeOther"]');
+      if (o) o.value = destination;
+    }
+    const vd = document.querySelector('#formSections [data-k="htsVisitDate"]');
+    if (vd && !vd.value) vd.value = exitDate;
+    toast(`Client exited from HTS care - ${EXIT_MAP[type].label}`);
+    closeExitModal();
+    await loadRecords(); await loadClients();
+  } catch (e) { toast('Exit failed: ' + e.message, true); }
+}
+function htsAutoCalc() {
+  const gv = (k) => parseFloat(document.querySelector(`#formSections [data-k="${k}"]`)?.value || '');
+  const w = gv('weight'), h = gv('height');
+  const bmiEl = document.querySelector('#formSections [data-k="bmi"]');
+  if (bmiEl && w && h) bmiEl.value = (w / Math.pow(h / 100, 2)).toFixed(1);
+  // adherence % from pill counts
+  const tk = gv('pillsTaken'), rm = gv('pillsRemaining');
+  const sc = document.querySelector('#formSections [data-k="adherenceScore"]');
+  if (sc && !isNaN(tk) && !isNaN(rm) && (tk + rm) > 0) sc.value = Math.round((tk / (tk + rm)) * 100);
+  // age (auto-generated) from date of birth
+  const dobEl = document.querySelector('#formSections [data-k="htsDateOfBirth"]');
+  const ageEl = document.querySelector('#formSections [data-k="htsAge"]');
+  if (ageEl && dobEl && dobEl.value) {
+    const dob = new Date(dobEl.value);
+    if (!isNaN(dob.getTime())) {
+      const now = new Date();
+      let age = now.getFullYear() - dob.getFullYear();
+      if (now.getMonth() < dob.getMonth() || (now.getMonth() === dob.getMonth() && now.getDate() < dob.getDate())) age--;
+      ageEl.value = age >= 0 ? age : '';
+    } else {
+      ageEl.value = '';
+    }
+  }
+}
+function buildForm() {
+  const host = document.getElementById('formSections');
+  host.innerHTML = SECTIONS.map((sec, i) => `
+    <div class="form-section" data-sec="${sec.tab}" id="sec-${sec.tab}"${i ? ' style="display:none"' : ''}>
+      <h3>${sec.title}</h3>
+      <div class="field-grid">${sec.fields.map(([k, label, type, opt]) => {
+        const ro = (k === 'htsAge' || k === 'bmi' || k === 'htsInfantAgeMonths') ? ' readonly' : '';
+        if (type === 'textarea') return `<label class="full">${esc(label)}<textarea data-k="${k}"></textarea></label>`;
+        if (type === 'select') return `<label${FIELD_WRAP_ID[k] ? ` id="${FIELD_WRAP_ID[k]}" style="display:none"` : ''}>${esc(label)}<select data-k="${k}"><option value=""></option>${OPT[opt].map(o => `<option>${esc(o)}</option>`).join('')}</select></label>`;
+        if (type === 'multiselect') return `<label class="full"${FIELD_WRAP_ID[k] ? ` id="${FIELD_WRAP_ID[k]}" style="display:none"` : ''}>${esc(label)}<div class="multi-check" data-k="${k}">${OPT[opt].map(o => `<label><input type="checkbox" value="${esc(o)}"/>${esc(o)}</label>`).join('')}</div></label>`;
+        if (type === 'labtable') return `<label class="full">${esc(label)}<div data-k="${k}" data-labtable="${opt}"></div></label>`;
+        if (type === 'labcatalog') return `<label class="full">${esc(label)}<div data-k="${k}" id="labCatalogBox"><div class="empty-state">Loading lab catalog…</div></div></label>`;
+        if (type === 'laborders') return `<label class="full">${esc(label)}<div data-k="${k}" id="labOrdersBox"><div style="display:flex;justify-content:flex-end;margin-bottom:6px;"><button class="btn btn-secondary" type="button" style="font-size:11px;padding:4px 10px;" onclick="refreshLabOrders()">🔄 Refresh results</button></div><div id="labOrdersInner"><div class="empty-state">Pick a client to see lab orders.</div></div></div></label>`;
+        if (type === 'rxbutton') return `<label class="full">${esc(label)}<div data-k="${k}"><button class="btn btn-primary" type="button" style="font-size:12px;" onclick="openRxModal()">📝 Prescribe medicine / Prescrire</button><small style="display:block;color:#94a3b8;margin-top:4px;">Opens the prescription dialog - sends med orders to the pharmacy queue.</small></div></label>`;
+        if (type === 'labpanel') return `<label class="full">${esc(label)}<div data-k="${k}" id="eligLabsBox" style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#f8fafc;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><small style="font-weight:800;color:#475569;">Latest lab results for this client (today)</small><span style="display:flex;gap:6px;"><button class="btn btn-secondary" type="button" style="font-size:10px;padding:3px 8px;" onclick="openRapidLabModal()">⚡ Rapid tests</button><button class="btn btn-secondary" type="button" style="font-size:10px;padding:3px 8px;" onclick="openEligLabModal()">🧪 Order lab tests</button><button class="btn btn-secondary" type="button" style="font-size:10px;padding:3px 8px;" onclick="renderEligLabs(true)">🔄</button></span></div><div id="eligLabsInner"><div class="empty-state" style="padding:8px;">Pick a client to load lab results.</div></div></div></label>`;
+        if (type === 'chronicsearch') return `<label class="full" style="display:none" id="chronicWrap">${esc(label)}<div data-k="${k}" id="chronicBox"><div style="position:relative;"><input id="chronicQ" placeholder="Search ICD-11 diagnosis…" oninput="chronicSearch(this.value)" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;"/><div id="chronicResults" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:40;max-height:220px;overflow:auto;background:#fff;border:1px solid #e2e8f0;border-radius:0 0 10px 10px;box-shadow:0 12px 30px rgba(15,23,42,.14);"></div></div><div data-chips id="chronicChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div></div></label>`;
+        return `<label${FIELD_WRAP_ID[k] ? ` id="${FIELD_WRAP_ID[k]}" style="display:none"` : ''}>${esc(label)}<input type="${type || 'text'}" data-k="${k}"${ro}/></label>`;
+      }).join('')}</div>
+    </div>`).join('');
+  host.addEventListener('change', e => { if (e.target.dataset?.k || e.target.closest?.('.multi-check')) htsFieldCheck(e.target); });
+  host.addEventListener('input', e => { if (e.target.dataset?.k) htsAutoCalc(); });
+}
+function showTab(tab, btn) {
+  document.querySelectorAll('#formSections .form-section').forEach(s => {
+    s.style.display = s.dataset.sec === tab ? '' : 'none';
+  });
+  document.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (tab === 'lab') initLabTab();
+  if (tab === 'elig' || tab === 'follow') renderEligLabs();
+}
+function collectForm() {
+  const data = {};
+  window._otherValues = {};
+  document.querySelectorAll('#formSections [data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (k.endsWith('Other')) { window._otherValues[k] = el.value; return; } // specify inputs - collected, not sent as own field
+    if (el.dataset.labtable) {
+      const exams = LAB_EXAMS[el.dataset.labtable] || [];
+      const rows = [];
+      el.querySelectorAll('tbody tr').forEach((tr, i) => {
+        const req = tr.querySelector('[data-exam-req]')?.checked;
+        const res = tr.querySelector('[data-exam-res]')?.value || '';
+        const dt = tr.querySelector('[data-exam-date]')?.value || '';
+        if (req || res || dt) rows.push({ exam: exams[i] || '', requested: !!req, result: res, date: dt });
+      });
+      data[k] = rows;
+    } else if (el.classList.contains('multi-check')) {
+      data[k] = [...el.querySelectorAll('input:checked')].map(i => i.value);
+    } else if (el.id === 'chronicBox') {
+      data[k] = [...chronicSel.keys()];
+    } else { data[k] = el.value; }
+  });
+  // Merge "Other, specify" free text into the option value so it saves/exports with the record
+  Object.entries(window._otherValues).forEach(([key, text]) => {
+    const base = key.slice(0, -5);
+    const t = String(text || '').trim();
+    if (!t) return;
+    if (!(base in data) || data[base] === '') { data[key] = t; return; }
+    if (Array.isArray(data[base])) {
+      const i = data[base].findIndex(v => OTHER_RE.test(v));
+      if (i >= 0) { data[base][i] = `${data[base][i]} - ${t}`; } else { data[base].push(`Other - ${t}`); }
+    } else {
+      data[base] = `${data[base]} - ${t}`;
+    }
+  });
+  if (data.htsNextVisitDate) data.nextAppointmentDate = data.htsNextVisitDate; // appointments feed uses this key
+  return data;
+}
+function fillForm(data) {
+  window._otherValues = {};
+  document.querySelectorAll('#formSections [data-k]').forEach(el => {
+    const k = el.dataset.k;
+    const v = data[k];
+    if (el.dataset.labtable) {
+      const rows = Array.isArray(v) ? v : [];
+      el.querySelectorAll('tbody tr').forEach((tr, i) => {
+        const row = rows[i] || {};
+        const req = tr.querySelector('[data-exam-req]');
+        const res = tr.querySelector('[data-exam-res]');
+        const dt = tr.querySelector('[data-exam-date]');
+        if (req) req.checked = !!row.requested;
+        if (res) res.value = row.result || '';
+        if (dt) dt.value = row.date || '';
+      });
+    } else if (el.id === 'chronicBox') {
+      chronicSel.clear();
+      (Array.isArray(v) ? v : []).forEach(t => chronicSel.set(t, t));
+      chronicRender(); chronicToggle();
+    } else if (el.classList.contains('multi-check')) {
+      const arr = Array.isArray(v) ? v : [];
+      el.querySelectorAll('input').forEach(i => {
+        i.checked = arr.some(a => a === i.value || (OTHER_RE.test(i.value) && OTHER_RE.test(String(a))));
+      });
+      // restore appended specify text from an Other entry containing ' - '
+      const hit = arr.find(a => OTHER_RE.test(String(a)) && String(a).includes(' - '));
+      if (hit) window._otherValues[k + 'Other'] = String(hit).split(' - ').slice(1).join(' - ');
+      htsOtherCheck(el.querySelector('input:checked') || el.querySelector('input') || el);
+    } else {
+      // restore appended specify text for selects saved as "option - text"
+      if (el.tagName === 'SELECT' && v && ![...el.options].some(o => o.value === v) && String(v).includes(' - ')) {
+        const [opt, ...rest] = String(v).split(' - ');
+        el.value = opt;
+        window._otherValues[k + 'Other'] = rest.join(' - ');
+        htsOtherCheck(el);
+      } else { el.value = v ?? ''; }
+    }
+  });
+  // Restore hidden data-k fields that only exist once created at runtime
+  // (option-ineligibility flag, modal-only spec fields) so saved records reload them
+  Object.keys(data).forEach(k => {
+    if (data[k] == null || typeof data[k] === 'object') return;
+    if (!document.querySelector(`#formSections [data-k="${k}"]`)) {
+      const h = document.createElement('input');
+      h.type = 'hidden'; h.dataset.k = k; h.value = data[k];
+      document.getElementById('formSections').appendChild(h);
+    }
+  });
+}
+function resetForm() {
+  clearTimeout(_autoSaveTimer); autoSaveMark('');
+  fillForm({});
+  document.getElementById('editRecordId').value = '';
+  document.getElementById('editBanner').textContent = '';
+  document.getElementById('visitClientKey').value = '';
+  document.getElementById('visitClientSearch').value = '';
+  window._part1Saved = false;
+  window._clientRegistered = false;
+  window._editPart1 = false;
+  setPrepTabsVisible(false);
+  _htsLastFinal = '';
+  htsAlgoUpdate();
+  applySaveGate();
+  showClientBanner(null);
+  // defaults
+  const d = (k, v) => { const el = document.querySelector(`#formSections [data-k="${k}"]`); if (el && !el.value) el.value = v; };
+  d('htsRegistrationDate', today());
+  d('htsVisitDate', today());
+  d('htsEntryPoint', '');
+}
+function searchVisitClients() {
+  const q = document.getElementById('visitClientSearch').value.trim().toLowerCase();
+  const box = document.getElementById('visitClientResults');
+  if (!q) { box.style.display = 'none'; return; }
+  const hits = state.clients.filter(c =>
+    [c.name, c.uic, c.upid, c.key, c.medisoftId, c.nida, c.phone].join(' ').toLowerCase().includes(q)
+  ).slice(0, 15);
+  box.innerHTML = hits.length
+    ? hits.map(c => `<div class="vc-hit" style="padding:8px 12px;border-bottom:1px solid #f1f5f9;cursor:pointer;" onmousedown="pickVisitClient('${esc(c.key)}')">
+        <b>${esc(c.name)}</b> <small style="color:#64748b;">UIC ${esc(c.uic || '-')} · ${esc(c.sex || '')} · ${esc(c.dob || '')} · Client #${esc(c.medisoftId || c.key)}</small>
+      </div>`).join('')
+    : '<div style="padding:10px;color:#94a3b8;font-size:12px;">No matching client - use "+ Register New Patient".</div>';
+  box.style.display = 'block';
+}
+function showClientBanner(c) {
+  const b = document.getElementById('clientBanner');
+  if (!b) return;
+  if (!c) { b.style.display = 'none'; return; }
+  const name = c.name || '';
+  const initials = name.split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase() || '-';
+  document.getElementById('clientBannerInitials').textContent = initials;
+  document.getElementById('clientBannerName').textContent = name;
+  const meta = [`UIC ${c.uic || '-'}`, c.sex || '', c.dob ? `DOB ${c.dob}` : '', c.phone ? `📞 ${c.phone}` : '', c.medisoftId ? `File #${c.medisoftId}` : ''].filter(Boolean).join('  ·  ');
+  document.getElementById('clientBannerMeta').textContent = meta;
+  b.style.display = 'flex';
+}
+// Part 1 (General details) is only skipped when the client already has a saved
+// record carrying Part-1 identity fields - otherwise it must be completed first.
+function clientHasPart1(c) {
+  return state.records.some(r => {
+    const k = r.data?.htsUic || r.clientId || r.id;
+    if (k !== c.key && k !== c.uic) return false;
+    const d = r.data || {};
+    return !!(d.htsClientName && d.htsUic);
+  });
+}
+function pickVisitClient(key) {
+  const c = state.clients.find(x => x.key === key || x.uic === key);
+  document.getElementById('visitClientResults').style.display = 'none';
+  if (!c) return;
+  document.getElementById('visitClientKey').value = c.key;
+  document.getElementById('visitClientSearch').value = `${c.name} - ${c.uic || c.key}`;
+  clearTimeout(_autoSaveTimer); autoSaveMark('');
+  document.getElementById('editRecordId').value = ''; // picking a client = new visit, not editing
+  window._part1Saved = false;
+  window._editPart1 = false;
+  window._clientRegistered = clientHasPart1(c); // has Part-1 details → hide Part 1; else complete it first
+  showClientBanner(c);
+  prefillClient();
+  htsTabsGate();
+  _latestLabsFor = ''; renderEligLabs(true);
+}
+function prefillClient() {
+  const key = document.getElementById('visitClientKey').value;
+  if (!key) return;
+  const c = state.clients.find(x => x.key === key || x.uic === key);
+  const rec = [...state.records].reverse().find(r => (r.data?.htsUic || r.clientId || r.id) === key || (c && (r.data?.htsUic === c.uic)));
+  const d = rec?.data || {};
+  // Registered-client data always wins for identity fields (UPID → UIC, address, DOB, sex)
+  const base = {
+    htsClientName: c?.name || d.htsClientName,
+    htsUic: c?.upid || c?.uic || d.htsUic,
+    htsSex: c?.sex || d.htsSex,
+    htsDateOfBirth: c?.dob || d.htsDateOfBirth,
+    htsPhonePrimary: c?.phone || d.htsPhonePrimary,
+    htsResidenceProvince: c?.province || d.htsResidenceProvince,
+    htsResidenceDistrict: c?.district || d.htsResidenceDistrict,
+    htsResidenceSector: c?.sector || d.htsResidenceSector,
+    htsResidenceCell: c?.cell || d.htsResidenceCell,
+    htsResidenceVillage: c?.village || d.htsResidenceVillage,
+    htsRegistrationDate: c?.registrationDate || d.htsRegistrationDate,
+    htsRegistrationNumber: c?.medisoftId || c?.registrationNumber || d.htsRegistrationNumber,
+  };
+  fillForm({ ...d, ...base });
+  // New visit → today's date; age auto-computed from the client's DOB
+  const setV = (k, v) => { const el = document.querySelector(`#formSections [data-k="${k}"]`); if (el) el.value = v; };
+  const setIfEmpty = (k, v) => { const el = document.querySelector(`#formSections [data-k="${k}"]`); if (el && !el.value) el.value = v; };
+  setV('htsVisitDate', today());
+  setIfEmpty('htsEntryPoint', '1. ART services'); // default Code A
+  const dobA = base.htsDateOfBirth;
+  if (dobA) {
+    const age = Math.max(0, Math.floor((Date.now() - Date.parse(dobA)) / 31557600000));
+    setV('htsCurrentAge', age); setV('htsAge', age);
+  }
+  if (!document.querySelector('#formSections [data-k="htsRegistrationDate"]')?.value) setV('htsRegistrationDate', today());
+  // Auto-populate previous HIV result/test date from the client's most recent session
+  const lastHiv = [...state.records].reverse().find(r => {
+    const k = r.data?.htsUic || r.clientId || r.id;
+    return (k === key || (c && k === c.uic)) && r.data?.htsFinalResult;
+  });
+  if (lastHiv) {
+    const setIfEmpty = (k, v) => { const el = document.querySelector(`#formSections [data-k="${k}"]`); if (el && !el.value && v) el.value = v; };
+    setIfEmpty('htsLastTestResult', lastHiv.data.htsFinalResult);
+    setIfEmpty('htsLastTestDate', lastHiv.data.htsVisitDate || lastHiv.recordDate);
+    if (!document.querySelector('#formSections [data-k="htsEverTested"]')?.value) setIfEmpty('htsEverTested', '1. Yes');
+    const w1 = document.getElementById('lastTestDateWrap'), w2 = document.getElementById('lastTestResWrap');
+    if (w1) w1.style.display = ''; if (w2) w2.style.display = '';
+  }
+  htsAutoCalc();
+  applySexRules();
+  htsRestoreRules();
+
+  // New session → retest fields don't carry over
+  ['htsNextVisitDate'].forEach(k => {
+    const e = document.querySelector(`#formSections [data-k="${k}"]`);
+    if (e) { e.value = ''; delete e.dataset.suggested; }
+  });
+  if (labState.loaded) refreshLabOrders();
+  document.getElementById('editBanner').textContent = `Existing client - identity preloaded (UIC: ${base.htsUic || '-'})`;
+}
+/* ─────────────── Auto-save - debounced record save while a visit form is open ─────────────── */
+let _autoSaveTimer = null, _saving = false, _autoSaveAgain = false;
+let _autoSaveHide = null;
+function autoSaveMark(txt, color) {
+  const el = document.getElementById('autosaveStatus');
+  if (el) { el.textContent = txt || ''; if (color) el.style.color = color; }
+  const pill = document.getElementById('autosavePill');
+  if (pill) {
+    clearTimeout(_autoSaveHide);
+    pill.textContent = txt || '';
+    pill.style.display = txt ? 'block' : 'none';
+    pill.style.background = color === '#be123c' ? '#be123c' : '#0f172a';
+    if (txt && /^✓/.test(txt)) { _autoSaveHide = setTimeout(() => { pill.style.display = 'none'; }, 3000); }
+  }
+}
+function formAnchored() {
+  return !!(document.getElementById('editRecordId').value || document.getElementById('visitClientKey').value);
+}
+function scheduleAutoSave() {
+  if (!formAnchored()) return;
+  clearTimeout(_autoSaveTimer);
+  autoSaveMark('Unsaved changes…');
+  _autoSaveTimer = setTimeout(autoSaveRecord, 2500);
+}
+async function autoSaveRecord() {
+  if (!formAnchored()) return;
+  const blocked = saveBlockReason();
+  if (blocked) { autoSaveMark(blocked.replace(/^⛔\s*/, 'Auto-save paused - '), '#be123c'); return; }
+  if (_saving) { _autoSaveAgain = true; return; }
+  _saving = true;
+  autoSaveMark('Saving…', '#b45309');
+  const data = collectForm();
+  try {
+    const j = await api('records', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: document.getElementById('editRecordId').value, recordDate: data.htsVisitDate || today(), data })
+    });
+    document.getElementById('editRecordId').value = j.id;
+    window._part1Saved = true;
+    htsTabsGate();
+    autoSaveMark('✓ Auto-saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), '#15803d');
+    const r = state.records.find(x => x.id === j.id);
+    if (r) { r.data = data; r.recordDate = data.htsVisitDate || today(); }
+  } catch (e) {
+    autoSaveMark('Auto-save failed: ' + e.message, '#be123c');
+  } finally {
+    _saving = false;
+    if (_autoSaveAgain) { _autoSaveAgain = false; scheduleAutoSave(); }
+  }
+}
+
+async function saveRecord() {
+  clearTimeout(_autoSaveTimer);
+  const blocked = saveBlockReason();
+  if (blocked) { toast(blocked.replace(/^⛔\s*/, ''), true); return; }
+  const data = collectForm();
+  _saving = true;
+  try {
+    const j = await api('records', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: document.getElementById('editRecordId').value, recordDate: data.htsVisitDate || today(), data })
+    });
+    window._part1Saved = true;
+    window._clientRegistered = true; // record now carries Part-1 details → hide Part 1
+    window._editPart1 = false;
+    document.getElementById('editRecordId').value = j.id;
+    htsTabsGate();
+    autoSaveMark('');
+    toast('Record saved / Enregistré: ' + j.id);
+    if (j.hie) {
+      toast(j.hie.synced ? '☁ HIV test result synced to Rwanda HIE' : '☁ HIE sync: ' + (j.hie.reason || 'queued for upload'), !j.hie.synced);
+    }
+    if (window._serveTicket) {
+      api('worklist/serve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticketId: window._serveTicket }) }).catch(() => {});
+      window._serveTicket = null;
+    }
+    await loadRecords(); await loadClients();
+  } catch (e) { toast('Save failed: ' + e.message, true); }
+  finally { _saving = false; }
+}
+function editRecord(id) {
+  const r = state.records.find(x => x.id === id);
+  if (!r) return;
+  clearTimeout(_autoSaveTimer); autoSaveMark('');
+  document.querySelector('[data-page="visit"]').click();
+  fillForm(r.data || {});
+  document.getElementById('editRecordId').value = r.id;
+  window._clientRegistered = !!(r.data?.htsClientName && r.data?.htsUic); // record has Part-1 details → skip Part 1
+  window._editPart1 = false;
+  htsTabsGate(); htsRestoreRules();
+  document.getElementById('editBanner').textContent = `Editing ${r.id}`;
+}
+async function deleteRecord(id) {
+  if (!confirm('Delete record ' + id + ' ?')) return;
+  try { await api('records/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); toast('Deleted'); await loadRecords(); renderRegister(); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* ─────────────── Client history - all of the client's visits in this service ─────────────── */
+function clientHistoryRecords() {
+  const key = document.getElementById('visitClientKey')?.value || '';
+  if (!key) return [];
+  const c = state.clients.find(x => x.key === key || x.uic === key);
+  return state.records
+    .filter(r => {
+      const d = r.data || {};
+      const rid = d.htsClientKey || d.htsUic || r.clientId || '';
+      return rid === key || rid === c?.uic || rid === c?.key;
+    })
+    .sort((a, b) => (b.recordDate || '').localeCompare(a.recordDate || ''));
+}
+async function openClientHistory() {
+  const key = document.getElementById('visitClientKey')?.value || '';
+  const c = state.clients.find(x => x.key === key || x.uic === key);
+  if (!c) { toast('Pick a client first.', true); return; }
+  document.getElementById('historyModal').style.display = 'flex';
+  document.getElementById('historyClientInfo').innerHTML =
+    `${esc(c.name)}  ·  <span style="color:#64748b;">UIC ${esc(c.uic || '-')} · ${esc(c.sex || '')} · DOB ${esc(c.dob || '-')} · File #${esc(c.medisoftId || c.key)}</span>`;
+  const inner = document.getElementById('historyInner');
+  inner.innerHTML = '<div class="empty-state">Loading history…</div>';
+  try { await loadRecords(); } catch (e) {}
+  const list = clientHistoryRecords();
+  if (!list.length) { inner.innerHTML = '<div class="empty-state">No previous visits for this client in the HTS service.</div>'; return; }
+  const cell = v => esc(v ?? '—');
+  inner.innerHTML = `<table class="data-table"><thead><tr><th>#</th><th>Visit date</th><th>Visit type</th><th>Final result</th><th>Referral</th><th>Outcome</th><th>Next RV</th><th></th></tr></thead><tbody>` +
+    list.map((r, i) => {
+      const d = r.data || {};
+      const ref = Array.isArray(d.htsReferral) ? d.htsReferral.join('; ') : (d.htsReferral || '');
+      const res = d.htsFinalResult || '';
+      const resColor = /^P/i.test(res) ? '#be123c' : /^N/i.test(res) ? '#047857' : '#334155';
+      return `<tr>
+        <td class="muted">${i + 1}</td>
+        <td><b>${cell(r.recordDate || d.htsVisitDate)}</b></td>
+        <td>${cell(d.htsVisitType)}</td>
+        <td><b style="color:${resColor};">${cell(res)}</b></td>
+        <td>${cell(ref)}</td>
+        <td>${cell(d.htsClientOutcome)}</td>
+        <td>${cell(d.nextAppointmentDate || d.htsNextVisitDate)}</td>
+        <td><button class="btn btn-secondary" style="font-size:10px;padding:3px 8px;" onclick="document.getElementById('historyModal').style.display='none';editRecord('${esc(r.id)}')">Open</button></td>
+      </tr>`;
+    }).join('') + '</tbody></table>';
+}
+
+/* ─────────────── Register ─────────────── */
+function filteredRegRecords() {
+  const from = document.getElementById('regFrom').value;
+  const to = document.getElementById('regTo').value;
+  const q = (document.getElementById('regSearch').value || '').toLowerCase();
+  return state.records.filter(r => {
+    const d = r.recordDate || r.data?.htsVisitDate || '';
+    if (from && d < from) return false;
+    if (to && d > to) return false;
+    if (q) {
+      const s = `${r.clientName} ${r.patientName} ${r.clientId} ${r.data?.htsUic} ${r.data?.htsClientKey} ${r.data?.htsClientName}`.toLowerCase();
+      if (!s.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function renderRegister() {
+  const list = filteredRegRecords();
+  const t = document.getElementById('registerTable');
+  const cols = [['No.', null], ['Actions', null], ...REG_COLS];
+  t.innerHTML = '<thead><tr>' + cols.map(c => `<th>${esc(c[0])}</th>`).join('') + '</tr></thead><tbody>' +
+    (list.length ? list.map((r, i) => '<tr>' +
+      `<td>${i + 1}</td>` +
+      `<td><button class="btn btn-secondary" onclick="editRecord('${esc(r.id)}')">Edit</button> <button class="btn btn-danger" onclick="deleteRecord('${esc(r.id)}')">Del</button></td>` +
+      REG_COLS.map(([, fn]) => `<td>${esc(fn(r) ?? '')}</td>`).join('') + '</tr>').join('')
+      : `<tr><td colspan="${cols.length}" class="empty-state">No records found.</td></tr>`) + '</tbody>';
+}
+
+/* ─────────────── Appointments ─────────────── */
+const EXIT_OUTCOME_RE = /stop|lost|died|transfer|refus|seroconv|hiv clinic/i;
+const isExitedClient = c => !!c && EXIT_OUTCOME_RE.test(c.outcome || '');
+async function renderAppointments() {
+  if (!state.clients.length) { try { await loadClients(); } catch (e) {} }
+  const rows = [];
+  state.records.forEach(r => {
+    const d = r.data || {};
+    const rv = d.nextAppointmentDate;
+    if (!rv) return;
+    const uic = d.htsUic || r.clientId;
+    const c = apptClient(uic);
+    rows.push({ rv, name: d.htsClientName || r.clientName || r.patientName, uic,
+      phone: c?.phone || '', exited: isExitedClient(c),
+      vd: d.htsNextVisitDate || '', mn: d.htsMonthNumber || '', outcome: d.htsClientOutcome || c?.outcome || '' });
+  });
+  rows.sort((a, b) => a.rv.localeCompare(b.rv));
+  const t = document.getElementById('apptTable');
+  t.innerHTML = '<thead><tr><th>#</th><th>Next RV</th><th>Client</th><th>Phone</th><th>UIC</th><th>Visit Date</th><th>Month No.</th><th>Outcome</th><th>Actions</th></tr></thead><tbody>' +
+    (rows.length ? rows.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.rv)}</b>${x.rv < today() ? ' <span class="outcome-chip off">overdue</span>' : ''}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.uic)}</td><td>${esc(x.vd)}</td><td>${esc(x.mn)}</td><td>${esc(x.outcome)}</td>
+      <td>${x.exited
+        ? `<button class="btn" style="font-size:11px;padding:3px 9px;background:#059669;color:#fff;" onclick="apptResume('${esc(x.uic)}')">Resume</button>`
+        : `<button class="btn btn-primary" style="font-size:11px;padding:3px 9px;" onclick="apptFollowUp('${esc(x.uic)}')">Follow up</button>
+       <button class="btn btn-danger" style="font-size:11px;padding:3px 9px;" onclick="apptExit('${esc(x.uic)}')">Exit</button>`}</td></tr>`).join('')
+      : '<tr><td colspan="9" class="empty-state">No appointments scheduled.</td></tr>') + '</tbody>';
+}
+async function apptResume(uic) {
+  if (!state.clients.length) await loadClients();
+  const c = apptClient(uic);
+  if (!c) { toast('Client not found in the HTS registry.', true); return; }
+  if (!confirm(`Resume ${c.name} into the HTS program?`)) return;
+  try {
+    await api('resume-client', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientKey: c.key, uic: c.uic, name: c.name, reason: 'Resumed from the Appointments list' }) });
+    await Promise.all([loadClients(), loadRecords()]);
+  } catch (e) { toast(e.message, true); return; }
+  resetForm(); showPage('visit'); pickVisitClient(c.key);
+  editPart1(); // force-open Part 1 - General details (hidden for registered clients)
+  toast(`${c.name} resumed into HTS - complete General details`);
+}
+function apptClient(uic) {
+  return state.clients.find(x => x.uic === uic || x.key === uic || String(x.medisoftId) === String(uic))
+    || state.clients.find(x => String(x.uic).includes(String(uic)) || String(x.key).includes(String(uic)));
+}
+async function apptFollowUp(uic) {
+  if (!state.clients.length) await loadClients();
+  const c = apptClient(uic);
+  if (!c) { toast('Client not found in the HTS registry.', true); return; }
+  resetForm(); showPage('visit'); pickVisitClient(c.key);
+  const vt = document.querySelector('#formSections [data-k="htsVisitType"]');
+  if (vt) { vt.value = '2. Follow up'; htsFieldCheck(vt); }
+  toast(`Follow-up visit started for ${c.name}`);
+}
+async function apptExit(uic) {
+  if (!state.clients.length) await loadClients();
+  const c = apptClient(uic);
+  if (!c) { toast('Client not found in the HTS registry.', true); return; }
+  resetForm(); showPage('visit'); pickVisitClient(c.key);
+  openExitModal();
+}
+
+/* ─────────────── Reports ─────────────── */
+/* ─────────────── Lab Report (all HTS lab orders - like the Laboratory service) ─────────────── */
+let labRepRows = [], labPanels = null, labSelKey = null;
+async function loadLabReport() {
+  const from = document.getElementById('labFrom')?.value || today().slice(0, 8) + '01';
+  const to = document.getElementById('labTo')?.value || today();
+  try {
+    if (!labPanels) { try { const p = await api('lab-panels'); labPanels = p.panels || {}; } catch (e) { labPanels = {}; } }
+    const j = await api(`lab-report&from=${from}&to=${to}`);
+    labRepRows = j.rows || [];
+    renderLabView();
+  } catch (e) { toast(e.message, true); }
+}
+/* Lab workflow - mirror of the Medisoft laboratory service queue */
+const LAB_VSTATUS = { pending: ['Pending', '#fef3c7', '#92400e'], progress: ['In progress', '#dbeafe', '#1d4ed8'], completed: ['Completed', '#d1fae5', '#065f46'], rejected: ['Rejected', '#fee2e2', '#be123c'] };
+const LAB_REASONS = { no_sample: 'No sample or insufficient sample', no_reagents: 'No reagents', no_payment: 'Payment not made', other: 'Other' };
+function labVLabel(s) { const [t, bg, c] = LAB_VSTATUS[s] || LAB_VSTATUS.pending; return `<span class="chip" style="background:${bg};color:${c};">${t}</span>`; }
+function labVisitDerive(g) {
+  if (g.rows.every(r => r.discharge === 2)) return 'completed';
+  const open = g.rows.filter(r => r.status !== 'Rejected');
+  if (open.length && open.every(r => r.examStatus === 'rejected')) return 'rejected';
+  // auto-complete: every non-rejected exam has a result (pos/neg or comment-only)
+  if (open.length && open.every(r => r.status === 'Resulted')) return 'completed';
+  const vs = g.visitStatus || g.rows[0]?.visitStatus;
+  if (vs === 'progress' || vs === 'completed' || g.rows.some(r => r.status === 'Resulted')) return 'progress';
+  return 'pending';
+}
+let labCurView = 'results';
+function labView(v) { labCurView = v; renderLabView(); }
+function renderLabView() {
+  document.querySelectorAll('[data-labview]').forEach(b => {
+    const on = b.dataset.labview === labCurView;
+    b.classList.toggle('btn-primary', on); b.classList.toggle('btn-secondary', !on);
+  });
+  const host = document.getElementById('labBody');
+  if (!host) return;
+  if (labCurView === 'results') {
+    host.innerHTML = `<div style="display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start;">
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+        <div style="padding:10px 12px;border-bottom:1px solid #e2e8f0;background:#f8fafc;">
+          <input id="labSearch" placeholder="Name, file or service…" oninput="renderLabQueue()" style="width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;"/></div>
+        <div id="labQueue" style="max-height:560px;overflow:auto;"></div></div>
+      <div id="labWork" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;min-height:300px;padding:18px;">
+        <div style="text-align:center;padding:40px 10px;color:#94a3b8;"><div style="font-size:34px;">🧪</div>
+          <h4 style="margin:8px 0 4px;color:#475569;">No patient selected</h4>
+          <p style="font-size:12.5px;">Open a patient from the queue to see requested exams and enter results.</p></div></div></div>`;
+    renderLabQueue();
+    if (labSelKey) { const [c, d] = labSelKey.split('|'); labOpenVisit(c, d); }
+    return;
+  }
+  if (labCurView === 'dashboard') { host.innerHTML = labDashHtml(); labDashCharts(); return; }
+  if (labCurView === 'listing') { host.innerHTML = labTableHtml(labRepRows); return; }
+  if (labCurView === 'resultsrpt') { host.innerHTML = labResultsRptHtml(); return; }
+  if (labCurView === 'register') { host.innerHTML = labRegisterHtml(); return; }
+  if (labCurView === 'byexam') { host.innerHTML = labByExamHtml(); return; }
+  if (labCurView === 'exams') { host.innerHTML = '<div class="empty-state">Loading…</div>'; labExamsView(); return; }
+}
+function labGroups() {
+  const groups = {};
+  labRepRows.forEach(r => { const k = r.clientId + '|' + r.date; (groups[k] = groups[k] || { ...r, rows: [] }).rows.push(r); });
+  return groups;
+}
+function labTableHtml(rows) {
+  const badge = r => r.status === 'Rejected' ? `<span class="chip off">Rejected</span>`
+    : r.status === 'Resulted' ? (r.result === 'Positive' ? `<span class="chip off">Positive</span>` : `<span class="chip">Resulted</span>`)
+    : r.done ? `<span class="chip">Done</span>` : `<span class="chip" style="background:#fef3c7;color:#92400e;">Pending</span>`;
+  return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>File</th><th>Sex</th><th>Exam</th><th>Qty</th><th>Price</th><th>Status</th><th>Result</th><th>By / time</th></tr></thead><tbody>` +
+    (rows.length ? rows.map(r => `<tr><td>${esc(r.date)}</td><td>${esc((r.time || '').slice(11, 16))}</td>
+      <td><b>${esc(r.patient)}</b></td><td>${esc(r.clientId)}</td><td>${esc(r.sex)}</td>
+      <td>${esc(r.exam)}${r.rapid ? ' ⚡' : ''}</td><td>${r.qty}</td><td>${r.price}</td><td>${badge(r)}</td>
+      <td>${esc(r.result || '-')}${r.resultComment ? ` <small style="color:#64748b;">(${esc(r.resultComment)})</small>` : ''}</td>
+      <td><small>${esc(r.resultBy || '')}${r.resultTime ? ' · ' + esc(r.resultTime) : ''}</small></td></tr>`).join('')
+    : '<tr><td colspan="11" class="empty-state">No lab orders in this period.</td></tr>') + '</tbody></table></div>';
+}
+let labCharts = [];
+function labDashHtml() {
+  const s = { orders: labRepRows.length, pending: 0, resulted: 0, rejected: 0, positive: 0, negative: 0, indeterminate: 0, clients: new Set(labRepRows.map(r => r.clientId)).size };
+  labRepRows.forEach(r => {
+    if (r.status === 'Resulted') { s.resulted++; if (r.result === 'Positive') s.positive++; else if (r.result === 'Negative') s.negative++; else s.indeterminate++; }
+    else if (r.status === 'Rejected') { s.rejected++; } else { s.pending++; }
+  });
+  const cards = [['Orders', s.orders], ['Pending', s.pending], ['Resulted', s.resulted], ['Rejected', s.rejected], ['Positive', s.positive], ['Clients', s.clients]];
+  return `<div class="stat-grid">${cards.map(([l, v]) => `<div class="stat-card"><div class="stat-num">${v}</div><div class="stat-lbl">${l}</div></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px;">
+      <div class="form-section" style="margin:0;"><h3 style="font-size:13px;">Orders by status</h3><canvas id="labChStatus" height="220"></canvas></div>
+      <div class="form-section" style="margin:0;"><h3 style="font-size:13px;">Result split</h3><canvas id="labChResult" height="220"></canvas></div>
+      <div class="form-section" style="margin:0;grid-column:1/-1;"><h3 style="font-size:13px;">Top exams ordered</h3><canvas id="labChTop" height="90"></canvas></div>
+      <div class="form-section" style="margin:0;grid-column:1/-1;"><h3 style="font-size:13px;">Daily trend</h3><canvas id="labChTrend" height="80"></canvas></div>
+    </div>`;
+}
+function labDashCharts() {
+  labCharts.forEach(c => c.destroy()); labCharts = [];
+  const mk = (id, cfg) => { const el = document.getElementById(id); if (el && window.Chart) labCharts.push(new Chart(el, cfg)); };
+  const status = { Pending: 0, Resulted: 0, Rejected: 0, Done: 0 };
+  const results = { Positive: 0, Negative: 0, Indeterminate: 0 };
+  const byExam = {}; const byDay = {};
+  labRepRows.forEach(r => {
+    status[r.status === 'Rejected' ? 'Rejected' : r.status === 'Resulted' ? 'Resulted' : r.done ? 'Done' : 'Pending']++;
+    if (r.result) results[r.result] = (results[r.result] || 0) + 1;
+    byExam[r.exam] = (byExam[r.exam] || 0) + 1;
+    byDay[r.date] = (byDay[r.date] || 0) + 1;
+  });
+  mk('labChStatus', { type: 'doughnut', data: { labels: Object.keys(status), datasets: [{ data: Object.values(status),
+    backgroundColor: ['#f59e0b', '#10b981', '#ef4444', '#6366f1'], borderWidth: 2 }] },
+    options: { plugins: { legend: { position: 'right' } }, cutout: '58%' } });
+  mk('labChResult', { type: 'bar', data: { labels: Object.keys(results), datasets: [{ data: Object.values(results),
+    backgroundColor: ['#ef4444', '#10b981', '#f59e0b'], borderRadius: 6 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+  const top = Object.entries(byExam).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  mk('labChTop', { type: 'bar', data: { labels: top.map(t => t[0].length > 22 ? t[0].slice(0, 22) + '…' : t[0]), datasets: [{ data: top.map(t => t[1]),
+    backgroundColor: '#3b82f6', borderColor: '#1d4ed8', borderWidth: 1, borderRadius: 4, barPercentage: .9, categoryPercentage: .95 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { ticks: { maxRotation: 45, minRotation: 30, autoSkip: false } } } } });
+  const days = Object.keys(byDay).sort();
+  mk('labChTrend', { type: 'line', data: { labels: days, datasets: [{ data: days.map(d => byDay[d]), label: 'Orders',
+    borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,.12)', fill: true, tension: .3, pointRadius: 3 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+}
+/* Results report - per exam: Positive | Negative | Others | Total | Positivity% (lab manage_test_report.php) */
+function labResultsRptHtml() {
+  const per = {};
+  labRepRows.forEach(r => {
+    if (!r.result && !r.resultComment) return;
+    const e = per[r.exam] = per[r.exam] || { pos: 0, neg: 0, oth: 0 };
+    if (r.result === 'Positive') e.pos++;
+    else if (r.result === 'Negative') e.neg++;
+    else e.oth++;
+  });
+  const rows = Object.entries(per).sort((a, b) => (b[1].pos + b[1].neg + b[1].oth) - (a[1].pos + a[1].neg + a[1].oth));
+  let tp = 0, tn = 0, to = 0;
+  const body = rows.map(([e, s], i) => {
+    const tot = s.pos + s.neg + s.oth; tp += s.pos; tn += s.neg; to += s.oth;
+    const posPct = (s.pos + s.neg) ? Math.round(s.pos / (s.pos + s.neg) * 100) + '%' : '-';
+    return `<tr><td class="muted">${i + 1}</td><td><b>${esc(e)}</b></td>
+      <td style="text-align:right;color:#be123c;font-weight:700;">${s.pos || '·'}</td>
+      <td style="text-align:right;color:#065f46;">${s.neg || '·'}</td>
+      <td style="text-align:right;color:#b45309;">${s.oth || '·'}</td>
+      <td style="text-align:right;"><b>${tot}</b></td><td style="text-align:right;">${posPct}</td></tr>`;
+  }).join('');
+  return `<div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Lab exam</th><th style="text-align:right;">Positive</th><th style="text-align:right;">Negative</th><th style="text-align:right;">Others</th><th style="text-align:right;">Total</th><th style="text-align:right;">Positivity</th></tr></thead>
+    <tbody>${body || '<tr><td colspan="7" class="empty-state">No results in this period.</td></tr>'}</tbody>
+    ${body ? `<tfoot><tr style="font-weight:800;background:#f8fafc;"><td colspan="2">Total</td><td style="text-align:right;">${tp}</td><td style="text-align:right;">${tn}</td><td style="text-align:right;">${to}</td><td style="text-align:right;">${tp + tn + to}</td><td style="text-align:right;">${tp + tn ? Math.round(tp / (tp + tn) * 100) + '%' : '-'}</td></tr></tfoot>` : ''}</table></div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:6px;">Positivity = positive ÷ (positive + negative).</div>`;
+}
+/* Register report - printable register: one row per patient visit, exam columns (lab register.php) */
+function labRegisterHtml() {
+  const groups = labGroups();
+  const exams = [...new Set(labRepRows.map(r => r.exam))];
+  const rows = Object.values(groups).sort((a, b) => a.date < b.date ? -1 : 1).map((g, i) => {
+    const res = {}; g.rows.forEach(r => { res[r.exam] = r.result || (r.resultComment ? r.resultComment : (r.status === 'Rejected' ? 'Rejected' : '-')); });
+    const tech = [...new Set(g.rows.map(r => r.resultBy).filter(Boolean))].join(', ');
+    const age = g.dob ? Math.max(0, Math.floor((Date.parse(g.date) - Date.parse(g.dob)) / 31557600000)) : '';
+    return `<tr><td class="muted">${i + 1}</td><td>${esc(g.date)}</td>
+      <td><div style="font-weight:700;">${esc(g.patient)}</div><div style="font-size:11px;color:#64748b;">#${esc(g.clientId)}</div></td>
+      <td>${esc(String(age))}</td><td>${esc(g.sex || '')}</td><td>${esc(g.insurance || '-')}</td>
+      <td>${esc([g.sector, g.cell].filter(Boolean).join(' / ') || '-')}</td>
+      ${exams.map(e => `<td style="font-size:12px;${res[e] === 'Positive' ? 'color:#be123c;font-weight:700;' : ''}">${res[e] ? esc(res[e]) : ''}</td>`).join('')}
+      <td style="font-size:11px;">${esc(tech)}</td></tr>`;
+  }).join('');
+  return `<div class="toolbar" style="margin-bottom:8px;"><button class="btn btn-secondary" onclick="window.print()">🖨️ Print register</button></div>
+    <div class="table-wrap" style="overflow-x:auto;"><table class="data-table"><thead><tr><th>#</th><th>Date</th><th>Patient</th><th>Age</th><th>Sex</th><th>Insurance</th><th>Sector / cell</th>${exams.map(e => `<th style="max-width:110px;white-space:normal;line-height:1.2;">${esc(e)}</th>`).join('')}<th>Lab tech</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="20" class="empty-state">No lab visits in this period.</td></tr>'}</tbody></table></div>`;
+}
+/* Report by exam - pick ONE examination → line listing of patients (lab manage_other_report.php) */
+let labByExamSel = '';
+function labByExamHtml() {
+  const exams = [...new Set(labRepRows.map(r => r.exam))].sort();
+  if (!labByExamSel && exams.length) labByExamSel = exams[0];
+  const rows = labRepRows.filter(r => !labByExamSel || r.exam === labByExamSel);
+  const body = rows.map((r, i) => {
+    const age = r.dob ? Math.max(0, Math.floor((Date.parse(r.date) - Date.parse(r.dob)) / 31557600000)) : '';
+    return `<tr><td class="muted">${i + 1}</td><td>${esc(r.date)}</td><td>${esc((r.time || '').slice(11, 16))}</td>
+      <td><b>${esc(r.patient)}</b></td><td>${esc(r.clientId)}</td><td>${esc(String(age))}</td><td>${esc(r.sex || '')}</td>
+      <td>${esc(r.insurance || '-')}</td><td style="${r.result === 'Positive' ? 'color:#be123c;font-weight:700;' : ''}">${esc(r.result || (r.resultComment || '-'))}</td>
+      <td><small>${esc(r.resultBy || '')}</small></td></tr>`;
+  }).join('');
+  return `<div class="toolbar" style="margin-bottom:8px;">
+      <select id="labByExamSel" onchange="labByExamSel=this.value;renderLabView()" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;min-width:260px;">
+        ${exams.map(e => `<option${e === labByExamSel ? ' selected' : ''}>${esc(e)}</option>`).join('') || '<option value="">- no exams -</option>'}</select>
+      <b style="font-size:13px;margin-left:8px;">${esc(labByExamSel || '-')}</b>
+      <span style="font-size:12px;color:#64748b;">${rows.length} patient${rows.length === 1 ? '' : 's'}</span></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Patient</th><th>File</th><th>Age</th><th>Sex</th><th>Insurance</th><th>Result</th><th>Lab tech</th></tr></thead>
+    <tbody>${body || '<tr><td colspan="10" class="empty-state">No orders for this exam in the period.</td></tr>'}</tbody></table></div>`;
+}
+let labExamsData = null, labExamsMode = 'exam';
+function labPreset(key) {
+  const d = new Date(), f = x => x.toISOString().slice(0, 10);
+  const mon = new Date(d.getFullYear(), d.getMonth(), 1);
+  const dow = (d.getDay() + 6) % 7; // Mon=0
+  const ranges = {
+    today: [d, d],
+    week: [new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow), d],
+    month: [mon, d],
+    lastmonth: [new Date(d.getFullYear(), d.getMonth() - 1, 1), new Date(d.getFullYear(), d.getMonth(), 0)],
+    quarter: [new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 1), d],
+  };
+  const [a, b] = ranges[key] || [d, d];
+  document.getElementById('labFrom').value = f(a); document.getElementById('labTo').value = f(b);
+  loadLabReport();
+}
+async function labExamsView() {
+  const from = document.getElementById('labFrom')?.value || today().slice(0, 8) + '01';
+  const to = document.getElementById('labTo')?.value || today();
+  try {
+    const j = await api(`lab-exams&from=${from}&to=${to}`);
+    labExamsData = j;
+    labExamsRender();
+  } catch (e) { toast(e.message, true); }
+}
+function labExamsRender() {
+  const j = labExamsData;
+  if (!j) return;
+  const fmt = n => Number(n || 0).toLocaleString();
+  const ins = Object.keys(j.insurances || {});
+  const S = j.summary || {};
+  const period = j.from === j.to ? j.from : j.from + ' → ' + j.to;
+  const maxQty = Math.max(1, ...Object.values(j.exams || {}).map(e => e.qty));
+  // View 1: exam × insurance pivot
+  const examRows = Object.entries(j.exams || {}).map(([id, e], i) => `<tr>
+    <td class="muted">${i + 1}</td>
+    <td><span style="display:inline-block;height:6px;border-radius:3px;background:#2563eb;width:${Math.max(4, Math.round(e.qty / maxQty * 60))}px;margin-right:6px;"></span><b>${esc(e.name)}</b></td>
+    ${ins.map(n => `<td style="text-align:right;${j.cells?.[id]?.[n] ? '' : 'color:#cbd5e1;'}">${j.cells?.[id]?.[n] ? fmt(j.cells[id][n]) : '·'}</td>`).join('')}
+    <td style="text-align:right;"><b>${fmt(e.qty)}</b></td><td style="text-align:right;">${fmt(e.amount)}</td></tr>`).join('');
+  const examTable = `<table class="data-table"><thead><tr><th>#</th><th>Examination</th>${ins.map(n => `<th style="text-align:right;max-width:96px;white-space:normal;">${esc(n)}</th>`).join('')}<th style="text-align:right;">Total</th><th style="text-align:right;">Amount (RWF)</th></tr></thead>
+    <tbody>${examRows || `<tr><td colspan="${4 + ins.length}" class="empty-state">No lab orders in this period.</td></tr>`}</tbody>
+    ${examRows ? `<tfoot><tr style="font-weight:800;background:#f8fafc;"><td colspan="2">Total</td>${ins.map(n => `<td style="text-align:right;">${fmt(j.insurances[n].qty)}</td>`).join('')}<td style="text-align:right;">${fmt(S.qty)}</td><td style="text-align:right;">${fmt(S.amount)}</td></tr></tfoot>` : ''}</table>`;
+  // View 2: by insurance
+  const totQ = S.qty || 1;
+  const insRows = Object.entries(j.insurances || {}).map(([n, v], i) => `<tr>
+    <td class="muted">${i + 1}</td><td><b>${esc(n)}</b></td>
+    <td style="text-align:right;">${v.patients}</td><td style="text-align:right;">${fmt(v.qty)}</td>
+    <td style="text-align:right;">${Math.round(v.qty / totQ * 100)}%</td><td style="text-align:right;">${fmt(v.amount)}</td>
+    <td style="text-align:right;">${v.patients ? fmt(Math.round(v.amount / v.patients)) : '·'}</td></tr>`).join('');
+  const insTable = `<table class="data-table"><thead><tr><th>#</th><th>Insurance</th><th style="text-align:right;">Patients</th><th style="text-align:right;">Exams</th><th style="text-align:right;">Share</th><th style="text-align:right;">Amount (RWF)</th><th style="text-align:right;">Avg / patient</th></tr></thead>
+    <tbody>${insRows || '<tr><td colspan="7" class="empty-state">No lab orders in this period.</td></tr>'}</tbody></table>`;
+  document.getElementById('labBody').innerHTML = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+      <b style="font-size:12.5px;">${period}</b><span style="color:#cbd5e1;">|</span>
+      <span style="font-size:12px;"><b>${fmt(S.qty)}</b> exams</span>
+      <span style="font-size:12px;"><b>${S.patients}</b> patients</span>
+      <span style="font-size:12px;"><b>${S.exams}</b> exam types</span>
+      <span style="font-size:12px;"><b>${S.insurances}</b> insurances</span><span style="color:#cbd5e1;">|</span>
+      <span style="font-size:12px;">Amount <b>${fmt(S.amount)} RWF</b></span>
+      <span style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;">
+        ${[['today', 'Today'], ['week', 'This week'], ['month', 'This month'], ['lastmonth', 'Last month'], ['quarter', 'This quarter']]
+          .map(([k, l]) => `<button class="btn btn-secondary" style="font-size:11px;padding:4px 9px;" onclick="labPreset('${k}')">${l}</button>`).join('')}
+        <span style="display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
+          <button style="font-size:11px;padding:4px 10px;border:0;cursor:pointer;${labExamsMode === 'exam' ? 'background:#2563eb;color:#fff;' : 'background:#fff;'}" onclick="labExamsMode='exam';labExamsRender()">By exam × insurance</button>
+          <button style="font-size:11px;padding:4px 10px;border:0;cursor:pointer;${labExamsMode === 'insurance' ? 'background:#2563eb;color:#fff;' : 'background:#fff;'}" onclick="labExamsMode='insurance';labExamsRender()">By insurance</button>
+        </span>
+      </span></div>
+    ${labExamsMode === 'exam' ? examTable : insTable}`;
+}
+function renderLabQueue() {
+  const q = (document.getElementById('labSearch')?.value || '').toLowerCase();
+  const groups = {};
+  labRepRows.filter(r => !q || [r.patient, r.exam, r.clientId, r.result].join(' ').toLowerCase().includes(q))
+    .forEach(r => { const k = r.clientId + '|' + r.date; (groups[k] = groups[k] || { ...r, rows: [] }).rows.push(r); });
+  const order = { pending: 0, progress: 1, rejected: 2, completed: 3 };
+  const keys = Object.keys(groups).sort((a, b) => (order[labVisitDerive(groups[a])] ?? 0) - (order[labVisitDerive(groups[b])] ?? 0));
+  document.getElementById('labQueue').innerHTML = keys.length ? keys.map(k => {
+    const g = groups[k];
+    const v = labVisitDerive(g);
+    const resulted = g.rows.filter(r => r.status === 'Resulted').length;
+    return `<div onclick="labOpenVisit('${g.clientId}','${g.date}')" style="padding:10px 12px;border-bottom:1px solid #f1f5f9;cursor:pointer;${labSelKey === k ? 'background:#eff6ff;border-left:3px solid #2563eb;' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <div style="min-width:0;"><b style="font-size:13px;">${esc(g.patient)}</b>
+          <div style="font-size:11px;color:#64748b;">${esc(g.clientId)} · ${esc(g.date)} · ${g.rows.length} exam${g.rows.length > 1 ? 's' : ''}${resulted ? ' · ' + resulted + ' done' : ''}</div></div>
+        ${labVLabel(v)}</div></div>`;
+  }).join('') : '<div class="empty-state" style="padding:24px;color:#94a3b8;">No lab orders in this period.</div>';
+}
+/* Workbench - same flow as laboratory.php: receive → enter results per test → complete */
+function labOpenVisit(clientId, date) {
+  labSelKey = clientId + '|' + date;
+  const g = { rows: labRepRows.filter(r => String(r.clientId) === String(clientId) && r.date === date) };
+  if (!g.rows.length) return;
+  const v = labVisitDerive(g);
+  const p = g.rows[0];
+  const received = v !== 'pending';
+  const statusText = { pending: 'Ordered - not yet received in the lab', progress: 'Received - enter results below', completed: 'Visit completed', rejected: 'All examinations rejected' }[v];
+  let body;
+  if (!received) {
+    // reception panel: list of tests + receive action
+    body = `<div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#64748b;margin-bottom:8px;">Requested examinations</div>
+      <div style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">${g.rows.map((r, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;${i ? 'border-top:1px solid #f1f5f9;' : ''}">
+          <span style="font-size:13px;">${esc(r.exam)}${r.rapid ? ' ⚡' : ''}</span><span style="font-size:12px;color:#64748b;">${r.price} RWF</span></div>`).join('')}</div>
+      <div style="margin-top:14px;display:flex;gap:10px;">
+        <button class="btn btn-primary" onclick="labReceive(${p.clientId},'${date}')">✓ Receive & collect samples</button></div>`;
+  } else {
+    body = g.rows.map(r => labTestCard(r, v)).join('');
+  }
+  // all results in → persist 'completed' once (no manual button needed)
+  if (v === 'completed' && (g.rows[0]?.visitStatus) !== 'completed') {
+    labSetStatus(clientId, date, 0, 'completed');
+  }
+  document.getElementById('labWork').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;">
+      <div><div style="font-size:16px;font-weight:900;">${esc(p.patient)}</div>
+        <div style="font-size:12px;color:#64748b;">File ${esc(p.clientId)} · ${esc(p.sex || '')} · ${date}</div></div>
+      <div style="text-align:right;">${labVLabel(v)}<div style="font-size:11px;color:#64748b;margin-top:3px;">${statusText}</div></div>
+    </div>${body}`;
+}
+/* Per-test result card - uses the laboratory lab_panels structured fields when the exam matches */
+function labPanelFor(exam) {
+  for (const [id, p] of Object.entries(labPanels || {})) {
+    if (!p.match) continue;
+    try { const re = new RegExp(p.match.replace(/^\/|\/[a-z]*$/gi, ''), 'i'); if (re.test(exam)) return { id, ...p }; } catch (e) {}
+  }
+  return null;
+}
+function labTestCard(r, visitStatus) {
+  const rejected = r.status === 'Rejected';
+  const canEdit = visitStatus === 'progress' && !rejected;
+  const panel = labPanelFor(r.exam);
+  let fields;
+  if (panel) {
+    fields = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px;">` +
+      panel.fields.map(f => `<label style="font-size:11.5px;font-weight:700;color:#334155;">${esc(f.label)}${f.unit ? ` <small>(${esc(f.units ? f.units.join('/') : f.unit)})</small>` : ''}
+        ${f.type === 'select' ? `<select data-pf="${esc(f.key)}" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;margin-top:2px;">${(f.options || []).map(o => `<option>${esc(o)}</option>`).join('')}</select>`
+          : `<div style="display:flex;gap:4px;"><input data-pf="${esc(f.key)}" type="${f.type === 'number' ? 'number' : 'text'}" step="${f.step || 'any'}" placeholder="${esc(f.placeholder || (f.low != null && f.high != null ? f.low + '–' + f.high : ''))}" style="flex:1;min-width:0;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;margin-top:2px;"/>${f.units ? `<select data-pfu="${esc(f.key)}" style="padding:6px 6px;border:1px solid #cbd5e1;border-radius:7px;margin-top:2px;">${f.units.map(u => `<option${u === f.unit ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select>` : ''}</div>`}</label>`).join('') + `</div>`;
+  } else {
+    fields = `<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+      <select data-pf="__result" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;">
+        ${['Negative', 'Positive', 'Indeterminate'].map(o => `<option${r.result === o ? ' selected' : ''}>${o}</option>`).join('')}</select>
+      <input data-pf="__comment" value="${esc(r.resultComment || '')}" placeholder="Comment / valeur" style="flex:1;min-width:140px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;"/></div>`;
+  }
+  const hasRes = !!(r.result || (r.resultComment || '').trim());
+  const badge = r.status === 'Rejected' ? `<span class="chip off">Rejected · ${esc(LAB_REASONS[r.rejectReason] || '')}</span>`
+    : hasRes ? `<span class="chip">${esc(r.result || 'Resulted')}</span>` : '';
+  const savedBlock = hasRes ? `<div style="font-size:12px;color:#334155;margin-top:4px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 10px;">
+      ${r.result ? `<b>${esc(r.result)}</b>` : ''}${r.result && r.resultComment ? ' · ' : ''}${esc(r.resultComment || '')}
+      ${r.resultBy ? ` <small style="color:#64748b;">- ${esc(decodeURIComponent(String(r.resultBy).replace(/\+/g, ' ')))}${r.resultTime ? ' · ' + esc(String(r.resultTime).slice(0, 16)) : ''}</small>` : ''}</div>` : '';
+  const editId = 'edit-' + r.orderId;
+  const editBlock = fields + `<div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-primary" style="font-size:12px;padding:5px 12px;" onclick="labSaveTest(${JSON.stringify(r).replaceAll('"', '&quot;')},this)">${hasRes ? 'Update result' : 'Save result'}</button>
+      <button class="btn btn-danger" style="font-size:12px;padding:5px 12px;" onclick="labRejectDlg(${JSON.stringify(r).replaceAll('"', '&quot;')})">Reject</button></div>`;
+  return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;${rejected ? 'opacity:.7;background:#fafafa;' : ''}">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <b style="font-size:13.5px;">${esc(r.exam)}${r.rapid ? ' ⚡' : ''}</b><span style="font-size:11px;">${badge}</span></div>
+    ${savedBlock}
+    ${canEdit ? (hasRes
+      ? `<button class="btn btn-secondary" style="font-size:11px;padding:3px 10px;margin-top:8px;" onclick="document.getElementById('${editId}').style.display='block';this.style.display='none'">Edit result</button><div id="${editId}" style="display:none;">${editBlock}</div>`
+      : editBlock) : ''}
+    ${rejected ? `<div style="margin-top:8px;"><button class="btn btn-secondary" style="font-size:11px;padding:3px 10px;" onclick="labSetStatus(${r.clientId},'${r.date}',${r.actId},'pending')">Reopen</button></div>` : ''}
+  </div>`;
+}
+async function labSaveTest(r, btn) {
+  const card = btn.closest('div[style*="border:1px solid #e2e8f0"]');
+  const vals = {};
+  card.querySelectorAll('[data-pf]').forEach(el => { vals[el.dataset.pf] = el.value; });
+  const units = {};
+  card.querySelectorAll('[data-pfu]').forEach(el => { units[el.dataset.pfu] = el.value; });
+  let result = '', comment = '';
+  if ('__result' in vals) {
+    result = vals.__result; comment = (vals.__comment || '').trim();
+  } else {
+    const panel = labPanelFor(r.exam);
+    comment = panel.fields.map(f => {
+      const u = units[f.key] || f.unit || '';
+      return vals[f.key] !== '' && vals[f.key] != null ? `${f.key}: ${vals[f.key]}${u ? ' ' + u : ''}` : null;
+    }).filter(Boolean).join('; ');
+  }
+  try {
+    await api('lab-result', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: r.orderId, result, comment }) });
+    toast('Result saved'); await loadLabReport();
+  } catch (e) { toast(e.message, true); }
+}
+async function labSetStatus(clientId, date, examId, status, reason, note) {
+  try {
+    await api('lab-status', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId, date, examId, status, reason, note }) });
+    toast('Status updated'); await loadLabReport();
+  } catch (e) { toast(e.message, true); }
+}
+function labReceive(clientId, date) { labSetStatus(clientId, date, 0, 'progress'); }
+/* Result dialog */
+function labResultDlg(r) {
+  document.getElementById('labResOrder').value = r.orderId;
+  document.getElementById('labResExam').textContent = r.exam;
+  document.getElementById('labResPatient').textContent = r.patient + ' - ' + r.date;
+  document.getElementById('labResVal').value = r.result || 'Negative';
+  document.getElementById('labResNote').value = r.resultComment || '';
+  document.getElementById('labResModal').style.display = 'flex';
+}
+async function labResultSave() {
+  try {
+    await api('lab-result', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: parseInt(document.getElementById('labResOrder').value, 10),
+        result: document.getElementById('labResVal').value, comment: document.getElementById('labResNote').value.trim() }) });
+    document.getElementById('labResModal').style.display = 'none';
+    toast('Result saved'); await loadLabReport();
+  } catch (e) { toast(e.message, true); }
+}
+/* Reject dialog */
+function labRejectDlg(r) {
+  document.getElementById('labRejClient').value = r.clientId;
+  document.getElementById('labRejDate').value = r.date;
+  document.getElementById('labRejExam').value = r.actId;
+  document.getElementById('labRejExamName').textContent = r.exam;
+  document.getElementById('labRejReason').value = 'no_sample';
+  document.getElementById('labRejNote').value = '';
+  document.getElementById('labRejModal').style.display = 'flex';
+}
+async function labRejectSave() {
+  const reason = document.getElementById('labRejReason').value;
+  const note = document.getElementById('labRejNote').value.trim();
+  if (reason === 'other' && !note) { toast('Say why the test is rejected', true); return; }
+  try {
+    await labSetStatus(parseInt(document.getElementById('labRejClient').value, 10), document.getElementById('labRejDate').value, parseInt(document.getElementById('labRejExam').value, 10), 'rejected', reason, note);
+    document.getElementById('labRejModal').classList.remove('open');
+  } catch (e) { /* toasted inside */ }
+}
+function exportLabReportXlsx() {
+  const head = ['Date', 'Time', 'Patient', 'File #', 'Sex', 'Exam', 'Qty', 'Price', 'Status', 'Result', 'Result by', 'Result time'];
+  const rows = labRepRows.map(r => [r.date, (r.time || '').slice(11, 16), r.patient, r.clientId, r.sex, r.exam, r.qty, r.price, r.status, r.result, r.resultBy, r.resultTime]);
+  const ws = XLSX.utils.aoa_to_sheet([head, ...rows]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Lab Report');
+  XLSX.writeFile(wb, `hts-lab-report_${today()}.xlsx`);
+}
+function renderReport() {
+  const from = document.getElementById('repFrom').value || '0000-00-00';
+  const to = document.getElementById('repTo').value || '9999-99-99';
+  const list = state.records.filter(r => (r.recordDate || '') >= from && (r.recordDate || '') <= to);
+  const clients = new Set(list.map(r => r.data?.htsUic || r.clientId || r.id));
+  const pos = list.filter(r => String(r.data?.htsFinalResult || '').startsWith('P')).length;
+  const referred = list.filter(r => /referr|declin|refus/i.test(r.data?.htsClientOutcome || '')).length;
+  const disclosed = list.filter(r => String(r.data?.htsResultDisclosed || '').startsWith('1')).length;
+  document.getElementById('reportSummary').innerHTML = [
+    ['Test sessions', list.length], ['Unique clients', clients.size],
+    ['HIV positive', pos], ['Referred / declined', referred],
+    ['Results disclosed', disclosed], ['From → To', `${from} → ${to}`],
+  ].map(([l, v]) => `<div class="stat-card"><span>${l}</span><b style="font-size:${String(v).length > 10 ? '13px' : '24px'}">${v}</b></div>`).join('');
+}
+
+/* ─────────────── Dashboard charts (compact SVG - hearts360 style) ─────────────── */
+const _charts = {};
+const PALETTE = ['#0891b2', '#6366f1', '#059669', '#d97706', '#e11d48', '#7c3aed', '#0d9488', '#db2777', '#65a30d', '#9333ea'];
+function mkChart(id, cfg) { if (_charts[id]) _charts[id].destroy(); const el = document.getElementById(id); if (el && window.Chart) _charts[id] = new Chart(el, cfg); }
+function ins(id, txt, cls = '') { const el = document.getElementById(id); if (el) { el.textContent = txt; el.className = 'insight' + (cls ? ' ' + cls : ''); } }
+const short = (s) => String(s || '').replace(/^\d+\.\s*/, '').split(' / ')[0];
+
+
+function svgArea(vals, color = '#0891b2', w = 300, h = 54) {
+  if (!vals.length) vals = [0];
+  const max = Math.max(...vals, 1), n = vals.length;
+  const px = i => n === 1 ? w / 2 : (i / (n - 1)) * (w - 8) + 4;
+  const py = v => h - 6 - (v / max) * (h - 14);
+  const pts = vals.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`);
+  const area = `M${px(0).toFixed(1)},${h - 2} ` + pts.map(p => `L${p}`).join(' ') + ` L${px(n - 1).toFixed(1)},${h - 2} Z`;
+  const dots = pts.map((p, i) => {
+    const [x, y] = p.split(',');
+    return `<circle cx="${x}" cy="${y}" r="${i === n - 1 ? 3 : 2}" fill="${i === n - 1 ? color : '#fff'}" stroke="${color}" stroke-width="1.6"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+    <path d="${area}" fill="${color}" opacity=".14"/>
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>`;
+}
+function svgBar(vals, color = '#6366f1', w = 300, h = 54) {
+  if (!vals.length) vals = [0];
+  const max = Math.max(...vals, 1), n = vals.length;
+  const bw = Math.max(4, (w - 8) / n * .66);
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">` + vals.map((v, i) => {
+    const bw2 = (w - 8) / n, x = 4 + i * bw2 + (bw2 - bw) / 2, bh = (v / max) * (h - 14), y = h - 6 - bh;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(bh, 1).toFixed(1)}" rx="2.5" fill="${color}" opacity="${i === n - 1 ? 1 : .55}"/>`;
+  }).join('') + '</svg>';
+}
+function splitBar(parts) {
+  const tot = parts.reduce((a, p) => a + p.v, 0);
+  if (!tot) return '<div class="fdsplit"><span style="width:100%;background:#e2e8f0;"></span></div>';
+  return `<div class="fdsplit">` + parts.filter(p => p.v > 0)
+    .map(p => `<span style="width:${(p.v / tot * 100).toFixed(1)}%;background:${p.c};" title="${esc(p.l)}: ${p.v}"></span>`).join('') + '</div>';
+}
+function splitKeys(parts) {
+  const tot = parts.reduce((a, p) => a + p.v, 0);
+  return `<div class="fdkeys">` + parts.map(p =>
+    `<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${p.c};margin-right:4px;"></i>${esc(p.l)} <b>${p.v}</b>${tot ? ` (${Math.round(p.v / tot * 100)}%)` : ''}</span>`).join('') + '</div>';
+}
+function attItem(txt, warn = false) { return `<li class="fdatt-item${warn ? ' warn' : ''}"><span>${warn ? '⚠️' : 'ℹ️'}</span><span>${txt}</span></li>`; }
+
+function renderCharts(s) {
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
+  // ── Hero: retention on HTS — unique clients, not visit records ──
+  const init = s.clientsInitiated ?? s.initiations ?? 0;
+  const exited = s.clientsExited ?? 0;
+  const retained = s.clientsRetained ?? Math.max(0, init - exited);
+  const rp = document.getElementById('fdRetPct');
+  if (rp) { rp.textContent = init ? retained : '-'; rp.style.color = init ? '#065f46' : '#94a3b8'; }
+  const sub = document.getElementById('fdRetSub');
+  if (sub) sub.textContent = init ? `of ${init} resulted sessions still open · ${exited} exited` : 'Final results build the cascade as testing sessions complete.';
+  set('fdRetSplit', splitBar([{ l: 'Awaiting closure', v: retained, c: '#059669' }, { l: 'Exited', v: exited, c: '#e11d48' }]));
+  set('fdRetKeys', splitKeys([{ l: 'Resulted - awaiting closure', v: retained, c: '#059669' }, { l: 'Session closed', v: exited, c: '#e11d48' }]));
+
+  // cascade bars: clients → tested → initiated → retained
+  const clients = s.totalClients || 0;
+  const tested = s.hivTested || 0;
+  const casc = [['Clients', clients, '#6366f1'], ['HIV tested', tested, '#0891b2'], ['Resulted', init, '#059669'], ['Awaiting closure', retained, '#0d9488']];
+  const cMax = Math.max(...casc.map(c => c[1]), 1);
+  set('fdCasc', `<div class="fdcasc">` + casc.map(([l, v, c]) =>
+    `<div><span style="width:82px;color:#475569;">${l}</span><span class="bar" style="width:${Math.max(v / cMax * 100, v ? 3 : 0)}%;background:${c};"></span><b>${v}</b></div>`).join('') + '</div>');
+
+ 
+  const mo = s.monthly || {};
+  const mLabels = Object.keys(mo).map(k => new Date(k + '-01').toLocaleString('en', { month: 'short' }));
+  const mVals = Object.values(mo);
+  set('fdTrend', svgArea(mVals, '#0891b2'));
+  set('fdTrendMonths', mLabels.map(l => `<span>${l}</span>`).join(''));
+
+  // ── Adherence split ──
+  const ad = s.adherence || { good: 0, poor: 0 };
+  set('fdAdhSplit', splitBar([{ l: 'Good', v: ad.good, c: '#059669' }, { l: 'Poor', v: ad.poor, c: '#e11d48' }]));
+  set('fdAdhKeys', splitKeys([{ l: 'Result disclosed', v: ad.good, c: '#059669' }, { l: 'Disclosure pending/refused', v: ad.poor, c: '#e11d48' }]));
+
+  // ── Needs attention list ──
+  const att = [];
+  if (s.overdueAppointments > 0) att.push(attItem(`<b>${s.overdueAppointments}</b> overdue appointment(s) - run defaulter tracing`, true));
+  if ((s.hivPositive || 0) > 0) att.push(attItem(`<b>${s.hivPositive}</b> HIV-positive screen(s) - confirm ART transfer`, true));
+  if (ad.poor > 0) att.push(attItem(`<b>${ad.poor}</b> visit(s) with poor adherence - review Code K reasons`));
+  if (s.upcomingAppointments > 0) att.push(attItem(`<b>${s.upcomingAppointments}</b> upcoming appointment(s) scheduled`));
+  if (!att.length) att.push(attItem('No alerts - the cohort looks on track.'));
+  set('fdAtt', att.join(''));
+
+  // ── HTS options split ──
+  const opt = s.byOption || {};
+  const optParts = Object.entries(opt).filter(([k]) => !/dvr|dapivirine|vaginal\s*ring/i.test(k))
+    .sort((a, b) => b[1] - a[1]).map(([k, v], i) => ({ l: short(k), v, c: PALETTE[i % PALETTE.length] }));
+  set('fdOptSplit', splitBar(optParts));
+  set('fdOptKeys', optParts.length ? splitKeys(optParts) : '<div class="fdkeys"><span>No options recorded yet.</span></div>');
+
+  // ── Populations reached ──
+  const pop = s.byPopulation || {};
+  const popParts = Object.entries(pop).sort((a, b) => b[1] - a[1])
+    .map(([k, v], i) => ({ l: short(k), v, c: PALETTE[i % PALETTE.length] }));
+  set('fdPop', popParts.length
+    ? splitBar(popParts) + `<div style="margin-top:6px;">${splitKeys(popParts)}</div>`
+    : '<em style="color:#94a3b8;font-size:12px;">Population groups not yet captured.</em>');
+
+  // ── Sex split ──
+  const sx = s.bySex || {};
+  set('fdSexSplit', splitBar([{ l: 'Female', v: sx.F || 0, c: '#db2777' }, { l: 'Male', v: sx.M || 0, c: '#2563eb' }]));
+  set('fdSexKeys', (sx.F || sx.M) ? splitKeys([{ l: 'Female', v: sx.F || 0, c: '#db2777' }, { l: 'Male', v: sx.M || 0, c: '#2563eb' }]) : '<div class="fdkeys"><span>Sex is captured at registration - chart fills as clients enrol.</span></div>');
+}
+
+/* ─────────────── Admin: demo data ─────────────── */
+async function seedDemo() {
+  if (!confirm('Load demo clients and visits into the HTS register?')) return;
+  try {
+    const j = await api('admin/seed-demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    toast(`Demo loaded: ${j.clients} clients, ${j.visits} visits`);
+    await loadRecords(); await loadClients(); loadStats(); renderReport();
+  } catch (e) { toast(e.message, true); }
+}
+async function resetDemo() {
+  if (!confirm('Remove ALL demo data? (real records are kept)')) return;
+  try {
+    const j = await api('admin/reset-demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    toast(`Demo cleared: ${j.deletedRecords} records, ${j.deletedClients} clients`);
+    await loadRecords(); await loadClients(); loadStats(); renderReport(); renderRegister();
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ─────────────── Working schedule / Rwanda national calendar (admin) ─────────────── */
+let WORK_CFG = { workDays: [1, 2, 3, 4, 5], holidays: [], extraHolidays: [], offPeriods: [] };
+const WD_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+async function loadWorkConfig() {
+  try { const j = await api('settings'); if (j.settings) WORK_CFG = j.settings; } catch (e) { /* defaults kept */ }
+}
+function holidayName(dateStr) {
+  if (!dateStr) return '';
+  const h = (WORK_CFG.holidays || []).find(x => x.date === dateStr && x.enabled !== false);
+  if (h) return h.name;
+  const ex = (WORK_CFG.extraHolidays || []).find(x => x.date === dateStr);
+  if (ex) return ex.name;
+  return '';
+}
+function offPeriodName(dateStr) {
+  if (!dateStr) return '';
+  for (const o of (WORK_CFG.offPeriods || [])) {
+    if (o.enabled === false) continue;
+    if (o.kind === 'once' && o.date === dateStr) return o.label;
+    if (o.kind === 'range' && dateStr >= o.from && dateStr <= o.to) return o.label;
+    if (o.kind === 'monthly') {
+      const d = +dateStr.slice(8, 10);
+      if (d >= (o.fromDay || 1) && d <= (o.toDay || 31)) return o.label;
+    }
+  }
+  return '';
+}
+function closedReason(dateStr) { return holidayName(dateStr) || offPeriodName(dateStr); }
+function isWorkingDay(dateStr) {
+  if (!dateStr) return true;
+  const d = new Date(dateStr + 'T00:00:00');
+  if (!WORK_CFG.workDays.includes(d.getDay())) return false;
+  if (closedReason(dateStr)) return false;
+  return true;
+}
+function snapToWorkingDay(dateStr) {
+  if (!dateStr || isWorkingDay(dateStr)) return dateStr;
+  const d = new Date(dateStr + 'T00:00:00');
+  for (let i = 0; i < 30; i++) { d.setDate(d.getDate() - 1); const s = d.toISOString().slice(0, 10); if (isWorkingDay(s)) return s; }
+  return dateStr;
+}
+function snapRegAppt(el) {
+  const v = el.value;
+  if (v && !isWorkingDay(v)) {
+    const why = closedReason(v);
+    el.value = snapToWorkingDay(v);
+    toast(`${v} is ${why ? 'closed (' + why + ')' : 'a non-working day'} - moved to ${el.value}`, true);
+  }
+}
+
+/* Visit number (Code I) automation - Rwanda MoH HTS schedule per option.
+   The M-number = months elapsed since INITIATION (M0 = initiation day):
+   Oral HTS  : M0 (initiation), M1 (month 1 after initiation), M3 (month 3),
+                then +3 months → M6, M9, M12, M15…
+   CAB LA     : M0 (initiation), M1 (month 1), M3 (month 3),
+                then +2 months → M5, M7, M9, M11…
+   LEN        : M0 (initiation), M6 (month 6),
+                then +6 months → M12, M18, M24, M30…
+   Custom (Admin) options: M0 then every <interval> months.
+   The Admin calendar only moves the suggested DATE (snapped to a working day);
+   the visit NUMBER always stays on the option's formula. */
+const OPTION_SCHEDULE = {
+  oral: { seed: [0, 1, 3], step: 3 },   // M0, M1, M3, M6, M9, M12, M15, M18…
+  cab:  { seed: [0, 1, 3], step: 2 },   // M0, M1, M3, M5, M7, M9, M11…
+  len:  { seed: [0, 6],    step: 6 },   // M0, M6, M12, M18, M24, M30…
+  dvr:  { seed: [0, 1, 2, 3], step: 1 },// legacy DVR records - monthly
+};
+/* Pure formula - milestones are computed, never capped:
+   months ≤ last seed  → the printed seed list
+   months > last seed  → lastSeed + n×step, unlimited */
+function milestoneFloor(months, cfg) {
+  const last = cfg.seed[cfg.seed.length - 1];
+  if (months <= last) return cfg.seed.reduce((b, s) => s <= months ? s : b, 0);
+  return last + Math.floor((months - last) / cfg.step) * cfg.step;
+}
+function milestoneNext(months, cfg) {
+  const hit = cfg.seed.find(s => s > months);
+  if (hit != null) return hit;
+  const last = cfg.seed[cfg.seed.length - 1];
+  return last + (Math.floor((months - last) / cfg.step) + 1) * cfg.step;
+}
+function optionScheduleCfg(opt) {
+  const hit = (WORK_CFG.options || []).find(o => opt && opt.startsWith(o.name));
+  if (hit) return { seed: [0], step: Math.max(1, +hit.interval || 3) };  // Admin option: M0 + every N months
+  if (/cab/i.test(opt)) return OPTION_SCHEDULE.cab;
+  if (/len|lenacapavir/i.test(opt)) return OPTION_SCHEDULE.len;
+  if (/dvr|dapivirine|ring/i.test(opt)) return OPTION_SCHEDULE.dvr;
+  return OPTION_SCHEDULE.oral;
+}
+function autoVisitNumber() {
+  const get = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  const vt = get('htsVisitType'), opt = get('htsSelectedOption') || get('htsNewOption') || get('htsCurrentOption');
+  const init = get('htsInitiationDate'), vd = get('htsVisitDate') || today();
+  const el = document.querySelector('#formSections [data-k="htsVisitNumber"]');
+  if (!el) return;
+  if (/reinitiation/i.test(vt)) { el.value = 'Reinitiation, specify'; htsFieldCheck(el); return; }
+  const sched = optionScheduleCfg(opt);
+  if (/new enrollment|initiation|transfer in/i.test(vt)) {
+    el.value = /transfer in/i.test(vt) ? el.value || 'M0' : 'M0';
+    // auto-generate next visit = first scheduled milestone after M0
+    suggestNextVisit(init, sched, 0);
+    htsFieldCheck(el); return;
+  }
+  if (!init) return;
+  const months = Math.max(0, Math.round((Date.parse(vd) - Date.parse(init)) / 2629800000));
+  const m = milestoneFloor(months, sched);
+  setSelVal(el, 'M' + m);
+  suggestNextVisit(init, sched, m);
+  htsFieldCheck(el);
+}
+/* Set a select's value, appending the option when the milestone isn't in the
+   printed Code I list (M15, M21, M30… are generated by the formula) */
+function setSelVal(sel, val) {
+  if (!sel || val == null || val === '') return;
+  if (![...sel.options].some(o => o.value === val)) sel.appendChild(new Option(val, val));
+  sel.value = val;
+}
+// Auto-generate the next appointment: initiation + next scheduled milestone, snapped to a working day
+function suggestNextVisit(initDate, sched, curMonth) {
+  const nv = document.querySelector('#formSections [data-k="htsNextVisitDate"]');
+  if (!initDate) return;
+  const nextM = milestoneNext(curMonth, sched);
+  // Month number (Code I) = the NEXT counting visit number after this one
+  setSelVal(document.querySelector('#formSections [data-k="htsMonthNumber"]'), 'M' + nextM);
+  if (!nv) return;
+  const d = new Date(initDate + 'T00:00:00');
+  d.setMonth(d.getMonth() + nextM);
+  let s = d.toISOString().slice(0, 10);
+  if (!isWorkingDay(s)) s = snapToWorkingDay(s);
+  // don't clobber a user-entered date - only fill if empty or still holding our last suggestion
+  if (!nv.value || nv.value === nv.dataset.suggested) {
+    nv.value = s;
+    nv.dataset.suggested = s;
+  }
+  nv.title = `Suggested next visit: M${nextM} on ${s} (working-day adjusted - editable)`;
+}
+
+/* ─────────────── Admin page (hearts360-style schedule) ─────────────── */
+async function loadAdmin() {
+  await loadWorkConfig();
+  const yr = new Date().getFullYear();
+  const yEl = document.getElementById('admHolYear'); if (yEl) yEl.textContent = yr;
+  const cEl = document.getElementById('admCalYear'); if (cEl) cEl.textContent = '- ' + yr;
+  document.getElementById('admWorkDays').innerHTML = WD_NAMES.map((n, i) =>
+    `<label style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;background:${WORK_CFG.workDays.includes(i) ? '#eff6ff' : '#f8fafc'};border:1px solid ${WORK_CFG.workDays.includes(i) ? '#93c5fd' : '#e2e8f0'};border-radius:8px;padding:6px 10px;cursor:pointer;">
+      <input type="checkbox" data-wd="${i}" ${WORK_CFG.workDays.includes(i) ? 'checked' : ''}/> ${n}</label>`).join('');
+  renderOffTable(); renderHolTable(); renderAdminCalendar(); renderOptTable();
+  document.getElementById('admMsg').textContent = '';
+}
+/* HTS options - built-in are read-only, custom ones are removable */
+function renderOptTable() {
+  const tb = document.querySelector('#admOptTable tbody');
+  if (!tb) return;
+  const builtIn = [['1. Oral HTS', 15, 'Any', 'M0, M1, then 3-monthly'], ['2. CAB LA', 15, 'Any', 'M0, M1, then 2-monthly'], ['3. LEN', 16, 'Any', 'M0, then 6-monthly']];
+  let rows = builtIn.map(([n, a, s, iv]) =>
+    `<tr style="border-bottom:1px solid #f1f5f9;color:#475569;">
+      <td style="padding:6px 8px;font-weight:700;">${esc(n)} <span style="font-size:10px;color:#94a3b8;">(built-in)</span></td>
+      <td style="padding:6px 8px;">≥ ${a}</td><td style="padding:6px 8px;">${s}</td><td style="padding:6px 8px;">${iv}</td><td></td></tr>`).join('');
+  rows += (WORK_CFG.options || []).map((o, i) =>
+    `<tr style="border-bottom:1px solid #f1f5f9;">
+      <td style="padding:6px 8px;font-weight:700;">${esc(o.name)}</td>
+      <td style="padding:6px 8px;">≥ ${o.minAge || 0}</td>
+      <td style="padding:6px 8px;">${o.femaleOnly ? 'Female only' : 'Any'}</td>
+      <td style="padding:6px 8px;">Every ${o.interval || 3} month(s)</td>
+      <td style="padding:6px 8px;"><b style="cursor:pointer;color:#b91c1c;" onclick="admDelOption(${i})">✕</b></td></tr>`).join('');
+  tb.innerHTML = rows;
+}
+function admAddOption() {
+  const name = document.getElementById('admOptName').value.trim();
+  if (!name) { toast('Enter an option name', true); return; }
+  const all = ['1. Oral HTS', '2. CAB LA', '3. LEN'].concat((WORK_CFG.options || []).map(o => o.name));
+  if (all.some(n => n.toLowerCase() === name.toLowerCase())) { toast('This option already exists', true); return; }
+  WORK_CFG.options = WORK_CFG.options || [];
+  WORK_CFG.options.push({
+    name,
+    minAge: Math.max(0, Math.min(120, +document.getElementById('admOptMinAge').value || 0)),
+    femaleOnly: document.getElementById('admOptFemaleOnly').checked,
+    interval: Math.max(1, Math.min(24, +document.getElementById('admOptInterval').value || 3)),
+  });
+  document.getElementById('admOptName').value = '';
+  renderOptTable();
+  toast('Option added - click "Save settings" to persist.');
+}
+function admDelOption(i) {
+  WORK_CFG.options.splice(i, 1);
+  renderOptTable();
+  toast('Removed - click "Save settings" to persist.');
+}
+function switchHtml(on, fn) {
+  return `<label style="position:relative;display:inline-block;width:34px;height:19px;cursor:pointer;">
+    <input type="checkbox" ${on ? 'checked' : ''} onchange="${fn}" style="opacity:0;width:0;height:0;"/>
+    <span style="position:absolute;inset:0;border-radius:999px;background:${on ? '#2563eb' : '#cbd5e1'};transition:.2s;"></span>
+    <span style="position:absolute;left:${on ? '17px' : '2px'};top:2px;width:15px;height:15px;border-radius:999px;background:#fff;transition:.2s;"></span></label>`;
+}
+function admOffKindChange() {
+  const k = document.getElementById('admOffKind').value;
+  document.getElementById('admOffDates').style.display = k === 'once' ? '' : 'none';
+  document.getElementById('admOffRange').style.display = k === 'range' ? '' : 'none';
+  document.getElementById('admOffMonthly').style.display = k === 'monthly' ? '' : 'none';
+}
+function offWhen(o) {
+  if (o.kind === 'once') return o.date;
+  if (o.kind === 'range') return `${o.from} → ${o.to}`;
+  return `Days ${o.fromDay}–${o.toDay} of each month`;
+}
+function renderOffTable() {
+  const tb = document.querySelector('#admOffTable tbody');
+  const rows = (WORK_CFG.offPeriods || []).map((o, i) =>
+    `<tr style="border-bottom:1px solid #f1f5f9;">
+      <td style="padding:6px 8px;">${switchHtml(o.enabled !== false, `admToggleOff(${i})`)}</td>
+      <td style="padding:6px 8px;font-weight:700;">${esc(o.label)}</td>
+      <td style="padding:6px 8px;">${o.kind === 'once' ? 'One-off' : o.kind === 'range' ? 'Range' : 'Monthly'}</td>
+      <td style="padding:6px 8px;color:#475569;">${esc(offWhen(o))}</td>
+      <td style="padding:6px 8px;"><b style="cursor:pointer;color:#b91c1c;" onclick="admDelOff(${i})">✕</b></td></tr>`).join('');
+  tb.innerHTML = rows || '<tr><td colspan="5" style="padding:10px;color:#94a3b8;"><em>No custom closures - only public holidays and weekend rules apply.</em></td></tr>';
+}
+function admAddOff() {
+  const kind = document.getElementById('admOffKind').value;
+  const label = document.getElementById('admOffLabel').value.trim() || 'Closure';
+  const o = { label, kind, enabled: true };
+  if (kind === 'once') { o.date = document.getElementById('admOffDate').value; if (!o.date) { toast('Pick a date', true); return; } }
+  else if (kind === 'range') {
+    o.from = document.getElementById('admOffFrom').value; o.to = document.getElementById('admOffTo').value;
+    if (!o.from || !o.to) { toast('Pick both dates', true); return; }
+    if (o.to < o.from) { toast('End date must be after start date', true); return; }
+  } else {
+    o.fromDay = Math.max(1, Math.min(31, +document.getElementById('admOffFromDay').value || 1));
+    o.toDay = Math.max(o.fromDay, Math.min(31, +document.getElementById('admOffToDay').value || o.fromDay));
+  }
+  WORK_CFG.offPeriods.push(o);
+  document.getElementById('admOffLabel').value = '';
+  renderOffTable(); renderAdminCalendar();
+}
+function admToggleOff(i) { const o = WORK_CFG.offPeriods[i]; o.enabled = o.enabled === false; renderOffTable(); renderAdminCalendar(); }
+function admDelOff(i) { WORK_CFG.offPeriods.splice(i, 1); renderOffTable(); renderAdminCalendar(); }
+function renderHolTable() {
+  const tb = document.querySelector('#admHolTable tbody');
+  const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const typeColor = { National: '#0369a1', Religious: '#7c3aed', Manual: '#b45309' };
+  let rows = (WORK_CFG.holidays || []).map((h, i) =>
+    `<tr style="border-bottom:1px solid #f1f5f9;${h.enabled === false ? 'opacity:.45;' : ''}">
+      <td style="padding:6px 8px;">${switchHtml(h.enabled !== false, `admToggleHol(${i})`)}</td>
+      <td style="padding:6px 8px;font-weight:700;">${fmt(h.date)}</td>
+      <td style="padding:6px 8px;">${esc(h.name)}</td>
+      <td style="padding:6px 8px;color:#475569;">${h.day || ''}</td>
+      <td style="padding:6px 8px;"><span style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:${(typeColor[h.type] || '#64748b')}18;color:${typeColor[h.type] || '#64748b'};">${h.type}</span></td></tr>`).join('');
+  rows += (WORK_CFG.extraHolidays || []).map((h, i) =>
+    `<tr style="border-bottom:1px solid #f1f5f9;">
+      <td style="padding:6px 8px;">${switchHtml(true, `admDelExtra(${i})`)}</td>
+      <td style="padding:6px 8px;font-weight:700;">${fmt(h.date)}</td>
+      <td style="padding:6px 8px;">${esc(h.name)}</td>
+      <td style="padding:6px 8px;color:#475569;">${new Date(h.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long' })}</td>
+      <td style="padding:6px 8px;"><span style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:#b4530918;color:#b45309;">Manual</span></td></tr>`).join('');
+  tb.innerHTML = rows;
+}
+function admToggleHol(i) { const h = WORK_CFG.holidays[i]; h.enabled = h.enabled === false; renderHolTable(); renderAdminCalendar(); }
+function admAddExtra() {
+  const d = document.getElementById('admExtraDate').value, n = document.getElementById('admExtraName').value.trim();
+  if (!d) { toast('Pick a date', true); return; }
+  WORK_CFG.extraHolidays.push({ date: d, name: n || 'Holiday' });
+  document.getElementById('admExtraDate').value = document.getElementById('admExtraName').value = '';
+  renderHolTable(); renderAdminCalendar();
+}
+function admDelExtra(i) { WORK_CFG.extraHolidays.splice(i, 1); renderHolTable(); renderAdminCalendar(); }
+async function admSave() {
+  const workDays = [...document.querySelectorAll('#admWorkDays [data-wd]:checked')].map(c => +c.dataset.wd);
+  if (!workDays.length) { toast('At least one working day is required', true); return; }
+  const disabledHolidays = (WORK_CFG.holidays || []).filter(h => h.enabled === false).map(h => h.key);
+  try {
+    await api('settings', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ workDays, disabledHolidays, extraHolidays: WORK_CFG.extraHolidays, offPeriods: WORK_CFG.offPeriods, options: WORK_CFG.options || [] }) });
+    WORK_CFG.workDays = workDays;
+   
+    document.getElementById('admMsg').textContent = '✔ Settings saved - applied to all appointment date pickers.';
+    toast('Working calendar saved');
+  } catch (e) { toast(e.message, true); }
+}
+function renderAdminCalendar() {
+  const host = document.getElementById('admCalendar');
+  if (!host) return;
+  const yr = new Date().getFullYear();
+  const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  host.innerHTML = mon.map((mn, mi) => {
+    const first = new Date(yr, mi, 1);
+    const days = new Date(yr, mi + 1, 0).getDate();
+    let cells = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">';
+    ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(w => cells += `<div style="font-size:9px;font-weight:800;color:#94a3b8;text-align:center;">${w}</div>`);
+    for (let i = 0; i < first.getDay(); i++) cells += '<div></div>';
+    for (let d = 1; d <= days; d++) {
+      const ds = `${yr}-${String(mi + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const why = closedReason(ds);
+      const wd = isWorkingDay(ds);
+      cells += `<div title="${why || (wd ? 'Working day' : 'Non-working day')}" style="font-size:10px;text-align:center;padding:2px 0;border-radius:4px;font-weight:${why ? '800' : '500'};background:${why ? '#fef3c7;color:#92400e' : wd ? 'transparent;color:#334155' : '#f1f5f9;color:#94a3b8'};">${d}</div>`;
+    }
+    cells += '</div>';
+    return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#fff;"><div style="font-size:12px;font-weight:800;margin-bottom:6px;">${mn} ${yr}</div>${cells}</div>`;
+  }).join('');
+}
+
+/* ─────────────── Excel exports ─────────────── */
+function exportRegisterXlsx() {
+  const rows = filteredRegRecords();
+  const seen = new Set(); const s1 = [];
+  for (const r of [...rows].reverse()) {
+    const key = r.data?.htsUic || r.clientId || r.id;
+    if (key && seen.has(key)) continue;
+    if (key) seen.add(key);
+    s1.push(SHEET1_COLS.map(([, fn]) => fn(r) ?? ''));
+  }
+  const s2 = rows.map((r, i) => [i + 1, ...SHEET2_COLS.map(([, fn]) => fn(r) ?? '')]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([SHEET1_COLS.map(c => c[0]), ...s1]), 'General details');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['No.', ...SHEET2_COLS.map(c => c[0])], ...s2]), 'Enrollment& follow up');
+  const from = document.getElementById('regFrom').value || 'all', to = document.getElementById('regTo').value || '';
+  XLSX.writeFile(wb, `Generic-HTS-Form_${from}_to_${to || today()}.xlsx`);
+}
+function exportClientsXlsx() {
+  const wb = XLSX.utils.book_new();
+  const headers = ['No.', 'Names', 'UIC', 'Sex', 'DOB', 'Phone', 'Registered', 'Last visit', 'Outcome'];
+  const rows = state.clients.map((c, i) => [i + 1, c.name, c.uic, c.sex, c.dob, c.phone, c.registrationDate, c.lastVisit, c.outcome]);
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), 'HTS Clients');
+  XLSX.writeFile(wb, `hts_clients_${today()}.xlsx`);
+}
+function exportAppointmentsXlsx() {
+  const wb = XLSX.utils.book_new();
+  const rows = [];
+  state.records.forEach(r => { const d = r.data || {}; if (d.nextAppointmentDate) rows.push([d.nextAppointmentDate, d.htsClientName || r.clientName, d.htsUic || r.clientId, d.htsNextVisitDate || '', d.htsMonthNumber || '', d.htsClientOutcome || '']); });
+  rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['No.', 'Next RV', 'Client', 'UIC', 'Visit Date', 'Month No.', 'Outcome'], ...rows.map((r, i) => [i + 1, ...r])]), 'Appointments');
+  XLSX.writeFile(wb, `hts_appointments_${today()}.xlsx`);
+}
+
+/* ─────────────── Register New Patient (hearts360 tracker-parity panel) ─────────────── */
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+let regCodeManual = false, upidToken = 0;
+function genPatientCode() { return 'HTS-' + String(Math.floor(100000 + Math.random() * 900000)); }
+function regenCode() { document.getElementById('regCode').value = genPatientCode(); document.getElementById('regCodeState').textContent = 'Auto-generated'; regCodeManual = false; window._regExisting = null; }
+function regErr(msg) { const e = document.getElementById('regError'); e.textContent = msg || ''; e.style.display = msg ? 'block' : 'none'; }
+function regDob() {
+  const y = document.getElementById('regDobY').value, m = document.getElementById('regDobM').value, d = document.getElementById('regDobD').value;
+  return (y && m && d) ? `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}` : '';
+}
+/* Fill Year / Month / Day of Birth selects from any registry date string.
+   Accepts YYYY-MM-DD(+time), YYYY/MM/DD, DD/MM/YYYY (Rwanda day-first), MM/DD/YYYY
+   fallback, YYYY-MM, YYYY and unix timestamps. Every part is range-validated
+   (1920→this year, month 1-12, day ≤ days-in-month); invalid parts are skipped
+   rather than populated - never emit 1970-01-01 or a swapped month/day. */
+function regDobFill(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const yrNow = new Date().getFullYear();
+  let y = 0, m = 0, d = 0;
+  let mm;
+  if ((mm = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)) && +mm[2] >= 1 && +mm[2] <= 12 && +mm[3] >= 1) { y = +mm[1]; m = +mm[2]; d = +mm[3]; }
+  else if ((mm = s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})$/))) { y = +mm[1]; m = +mm[2]; d = +mm[3]; }
+  else if ((mm = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/))) {
+    if (+mm[2] >= 1 && +mm[2] <= 12) { y = +mm[3]; m = +mm[2]; d = +mm[1]; }          // DD/MM/YYYY
+    else if (+mm[1] >= 1 && +mm[1] <= 12) { y = +mm[3]; m = +mm[1]; d = +mm[2]; }   // MM/DD/YYYY
+  }
+  else if ((mm = s.match(/^(\d{4})-(\d{1,2})$/))) { y = +mm[1]; m = +mm[2]; }
+  else if ((mm = s.match(/^(\d{4})$/))) { y = +mm[1]; }
+  else if (/^\d{10,13}$/.test(s)) { const dt = new Date(+String(s).slice(0, 10) * 1000); if (!isNaN(dt)) { y = dt.getFullYear(); m = dt.getMonth() + 1; d = dt.getDate(); } }
+  const dim = (yy, mo) => new Date(yy, mo, 0).getDate();
+  if (y && (y < 1920 || y > yrNow)) { y = 0; m = 0; d = 0; }
+  if (m && (m < 1 || m > 12)) { m = 0; d = 0; }
+  if (d && y && m && d > dim(y, m)) d = 0;
+  if (d && !m) d = 0;
+  const yEl = document.getElementById('regDobY'), mEl = document.getElementById('regDobM'), dEl = document.getElementById('regDobD');
+  if (yEl && y && [...yEl.options].some(o => o.value === String(y) || o.text === String(y))) yEl.value = String(y);
+  if (mEl && m) mEl.value = String(m);
+  if (dEl && d) dEl.value = String(d);
+  return y ? `${y}${m ? '-' + String(m).padStart(2, '0') : ''}${d ? '-' + String(d).padStart(2, '0') : ''}` : '';
+}
+function regReq() {
+  const checks = [
+    document.getElementById('regNida').value.trim() !== '' || document.querySelector('#regIdDoc input:checked')?.value === 'other',
+    document.getElementById('regFirst').value.trim() !== '',
+    document.getElementById('regLast').value.trim() !== '',
+    document.querySelector('#regIdDoc input:checked, [name="regsex"]:checked') !== null,
+    regDob() !== '',
+    document.getElementById('regDistrict').value !== '',
+    document.getElementById('regSector').value !== '',
+    document.getElementById('regCell').value !== '',
+  ];
+  const done = checks.filter(Boolean).length;
+  const p = document.getElementById('regProgress');
+  document.getElementById('regProgressText').textContent = `${done} of ${checks.length} required completed`;
+  p.classList.toggle('ok', done === checks.length);
+  return done === checks.length;
+}
+function regToggleSearch() {
+  const p = document.getElementById('regSearchPane');
+  const on = p.style.display !== 'none';
+  p.style.display = on ? 'none' : 'block';
+  document.getElementById('regSearchToggle').textContent = on ? '🔍 Search instead' : '✎ Register instead';
+  if (!on) document.getElementById('regSearchBox').focus();
+}
+let regSearchT;
+function regSearchType() {
+  clearTimeout(regSearchT);
+  regSearchT = setTimeout(async () => {
+    const q = document.getElementById('regSearchBox').value.trim();
+    const box = document.getElementById('regSearchResults');
+    if (q.length < 2) { box.style.display = 'none'; return; }
+    try {
+      const j = await api('patients-search&q=' + encodeURIComponent(q));
+      const rows = (j.data && j.data.rows) || j.rows || j.worklist || j.data || [];
+      box.innerHTML = rows.length ? rows.map(r => `<div class="reg-search-item" style="padding:8px 12px;border-bottom:1px solid #f1f5f9;cursor:pointer;" onclick='regPick(${JSON.stringify(r).replaceAll("'", "&#39;")})'><b>${esc(r.full_name || r.client_name || r.patient_name || '')}</b> <small style="color:#64748b;">${esc(r.patient_code || r.uic || '')} ${esc(r.phone || '')}</small></div>`).join('') : '<div style="padding:10px;color:#94a3b8;font-size:12px;">No match - continue registration below.</div>';
+      box.style.display = 'block';
+    } catch (e) { box.innerHTML = '<div style="padding:10px;color:#94a3b8;font-size:12px;">Search unavailable.</div>'; box.style.display = 'block'; }
+  }, 350);
+}
+function regPick(r) {
+  const full = r.full_name || r.client_name || r.patient_name || '';
+  const parts = full.split(/\s+/);
+  document.getElementById('regFirst').value = parts[0] || '';
+  document.getElementById('regLast').value = parts.slice(1).join(' ');
+  document.getElementById('regPhone').value = r.phone || r.tel || '';
+  // Existing Medisoft client - backfill identifiers so UPID/NIDA are never left empty
+  const nid = r.national_id || r.nida || '';
+  if (nid) {
+    document.getElementById('regNida').value = nid;
+    if (!document.getElementById('regUpid').value) document.getElementById('regUpid').value = r.upid || '';
+    if (nid.replace(/\D/g, '').length >= 15) {
+      document.getElementById('regUpidState').textContent = 'Existing client - fetching registry UPID…';
+      regNidaLookup();
+    }
+  } else if (r.upid && !document.getElementById('regUpid').value) {
+    document.getElementById('regUpid').value = r.upid;
+  }
+  // DOB - patients.age stores the birth date
+  const dob = regDobFill(r.date_of_birth || r.dob || r.age || '');
+  const sex = String(r.sex || r.gender || '').toUpperCase();
+  if (sex.startsWith('M') || sex === '1') { const rb = document.querySelector('[name="regsex"][value="Male"]'); if (rb) rb.checked = true; }
+  else if (sex.startsWith('F') || sex === '2') { const rb = document.querySelector('[name="regsex"][value="Female"]'); if (rb) rb.checked = true; }
+  // Patient code / MRN = the Medisoft client id (patients.patient_id)
+  const mid = parseInt(r.patient_id || r.client_id || r.medisoft_id || r.id || 0, 10);
+  if (mid > 0) {
+    document.getElementById('regCode').value = mid;
+    document.getElementById('regCodeState').textContent = 'Existing Medisoft client ID';
+    window._regExisting = { mpid: mid, name: full };
+  } else { window._regExisting = null; }
+  document.getElementById('regSearchPane').style.display = 'none';
+  document.getElementById('regSearchToggle').textContent = '🔍 Search instead';
+  const ageOk = !dob || Math.floor((Date.now() - Date.parse(dob)) / 31557600000) >= 15;
+  if (mid > 0 && ageOk) {
+    regErr('✔ Existing Medisoft client (ID ' + mid + ') - Save sends them to the Worklist, no new identifier is created.');
+  } else if (mid > 0 && !ageOk) {
+    regErr('⚠ Existing client is under 15 - not eligible for the HTS programme.');
+  } else {
+    regErr('Existing patient preloaded - verify the fields then Save to post to the worklist.');
+  }
+  regReq();
+}
+function regIdDocChange() {
+  const t = document.querySelector('#regIdDoc input:checked').value;
+  const btn = document.getElementById('regNidaBtn');
+  btn.disabled = false;
+  btn.textContent = t === 'national_id' ? 'NIDA' : (t === 'passport' ? 'Lookup' : 'Generate');
+  const lbl = document.getElementById('regNidaLabel');
+  if (lbl) lbl.innerHTML = (t === 'national_id' ? 'National ID (16 digits)' : t === 'passport' ? 'Passport number' : 'Document number (optional)') + (t === 'other' ? '' : ' <span class="required">*</span>');
+  const nidaEl = document.getElementById('regNida');
+  nidaEl.placeholder = t === 'national_id' ? '1XXXXXXXXXXXXXXX' : (t === 'passport' ? 'Passport number' : 'Document number');
+  nidaEl.inputMode = t === 'national_id' ? 'numeric' : 'text';
+  nidaEl.required = t !== 'other';
+  if (t === 'national_id' && /^(TP\d{6,}|TMP-)/.test(document.getElementById('regUpid').value)) {
+    document.getElementById('regUpid').value = ''; document.getElementById('regUpidState').textContent = '';
+  }
+  regReq();
+}
+/* Rwanda NIDA (16 digits): [status][YYYY birth year][sex: 8=male / 7=female][serial…]
+   Birth year + sex are encoded in the number itself - fill them immediately,
+   the registry's full date of birth still overrides the year when it returns one. */
+function regNidaDerive() {
+  const t = document.querySelector('#regIdDoc input:checked')?.value || 'national_id';
+  if (t !== 'national_id') return;
+  const nid = (document.getElementById('regNida').value || '').replace(/\D/g, '');
+  if (nid.length !== 16) return;
+  const y = nid.slice(1, 5), sx = nid[5];
+  const yEl = document.getElementById('regDobY');
+  if (yEl && !yEl.value && +y >= 1920 && +y <= new Date().getFullYear()) yEl.value = y;
+  if (!document.querySelector('[name="regsex"]:checked')) {
+    const rb = document.querySelector(`[name="regsex"][value="${sx === '8' ? 'Male' : sx === '7' ? 'Female' : ''}"]`);
+    if (rb) rb.checked = true;
+  }
+}
+function regNidaTyped() {
+  const t = document.querySelector('#regIdDoc input:checked')?.value || 'national_id';
+  if (t === 'national_id') {
+    const v = document.getElementById('regNida').value.replace(/\D/g, '');
+    if (v.length === 16) { regNidaDerive(); regNidaLookup(); }
+    else document.getElementById('regUpidState').textContent = '';
+  }
+}
+// Citizen photo from the National ID Registry (base64) - like Medisoft registration
+function regCitizenPhoto(b64) {
+  const w = document.getElementById('regCitizenPhoto');
+  const img = document.getElementById('regCitizenPhotoImg');
+  if (!w || !img) return;
+  b64 = String(b64 || '').trim();
+  if (!b64) { w.style.display = 'none'; img.removeAttribute('src'); return; }
+  img.src = b64.startsWith('data:') ? b64 : ('data:image/jpeg;base64,' + b64);
+  w.style.display = '';
+}
+async function regNidaLookup() {
+  const docType = document.querySelector('#regIdDoc input:checked')?.value || 'national_id';
+  const hieType = { national_id: 'NID', passport: 'PASSPORT', other: 'TEMPID' }[docType] || 'NID';
+  const raw = document.getElementById('regNida').value.trim();
+  const docNum = docType === 'national_id' ? raw.replace(/\D/g, '') : raw;
+  if (docType === 'national_id' && docNum.length < 15) { regErr('Enter a complete 15/16-digit National ID.'); return; }
+  if (docType !== 'national_id' && docType !== 'other' && !docNum) { regErr('Enter the document number first.'); return; }
+  const token = ++upidToken;
+  regNidaDerive();
+  regCitizenPhoto('');
+  document.getElementById('regUpidState').textContent = docType === 'other' ? 'Generating UPID…' : 'Checking registry…';
+  try {
+    const j = await api('upid-gen&document_number=' + encodeURIComponent(docNum) + '&document_type=' + encodeURIComponent(hieType));
+    if (token !== upidToken) return;
+    const d = j.citizen || {};
+    regCitizenPhoto(d.photo || '');
+    document.getElementById('regUpid').value = j.upid || '';
+    document.getElementById('regUpidState').textContent = j.source === 'registry'
+      ? 'From registry' : 'Temporary UPID (registry not found)';
+    document.getElementById('regUpidBadgeVal').textContent = j.source === 'registry' ? 'Registry' : 'temp';
+    if (d.surname || d.post_names || d.full_name || d.surName || d.postNames) {
+      const ln = d.surname || d.surName || d.family_name || '', fn = d.post_names || d.postNames || d.first_name || '';
+      if (!fn && !ln && d.full_name) { const p = d.full_name.split(/\s+/); document.getElementById('regFirst').value = p[0] || ''; document.getElementById('regLast').value = p.slice(1).join(' '); }
+      else { if (fn) document.getElementById('regFirst').value = fn; if (ln) document.getElementById('regLast').value = ln; }
+      regErr('');
+    } else if (j.source === 'temp') {
+      regErr(j.lookupError
+        ? 'Registry lookup: ' + j.lookupError + ' - a temporary Medisoft UPID was generated.'
+        : 'Not found in the registry - a temporary Medisoft UPID was generated.');
+    }
+    // Sex + date of birth from the registry (filled independently of names)
+    const g = String(d.sex || d.gender || '').trim().toLowerCase();
+    if (/^m/.test(g)) { const r = document.querySelector('input[name="regsex"][value="Male"]'); if (r) r.checked = true; }
+    else if (/^f/.test(g)) { const r = document.querySelector('input[name="regsex"][value="Female"]'); if (r) r.checked = true; }
+    regDobFill(d.date_of_birth || d.dateOfBirth || d.dob || d.birthDate || '');
+  } catch (e) { document.getElementById('regUpidState').textContent = 'Lookup unavailable'; }
+  regReq();
+}
+const DISTRICT_PROVINCE = { Gasabo: 'Kigali City', Kicukiro: 'Kigali City', Nyarugenge: 'Kigali City' };
+function locRows(j) {
+  const list = j.items || j.data || j.districts || j.sectors || j.cells || j.villages || j;
+  return (Array.isArray(list) ? list : []).map(x => ({ id: x.id ?? x.district_id ?? x.sector_id ?? x.cell_id ?? x.village_id ?? x, name: x.name ?? x.district ?? x.sector ?? x.cell ?? x.village ?? x, province: x.province || '' })).filter(x => x.name);
+}
+async function loadLocations() {
+  const d = document.getElementById('regDistrict');
+  if (d.dataset.loaded) return;
+  try {
+    const rows = locRows(await api('locations&level=districts'));
+    window._regDistrictRows = rows; // province per district - auto-fills Province
+    d.innerHTML = '<option value="">Select district</option>' + rows.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+    if (!rows.length) throw 0;
+    d.dataset.loaded = '1';
+  } catch (e) {
+    d.innerHTML += ['Gasabo','Kicukiro','Nyarugenge'].map(n => `<option>${n}</option>`).join('');
+  }
+}
+const locName = (id) => { const s = document.getElementById(id); return s.options[s.selectedIndex]?.text || ''; };
+async function locFill(level, parentParam, parentId, sel, empty) {
+  const el = document.getElementById(sel);
+  el.innerHTML = `<option value="">${empty}</option>`;
+  if (!parentId || isNaN(+parentId)) return;
+  try {
+    const rows = locRows(await api(`locations&level=${level}&${parentParam}=${parentId}`));
+    el.innerHTML = `<option value="">Select ${level.replace(/s$/, '')}</option>` + rows.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  } catch (e) { /* leave empty */ }
+}
+function regDistrictChange() {
+  const id = document.getElementById('regDistrict').value;
+  const row = (window._regDistrictRows || []).find(r => String(r.id) === String(id));
+  const prov = (row?.province || DISTRICT_PROVINCE[locName('regDistrict')] || '');
+  document.getElementById('regProvince').value = /^kigali$/i.test(prov) ? 'Kigali City' : (prov || '-');
+  locFill('sectors', 'district_id', id, 'regSector', '- select district first -');
+  ['regCell','regVillage'].forEach(i => document.getElementById(i).innerHTML = '<option value="">- select sector first -</option>');
+  regReq();
+}
+function regSectorChange() { locFill('cells', 'sector_id', document.getElementById('regSector').value, 'regCell', '- select sector first -'); document.getElementById('regVillage').innerHTML = '<option value="">- select cell first -</option>'; regReq(); }
+function regCellChange() { locFill('villages', 'cell_id', document.getElementById('regCell').value, 'regVillage', '- select cell first -'); regReq(); }
+function regDobSet() { regReq(); }
+async function loadFacilities() {
+  const sel = document.getElementById('regFacility');
+  if (sel.dataset.loaded) return;
+  try {
+    const j = await api('facilities');
+    sel.innerHTML = '<option value="">Select facility</option>' + (j.facilities || []).map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+    sel.dataset.loaded = '1';
+  } catch (e) { /* keep default */ }
+}
+function openRegisterModal() {
+  document.getElementById('regModal').classList.add('open');
+  regSuccessHide();
+  window._regExisting = null;
+  regCitizenPhoto('');
+  regErr(''); regReq(); loadFacilities(); loadLocations();
+  if (!document.getElementById('regCode').value) regenCode();
+  if (!document.getElementById('regEnrollDate').value) document.getElementById('regEnrollDate').value = today();
+}
+function closeRegisterModal() { document.getElementById('regModal').classList.remove('open'); }
+/* Disability radios: Yes reveals the multi-select types; 'Autres' reveals the specify input */
+function regDisabilityChange() {
+  const yes = document.querySelector('[name="regdisability"]:checked')?.value === 'Yes';
+  const box = document.getElementById('regDisabilityTypes');
+  if (box) box.style.display = yes ? '' : 'none';
+  const oth = document.querySelector('.regdistype[value="Autres/Other"]');
+  const inp = document.getElementById('regDisabilityOther');
+  if (inp) inp.style.display = (yes && oth && oth.checked) ? '' : 'none';
+}
+/* Serialize the registration disability answer for the payload */
+function regDisability() {
+  const yes = document.querySelector('[name="regdisability"]:checked')?.value === 'Yes';
+  if (!yes) return 'No';
+  const types = [...document.querySelectorAll('.regdistype:checked')].map(i => i.value);
+  const spec = (document.getElementById('regDisabilityOther')?.value || '').trim();
+  const oi = types.findIndex(t => /Autres|Other/i.test(t));
+  if (oi >= 0 && spec) types[oi] = 'Autres/Other - ' + spec;
+  return types.length ? 'Yes: ' + types.join('; ') : 'Yes';
+}
+async function saveClient(ev) {
+  if (ev) ev.preventDefault();
+  if (!regReq()) { regErr('Please complete all required fields (marked *).'); return false; }
+  // HTS is for clients ≥ 15 years old (national guideline)
+  const dobV = regDob();
+  if (dobV && Math.floor((Date.now() - Date.parse(dobV)) / 31557600000) < 15) {
+    regErr('Client is under 15 years old - not eligible for the HTS programme.'); return false;
+  }
+  regErr('');
+  const sex = document.querySelector('[name="regsex"]:checked')?.value || '';
+  const first = document.getElementById('regFirst').value.trim(), last = document.getElementById('regLast').value.trim();
+  try {
+    // Existing Medisoft client → send to the worklist only; no new identifier is created
+    // (guarded: still valid only while regCode carries that Medisoft id)
+    if (window._regExisting && window._regExisting.mpid
+        && String(document.getElementById('regCode').value.trim()) === String(window._regExisting.mpid)) {
+      const j = await api('worklist/add', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId: window._regExisting.mpid, name: `${first} ${last}`.trim(),
+          nida: document.getElementById('regNida').value.trim(), upid: document.getElementById('regUpid').value.trim(),
+          sex, dob: regDob(), phone: document.getElementById('regPhone').value, disability: regDisability() }) });
+      window._lastRegClient = { name: window._regExisting.name || `${first} ${last}`.trim(), mrn: String(window._regExisting.mpid),
+        medisoftId: window._regExisting.mpid, upid: document.getElementById('regUpid').value.trim(), sex, dob: regDob(), phone: document.getElementById('regPhone').value,
+        nida: document.getElementById('regNida').value, district: locName('regDistrict'), sector: locName('regSector'),
+        cell: locName('regCell'), village: locName('regVillage'), registrationDate: document.getElementById('regEnrollDate').value };
+      document.getElementById('regSuccessTitle').textContent = 'Existing client found';
+      document.getElementById('regSuccessName').textContent = window._lastRegClient.name;
+      document.getElementById('regSuccessMrn').textContent = window._regExisting.mpid;
+      document.getElementById('regSuccessSub').textContent = j.already
+        ? `Already on today's worklist - ticket #${j.ticket}.`
+        : `Sent to today's HTS worklist - ticket #${j.ticket}. No new identifier created.`;
+      document.getElementById('regForm').style.display = 'none';
+      document.getElementById('regSuccess').style.display = 'block';
+      document.getElementById('regForm').reset();
+      regDisabilityChange();
+      document.getElementById('regCode').value = ''; document.getElementById('regUpid').value = '';
+      window._regExisting = null;
+      await loadClients(); loadWorklist();
+      return false;
+    }
+    const j = await api('register-client', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: `${first} ${last}`.trim(), firstName: first, lastName: last,
+        patientCode: document.getElementById('regCode').value.trim(),
+        upid: document.getElementById('regUpid').value.trim(),
+        sex, dob: regDob(), phone: document.getElementById('regPhone').value,
+        nationalId: document.getElementById('regNida').value,
+        idDocType: document.querySelector('#regIdDoc input:checked').value,
+        country: document.getElementById('regCountry').value,
+        nationality: document.getElementById('regNationality').value,
+        facilityId: document.getElementById('regFacility').value,
+        province: document.getElementById('regProvince').value,
+        district: locName('regDistrict'),
+        sector: locName('regSector'),
+        cell: locName('regCell'),
+        village: locName('regVillage'),
+        adminDistrictId: document.getElementById('regDistrict').value,
+        adminSectorId: document.getElementById('regSector').value,
+        adminCellId: document.getElementById('regCell').value,
+        adminVillageId: document.getElementById('regVillage').value,
+        enrollmentDate: document.getElementById('regEnrollDate').value,
+        disability: regDisability(),
+        careStatus: document.getElementById('regCareStatus').value,
+        provider: document.getElementById('regProvider').value,
+        nextAppointmentDate: document.getElementById('regNextAppt').value,
+      })
+    });
+    const mrn = j.medisoftPatientId ? String(j.medisoftPatientId) : (j.patientCode || '');
+    document.getElementById('regCode').value = mrn;
+    document.getElementById('regCodeState').textContent = j.medisoftPatientId ? 'Medisoft client ID' : 'Auto-generated';
+    // Show the Medisoft client ID on a success screen inside the modal
+    window._lastRegClient = {
+      name: `${first} ${last}`.trim(), mrn, medisoftId: j.medisoftPatientId || '',
+      upid: j.upid || document.getElementById('regUpid').value.trim(),
+      sex, dob: regDob(), phone: document.getElementById('regPhone').value,
+      nida: j.nida || document.getElementById('regNida').value,
+      district: locName('regDistrict'), sector: locName('regSector'),
+      cell: locName('regCell'), village: locName('regVillage'),
+      registrationDate: document.getElementById('regEnrollDate').value,
+    };
+    document.getElementById('regSuccessTitle').textContent = j.existing ? 'Existing client found' : 'Client registered';
+    document.getElementById('regSuccessName').textContent = window._lastRegClient.name;
+    document.getElementById('regSuccessMrn').textContent = mrn || '-';
+    document.getElementById('regSuccessSub').textContent = j.worklistTicket ? 'Posted to today\u2019s HTS worklist.' : 'Registration complete.';
+    document.getElementById('regForm').style.display = 'none';
+    document.getElementById('regSuccess').style.display = 'block';
+    document.getElementById('regForm').reset();
+    regDisabilityChange();
+    document.getElementById('regCode').value = ''; document.getElementById('regUpid').value = '';
+    window._regExisting = null;
+    await loadClients(); loadWorklist();
+  } catch (e) { regErr(e.message); }
+  return false;
+}
+function regSuccessHide() {
+  document.getElementById('regSuccess').style.display = 'none';
+  document.getElementById('regForm').style.display = '';
+}
+function regSuccessAnother() { regSuccessHide(); openRegisterModal(); }
+async function regSuccessVisit() {
+  const c = window._lastRegClient || {};
+  regSuccessHide();
+  closeRegisterModal();
+  showPage('visit');
+  await loadClients();
+  // Resolve the just-registered client (full record with sex/dob/phone/address)
+  let found = c.medisoftId ? state.clients.find(x => String(x.medisoftId) === String(c.medisoftId)) : null;
+  if (!found && c.upid) { found = state.clients.find(x => x.uic === c.upid || x.upid === c.upid); }
+  if (!found && c.name) { found = state.clients.find(x => x.name === c.name); }
+  if (found) { pickVisitClient(found.key); return; }
+  // Fallback: seed a client row from the registration fields (Part 1 needs this data regardless of medisoftId)
+  const key = c.medisoftId ? 'MS-' + c.medisoftId : (c.upid || c.name);
+  if (key) {
+    state.clients.push({ key, uic: c.upid || key, name: c.name, sex: (c.sex || '').slice(0, 1).toUpperCase(), dob: c.dob || '', phone: c.phone || '',
+      medisoftId: c.medisoftId || '', district: c.district || '', sector: c.sector || '', cell: c.cell || '', village: c.village || '',
+      registrationDate: c.registrationDate || today(), nida: c.nida || '' });
+    pickVisitClient(key);
+  }
+}
+/* ─────────────── Pharmacy (dispense + store requisition - like medisoft pharmacy) ─────────────── */
+let pharmCurView = 'dispense', pharmVisits = [], pharmSelKey = null;
+function pharmView(v) { pharmCurView = v; renderPharm(); }
+function loadPharm() {
+  document.getElementById('pharmDay').value = document.getElementById('pharmDay').value || today();
+  renderPharm();
+}
+async function renderPharm() {
+  document.querySelectorAll('[data-pharmview]').forEach(b => {
+    const on = b.dataset.pharmview === pharmCurView;
+    b.classList.toggle('btn-primary', on); b.classList.toggle('btn-secondary', !on);
+  });
+  const host = document.getElementById('pharmBody');
+  const date = document.getElementById('pharmDay').value || today();
+  if (pharmCurView === 'dispense') { await pharmDispense(host, date); return; }
+  // 'prescribe' moved to the HTS Visit → Follow-up & outcome tab (rxModal)
+  if (pharmCurView === 'request') { await pharmRequest(host); return; }
+  if (pharmCurView === 'reports') { await pharmReports(host); return; }
+  await pharmPending(host);
+}
+/* Dispense: queue of patients with med orders → confirm dispensing (like dispense.php) */
+async function pharmDispense(host, date) {
+  try {
+    const j = await api(`pharm-queue&date=${date}`);
+    pharmVisits = j.visits || [];
+    if (!pharmVisits.length) { host.innerHTML = '<div class="empty-state">No med orders for this day.</div>'; return; }
+    host.innerHTML = `<div style="display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start;">
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+        ${pharmVisits.map(v => { const k = v.clientId + '|' + date; const open = v.rows.filter(r => r.done !== 2).length;
+          return `<div onclick="pharmSelKey='${k}';renderPharm()" style="padding:10px 12px;border-bottom:1px solid #f1f5f9;cursor:pointer;${pharmSelKey === k ? 'background:#eff6ff;border-left:3px solid #2563eb;' : ''}">
+            <b style="font-size:13px;">${esc(v.patient)}</b><div style="font-size:11px;color:#64748b;">${v.clientId} · ${v.rows.length} med${v.rows.length > 1 ? 's' : ''}${open ? '' : ' · dispensed'}</div></div>`; }).join('')}</div>
+      <div id="pharmVisit" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;">
+        <div class="empty-state">Pick a patient to dispense.</div></div></div>`;
+    if (pharmSelKey) pharmVisitRender(date);
+  } catch (e) { host.innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
+}
+function pharmVisitRender(date) {
+  const v = pharmVisits.find(x => x.clientId + '|' + date === pharmSelKey);
+  if (!v) return;
+  const open = v.rows.filter(r => r.done !== 2);
+  document.getElementById('pharmVisit').innerHTML = `
+    <div style="font-size:15px;font-weight:900;margin-bottom:10px;">${esc(v.patient)} - ${date}</div>
+    ${open.length ? `<table class="data-table"><thead><tr><th>Medicine</th><th>Prescribed</th><th>Given</th><th>Price</th></tr></thead><tbody>
+      ${open.map(r => `<tr><td><b>${esc(r.drug)}</b></td><td>${r.qty}</td>
+        <td><input type="number" min="0" max="${r.qty}" value="${r.qty}" data-give="${r.orderId}" style="width:80px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;"/></td>
+        <td>${r.price}</td></tr>`).join('')}</tbody></table>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="pharmConfirm('${v.clientId}','${date}')">✓ Confirm dispensing</button>`
+    : '<div class="empty-state">All medicines dispensed.</div>'}
+    ${v.rows.some(r => r.done === 2) ? `<div style="font-size:11px;color:#64748b;margin-top:10px;">Dispensed: ${v.rows.filter(r => r.done === 2).map(r => esc(r.drug)).join(', ')}</div>` : ''}`;
+}
+async function pharmConfirm(clientId, date) {
+  const lines = [...document.querySelectorAll('#pharmVisit [data-give]')].map(el => ({ orderId: parseInt(el.dataset.give, 10), qty: parseInt(el.value || '0', 10) }));
+  try {
+    await api('pharm-dispense', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId, date, lines }) });
+    toast('Dispensed'); await renderPharm();
+  } catch (e) { toast(e.message, true); }
+}
+/* Prescribe: pick client + products → orders type=med (to the pharmacy queue)
+   Now a small modal on the Follow-up & outcome tab (rxModal). */
+let pharmRxClient = null, pharmRxItems = [];
+function openRxModal() {
+  document.getElementById('rxModal').style.display = 'flex';
+  pharmRxItems = [];
+  const c = currentVisitClient();
+  pharmRxClient = c ? { name: c.name, id: c.medisoftId || '', uic: c.uic } : null;
+  document.getElementById('pharmClientSel').textContent = c ? '✓ ' + c.name : '';
+  document.getElementById('pharmClientBox').value = c ? c.name : '';
+  document.getElementById('pharmClientRes').innerHTML = '';
+  document.getElementById('pharmProdRes').innerHTML = '';
+  pharmRxRender();
+  document.getElementById('pharmProdBox').focus();
+}
+let pharmClientT, pharmProdT;
+function pharmClientType(q) {
+  clearTimeout(pharmClientT);
+  pharmClientT = setTimeout(async () => {
+    if (!state.clients.length) await loadClients();
+    const list = state.clients.filter(c => (c.name + ' ' + c.uic + ' ' + (c.medisoftId || '')).toLowerCase().includes(q.toLowerCase())).slice(0, 8);
+    window._pharmClients = {};
+    document.getElementById('pharmClientRes').innerHTML = q.length > 1 ? list.map(c => {
+      window._pharmClients[c.key] = c;
+      return `<div style="padding:6px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:12.5px;" onmousedown="pharmPickClient('${c.key.replaceAll("'", '')}')"><b>${esc(c.name)}</b> <small>${esc(c.medisoftId || c.uic)}</small></div>`;
+    }).join('') : '';
+  }, 250);
+}
+function pharmPickClient(key) {
+  const c = (window._pharmClients || {})[key]; if (!c) return;
+  pharmRxClient = { name: c.name, id: c.medisoftId || '', uic: c.uic };
+  document.getElementById('pharmClientSel').textContent = '✓ ' + c.name;
+  document.getElementById('pharmClientRes').innerHTML = '';
+}
+function pharmProdType(q) {
+  clearTimeout(pharmProdT);
+  pharmProdT = setTimeout(async () => {
+    if (q.trim().length < 2) { document.getElementById('pharmProdRes').innerHTML = ''; return; }
+    try {
+      const j = await api('pharm-products&q=' + encodeURIComponent(q.trim()));
+      document.getElementById('pharmProdRes').innerHTML = (j.products || []).map(p =>
+        `<div style="padding:6px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:12.5px;" onclick='pharmRxItems.push({product:${p.id},name:${JSON.stringify(p.name)},qty:1});pharmRxRender();document.getElementById("pharmProdRes").innerHTML="";document.getElementById("pharmProdBox").value="";'>
+          <b>${esc(p.name)}</b> <small style="color:#64748b;">counter ${p.qtty}${p.store !== null ? ' · store ' + p.store : ''}</small></div>`).join('');
+    } catch (e) {}
+  }, 300);
+}
+function pharmRxRender() {
+  const el = document.getElementById('pharmRxList');
+  if (el) el.innerHTML = pharmRxItems.length ? `<table class="data-table" style="margin:10px 0;"><thead><tr><th>Medicine</th><th>Qty</th><th>Dose / fois·jour</th><th>Duration / jours</th><th></th></tr></thead><tbody>${pharmRxItems.map((p, i) =>
+    `<tr><td><b>${esc(p.name)}</b></td>
+      <td><input type="number" min="1" value="${p.qty}" onchange="pharmRxItems[${i}].qty=+this.value" style="width:64px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;"/></td>
+      <td><input placeholder="1cp × 3" value="${esc(p.dose || '')}" onchange="pharmRxItems[${i}].dose=this.value" style="width:90px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;"/></td>
+      <td><input placeholder="90" value="${esc(p.duration || '')}" onchange="pharmRxItems[${i}].duration=this.value" style="width:70px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:7px;"/></td>
+      <td><b style="color:#be123c;cursor:pointer;" onclick="pharmRxItems.splice(${i},1);pharmRxRender();">×</b></td></tr>`).join('')}</tbody></table>` : '';
+}
+async function pharmSendRx(date) {
+  if (!pharmRxClient) { toast('Pick a client first', true); return; }
+  if (!pharmRxItems.length) { toast('Add at least one medicine', true); return; }
+  try {
+    const j = await api('pharm-prescribe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId: pharmRxClient.id || 0, clientName: pharmRxClient.name, nida: pharmRxClient.uic, date, items: pharmRxItems }) });
+    toast(`${j.prescribed} medicine(s) sent to the pharmacy queue`);
+    pharmRxItems = []; pharmRxClient = null;
+    const sel = document.getElementById('pharmClientSel'); if (sel) sel.textContent = '';
+    const m = document.getElementById('rxModal'); if (m) m.style.display = 'none';
+  } catch (e) { toast(e.message, true); }
+}
+/* Store requisition - request meds from the main pharmacy/store (req + req_code) */
+let pharmReq = null;
+async function pharmRequest(host) {
+  try {
+    const j = await api('pharm-req&action=current');
+    pharmReq = j;
+    const r = j.req || {};
+    const locked = r.sent;
+    host.innerHTML = `<div style="max-width:780px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div><b style="font-size:15px;">Requisition #${esc(String(r.req_number || '-'))}</b>
+          <span style="font-size:12px;color:#64748b;margin-left:8px;">${r.sent ? '✓ sent to store - awaiting confirmation' : 'Draft - not sent'}</span></div>
+        ${!locked ? `<button class="btn btn-primary" onclick="pharmReqSend(${r.req_number})">Send to main store →</button>` : ''}</div>
+      ${!locked ? `<div style="display:flex;gap:8px;margin-bottom:10px;position:relative;">
+        <div style="flex:1;position:relative;"><input id="pharmReqProd" placeholder="Search medicine…" oninput="pharmReqProdType(this.value)" autocomplete="off" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"/>
+          <div id="pharmReqProdRes" style="position:absolute;top:100%;left:0;right:0;z-index:30;background:#fff;border:1px solid #e2e8f0;border-radius:0 0 8px 8px;max-height:200px;overflow:auto;display:none;"></div></div>
+        <input id="pharmReqQty" type="number" min="1" placeholder="Qty" style="width:90px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"/>
+        <button class="btn btn-secondary" onclick="pharmReqAdd(${r.req_number})">+ Add line</button></div>` : ''}
+      <table class="data-table"><thead><tr><th>Medicine</th><th>Counter qty</th><th>Ordered</th><th>${locked ? '' : ''}</th></tr></thead><tbody>
+        ${(j.lines || []).map(l => `<tr><td><b>${esc(l.description || 'Product #' + l.prod_id)}</b></td><td>${l.counter_qty ?? l.prev_qtty}</td>
+          <td>${locked ? l.order_qtty : `<input type="number" min="0" value="${l.order_qtty}" onchange="pharmReqUpdate(${r.req_number},${l.prod_id},+this.value)" style="width:80px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:7px;"/>`}</td>
+          <td>${!locked ? `<b style="color:#be123c;cursor:pointer;" onclick="pharmReqDel(${r.req_number},${l.prod_id})">×</b>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="empty-state">No lines - search & add medicines to request from the store.</td></tr>'}</tbody></table></div>`;
+    window._pharmReqProd = null;
+  } catch (e) { host.innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
+}
+let pharmReqProdT;
+function pharmReqProdType(q) {
+  clearTimeout(pharmReqProdT);
+  const res = document.getElementById('pharmReqProdRes');
+  pharmReqProdT = setTimeout(async () => {
+    if (q.trim().length < 2) { res.style.display = 'none'; return; }
+    try {
+      const j = await api('pharm-products&q=' + encodeURIComponent(q.trim()));
+      window._pharmReqProds = {};
+      res.innerHTML = (j.products || []).map(p => {
+        window._pharmReqProds[p.id] = p.name;
+        return `<div style="padding:7px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:12.5px;" onmousedown="pharmReqPick(${p.id})">
+          <b>${esc(p.name)}</b> <small style="color:#64748b;">counter ${p.qtty}${p.store !== null ? ' · store ' + p.store : ''}</small></div>`;
+      }).join('');
+      res.style.display = 'block';
+    } catch (e) {}
+  }, 300);
+}
+function pharmReqPick(id) {
+  window._pharmReqProd = id;
+  document.getElementById('pharmReqProd').value = (window._pharmReqProds || {})[id] || String(id);
+  document.getElementById('pharmReqProdRes').style.display = 'none';
+  document.getElementById('pharmReqQty').focus();
+}
+async function pharmReqAdd(num) {
+  const qty = parseInt(document.getElementById('pharmReqQty').value || '0', 10);
+  const pid = window._pharmReqProd || parseInt(document.getElementById('pharmReqProd').value.replace(/\D/g, ''), 10);
+  if (!pid || !qty) { toast('Pick a medicine and enter a quantity', true); return; }
+  try { await api('pharm-req', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', req_number: num, product: pid, qtty: qty }) }); window._pharmReqProd = null; renderPharm(); }
+  catch (e) { toast(e.message, true); }
+}
+async function pharmReqDel(num, prod) { try { await api('pharm-req', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'remove', req_number: num, product: prod }) }); renderPharm(); } catch (e) { toast(e.message, true); } }
+async function pharmReqUpdate(num, prod, qty) { try { await api('pharm-req', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update', req_number: num, product: prod, qtty: qty }) }); } catch (e) { toast(e.message, true); } }
+async function pharmReqSend(num) { if (!confirm('Send requisition #' + num + ' to the main store?')) return; try { await api('pharm-req', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'send', req_number: num }) }); toast('Sent to the store'); renderPharm(); } catch (e) { toast(e.message, true); } }
+async function pharmPending(host) {
+  try {
+    const j = await api('pharm-req&action=pending');
+    host.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr><th>Requisition</th><th>Date</th><th>Comment</th><th>Lines</th><th>Status</th></tr></thead><tbody>
+      ${(j.requisitions || []).map(r => `<tr><td><b>#${esc(String(r.req_number))}</b></td><td>${esc(r.date)}</td><td>${esc(r.comment || '')}</td><td>${r.lines}</td><td><span class="chip" style="background:#fef3c7;color:#92400e;">Sent - awaiting store</span></td></tr>`).join('') || '<tr><td colspan="5" class="empty-state">No requisitions sent.</td></tr>'}</tbody></table></div>`;
+  } catch (e) { host.innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
+}
+/* Pharmacy reports - same tabs as the dispense module (reports.php) */
+let pharmRepTab = 'overview';
+async function pharmReports(host) {
+  const tabs = [['overview', 'Overview'], ['consumption', 'Consumption'], ['daily', 'Daily'], ['inventory', 'Inventory'], ['requisitions', 'Requisitions'], ['losses', 'Losses']];
+  host.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+      ${tabs.map(([k, l]) => `<button class="btn ${pharmRepTab === k ? 'btn-primary' : 'btn-secondary'}" style="font-size:12px;padding:5px 12px;" onclick="pharmRepTab='${k}';renderPharm()">${l}</button>`).join('')}</div>
+    <div id="pharmRepBody"><div class="empty-state">Loading…</div></div>`;
+  const body = document.getElementById('pharmRepBody');
+  try {
+    if (pharmRepTab === 'overview') { body.innerHTML = pharmRepOverview(await api('pharm-report&tab=overview')); return; }
+    if (pharmRepTab === 'consumption') { body.innerHTML = pharmRepCons(await api('pharm-report&tab=consumption')); return; }
+    if (pharmRepTab === 'daily') { body.innerHTML = pharmRepDaily(await api('pharm-report&tab=daily')); return; }
+    if (pharmRepTab === 'inventory') { body.innerHTML = pharmRepInv(await api('pharm-report&tab=inventory')); return; }
+    if (pharmRepTab === 'requisitions') { body.innerHTML = pharmRepReqs(await api('pharm-report&tab=requisitions')); return; }
+    body.innerHTML = pharmRepLoss(await api('pharm-report&tab=losses'));
+  } catch (e) { body.innerHTML = `<div class="empty-state">${esc(e.message)}</div>`; }
+}
+function pharmRepOverview(j) {
+  const o = j.overview || {};
+  const cards = [['Ordered (month)', o.ordered], ['Handed over (month)', o.handed_over], ['Patients today', o.patients_today], ['Products', o.products], ['Low stock', o.low_stock], ['Out of stock', o.out_of_stock], ['Stock value (RWF)', Number(o.stock_value || 0).toLocaleString()], ['Pending requisitions', o.pending_req]];
+  return `<div class="stat-grid">${cards.map(([l, v]) => `<div class="stat-card"><div class="stat-num">${v ?? 0}</div><div class="stat-lbl">${l}</div></div>`).join('')}</div>`;
+}
+function pharmRepCons(j) {
+  const rows = j.rows || [];
+  const tot = rows.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
+  return `<div style="font-size:12px;color:#64748b;margin-bottom:8px;">${j.from} → ${j.to} · ${rows.length} medicines · total ${tot.toLocaleString()} RWF</div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Medicine</th><th style="text-align:right;">Consumed</th><th style="text-align:right;">Handed</th><th style="text-align:right;">Amount</th><th style="text-align:right;">Stock</th><th style="text-align:right;">Stock value</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td class="muted">${i + 1}</td><td><b>${esc(r.description)}</b></td><td style="text-align:right;">${r.qty}</td><td style="text-align:right;">${r.handed}</td><td style="text-align:right;">${Number(r.amount).toLocaleString()}</td><td style="text-align:right;${r.stock <= 0 ? 'color:#be123c;font-weight:700;' : ''}">${r.stock}</td><td style="text-align:right;">${Number((r.stock || 0) * (r.unityp || 0)).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="7" class="empty-state">No consumption in this period.</td></tr>'}</tbody></table></div>`;
+}
+function pharmRepDaily(j) {
+  const rows = j.rows || [];
+  const days = [...new Set(rows.map(r => r.d))].sort();
+  const meds = {};
+  rows.forEach(r => { (meds[r.description] = meds[r.description] || {})[r.d] = (meds[r.description][r.d] || 0) + (parseInt(r.qty, 10) || 0); });
+  const body = Object.entries(meds).map(([m, d]) => `<tr><td><b>${esc(m)}</b></td>${days.map(dd => `<td style="text-align:center;${d[dd] ? '' : 'color:#e2e8f0;'}">${d[dd] || '·'}</td>`).join('')}<td style="text-align:right;"><b>${Object.values(d).reduce((a, b) => a + b, 0)}</b></td></tr>`).join('');
+  return `<div style="font-size:12px;color:#64748b;margin-bottom:8px;">Units dispensed per medicine per day - ${esc(j.month)}</div>
+    <div class="table-wrap" style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Medicine</th>${days.map(d => `<th style="text-align:center;">${d.slice(8)}</th>`).join('')}<th style="text-align:right;">Total</th></tr></thead><tbody>${body || '<tr><td colspan="20" class="empty-state">No dispensing this month.</td></tr>'}</tbody></table></div>`;
+}
+function pharmRepInv(j) {
+  const rows = j.rows || [];
+  const tot = rows.reduce((s, r) => s + (parseFloat(r.val) || 0), 0);
+  return `<div style="font-size:12px;color:#64748b;margin-bottom:8px;">${rows.length} medicines · total stock value ${tot.toLocaleString()} RWF</div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Medicine</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit price</th><th style="text-align:right;">Value</th><th>Status</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td class="muted">${i + 1}</td><td><b>${esc(r.description)}</b></td><td style="text-align:right;${r.qtty <= 0 ? 'color:#be123c;font-weight:700;' : r.qtty <= r.urg_qty ? 'color:#b45309;font-weight:700;' : ''}">${r.qtty}</td><td style="text-align:right;">${r.unit_price}</td><td style="text-align:right;">${Number(r.val).toLocaleString()}</td><td>${r.qtty <= 0 ? '<span class="chip off">Out</span>' : r.qtty <= r.urg_qty ? '<span class="chip" style="background:#fef3c7;color:#92400e;">Low</span>' : '<span class="chip">OK</span>'}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-state">No products.</td></tr>'}</tbody></table></div>`;
+}
+function pharmRepReqs(j) {
+  const rows = j.rows || [];
+  return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Requisition</th><th>Date</th><th>Comment</th><th>Lines</th><th>Units</th><th>Status</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>#${esc(String(r.req_number))}</b></td><td>${esc(r.date)}</td><td>${esc(r.comment || '')}</td><td>${r.lines}</td><td>${r.units}</td><td><span class="chip" style="background:#fef3c7;color:#92400e;">Sent</span></td></tr>`).join('') || '<tr><td colspan="6" class="empty-state">No confirmed requisitions.</td></tr>'}</tbody></table></div>`;
+}
+function pharmRepLoss(j) {
+  const rows = j.rows || [];
+  return `<div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Medicine</th><th>Qty lost</th><th>Reason / note</th><th>Date</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td class="muted">${i + 1}</td><td><b>${esc(r.description || 'Product #' + r.prod_id)}</b></td><td>${r.qtty ?? r.quantity ?? ''}</td><td>${esc(r.observation || r.reason || r.comment || '')}</td><td>${esc(r.date || '')}</td></tr>`).join('') || '<tr><td colspan="5" class="empty-state">No recorded losses.</td></tr>'}</tbody></table></div>`;
+}
+/* DOB selects: years 1920→current, months, days */
+(function () {
+  const y = document.getElementById('regDobY');
+  for (let i = new Date().getFullYear(); i >= 1920; i--) y.innerHTML += `<option>${i}</option>`;
+  const m = document.getElementById('regDobM');
+  MONTHS.forEach((n, i) => m.innerHTML += `<option value="${i + 1}">${n}</option>`);
+  const d = document.getElementById('regDobD');
+  for (let i = 1; i <= 31; i++) d.innerHTML += `<option>${i}</option>`;
+  ['regNida','regFirst','regLast'].forEach(id => document.getElementById(id).addEventListener('input', regReq));
+  document.querySelectorAll('[name="regsex"]').forEach(r => r.addEventListener('change', regReq));
+})();
+
+/* ─────────────── Header: user chip + language switch ─────────────── */
+(async function hydrateHeader() {
+  try {
+    const j = await api('me');
+    const u = j.data || {};
+    const name = u.name || u.username || 'Medisoft user';
+    document.getElementById('currentUserName').textContent = name;
+    document.getElementById('currentUserRole').textContent = u.role || '---';
+    document.getElementById('currentUserInitials').textContent = name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  } catch (e) {
+    document.getElementById('currentUserName').textContent = 'Medisoft user';
+    document.getElementById('currentUserRole').textContent = '---';
+  }
+})();
+document.querySelectorAll('.lang-switch button').forEach(b =>
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.lang-switch button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+  }));
+
+document.addEventListener('click', (e) => {
+  const box = document.getElementById('visitClientResults');
+  if (box && !e.target.closest('#visitClientSearch') && !e.target.closest('#visitClientResults')) box.style.display = 'none';
+});
+
+/* ─────────────── Boot ─────────────── */
+buildForm();
+setPrepTabsVisible(false);
+htsAlgoUpdate(); // initialise the RBC flowchart highlight (T1 = next step)
+// Auto-save the visit form 2.5s after the last edit (any tab section)
+document.getElementById('formSections').addEventListener('input', scheduleAutoSave);
+document.getElementById('formSections').addEventListener('change', scheduleAutoSave);
+document.getElementById('wlDate').value = today();
+// Deep-link support: index.html#worklist opens that page directly
+if (location.hash) { const p = location.hash.slice(1); if (document.getElementById('page-' + p)) showPage(p); }
+loadRecords().then(() => { loadStats(); loadClients(); loadWorkConfig(); document.getElementById('regFrom').value = today().slice(0, 8) + '01'; document.getElementById('regTo').value = today(); });

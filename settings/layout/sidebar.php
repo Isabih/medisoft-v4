@@ -66,13 +66,43 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
       </a>
     </li>
     <li>
+      <a class="<?= $hz_settings_page === 'prep' ? 'active' : '' ?>" href="settings/prep_deployment.php">
+        <i class="fas fa-pills"></i> PrEP Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'hts' ? 'active' : '' ?>" href="settings/hts_deployment.php">
+        <i class="fas fa-vial"></i> HTS Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'pep' ? 'active' : '' ?>" href="settings/pep_deployment.php">
+        <i class="fas fa-shield-alt"></i> PEP Deployment
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'disco' ? 'active' : '' ?>" href="settings/disco_deployment.php">
+        <i class="fas fa-venus-mars"></i> Discordant Couples
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'kpop' ? 'active' : '' ?>" href="settings/kpop_deployment.php">
+        <i class="fas fa-users"></i> Key Population
+      </a>
+    </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'vmmc' ? 'active' : '' ?>" href="settings/vmmc_deployment.php">
+        <i class="fas fa-cut"></i> VMMC Deployment
+      </a>
+    </li>
+    <li>
       <a class="<?= $hz_settings_page === 'nutrition' ? 'active' : '' ?>" href="settings/nutrition_deployment.php">
         <i class="fas fa-apple-alt"></i> Nutrition Deployment
       </a>
     </li>
     <li>
       <a class="<?= $hz_settings_page === 'asrh' ? 'active' : '' ?>" href="settings/asrh_deployment.php">
-        <i class="fas fa-user-friends"></i> ASRH Deployment
+        <i class="fas fa-users"></i> ASRH Deployment
       </a>
     </li>
     <li>

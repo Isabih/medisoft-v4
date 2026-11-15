@@ -17,6 +17,7 @@ require_once __DIR__ . '/../controllers/ExitController.php';
 require_once __DIR__ . '/../controllers/DashboardController.php';
 require_once __DIR__ . '/../controllers/AuditController.php';
 require_once __DIR__ . '/../controllers/ReportController.php';
+require_once __DIR__ . '/../controllers/PrepReportController.php';
 require_once __DIR__ . '/../controllers/PmtctController.php';
 require_once __DIR__ . '/../controllers/WorkflowController.php';
 require_once __DIR__ . '/../controllers/SettingsController.php';
@@ -24,6 +25,7 @@ require_once __DIR__ . '/../controllers/ClinicalHistoryController.php';
 require_once __DIR__ . '/../controllers/OpenMRSController.php';
 require_once __DIR__ . '/../controllers/SqlImportController.php';
 require_once __DIR__ . '/../controllers/LocationController.php';
+require_once __DIR__ . '/../controllers/WorklistController.php';
 
 function hiv_route()
 {
@@ -36,6 +38,50 @@ function hiv_route()
     }
 
     $route = strtolower($route);
+
+    // New endpoint to get current user from Medisoft session
+    if ($method === 'GET' && $route === 'auth/session-user') {
+        define('HIV_PUBLIC_ENDPOINT', true);
+        session_name('PHPSESSID');
+        session_start();
+        
+        // Try to get user from Medisoft users table if session user_id exists
+        $userId = $_SESSION['user_id'] ?? null;
+        $userName = $_SESSION['valid_user'] ?? '';
+        $name = $_SESSION['name'] ?? '';
+        $post = $_SESSION['post'] ?? '';
+        $levels = $_SESSION['levels'] ?? '';
+        $percentage = $_SESSION['percentage'] ?? '';
+
+        // If session has user_id, try to fetch from Medisoft database
+        if ($userId) {
+            try {
+                $pdo = HivDatabase::pdo();
+                $stmt = $pdo->prepare("SELECT id, username, fullname, post, role, education_level, levels FROM users WHERE id = ? LIMIT 1");
+                $stmt->execute([$userId]);
+                $userRow = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($userRow) {
+                    $userName = $userRow['username'] ?? $userName;
+                    $name = $userRow['fullname'] ?? $name;
+                    $post = $userRow['post'] ?? $post;
+                    $levels = $userRow['levels'] ?? $levels;
+                }
+            } catch (Exception $e) {
+                // Use session values if query fails
+            }
+        }
+        
+        $user = [
+            'id' => $userId,
+            'username' => $userName,
+            'name' => $name,
+            'post' => $post,
+            'levels' => $levels,
+            'percentage' => $percentage
+        ];
+        
+        HivDatabase::json(['ok' => true, 'data' => $user]);
+    }
 
     if ($method === 'POST' && $route === 'auth/login') return (new AuthController())->login();
     if ($method === 'POST' && $route === 'auth/logout') return (new AuthController())->logout();
@@ -57,9 +103,15 @@ function hiv_route()
         define('HIV_PUBLIC_ENDPOINT', true);
         return (new ReportController())->index();
     }
+    if ($method === 'GET' && $route === 'prep-report') return (new PrepReportController())->index();
+    if ($method === 'GET' && $route === 'prep-report/export') return (new PrepReportController())->export();
     if ($method === 'POST' && $route === 'reports/save') return (new ReportController())->save();
     if ($method === 'GET' && $route === 'pmtct') return (new PmtctController())->index();
     if ($method === 'POST' && $route === 'pmtct') return (new PmtctController())->store();
+    if ($method === 'GET' && $route === 'worklist') return (new WorklistController())->index();
+    if ($method === 'POST' && $route === 'worklist/serve') return (new WorklistController())->serve();
+    if ($method === 'GET' && $route === 'services') return (new WorklistController())->services();
+    if ($method === 'POST' && $route === 'orient-client') return (new WorklistController())->orient();
     if ($method === 'GET' && $route === 'workflows') return (new WorkflowController())->index();
     if ($method === 'POST' && $route === 'workflows') return (new WorkflowController())->store();
     // Skip auth for GET clients endpoint since it's accessed through Medisoft SSO

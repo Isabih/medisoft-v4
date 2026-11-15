@@ -1,5 +1,7 @@
 <?php
-require_once __DIR__ . '/../../link.php';
+// DB access is via hiv_pdo() (includes/db_link.php). Do NOT require the module's
+// root link.php here - it opens eager PDO+mysqli connections at include time and
+// turns a transient DB blip into a fatal on every auth request.
 
 class AuthController
 {

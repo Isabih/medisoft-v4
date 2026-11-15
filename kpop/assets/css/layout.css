@@ -1,0 +1,178 @@
+/* =============================================================================
+   layout.css — Topbar, sidebar, main-content shell, page header
+   -----------------------------------------------------------------------------
+   Defines the persistent application chrome that wraps every page.
+   ----------------------------------------------------------------------------- */
+
+  /* ===== Topbar ===== */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo img { height: 60px; width: auto; display: block; }
+  .logo-divider { height: 28px; width: 1px; background: var(--border); margin: 0 4px; }
+  .crumbs { color: var(--muted); font-size: 13px; }
+  .crumbs strong { color: var(--text); }
+  .spacer { flex: 1; }
+  .topbar .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); cursor: pointer;
+    display: grid; place-items: center; color: var(--muted);
+    position: relative;
+  }
+  .topbar .icon-btn .badge {
+    position: absolute; top: -2px; right: -2px;
+    background: var(--primary); color: white;
+    font-size: 10px; padding: 1px 5px; border-radius: 8px; font-weight: 600;
+  }
+  .user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--border); border-radius: 20px; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: white; display: grid; place-items: center; font-weight: 600; font-size: 12px; }
+
+  /* ===== Layout ===== */
+  .shell { display: flex; min-height: calc(100vh - 57px); }
+  .sidebar {
+    width: 220px;
+    background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+    border-right: 1px solid var(--navy);
+    padding: 16px 8px;
+  }
+
+  .sidebar-brand-mark {
+    display: flex;
+    align-items: center;
+    height: 38px;
+  }
+  .sidebar-brand-mark img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 1px 3px rgba(255, 82, 117, 0.28));
+  }
+  .sidebar-brand-mark-bottom {
+    justify-content: flex-start;
+    margin: 10px 0 0 0;
+    padding-left: 5px; /* keeps the icon centered under the sidebar dots */
+    width: fit-content;
+  }
+  .nav-section { font-size: 10px; text-transform: uppercase; color: rgba(255,255,255,0.55); padding: 12px 12px 6px; letter-spacing: 1px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 6px; color: rgba(255,255,255,0.85);
+    cursor: pointer; font-size: 13px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.10); color: white; }
+  .nav-item.active { background: rgba(255,255,255,0.18); color: white; font-weight: 600; box-shadow: inset 3px 0 0 #60A5FA; }
+  .nav-item .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+
+  .nav-item .nav-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    display: inline-grid;
+    place-items: center;
+    color: currentColor;
+    opacity: 0.92;
+  }
+  .nav-item .nav-icon svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .content { flex: 1; padding: 20px 28px; overflow-x: auto; }
+
+  /* ===== Page header ===== */
+  .page-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+  .page-title h1 { font-size: 22px; font-weight: 700; }
+  .page-title p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .page-actions { display: flex; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 6px; font-size: 13px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    cursor: pointer; font-weight: 500;
+  }
+  .btn:hover { background: var(--gray-bg); }
+  .btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-blue { background: var(--primary); color: white; border-color: var(--primary); }
+  .btn-blue:hover { background: var(--primary-dark); border-color: var(--primary-dark); color: white; }
+  .btn-ghost { border: 1px dashed var(--border); }
+  .btn-danger { background: var(--danger); color: white; border-color: var(--danger); }
+  .btn-danger:hover { filter: brightness(0.93); background: var(--danger); color: white; }
+  .btn-deceased { color: var(--danger); border: 1px solid var(--border); margin-right: auto; }
+  .btn-deceased:hover { background: #fef2f2; border-color: var(--danger); }
+
+  /* Read-only death banner inside the patient profile Overview */
+  .death-banner {
+    border: 1px solid #fecaca; background: #fef2f2; border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 16px;
+  }
+  .death-banner-head { display: flex; align-items: center; gap: 8px; color: var(--danger); font-size: 14px; margin-bottom: 10px; }
+  .death-banner-icon { font-size: 16px; }
+  .death-banner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
+  .death-banner-grid .lbl { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  .death-banner-grid .val { display: block; font-size: 13px; color: var(--text); font-weight: 500; }
+  .death-banner-cause { grid-column: 1 / -1; }
+
+/* ---- Make the sidebar Simple.org brand mark clickable ---- */
+a.sidebar-brand-mark {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  transition: opacity 0.15s, transform 0.15s;
+}
+a.sidebar-brand-mark:hover  { opacity: 0.85; transform: translateY(-1px); }
+a.sidebar-brand-mark:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+/* Removed per FormFit correction */
+.vitals-trend-summary{display:none!important;height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;}
+.vitals-trend-metric{display:none!important;}
+
+/* ===== Navy top bar, same as the other Medisoft services (fp/, care/ OPD bar, pharmacy dispense) =====
+   Navy fill, logo on a white pill, icon-only Home / Clinical Services buttons, translucent chips. */
+.topbar { background: var(--navy, #1B3B6F); border-bottom: 1px solid var(--navy-dark, #122C56); padding: 8px 24px; min-height: 56px; color: #fff; }
+.topbar .logo { background: #fff; border-radius: 8px; padding: 0 10px; }
+.topbar .logo img { height: 40px; }
+.topbar .logo-fallback { color: var(--navy, #1B3B6F); font-weight: 700; padding: 4px 0; }
+.topbar .logo-divider { background: rgba(255,255,255,.25); }
+.topbar .crumbs { color: rgba(255,255,255,.68); font-size: 15px; }
+.topbar .crumbs strong { color: #fff; }
+.topbar .ms-nav { display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; }
+.topbar .ms-nav-btn {
+  width: 36px; height: 36px; padding: 0; border-radius: 8px; text-decoration: none;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; transition: background .14s;
+}
+.topbar .ms-nav-btn:hover { background: rgba(255,255,255,.24); color: #fff; text-decoration: none; }
+.topbar .ms-nav-btn span { display: none; }
+.topbar .ms-nav-btn svg { width: 18px; height: 18px; }
+.topbar .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); border-radius: 9px; }
+.topbar .lang-switch button { appearance: none; border: 0; background: transparent; color: rgba(255,255,255,.85); font: 700 12px/1 inherit; font-family: inherit; padding: 7px 11px; border-radius: 7px; cursor: pointer; transition: background .12s; }
+.topbar .lang-switch button:hover { background: rgba(255,255,255,.18); }
+.topbar .lang-switch button.active { background: var(--primary, #2C7BE5); color: #fff; }
+.topbar .user-chip { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.16); color: #fff; }
+.topbar .user-chip > div > div:last-child { color: rgba(255,255,255,.65) !important; }
+.topbar .avatar { background: var(--primary, #2C7BE5); color: #fff; }
+.topbar #logoutBtn { background: #fff; color: var(--navy, #1B3B6F); border-color: #fff; }
+/* service name next to the logo, like the OPD worklist bar (OPD ADULTS) */
+.topbar .brand-service { color: #FFC857; font-weight: 800; font-size: 13px; letter-spacing: .4px; text-transform: uppercase; white-space: nowrap; }
+@media (max-width: 760px) { .topbar .brand-service { display: none; } }

@@ -471,14 +471,7 @@ class ReportController
         $indexPartnerPositive = $this->workflowTableCount($periodWorkflowRecords, 'discordant-couples', 'partnerTests', fn($row) => stripos((string) ($row['result'] ?? ''), 'positive') !== false)
             + $this->workflowTableCount($periodWorkflowRecords, 'hiv-cbs', 'partnerTests', fn($row) => stripos((string) ($row['result'] ?? ''), 'positive') !== false);
 
-        $vmmcRecords = $this->workflowRecords($periodWorkflowRecords, 'vmmc');
-        $vmmcSurgical = $this->workflowCountWhere($periodWorkflowRecords, 'vmmc', fn($data) => stripos((string) ($data['circumcisionMethod'] ?? ''), 'surgical') !== false);
-        $vmmcDevice = $this->workflowCountWhere($periodWorkflowRecords, 'vmmc', fn($data) => stripos((string) ($data['circumcisionMethod'] ?? ''), 'device') !== false);
-        $vmmcHivTested = $this->workflowCountWhere($periodWorkflowRecords, 'vmmc', fn($data) => strtolower((string) ($data['hivTested'] ?? '')) === 'yes');
-        $vmmcHivPositive = $this->workflowCountWhere($periodWorkflowRecords, 'vmmc', fn($data) => stripos((string) ($data['hivTestResult'] ?? ''), 'positive') !== false);
-        $vmmcModerateAe = $this->workflowCountWhere($periodWorkflowRecords, 'vmmc', fn($data) => stripos((string) ($data['adverseEventSeverity'] ?? ''), 'moderate') !== false);
-        $vmmcSevereAe = $this->workflowCountWhere($periodWorkflowRecords, 'vmmc', fn($data) => stripos((string) ($data['adverseEventSeverity'] ?? ''), 'severe') !== false);
-        $vmmcVaccinated = $this->workflowCountWhere($periodWorkflowRecords, 'vmmc', fn($data) => strtolower((string) ($data['tetanusVaccinated'] ?? '')) === 'yes');
+        // VMMC indicators now live in the standalone vmmc/ module (vmmc-management workflow).
 
         $discordantRecords = $this->workflowRecords($periodWorkflowRecords, 'discordant-couples');
         $discordantPrepEligible = $this->workflowCountWhere($periodWorkflowRecords, 'discordant-couples', fn($data) => stripos((string) ($data['prepOffered'] ?? ''), 'yes') !== false);
@@ -594,20 +587,6 @@ class ReportController
             'periodDate' => $periodInfo['displayDate'],
             'periodLabel' => $periodInfo['label'],
             'sections' => [
-                [
-                    'name' => 'HTC Service Monthly Report - HIV Testing and Counseling',
-                    'rows' => [
-                        $this->row('HTC-1', 'Clients counseled and tested for HIV through HTC', count($testingRecords), 'Mapped from HIV Testing workflow records.', $this->ageSexCounts($this->clientsForRows($testingRecords, $clientById), $end)),
-                        $this->row('HTC-2', 'Clients tested HIV positive through HTC', count($positiveTestingRows), 'Mapped from final HIV test result.', $this->ageSexCounts($this->clientsForRows($positiveTestingRows, $clientById), $end)),
-                        $this->row('HTC-3', 'Total number of clients eligible for recency testing', 0, $hmisGapNote, $this->emptyAgeSexCounts()),
-                        $this->row('HTC-4', 'Total number of clients tested for recency testing', 0, $hmisGapNote, $this->emptyAgeSexCounts()),
-                        $this->row('HTC-5', 'Total number of clients with recency HIV infection', 0, $hmisGapNote, $this->emptyAgeSexCounts()),
-                        $this->row('HTC-6', 'Number HIV+ clients linked to care and treatment', count($linkedPositiveRows), 'Positive clients with an enrollment date.', $this->ageSexCounts($this->clientsForRows($linkedPositiveRows, $clientById), $end)),
-                        $this->row('HTC-7', 'Couples counseled and tested for HIV through HTC', count($discordantRecords), 'Mapped from discordant couple records.'),
-                        $this->row('HTC-8M', 'Discordant couples identified through HTC - male HIV+', 0, $hmisGapNote),
-                        $this->row('HTC-8F', 'Discordant couples identified through HTC - female HIV+', 0, $hmisGapNote)
-                    ]
-                ],
                 [
                     'name' => 'PMTCT ANC Monthly Report',
                     'rows' => [
@@ -744,44 +723,6 @@ class ReportController
                     ]
                 ],
                 [
-                    'name' => 'Male Circumcision Monthly Report - VMMC',
-                    'rows' => [
-                        $this->row('VMMC-1', 'Males vaccinated on Tetanus', $vmmcVaccinated, 'Mapped from VMMC workflow.'),
-                        $this->row('VMMC-2', 'Males circumcised at this Health Facility by surgical circumcision', $vmmcSurgical, 'Mapped from VMMC workflow.'),
-                        $this->row('VMMC-3', 'Males circumcised at this Health Facility with a medical device', $vmmcDevice, 'Mapped from VMMC workflow.'),
-                        $this->row('VMMC-4', 'Males circumcised and tested for HIV at this Health Facility this month', $vmmcHivTested, 'Mapped from VMMC workflow.'),
-                        $this->row('VMMC-5', 'Males circumcised and tested HIV positive at this Health Facility this month', $vmmcHivPositive, 'Mapped from VMMC workflow.'),
-                        $this->row('VMMC-6', 'Males circumcised at this facility who experienced moderate adverse events', $vmmcModerateAe, 'Mapped from VMMC workflow.'),
-                        $this->row('VMMC-7', 'Males circumcised at this facility who experienced severe adverse events', $vmmcSevereAe, 'Mapped from VMMC workflow.')
-                    ]
-                ],
-                [
-                    'name' => 'Discordant Couple Report',
-                    'rows' => [
-                        $this->row('DC-1', 'Sero discordant couples followed at Health Facility this month', count($discordantRecords), 'Mapped from discordant couple workflow.'),
-                        $this->row('DC-2', 'New discordant couples registered this month', count($discordantRecords), 'Mapped from discordant couple workflow.'),
-                        $this->row('DC-3', 'Known discordant couples lost to follow up and retraced', 0, $hmisGapNote),
-                        $this->row('DC-4', 'Discordant couples expected for re-testing this month', 0, $hmisGapNote),
-                        $this->row('DC-5', 'Discordant couples that came back for follow-up this month', $indexPartnerTests, 'Mapped from partner testing rows where available.'),
-                        $this->row('DC-6', 'Seroconverted cases this month', $indexPartnerPositive, 'Mapped from partner testing rows where available.'),
-                        $this->row('DC-7', 'Discordant couples using modern family planning', count($familyPlanningRecords), 'Mapped from family planning workflow.'),
-                        $this->row('DC-8', 'HIV positive partners in discordant couples under ART this month', 0, $hmisGapNote),
-                        $this->row('DC-9', 'HIV negative partner from discordant couples eligible for PrEP', $discordantPrepEligible, 'Mapped from PrEP offered field.'),
-                        $this->row('DC-10', 'HIV negative partner in discordant couples initiated on PrEP', count($prepRecords), 'Mapped from PrEP workflow.'),
-                        $this->row('DC-11', 'HIV negative partner in discordant couples discontinued PrEP', $prepStopped, 'Mapped from PrEP workflow status.'),
-                        $this->row('DC-12', 'HIV negative partner in discordant couples currently on PrEP', $prepActive, 'Mapped from PrEP workflow status.'),
-                        $this->row('DC-13', 'Total condoms distributed to discordant couples this month', 0, $hmisGapNote)
-                    ]
-                ],
-                [
-                    'name' => 'PEP Monthly Report',
-                    'rows' => [
-                        $this->row('PEP-1', 'Clients at risk of HIV infection as a result of occupational exposure who received PEP', $pepOccupational, 'Mapped from PEP workflow.'),
-                        $this->row('PEP-2', 'Clients at risk of HIV infection as a result of rape/sexual assault who received PEP', $pepSexualAssault, 'Mapped from PEP workflow.'),
-                        $this->row('PEP-3', 'Clients at risk of HIV infection as a result of other non-occupational exposure who received PEP', $pepOther, 'Mapped from PEP workflow.')
-                    ]
-                ],
-                [
                     'name' => 'Index Testing Monthly Report',
                     'rows' => [
                         $this->row('INDEX-1', 'Total number of HIV index clients registered in care and treatment this month', count($this->workflowRecords($periodWorkflowRecords, 'hiv-cbs')), 'Mapped from CBS workflow.'),
@@ -795,22 +736,6 @@ class ReportController
                         $this->row('INDEX-9', 'Sexual partners previously contacted and tested for HIV this month', $indexPartnerTests, 'Mapped from partner testing rows where available.'),
                         $this->row('INDEX-10', 'Sexual partners tested HIV positive this month', $indexPartnerPositive, 'Mapped from partner testing rows where available.'),
                         $this->row('INDEX-11', 'HIV self-test kits distributed to HIV index cases this month', 0, $hmisGapNote)
-                    ]
-                ],
-                [
-                    'name' => 'Key Population Service Monthly Report',
-                    'rows' => [
-                        $this->row('KP-1', 'Total number followed in KP program at the facility this month', count($kpopRecords), 'Mapped from key population workflow.'),
-                        $this->row('KP-2', 'Total number of KPs who tested for HIV this month', 0, $hmisGapNote),
-                        $this->row('KP-3', 'Total number of KPs who tested HIV positive this month', 0, $hmisGapNote),
-                        $this->row('KP-4', 'Cumulative number of HIV positive KPs this month', count($kpopRecords), 'Mapped from key population workflow.'),
-                        $this->row('KP-5', 'Cumulative number of HIV positive KPs on ART at the facility this month', $kpopActive, 'Mapped from key population workflow.'),
-                        $this->row('KP-6', 'Number of KPs who screened positive for STIs', 0, $hmisGapNote),
-                        $this->row('KP-7', 'HIV negative KPs eligible for PrEP', 0, $hmisGapNote),
-                        $this->row('KP-8', 'HIV negative KPs initiated on PrEP', count($prepRecords), 'Mapped from PrEP workflow.'),
-                        $this->row('KP-9', 'HIV negative KPs discontinued PrEP this month', $prepStopped, 'Mapped from PrEP workflow.'),
-                        $this->row('KP-10', 'HIV negative KPs currently on PrEP', $prepActive, 'Mapped from PrEP workflow.'),
-                        $this->row('KP-11', 'Total condoms distributed to KPs this month', 0, $hmisGapNote)
                     ]
                 ],
                 [
@@ -898,18 +823,6 @@ class ReportController
                 ]
             ],
             [
-                'name' => 'VMMC Prevention Report',
-                'description' => 'Voluntary medical male circumcision services, HIV testing, and adverse event monitoring.',
-                'indicators' => [
-                    $this->indicator('VMMC-CIRC', 'Males circumcised', count($vmmcRecords), 'CDC VMMC_CIRC numerator.'),
-                    $this->indicator('VMMC-SURG', 'Surgical circumcision', $vmmcSurgical),
-                    $this->indicator('VMMC-DEVICE', 'Medical device circumcision', $vmmcDevice),
-                    $this->indicator('VMMC-HTS', 'Circumcised and tested for HIV', $vmmcHivTested),
-                    $this->indicator('VMMC-POS', 'Circumcised and HIV positive', $vmmcHivPositive),
-                    $this->indicator('VMMC-AE', 'Moderate or severe adverse events', $vmmcModerateAe + $vmmcSevereAe)
-                ]
-            ],
-            [
                 'name' => 'Exit from Care Report',
                 'description' => 'Transfer out, lost to follow-up, death, and other exit reasons.',
                 'indicators' => [
@@ -936,18 +849,16 @@ class ReportController
                 $this->indicator('TX_RTT', 'TX_RTT restarted treatment', $periodRetraced, 'Workbook tab: TX-RTT.'),
                 $this->indicator('PMTCT_ART', 'PMTCT_ART pregnant women on ART', count(array_filter($activeOnArtClients, $isPregnant)), 'Workbook tab: PMTCT_ART.'),
                 $this->indicator('PREP_NEW', 'PrEP new', count($prepRecords), 'Workbook tab: PrEP_New.'),
-                $this->indicator('VMMC_CIRC', 'VMMC circumcised males', count($vmmcRecords), 'Workbook tab: VMMC.'),
                 $this->indicator('TB_PREV', 'TB preventive therapy among PLHIV', 0, $hmisGapNote)
             ],
             'tabs' => [
                 [
                     'name' => 'HTS and Prevention',
-                    'sheets' => ['HTS_TST', 'Other PIT', 'HTS Index', 'HTS_Recent', 'HTS_SELF', 'PrEP_New', 'PrEP CT', 'VMMC'],
+                    'sheets' => ['HTS_TST', 'Other PIT', 'HTS Index', 'HTS_Recent', 'HTS_SELF', 'PrEP_New', 'PrEP CT'],
                     'indicators' => [
                         $this->indicator('HTS_TST', 'Individuals who received HTS and results', count($testingRecords)),
                         $this->indicator('HTS_POS', 'Individuals testing HIV positive', count($positiveTestingRows)),
-                        $this->indicator('PREP_NEW', 'New PrEP enrollments', count($prepRecords)),
-                        $this->indicator('VMMC_CIRC', 'Males circumcised through VMMC', count($vmmcRecords))
+                        $this->indicator('PREP_NEW', 'New PrEP enrollments', count($prepRecords))
                     ]
                 ],
                 [
@@ -1019,17 +930,11 @@ class ReportController
                 'labRequestsByStatus' => $this->countBy($periodLabs, 'status', 'Requested'),
                 'refillsByMedication' => $refillMedications,
                 'exitsByReason' => $exitsByReason,
-                'vmmcByMethod' => [
-                    'Surgical' => $vmmcSurgical,
-                    'Medical device' => $vmmcDevice,
-                    'Other / unspecified' => max(0, count($vmmcRecords) - $vmmcSurgical - $vmmcDevice)
-                ],
                 'cdcTaCore' => [
                     'HTS_TST' => count($testingRecords),
                     'TX_NEW' => count($artInitiatedThisMonth),
                     'TX_CURR' => $activeArtCount,
-                    'TX_PVLS_N' => count($suppressedClients),
-                    'VMMC_CIRC' => count($vmmcRecords)
+                    'TX_PVLS_N' => count($suppressedClients)
                 ]
             ]
         ]);

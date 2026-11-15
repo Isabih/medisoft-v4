@@ -121,7 +121,9 @@ class LabController
             $labRow = $stmtLab->fetch();
             $labServiceId = $labRow ? $labRow['id'] : 16;
             
-            // Insert each test into lab_results
+            // Insert each test into lab_results -> goes to the LABORATORY service queue
+            $sentToLab = [];
+            $skippedTests = [];
             foreach ($tests as $testName) {
                 $stmtEx = $pdo->prepare('SELECT ex_id FROM examens WHERE exam = ? LIMIT 1');
                 $stmtEx->execute([$testName]);
@@ -129,24 +131,35 @@ class LabController
                 if ($exRow) {
                     $insertRes = $pdo->prepare("INSERT INTO lab_results (client_id, exam_id, exam, service, date, time, done, lab_tech) VALUES (?, ?, ?, ?, CURDATE(), NOW(), 0, '')");
                     $insertRes->execute([$medisoftId, $exRow['ex_id'], $testName, $requestingServiceId]);
+                    $sentToLab[] = $testName;
+                } else {
+                    $skippedTests[] = $testName;
                 }
             }
-            
-            // Put client in LABORATORY waiting queue
-            $stmtToken = $pdo->prepare('SELECT MAX(token) as max_t FROM clientts WHERE date = CURDATE() AND service_id = ?');
-            $stmtToken->execute([$labServiceId]);
-            $tokenRow = $stmtToken->fetch();
-            $nextToken = ($tokenRow && $tokenRow['max_t']) ? ((int)$tokenRow['max_t'] + 1) : 1;
-            
-            $stmtTs = $pdo->prepare("INSERT INTO clientts (client_id, service_id, token, date, time, user_id, discharge) VALUES (?, ?, ?, CURDATE(), NOW(), 1, 0)");
-            $stmtTs->execute([$medisoftId, $labServiceId, $nextToken]);
-            
+
+            // Put client in LABORATORY waiting queue (once per request, only when tests were sent)
+            if ($sentToLab) {
+                $stmtToken = $pdo->prepare('SELECT MAX(token) as max_t FROM clientts WHERE date = CURDATE() AND service_id = ?');
+                $stmtToken->execute([$labServiceId]);
+                $tokenRow = $stmtToken->fetch();
+                $nextToken = ($tokenRow && $tokenRow['max_t']) ? ((int)$tokenRow['max_t'] + 1) : 1;
+
+                $stmtTs = $pdo->prepare("INSERT INTO clientts (client_id, service_id, token, date, time, user_id, discharge) VALUES (?, ?, ?, CURDATE(), NOW(), 1, 0)");
+                $stmtTs->execute([$medisoftId, $labServiceId, $nextToken]);
+            }
+
         } catch (Exception $e) {
             // Log or ignore to prevent breaking the flow if Medisoft db fails
         }
         // -----------------------------
         HivDatabase::write($store);
-        HivDatabase::json(['ok' => true, 'message' => 'Lab request saved.', 'lab' => $lab]);
+        HivDatabase::json([
+            'ok' => true,
+            'message' => 'Lab request saved.',
+            'lab' => $lab,
+            'sentToLab' => $sentToLab ?? [],
+            'skippedTests' => $skippedTests ?? []
+        ]);
     }
 
     public function update()

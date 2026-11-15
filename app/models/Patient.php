@@ -21,6 +21,8 @@ class Patient
   public function insertPatient(array $data)
   {
     $this->db->beginTransaction();
+    $sql = null;
+    $insertData = [];
 
     try {
       // Check existing UPID
@@ -30,7 +32,19 @@ class Patient
         );
         $chk->execute([$data['upid']]);
         if ($row = $chk->fetch(PDO::FETCH_ASSOC)) {
+          $this->db->commit();
           return $row['patient_id'];
+        }
+      }
+
+      // Check existing patient by NIDA (patients.nida is UNIQUE) -
+      // the patient may exist without a upid_patients mapping
+      if (!empty($data['nida'])) {
+        $existingId = $this->findPatientIdByNida($data['nida']);
+        if ($existingId) {
+          $this->upsertUpidMapping($data, $existingId);
+          $this->db->commit();
+          return $existingId;
         }
       }
 
@@ -106,7 +120,19 @@ class Patient
       $this->db->commit();
       return $patient_id;
     } catch (Exception $e) {
-      $this->db->rollBack();
+      if ($this->db->inTransaction()) {
+        $this->db->rollBack();
+      }
+
+      // A patient with this NIDA already exists (or was inserted by a
+      // concurrent request) - reuse that record instead of failing.
+      if (!empty($data['nida']) && stripos($e->getMessage(), 'Duplicate entry') !== false) {
+        $existingId = $this->findPatientIdByNida($data['nida']);
+        if ($existingId) {
+          $this->upsertUpidMapping($data, $existingId);
+          return $existingId;
+        }
+      }
 
       throw new Exception(json_encode([
         'error' => 'Patient insert failed',
@@ -121,6 +147,51 @@ class Patient
     //   $this->db->rollBack();
     //   throw new Exception("Patient insert failed: " . $e->getMessage());
     // }
+  }
+
+  /* =============================
+     LOOKUP PATIENT BY NIDA
+  ============================== */
+  private function findPatientIdByNida($nida)
+  {
+    $stmt = $this->db->prepare(
+      "SELECT patient_id FROM patients WHERE nida = ? LIMIT 1"
+    );
+    $stmt->execute([$nida]);
+    $id = $stmt->fetchColumn();
+    return $id ? (int)$id : null;
+  }
+
+  /* =============================
+     BACKFILL UPID MAPPING
+  ============================== */
+  private function upsertUpidMapping(array $data, int $patient_id): void
+  {
+    if (empty($data['upid'])) {
+      return;
+    }
+
+    $stmt = $this->db->prepare(
+      "SELECT patient_id FROM upid_patients WHERE upid = ?"
+    );
+    $stmt->execute([$data['upid']]);
+    if ($stmt->fetch(PDO::FETCH_ASSOC)) {
+      return; // UPID already mapped
+    }
+
+    $stmt = $this->db->prepare(
+      "INSERT INTO upid_patients
+       (upid, document_type, document_number, patient_id, client_id, status)
+       VALUES (?, ?, ?, ?, ?, ?)"
+    );
+    $stmt->execute([
+      $data['upid'],
+      $data['doctype'] ?? null,
+      $data['nida'] ?? null,
+      $patient_id,
+      $patient_id,
+      1
+    ]);
   }
 
   /* =============================

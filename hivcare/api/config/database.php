@@ -37,6 +37,13 @@ class HivDatabase
 
     public static function pdo()
     {
+        // hiv_pdo() (includes/db_link.php, loaded by common.php) is the module's
+        // canonical PDO to the same Medisoft database - use it instead of
+        // requiring link2.php, which opens eager mysqli+PDO handshakes on every
+        // request and fatals when its hard-coded host is unreachable.
+        if (function_exists('hiv_pdo')) {
+            return hiv_pdo();
+        }
         static $pdo = null;
         if ($pdo === null) {
             if (!class_exists('Database', false)) {
@@ -120,6 +127,7 @@ class HivDatabase
     {
         http_response_code($status);
         $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        while (ob_get_level() > 0) { ob_end_clean(); }
         if ($json === false) {
             http_response_code(500);
             header('Content-Type: application/json');
