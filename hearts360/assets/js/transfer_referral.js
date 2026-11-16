@@ -330,10 +330,105 @@ document.addEventListener("DOMContentLoaded", function () {
   updateTransportFieldVisibility();
   updateRhieTransferTypeVisibility();
 
+  /* 16 Nov 2026: the e-transfer is the OPD one. window.openReferralModal() shows transfert/referral_embed.php (the real
+     transfert/referral.php + referral.js, with the complaint / diagnostic step and the patient's name) in a full-window frame.
+     It answers true when it opened; without a Medisoft patient it answers false and the older trimmed form below is used. */
+  function hzRefClose() {
+    var ov = document.getElementById("hzRefOv");
+    if (ov) ov.remove();
+    document.body.style.overflow = "";
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev.origin !== window.location.origin || !ev.data || !ev.data.hzReferral) return;
+    if (ev.data.hzReferral === "closed") hzRefClose();
+  });
+  /* The Medisoft number of the patient in the care window: the patient record, else the care header ("Patient ID: 1215"),
+     else the server (api/medisoft-id.php, from the HEARTS360 patient). Answers a promise of the number or "". */
+  function hzMedisoftId() {
+    var p = window.currentCarePatient || {};
+    var known = p.medisoftPatientId || p.medisoft_patient_id || "";
+    if (known) return Promise.resolve(String(known));
+    var hd = document.getElementById("c-client-id");
+    var mm = hd && /(\d+)\s*$/.exec(hd.textContent || "");
+    if (mm) return Promise.resolve(mm[1]);
+    if (!p.id && !p.code) return Promise.resolve("");
+    var q = p.id ? "patient_id=" + encodeURIComponent(p.id) : "patient_code=" + encodeURIComponent(p.code);
+    return fetch("api/medisoft-id.php?" + q, { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var v = j && j.medisoft_patient_id ? String(j.medisoft_patient_id) : "";
+        if (v && window.currentCarePatient) window.currentCarePatient.medisoftPatientId = v;
+        return v;
+      })
+      .catch(function () { return ""; });
+  }
+  window.hzMedisoftId = hzMedisoftId;
+
+  /* 16 Nov 2026: the patient's name in the care header opens the patient's profile (everything on file, editable), like in
+     the OPD care window: care/patient-profile.php for the Medisoft patient, in a full-window frame. */
+  function hzProfileClose() {
+    var ov = document.getElementById("hzProfileOv");
+    if (ov) ov.remove();
+    document.body.style.overflow = "";
+  }
+  window.openPatientProfile = function () {
+    hzProfileClose();
+    hzMedisoftId().then(function (client) {
+      if (!client) {
+        alert("This patient is not linked to a Medisoft client, so the Medisoft profile cannot be opened.");
+        return;
+      }
+      var ov = document.createElement("div");
+      ov.id = "hzProfileOv";
+      ov.style.cssText = "position:fixed;inset:0;z-index:10001;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:24px;";
+      ov.innerHTML = '<div style="width:min(1020px,100%);height:min(780px,100%);background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);">' +
+        '<iframe title="Patient profile" src="../care/patient-profile.php?client_id=' + encodeURIComponent(client) + '" style="width:100%;height:100%;border:0;display:block;"></iframe></div>';
+      ov.addEventListener("click", function (ev) { if (ev.target === ov) hzProfileClose(); });
+      document.body.appendChild(ov);
+      document.body.style.overflow = "hidden";
+    });
+  };
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest("#c-name")) window.openPatientProfile();
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && document.activeElement && document.activeElement.id === "c-name") { e.preventDefault(); window.openPatientProfile(); }
+    if (e.key === "Escape" && document.getElementById("hzProfileOv")) { hzProfileClose(); e.stopImmediatePropagation(); }
+  }, true);
+  window.addEventListener("message", function (ev) {
+    if (ev.origin !== window.location.origin || !ev.data || !ev.data.hzProfile) return;
+    if (ev.data.hzProfile === "close") hzProfileClose();
+    if (ev.data.hzProfile === "saved") setTimeout(hzProfileClose, 700);
+  });
+  window.openReferralModal = function () {
+    var p = window.currentCarePatient || {};
+    var date = (typeof window.getWorklistDate === "function" && window.getWorklistDate()) || p.visit_date || p.date || todayYmd();
+    hzRefClose();
+    hzMedisoftId().then(function (client) {
+      if (!client) {
+        alert("This patient is not linked to a Medisoft client, so the e-transfer (the Medisoft referral form) cannot be opened. Link the patient to Medisoft first.");
+        return;
+      }
+      var ov = document.createElement("div");
+      ov.id = "hzRefOv";
+      ov.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.55);";
+      var fr = document.createElement("iframe");
+      fr.title = "E-transfer";
+      fr.src = "../transfert/referral_embed.php?client_id=" + encodeURIComponent(client) + "&date=" + encodeURIComponent(date) + "&service=10";
+      fr.style.cssText = "width:100%;height:100%;border:0;background:transparent;";
+      ov.appendChild(fr);
+      document.body.appendChild(ov);
+      document.body.style.overflow = "hidden";
+    });
+    return true;   // the OPD form is the only e-transfer form; the older trimmed copy is no longer opened
+  };
   const transferTypeSelect = document.getElementById("transferType");
   if (transferTypeSelect) {
     transferTypeSelect.addEventListener("change", function () {
       if (this.value !== "Referral to hospital") return;
+      window.openReferralModal();   // the OPD form (transfert/referral_embed.php); nothing below this line opens any more
+      return;
 
       if (window.currentCarePatient) {
         const form = document.getElementById("referralForm");
@@ -408,6 +503,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   window.closeReferralModal = function () {
+    if (document.getElementById("hzRefOv")) { hzRefClose(); return; }
     const modal = document.getElementById("referralModal");
     if (!modal) return;
     if (typeof bootstrap !== "undefined" && bootstrap.Modal) {

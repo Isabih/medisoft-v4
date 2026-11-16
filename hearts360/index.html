@@ -8,8 +8,8 @@
 <link href="assets/css/base.css?v=20260720i" rel="stylesheet"/>
 <link href="assets/css/layout.css?v=20260721a" rel="stylesheet"/>
 <link href="assets/css/components.css?v=20261103a" rel="stylesheet"/>
-<link href="assets/css/pages.css?v=20260901a" rel="stylesheet"/>
-<link href="assets/css/modals.css?v=20261107c" rel="stylesheet"/>
+<link href="assets/css/pages.css?v=20261116a" rel="stylesheet"/>
+<link href="assets/css/modals.css?v=20261116e" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260720i" rel="stylesheet"/>
 <style>
     /* Open Care modal: current diagnoses are disabled/read-only clinical history */
@@ -4741,6 +4741,33 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 </div>
 </div>
 </div>
+<!-- ===== Internal Orientation - Transfer Patient (same dialog and same endpoint as the OPD pages) ===== -->
+<div class="modal-overlay" id="xferModal">
+<div class="modal" style="max-width:520px;">
+<div class="modal-header">
+<div>
+<div class="pat-name">Internal Orientation - Transfer Patient</div>
+<div class="pat-sub" id="xferPatient">&nbsp;</div>
+</div>
+<button aria-label="Close" class="close-btn" id="xferClose" type="button"><svg class="h-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5 17.5 17.5"/><path d="M17.5 6.5 6.5 17.5"/></svg></button>
+</div>
+<div class="modal-body" style="padding:18px 22px;">
+<div class="field" style="margin-bottom:12px;">
+<label for="xferTo">Service to Transfer To:</label>
+<select id="xferTo"><option value="">Select Service</option></select>
+</div>
+<div class="field">
+<label for="xferReason">Transfer Reason:</label>
+<textarea id="xferReason" rows="4" placeholder="Enter reason for internal orientation..."></textarea>
+</div>
+<div id="xferMsg" hidden style="margin-top:12px;font-size:13px;font-weight:600;"></div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-outline" id="xferCancel" type="button">Cancel</button>
+<button class="btn btn-primary" id="xferGo" type="button">Submit Transfer</button>
+</div>
+</div>
+</div>
 <!-- ===== Open Care Modal (wider, encounter workflow) ===== -->
 <div class="modal-overlay" id="careModal">
 <div class="modal care-modal">
@@ -4748,13 +4775,18 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 <div class="ava-lg" id="c-ava">UN</div>
 <div style="flex:1;">
 <div class="pat-name-row">
-<div class="pat-name" id="c-name">Uwase Nadine</div>
+<div class="pat-name care-name-link" id="c-name" title="Open the patient profile (editable)" role="link" tabindex="0">Uwase Nadine</div>
 <!-- Which day this encounter is being recorded against. Follows the worklist
      day selector, so a past date is never mistaken for today. -->
 <span class="care-visit-date" id="c-visit-date" hidden></span>
 </div>
 <div class="pat-sub" id="c-sub">F - 54 - 204881 - CBHI Active</div>
                                 <div class="pat-sub" id="c-client-id">Patient ID:</div>
+</div>
+<div class="care-photo" id="c-photo" hidden><img alt="Citizen photo" title="Citizen photo (National ID Registry)"/></div>
+<button class="care-hie-btn care-xfer-btn" id="btn-care-internal-transfer" type="button" title="Send this patient to another service in the facility"><svg class="h-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg> Internal transfer</button>
+<button class="care-hie-btn" data-action="open-hie-modal" type="button" title="Open patient history from HIE"><svg class="h-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 4.5H19.5V10.5"/><path d="M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg> Patient History (HIE)</button>
+<button aria-label="Close" class="close-btn" data-action="close-care-modal"><svg class="h-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5 17.5 17.5"/><path d="M17.5 6.5 6.5 17.5"/></svg></button>
 <div class="header-meta">
 <div class="mt"><span id="c-vital-header-label" style="opacity:0.8;">BP / BS</span><b id="c-bp">162 / 98</b></div>
 <div class="mt"><span style="opacity:0.8;">Pulse</span><b id="c-pulse-header">88</b></div>
@@ -4763,12 +4795,8 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 <div class="mt"><span style="opacity:0.8;">Insurance</span><b id="c-insurance-header" title="">&ndash;</b></div>
 <div class="mt"><span style="opacity:0.8;">Allergy</span><b>None</b></div>
 <div class="mt"><span style="opacity:0.8;">Next visit</span><b id="c-next-header">Today</b></div>
-<div class="mt"><button id="btn-open-medisoft-file" type="button" title="Open patient file in Medisoft (fiche MUSA)" style="padding:3px 10px;font-size:11px;border-radius:6px;background:#1e40af;color:white;border:none;cursor:pointer;font-weight:700;"><svg class="h-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 4.5H19.5V10.5"/><path d="M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg> Patient file</button></div>
+<div class="mt care-file-slot"><button id="btn-open-medisoft-file" class="care-file-btn2" type="button" title="Open patient file in Medisoft (fiche MUSA)"><svg class="h-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 4.5H19.5V10.5"/><path d="M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg> Patient file</button></div>
 </div>
-</div>
-<div class="care-photo" id="c-photo" hidden><img alt="Citizen photo" title="Citizen photo (National ID Registry)"/></div>
-<button class="care-hie-btn" data-action="open-hie-modal" type="button" title="Open patient history from HIE"><svg class="h-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.5 4.5H19.5V10.5"/><path d="M19.5 4.5 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg> Patient History (HIE)</button>
-<button aria-label="Close" class="close-btn" data-action="close-care-modal"><svg class="h-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5 17.5 17.5"/><path d="M17.5 6.5 6.5 17.5"/></svg></button>
 </div>
 <div class="care-tabs">
 <div class="care-tab active" data-pane="c-overview"><span class="num">1</span>Overview</div>
@@ -6998,7 +7026,7 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 <script src="assets/js/data.js?v=20260720i"></script>
 <script src="assets/js/helpers.js?v=20260720i"></script>
 <script src="assets/js/cvd-risk.js?v=20260720i"></script>
-<script src="assets/js/modals.js?v=20261107c"></script>
+<script src="assets/js/modals.js?v=20261116b"></script>
 <script src="assets/js/tabs.js?v=20260831b"></script>
 <script src="assets/js/worklist.js?v=20261001a"></script>
 <script src="assets/js/lab-board.js?v=20260928a"></script>
@@ -7022,7 +7050,7 @@ This sets the patient's care status to <b>Deceased</b> and removes them from act
 <script src="assets/js/i18n.js?v=20260929h"></script>
 <script src="assets/js/icd11.js?v=20260925d"></script>
 <script src="assets/js/hie.js?v=20260720i"></script>
-<script src="assets/js/transfer_referral.js?v=20260922a"></script>
+<script src="assets/js/transfer_referral.js?v=20261116e"></script>
 <script src="assets/js/exit-from-care.js?v=20260923a"></script>
 <script src="assets/js/ncd-diagnoses.js?v=20260720i"></script>
 <script src="assets/js/app.js?v=20261103a"></script>

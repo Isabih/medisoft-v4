@@ -5,6 +5,22 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     hiv_fail('POST is required.', 405);
 }
 
+/* 16 Nov 2026: the weight / height / BMI of a consultation are also written to Medisoft's vital_sign (service ARV, the visit
+   date) when the client is linked to a Medisoft patient (medisoft_patient_id). Never blocks the save. */
+function hiv_mirror_vitals(array $client, string $date, array $data): void
+{
+    try {
+        $mp = (int) ($client['medisoftPatientId'] ?? 0);
+        $lib = __DIR__ . '/../../app/models/VitalSignMirror.php';
+        if ($mp <= 0 || !is_file($lib)) return;
+        require_once $lib;
+        $num = static function ($k) use ($data) { $v = isset($data[$k]) ? str_replace(',', '.', trim((string) $data[$k])) : ''; return is_numeric($v) ? (float) $v : null; };
+        $uid = (session_status() === PHP_SESSION_ACTIVE) ? (int) ($_SESSION['user_id'] ?? 0) : 0;
+        VitalSignMirror::insert(hiv_pdo(), $mp, $date, 6, $uid ?: null, [3 => $num('weight'), 2 => $num('height'), 1 => $num('bmi')]);
+    } catch (Throwable $e) {
+        error_log('[hiv_mirror_vitals] ' . $e->getMessage());
+    }
+}
 $data = hiv_input();
 $store = hiv_read_store();
 $clientId = hiv_text($data, 'clientId');
@@ -152,6 +168,7 @@ $store['clients'][$index] = $client;
 $store['events'][] = $event;
 hiv_save_client($client);
 hiv_save_event($event);
+if ($type === 'consultation') hiv_mirror_vitals($client, $date, $data);
 
 hiv_json([
     'ok' => true,

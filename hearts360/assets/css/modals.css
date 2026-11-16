@@ -4012,3 +4012,36 @@
 }
 #pane-c-medication .today-medication-block .rm-btn { width: 19px; height: 19px; font-size: 13px; }
 #pane-c-medication .visit-med-list { gap: 5px; }
+
+  /* ===== Care header like the OPD one (16 Nov 2026) =====
+     identity row: avatar | name + date chip, details line | Patient file, Patient History, close (left of the photo);
+     one full-width vitals strip under it. The Patient file button moved here from inside the strip. */
+  .care-modal .modal-header { flex-wrap: wrap; align-items: flex-start; row-gap: 12px; position: relative; padding-bottom: 14px; }
+  .care-modal .modal-header > div[style*="flex:1"] { flex: 1 1 280px; min-width: 0; }
+  .care-modal .modal-header .pat-name-row { gap: 10px; flex-wrap: wrap; }
+  .care-modal .modal-header .pat-sub { color: rgba(255,255,255,.82); font-size: 12px; margin-top: 3px; }
+  .care-modal .modal-header .care-file-btn { margin-left: auto; }
+  .care-modal .modal-header .care-file-btn + .care-hie-btn { margin-left: 0; }
+  .care-modal .modal-header .care-hie-btn { margin-right: 0; }
+  .care-modal .modal-header .header-meta { order: 20; flex: 1 1 100%; margin: 0; padding: 7px 4px; border-radius: 10px; }
+  .care-modal .modal-header .header-meta .mt { padding: 0 16px; min-width: 0; }
+  .care-modal .modal-header .header-meta .mt span { font-size: 10px; letter-spacing: .03em; text-transform: uppercase; }
+  .care-modal .modal-header .header-meta .mt b { font-size: 13px; white-space: nowrap; }
+
+  /* 16 Nov 2026: Patient file sits at the right end of the vitals strip (the free space), not in the top row */
+  .care-modal .modal-header .header-meta .care-file-slot { margin-left: auto; padding: 0 12px 0 16px; border-left: 0 !important; align-self: center; }
+  .care-modal .modal-header .header-meta .care-file-btn2 { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: #1B3B6F; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .care-modal .modal-header .header-meta .care-file-btn2:hover { background: #122C56; }
+  .care-modal .modal-header .header-meta .care-file-btn2 svg { flex: none; }
+  .care-modal .modal-header .care-hie-btn[data-action="open-hie-modal"] { margin-left: auto; }
+
+  /* 16 Nov 2026: Internal transfer button in the top row, left of Patient History */
+  .care-modal .modal-header .care-xfer-btn { margin-left: auto; }
+  .care-modal .modal-header .care-xfer-btn + .care-hie-btn { margin-left: 0; }
+
+  /* the Internal transfer dialog opens above the care window */
+  #xferModal { z-index: 150; }
+
+  /* 16 Nov 2026: the patient's name in the care header is a link to the profile (like the OPD care window) */
+  .care-modal .modal-header .care-name-link { cursor: pointer; border-bottom: 1px dashed rgba(255,255,255,.55); }
+  .care-modal .modal-header .care-name-link:hover { border-bottom-style: solid; }
