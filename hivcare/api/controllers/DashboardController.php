@@ -3,30 +3,54 @@ class DashboardController
 {
     public function bootstrap()
     {
-        if (defined('HIV_PUBLIC_ENDPOINT')) {
-            // Start session if not already started
-            if (session_status() === PHP_SESSION_NONE) {
-                session_start();
-            }
-            // Check Medisoft session for actual user role
-            $role = 'Provider';
-            $name = $_SESSION['valid_user'] ?? $_SESSION['name'] ?? 'Medisoft User';
-            $post = $_SESSION['post'] ?? '';
-            if (in_array(strtolower($post), ['admin', 'titulaire'])) {
-                $role = 'Admin';
-            }
-            $user = ['id' => $_SESSION['user_id'] ?? null, 'name' => $name, 'role' => $role, 'loginTime' => $_SESSION['login_time'] ?? date('d M Y, H:i')];
-        } else {
-            $user = hiv_require_auth();
+        // Configure session to be shared across all Medisoft modules
+        ini_set('session.cookie_path', '/');
+        ini_set('session.cookie_domain', '');
+        ini_set('session.cookie_httponly', false);
+        ini_set('session.cookie_secure', false);
+        ini_set('session.cookie_samesite', 'Lax');
+
+        // Start session if not already started
+        if (session_status() === PHP_SESSION_NONE) {
+            session_name('PHPSESSID');
+            session_start();
         }
+
+        error_log("HIVCARE DashboardController bootstrap session data: " . json_encode($_SESSION));
+
+        // Check Medisoft session for actual user role
+        $role = 'Provider';
+        $name = $_SESSION['valid_user'] ?? $_SESSION['name'] ?? 'Medisoft User';
+        $post = $_SESSION['post'] ?? '';
+        $levels = $_SESSION['levels'] ?? '';
+        $percentage = $_SESSION['percentage'] ?? '';
+
+        if (in_array(strtolower($post), ['admin', 'titulaire'])) {
+            $role = 'Admin';
+        }
+
+        $user = [
+            'id' => $_SESSION['user_id'] ?? null,
+            'username' => $_SESSION['valid_user'] ?? '',
+            'name' => $name,
+            'post' => $post,
+            'levels' => $levels,
+            'percentage' => $percentage,
+            'role' => $role,
+            'loginTime' => $_SESSION['login_time'] ?? date('d M Y, H:i')
+        ];
+
+        error_log("HIVCARE DashboardController user to return: " . json_encode($user));
 
         // Load clients with pagination to avoid memory exhaustion
         require_once __DIR__ . '/../common.php';
         $pdo = hiv_pdo();
 
+        // OPTIMIZATION: Load only essential data for initial bootstrap
+        // Remove medication queries and limit to 100 clients initially
         $clients = [];
         $page = 1;
-        $perPage = 500;
+        $perPage = 100; // Reduced from 500 for faster initial load
         $hasMore = true;
 
         while ($hasMore) {
@@ -63,9 +87,8 @@ class DashboardController
                     $age = (new DateTime($row['date_of_birth']))->diff(new DateTime())->y;
                 }
 
-                $medStmt = $pdo->prepare("SELECT medication FROM hiv_patient_medications WHERE patient_id = ?");
-                $medStmt->execute([$row['id']]);
-                $medications = $medStmt->fetchAll(PDO::FETCH_COLUMN);
+                // OPTIMIZATION: Remove medication query from initial load
+                // Medications can be loaded on-demand when viewing a specific client
 
                 $entryPoint = (string) ($row['entry_point'] ?? '');
                 $isOpenmrs = stripos($entryPoint, 'openmrs') !== false || stripos($entryPoint, 'migration') !== false;
@@ -111,8 +134,8 @@ class DashboardController
                     'chw' => $row['chw'] ?? '',
                     'treatmentSupporter' => $row['treatment_supporter'] ?? '',
                     'notes' => $row['notes'] ?? '',
-                    'currentMedications' => $medications,
-                    'medicationText' => implode(', ', $medications)
+                    'currentMedications' => [],
+                    'medicationText' => ''
                 ];
 
                 $clients[] = hiv_enrich_client($client);

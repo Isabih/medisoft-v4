@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Discordant Couples Module - Deployment Guide (Medisoft)</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.55;}
+  .guide-hero{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#3b82f6 100%);color:#fff;padding:30px 40px;box-shadow:0 14px 30px rgba(29,78,216,.18);}
+  .guide-hero h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.02em;}
+  .guide-hero p{margin:6px 0 0;font-size:14px;opacity:.92;font-weight:600;}
+  .guide-hero .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;color:#fff;text-decoration:none;font-size:13px;font-weight:800;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;}
+  .guide-hero .back:hover{background:rgba(255,255,255,.28);}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 20px 60px;}
+  .card{background:#fff;border:1px solid #dbe7f5;border-radius:16px;padding:22px 26px;margin-bottom:18px;box-shadow:0 8px 22px rgba(15,23,42,.05);}
+  .card h2{margin:0 0 12px;font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#1d4ed8;border-bottom:1px solid #e2e8f0;padding-bottom:10px;}
+  .card h3{margin:18px 0 6px;font-size:14px;font-weight:800;color:#0f172a;}
+  .card p{margin:6px 0;font-size:13.5px;color:#334155;}
+  .card ul,.card ol{margin:8px 0 8px 20px;padding:0;font-size:13.5px;color:#334155;}
+  .card li{margin:4px 0;}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;}
+  th{background:#f8fafc;font-size:11.5px;font-weight:800;color:#475569;text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+  td{padding:8px 10px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:top;}
+  code,.kbd{display:inline-block;padding:1px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;font-size:12px;font-weight:700;font-family:ui-monospace,Consolas,monospace;color:#0f172a;}
+  td code{word-break:break-all;}
+  .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;white-space:nowrap;}
+  .chip.warn{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
+  .chip.ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0;}
+  .chip.new{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe;}
+  .tip{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 14px;font-size:13px;color:#0c4a6e;margin:10px 0;}
+  .warnbox{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 14px;font-size:13px;color:#9a3412;margin:10px 0;}
+  .toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+  .toc a{display:block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;color:#0f172a;text-decoration:none;}
+  .toc a:hover{border-color:#3b82f6;color:#1d4ed8;background:#eff6ff;}
+  .stepnum{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:#1d4ed8;color:#fff;font-size:12px;font-weight:900;margin-right:6px;flex-shrink:0;}
+  .flowstep{display:flex;gap:10px;align-items:flex-start;margin:10px 0;}
+  .flowstep>div{flex:1;}
+  @media print{.guide-hero .back{display:none;}body{background:#fff;}.card{box-shadow:none;page-break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="guide-hero">
+  <a class="back" href="../settings/disco_deployment.php">&larr; Back to Discordant Couples Module deployment page</a>
+  <h1>Discordant Couples Module - Deployment Guide</h1>
+  <p>How to deploy the <code style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff;">disco/</code> module on the Medisoft server &middot; Sero-discordant couple enrollment, partner tracking, PrEP/viral-load monitoring and seroconversion surveillance.</p>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>Contents</h2>
+    <div class="toc">
+      <a href="#arch">1. Architecture</a>
+      <a href="#prereq">2. Prerequisites</a>
+      <a href="#files">3. Files to deploy</a>
+      <a href="#core">4. Medisoft files to change</a>
+      <a href="#db">5. Database objects</a>
+      <a href="#steps">6. Deployment steps</a>
+      <a href="#verify">7. Verification</a>
+      <a href="#trouble">8. Troubleshooting &amp; rollback</a>
+    </div>
+  </div>
+
+  <div class="card" id="arch">
+    <h2>1. Architecture</h2>
+    <p><b>Discordant Couples Module</b> is a <b>standalone module</b> living in its own folder <code>disco/</code> under the Medisoft web root (e.g. <code>C:\xampp\htdocs\medisoft\disco\</code>). It is <b>not</b> part of the HIV Care React build.</p>
+    <ul>
+      <li><b>Front-end</b>: plain HTML/CSS/JS - <code>disco/index.html</code> + <code>disco/assets/</code>. No build step, no npm.</li>
+      <li><b>API</b>: <code>disco/api/index.php</code> (single-file router, session-authenticated).</li>
+      <li><b>Data</b>: same Medisoft MySQL database. Client <i>registration</i> is shared (<code>patients</code>, <code>upid_patients</code>); module <i>visits</i> are stored in module-owned tables (<code>disco_clients</code>, <code>disco_records</code>) tagged <code>workflow_type = 'discordant-management'</code>.</li>
+      <li><b>Service</b>: registered once in <code>services</code> as id <b>24</b> - "Discordant Couples Management" - so reception can route clients to it via the worklist (<code>clientts</code>).</li>
+      <li><b>Integrations</b>: NIDA/UPI citizen lookup (<code>hearts360/api/</code>), laboratory catalogue &amp; results (<code>laboratory/php/lab_panels.php</code>, <code>orders</code>/<code>lab_results</code>), pharmacy queue, and the Rwanda HIE sync layer (<code>rhie-local/</code>).</li>
+    </ul>
+  </div>
+
+  <div class="card" id="prereq">
+    <h2>2. Prerequisites</h2>
+    <table>
+      <tr><th style="width:240px;">Requirement</th><th>Notes</th></tr>
+      <tr><td><b>Apache + PHP</b> (XAMPP stack)</td><td>PHP 7.4+ recommended, with <code>pdo_mysql</code>, <code>curl</code>, <code>openssl</code> enabled.</td></tr>
+      <tr><td><b>MySQL / MariaDB</b></td><td>The Medisoft schema must already exist (the module joins <code>patients</code>, <code>services</code>, <code>clientts</code>, <code>orders</code>, <code>lab_results</code>).</td></tr>
+      <tr><td><b>Medisoft installed</b></td><td>Medisoft root on this server, e.g. <code>C:\xampp\htdocs\medisoft\</code> (URL <code>/medisoft/</code> or <code>/hie/medisoft/</code>).</td></tr>
+      <tr><td><b><code>link.php</code> / <code>link2.php</code></b></td><td>Medisoft root files that define <code>DB_HOST / DB_USER / DB_PASS / DB_NAME</code> - the module's <code>disco/includes/db.php</code> reads them.</td></tr>
+      <tr><td><b><code>hearts360/</code></b></td><td>NIDA/UPI registry proxy (<code>hearts360/api/citizen-lookup.php</code>, <code>hearts360/api/patients.php</code>) - already part of Medisoft; keep it current.</td></tr>
+      <tr><td><b><code>laboratory/php/lab_panels.php</code></b></td><td>Shared lab catalogue used by lab orders / results panels.</td></tr>
+      <tr><td><b><code>rhie-local/</code></b></td><td>Rwanda HIE sync library (FHIR-style resources: Patient, VISIT_ENCOUNTER, E_TRANSFER, ServiceRequest, Observation). Required only if HIE synchronisation is enabled.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="files">
+    <h2>3. Files to deploy (module folder)</h2>
+    <p>Copy the whole <code>disco/</code> folder into the Medisoft root preserving this structure:</p>
+    <table>
+      <tr><th style="width:290px;">Path (relative to Medisoft root)</th><th>Role</th></tr>
+      <tr><td><code>disco/index.html</code></td><td>Module UI - all pages (dashboard, worklist, clients, visit form, appointments, lab report, reports, admin).</td></tr>
+      <tr><td><code>disco/api/index.php</code></td><td>Module API - clients, records, settings, registers, lab proxy, HIE sync triggers. Creates the module tables on first run if missing.</td></tr>
+      <tr><td><code>disco/includes/db.php</code></td><td>DB binding - loads <code>../../link.php</code> credentials, exposes the module PDO + helpers.</td></tr>
+      <tr><td><code>disco/assets/js/app.js</code></td><td>All module logic (visit form, RBC algorithm, validation gates, HMIS report, autosave).</td></tr>
+      <tr><td><code>disco/assets/js/xlsx.full.min.js</code></td><td>SheetJS - Excel register / HMIS exports (bundled, works offline).</td></tr>
+      <tr><td><code>disco/assets/js/chart.umd.min.js</code></td><td>Chart.js - dashboard charts.</td></tr>
+      <tr><td><code>disco/assets/css/*.css</code></td><td>8 stylesheets (base, components, layout, modals, pages, responsive, user-management, variables).</td></tr>
+      <tr><td><code>disco/assets/images/medisoft.jfif</code></td><td>Medisoft logo used in the sidebar.</td></tr>
+      <tr><td><code>disco/user-guide.html</code></td><td>End-user navigation guide (the "User guide" button on the banner).</td></tr>
+      <tr><td><code>disco/deployment-guide.html</code></td><td><span class="chip new">this file</span> - deployment reference for the server admin.</td></tr>
+    </table>
+    <div class="tip">After any update to <code>app.js</code>, bump its version query in <code>disco/index.html</code> (<code>app.js?v=…</code>) so browsers drop the cached copy.</div>
+  </div>
+
+  <div class="card" id="core">
+    <h2>4. Medisoft core files to change / add</h2>
+    <table>
+      <tr><th style="width:290px;">File</th><th>Change required</th></tr>
+      <tr><td><code>applications1x.php</code><br/><span class="chip">edit</span></td><td>Service card linking to <code>disco/index.html</code> ("DISCORDANT COUPLES"). Required so the module appears in the Applications menu. <b>Already added</b> in the current codebase - verify the card exists.</td></tr>
+      <tr><td><code>settings/index.php</code><br/><span class="chip">edit</span></td><td>Deployment card linking to <code>settings/disco_deployment.php</code>. <b>Already added</b> - verify.</td></tr>
+      <tr><td><code>settings/disco_deployment.php</code><br/><span class="chip new">new file</span></td><td>Module deployment page: file checks, service 24 registration, table creation (disco_settings / disco_clients / disco_records / lab_visit_status), freshness needles, province check. <b>Must be deployed with the module.</b></td></tr>
+      <tr><td><code>hearts360/api/citizen-lookup.php</code><br/><span class="chip">shared</span></td><td>NIDA/UPI lookup used by client registration. Must be the version with the hardened date-of-birth parser (no <code>1970-01-01</code> on day-first dates). One copy serves every module.</td></tr>
+      <tr><td><code>laboratory/php/lab_panels.php</code><br/><span class="chip">shared</span></td><td>Lab act catalogue - must exist (standard Medisoft component).</td></tr>
+      <tr><td><code>rhie-local/</code><br/><span class="chip">shared</span></td><td>HIE sync library - deploy the whole folder if HIE synchronisation is enabled.</td></tr>
+      <tr><td><code>link.php</code>, <code>link2.php</code><br/><span class="chip">existing</span></td><td>DB credentials in Medisoft root - no change needed; the module only reads them.</td></tr>
+    </table>
+    <div class="warnbox"><b>No HIV Care rebuild needed.</b> Discordant Couples Module is independent of <code>hivcare/hivcare-frontend</code>; do not re-add it to the React sidebar/workflows - it stays a standalone module.</div>
+  </div>
+
+  <div class="card" id="db">
+    <h2>5. Database objects</h2>
+    <h3>Module-owned (created by the deployment page or the API)</h3>
+    <table>
+      <tr><th style="width:210px;">Table</th><th>Purpose</th></tr>
+      <tr><td><code>disco_settings</code></td><td>Module settings: working days, closures/holidays, option lists (key/value).</td></tr>
+      <tr><td><code>disco_clients</code></td><td>Client registry mirror (UPID/UIC, demographics) keyed to module records.</td></tr>
+      <tr><td><code>disco_records</code></td><td>Visit / follow-up records - <code>workflow_type='discordant-management'</code>, JSON payload per visit.</td></tr>
+    </table>
+    <h3>Shared Medisoft tables the module reads/writes</h3>
+    <table>
+      <tr><th style="width:210px;">Table</th><th>Use</th></tr>
+      <tr><td><code>services</code></td><td>One row: id <b>24</b>, service "Discordant Couples Management" (registers reception routing).</td></tr>
+      <tr><td><code>patients</code>, <code>upid_patients</code></td><td>Shared Medisoft client registration (NIDA unique, UPID/UIC).</td></tr>
+      <tr><td><code>clientts</code></td><td>Reception worklist - clients sent to this service appear on the Worklist page.</td></tr>
+      <tr><td><code>orders</code>, <code>lab_results</code>, <code>lab_visit_status</code></td><td>Lab orders, results and per-visit lab status.</td></tr>
+      <tr><td><code>hivcare_workflow_records</code> <small>(if present)</small></td><td>Legacy rows are <b>migrated</b> into <code>disco_records</code> on first API run; nothing is deleted.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="steps">
+    <h2>6. Deployment steps</h2>
+    <div class="flowstep"><span class="stepnum">1</span><div><b>Copy the folder.</b> Place <code>disco/</code> under the Medisoft root next to <code>hivcare/</code>, <code>laboratory/</code>, <code>settings/</code>. Keep file permissions readable by Apache.</div></div>
+    <div class="flowstep"><span class="stepnum">2</span><div><b>Confirm DB access.</b> <code>link.php</code>/<code>link2.php</code> must define the Medisoft schema; the module inherits it via <code>disco/includes/db.php</code>.</div></div>
+    <div class="flowstep"><span class="stepnum">3</span><div><b>Deploy the settings page.</b> Copy <code>settings/disco_deployment.php</code> and confirm the card exists in <code>settings/index.php</code>.</div></div>
+    <div class="flowstep"><span class="stepnum">4</span><div><b>Open the deployment page.</b> Browse to <code>/medisoft/settings/disco_deployment.php</code> (admin login). Review the file checks - every row should be green.</div></div>
+    <div class="flowstep"><span class="stepnum">5</span><div><b>Register the service.</b> Click <b>Register service</b> - inserts "Discordant Couples Management" as id 24 in <code>services</code>. If the id is taken, decide which service keeps it before proceeding.</div></div>
+    <div class="flowstep"><span class="stepnum">6</span><div><b>Create the tables.</b> Click <b>Create missing tables</b> - runs <code>CREATE TABLE IF NOT EXISTS</code> for disco_settings, disco_clients, disco_records, lab_visit_status. Safe to re-run.</div></div>
+    <div class="flowstep"><span class="stepnum">7</span><div><b>Verify the menu card.</b> Medisoft &rarr; Applications - the "DISCORDANT COUPLES" card opens <code>disco/index.html</code>.</div></div>
+    <div class="flowstep"><span class="stepnum">8</span><div><b>Smoke test.</b> Reception &rarr; send a client to the service &rarr; Worklist &rarr; open &rarr; fill the visit &rarr; save &rarr; check the row appears in the Register and the Appointments page shows the next RV.</div></div>
+  </div>
+
+  <div class="card" id="verify">
+    <h2>7. Verification checklist</h2>
+    <table>
+      <tr><th style="width:30px;"></th><th>Check</th></tr>
+      <tr><td>&#9744;</td><td><code>/medisoft/disco/index.html</code> loads - sidebar shows Dashboard / Worklist / Clients / Visit / Appointments / Lab Report / Reports / Admin.</td></tr>
+      <tr><td>&#9744;</td><td>Deployment page banner reads "<b>Ready</b>" - all file checks, service 24, all tables green.</td></tr>
+      <tr><td>&#9744;</td><td>NIDA lookup on registration fills names/photo/sex/Year-Month-Day of birth (no 1970 dates).</td></tr>
+      <tr><td>&#9744;</td><td>A saved visit appears in the Register and survives page reload (auto-save pill confirms writes).</td></tr>
+      <tr><td>&#9744;</td><td>Reports &rarr; <b>HMIS Report</b> runs for the current month and exports to Excel.</td></tr>
+      <tr><td>&#9744;</td><td>"History / Historique" button in the client banner lists prior visits.</td></tr>
+      <tr><td>&#9744;</td><td>(If enabled) HIE sync dispatches Patient / VISIT_ENCOUNTER / Observation resources - check <code>rhie-local</code> logs.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="trouble">
+    <h2>8. Troubleshooting &amp; rollback</h2>
+    <table>
+      <tr><th style="width:230px;">Symptom</th><th>Fix</th></tr>
+      <tr><td>Blank page / old behaviour</td><td>Hard-refresh (Ctrl+F5); confirm the <code>app.js?v=</code> version was bumped.</td></tr>
+      <tr><td>API errors "Access denied"</td><td>Session expired - log back into Medisoft; the API requires an authenticated session.</td></tr>
+      <tr><td>"Cannot open the Medisoft database"</td><td><code>link.php</code>/<code>link2.php</code> missing or wrong credentials.</td></tr>
+      <tr><td>Tables missing</td><td>Deployment page &rarr; <b>Create missing tables</b> (idempotent).</td></tr>
+      <tr><td>Service id 24 conflict</td><td><code>SELECT service FROM services WHERE id=24</code> - if another service holds it, pick a free id and update <code>settings/disco_deployment.php</code> (<code>$SERVICE_ID</code>) before registering.</td></tr>
+      <tr><td>NIDA lookup fails</td><td>Check <code>hearts360/api/citizen-lookup.php</code> responds; the module proxies it through <code>disco/api/index.php</code>.</td></tr>
+    </table>
+    <h3>Rollback</h3>
+    <ol>
+      <li>Remove the service card entry from <code>applications1x.php</code> (hides the module).</li>
+      <li>Optionally <code>DELETE FROM services WHERE id=24</code> and drop <code>disco_*</code> tables - <b>data loss</b>: export the register first.</li>
+      <li>Delete the <code>disco/</code> folder and <code>settings/disco_deployment.php</code>.</li>
+    </ol>
+  </div>
+
+</div>
+</body>
+</html>

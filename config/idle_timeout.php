@@ -164,6 +164,11 @@ function ms_idle_inject(string $html): string
         require_once __DIR__ . '/app_paths.php';
     }
     $base = function_exists('app_href') ? app_href('') : '/';
+    /* 15 Nov 2026: every full page gets the Medisoft logo as its tab icon, unless it already sets one
+       (a page of its own, opened as the top-level document; frames and fragments are left alone) */
+    if (ms_idle_is_page() && stripos($html, '</head>') !== false && !preg_match('/<link[^>]+rel=["\'](?:shortcut )?icon["\']/i', $html)) {
+        $html = preg_replace('#</head>#i', '<link rel="icon" type="image/jpeg" href="' . htmlspecialchars($base, ENT_QUOTES) . 'img/icon.jpg">' . "\n" . '</head>', $html, 1);
+    }
     $v = @filemtime(dirname(__DIR__) . '/js/idle-logout.js') ?: 1;
     $tag = '<script src="' . htmlspecialchars($base, ENT_QUOTES) . 'js/idle-logout.js?v=' . $v . '"'
         . ' data-minutes="' . (int) (MS_IDLE_SECONDS / 60) . '"'

@@ -9,6 +9,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 function hiv_fail($message, $status = 400)
 {
+    while (ob_get_level() > 0) { ob_end_clean(); }
     http_response_code($status);
     echo json_encode(['ok' => false, 'error' => $message], JSON_UNESCAPED_SLASHES);
     exit;
@@ -18,10 +19,12 @@ function hiv_json($payload)
 {
     $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     if ($json === false) {
+        while (ob_get_level() > 0) { ob_end_clean(); }
         http_response_code(500);
         echo json_encode(['ok' => false, 'error' => 'JSON Encoding failed: ' . json_last_error_msg()]);
         exit;
     }
+    while (ob_get_level() > 0) { ob_end_clean(); }
     header('Content-Type: application/json');
     echo $json;
     exit;

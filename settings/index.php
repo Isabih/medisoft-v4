@@ -159,6 +159,90 @@ $hz_settings_crumb = 'Overview';
               </a>
             </div>
           </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_prep">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-pills"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_prep">PrEP Management</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the PrEP module: files, prep_settings / lab_visit_status / prep_clients / prep_records tables, and the PrEP service (21).</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/prep_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_hts">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-vial"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_hts">HIV Testing Services</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the HTS module: files, hts_settings / lab_visit_status / hts_clients / hts_records tables, and the HTS service (22).</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/hts_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_pep">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-shield-alt"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_pep">PEP Management</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the PEP module: files, pep_settings / lab_visit_status / pep_clients / pep_records tables, and the Post-Exposure Prophylaxis service (23).</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/pep_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_disco">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-venus-mars"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_disco">Discordant Couples</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the Discordant Couples module: files, disco_settings / lab_visit_status / disco_clients / disco_records tables, and the Discordant Couples service (24).</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/disco_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_kpop">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-users"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_kpop">Key Population (KPOP)</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the KPOP module: files, kpop_settings / lab_visit_status / kpop_clients / kpop_records tables, and the Key Population service (25).</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/kpop_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_vmmc">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-cut"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_vmmc">VMMC</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date the Voluntary Medical Male Circumcision module: files, vmmc_settings / lab_visit_status / vmmc_clients / vmmc_records tables, and the VMMC service (26).</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/vmmc_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetGuides">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-book"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetGuides">Deployment Guides</h3>
+            </div>
+            <p class="hz-set-card-desc">Master deployment reference for the prevention modules (PrEP, HTS, PEP, Discordant Couples, KPOP): all files to deploy, files to change in Medisoft with locations, database objects and go-live steps.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/deployment-guides.html">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
           <section class="hz-set-card" aria-labelledby="hzSetDep_nut">
             <div class="hz-set-card-head">
               <span class="hz-set-icon"><i class="fas fa-apple-alt"></i></span>
@@ -173,7 +257,7 @@ $hz_settings_crumb = 'Overview';
           </section>
           <section class="hz-set-card" aria-labelledby="hzSetDep_asrh">
             <div class="hz-set-card-head">
-              <span class="hz-set-icon"><i class="fas fa-user-friends"></i></span>
+              <span class="hz-set-icon"><i class="fas fa-users"></i></span>
               <h3 class="hz-set-card-title" id="hzSetDep_asrh">ASRH</h3>
             </div>
             <p class="hz-set-card-desc">Check and keep up to date the ASRH registers: files, asrh_ tables and migrations (IEC group sessions, individual counselling) and the ASRH service (19).</p>
