@@ -145,6 +145,18 @@ session_start();
             'MATERNITY'        => 'M7.6 2.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8M13 5.3a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7M4.4 16.6v-1.4a3.2 3.2 0 0 1 3.2-3.2h.4a3.2 3.2 0 0 1 2.9 1.9M11.3 16.6v-.8a2.1 2.1 0 0 1 2.1-2.1h.2a2.1 2.1 0 0 1 2 1.5',
             'PCIME KIDS'       => 'M10 2.6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8M5.4 8.6h9.2M10 6.4v6.2M10 12.6 7.6 17.4M10 12.6l2.4 4.8',
             'ARV'              => 'M4.4 9.2 9.2 4.4a3.4 3.4 0 0 1 4.8 4.8l-4.8 4.8a3.4 3.4 0 0 1-4.8-4.8M6.8 6.8l4.8 4.8',
+            // Shield -- protection / HIV prevention (PrEP).
+            'PrEP MANAGEMENT'  => 'M10 2.4 4.4 4.7v4.5c0 3.7 2.4 7 5.6 8.4 3.2-1.4 5.6-4.7 5.6-8.4V4.7Z',
+            // Test tube with a droplet -- HIV testing services (HTS).
+            'HIV TESTING SERVICES' => 'M6.4 2.4h7.2M7.4 2.4v5.6l-3.2 7a2.4 2.4 0 0 0 2.2 3.6h7.2a2.4 2.4 0 0 0 2.2-3.6l-3.2-7V2.4M7 12.6h6',
+            // Shield with clock hands -- post-exposure prophylaxis, 72-hour window (PEP).
+            'PEP MANAGEMENT'  => 'M10 2.6 3.8 5v4.6c0 3.6 2.6 6.4 6.2 7.8 3.6-1.4 6.2-4.2 6.2-7.8V5ZM10 6.8v3.6l2.2 1.4',
+            // Two people side by side -- discordant couples.
+            'DISCORDANT COUPLES' => 'M6.4 3.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4M13.6 3.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4M2.8 16.4v-1.6a3.4 3.4 0 0 1 3.4-3.4h.4a3.4 3.4 0 0 1 3.4 3.4v1.6M10 16.4v-1.6a3.4 3.4 0 0 1 3.4-3.4h.4a3.4 3.4 0 0 1 3.4 3.4v1.6',
+            // Three heads -- key populations.
+            'KEY POPULATION'   => 'M10 3.4a2 2 0 1 0 0 4 2 2 0 0 0 0-4M4.4 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M15.6 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M6.6 16.4v-1.8A3.4 3.4 0 0 1 10 11.2a3.4 3.4 0 0 1 3.4 3.4v1.8M2.4 15v-1.2a2.4 2.4 0 0 1 2.4-2.4M17.6 15v-1.2a2.4 2.4 0 0 0-2.4-2.4',
+            // Scissors -- voluntary medical male circumcision (VMMC).
+            'VMMC'             => 'M5.6 3.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5.6 12.4a2 2 0 1 0 0 4 2 2 0 0 0 0-4M7.2 7l9.2 7.4M7.2 13l9.2-7.4',
             'FAMILY PLANNING'  => 'M10 2.8a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6M10 10.4v6.8M7.4 14.6h5.2',
             'SURGERY'          => 'M3.2 13.6 12.4 4.4c1-1 2.6-1.2 3.6-.4l-8.8 9.6ZM3.2 13.6l1.4 1.4M6.6 13.6l3 3.2',
             'DENTISTRY'        => 'M6 2.8c1.1 0 1.6.6 4 .6s2.9-.6 4-.6c1.4 0 2.2 1.2 2.2 3 0 2.6-1.1 4-1.6 6-.4 1.6-.5 5.2-2 5.2-1.4 0-1.2-4.4-2.6-4.4s-1.2 4.4-2.6 4.4c-1.5 0-1.6-3.6-2-5.2-.5-2-1.6-3.4-1.6-6 0-1.8.8-3 2.2-3',
@@ -175,6 +187,12 @@ session_start();
             'MATERNITY'       => 'Maternity and delivery care',
             'PCIME KIDS'      => 'Paediatric care for children',
             'ARV'             => 'Antiretroviral therapy',
+            'PrEP MANAGEMENT' => 'Pre-exposure prophylaxis (PrEP)',
+            'HIV TESTING SERVICES' => 'HIV testing & counselling (HTS)',
+            'PEP MANAGEMENT' => 'Post-exposure prophylaxis (PEP)',
+            'DISCORDANT COUPLES' => 'Care for couples with one HIV-positive partner',
+            'KEY POPULATION' => 'Key population prevention services',
+            'VMMC' => 'Voluntary medical male circumcision',
             'PF'              => 'Family planning services',
             'FAMILY PLANNING' => 'FP consultations, worklists and stock',
             'SURGERY'         => 'Surgical procedures',
@@ -212,6 +230,12 @@ session_start();
             'MATERNITY'       => '#9D174D', // rose    -- maternity
             'PCIME KIDS'      => '#C2410C', // orange  -- paediatrics
             'ARV'             => '#6D28D9', // violet  -- ARV
+            'PrEP MANAGEMENT' => '#7E22CE', // purple  -- HIV prevention (PrEP)
+            'HIV TESTING SERVICES' => '#0E7490', // cyan    -- HIV testing services
+            'PEP MANAGEMENT' => '#0F766E', // teal    -- post-exposure prophylaxis
+            'DISCORDANT COUPLES' => '#BE123C', // crimson -- discordant couples
+            'KEY POPULATION' => '#A16207', // amber   -- key populations
+            'VMMC' => '#4D7C0F', // olive   -- male circumcision
             'FAMILY PLANNING' => '#831843', // wine    -- family planning
             'SURGERY'         => '#B91C1C', // red     -- surgery
             'DENTISTRY'       => '#0F766E', // teal    -- dental
@@ -300,6 +324,19 @@ session_start();
     // ARV triage card (old entry) replaced 2026-10-11 -- the ARV tile now opens the HIV Care module (hivcare/).
     // hzl_service_card('ARV',              'vitals/triage-consult.php?service=6',   'clinic');
     hzl_service_card('ARV',              'hivcare/sso_bridge.php',                'clinic', '', '', 6);
+    // 15 Nov 2026: HIV prevention & care suite. Each tile opens its module and counts its queue by service name
+    // (a centre without the service row, db/migrations/2026_11_15_services_hiv_prevention.sql, still gets the tile, uncounted).
+    foreach ([['PrEP MANAGEMENT', 'prep/index.html', '%PrEP%'], ['HIV TESTING SERVICES', 'hts/index.html', '%HIV Testing%'], ['PEP MANAGEMENT', 'pep/index.html', '%Post%Exposure%'],
+              ['DISCORDANT COUPLES', 'disco/index.html', '%Discordant%'], ['KEY POPULATION', 'kpop/index.html', '%Key Population%'],
+              ['VMMC', 'vmmc/index.html', '%Circumcision%']] as $hzl_hp) {
+        $hzl_hp_id = null;
+        try {
+            $hzl_hp_q = $pdo->prepare('SELECT id FROM services WHERE service LIKE ? LIMIT 1');
+            $hzl_hp_q->execute([$hzl_hp[2]]);
+            $hzl_hp_id = (int) $hzl_hp_q->fetchColumn() ?: null;
+        } catch (Throwable $e) { /* uncounted tile */ }
+        hzl_service_card($hzl_hp[0], $hzl_hp[1], 'clinic', '', '', $hzl_hp_id);
+    }
     // PF triage card hidden 2026-09-05 — the FAMILY PLANNING tile below is the entry point.
     // hzl_service_card('PF',               'vitals/triage-consult.php?service=4',   'clinic');
     hzl_service_card('FAMILY PLANNING',  'fp/index.html',                         'clinic', '', '', 4);

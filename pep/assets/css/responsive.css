@@ -1,0 +1,17 @@
+/* =============================================================================
+   responsive.css — Responsive overrides
+   -----------------------------------------------------------------------------
+   Most responsive rules currently live inline with their respective sections
+   (see layout.css, pages.css, modals.css) so styles stay co-located with the
+   components they affect. Add new GLOBAL responsive utilities here, e.g.:
+
+     @media (max-width: 640px) {
+       .hide-on-mobile { display: none !important; }
+     }
+   ----------------------------------------------------------------------------- */
+
+/* Global mobile breakpoint utilities go here. */
+
+/* Removed per FormFit correction */
+.vitals-trend-summary{display:none!important;height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;}
+.vitals-trend-metric{display:none!important;}

@@ -1,7 +1,7 @@
 <?php
 session_start();
 if (!$_SESSION['valid_user']) {
-    header("Location: ./hie/medisoft/login.php");
+    header("Location: /medisoft/login.php");
     exit;
 }
 ?>
@@ -24,10 +24,10 @@ if (!$_SESSION['valid_user']) {
 
     // include(__DIR__ . '/scrape_logout/start.php');
 
-    header("Location: ./hie/medisoft/login.php");
+    header("Location: /medisoft/login.php");
     exit;
     ?>
 
 </body>
 
-</html>
+</html>

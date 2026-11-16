@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>PrEP Module - User Guide (Navigation)</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.55;}
+  .guide-hero{background:linear-gradient(135deg,#0e7490 0%,#0891b2 55%,#22d3ee 100%);color:#fff;padding:30px 40px;box-shadow:0 14px 30px rgba(8,145,178,.18);}
+  .guide-hero h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.02em;}
+  .guide-hero p{margin:6px 0 0;font-size:14px;opacity:.92;font-weight:600;}
+  .guide-hero .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;color:#fff;text-decoration:none;font-size:13px;font-weight:800;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;}
+  .guide-hero .back:hover{background:rgba(255,255,255,.28);}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 20px 60px;}
+  .card{background:#fff;border:1px solid #dbe7f5;border-radius:16px;padding:22px 26px;margin-bottom:18px;box-shadow:0 8px 22px rgba(15,23,42,.05);}
+  .card h2{margin:0 0 12px;font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#0e7490;border-bottom:1px solid #e2e8f0;padding-bottom:10px;}
+  .card h3{margin:18px 0 6px;font-size:14px;font-weight:800;color:#0f172a;}
+  .card p{margin:6px 0;font-size:13.5px;color:#334155;}
+  .card ul,.card ol{margin:8px 0 8px 20px;padding:0;font-size:13.5px;color:#334155;}
+  .card li{margin:4px 0;}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;}
+  th{background:#f8fafc;font-size:11.5px;font-weight:800;color:#475569;text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+  td{padding:8px 10px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:top;}
+  .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;white-space:nowrap;}
+  .chip.warn{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
+  .chip.ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0;}
+  .kbd{display:inline-block;padding:1px 7px;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:6px;background:#f8fafc;font-size:11.5px;font-weight:800;font-family:ui-monospace,monospace;}
+  .tip{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 14px;font-size:13px;color:#0c4a6e;margin:10px 0;}
+  .warnbox{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 14px;font-size:13px;color:#9a3412;margin:10px 0;}
+  .toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+  .toc a{display:block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;color:#0f172a;text-decoration:none;}
+  .toc a:hover{border-color:#0891b2;color:#0e7490;background:#ecfeff;}
+  .stepnum{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:#0891b2;color:#fff;font-size:12px;font-weight:900;margin-right:6px;flex-shrink:0;}
+  .flowstep{display:flex;gap:10px;align-items:flex-start;margin:10px 0;}
+  /* form preview widget */
+  .pv-wrap{border:1px solid #dbe7f5;border-radius:14px;background:#fbfdff;padding:14px;margin:12px 0;}
+  .pv-tabbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .pv-tabbar button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;color:#334155;cursor:pointer;}
+  .pv-tabbar button.active{background:#2563eb;color:#fff;border-color:#2563eb;}
+  .pv-title{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:7px;margin-bottom:10px;}
+  .pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:9px 12px;}
+  .pv-field{display:flex;flex-direction:column;gap:3px;}
+  .pv-field>span{font-size:11.5px;font-weight:800;color:#334155;}
+  .pv-field .cond{font-size:9.5px;font-weight:800;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px;}
+  .pv-ctl{border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:7px 9px;font-size:11.5px;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;min-height:30px;}
+  .pv-ctl.area{min-height:52px;align-items:flex-start;}
+  .pv-ctl .caret{color:#64748b;font-size:10px;}
+  .pv-ctl.special{border-style:dashed;background:#f8fafc;color:#64748b;font-weight:700;}
+  .pv-field.condf .pv-ctl{border-style:dashed;border-color:#fbbf24;background:#fffdf5;}
+  .pv-btn{display:inline-flex;align-items:center;gap:5px;background:#2563eb;color:#fff;border-radius:8px;padding:7px 12px;font-size:11.5px;font-weight:800;width:fit-content;}
+  .pv-legend{font-size:11px;color:#64748b;margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;}
+  @media print{.guide-hero .back{display:none;}body{background:#fff;}.card{box-shadow:none;page-break-inside:avoid;}.pv-panel{display:block !important;}.pv-tabbar{display:none;}}
+</style>
+</head>
+<body>
+<div class="guide-hero">
+  <a class="back" href="index.html">← Back to PrEP module</a>
+  <h1>PrEP Module - User Guide</h1>
+  <p>How to navigate the Pre-Exposure Prophylaxis (PrEP) management module / Comment naviguer dans le module PrEP</p>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>Contents</h2>
+    <div class="toc">
+      <a href="#screen">1. Screen layout</a>
+      <a href="#topbar">2. Top bar</a>
+      <a href="#sidebar">3. Sidebar menu</a>
+      <a href="#pages">4. Each page in detail</a>
+      <a href="#workflows">5. Common workflows</a>
+      <a href="#modals">6. Pop-up windows</a>
+      <a href="#tips">7. Tips &amp; shortcuts</a>
+    </div>
+  </div>
+
+  <div class="card" id="screen">
+    <h2>1. Screen layout</h2>
+    <p>The module is divided into three areas:</p>
+    <ul>
+      <li><b>Top bar</b> - breadcrumb, links back to Medisoft, language switcher, your user account and Logout.</li>
+      <li><b>Left sidebar (Menu)</b> - the main navigation. Click a menu item to open its page. The active page is highlighted.</li>
+      <li><b>Content area</b> - the working area, headed by the cyan <b>PrEP banner</b> which contains the <b>User guide</b> button (this page).</li>
+    </ul>
+    <div class="tip">Only one page is visible at a time. Switching pages does not lose a saved record, but an unsaved PrEP Visit form is cleared when you start a new client.</div>
+  </div>
+
+  <div class="card" id="topbar">
+    <h2>2. Top bar</h2>
+    <table>
+      <tr><th style="width:190px;">Item</th><th>What it does</th></tr>
+      <tr><td><b>PrEP Module - &lt;page&gt;</b></td><td>Breadcrumb showing the page you are on.</td></tr>
+      <tr><td><b>Home</b></td><td>Returns to the Medisoft home screen.</td></tr>
+      <tr><td><b>Applications</b></td><td>Opens the Medisoft applications list (switch modules).</td></tr>
+      <tr><td><b>EN / FR / RW</b></td><td>Switches the display language (English, Français, Kinyarwanda).</td></tr>
+      <tr><td><b>User chip + Logout</b></td><td>Shows your name and role. <b>Logout</b> ends the session.</td></tr>
+      <tr><td><b>User guide</b> (cyan banner)</td><td>Opens this guide in a new tab.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="sidebar">
+    <h2>3. Sidebar menu</h2>
+    <table>
+      <tr><th style="width:150px;">Menu item</th><th>Purpose</th></tr>
+      <tr><td><b>Dashboard</b></td><td>Program indicators at a glance: clients, visits, retention on PrEP, adherence, care cascade, populations reached, clients by sex and items needing attention.</td></tr>
+      <tr><td><b>Worklist</b></td><td>Today's queue: registered clients, booked appointments and expected PrEP follow-ups (RV). Start a visit directly from a row.</td></tr>
+      <tr><td><b>Clients</b></td><td>Searchable list of all registered PrEP clients. Register new patients and export the list to Excel.</td></tr>
+      <tr><td><b>PrEP Visit</b></td><td>The clinical visit form (initiation &amp; follow-up): general details, visit details, eligibility screening, follow-up &amp; outcome, discontinuation follow-up.</td></tr>
+      <tr><td><b>Register</b></td><td>The PrEP register - enrollment &amp; follow-up line listing with date filters and Excel export (2 sheets).</td></tr>
+      <tr><td><b>Appointments</b></td><td>Upcoming PrEP appointments (RV) generated from each visit's next-appointment date.</td></tr>
+      <tr><td><b>Lab Report</b></td><td>Laboratory views for PrEP exam orders: results, dashboards, line listings and reports.</td></tr>
+      <tr><td><b>Pharmacy</b></td><td>Dispensing queue, store requisitions, pending requests and pharmacy reports.</td></tr>
+      <tr><td><b>Reports</b></td><td>Period report and export of the Generic PrEP Form (.xlsx).</td></tr>
+      <tr><td><b>Admin</b></td><td>Clinic setup: working days, closures &amp; holidays, PrEP options and the national calendar.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="pages">
+    <h2>4. Each page in detail</h2>
+
+    <h3>4.1 Dashboard</h3>
+    <p>Statistic cards (PrEP clients, total visits, visits this month, initiations, follow-ups, upcoming RVs) plus charts for retention, visit trends, adherence, PrEP options, populations reached and sex split. The <b>Needs attention</b> box lists overdue follow-ups and alerts.</p>
+
+    <h3>4.2 Worklist</h3>
+    <ul>
+      <li>Pick a <b>date</b> or press <b>Today</b>; search by name, phone, NID or client ID; filter by status (<span class="chip">Waiting</span> <span class="chip ok">Served</span> <span class="chip warn">Expected</span>).</li>
+      <li><b>Start PrEP visit</b> on a row opens the visit form pre-filled with that client.</li>
+    </ul>
+
+    <h3>4.3 Clients</h3>
+    <ul>
+      <li><b>+ Register New Patient</b> opens the registration form (National ID / passport, NIDA lookup, names, DOB, address cascade District → Sector → Cell → Village).</li>
+      <li>After saving, the client is posted to today's worklist and you can choose <b>Start PrEP visit →</b> or register another client.</li>
+      <li><b>Export Excel</b> downloads the client list.</li>
+    </ul>
+
+    <h3>4.4 PrEP Visit</h3>
+    <p>Start by finding a client in the search box (names, National ID, UIC, UPID or Client ID) - or register a new patient. The blue <b>client banner</b> confirms who is selected and offers <b>Exit from PrEP Program</b> and <b>Change / Effacer</b>.</p>
+    <p><b>Form preview</b> - click each tab to see the fields it contains, exactly as they appear in the real form:</p>
+    <div class="pv-wrap">
+      <div class="pv-tabbar" id="pvTabbar"></div>
+      <div id="pvBody"></div>
+      <div class="pv-legend">
+        <span>▾ = drop-down list</span>
+        <span>☑ = multi-select checklist</span>
+        <span>Fields with a dashed amber box and <span class="cond" style="font-size:9.5px;font-weight:800;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:999px;padding:0 7px;">conditional</span> tag only appear when a related answer requires them</span>
+      </div>
+    </div>
+    <table>
+      <tr><th style="width:210px;">Tab</th><th>Content</th></tr>
+      <tr><td><b>General details</b></td><td>Socio-demographic and baseline information captured once; editable later via <b>✏️ Edit General details</b>.</td></tr>
+      <tr><td><b>Visit details</b></td><td>Visit date/type, vitals, clinical review.</td></tr>
+      <tr><td><b>Eligibility screening</b></td><td>Risk assessment, HIV test result and eligibility criteria. <b>Order lab tests</b> sends exams to the laboratory; <b>Rapid tests</b> are answered directly by the nurse at point of care.</td></tr>
+      <tr><td><b>Follow-up &amp; outcome</b></td><td>PrEP option, adherence, dispensing and the next appointment date (auto-snapped to a working day). Prescribing opens the prescription pop-up.</td></tr>
+      <tr><td><b>Discontinuation follow-up</b></td><td>Appears when a client is being followed after stopping PrEP.</td></tr>
+    </table>
+    <p><b>Save record / Enregistrer</b> stores the visit; <b>Clear / Effacer</b> empties the form. If an HIV positive result is entered, a confirmation window offers transfer to HIV Care (ART enrollment).</p>
+
+    <h3>4.5 Register</h3>
+    <p>Filter by date range and free text; <b>Export Excel (2 sheets)</b> produces the enrollment + follow-up register.</p>
+
+    <h3>4.6 Appointments</h3>
+    <p>Lists upcoming RVs so staff can prepare. Refresh or export to Excel.</p>
+
+    <h3>4.7 Lab Report</h3>
+    <table>
+      <tr><th style="width:170px;">Sub-view</th><th>Purpose</th></tr>
+      <tr><td>🧪 Results</td><td>Pending and completed exam results; enter or reject a result.</td></tr>
+      <tr><td>📊 Dashboard</td><td>Lab activity summary.</td></tr>
+      <tr><td>📋 Line listing</td><td>One row per exam order.</td></tr>
+      <tr><td>📄 Lab exams</td><td>Exam catalog used by the module.</td></tr>
+      <tr><td>📖 Register report</td><td>Lab register for the period.</td></tr>
+      <tr><td>📈 Report by exam</td><td>Totals per exam type.</td></tr>
+      <tr><td>📉 Results report</td><td>Outcome breakdown of results.</td></tr>
+    </table>
+    <p>Use the date filters, <b>Refresh</b> and <b>Export Excel</b> above the report body.</p>
+
+    <h3>4.8 Pharmacy</h3>
+    <table>
+      <tr><th style="width:170px;">Sub-view</th><th>Purpose</th></tr>
+      <tr><td>💊 Queue (dispense)</td><td>Prescriptions waiting to be dispensed for the selected day.</td></tr>
+      <tr><td>📦 Store request</td><td>Create a requisition to the main pharmacy/store.</td></tr>
+      <tr><td>⏳ Pending</td><td>Requisitions awaiting fulfilment.</td></tr>
+      <tr><td>📊 Reports</td><td>Dispensing / stock movement reports.</td></tr>
+    </table>
+
+    <h3>4.9 Reports</h3>
+    <p>Select a period, press <b>Run</b> for summary indicators, or export the <b>Generic PrEP Form (.xlsx)</b>. The ADMIN area can load or reset demo data.</p>
+
+    <h3>4.10 Admin</h3>
+    <ul>
+      <li><b>Working schedule</b> - choose clinic working days and add closures (one-off days, date ranges, recurring monthly periods). Appointment dates automatically skip closed days.</li>
+      <li><b>PrEP options</b> - add options (e.g. PVR ring) with minimum age, sex restriction and follow-up interval.</li>
+      <li><b>Public holidays</b> - Rwanda national holidays are preloaded (Islamic dates marked tentative); toggle, edit or add. Press <b>💾 Save settings</b>.</li>
+      <li><b>National calendar</b> - visual calendar of the year showing working days and closures.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="workflows">
+    <h2>5. Common workflows</h2>
+
+    <h3>Register and start a first visit</h3>
+    <div class="flowstep"><span class="stepnum">1</span><div><b>Clients</b> (or PrEP Visit) → <b>+ Register New Patient</b>.</div></div>
+    <div class="flowstep"><span class="stepnum">2</span><div>Choose the ID document, enter the National ID and press <b>NIDA</b> to fetch the UPID and details.</div></div>
+    <div class="flowstep"><span class="stepnum">3</span><div>Complete required fields (names, sex, DOB, address cascade) → <b>Save patient → Worklist</b>.</div></div>
+    <div class="flowstep"><span class="stepnum">4</span><div>Choose <b>Start PrEP visit →</b>, or open <b>Worklist</b> and press <b>Start PrEP visit</b> on the client's row.</div></div>
+    <div class="flowstep"><span class="stepnum">5</span><div>Fill the visit tabs → <b>Save record / Enregistrer</b>.</div></div>
+
+    <h3>Follow-up visit for an existing client</h3>
+    <div class="flowstep"><span class="stepnum">1</span><div>Open <b>PrEP Visit</b> and search the client (or start from the <b>Worklist</b>).</div></div>
+    <div class="flowstep"><span class="stepnum">2</span><div>Complete <b>Visit details</b>, <b>Eligibility screening</b> (HIV retest every 3 months) and <b>Follow-up &amp; outcome</b> - including prescription and next appointment.</div></div>
+    <div class="flowstep"><span class="stepnum">3</span><div><b>Save record</b>. The RV appears under <b>Appointments</b>.</div></div>
+
+    <h3>Exit a client from PrEP</h3>
+    <div class="flowstep"><span class="stepnum">1</span><div>Select the client on the <b>PrEP Visit</b> page.</div></div>
+    <div class="flowstep"><span class="stepnum">2</span><div>In the client banner press <b>Exit from PrEP Program</b>, choose the exit type (died, lost to follow-up, transfer out, seroconversion, discontinuation, refused) and confirm.</div></div>
+
+    <h3>Dispense medication</h3>
+    <div class="flowstep"><span class="stepnum">1</span><div>Prescription is created during the visit (<b>Follow-up &amp; outcome</b> tab).</div></div>
+    <div class="flowstep"><span class="stepnum">2</span><div><b>Pharmacy → Queue</b>: pick the day and dispense the waiting prescriptions.</div></div>
+    <div class="flowstep"><span class="stepnum">3</span><div>Use <b>Store request</b> to requisition stock from the main store and track it under <b>Pending</b>.</div></div>
+  </div>
+
+  <div class="card" id="modals">
+    <h2>6. Pop-up windows</h2>
+    <table>
+      <tr><th style="width:220px;">Window</th><th>Opened from</th><th>Purpose</th></tr>
+      <tr><td>Register new PrEP patient</td><td>Clients / PrEP Visit toolbars</td><td>Create a client record (or search an existing one).</td></tr>
+      <tr><td>HIV positive - transfer</td><td>Automatic on HIV+ result</td><td>Confirms referral of the client to HIV Care / ART.</td></tr>
+      <tr><td>Exit from PrEP Program</td><td>Visit client banner</td><td>Record exit type, HIV status, date and notes.</td></tr>
+      <tr><td>Prescription</td><td>Follow-up &amp; outcome tab</td><td>Select client and medicines, send to pharmacy.</td></tr>
+      <tr><td>Order lab tests</td><td>Eligibility screening tab</td><td>Send exam orders to the laboratory.</td></tr>
+      <tr><td>⚡ Rapid tests</td><td>Eligibility screening tab</td><td>Nurse-entered point-of-care results (HIV 1/2, HBsAg, Hepatitis C) - no lab order needed; saved results still reach the Lab Report.</td></tr>
+      <tr><td>Option-specific screening</td><td>Follow-up &amp; outcome tab</td><td>Extra verification for the chosen PrEP option.</td></tr>
+      <tr><td>Enter / Reject lab result</td><td>Lab Report → Results</td><td>Record a result value or reject the test with a reason.</td></tr>
+    </table>
+    <p>Close a window with the <b>×</b> button or <b>Cancel</b>.</p>
+  </div>
+
+  <div class="card" id="tips">
+    <h2>7. Tips &amp; shortcuts</h2>
+    <ul>
+      <li>You can deep-link a page using the URL hash, e.g. <span class="kbd">index.html#worklist</span> or <span class="kbd">index.html#visit</span>.</li>
+      <li>Most tables support instant search - just type in the toolbar search box.</li>
+      <li>Every listing page offers an <b>Export Excel</b> button for reporting.</li>
+      <li>Appointment dates automatically avoid non-working days and holidays configured under <b>Admin</b>.</li>
+      <li>Use <b>Refresh</b> buttons after saving to see the latest data.</li>
+      <li>Keep this guide open in a second tab while you work - click the <b>User guide</b> button in the cyan banner any time.</li>
+    </ul>
+    <div class="warnbox"><b>Note:</b> Full clinical field documentation is available in <i>PREP_MANAGEMENT_DOCUMENTATION.html</i> in this folder.</div>
+  </div>
+
+</div>
+<script>
+/* PrEP Visit tab previews - mirrors the SECTIONS field definitions in assets/js/app.js */
+const PV_TABS = [
+  { id:'general', name:'General details', title:'General details / Détails généraux', fields:[
+    ['Registration date / Date d’enregistrement','date'],
+    ['Entry point (Code A) / Point d’entrée','select'],
+    ['Names (first and last) / Noms et prénoms','text'],
+    ['Unique Identification Code (UIC)','text'],
+    ['Residence: Province','text'],
+    ['Residence: District','text'],
+    ['Residence: Sector','text'],
+    ['Residence: Cell','text'],
+    ['Residence: Village','text'],
+    ['Phone #1 / Téléphone #1','text'],
+    ['Phone #2 / Téléphone #2','text'],
+    ['Date of birth / Date de naissance','date'],
+    ['Age (auto-generated) / Âge (auto-généré)','number'],
+    ['Sex / Sexe','select'],
+    ['Marital status / État civil','select'],
+    ['Lives with (Code B) / Vit avec','select'],
+    ['Education level / Niveau d’éducation','select'],
+    ['Occupation (Code C) / Profession','select'],
+    ['Baseline weight (kg) / Poids initial','number'],
+    ['Comment / Observation','textarea'],
+  ]},
+  { id:'visitdet', name:'Visit details', title:'Visit details / Détails de la visite', fields:[
+    ['Initiation or follow up / Phase','select'],
+    ['Visit date / Date de visite','date'],
+    ['Visit type / Type de visite','select'],
+    ['Previous HIV result / Résultat VIH précédent','select'],
+    ['Previous HIV test date / Date du test précédent','date'],
+    ['HIV test result today / Résultat VIH du jour','select'],
+    ['If follow up: option / Option de suivi','select'],
+    ['Current option (Code D) / Option actuelle','select'],
+    ['New option (Code D) / Nouvelle option','select'],
+    ['Reason for switching / Raison changement','select'],
+    ['Reason for bridging / Raison relais','select'],
+    ['Bridging period (days) / Durée (jours)','number'],
+    ['Discontinuation (Code E) / Arrêt','select'],
+    ['Population group / Groupe','select'],
+    ['Current age (yrs) / Âge actuel','number'],
+    ['Current weight (kg) / Poids actuel','number'],
+  ]},
+  { id:'elig', name:'Eligibility screening', title:'Eligibility screening / Dépistage d’éligibilité', fields:[
+    ['Intercourse past 6 months / Rapports <6 mois','select'],
+    ['High-risk behaviours (Code F) / Comportements risque','multiselect'],
+    ['Shared injection material / Partage injection','select'],
+    ['STI symptoms (Code G) / Symptômes IST','multiselect'],
+    ['Condomless <72h with PLHIV / Exposition <72h','select'],
+    ['Acute HIV symptoms / Infection aiguë VIH','select'],
+    ['PrEP on request / Sur demande','select'],
+    ['Chronic disease / Maladie chronique','select'],
+    ['Chronic disease(s) - ICD-11 search','special','Type to search the ICD-11 list'],
+    ['Pregnancy status / Grossesse','select'],
+    ['Modern FP use / PF moderne','select'],
+    ['FP method / Méthode PF','select'],
+    ['Breastfeeding / Allaitement','select'],
+    ['Last menstrual period known? / DDR connue','select',null,true],
+    ['Date of last menstrual period (LMP) / DDR','date',null,true],
+    ['Weeks of gestation at first LEN dose / Semaines','number',null,true],
+    ['Pregnant client enrolled in ANC? / Suivi CPN','select',null,true],
+    ['Any pregnancy complaint reported? / Plainte grossesse','select',null,true],
+    ['Pregnancy complaints / Plaintes','multiselect',null,true],
+    ['Outcome of the pregnancy / Issue de la grossesse','select',null,true],
+    ['Date of birth of breastfed infant / Naissance nourrisson','date',null,true],
+    ['Child age (months, auto) / Âge enfant (mois)','number',null,true],
+    ['Any breastfed child complaint reported? / Plainte enfant','select',null,true],
+    ['Child complaint - specify / Précisez','text',null,true],
+    ['Any breastfeeding mother complaint? / Plainte mère','select',null,true],
+    ['Mother complaint - specify / Précisez','text',null,true],
+    ['Latest lab results - feeds option eligibility / Résultats labo','special','Lab results panel + Order lab tests / Rapid tests buttons'],
+    ['Selected PrEP option (Code D) / Option retenue','select'],
+    ['Injection site (LEN only) / Site d’injection','select',null,true],
+    ['Willingness to take PrEP / Volonté','select'],
+  ]},
+  { id:'follow', name:'Follow-up & outcome', title:'Follow-up information & outcome / Suivi et issue', fields:[
+    ['Date of PrEP initiation / Date initiation','date'],
+    ['Visit number (Code I) / N° visite','select'],
+    ['Adherence (Code J) / Observance','select'],
+    ['Non-adherence reasons (Code K)','multiselect'],
+    ['Side effects (Code L) / Effets indésirables','multiselect'],
+    ['Still eligible for PrEP? / Toujours éligible','select'],
+    ['Next visit date VD / Prochaine visite','date'],
+    ['Month number (Code I) / N° mois','select'],
+    ['Ineligibility reason (Code E) / Raison','select'],
+    ['New regimen if changed / Nouveau schéma','text'],
+    ['Other services (Code M) / Autres services','multiselect'],
+    ['Client outcome (Code N) / Issue client','select'],
+    ['Prescription / Ordonnance','button','📝 Prescription'],
+    ['Comment / Observation','textarea'],
+  ]},
+  { id:'discontinuation', name:'Discontinuation follow-up', title:'PrEP discontinuation follow-up / Suivi après arrêt de la PrEP', fields:[
+    ['PrEP option discontinued / Option arrêtée','select'],
+    ['Date of last PrEP dose / Date de la dernière dose','date'],
+    ['1. Possible HIV exposure since discontinuing? / Exposition possible','select'],
+    ['Most recent exposure date / Date de l’exposition récente','date',null,true],
+    ['2. HIV exposure risk factors / Facteurs de risque','multiselect'],
+    ['3. Current HIV test result / Résultat VIH actuel','select'],
+    ['HIV test date / Date du test VIH','date'],
+    ['4. Restart PrEP or discuss another option? / Reprendre la PrEP','select'],
+    ['Preferred option / Option préférée','select',null,true],
+    ['5. Currently taking oral PrEP (CAB-LA/LEN) / Sous PrEP orale','select',null,true],
+    ['6. Oral PrEP adherence (past month) / Observance','select',null,true],
+    ['8. Discontinuation follow-up status / Statut du suivi','select'],
+    ['8. Next appointment date / Prochain RV','date'],
+  ]},
+];
+const PV_HINT = { text:'type…', date:'YYYY-MM-DD 📅', number:'0', select:'- select -', multiselect:'☑ pick one or more…', textarea:'notes…' };
+function pvCtl(f){
+  const [ , type, special ] = f;
+  if (type === 'button') return `<div class="pv-btn">${special}</div>`;
+  if (type === 'special') return `<div class="pv-ctl special">${special}</div>`;
+  const area = type === 'textarea' ? ' area' : '';
+  const caret = (type === 'select' || type === 'multiselect') ? '<span class="caret">▾</span>' : '';
+  return `<div class="pv-ctl${area}"><span>${PV_HINT[type] || 'type…'}</span>${caret}</div>`;
+}
+function pvRender(){
+  const bar = document.getElementById('pvTabbar'), body = document.getElementById('pvBody');
+  bar.innerHTML = PV_TABS.map((t,i) => `<button type="button" class="${i===0?'active':''}" data-pv="${t.id}">${t.name}</button>`).join('');
+  body.innerHTML = PV_TABS.map((t,i) => `
+    <div class="pv-panel" data-pv="${t.id}" style="display:${i===0?'block':'none'}">
+      <div class="pv-title">${t.title}</div>
+      <div class="pv-grid">${t.fields.map(f => `
+        <div class="pv-field${f[3] ? ' condf' : ''}">
+          <span>${f[0]}${f[3] ? '<em class="cond">conditional</em>' : ''}</span>${pvCtl(f)}
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+  bar.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    bar.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    body.querySelectorAll('.pv-panel').forEach(p => p.style.display = p.dataset.pv === b.dataset.pv ? 'block' : 'none');
+  }));
+}
+pvRender();
+</script>
+</body>
+</html>
