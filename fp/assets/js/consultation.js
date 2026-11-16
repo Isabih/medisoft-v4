@@ -275,7 +275,8 @@ const CONSULT_STAGES = [
   { key: 'client',   label: 'Client & Visit', panes: ['general'] },
   { key: 'clinical', label: 'Clinical',       panes: ['consultation', 'investigation'] },
   { key: 'decision', label: 'Decision',       panes: ['conclusion'] },
-  { key: 'care',     label: 'Care & Close',   panes: ['treatment', 'consumables', 'followups', 'discharge'] }
+  { key: 'care',     label: 'Care & Close',   panes: ['treatment', 'consumables', 'followups', 'discharge'] },
+  { key: 'transfer', label: 'Transfer',       panes: ['transfer'] }
 ];
 
 function stageOfPane(paneKey) {

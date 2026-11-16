@@ -15,7 +15,7 @@
 <link href="assets/css/base.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/layout.css?v=20261106b" rel="stylesheet"/>
 <link href="assets/css/components.css?v=20261106a" rel="stylesheet"/>
-<link href="assets/css/pages.css?v=20261106a" rel="stylesheet"/>
+<link href="assets/css/pages.css?v=20261116f" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/vitals-trends.css?v=20260915c" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260907i" rel="stylesheet"/>
@@ -958,9 +958,7 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <p>Complete the consultation in a nurse-friendly sequence. Required fields are marked with <span class="text-danger">*</span>.</p>
 </div>
 <div class="page-actions">
-<button class="btn btn-blue todays-visits-launch" id="openTodayVisitsConsultModal" type="button">
-            <span class="icon" data-icon="clipboard"></span> Today's Visits <span class="btn-count" id="consult-today-count">0</span>
-</button>
+
 </div>
 </div>
 <div class="consult-resume-banner hidden" id="consult-resume-banner"></div>
@@ -984,7 +982,9 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <span class="autosave-chip" id="consult-autosave" title="Everything you type is saved automatically on this computer"><span id="consult-autosave-text">Autosave on</span></span>
 <button class="btn btn-sm btn-blue orders-launch" id="openOrdersModal" type="button"><span class="icon" data-icon="clipboard"></span> Orders &amp; billing <span class="orders-badge hidden" id="orders-badge"></span></button>
 <button class="btn btn-sm" id="openPaperForm" title="Open the MoH consultation form filled with this consultation - print or save as PDF" type="button"><span class="icon" data-icon="printer"></span> Form / PDF</button>
-<button class="btn btn-sm" id="changeConsultClientBtn" type="button">Change client</button>
+<button class="btn btn-sm todays-visits-launch" id="openTodayVisitsConsultModal" type="button">
+            <span class="icon" data-icon="clipboard"></span> Today's Visits <span class="btn-count" id="consult-today-count">0</span>
+</button><button class="btn btn-sm" id="changeConsultClientBtn" type="button" hidden style="display:none">Change client</button>
 </div>
 <div class="consult-stepper" id="consult-stepper" role="tablist" aria-label="Consultation stages">
 <button class="stage active" data-stage="vitals" role="tab" type="button">
@@ -1015,6 +1015,12 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <span class="stage-num">5</span>
 <span class="stage-info"><b>Care &amp; Close</b><span class="stage-sub">Treatment · Follow-up · Discharge</span></span>
 <span class="stage-state" data-stage-state="care"></span>
+</button>
+<span class="stage-connector"></span>
+<button class="stage" data-stage="transfer" role="tab" type="button">
+<span class="stage-num">6</span>
+<span class="stage-info"><b>Transfer</b><span class="stage-sub">Internal · E-transfer</span></span>
+<span class="stage-state" data-stage-state="transfer"></span>
 </button>
 </div>
 <div class="clinical-subnav hidden" id="clinical-subnav"></div>
@@ -1818,6 +1824,26 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 </div>
 </div>
 </div>
+<!-- 9. TRANSFER -->
+<div class="fp-form-pane" data-tab="transfer">
+<div class="form-section-title">Transfer</div><div class="section-helper">Send this client to another service of the facility, or refer him or her to another hospital. Same transfers as in OPD.</div>
+<div class="fpx-who" id="fpx-client">No client selected yet</div>
+<div class="fpx-grid">
+<div class="fpx-card">
+<div class="fpx-card-t">Internal transfer</div>
+<p class="help">Puts the client in the queue of another service of this facility for the visit date.</p>
+<div class="field"><label for="fpx-to">Service to transfer to</label><select id="fpx-to"><option value="">Select Service</option></select></div>
+<div class="field"><label for="fpx-reason">Transfer reason</label><textarea id="fpx-reason" rows="4" placeholder="Enter reason for internal orientation..."></textarea></div>
+<div class="fpx-msg" id="fpx-msg" hidden></div>
+<div><button class="btn btn-blue" id="fpx-go" type="button">Submit transfer</button></div>
+</div>
+<div class="fpx-card">
+<div class="fpx-card-t">E-transfer (referral to another hospital)</div>
+<p class="help">Opens the same referral form as OPD: complaint and diagnostic, receiving facility, reason, transport and clinician.</p>
+<div><button class="btn btn-blue" id="fpx-eref" type="button">Open the e-transfer form</button></div>
+</div>
+</div>
+</div>
 <!-- 8. DISCHARGE -->
 <div class="fp-form-pane" data-tab="discharge">
 <div class="form-section-title">Discharge / close follow-up</div><div class="section-helper">Only complete this section when active FP follow-up is ending.</div>
@@ -2138,11 +2164,12 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <script src="assets/js/eligibility.js?v=20261103b"></script>
 <script src="assets/js/vitals-trends.js?v=20260915b"></script>
 <script src="assets/js/prescription.js?v=20260914b"></script>
-<script src="assets/js/consultation.js?v=20260915c"></script>
+<script src="assets/js/consultation.js?v=20261116a"></script>
 <script src="assets/js/billing.js?v=20260914f"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/diagnoses.js?v=20260906q"></script>
 <script src="assets/js/complaints.js?v=20260920a"></script>
+<script src="assets/js/transfer.js?v=20261116a"></script>
 <script src="assets/js/orders-modal.js?v=20260903a"></script>
 <script src="assets/js/paper-form.js?v=20260903j"></script>
 <script src="assets/js/appointments.js?v=20260907h"></script>
