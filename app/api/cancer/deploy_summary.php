@@ -11,6 +11,7 @@ require_once __DIR__ . '/../../models/care/ModuleMigrationModel.php';
 require_once __DIR__ . '/../../models/cancer/CancerService.php';
 require_once __DIR__ . '/../../models/cancer/CancerAccess.php';
 require_once __DIR__ . '/../../models/cancer/CancerSelftestModel.php';
+require_once __DIR__ . '/../../models/cancer/CancerHostRepair.php';
 
 try {
     $db = (new Database())->connect();
@@ -26,10 +27,12 @@ try {
         'app/api/cancer/breast.php', 'app/api/cancer/hpv.php', 'app/api/cancer/us.php',
         'app/api/cancer/migrate.php', 'app/api/cancer/selftest.php', 'app/api/cancer/deploy_summary.php',
         'app/api/cancer/register_service.php', 'app/api/cancer/seed_acts.php',
+        'app/api/cancer/repair_clientts.php',
         'app/controllers/cancer/CancerController.php',
         'app/models/cancer/CancerService.php', 'app/models/cancer/CancerVisitModel.php',
         'app/models/cancer/CancerRules.php', 'app/models/cancer/CancerAccess.php',
         'app/models/cancer/CancerReportModel.php', 'app/models/cancer/CancerSelftestModel.php',
+        'app/models/cancer/CancerHostRepair.php',
         'db/migrations/cancer/001_cancer_core.php',
         'db/migrations/2026_11_17_service_cancer_screening.sql',
         'db/migrations/2026_11_17_cancer_consult_acts.sql',
@@ -76,9 +79,12 @@ try {
         'tile' => strpos((string) @file_get_contents($root . '/applications1x.php'), 'CANCER SCREENING') !== false,
     ];
 
+    $clientts = CancerHostRepair::clienttsMouvementStatus($db);
+
     $adopt = !$st['ledger'] && count(array_diff($present, [$mig->ledgerName()])) > 0;
-    $blocked = $missingFiles || strpos((string) $svc['state'], 'blocked') === 0;
-    $state = $blocked ? 'blocked' : ($adopt ? 'adopt' : (($pending || !$svc['registered'] || count($acts) < 2) ? 'migrate' : 'ready'));
+    $blocked = $missingFiles || strpos((string) $svc['state'], 'blocked') === 0 || ($clientts['exists'] === false);
+    $needsHostRepair = !$clientts['ok'] && !empty($clientts['can_repair']);
+    $state = $blocked ? 'blocked' : ($adopt ? 'adopt' : (($pending || !$svc['registered'] || count($acts) < 2 || $needsHostRepair) ? 'migrate' : 'ready'));
 
     echo json_encode([
         'ok' => true,
@@ -97,6 +103,7 @@ try {
         ],
         'service' => $svc,
         'acts' => $acts,
+        'host' => ['clientts' => $clientts],
         'data' => $data,
         'wiring' => $wire,
         'selftest' => $self ? ['ok' => $self['ok'], 'fail' => $self['fail'], 'warn' => $self['warn'], 'summary' => $self['summary'], 'lines' => $self['lines']] : null,

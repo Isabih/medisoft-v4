@@ -3,6 +3,7 @@ require_once __DIR__ . '/../care/ModuleMigrationModel.php';
 require_once __DIR__ . '/CancerService.php';
 require_once __DIR__ . '/CancerAccess.php';
 require_once __DIR__ . '/CancerRules.php';
+require_once __DIR__ . '/CancerHostRepair.php';
 
 /** Read-only checks for the Cancer Screening module. */
 class CancerSelftestModel
@@ -71,6 +72,10 @@ class CancerSelftestModel
 
         $acts = $this->db->query("SELECT COUNT(*) FROM acts WHERE code IN ('CAN-CONS','CAN-FU','CAN-HPV','CAN-BUS')")->fetchColumn();
         $line((int) $acts >= 2 ? 'PASS' : 'WARN', (int) $acts . ' cancer act(s) seeded (CAN-CONS/CAN-FU/CAN-HPV/CAN-BUS)');
+
+        $ct = CancerHostRepair::clienttsMouvementStatus($this->db);
+        $line($ct['ok'] ? 'PASS' : 'FAIL', 'clientts.mouvement_id: ' . $ct['detail']
+            . ($ct['ok'] ? '' : ' (reception add_service fails with HY000/1364 until repaired)'));
 
         $line(CancerRules::validDate(date('Y-m-d')) ? 'PASS' : 'FAIL', 'CancerRules date helper');
         $line(CancerAccess::canWrite('nurse') ? 'PASS' : 'FAIL', 'nurse may write cancer records');

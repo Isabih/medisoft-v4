@@ -111,6 +111,7 @@ $hz_settings_crumb = 'Cancer Screening Deployment';
           <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="app/api/cancer/register_service.php">Service status</a>
           <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="app/api/cancer/selftest.php">Selftest (JSON)</a>
           <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="app/api/cancer/seed_acts.php">Acts status</a>
+          <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="app/api/cancer/repair_clientts.php">clientts.mouvement_id status</a>
           <button type="button" class="btn btn-sm btn-outline-danger" data-act="down"
                   data-ask="Revert the LATEST cancer migration? Tables are backed up to db/ first. Recovery only.">Revert latest migration</button>
         </details>
@@ -206,6 +207,16 @@ $hz_settings_crumb = 'Cancer Screening Deployment';
       check(w.runner ? 'done' : 'todo', 'Migration runner', w.runner ? 'module cancer registered' : 'missing');
       check(w.tile ? 'done' : 'warn', 'CANCER SCREENING tile', w.tile ? 'on Clinical Services' : 'not on applications1x.php');
 
+      var ct = (s.host && s.host.clientts) || {};
+      check(ct.ok ? 'done' : 'todo', 'clientts.mouvement_id', esc(ct.detail || 'unknown'));
+      if (!ct.ok) {
+        fix('todo',
+          '<strong>Reception queue insert will fail</strong> (SQL 1364: Field mouvement_id has no default). ' + esc(ct.detail || ''),
+          ct.can_repair
+            ? button('repair_clientts', 'Repair clientts', 'Restore AUTO_INCREMENT PRIMARY KEY on clientts.mouvement_id? Safe when ids are unique.')
+            : '');
+      }
+
       if (String(sv.state || '').indexOf('blocked') === 0) fix('todo', '<strong>Service id 21 is already used</strong> (' + esc(sv.preferred_id_holds || '') + ').');
       if ((s.edited || []).length) fix('warn', '<strong>Migration file(s) edited after apply:</strong> ' + esc(s.edited.join(', ')));
       if (acts.length < 2) fix('warn', '<strong>Screening consult acts missing.</strong> Refresh to seed CAN-CONS / CAN-FU (and optional CAN-HPV / CAN-BUS).');
@@ -240,9 +251,18 @@ $hz_settings_crumb = 'Cancer Screening Deployment';
       if (autoDone) { setBanner('danger', '<i class="fas fa-times-circle"></i> <strong>The update did not finish.</strong> See the log.'); return; }
       autoDone = true; busy = true;
       var needActs = !(s.acts && s.acts.length >= 2);
-      setBanner('info', '<i class="fas fa-spinner fa-spin"></i> Updating: migrations / service / acts&hellip;');
+      var needClientts = !((s.host && s.host.clientts && s.host.clientts.ok));
+      setBanner('info', '<i class="fas fa-spinner fa-spin"></i> Updating: migrations / service / acts / host queue&hellip;');
       logEl.innerHTML = '';
       var p = Promise.resolve();
+      if (needClientts) p = p.then(function () {
+        log('repairing clientts.mouvement_id (AUTO_INCREMENT PK)…');
+        return postJSON(API + 'repair_clientts.php?confirm=yes').then(function (r) {
+          (r.log || []).forEach(function (l) { log('  ' + l, 'done'); });
+          if (!r.ok) throw new Error(r.error || 'clientts repair failed');
+          log('  ' + ((r.status && r.status.detail) || 'repaired'), 'done');
+        });
+      });
       if ((s.pending || []).length) p = p.then(function () {
         log('applying ' + s.pending.join(', ') + '…');
         return postJSON(API + 'migrate.php?action=up&confirm=yes').then(function (r) {
@@ -281,8 +301,18 @@ $hz_settings_crumb = 'Cancer Screening Deployment';
       var b = ev.target.closest('[data-act]'); if (!b || busy) return;
       if (!window.confirm(b.dataset.ask)) return;
       busy = true; logEl.innerHTML = '';
-      log(b.dataset.act === 'down' ? 'reverting…' : 'adopting…');
-      postJSON(API + 'migrate.php?action=' + b.dataset.act + '&confirm=yes').then(function (r) {
+      var act = b.dataset.act;
+      if (act === 'repair_clientts') {
+        log('repairing clientts.mouvement_id…');
+        postJSON(API + 'repair_clientts.php?confirm=yes').then(function (r) {
+          if (r.ok === false) throw new Error(r.error || 'failed');
+          (r.log || []).forEach(function (l) { log('  ' + l, 'done'); });
+        }).catch(function (e) { log('STOPPED: ' + e.message, 'todo'); })
+          .then(function () { busy = false; autoDone = false; manual = false; load(); });
+        return;
+      }
+      log(act === 'down' ? 'reverting…' : 'adopting…');
+      postJSON(API + 'migrate.php?action=' + act + '&confirm=yes').then(function (r) {
         if (r.ok === false) throw new Error(r.error || 'failed');
         (r.log || (r.adopted ? ['adopted'] : [])).forEach(function (l) { log('  ' + l, 'done'); });
       }).catch(function (e) { log('STOPPED: ' + e.message, 'todo'); })
