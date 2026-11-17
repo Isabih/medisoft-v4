@@ -1,7 +1,7 @@
 <?php
 /**
  * settings/cancer_deployment.php — Breast & Cervical Cancer Screening deployment.
- * Check files, cancer_ migrations, CANCER SCREENING service (21), consult acts, selftest.
+ * Check files, cancer_ migrations, CANCER SCREENING service (27), consult acts, selftest.
  * Auto-applies pending migrations, registers the service, and seeds CAN-* acts once per load.
  */
 require_once __DIR__ . '/admin_guard.php';
@@ -35,7 +35,7 @@ $hz_settings_crumb = 'Cancer Screening Deployment';
         <div class="hz-rp-head">
           <div class="hz-set-head-text">
             <h1 class="hz-rp-h1">Cancer Screening deployment</h1>
-            <p class="hz-set-sub">Breast &amp; Cervical forms, cancer_ tables, service 21, consultation acts and the selftest — checked and kept up to date from one screen.</p>
+            <p class="hz-set-sub">Breast &amp; Cervical forms, cancer_ tables, service 27, consultation acts and the selftest — checked and kept up to date from one screen.</p>
           </div>
           <div class="hz-rp-head-a">
             <a class="hz-btn hz-btn-sm" href="settings/"><i class="fas fa-arrow-left"></i> Back to Settings</a>
@@ -51,7 +51,7 @@ $hz_settings_crumb = 'Cancer Screening Deployment';
           <h4 class="mb-2 mr-3"><i class="fas fa-ribbon text-danger"></i> Cancer Screening</h4>
           <div class="mb-2">
             <button type="button" id="cs-refresh" class="btn btn-sm btn-outline-secondary"><i class="fas fa-sync-alt"></i> Refresh</button>
-            <a id="cs-queue" href="care/worklist.php?service=21" target="_blank" rel="noopener" class="btn btn-sm btn-primary"><i class="fas fa-clipboard-list"></i> Today's queue</a>
+            <a id="cs-queue" href="care/worklist.php?service=27" target="_blank" rel="noopener" class="btn btn-sm btn-primary"><i class="fas fa-clipboard-list"></i> Today's queue</a>
           </div>
         </div>
         <div id="cs-banner" class="alert alert-secondary mb-3"><i class="fas fa-spinner fa-spin"></i> Checking the database&hellip;</div>
@@ -217,7 +217,7 @@ $hz_settings_crumb = 'Cancer Screening Deployment';
             : '');
       }
 
-      if (String(sv.state || '').indexOf('blocked') === 0) fix('todo', '<strong>Service id 21 is already used</strong> (' + esc(sv.preferred_id_holds || '') + ').');
+      if (String(sv.state || '').indexOf('blocked') === 0) fix('todo', '<strong>Service id 27 is already used</strong> (' + esc(sv.preferred_id_holds || '') + ').');
       if ((s.edited || []).length) fix('warn', '<strong>Migration file(s) edited after apply:</strong> ' + esc(s.edited.join(', ')));
       if (acts.length < 2) fix('warn', '<strong>Screening consult acts missing.</strong> Refresh to seed CAN-CONS / CAN-FU (and optional CAN-HPV / CAN-BUS).');
 

@@ -1,12 +1,12 @@
 <?php
 /**
  * Cancer Screening service catalogue helper — resolve/register services.service = CANCER SCREENING.
- * Preferred id 21 (after INTER-TRANSFER 20). Id is read by name, never typed in care URLs.
+ * Preferred id 27 (the next free id after VMMC 26; 21 belongs to HIV Testing Services). Id is read by name, never typed in care URLs.
  */
 final class CancerService
 {
     public const NAME = 'CANCER SCREENING';
-    public const PREFERRED_ID = 21;
+    public const PREFERRED_ID = 27;
 
     /** @var array<int, int|null> */
     private static array $ids = [];

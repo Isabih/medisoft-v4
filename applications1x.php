@@ -359,7 +359,7 @@ session_start();
             CancerService::register($pdo);
             $hzl_cancer_id = CancerService::id($pdo);
         }
-    } catch (Throwable $e) { /* tile still shown when id known; register may fail if 21 taken */
+    } catch (Throwable $e) { /* tile still shown when id known; register may fail if 27 taken */
     }
     if ($hzl_cancer_id) {
         hzl_service_card('CANCER SCREENING', 'care/worklist.php?service=' . $hzl_cancer_id, 'clinic', 'Breast & Cervical Cancer Screening', 'CANCER SCREENING');
