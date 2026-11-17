@@ -350,6 +350,20 @@ session_start();
     // hzl_service_card('NCDs',             'vitals/triage-consult.php?service=10',  'clinic');
     hzl_service_card('NCDs',             'hearts360/sso_bridge.php',              'clinic', '', '', 10);
     hzl_service_card('MENTAL HEALTH',    'care/worklist.php?service=11',          'clinic');
+    // 17 Nov 2026: Breast & Cervical Cancer Screening — worklist → cancer/cancer-care.php
+    require_once __DIR__ . '/app/models/cancer/CancerService.php';
+    $hzl_cancer_id = null;
+    try {
+        $hzl_cancer_id = CancerService::id($pdo);
+        if ($hzl_cancer_id === null) {
+            CancerService::register($pdo);
+            $hzl_cancer_id = CancerService::id($pdo);
+        }
+    } catch (Throwable $e) { /* tile still shown when id known; register may fail if 21 taken */
+    }
+    if ($hzl_cancer_id) {
+        hzl_service_card('CANCER SCREENING', 'care/worklist.php?service=' . $hzl_cancer_id, 'clinic', 'Breast & Cervical Cancer Screening', 'CANCER SCREENING');
+    }
     // 16 Oct 2026 (PLANS/09-nutrition D1): Nutrition is a queue service. Its id is read BY NAME from `services`
     // (app/models/nutrition/NutritionService.php), so the tile opens its worklist and counts who is waiting. A centre
     // whose catalogue has no NUTRITION row yet (app/api/nutrition/register_service.php adds it) gets the programme page.

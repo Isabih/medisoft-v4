@@ -37,13 +37,24 @@ $hz_svc_pretty = $hz_svc_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(
 
 require_once __DIR__ . '/config/worklist-profiles.php';   // hz_worklist_profile(): wording, care page, age groups, vitals per queue
 $hz_nutrition_q = hz_is_nutrition_service($service, $dbh);   // Nutrition (PLANS/09-nutrition): id read by name
-$hz_wl = hz_worklist_profile($hz_maternity, $hz_anc, $hz_adult, $hz_svc_pretty, hz_is_dental_service($service), $hz_nutrition_q, hz_is_mental_service($service), hz_is_eye_service($service));
+$hz_cancer_q = hz_is_cancer_service($service, $dbh);
+$hz_wl = hz_worklist_profile(
+    $hz_maternity,
+    $hz_anc,
+    $hz_adult,
+    $hz_svc_pretty,
+    hz_is_dental_service($service),
+    $hz_nutrition_q,
+    hz_is_mental_service($service),
+    hz_is_eye_service($service),
+    $hz_cancer_q
+);
 if (hz_is_surgery_service($service)) {   // Surgery (PLANS/12-surgery): its own page, same look as opd-adult.php; a child under 5 stays in Surgery (S9)
     $hz_wl['care'] = '../opd/surgery.php';
     foreach ($hz_wl['groups'] as &$hz_g) if ($hz_g['k'] === 'Under5') $hz_g['hint'] = 'Under 5: IITT limits do not apply';
     unset($hz_g);
 }
-$hz_module = $hz_maternity ? 'Maternity Module' : ($hz_anc ? 'CPN Module' : ($hz_nutrition_q ? 'Nutrition' : ($hz_adult ? $hz_svc_pretty . ' Module' : 'PCIME Module')));   // read by sections/navbar.php and sidebar.php
+$hz_module = $hz_maternity ? 'Maternity Module' : ($hz_anc ? 'CPN Module' : ($hz_nutrition_q ? 'Nutrition' : ($hz_cancer_q ? 'Cancer Screening' : ($hz_adult ? $hz_svc_pretty . ' Module' : 'PCIME Module'))));   // read by sections/navbar.php and sidebar.php
 
 $hz_services = [];
 try {

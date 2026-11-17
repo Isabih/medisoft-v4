@@ -1,0 +1,17 @@
+/* Cancer Screening care page */
+.hz-cancer-tabs .nav-link { font-size: .9rem; }
+.hz-cancer-pane { background: #fff; border: 1px solid #d7dee8; border-radius: .35rem; padding: 1rem 1.1rem 1.25rem; margin-bottom: 1rem; }
+.hz-cancer-pane h3 { font-size: 1.05rem; margin: 0 0 .75rem; color: #1a3a5c; }
+.hz-cancer-pane h4 { font-size: .92rem; margin: 1rem 0 .5rem; color: #2c4a6e; border-bottom: 1px solid #e8eef5; padding-bottom: .25rem; }
+.hz-cancer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .65rem .9rem; }
+.hz-cancer-field label { display: block; font-size: .78rem; font-weight: 600; color: #445; margin-bottom: .15rem; }
+.hz-cancer-field .req::after { content: ' *'; color: #c0392b; }
+.hz-cancer-checks { display: flex; flex-wrap: wrap; gap: .35rem .85rem; }
+.hz-cancer-checks label { font-weight: 400; font-size: .85rem; }
+.hz-cancer-hide { display: none !important; }
+.hz-cancer-warn { background: #fff8e6; border: 1px solid #f0d78c; color: #6a5300; padding: .5rem .75rem; border-radius: .25rem; font-size: .85rem; margin-bottom: .75rem; }
+.hz-cancer-note { font-size: .8rem; color: #667; margin: .25rem 0 .5rem; }
+.hz-cancer-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; align-items: center; }
+.hz-cancer-mass { border: 1px dashed #c5d0de; border-radius: .3rem; padding: .6rem; margin-bottom: .5rem; background: #f8fafc; }
+.hz-cancer-status { font-size: .85rem; color: #2d6a4f; }
+.hz-cancer-status.err { color: #9b2226; }
