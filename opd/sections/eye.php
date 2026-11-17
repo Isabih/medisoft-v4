@@ -3,6 +3,8 @@
  * Eye-care markup for the care modal (service 3). Hidden until care/js/eye-modal.js
  * moves each block into the shared step. Nothing here is pre-selected.
  * Needs $hz_eye_catalogue from opd-adult.php.
+ * (17 Nov 2026: the symptom loop used the name $code, which is the PATIENT number on opd-adult.php - after it ran, the page
+ *  saved eye data for patient 24 (the last symptom code) instead of the real patient. Renamed to $eye_sym_code.)
  */
 if (empty($hz_eye_catalogue) || !is_array($hz_eye_catalogue)) return;
 
@@ -26,17 +28,17 @@ $eye_seg = function (string $name, array $opts): void {
         <fieldset class="hz-eye-group">
             <legend><?= htmlspecialchars($g['label']) ?></legend>
             <?php foreach ($g['symptoms'] as $s):
-                $code = (int) $s['code'];
+                $eye_sym_code = (int) $s['code'];
                 $other = !empty($s['needs_text']);
             ?>
-            <div class="hz-eye-row" data-eye-row="<?= $code ?>">
+            <div class="hz-eye-row" data-eye-row="<?= $eye_sym_code ?>">
                 <label class="hz-eye-tick">
-                    <input type="checkbox" data-eye-symptom="<?= $code ?>">
+                    <input type="checkbox" data-eye-symptom="<?= $eye_sym_code ?>">
                     <span class="hz-eye-name"><?= htmlspecialchars($s['label']) ?></span>
                 </label>
                 <div class="hz-eye-aff" role="radiogroup" aria-label="Affected eye for <?= htmlspecialchars($s['label']) ?>">
                     <?php foreach ($hz_eye_catalogue['eyes'] as $e): ?>
-                    <label class="hz-eye-eye"><input type="radio" name="eye_aff_<?= $code ?>" value="<?= (int) $e['code'] ?>" data-short="<?= htmlspecialchars($e['short']) ?>">
+                    <label class="hz-eye-eye"><input type="radio" name="eye_aff_<?= $eye_sym_code ?>" value="<?= (int) $e['code'] ?>" data-short="<?= htmlspecialchars($e['short']) ?>">
                         <span><?= htmlspecialchars($e['short']) ?></span> <small><?= htmlspecialchars($e['label']) ?></small></label>
                     <?php endforeach; ?>
                 </div>

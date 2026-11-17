@@ -238,7 +238,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=2"><?php endif; ?>
 	<?php if ($hz_nutrition_page): ?><link rel="stylesheet" href="../care/css/nut-modal.css?v=1"><?php endif; ?>
 	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=1"><?php endif; ?>
-	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=1"><?php endif; ?>
+	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=7"><?php endif; ?>
 	<?php if ($hz_ipd): ?><link rel="stylesheet" href="../care/css/ipd.css?v=2"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -813,7 +813,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<?php endif; ?>
 				<?php if ($hz_eye_ui): ?>
 				<script>window.HZ_EYE_CATALOGUE = <?= json_encode($hz_eye_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
-				<script src="../care/js/eye-modal.js?v=1"></script>
+				<script src="../care/js/eye-modal.js?v=2"></script>
 				<?php endif; ?>
 				<?php if ($hz_ipd): ?>
 				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
