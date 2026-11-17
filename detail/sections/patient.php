@@ -95,7 +95,7 @@ if ($code):
         <?php if ($data['disability'] === 'Yes'): ?><span class="bl-chip is-alert">Disability</span><?php endif; ?>
     </div>
     <div class="bl-pat-meta">
-        <span>Code <b><?= htmlspecialchars($data['client_id']) ?></b></span>
+        <span class="bl-code">Code <b><?= htmlspecialchars($data['client_id']) ?></b></span>
         <span>Age <b><?= $bl_age ?></b> (<?= $day . ' ' . $mon . ' ' . $year ?>)</span>
         <span>Gender <b><?= $gender ?></b></span>
         <span>Insurance <b><?= htmlspecialchars($data['insurance']) ?></b> <?= htmlspecialchars($data['insurance_code']) ?></span>
