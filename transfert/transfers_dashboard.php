@@ -184,6 +184,7 @@ if (preg_match('/\s([A-Za-z])/', trim($hzlUser), $hzlM)) $hzlInitials .= strtoup
             <table class="table table-hover td-table">
                 <thead>
                     <tr>
+                        <th style="width:44px">#</th>
                         <th>Date</th>
                         <th>Transfer ID</th>
                         <th>Patient</th>

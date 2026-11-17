@@ -151,7 +151,7 @@
     }
     els.empty?.classList.add("d-none");
 
-    items.forEach((row) => {
+    items.forEach((row, rowIdx) => {
       const tr = document.createElement("tr");
       const canCollect = !row.transfer_id;
       const actionClass = canCollect
@@ -167,6 +167,7 @@
           "<i class='bi bi-eye'></i> Preview</button>"
         : "";
       tr.innerHTML =
+        "<td class='text-muted'>" + ((page - 1) * PAGE_SIZE + rowIdx + 1) + "</td>" +
         "<td>" + esc(row.referral_date_display) + "</td>" +
         "<td><strong>" + esc(row.transfer_id || "—") + "</strong></td>" +
         "<td>" + esc(row.patient_name) + "</td>" +
