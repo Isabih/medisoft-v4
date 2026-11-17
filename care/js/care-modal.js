@@ -1713,7 +1713,7 @@
     var LAB_NEG = /^(negative|négatif|negatif|non reactive|non réactif)$/i;
     function hzLabChip(part) {
         var esc = hzEsc;
-        part = part.trim(); if (!part) return '';
+        part = part.trim().replace(/^Note\s+/i, ''); if (!part) return '';   // 17 Nov 2026: the lab stores a remark as "Note ..."; the word is not shown
         var m = part.match(/^(.*?)\s*\((H|L|HH|LL)\)\s*$/i);
         if (m) {
             var lvl = m[2].toUpperCase(), high = lvl.charAt(0) === 'H';

@@ -434,7 +434,8 @@
       var fl = parsed.__flags[f.key] || flagFor(f, v);
       parts.push(f.key + ' ' + v + (fl ? ' (' + fl + ')' : ''));
     });
-    return parts.join('; ') + (note ? (parts.length ? '; ' : '') + 'Note ' + note : '');
+    /* 17 Nov 2026: a remark alone is stored as the remark only ("P++++"); the word "Note " is kept only to tell a remark from the values when both are in one string */
+    return parts.join('; ') + (note ? (parts.length ? '; Note ' : '') + note : '');
   }
   var otherTimers = {};
   D.addEventListener('input', function (e) {
@@ -531,7 +532,7 @@
       parts.push(el.dataset.lp + ' ' + v.replace(/;/g, ',') + (fl ? ' (' + fl + ')' : ''));
     });
     var base = parts.join('; '), noteEl = m.querySelector('#lpNote'), note = String(noteEl.value || '').trim().replace(/;/g, ',');
-    var full = base + (note ? (base ? '; ' : '') + 'Note ' + note : ''), over = full.length > COMMENT_MAX;
+    var full = base + (note ? (base ? '; Note ' : '') + note : ''), over = full.length > COMMENT_MAX;
     var budget = m.querySelector('#lpBudget');
     budget.textContent = full.length + ' / ' + COMMENT_MAX + ' characters';
     budget.classList.toggle('warn', !over && full.length > COMMENT_MAX - 30); budget.classList.toggle('over', over);
