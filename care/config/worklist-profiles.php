@@ -15,7 +15,7 @@
  * Reads/writes: nothing.
  */
 
-function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false, bool $nutrition = false, bool $mental = false, bool $eye = false): array
+function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $svcPretty, bool $dental = false, bool $nutrition = false, bool $mental = false, bool $eye = false, bool $cancer = false): array
 {
     /* Nutrition (16 Oct 2026, PLANS/09-nutrition Phase 4): the adult queue, with weight and MUAC in the vitals
        columns, age groups worded for a programme that is mostly children (an under-5 stays here: nutrition
@@ -56,6 +56,19 @@ function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $sv
             'extra'      => 'api/eye_worklist_extra.php',
             'extraLabel' => 'eye care',
         ];
+    }
+    /* Cancer Screening (Breast + Cervical): adult triage; opens cancer/cancer-care.php. */
+    if ($cancer && $adult) {
+        $p = hz_worklist_profile(false, false, true, $svcPretty);
+        $p['care'] = '../cancer/cancer-care.php';
+        $p['title'] = 'Cancer Screening worklist';
+        $p['label'] = 'Breast & Cervical Cancer Screening';
+        $p['one'] = 'client';
+        $p['many'] = 'clients';
+        $p['extra'] = 'api/cancer_worklist_extra.php';
+        $p['extraLabel'] = 'cancer screening';
+
+        return $p;
     }
     return $maternity ? [
         'title'   => 'Maternity worklist',

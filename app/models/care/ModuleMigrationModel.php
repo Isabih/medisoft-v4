@@ -37,6 +37,7 @@ class ModuleMigrationModel
         'eye'       => ['prefix' => 'eye_',  'dir' => 'eye',       'label' => 'Eye care',      'selftest' => true],
         'asrh'      => ['prefix' => 'asrh_', 'dir' => 'asrh',      'label' => 'Adolescent Sexual and Reproductive Health', 'selftest' => true],        // 29 Oct 2026, PLANS/10-asrh
         'surgery'   => ['prefix' => 'sg_',   'dir' => 'surgery',   'label' => 'Surgery',       'requires' => ['care'], 'selftest' => true],         // 2 Nov 2026, PLANS/12-surgery
+        'cancer'    => ['prefix' => 'cancer_', 'dir' => 'cancer',  'label' => 'Cancer Screening', 'selftest' => true],                            // 17 Nov 2026, Breast + Cervical
     ];
 
     private PDO $db;

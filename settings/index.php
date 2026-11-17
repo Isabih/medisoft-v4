@@ -279,6 +279,18 @@ $hz_settings_crumb = 'Overview';
               </a>
             </div>
           </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_cancer">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-ribbon"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_cancer">Cancer Screening</h3>
+            </div>
+            <p class="hz-set-card-desc">Check and keep up to date Breast &amp; Cervical Cancer Screening: files, cancer_ tables, service 21, consult acts and the selftest.</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/cancer_deployment.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
           <section class="hz-set-card" aria-labelledby="hzSetDep_pharmacy">
             <div class="hz-set-card-head">
               <span class="hz-set-icon"><i class="fas fa-pills"></i></span>
