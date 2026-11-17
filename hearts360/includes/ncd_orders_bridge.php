@@ -1151,7 +1151,7 @@ function ncd_push_vitals_to_medisoft(PDO $pdo, array $vitalsRow): void
     $map = [
         'systolic_bp' => 11,
         'diastolic_bp' => 12,
-        'pulse' => 5,
+        'pulse' => 30,          // 16 Nov 2026: pulse is vital_id 30 and breathing rate 5 everywhere in Medisoft (these two were swapped here)
         'temperature_c' => 29,
         'weight_kg' => 3,
         'height_cm' => 2,
@@ -1159,16 +1159,25 @@ function ncd_push_vitals_to_medisoft(PDO $pdo, array $vitalsRow): void
         'spo2' => 20,
         'fbs_mg_dl' => 13,
         'rbs_mg_dl' => 13,
-        'respiratory_rate' => 30
+        'respiratory_rate' => 5
     ];
-    
+
+    /* the vital_sign table of some centres has no rhie_status column: the old INSERT named it and failed silently there,
+       so nothing was ever written. Name it only where it exists. */
+    static $hasRhie = null;
+    if ($hasRhie === null) {
+        $cq = @mysqli_query($m, "SELECT 1 FROM information_schema.columns WHERE table_schema = '" . mysqli_real_escape_string($m, MEDISOFT_DB) . "' AND table_name = 'vital_sign' AND column_name = 'rhie_status' LIMIT 1");
+        $hasRhie = ($cq && mysqli_fetch_row($cq)) ? true : false;
+    }
+
     foreach ($map as $col => $vid) {
         if (isset($vitalsRow[$col]) && $vitalsRow[$col] !== null && $vitalsRow[$col] !== '') {
             $val = (float)$vitalsRow[$col];
             // Avoid inserting identical duplicates on the same day
             $q = mysqli_query($m, "SELECT vital_sign_id FROM " . MEDISOFT_DB . ".vital_sign WHERE patient_id = " . (int)$mpid . " AND date = '" . mysqli_real_escape_string($m, $date) . "' AND vital_id = " . (int)$vid . " AND ABS(value - " . $val . ") < 0.01 LIMIT 1");
             if ($q && !mysqli_fetch_assoc($q)) {
-                mysqli_query($m, "INSERT INTO " . MEDISOFT_DB . ".vital_sign (patient_id, vital_id, value, created_at, date, service, user_id, rhie_status) VALUES (" . (int)$mpid . ", " . (int)$vid . ", " . $val . ", NOW(), '" . mysqli_real_escape_string($m, $date) . "', 5, " . $uid . ", 0)");            }
+                mysqli_query($m, "INSERT INTO " . MEDISOFT_DB . ".vital_sign (patient_id, vital_id, value, created_at, date, service, user_id" . ($hasRhie ? ', rhie_status' : '') . ") VALUES (" . (int)$mpid . ", " . (int)$vid . ", " . $val . ", NOW(), '" . mysqli_real_escape_string($m, $date) . "', 10, " . $uid . ($hasRhie ? ', 0' : '') . ")");
+            }
         }
     }
 }
@@ -1199,13 +1208,13 @@ function ncd_sync_vitals(PDO $pdo, int $patientId): void
     $map = [
         11 => 'systolic_bp',
         12 => 'diastolic_bp',
-        5 => 'pulse',
+        30 => 'pulse',          // 16 Nov 2026: pulse is 30, breathing rate 5 (were swapped)
         29 => 'temperature_c',
         3 => 'weight_kg',
         2 => 'height_cm',
         20 => 'spo2',
         13 => 'fbs_mg_dl',
-        30 => 'respiratory_rate'
+        5 => 'respiratory_rate'
     ];
     
     foreach ($grouped as $date => $v) {

@@ -69,7 +69,7 @@ function dx_medisoft_diag_id(PDO $pdo, ?int $conditionId): ?int
         'dm' => ['Diabetes - type 2', 'Diabetes'],
         'asthma' => ['Asthma'],
         'hf' => ['Heart failure'],
-        'ckd' => ['chronic kidney'],
+        'ckd' => ['Other chronic kidney', 'chronic kidney'],
         'stroke' => ['Stroke'],
     ];
     if (!empty($byCode[$row['code']])) { $terms = array_merge($byCode[$row['code']], $terms); }
@@ -79,8 +79,11 @@ function dx_medisoft_diag_id(PDO $pdo, ?int $conditionId): ?int
         foreach ($terms as $t) {
             $t = trim((string) $t);
             if ($t === '') { continue; }
-            $hit = run_select('SELECT id FROM ' . MEDISOFT_DB . '.diags WHERE french LIKE :q ORDER BY id LIMIT 1',
-                ['q' => $t . '%']);
+            /* english as well as french: the Medisoft catalogue holds Diabetes - type 2, Heart failure, Stroke... in english, so
+               only Hypertension and Asthma were ever found by french alone and the other conditions never reached the claim file
+               (16 Nov 2026: the e-transfer then asked for a diagnostic that the clinician had already entered) */
+            $hit = run_select('SELECT id FROM ' . MEDISOFT_DB . '.diags WHERE french LIKE :q OR english LIKE :q2 ORDER BY id LIMIT 1',
+                ['q' => $t . '%', 'q2' => $t . '%']);
             if (!empty($hit[0]['id'])) { $found = (int) $hit[0]['id']; break; }
         }
     } catch (\Throwable $e) { $found = null; }

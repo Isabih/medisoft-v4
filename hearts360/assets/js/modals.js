@@ -6705,20 +6705,68 @@ setInterval(function() {
   });
 }, 1000);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* 16 Nov 2026: "Internal transfer" in the care header works like the OPD pages: the same dialog (service to send the patient
+   to + a reason) and the same endpoint, APIs/opd/internal_transfer.php, which puts the patient in the destination service's
+   queue for the visit date and logs the transfer. The patient is the Medisoft patient of the care window; the sender is NCDs (10). */
+(function () {
+  var FROM_SERVICE = 10, EXCLUDED = [12, 16, 17];
+  var loaded = false, busy = false;
+  function G(id) { return document.getElementById(id); }
+  function msg(text, kind) {
+    var m = G('xferMsg'); if (!m) return;
+    m.hidden = !text; m.textContent = text || '';
+    m.style.color = kind === 'err' ? '#b91c1c' : '#15803d';
+  }
+  function close() { var o = G('xferModal'); if (o) o.classList.remove('open'); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function loadServices() {
+    if (loaded) return Promise.resolve();
+    return fetch('../app/api/get_services.php', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (res) {
+      var rows = (res && res.data || []).filter(function (s) { return EXCLUDED.indexOf(Number(s.id)) < 0; })
+        .sort(function (a, b) { return String(a.service).localeCompare(String(b.service)); });
+      G('xferTo').innerHTML = '<option value="">Select Service</option>' + rows.map(function (s) {
+        return '<option value="' + Number(s.id) + '">' + String(s.service).replace(/[&<>"]/g, '') + '</option>';
+      }).join('');
+      loaded = true;
+    });
+  }
+  function open() {
+    var p = window.currentCarePatient || {};
+    var o = G('xferModal'); if (!o) return;
+    var who = G('xferPatient'); if (who) who.textContent = [p.name, p.medisoftPatientId ? 'Patient ID ' + p.medisoftPatientId : ''].filter(Boolean).join(' · ') || '\u00a0';
+    G('xferReason').value = ''; msg('');
+    o.classList.add('open');
+    loadServices().catch(function () { msg('The list of services could not be loaded.', 'err'); });
+  }
+  function submit() {
+    if (busy) return;
+    var p = window.currentCarePatient || {};
+    var client = p.medisoftPatientId || '';
+    var to = G('xferTo').value, reason = G('xferReason').value.trim();
+    if (!client) { msg('This patient is not linked to Medisoft, so he or she cannot be sent to another service.', 'err'); return; }
+    if (!to) { msg('Choose the service to send this patient to.', 'err'); return; }
+    if (!reason) { msg('A reason is required for every transfer.', 'err'); return; }
+    var date = (typeof window.getWorklistDate === 'function' && window.getWorklistDate()) || today();
+    var body = new URLSearchParams({ client_id: String(client), from_service_id: String(FROM_SERVICE), to_service_id: to, transfer_date: date, reason: reason });
+    var go = G('xferGo'); busy = true; go.disabled = true; msg('Saving...', 'ok');
+    fetch('../APIs/opd/internal_transfer.php', { method: 'POST', credentials: 'same-origin', body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        busy = false; go.disabled = false;
+        if (res && res.status === 'success') {
+          msg(res.message || 'The patient was sent to the other service.', 'ok');
+          setTimeout(close, 1400);
+        } else {
+          msg('Transfer NOT done: ' + ((res && res.message) || 'the server refused it.'), 'err');
+        }
+      })
+      .catch(function () { busy = false; go.disabled = false; msg('Transfer NOT done: the server could not be reached.', 'err'); });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#btn-care-internal-transfer')) { open(); return; }
+    if (t.closest('#xferClose') || t.closest('#xferCancel')) { close(); return; }
+    if (t.closest('#xferGo')) { submit(); return; }
+    if (t === G('xferModal')) close();
+  });
+})();

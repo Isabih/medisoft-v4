@@ -11,6 +11,7 @@
  * Host tables are read only.
  */
 require_once __DIR__ . '/NutritionRules.php';
+require_once __DIR__ . '/../VitalSignMirror.php';   // 16 Nov 2026: what is entered on the Nutrition screens also goes to vital_sign
 
 class NutritionModel
 {
@@ -170,12 +171,22 @@ class NutritionModel
         ];
         $source = 'entered';
         $labels = ['weight' => 'Weight', 'height' => 'Height', 'muac' => 'MUAC'];
+        $entered = [];   // the measures typed on this screen (not taken from Vitals): they are also written to vital_sign below
         foreach ($host as $k => $hv) {
             if ($m[$k] !== null && abs($m[$k] - $hv) > 0.001) {
+                /* a value this screen itself entered earlier today (and copied to vital_sign) can be corrected here;
+                   a different value from the Vitals step still cannot */
+                if ($this->enteredHereToday($patient['patient_id'], $date, $k, $hv)) {
+                    $entered[$k] = true;
+                    continue;
+                }
                 throw new InvalidArgumentException("{$labels[$k]} {$m[$k]} differs from the {$labels[$k]} recorded in Vitals today ($hv): correct it in the Vitals step, not here");
             }
             $m[$k] = $hv;
             $source = 'host';
+        }
+        foreach (['weight', 'height', 'muac'] as $k) {
+            if (!array_key_exists($k, $host) && $m[$k] !== null) $entered[$k] = true;
         }
         $m += [
             'sex' => $patient['sex'], 'age_days' => NutritionRules::ageDays($patient['dob'], $date),
@@ -195,7 +206,26 @@ class NutritionModel
             'dx_overall' => $r['dx_overall'], 'deg_overall' => $r['deg_overall'], 'rule_version' => $r['rule_version'], 'user_id' => $userId ?: null,
         ]);
         $r['source'] = $source;
+        /* 16 Nov 2026: the measures entered here are also saved in vital_sign (service Nutrition, the day measured), so the
+           visit shows in Previous Vital Signs and the other screens. BMI follows whenever weight or height was entered. */
+        if ($entered) {
+            $mir = [];
+            if (!empty($entered['weight'])) $mir[3] = $m['weight'];
+            if (!empty($entered['height'])) $mir[2] = $m['height'];
+            if (!empty($entered['muac']))   $mir[27] = $m['muac'];
+            if ((!empty($entered['weight']) || !empty($entered['height'])) && isset($r['bmi'])) $mir[1] = $r['bmi'];   // BMI follows a weight or height typed here
+            $svc = NutritionService::id($this->db) ?: 18;
+            VitalSignMirror::insert($this->db, (int) $patient['patient_id'], $date, (int) $svc, $userId ?: null, $mir);
+        }
         return [$id, $r];
+    }
+
+    /** True when a nut_anthro row of this patient and day, typed on the Nutrition screens, holds this value for this measure. */
+    private function enteredHereToday(int $pid, string $date, string $measure, float $value): bool
+    {
+        if (!in_array($measure, ['weight', 'height', 'muac'], true)) return false;
+        return (bool) $this->one("SELECT id FROM nut_anthro WHERE patient_id = ? AND measured_at = ? AND source = 'entered'
+                                  AND ABS(`$measure` - ?) < 0.001 LIMIT 1", [$pid, $date, $value]);
     }
 
     public function deleteAnthro(?int $id): void
