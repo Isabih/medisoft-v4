@@ -53,6 +53,9 @@ session_start();
         }
 
         /* 13 Nov 2026: a count that is not a queue (E-TRANSFERS pending) - slate, never amber (amber means someone is waiting) */
+        .hzl-etr-up, .hzl-etr-not { margin-right: 4px; }
+        .hzl-etr-up { background: #dcfce7 !important; color: #166534 !important; }
+        .hzl-etr-not { background: #fee2e2 !important; color: #991b1b !important; }
         .hzl-count {
             display: inline-flex;
             align-items: center;
@@ -386,9 +389,22 @@ session_start();
     } catch (Throwable $e) {
         $hzl_etr_pending = null;   // table missing on this centre: no number rather than a wrong one
     }
+    /* 17 Nov 2026: the same tile also says how many of today's e-transfers reached RHIE (uploaded) and how many did not,
+       counted exactly as the Transfers Dashboard does (TransferDashboardModel::getSummary: rhie_uploaded of total). */
+    $hzl_etr_up = null; $hzl_etr_not = null;
+    if ($hzl_etr_pending !== null) {
+        try {
+            require_once __DIR__ . '/transfert/models/TransferDashboardModel.php';
+            $hzl_sum = (new TransferDashboardModel())->getSummary(date('Y-m-d'), date('Y-m-d'));
+            $hzl_etr_up  = (int) ($hzl_sum['rhie_uploaded'] ?? 0);
+            $hzl_etr_not = max(0, (int) ($hzl_sum['total'] ?? 0) - $hzl_etr_up);
+        } catch (Throwable $e) {
+            $hzl_etr_up = $hzl_etr_not = null;   // no split rather than a wrong one
+        }
+    }
     if ($hzl_etr_pending !== null) {
         foreach ($hzl_cards as &$hzl_c) {
-            if ($hzl_c['title'] === 'TRANSFERS') $hzl_c['badge'] = $hzl_etr_pending . ' today';
+            if ($hzl_c['title'] === 'TRANSFERS') { $hzl_c['badge'] = $hzl_etr_pending . ' today'; $hzl_c['etr_up'] = $hzl_etr_up; $hzl_c['etr_not'] = $hzl_etr_not; }
         }
         unset($hzl_c);
     }
@@ -595,6 +611,7 @@ session_start();
                                     <?php if ($c['waiting'] > 0): ?>
                                         <span class="hzl-wait"><i></i><?= $c['waiting'] ?> waiting</span>
                                     <?php elseif (!empty($c['badge'])): ?>
+                                        <?php if (isset($c['etr_up']) && $c['etr_up'] !== null): ?><span class="hzl-count hzl-etr-up" title="Uploaded to RHIE today: <?= (int) $c['etr_up'] ?>">&#10003; <?= (int) $c['etr_up'] ?></span><span class="hzl-count hzl-etr-not" title="Not uploaded to RHIE today: <?= (int) $c['etr_not'] ?>">&#10007; <?= (int) $c['etr_not'] ?></span><?php endif; ?>
                                         <span class="hzl-count" title="E-transfers made today"><?= htmlspecialchars($c['badge']) ?></span>
                                     <?php endif; ?>
                                 </span>
