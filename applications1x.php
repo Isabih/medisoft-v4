@@ -176,6 +176,8 @@ session_start();
             // Stethoscope -- doctors and specialists (7 Nov 2026; the tile used to show two transfer arrows).
             'INTER-TRANSFER'   => 'M5 3v4.5a3.8 3.8 0 0 0 7.6 0V3M3.8 3h2.4M11.4 3h2.4M8.8 11.3v1.9a3.4 3.4 0 0 0 6.8 0V12M15.6 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3',
             'TRANSFERS'        => 'M3 7.2h11.4l-2.6-2.6M17 12.8H5.6l2.6 2.6',
+            // Awareness ribbon (loop + two crossed tails) -- cancer screening (17 Nov 2026).
+            'CANCER SCREENING' => 'M10 2.4c-2.4 0-3.6 1.6-3.6 3.4 0 2.8 3.6 5.6 3.6 5.6s3.6-2.8 3.6-5.6c0-1.8-1.2-3.4-3.6-3.4M10 11.4 6.2 17.6M10 11.4l3.8 6.2',
         ];
         $d = $paths[$title] ?? 'M10 3.6v12.8M3.6 10h12.8';   // generic medical mark
         return '<svg class="hzl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="' . $d . '"/></svg>';
@@ -251,6 +253,7 @@ session_start();
             'PHYSIOTHERAPY'   => '#4D7C0F', // olive   -- physiotherapy
             'INTER-TRANSFER'  => '#334155', // slate   -- transfers
             'TRANSFERS'       => '#334155', // slate   -- transfers
+            'CANCER SCREENING' => '#DB2777', // pink    -- cancer awareness ribbon
         ];
         return $colors[$title] ?? '#2C7BE5';
     }
