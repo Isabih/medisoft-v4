@@ -164,3 +164,24 @@
 .modal-dialog-scrollable .modal-content > form > .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .modal-dialog-scrollable .modal-content > form > .modal-header,
 .modal-dialog-scrollable .modal-content > form > .modal-footer { flex: 0 0 auto; }
+
+/* 18 Nov 2026: New newborn form - wider window and a tidier grid. The groups sit in two columns of the window
+   (Apgar | Measurements side by side, the rest across), and the questions run in three columns instead of one long list. */
+#newbornModal .modal-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 26px; align-content: start; }
+#newbornModal .modal-body > .anc-grp { grid-column: 1 / -1; margin: 0 0 6px; min-width: 0; }
+#newbornModal .modal-body > .anc-grp:nth-of-type(2),
+#newbornModal .modal-body > .anc-grp:nth-of-type(4) { grid-column: auto; }          /* Apgar and Measurements share a row */
+#newbornModal .modal-body > input[type="hidden"] { display: none; }
+#newbornModal .anc-grid.anc-grid--q { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; }
+#newbornModal .anc-grid.cols-narrow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
+#newbornModal .anc-grid--q > .anc-f { min-width: 0; }
+#newbornModal .anc-grp-h { margin-top: 8px; }
+@media (max-width: 991px) {
+    #newbornModal .modal-body { grid-template-columns: 1fr; }
+    #newbornModal .modal-body > .anc-grp:nth-of-type(2), #newbornModal .modal-body > .anc-grp:nth-of-type(4) { grid-column: 1 / -1; }
+    #newbornModal .anc-grid.anc-grid--q { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#newbornModal .modal-body > .anc-grp:nth-of-type(4) { order: 3; }                    /* Measurements next to Apgar ... */
+#newbornModal .modal-body > .anc-grp:nth-of-type(3) { order: 4; }                    /* ... then "At birth" across */
+#newbornModal .modal-body > .anc-grp:nth-of-type(5) { order: 5; }
+#newbornModal .modal-body > .anc-grp:nth-of-type(6) { order: 6; }
