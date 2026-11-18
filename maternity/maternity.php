@@ -133,7 +133,7 @@ $date_opd     = $date;
     <!-- forms friendliness layer (shared with ANC), scoped to .anc-card; segmented
          controls also fire blur so the labour-guide autosave triggers -->
     <link rel="stylesheet" href="../anc/assets/css/anc.css?v=11">
-    <link rel="stylesheet" href="../labour-guide/mat-forms.css?v=15">
+    <link rel="stylesheet" href="../labour-guide/mat-forms.css?v=16">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="../transfert/js/referral.js"></script>
