@@ -188,7 +188,7 @@ try {
     </div>
 
     <script>window.HZ_WL = { service: <?= (int) $service ?>, profile: <?= json_encode($hz_wl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, hasServices: <?= count($hz_services) ? 'true' : 'false' ?> };</script>
-    <script src="js/worklist.js?v=7"></script>
+    <script src="js/worklist.js?v=8"></script>
     <?php endif; ?>
 
 </body>

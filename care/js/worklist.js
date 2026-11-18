@@ -562,10 +562,18 @@
             '<td class="hz-wl-lastseen" colspan="3">' + when + '</td>' +
             '<td class="hz-wl-waitc"></td>' +
             '<td class="hz-wl-go">' + (r.last_visit
-                ? '<a class="hz-btn hz-btn-sm hz-btn-primary" href="' + href + '">Open record</a>'
+                ? '<span class="hz-wl-datehint" style="display:inline-block;white-space:normal;max-width:330px;text-align:right;font-size:12px;line-height:1.35;color:#b45309;">Not on ' + esc(dateEl.value) + ' &ndash; change the date to <a href="#" class="hz-wl-jump" style="font-weight:800;color:#1B3B6F;text-decoration:underline;" data-d="' + esc(r.last_visit) + '">' + esc(r.last_visit) + '</a> to open this patient</span>'
                 : '<span class="hz-wl-ok">not queued</span>') + '</td>' +
             '</tr>';
     }
+
+    /* 18 Nov 2026: a patient who is not on the selected date is not opened from here; the row tells the user which date holds
+       the patient's token and the date in it switches the worklist to that day. */
+    regBox.addEventListener('click', function (e) {
+        var j = e.target.closest('.hz-wl-jump'); if (!j) return;
+        e.preventDefault();
+        dateEl.value = j.dataset.d; load();
+    });
 
     function drawRegister(q, d) {
         if (!q || !d || d.status !== 'success') { regBox.innerHTML = ''; return; }
