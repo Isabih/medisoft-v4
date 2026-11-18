@@ -16,6 +16,10 @@ if (isset($_POST['paid'])) {
 $client_id = $_GET['id'];
 $client_idd = $_GET['id'];
 $date = $_GET['date'];
+require_once __DIR__ . '/../php/order_date_guard.php';
+if (!ms_order_date_ok($date)) {
+	die('Invalid visit date: ' . htmlspecialchars((string) $date) . '. Use a real date from 2000 up to today.');
+}
 $catt = $_GET['cat'];
 $clientinfo = "SELECT p.beneficiary, ip.categorie, i.insurance FROM patients p
 LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
@@ -73,7 +77,7 @@ function tm($insu, $total_in, $cat, $total, $total_not, $client_id, $date, $user
 
 	$due_client = $ticket + $total_not + $tamb;
 
-	if ($insu == 'PRIVE' || $insu == 'GBV') {
+	if ($insu == 'PRIVE') {
 		$due_client = $total;
 	} elseif ($insu == 'INDIGENT') {
 		$due_client = 0;

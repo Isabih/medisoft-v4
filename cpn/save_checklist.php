@@ -7,7 +7,7 @@ header('Content-Type: application/json');
 
 define('PRODUCTION', false);  // Change to true in production
 
-require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../link2.php';
 
 function respond($data, int $httpStatus = 200) {
     http_response_code($httpStatus);

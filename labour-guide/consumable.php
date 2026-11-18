@@ -56,7 +56,7 @@ function loadConsumables() {
     const finalDate = showAll ? "" : urlDate;
 
     const url = base_url +
-        "app/api/maternity/get_consumables.php?patient_id=" +
+        "../app/api/maternity/get_consumables.php?patient_id=" +
         currentPatients +
         (finalDate ? "&date=" + finalDate : "");
 

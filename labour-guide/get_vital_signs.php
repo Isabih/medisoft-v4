@@ -1,5 +1,4 @@
 <?php
-require __DIR__ . '/../api_auth_guard.php';
 header('Content-Type: application/json');
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
@@ -29,7 +28,7 @@ try {
     $vitals = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     // Default values
-    $height = $weight = $systolic = $diastolic = $heart_rate = $case = "";
+    $height = $weight = $systolic = $diastolic = $heart_rate = $temperature = $case = "";
 
 
     foreach ($vitals as $row) {
@@ -41,16 +40,19 @@ try {
                 $weight = $row['value'];
                 break;
             case 11:
-                $diastolic = $row['value'];
+                $systolic = $row['value'];   // host convention: vital_id 11 = systolic
                 break;
             case 12:
-                $systolic = $row['value'];
+                $diastolic = $row['value'];  // host convention: vital_id 12 = diastolic
                 break;
             case 8:
                 $case = $row['value'];
                 break;
             case 30:
                 $heart_rate = $row['value'];
+                break;
+            case 29:
+                $temperature = $row['value'];
                 break;
                 // Add other vitals as needed
         }
@@ -63,6 +65,7 @@ try {
         'systolic'   => $systolic,
         'diastolic'  => $diastolic,
         'heart_rate' => $heart_rate,
+        'temperature' => $temperature,
         'case'       => $case  // add the case value
     ]);
 } catch (Throwable $e) {

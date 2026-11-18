@@ -290,13 +290,24 @@ final class RhieFullTransferFormatter
     }
 
     /**
-     * Receiving department (eTransfer style): from referral.service_type labels.
+     * Receiving department / MoH "Receiving Service": clinical service name.
+     * Care setting (Inpatient/OPD/Emergency) belongs in Encounter.class, not here.
      *
      * @param array<string, mixed>|null $referral
      * @param array<string, mixed> $config
      */
     public static function formatReceivingDepartment(?array $referral, array $config): string
     {
+        $typed = trim((string) ($referral['receiving_service'] ?? ''));
+        if ($typed !== '') {
+            return $typed;
+        }
+
+        $serviceName = trim((string) ($referral['service_name'] ?? ''));
+        if ($serviceName !== '') {
+            return $serviceName;
+        }
+
         $dept = trim((string) ($referral['receiving_department_display'] ?? ''));
         if ($dept !== '') {
             return $dept;

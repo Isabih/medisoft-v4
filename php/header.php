@@ -50,6 +50,7 @@ function createHeaderDash($icon, $heading, $sub_heading)
       </div>
     </div>
     <div class="col-md-3 ml-4 user_options d-flex">
+      <span data-ms-lang-slot style="display:inline-flex;align-items:center;background:#1B3B6F;border-radius:10px"></span>
       <a href="homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
       <a href="applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
       </a>
@@ -89,6 +90,7 @@ function createHeaderHome($icon, $heading, $sub_heading)
         </a>
       </div>
       <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <span data-ms-lang-slot style="display:inline-flex;align-items:center;background:#1B3B6F;border-radius:10px"></span>
         <a href="kwivuza.php" class="nav-link text-light" target="_blank">
           <span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
         </a>
@@ -135,6 +137,7 @@ function createHeaderCashier($icon, $heading, $sub_heading)
         </div>
       </div>
       <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <span data-ms-lang-slot style="display:inline-flex;align-items:center;background:#1B3B6F;border-radius:10px"></span>
         <a href="kwivuza.php" class="nav-link text-light" target="_blank">
           <span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
         </a>
@@ -182,6 +185,7 @@ function createHeaderTriage($icon, $heading, $sub_heading)
         </div>
       </div>
       <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <span data-ms-lang-slot style="display:inline-flex;align-items:center;background:#1B3B6F;border-radius:10px"></span>
         <!-- <a href="kwivuza.php" class="nav-link text-light" target="_blank">
           <span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
         </a> -->
@@ -228,6 +232,7 @@ function createHeaderApp($icon, $heading, $sub_heading)
         </div>
       </div>
       <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <span data-ms-lang-slot style="display:inline-flex;align-items:center;background:#1B3B6F;border-radius:10px"></span>
         <a href="kwivuza.php" class="nav-link text-light" target="_blank">
           <span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
         </a>
@@ -275,6 +280,7 @@ function createHeaderRMS($icon, $heading, $sub_heading)
         </div>
       </div>
       <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <span data-ms-lang-slot style="display:inline-flex;align-items:center;background:#1B3B6F;border-radius:10px"></span>
         <a href="../rms/stock.php" class="nav-link text-light " target="_parent">
           <span class="p-3 rounded shadow" style="background-color: salmon;">Login Into RMS</span>
         </a>
@@ -322,6 +328,7 @@ function createHeaderDetails($icon, $heading, $sub_heading)
       <div class="col-md-1 col-sm-6 col-xs-12">
       </div>
       <div class="col-md-5 col-lg-5 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+        <span data-ms-lang-slot style="display:inline-flex;align-items:center;background:#1B3B6F;border-radius:10px"></span>
         <a href="../kwivuza.php" class="nav-link text-light" target="_blank">
           <span class="p-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
         </a>
@@ -377,6 +384,7 @@ function createHeaderInsurances($icon, $heading, $sub_heading)
       </div>
     </div>
     <div class="col-md-3 ml-4 user_options d-flex">
+      <span data-ms-lang-slot style="display:inline-flex;align-items:center;background:#1B3B6F;border-radius:10px"></span>
       <a href="../homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
       <a href="../applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
       </a>

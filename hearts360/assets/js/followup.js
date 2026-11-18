@@ -76,8 +76,9 @@ function fuLocalDateIso(offsetDays) {
   }
   const fuIssueMeta = {
     missed: { label: 'Missed appointment', badge: 'b-missed' },
-    ltfu: { label: 'Lost to follow-up', badge: 'b-ltfu' },
-    dropout: { label: 'Dropout', badge: 'b-dropout' },
+    ltfu: { label: 'Lost to follow-up (12 mo)', badge: 'b-ltfu' },
+    no_reading: { label: 'No reading 3+ months', badge: 'b-ltfu' },
+    dropout: { label: 'Lost to follow-up (12 mo)', badge: 'b-ltfu' },
     transfer: { label: 'Transfer', badge: 'b-missed' },
     other: { label: 'Follow-up', badge: 'b-missed' }
   };
@@ -85,7 +86,7 @@ function fuLocalDateIso(offsetDays) {
     const sys = Number(r.systolic_bp) || 0, dia = Number(r.diastolic_bp) || 0;
     if (!sys || !dia) return '<div class="followup-vital vital-muted"><b>—</b><span>No reading</span></div>';
     const danger = sys >= 140 || dia >= 90;
-    const note = (r.issue_type === 'ltfu' || r.issue_type === 'dropout') ? 'Old reading'
+    const note = (r.issue_type === 'ltfu' || r.issue_type === 'dropout' || r.issue_type === 'no_reading') ? 'Old reading'
       : 'Last visit';
     return `<div class="followup-vital ${danger ? 'vital-danger' : ''}"><b>${sys}/${dia} mmHg</b><span>${note}</span></div>`;
   }
@@ -96,10 +97,10 @@ function fuLocalDateIso(offsetDays) {
     return '<div class="followup-vital vital-muted"><b>—</b><span>No reading</span></div>';
   }
   function fuIssueDetail(r) {
-    if (r.issue_type === 'ltfu' || r.issue_type === 'dropout') {
+    if (r.issue_type === 'ltfu' || r.issue_type === 'dropout' || r.issue_type === 'no_reading') {
       const d = Number(r.days_since_visit);
-      const base = r.issue_type === 'dropout' ? 'Dropped out of care' : 'No recent visit';
-      return d ? `No visit in ${d} days` : base;
+      const base = r.issue_type === 'no_reading' ? 'No BP / glucose reading in 3 months' : 'No contact in 12 months';
+      return d ? (r.issue_type === 'no_reading' ? `No reading in 3+ months · last contact ${d} days ago` : `No contact in ${d} days`) : base;
     }
     if (r.issue_type === 'missed') return 'Missed appointment';
     return fuIssueMeta[r.issue_type] ? fuIssueMeta[r.issue_type].label : 'Follow-up';
@@ -219,19 +220,28 @@ function fuLocalDateIso(offsetDays) {
   }
 
   // ===== Follow-up page =====
+  /* The clinic named in these messages is this facility's own (Medisoft address table, via api/me.php).
+     They used to say "Kinyinya" whichever facility sent them. Getters, so the name is read when the message
+     is built, after the page has learned it. */
+  const fuClinic = () => {
+    const n = window.HEARTS_FACILITY && window.HEARTS_FACILITY.name;
+    return n ? 'ivuriro rya ' + n : 'ivuriro';
+  };
   const followUpTemplates = {
-    all: 'Muraho. Turabibutsa ko mufite ikibazo gisaba gukurikiranwa ku ivuriro rya Kinyinya. Mudusure vuba cyangwa muduhamagare kugira ngo duhuze gahunda.',
-    ltfu: 'Muraho. Mwarengeje igihe cyagenwe cyo kwisuzumisha / gufata imiti ku ivuriro rya Kinyinya. Mudusure vuba cyangwa muduhamagare kugira ngo dusubiremo gahunda.',
-    missed: 'Muraho. Mwacikanywe na rendez-vous yanyu yo ku ivuriro rya Kinyinya. Nyamuneka twandikire cyangwa mudusure kugira ngo tuyisubizeho vuba.',
-    dropout: 'Muraho. Twabonye ko mumaze igihe kirekire mutaje ku ivuriro rya Kinyinya. Turabasaba kugaruka vuba kugira ngo dukomeze kubakurikirana no kubaha imiti. Mudusure cyangwa muduhamagare.'
+    get all() { return 'Muraho. Turabibutsa ko mufite ikibazo gisaba gukurikiranwa ku ' + fuClinic() + '. Mudusure vuba cyangwa muduhamagare kugira ngo duhuze gahunda.'; },
+    get ltfu() { return 'Muraho. Mwarengeje igihe cyagenwe cyo kwisuzumisha / gufata imiti ku ' + fuClinic() + '. Mudusure vuba cyangwa muduhamagare kugira ngo dusubiremo gahunda.'; },
+    get missed() { return 'Muraho. Mwacikanywe na rendez-vous yanyu yo ku ' + fuClinic() + '. Nyamuneka twandikire cyangwa mudusure kugira ngo tuyisubizeho vuba.'; },
+    no_reading: 'Muraho. Hashize igihe mudapimwa umuvuduko w\'amaraso / isukari ku ivuriro. Mudusure vuba kugira ngo mupimwe kandi dukomeze kubakurikirana.',
+    get dropout() { return 'Muraho. Twabonye ko mumaze igihe kirekire mutaje ku ' + fuClinic() + '. Turabasaba kugaruka vuba kugira ngo dukomeze kubakurikirana no kubaha imiti. Mudusure cyangwa muduhamagare.'; }
   };
 
   function followUpIssueLabel(issue) {
     return {
       all: 'All follow-up issues',
       missed: 'Missed appointments',
-      ltfu: 'Lost to follow-up',
-      dropout: 'Dropouts'
+      ltfu: 'Lost to follow-up (12 mo)',
+      no_reading: 'No reading 3+ months',
+      dropout: 'Lost to follow-up (12 mo)'
     }[issue] || 'All follow-up issues';
   }
 
@@ -528,7 +538,7 @@ function fuLocalDateIso(offsetDays) {
     }
 
     // ---- Static-demo fallback: derive every count from the DOM rows. ----
-    const issueCounts = { all: 0, missed: 0, ltfu: 0, dropout: 0 };
+    const issueCounts = { all: 0, missed: 0, ltfu: 0, no_reading: 0, dropout: 0 };
     const statusCounts = {};
     statusKeys.forEach(s => statusCounts[s] = 0);
 

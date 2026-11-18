@@ -67,6 +67,17 @@ try {
     ]);
 
     // An unchanged mode is valid; rowCount may be zero.
+    $savedMode = $pdo->query(
+        "SELECT active_mode
+         FROM irembo_payment_mode
+         WHERE id = 1"
+    )->fetchColumn();
+
+    if ($savedMode !== $mode) {
+        throw new RuntimeException(
+            'Payment mode was not saved correctly.'
+        );
+    }
     $pdo->commit();
 
     $_SESSION['irembo_settings_notice'] = [

@@ -39,7 +39,7 @@
 
     $date = date('Y-m-d');
     $username = $_SESSION['name'];
-    $period = date('Y-m'); // Or however period is set in your system
+    $period = date('F-Y'); // Same format as every other orders writer (Month-YYYY)
 
     $new_reste = $reste - $pay_amount;
     $new_paid  = $paid + $pay_amount;

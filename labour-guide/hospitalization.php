@@ -447,7 +447,7 @@
                                     <div class="col-md-6">
                                         <label class="form-label">Odor of Amniotic Liquid</label>
                                         <select class="form-control autosave" data-field="odor_amniotic">
-                                            <option value="1">Select</option>
+                                            <option value="">Select</option>
                                             <option value="2">Normal / None</option>
                                             <option value="3">Foul / Offensive</option>
                                             <option value="4">Meconium Odor</option>

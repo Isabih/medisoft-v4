@@ -99,6 +99,7 @@ function ncd_ai_loopback_url(string $path): string
 /** Call a localhost-only db/ page and wait for its JSON answer (migrate.php). */
 function ncd_ai_call(string $path, int $timeout = 300): ?array
 {
+    if (PHP_SAPI === 'cli') { return null; }   // a command-line run has no web server to call (bin/ scripts, probe)
     $ctx = stream_context_create(['http' => ['timeout' => $timeout, 'ignore_errors' => true], 'ssl' => ['verify_peer' => false, 'verify_peer_name' => false]]);
     if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }   // the page may start its own session
     $body = @file_get_contents(ncd_ai_loopback_url($path), false, $ctx);
@@ -109,6 +110,7 @@ function ncd_ai_call(string $path, int $timeout = 300): ?array
 /** Start a localhost-only db/ page in the background: send the request, read its first line, go. */
 function ncd_ai_kick(string $path): string
 {
+    if (PHP_SAPI === 'cli') { return 'not from the command line'; }
     $u = parse_url(ncd_ai_loopback_url($path));
     $ssl = ($u['scheme'] ?? 'http') === 'https';
     $ctx = stream_context_create(['ssl' => ['verify_peer' => false, 'verify_peer_name' => false]]);
@@ -207,6 +209,61 @@ function ncd_ai_nightly_kick(PDO $pdo): ?string
     return $r;
 }
 
+/**
+ * Foreign keys that still point at the OLD module's users (2026-10-13).
+ * A centre imported from a stand-alone hearts360_v2 keeps that app's users
+ * table as ncd_legacy_users, and any foreign key the import did not know by
+ * name followed it there - e.g. ncd_fk_screening_sessions_screened_by. The
+ * module now records MEDISOFT user ids (users.id), which are not in that table,
+ * so every save failed with 1452 ("Could not save screenings"). 001 already
+ * drops the FKs it knows to the old users table; this drops the rest. Only the
+ * constraint goes - no column, no row is changed. Cheap: one information_schema
+ * query when there is nothing to do.
+ * @return string[] the constraints dropped
+ */
+function ncd_ai_drop_legacy_user_fks(PDO $pdo): array
+{
+    $rows = $pdo->query("SELECT DISTINCT table_name, constraint_name FROM information_schema.referential_constraints
+                          WHERE constraint_schema = DATABASE() AND referenced_table_name = 'ncd_legacy_users'
+                            AND table_name LIKE 'ncd\\_%'")->fetchAll(PDO::FETCH_ASSOC);
+    $done = [];
+    foreach ($rows as $r) {
+        $t = (string) ($r['table_name'] ?? $r['TABLE_NAME'] ?? '');
+        $c = (string) ($r['constraint_name'] ?? $r['CONSTRAINT_NAME'] ?? '');
+        if (!preg_match('/^ncd_\w+$/', $t) || !preg_match('/^\w+$/', $c)) { continue; }
+        try {
+            $pdo->exec('ALTER TABLE `' . $t . '` DROP FOREIGN KEY `' . $c . '`');
+            $done[] = $t . '.' . $c;
+        } catch (Throwable $e) { error_log('[hearts360] could not drop ' . $t . '.' . $c . ': ' . $e->getMessage()); }
+    }
+    if ($done) { error_log('[hearts360] dropped foreign key(s) to the old module users (ncd_legacy_users): ' . implode(', ', $done)); }
+    return $done;
+}
+
+/**
+ * Medisoft orders.status defaults to 'finished' (2026-09-28, asked by the
+ * facility): a line saved without a status - by any module, any insurance -
+ * gets 'finished' instead of NULL. Only the column DEFAULT changes; no stored
+ * row is touched. Checked once a day, applied only when it differs.
+ */
+function ncd_ai_orders_status_default(PDO $pdo): ?string
+{
+    $s = ncd_ai_state();
+    if (time() - (int) ($s['orders_default_checked_at'] ?? 0) < 86400) { return null; }
+    $col = $pdo->query("SELECT column_type, column_default, is_nullable FROM information_schema.columns
+                         WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = 'status'")->fetch(PDO::FETCH_ASSOC);
+    ncd_ai_state(['orders_default_checked_at' => time()]);
+    if (!$col) { return 'no orders.status'; }
+    $def = trim((string) ($col['column_default'] ?? $col['COLUMN_DEFAULT'] ?? ''), "'");
+    if ($def === 'finished') { return 'ok'; }
+    $type = (string) ($col['column_type'] ?? $col['COLUMN_TYPE'] ?? 'varchar(20)');
+    if (!preg_match('/^(var)?char\(\d+\)$/i', $type)) { error_log('[hearts360] orders.status is ' . $type . ' - default not changed'); return 'type ' . $type; }
+    $null = strtoupper((string) ($col['is_nullable'] ?? $col['IS_NULLABLE'] ?? 'YES')) === 'NO' ? 'NOT NULL' : 'NULL';
+    $pdo->exec('ALTER TABLE orders MODIFY status ' . $type . ' ' . $null . " DEFAULT 'finished'");
+    error_log("[hearts360] orders.status default set to 'finished' (was " . ($def === '' ? 'NULL' : $def) . ')');
+    return 'set';
+}
+
 /** Install when there is nothing to import; once installed, check and heal. Returns what happened (for the log / tests). */
 function ncd_auto_install(): array
 {
@@ -217,7 +274,9 @@ function ncd_auto_install(): array
             foreach (['facility' => fn() => ncd_ai_seed_facility($pdo),
                       'views'    => fn() => ncd_ai_views_heal($pdo),
                       'tables'   => fn() => ncd_ai_tables_heal($pdo),
-                      'nightly'  => fn() => ncd_ai_nightly_kick($pdo)] as $k => $fn) {
+                      'nightly'  => fn() => ncd_ai_nightly_kick($pdo),
+                      'orders_status_default' => fn() => ncd_ai_orders_status_default($pdo),
+                      'legacy_user_fks' => fn() => ncd_ai_drop_legacy_user_fks($pdo)] as $k => $fn) {
                 try { $out[$k] = $fn(); }   // each check on its own: one failing never stops the others, nor the page
                 catch (Throwable $e) { error_log('[hearts360] auto-check ' . $k . ': ' . $e->getMessage()); }
             }

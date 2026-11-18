@@ -81,6 +81,11 @@ if ($code):
           <div class="pat-name"><?= strtoupper($name) ?></div>
           <span class="care-visit-date">#<?= lab_h($data['client_id']) ?></span>
           <?php if ($locked): ?><span class="care-visit-date is-locked"><span class="h-icon" data-icon="lock"></span> Not paid</span><?php endif; ?>
+          <!-- 2026-09-27: moved here from header-meta below, per request, so it
+               sits on the same line as the name instead of wrapping onto its own
+               row (it was simply the longest of six header-meta items, so it was
+               the one flex-wrap pushed down alone). Same markup, same .mt class,
+               just relocated - lab.css adds a small left margin for it here. -->
         </div>
         <div class="pat-sub">
           <?= lab_h($genderText) ?> · <?= lab_h($ageText) ?> (<?= $day . ' ' . $mon . ' ' . $year ?>)
@@ -92,7 +97,7 @@ if ($code):
           <div class="mt"><span>Category</span><b><?= lab_h($data['categorie'] ?? '-') ?></b></div>
           <div class="mt"><span>Chef de famille</span><b><?= strtoupper(lab_h($data['chef'] ?? '-')) ?></b></div>
           <div class="mt"><span>Phone</span><b><?= lab_h($data['tel'] ?: '-') ?></b></div>
-          <div class="mt"><span>Address</span><b><?= strtoupper(lab_h(implode(' · ', array_filter([$data['district'] ?? '', $data['sector'] ?? '', $data['cell'] ?? '', $data['village'] ?? ''])))) ?></b></div>
+          <div class="mt mt-address"><span>Address</span><b><?= strtoupper(lab_h(implode(' · ', array_filter([$data['district'] ?? '', $data['sector'] ?? '', $data['cell'] ?? '', $data['village'] ?? ''])))) ?></b></div>
         </div>
       </div>
     </div>

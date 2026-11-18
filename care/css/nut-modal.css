@@ -1,0 +1,37 @@
+/* care/css/nut-modal.css — the Nutrition steps of the care modal (js/nut-modal.js, 16 Oct 2026).
+   On opd/opd-adult.php for the Nutrition service only; uses hearts.css tokens (--hz-*) only. */
+.hz-nut-pane { padding: 4px 0; }
+.hz-nut-card { background: #fff; border: 1px solid var(--hz-border); border-radius: var(--hz-radius); box-shadow: var(--hz-shadow); padding: 14px 16px; margin-bottom: 14px; }
+.hz-nut-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.hz-nut-head b { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--hz-navy); }
+.hz-nut-head span { font-size: 12px; color: var(--hz-muted); }
+.hz-nut-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 14px; }
+.hz-nut-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hz-nut-f.is-wide { grid-column: 1 / -1; }
+.hz-nut-f[hidden] { display: none; }
+.hz-nut-f label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--hz-navy); margin: 0; }
+.hz-nut-f label em { color: var(--hz-danger); font-style: normal; }
+.hz-nut-f small { font-size: 11px; color: var(--hz-muted); }
+.hz-nut-sec { grid-column: 1 / -1; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--hz-muted); border-top: 1px solid var(--hz-gray-bg); padding-top: 8px; }
+.hz-nut-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.hz-nut-checks label { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 13px; color: var(--hz-text); display: inline-flex; gap: 6px; align-items: center; }
+.hz-nut-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+.hz-nut-msg { margin-right: auto; font-size: 12.5px; }
+.hz-nut-msg.is-bad { color: var(--hz-danger); font-weight: 700; }
+.hz-nut-msg.is-ok { color: #1e7d38; font-weight: 700; }
+.hz-nut-note { font-size: 12px; color: var(--hz-muted); background: var(--hz-gray-bg); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+.hz-nut-err { font-size: 12.5px; color: var(--hz-danger); background: var(--hz-danger-bg); border-radius: 8px; padding: 8px 12px; }
+.hz-nut-sum { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; margin-bottom: 10px; }
+.hz-nut-spacer { flex: 1 1 auto; }
+.hz-nut-assess { border: 1px solid #dbe7f5; background: #f8fbff; border-radius: 10px; padding: 10px 12px; margin: 12px 0; }
+.hz-nut-for { font-size: 11.5px; color: var(--hz-muted); margin-bottom: 6px; }
+.hz-nut-z td, .hz-nut-z th { padding: 4px 6px; }
+.hz-nut-overall { margin-top: 6px; font-size: 12.5px; }
+.hz-nut-flags { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.hz-nut-flags li { padding: 5px 8px; border-radius: 6px; background: var(--hz-gray-bg); }
+.hz-nut-flags li.is-severe { background: var(--hz-danger-bg); color: var(--hz-danger); font-weight: 700; }
+.hz-nut-flags li.is-moderate { background: var(--hz-warning-bg); color: var(--hz-warning); font-weight: 700; }
+.hz-nut-flags li.is-check { background: #fff7d6; color: #8a6100; }
+.hz-nut-line { border-top: 1px solid var(--hz-gray-bg); padding: 10px 0; }
+.hz-nut-line:first-child { border-top: 0; }
+@media (max-width: 640px) { .hz-nut-form { grid-template-columns: 1fr; } }

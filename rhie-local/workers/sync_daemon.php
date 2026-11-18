@@ -22,7 +22,7 @@ $liveTracker = new RhieLiveExecutionTracker($config);
 $runtime->setLiveTracker($liveTracker);
 
 if (!$runtime->boot()) {
-    exit(0);
+    exit($runtime->bootFailCode());
 }
 
 register_shutdown_function(static function () use ($runtime): void {
@@ -39,7 +39,50 @@ $runtime->log('info', 'Max batch size: ' . $config['max_batch_size']);
 while (!$runtime->shouldShutdown()) {
     $cycleNumber++;
     $cycleStarted = microtime(true);
-    $liveTracker->beginCycle($cycleNumber, $config['sync_pipeline']);
+
+    // Transfer express: when today's transfers are waiting, skip clinical/backfill and only
+    // run patient→generate→visit→transfer hot path so ambulance cases leave pending faster.
+    $expressNames = $config['transfer_express_pipeline'] ?? null;
+    $useExpress = false;
+    $hotReady = 0;
+    $visitsBlocking = 0;
+    $patientsBlocking = 0;
+    $unstagedHot = 0;
+    try {
+        require_once __DIR__ . '/../lib/RhieSyncPriority.php';
+        require_once __DIR__ . '/../models/GetFullTransferEncounterModel.php';
+        require_once __DIR__ . '/../models/GetVisitEncounterModel.php';
+        require_once __DIR__ . '/../models/GetPatientModel.php';
+        require_once APP_ROOT . '/link2.php';
+        $pdo = (new Database())->connect();
+        if ($pdo instanceof PDO) {
+            $hotSince = RhieSyncPriority::hotSinceDate();
+            $ftModel = new GetFullTransferEncounterModel($pdo);
+            $hotReady = $ftModel->countPendingReady($hotSince);
+            $unstagedHot = $ftModel->countUnstagedHotReferrals($hotSince);
+            $visitsBlocking = (new GetVisitEncounterModel($pdo))->countPendingBlockingTransfers($hotSince);
+            $patientsBlocking = (new GetPatientModel($pdo))->countPendingTransferPatients($hotSince);
+            // Also express when referrals exist but are "Not queued" — otherwise sync
+            // idles as "Waiting for new records" while Time-to-HIE keeps climbing.
+            $useExpress = is_array($expressNames) && $expressNames !== []
+                && ($hotReady + $visitsBlocking + $patientsBlocking + $unstagedHot) > 0;
+        }
+    } catch (Throwable $e) {
+        $runtime->log('warn', 'Transfer express check failed: ' . $e->getMessage());
+    }
+
+    $pipeline = $useExpress
+        ? $liveTracker->enabledPipelineSteps($expressNames)
+        : $liveTracker->enabledPipelineSteps();
+    $totalSteps = count($pipeline);
+    if ($useExpress) {
+        $runtime->log(
+            'info',
+            "Transfer EXPRESS cycle: patients_blocking={$patientsBlocking}, visits_blocking={$visitsBlocking}, transfers_ready={$hotReady}, unstaged={$unstagedHot}"
+        );
+    }
+
+    $liveTracker->beginCycle($cycleNumber, $pipeline);
     $runtime->heartbeat(['state' => 'running', 'phase' => 'cycle_start', 'cycle' => $cycleNumber]);
     $results = [];
     $cycleHadWork = false;
@@ -73,6 +116,9 @@ while (!$runtime->shouldShutdown()) {
     $displayStatus = $hiePaused
         ? 'Paused (HIE unavailable)'
         : ($cycleHadWork ? 'Cycle completed' : 'Waiting for new records');
+    if ($useExpress && !$hiePaused) {
+        $displayStatus = ($cycleHadWork ? 'Transfer express cycle completed' : 'Transfer express waiting');
+    }
 
     $liveTracker->publishLiveExecution([
         'sync_state' => $hiePaused ? 'paused' : ($cycleHadWork ? 'cycle_complete' : 'waiting'),
@@ -84,6 +130,7 @@ while (!$runtime->shouldShutdown()) {
         'last_cycle_seconds' => $duration,
         'cycle_had_work' => $cycleHadWork,
         'hie_paused' => $hiePaused,
+        'transfer_express' => $useExpress,
         'message' => empty($failed) ? $displayStatus : count($failed) . ' step(s) failed',
     ]);
 
@@ -107,7 +154,18 @@ while (!$runtime->shouldShutdown()) {
         $runtime->log('info', "Sync cycle #{$cycleNumber} completed in {$duration}s — {$displayStatus}");
     }
 
-    $runtime->sleepUntilNextCycle((int) $config['sync_interval_seconds']);
+    $sleepSeconds = (int) $config['sync_interval_seconds'];
+    $hotSleep = (int) ($config['hot_sync_interval_seconds'] ?? 15);
+    $hotWaiting = $hotReady + $visitsBlocking + $patientsBlocking + $unstagedHot;
+    if ($hotWaiting > 0) {
+        $sleepSeconds = min($sleepSeconds, max(10, $hotSleep));
+        $runtime->log(
+            'info',
+            "Hot ASAP: {$patientsBlocking} patient(s), {$visitsBlocking} visit(s), {$hotReady} transfer(s), {$unstagedHot} unstaged — next cycle in {$sleepSeconds}s"
+        );
+    }
+
+    $runtime->sleepUntilNextCycle($sleepSeconds);
 }
 
 $runtime->shutdown('Sync daemon stopped');

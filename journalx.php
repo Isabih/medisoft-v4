@@ -1,238 +1,308 @@
+<?php
+/* =============================================================================
+   journalx.php — Cashier reports shell (Medisoft UI template, v2026-09-26)
+   -----------------------------------------------------------------------------
+   Layout follows /template (NCD canonical look): topbar · navy sidebar ·
+   page header · report panel. Each report is still its own page under
+   journal/ and loads in the iframe — nothing about the reports changed.
+   Styles/icons: assets/ui/ (private copy of the template kit).
+   Previous version: journalx.php.2026-09-26.bak
+   ============================================================================= */
+session_start();
+
+if (empty($_SESSION['name']) && empty($_SESSION['valid_user'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$userName = (string)($_SESSION['name'] ?? $_SESSION['valid_user'] ?? '');
+$userPost = (string)($_SESSION['post'] ?? 'Cashier');
+
+// Facility name for the context chip (read-only; silently skipped on failure)
+$facility = '';
+try {
+    include(__DIR__ . '/link.php');
+    if (isset($link) && $link) {
+        $res = mysqli_query($link, "SELECT hc FROM address WHERE address_id = 1 LIMIT 1");
+        if ($res && ($row = mysqli_fetch_assoc($res))) {
+            $facility = trim((string)$row['hc']);
+        }
+    }
+} catch (Throwable $e) {
+    $facility = '';
+}
+
+function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+$initials = '';
+foreach (preg_split('/\s+/', trim($userName)) as $part) {
+    if ($part !== '' && strlen($initials) < 2) $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+}
+if ($initials === '') $initials = '--';
+
+/* One definition of the report list: key => [section, label, icon, url, description] */
+$reports = [
+    'review'   => ['Overview',        'Review dashboard', 'dashboard', 'journal/review_dashboard.php',   'Collections, invoices and trends at a glance'],
+    'global'   => ['Overview',        'Paid items',       'chart',     'journal/paid_item_report.php',   'Items paid over the selected period'],
+    'irembo'   => ['Overview',        'Irembo',           'globe',     'journal/irembo_invoices.php',    'Invoices settled through Irembo'],
+    'finder'   => ['Invoices & cash', 'Invoice finder',   'search',    'journal/invoice_finder.php',     'Look up an invoice by patient or number'],
+    'souches'  => ['Invoices & cash', 'Souches',          'file',      'journal/souches_report.php',     'Receipt stubs issued by cashier'],
+    'historic' => ['Invoices & cash', 'Historic',         'clock',     'journal/receipt_history.php',    'All receipts of a patient, printable on one page'],
+    'debts'    => ['Invoices & cash', 'Debts',            'alert',     'journal/debts.php',              'Patients with outstanding balances'],
+    'analysis' => ['Audit',           'Analysis',         'activity',  'journal/analysis_report.php',    'Items not yet paid on a day — the manquant (loss)'],
+    'deleted'  => ['Audit',           'Deleted items',    'trash',     'journal/deleted_report.php',     'Invoice lines removed, with who and when'],
+    'received' => ['Audit',           'Received clients', 'users',     'journal/receiveduser_report.php','Clients received per user'],
+];
+$v = '20261011a';
+?>
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <title>Reports Dashboard - Medisoft HIS</title>
-    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
-    <script src="bootstrap/js/jquery.min.js"></script>
-    <script src="bootstrap/js/bootstrap.min.js"></script>
-    <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-    <link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-    <link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="css/home.css">
-    <?php //include(__DIR__ . '/navbar.php'); 
-	?>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cashier Reports · Medisoft</title>
+<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="assets/ui/css/variables.css?v=<?= $v ?>">
+<link rel="stylesheet" href="assets/ui/css/base.css?v=<?= $v ?>">
+<link rel="stylesheet" href="assets/ui/css/layout.css?v=<?= $v ?>">
+<link rel="stylesheet" href="assets/ui/css/components.css?v=<?= $v ?>">
+<link rel="stylesheet" href="assets/ui/css/print.css?v=<?= $v ?>" media="print">
+<style>
+  /* ---- journalx page layer (tokens only) ---- */
+  body { overflow-x: hidden; }
+  .logo img { height: 34px; border-radius: var(--r-sm); }
+  .topbar .top-links { display: flex; gap: 6px; }
+  .topbar .top-links .icon-btn { width: 36px; height: 36px; text-decoration: none; }
+  .topbar .top-links .icon-btn .h-icon { width: 18px; height: 18px; }
+  .user-chip a.name { color: var(--text); }
+  .user-chip .logout { margin-left: 6px; }
+
+  .topbar .top-links { align-items: center; }
+  .topbar .top-links .btn.small { height: 36px; text-decoration: none; }
+  .sidebar a.nav-item { text-decoration: none; }
+  @media (min-width: 901px) { .sidebar { position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; } }
+  .sidebar-foot .facility { display: block; margin-top: 2px; }
+
+  .content { display: flex; flex-direction: column; }
+  .page-title .eyebrow { font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+
+  .report-panel { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .report-frame { display: block; width: 100%; border: 0; min-height: calc(100vh - var(--topbar-h) - 150px); background: var(--surface); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+  .report-panel .panel-header .crumb-sub { font-size: 12px; color: var(--muted); }
+
+  /* Loading veil over the frame */
+  .frame-veil { position: absolute; inset: 49px 0 0 0; background: rgba(255,255,255,.75); display: none; align-items: flex-start; justify-content: center; padding-top: 90px; z-index: 2; }
+  .frame-veil.on { display: flex; }
+  .frame-veil .spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--primary-light); border-top-color: var(--primary); animation: spin .7s linear infinite; }
+  .frame-veil .lbl { margin-left: 12px; color: var(--muted); font-size: var(--fs-base); align-self: center; margin-top: -90px; }
+
+  /* Session-expired / error state */
+  .frame-state { display: none; }
+  .frame-state.on { display: flex; }
+
+  /* Mobile: sidebar slides over, scrim closes it */
+  .scrim { display: none; }
+  @media (max-width: 900px) {
+    body.sidebar-open .scrim { display: block; position: fixed; inset: var(--topbar-h) 0 0 0; background: rgba(0,0,0,.3); z-index: 55; }
+    .topbar .ctx-chip, .user-chip .txt, .topbar .crumbs, .topbar .logo-divider, .topbar .top-links .btn.small { display: none; }
+    .page-actions .btn .lbl { display: none; }
+  }
+  @media print {
+    .report-panel .panel-header { display: none; }
+  }
+</style>
+<?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
+</head>
+<body>
+
+<!-- ===== Topbar ===== -->
+<header class="topbar">
+  <button class="icon-btn ghost no-print" id="toggleSidebar" aria-label="Toggle menu" title="Menu"><span class="h-icon" data-icon="menu"></span></button>
+  <a class="logo" href="homex.php" title="Medisoft home">
+    <img src="img/medisoft.jpeg" alt="Medisoft - Advanced EMR by Dynasoft" data-fallback="text">
+    <div class="logo-fallback hidden">Medisoft <span class="logo-fallback-tagline">ADVANCED EMR</span></div>
+  </a>
+  <div class="logo-divider"></div>
+  <div class="crumbs">Cashier<span class="sep">—</span><strong id="crumbPage">Reports</strong></div>
+  <div class="spacer"></div>
+  <?php if ($facility !== ''): ?>
+  <span class="ctx-chip"><span class="h-icon" data-icon="home"></span><span><?= e($facility) ?></span></span>
+  <?php endif; ?>
+  <nav class="top-links" aria-label="Medisoft">
+    <a class="btn small" href="kwivuza.php" target="_blank" rel="noopener" title="Kwivuza (opens in a new tab)">Kwivuza</a>
+    <a class="icon-btn" href="homex.php" title="Home" aria-label="Home"><span class="h-icon" data-icon="home"></span></a>
+    <a class="icon-btn" href="applicationsx.php" title="Applications" aria-label="Applications"><span class="h-icon" data-icon="dashboard"></span></a>
+  </nav>
+  <div class="user-chip">
+    <div class="avatar"><?= e($initials) ?></div>
+    <div class="txt">
+      <a class="name" href="userprofile.php?user=<?= urlencode($userName) ?>"><?= e(mb_substr($userName, 0, 28)) ?></a>
+      <div class="role"><?= e($userPost) ?></div>
+    </div>
+    <a class="btn btn-primary small logout" href="logout.php" title="Sign out"><span class="h-icon" data-icon="logout"></span></a>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar" aria-label="Report categories">
     <?php
-	ini_set('display_errors', 1);
-	ini_set('display_startup_errors', 1);
-	error_reporting(1 | 0);
-	session_start();
-
-	include(__DIR__ . '/lib/library.php');
-
-	?>
-
-    <style>
-    body {
-        margin: 0;
-        padding: 0;
-        background-image: url('img/31.jpg');
-        background-size: cover;
-        background-attachment: fixed;
-        font-family: 'Arial', sans-serif;
-        line-height: 1.6;
-    }
-
-    .modern-reports-container {
-        background: white;
-        min-height: 100vh;
-        padding: 25px;
-        margin-left: 25px;
-        margin-right: 25px;
-        border-radius: 2px;
-    }
-
-    .reports-header {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 20px;
-        /* padding: 2rem; */
-        margin-bottom: 2rem;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    }
-
-    .sidebar-nav {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        padding: 1.5rem;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        height: fit-content;
-    }
-
-    .nav-item {
-        margin-bottom: 0.5rem;
-    }
-
-    .nav-link-re {
-        display: flex;
-        align-items: center;
-        padding: 0.75rem 1rem;
-        border-radius: 12px;
-        color: #4a5568;
-        text-decoration: none;
-        transition: all 0.3s ease;
-        border: 1px solid transparent;
-    }
-
-    .nav-link-re:hover {
-        /* background: rgba(255, 107, 107, 0.1); */
-        background: linear-gradient(180deg, #0d6aa8 0%, #5fccdf 100%);
-        color: #FFF;
-        text-decoration: none;
-    }
-
-    .nav-link-re.active {
-        /* background: linear-gradient(135deg, #FF6B6B, #4ECDC4); */
-
-        background: linear-gradient(180deg, #0d6aa8 0%, #5fccdf 100%);
-        color: white;
-        box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
-    }
-
-    .nav-icon {
-        width: 20px;
-        margin-right: 0.75rem;
-        text-align: center;
-    }
-
-    .content-panel {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 6px;
-        padding: 1.5rem;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        min-height: 600px;
-    }
-
-    .content-iframe {
-        width: 100%;
-        height: 600px;
-        border: none;
-        border-radius: 12px;
-    }
-
-    @media (max-width: 768px) {
-        .modern-reports-container {
-            padding: 15px;
+    $section = null;
+    foreach ($reports as $key => $r) {
+        if ($r[0] !== $section) {
+            $section = $r[0];
+            echo '<div class="nav-section">' . e($section) . "</div>\n";
         }
-
-        .sidebar-nav {
-            margin-bottom: 1rem;
-        }
+        printf(
+            '<a class="nav-item" href="#%1$s" data-report="%1$s" data-url="%2$s" data-desc="%3$s"><span class="nav-icon" data-icon="%4$s"></span><span class="nav-label">%5$s</span></a>' . "\n",
+            e($key), e($r[3]), e($r[4]), e($r[2]), e($r[1])
+        );
     }
-    </style>
+    ?>
+    <div class="sidebar-foot"><b>Medisoft</b> · Cashier reports<?php if ($facility !== ''): ?><span class="facility"><?= e($facility) ?></span><?php endif; ?></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
 
-    <div class="modern-reports-container">
-        <!-- <div class="container-fluid"> -->
-        <div class="reports-header text-center">
-            <?php
-			require __DIR__ . "/php/header.php";
-			createHeaderCashier('home', 'Reports Dashboard', 'Comprehensive reporting and analytics');
-
-			?>
-        </div>
-
-        <div class="row">
-            <div class="col-lg-2">
-                <div class="sidebar-nav">
-                    <h5 class="mb-3" style="color: #2d3748;">Report Categories</h5>
-                    <nav class="nav flex-column">
-                        <!-- review dashboard -->
-                        <a class="nav-link-re active" href="#" data-target="review">
-                            <i class="fas fa-chart-pie nav-icon"></i>
-                            Review dashboard
-                        </a>
-                        <!-- dashboard -->
-                        <a class="nav-link-re" href="#" data-target="global">
-                            <i class="fas fa-chart-pie nav-icon"></i>
-                            Dashboard
-                        </a>
-                        <!-- irembo -->
-                        <a class="nav-link-re" href="#" data-target="irembo">
-                            <i class="fas fa-file-invoice nav-icon"></i>
-                            Irembo Dashboard
-                        </a>
-                        <!-- detailed item -->
-
-                        <a class="nav-link-re" href="#" data-target="finder">
-                            <i class="fas fa-file nav-icon"></i>
-                            Invoice finder
-                        </a>
-                        <a class="nav-link-re" href="#" data-target="souches">
-                            <i class="fas fa-donate nav-icon"></i>
-                            Souches
-                        </a>
-                        <a class="nav-link-re" href="#" data-target="analysis">
-                            <i class="fas fa-chart-line nav-icon"></i>
-                            Analysis
-                        </a>
-                        <a class="nav-link-re" href="#" data-target="debts">
-                            <i class="fas fa-bookmark nav-icon"></i>
-                            Debts
-                        </a>
-                        <a class="nav-link-re" href="#" data-target="deleted">
-                            <i class="fas fa-eraser nav-icon"></i>
-                            Deleted
-                        </a>
-                        <a class="nav-link-re" href="#" data-target="received">
-                            <i class="fas fa-newspaper nav-icon"></i>
-                            Received Clients
-                        </a>
-
-                    </nav>
-                </div>
-            </div>
-
-            <div class="col-lg-10">
-                <div class="content-panel border border-secondary">
-                    <iframe id="content-frame" class="content-iframe" src="journal/review_dashboard.php"></iframe>
-                </div>
-            </div>
-        </div>
-        <!-- </div> -->
+  <!-- ===== Content ===== -->
+  <main class="content">
+    <div class="page-header">
+      <div class="page-title">
+        <div class="eyebrow" id="reportSection">Overview</div>
+        <h1 id="reportTitle">Review dashboard</h1>
+        <p id="reportDesc">Collections, invoices and trends at a glance</p>
+      </div>
+      <div class="page-actions no-print">
+        <button class="btn" id="btnReload" title="Reload this report"><span class="h-icon" data-icon="refresh"></span><span class="lbl">Refresh</span></button>
+        <a class="btn" id="btnNewTab" href="#" target="_blank" rel="noopener" title="Open this report in a new tab"><span class="h-icon" data-icon="external"></span><span class="lbl">New tab</span></a>
+        <button class="btn btn-primary" id="btnPrint" title="Print this report"><span class="h-icon" data-icon="print"></span><span class="lbl">Print</span></button>
+      </div>
     </div>
 
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const navLinks = document.querySelectorAll('.nav-link-re');
-        const contentFrame = document.getElementById('content-frame');
+    <section class="panel report-panel">
+      <div class="panel-header no-print">
+        <span class="h-icon" id="panelIcon" data-icon="dashboard" style="color:var(--primary)"></span>
+        <h2 id="panelTitle">Review dashboard</h2>
+        <span class="crumb-sub ml-auto" id="loadedAt"></span>
+      </div>
+      <div class="frame-veil" id="frameVeil" role="status" aria-live="polite"><div class="spin"></div><div class="lbl" id="veilLabel">Loading…</div></div>
+      <div class="empty-state frame-state" id="frameState">
+        <span class="h-icon" data-icon="lock"></span>
+        <h4>Your session has ended</h4>
+        <p>Sign in again to keep working. Reports you open afterwards will load normally.</p>
+        <a class="btn btn-primary mt-2" href="login.php">Sign in</a>
+      </div>
+      <iframe id="reportFrame" class="report-frame" title="Report" src="about:blank"></iframe>
+    </section>
+  </main>
+</div>
 
-        const reportUrls = {
-            'review': 'journal/review_dashboard.php',
-            'global': 'journal/paid_item_report.php',
-            // 'details': 'analysis.php',
-            // 'collection_tools': 'new-cashier.php',
-            'finder': 'journal/invoice_finder.php',
-            'souches': 'journal/souches_report.php',
-            'analysis': 'journal/analysis_report.php',
-            'debts': 'journal/debts.php',
-            // 'users': 'usersx.php',
-            'deleted': 'journal/deleted_report.php',
-            'received': 'journal/receiveduser_report.php',
-            'irembo': 'journal/irembo_invoices.php'
-        };
+<script src="assets/ui/js/icons.js?v=<?= $v ?>"></script>
+<script>
+(function () {
+  'use strict';
+  var items  = Array.prototype.slice.call(document.querySelectorAll('.sidebar .nav-item[data-report]'));
+  var frame  = document.getElementById('reportFrame');
+  var veil   = document.getElementById('frameVeil');
+  var state  = document.getElementById('frameState');
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'live:'; // localStorage namespace of the live Medisoft copy (this page is always served by Medisoft PHP)
+  var STORE = NS + 'journalx-last', COLLAPSE = NS + 'journalx-collapsed';
+  var current = null, ro = null, veilTimer = null;
 
-        navLinks.forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function recall(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-                // Remove active class from all links
-                navLinks.forEach(l => l.classList.remove('active'));
+  function sectionOf(el) {
+    var n = el.previousElementSibling;
+    while (n && !n.classList.contains('nav-section')) n = n.previousElementSibling;
+    return n ? n.textContent : '';
+  }
 
-                // Add active class to clicked link
-                this.classList.add('active');
+  function show(key, force) {
+    var el = items.filter(function (i) { return i.dataset.report === key; })[0] || items[0];
+    if (!el) return;
+    key = el.dataset.report;
+    if (key === current && !force) return;
+    current = key;
 
-                // Update iframe source
-                const target = this.getAttribute('data-target');
-                if (reportUrls[target]) {
-                    contentFrame.src = reportUrls[target];
-                }
-            });
-        });
+    items.forEach(function (i) {
+      var on = i === el;
+      i.classList.toggle('active', on);
+      if (on) i.setAttribute('aria-current', 'page'); else i.removeAttribute('aria-current');
     });
-    </script>
+    var label = el.querySelector('.nav-label').textContent;
+    $('crumbPage').textContent   = label;
+    $('reportTitle').textContent = label;
+    $('panelTitle').textContent  = label;
+    $('reportDesc').textContent  = el.dataset.desc || '';
+    $('reportSection').textContent = sectionOf(el);
+    $('btnNewTab').href = el.dataset.url;
+    var pi = $('panelIcon'); pi.dataset.icon = el.querySelector('.nav-icon').dataset.icon; pi.removeAttribute('data-hydrated'); Icons.hydrate(pi.parentNode);
+    document.title = label + ' · Cashier Reports · Medisoft';
 
-    <?php include(__DIR__ . '/foot.php'); ?>
+    load(el.dataset.url, label);
+    store(STORE, key);
+    try { history.replaceState(null, '', '#' + key); } catch (e) {}
+    document.body.classList.remove('sidebar-open');
+  }
+
+  function load(url, label) {
+    state.classList.remove('on'); frame.style.display = '';
+    $('veilLabel').textContent = 'Loading ' + label + '…';
+    clearTimeout(veilTimer);
+    veilTimer = setTimeout(function () { veil.classList.add('on'); }, 120); // no flash on fast loads
+    frame.style.height = '';
+    frame.src = url;
+  }
+
+  frame.addEventListener('load', function () {
+    clearTimeout(veilTimer); veil.classList.remove('on');
+    if (frame.src === 'about:blank' || frame.getAttribute('src') === 'about:blank') return;
+    var doc;
+    try { doc = frame.contentDocument; } catch (e) { doc = null; }
+    // Session expired inside the report → show a clear sign-in state instead of a login form squeezed into the panel
+    try {
+      if (doc && /\/login\.php$/i.test(frame.contentWindow.location.pathname)) {
+        frame.style.display = 'none'; state.classList.add('on'); return;
+      }
+    } catch (e) {}
+    var d = new Date();
+    $('loadedAt').textContent = 'Loaded ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    // Grow the frame to its content so the page scrolls once, not twice
+    if (ro) { ro.disconnect(); ro = null; }
+    if (doc && doc.body && 'ResizeObserver' in window) {
+      var fit = function () {
+        var h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+        if (h) frame.style.height = (h + 4) + 'px';
+      };
+      ro = new ResizeObserver(fit); ro.observe(doc.body); fit();
+    }
+  });
+
+  items.forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); show(el.dataset.report); });
+  });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+
+  $('btnReload').addEventListener('click', function () { if (current) show(current, true); });
+  $('btnPrint').addEventListener('click', function () {
+    try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { window.print(); }
+  });
+
+  $('toggleSidebar').addEventListener('click', function () {
+    if (window.matchMedia('(max-width: 900px)').matches) document.body.classList.toggle('sidebar-open');
+    else { document.body.classList.toggle('sidebar-collapsed'); store(COLLAPSE, document.body.classList.contains('sidebar-collapsed') ? '1' : '0'); }
+  });
+  $('scrim').addEventListener('click', function () { document.body.classList.remove('sidebar-open'); });
+  if (recall(COLLAPSE) === '1') document.body.classList.add('sidebar-collapsed');
+
+  document.querySelectorAll('img[data-fallback="text"]').forEach(function (img) {
+    img.addEventListener('error', function () { img.style.display = 'none'; var n = img.nextElementSibling; if (n) n.classList.remove('hidden'); });
+  });
+
+  // Start: #hash → last opened → first report
+  show(location.hash.slice(1) || recall(STORE) || 'review');
+})();
+</script>
+</body>
+</html>

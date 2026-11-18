@@ -31,8 +31,18 @@
     document.querySelectorAll('[data-need-dispense]').forEach(function (b) { b.disabled = true; b.title = 'Your role can look but not dispense'; });
   }
 
+  /* 2026-09-28: lazy trigger for the daily RMS auto-sync catch-up (consumption + stock levels).
+     Pharmacists log in straight into Dispensing and may rarely open Stock's own RMS > Sync panel,
+     which used to be the only place this ever fired from - see receive-rms.js's autoTick() for the
+     Stock-side twin. Fires once per page load; self-throttled server side
+     (rms_auto_tick() in _rms_sync_lib.php only actually runs a sync once an hour, and only when
+     automatic sync is switched on), so this is safe and cheap to call unconditionally. */
+  Api.get('rms_auto_tick', {}, { silent: true }).then(function (r) {
+    if (r.ok && r.data && r.data.ran) UI.toast('RMS sync ran', r.data.summary || '', { type: r.data.errors ? 'warning' : 'success' });
+  }).catch(function () {});
+
   /* ============================================================== Queue */
-  var qTable = null, qRows = [], qFilter = 'waiting', qDate = H.today(), qTimer = null;
+  var qLook = false, qTable = null, qRows = [], qFilter = 'diagnosed', qDate = H.today(), qTimer = null;
   Nav.register('Queue', loadQueue);
   function loadQueue(silent) {
     Api.get('queue', { date: qDate }, { silent: !!silent }).then(function (r) {
@@ -40,8 +50,9 @@
       qRows = r.data || []; var s = r.stats;
       document.getElementById('qDateLabel').textContent = qDate === H.today() ? 'Today, ' + H.fmtDate(qDate) : H.fmtDate(qDate);
       document.getElementById('qStamp').textContent = 'updated ' + r.generated_at;
-      var counts = { waiting: 0, unpaid: 0, dispensed: 0 };
-      qRows.forEach(function (x) { if (x.status === 'unpaid') { counts.unpaid++; counts.waiting++; } else counts[x.status]++; });
+      var counts = { waiting: 0, unpaid: 0, dispensed: 0, diagnosed: 0 };
+      qRows.forEach(function (x) { if (x.diagnosed) counts.diagnosed++; if (x.status === 'unpaid') { counts.unpaid++; counts.waiting++; } else if (x.status === 'waiting' || x.status === 'dispensed') counts[x.status]++; });
+      document.getElementById('pc-diagnosed').textContent = counts.diagnosed;
       document.getElementById('pc-waiting').textContent = counts.waiting; document.getElementById('pc-unpaid').textContent = counts.unpaid; document.getElementById('pc-dispensed').textContent = counts.dispensed; document.getElementById('pc-all').textContent = qRows.length;
       var nw = document.getElementById('navWaiting'); nw.textContent = s.waiting; nw.classList.toggle('hidden', !s.waiting);
       renderNextUp(s);
@@ -51,15 +62,34 @@
           rows: [], pageSize: 15, pager: '#qPager', empty: 'Nobody in this list',
           rowAttrs: function (x) { return 'data-client="' + esc(x.client_id) + '" data-date="' + esc(qDate) + '"'; },
           columns: [
-            { key: 'since', cls: 'nowrap', render: function (x) { return (x.since ? '<b>' + esc(x.since) + '</b> ' : '') + (x.status !== 'dispensed' ? waitBadge(x.wait_minutes) : ''); } },
+            { key: 'since', cls: 'nowrap', render: function (x) { return (x.since ? '<b>' + esc(x.since) + '</b> ' : '') + (x.status === 'waiting' || x.status === 'unpaid' ? waitBadge(x.wait_minutes) : ''); } },
             { key: 'name', render: function (x) { return personCell(x, true); }, search: function (x) { return x.name + ' ' + x.client_id; } },
             { key: 'insurance_label', render: function (x) { return '<span class="ins-chip' + (x.is_musa ? ' musa' : '') + '">' + esc(x.insurance_label) + '</span>'; } },
             { key: 'service', cls: 'nowrap' },
-            { key: 'lines', cls: 'num ordered', render: function (x) { var l = x.status === 'dispensed' ? x.done_lines : x.waiting_lines, u = x.status === 'dispensed' ? x.done_units : x.waiting_units; return '<b>' + fmt(l) + '</b> medicine' + (l === 1 ? '' : 's') + ' <span class="muted small">, ' + fmt(u) + ' units</span>' + (x.cons_waiting ? '<div class="muted small">plus ' + x.cons_waiting + ' consumable' + (x.cons_waiting === 1 ? '' : 's') + '</div>' : ''); } },
-            { key: 'a', cls: 'no-print', render: function (x) { return '<div class="row-actions"><button class="care-btn' + (x.status === 'dispensed' ? ' ghost' : x.status === 'unpaid' ? ' outline' : '') + '" data-open-visit="' + esc(x.client_id) + '" data-visit-date="' + esc(qDate) + '">' + (x.status === 'dispensed' ? 'View' : x.status === 'unpaid' ? 'Open' : 'Dispense') + '</button></div>'; } }
+            { key: 'lines', cls: 'num ordered', render: function (x) { if (x.status === 'token') return '<span class="small text-danger bold">No diagnosis yet</span>'; if (x.status === 'nomed') return '<span class="muted small">No medicine ordered</span>'; var l = x.status === 'dispensed' ? x.done_lines : x.waiting_lines, u = x.status === 'dispensed' ? x.done_units : x.waiting_units; return '<b>' + fmt(l) + '</b> medicine' + (l === 1 ? '' : 's') + ' <span class="muted small">, ' + fmt(u) + ' units</span>' + (x.cons_waiting ? '<div class="muted small">plus ' + x.cons_waiting + ' consumable' + (x.cons_waiting === 1 ? '' : 's') + '</div>' : ''); } },
+            { key: 'a', cls: 'no-print', render: function (x) { return '<div class="row-actions"><button class="care-btn' + (x.status === 'dispensed' || x.status === 'nomed' || x.status === 'token' ? ' ghost' : x.status === 'unpaid' ? ' outline' : '') + '" data-open-visit="' + esc(x.client_id) + '" data-visit-date="' + esc(qDate) + '">' + (x.status === 'dispensed' || x.status === 'nomed' || x.status === 'token' ? 'View' : x.status === 'unpaid' ? 'Open' : 'Dispense') + '</button></div>'; } }
           ]
         });
-        document.getElementById('qSearch').addEventListener('input', H.debounce(function (e) { qTable.search(e.target.value); }, 200));
+        document.getElementById('qSearch').addEventListener('input', H.debounce(function (e) {
+          var q = e.target.value.trim();
+          qTable.search(e.target.value);
+          /* the queue lists only diagnosed patients; typing here also looks for anyone who has a token on the selected day */
+          if (q.length < 2) { if (qLook) { qLook = false; applyQFilter(); } return; }
+          var asked = q;
+          Api.get('patients', { q: q, date: qDate }, { silent: true }).then(function (r) {
+            if (document.getElementById('qSearch').value.trim() !== asked) return;
+            var list = r.data || [], inQ = {};
+            qRows.forEach(function (x) { inQ[String(x.client_id)] = 1; });
+            var extra = list.filter(function (p) { return !inQ[String(p.patient_id)]; });
+            if (!extra.length) { if (qLook) { qLook = false; applyQFilter(); qTable.search(e.target.value); } return; }
+            qLook = true;
+            var rows = qRows.filter(function (x) { return inQ[String(x.client_id)] && list.some(function (p) { return String(p.patient_id) === String(x.client_id); }); }).concat(extra.map(function (p) {
+              return { client_id: String(p.patient_id), name: p.name, sex: p.sex, age: p.age, insurance_label: p.insurance_label, is_musa: p.is_musa, service: p.token_service || '', status: 'token', since: p.token_time };
+            }));
+            qTable.setRows(rows); qTable.search('');
+            Icons.hydrate(document.getElementById('page-Queue'));
+          });
+        }, 250));
         document.getElementById('qTabs').addEventListener('tab:change', function (e) { qFilter = e.detail.value; applyQFilter(); });
         document.getElementById('qTable').addEventListener('click', function (e) { if (e.target.closest('[data-open-visit]')) return; var tr = e.target.closest('tr[data-client]'); if (tr) openVisit(tr.dataset.client, tr.dataset.date); });
       }
@@ -68,7 +98,8 @@
     });
   }
   function applyQFilter() {
-    qTable.setRows(qRows.filter(function (x) { return qFilter === 'all' ? true : qFilter === 'waiting' ? x.status !== 'dispensed' : x.status === qFilter; }));
+    qLook = false;
+    qTable.setRows(qRows.filter(function (x) { return qFilter === 'all' ? true : qFilter === 'diagnosed' ? !!x.diagnosed : qFilter === 'waiting' ? (x.status === 'waiting' || x.status === 'unpaid') : x.status === qFilter; }));
     kbRow(-1);
   }
   /* the one patient to serve next: waiting, paid, oldest first (unpaid ones cannot be served yet) */
@@ -125,12 +156,12 @@
     var ps = document.getElementById('pSearch'), pr = document.getElementById('pResult');
     ps.addEventListener('input', H.debounce(function () {
       var q = ps.value.trim(); if (q.length < 2) { pr.innerHTML = ''; return; }
-      Api.get('patients', { q: q }, { silent: true }).then(function (r) {
+      Api.get('patients', { q: q, date: qDate }, { silent: true }).then(function (r) {
         var list = r.data || [];
         pr.innerHTML = list.length ? list.map(function (p) {
           var when = p.waiting_date ? '<span class="text-warning bold">waiting since ' + esc(H.fmtDate(p.waiting_date)) + '</span>' : p.last_done ? 'last served ' + esc(H.fmtDate(p.last_done)) : 'no medicine orders';
-          return '<div class="alert-row p-row" data-open-visit="' + esc(p.patient_id) + '" data-visit-date="' + esc(p.waiting_date || p.last_done || H.today()) + '"><span class="ico ' + (p.waiting_date ? 'warning' : '') + '"><span class="h-icon" data-icon="user"></span></span><div><strong>' + esc(p.name) + ' <span class="muted">' + esc(p.patient_id) + '</span></strong><span class="meta">' + esc(p.insurance_label) + (p.age ? ', ' + esc(p.age) : '') + ', ' + when + '</span></div></div>';
-        }).join('') : '<div class="empty-state-small"><span class="h-icon" data-icon="search"></span> No patient found with that name or code</div>';
+          return '<div class="alert-row p-row" data-open-visit="' + esc(p.patient_id) + '" data-visit-date="' + esc(qDate) + '"><span class="ico ' + (p.waiting_date ? 'warning' : '') + '"><span class="h-icon" data-icon="user"></span></span><div><strong>' + esc(p.name) + ' <span class="muted">' + esc(p.patient_id) + '</span></strong><span class="meta">' + esc(p.insurance_label) + (p.age ? ', ' + esc(p.age) : '') + ', ' + when + '</span></div></div>';
+        }).join('') : '<div class="empty-state-small"><span class="h-icon" data-icon="search"></span> No patient with a token on ' + esc(H.fmtDate(qDate)) + ' matches that name or code</div>';
         Icons.hydrate(pr);
       });
     }, 250));
@@ -318,10 +349,363 @@
     document.getElementById('hApply').addEventListener('click', loadHistory);
   });
 
+  /* ================================================== Stock count (initial-stock migration
+     checklist; shared with the Stock module - same facility-wide tables, same in-progress count,
+     whichever module you enter counts from). Any logged-in user can enter counts; only a
+     store-manager (level 3) can Finalize, which writes them into the live stock ledger. Counting
+     autosaves one field at a time - there is no page-wide submit, so it never blocks other work.
+     Re-entering a product just edits its one row (the server enforces that with a unique key),
+     never duplicates it. */
+  var cntRows = [], cntTable = null, cntFilter = 'pending', cntSession = null, cntMigrated = false;
+  var CAN_MANAGE = !!window.CAN_MANAGE;
+  Nav.register('Count', loadCount);
+
+  function gateManageCount() {
+    if (CAN_MANAGE) return;
+    document.querySelectorAll('#page-Count [data-need-manage], #page-DistCount [data-need-manage]').forEach(function (b) { b.disabled = true; b.title = 'Needs store-manager (level 3) access'; });
+  }
+
+  function cntStatusBadge(p) {
+    if (p.applied) return '<span class="badge b-done"><span class="dot"></span>Applied</span>';
+    if (p.counted_qty === null) return '<span class="badge b-neutral">Pending</span>';
+    if (p.variance) return '<span class="badge b-waiting"><span class="dot"></span>Variance</span>';
+    return '<span class="badge b-done"><span class="dot"></span>Counted</span>';
+  }
+  function cntVarianceCell(p) {
+    if (p.counted_qty === null) return '<span class="muted">-</span>';
+    var v = p.variance || 0;
+    if (!v) return '<span class="muted">0</span>';
+    return '<span class="' + (v > 0 ? 'text-warning' : 'text-danger') + ' bold">' + (v > 0 ? '+' : '') + fmt(v) + '</span>';
+  }
+
+  function loadCount() {
+    var gateEl = document.getElementById('cntNoAccess'); if (gateEl) gateEl.classList.toggle('hidden', CAN_MANAGE);
+    Api.get('stock_count').then(function (r) {
+      if (!r.ok) return fail(r, 'Could not load the stock count');
+      cntRows = r.data || []; cntSession = r.session || null; cntMigrated = !!r.migrated;
+      var total = cntRows.length,
+          counted = cntRows.filter(function (p) { return p.counted_qty !== null; }).length,
+          pending = total - counted,
+          variance = cntRows.filter(function (p) { return p.counted_qty !== null && p.variance; }).length;
+      document.getElementById('cntTotal').textContent = fmt(total);
+      document.getElementById('cntCounted').textContent = fmt(counted);
+      document.getElementById('cntPending').textContent = fmt(pending);
+      document.getElementById('cntVariance').textContent = fmt(variance);
+      document.getElementById('cntc-all').textContent = total;
+      document.getElementById('cntc-pending').textContent = pending;
+      document.getElementById('cntc-counted').textContent = counted;
+      document.getElementById('cntc-variance').textContent = variance;
+      /* Until this facility finalizes its very first count, a pending item here means the
+         one-time initial-stock migration still isn't done - pulse red to get it finished
+         rather than treat it like routine housekeeping. Once migrated, a later recount's
+         pending items get the plain, calm badge instead. */
+      var urgent = !cntMigrated && pending > 0;
+      var nc = document.getElementById('navCountPending');
+      nc.textContent = pending;
+      nc.classList.toggle('hidden', pending === 0);
+      nc.classList.toggle('hot', urgent);
+      nc.classList.toggle('pulse', urgent);
+      var ncDot = document.getElementById('navCountDot');
+      if (ncDot) ncDot.classList.toggle('hidden', !urgent);
+      document.getElementById('cntSessionNote').textContent = cntSession
+        ? ('Count in progress since ' + H.fmtDate(cntSession.started_at) + ', started by ' + (cntSession.started_by_name || '-'))
+        : 'No count in progress - enter a quantity below to start one.';
+      if (!cntTable) {
+        cntTable = UI.table(document.getElementById('cntTable'), {
+          rows: [], pageSize: 25, pager: '#cntPager', sort: 'description', empty: 'No medicine matches',
+          rowAttrs: function (p) { return 'data-prod="' + p.prod_id + '"'; },
+          columns: [
+            { key: 'description', render: function (p) { return '<b>' + esc(p.description) + '</b>'; } },
+            { key: 'rssb_npc_code', cls: 'mono muted', render: function (p) { return p.rssb_npc_code ? esc(p.rssb_npc_code) : '<span class="muted">-</span>'; } },
+            { key: 'rms_npc_code', cls: 'mono muted', render: function (p) { return p.rms_npc_code ? esc(p.rms_npc_code) : '<span class="muted">-</span>'; } },
+            { key: 'store_balance', cls: 'num tnum', render: function (p) { return p.store_balance === null ? '<span class="muted">-</span>' : fmt(p.store_balance); } },
+            { key: 'counted_qty', cls: 'num', render: function (p) {
+                if (p.counted_qty === null) return '<button type="button" class="btn small cnt-open">Count</button>';
+                var n = (p.batches || []).length, label = fmt(p.counted_qty) + (n > 1 ? ' <span class="muted small">(' + n + ' batches)</span>' : '');
+                return '<button type="button" class="btn small cnt-open">' + label + '</button>';
+              } },
+            { key: 'variance', cls: 'num tnum col-variance', render: cntVarianceCell },
+            { key: 'counted_by', cls: 'muted col-countedby', render: function (p) { return p.counted_qty === null ? '<span class="muted">-</span>' : esc(p.counted_by || '-'); } },
+            { key: 'status', render: cntStatusBadge }
+          ]
+        });
+        document.getElementById('cntSearch').addEventListener('input', H.debounce(function (e) { cntTable.search(e.target.value); }, 200));
+        document.getElementById('cntTabs').addEventListener('tab:change', function (e) { cntFilter = e.detail.value; applyCntFilter(); });
+        document.getElementById('cntTable').addEventListener('click', function (e) {
+          var btn = e.target.closest('.cnt-open'); if (!btn) return;
+          var tr = btn.closest('tr[data-prod]'); if (!tr || !tr.dataset.prod) return;
+          openCountModal(+tr.dataset.prod);
+        });
+      }
+      applyCntFilter();
+      if (cntModalProdId) {
+        var cur = cntRows.filter(function (r) { return r.prod_id === cntModalProdId; })[0];
+        if (cur) renderCountModal(cur);
+      }
+    });
+  }
+
+  function applyCntFilter() {
+    var rows = cntRows.filter(function (p) {
+      if (cntFilter === 'pending') return p.counted_qty === null;
+      if (cntFilter === 'counted') return p.counted_qty !== null;
+      if (cntFilter === 'variance') return p.counted_qty !== null && p.variance;
+      return true;
+    });
+    cntTable.setRows(rows);
+    document.getElementById('cntTable').classList.toggle('hide-pending-cols', cntFilter === 'pending');
+  }
+
+  /* Counting is per batch: opening a medicine's row shows every batch already counted this
+     session (batch/expiry/qty/who) plus a small form to add one more. Re-submitting the same
+     batch number edits that line instead of duplicating it (the server enforces the unique
+     key); the modal just reflects whatever loadCount()'s next refresh comes back with. */
+  var cntModalProdId = null;
+
+  function openCountModal(prodId) {
+    var p = cntRows.filter(function (r) { return r.prod_id === prodId; })[0];
+    if (!p) return;
+    cntModalProdId = prodId;
+    renderCountModal(p);
+    UI.openModal('#cntModal');
+  }
+
+  function renderCountModal(p) {
+    document.getElementById('cntmTitle').textContent = p.description;
+    document.getElementById('cntmSub').textContent = p.code + (p.program ? ' · ' + p.program : '');
+    document.getElementById('cntmSystem').textContent = p.store_balance === null ? '-' : fmt(p.store_balance);
+    document.getElementById('cntmTotal').textContent = p.counted_qty === null ? '-' : fmt(p.counted_qty);
+    var batches = p.batches || [];
+    document.querySelector('#cntmTable tbody').innerHTML = batches.length ? batches.map(function (b) {
+      return '<tr data-line="' + b.id + '"><td>' + (b.batchno ? esc(b.batchno) : '<span class="muted">-</span>') + '</td>' +
+        '<td>' + (b.expdate ? esc(H.fmtDate(b.expdate)) : '<span class="muted">-</span>') + '</td>' +
+        '<td class="num">' + fmt(b.counted_qty) + '</td>' +
+        '<td class="muted">' + esc(b.counted_by || '-') + '</td>' +
+        '<td class="no-print">' + (b.applied ? '<span class="badge b-done">Applied</span>' : '<button type="button" class="btn small danger cntm-remove" data-line="' + b.id + '">Remove</button>') + '</td></tr>';
+    }).join('') : '<tr><td colspan="5"><div class="table-empty">' + Icons.svg('inbox') + '<span>No batches counted yet</span></div></td></tr>';
+    document.getElementById('cntmAddForm').reset();
+  }
+
+  function saveBatchLine(form) {
+    if (!cntModalProdId) return;
+    if (!UI.validate(form)) return;
+    var d = UI.serialize(form);
+    var qty = d.counted_qty.trim();
+    if (!/^\d+$/.test(qty)) { UI.toast('Enter a whole number, 0 or more', '', { type: 'warning' }); return; }
+    var btn = form.querySelector('button[type="submit"]'); btn.classList.add('loading'); btn.disabled = true;
+    Api.post('stock_count', { prod_id: cntModalProdId, batchno: d.batchno.trim(), expdate: d.expdate, counted_qty: +qty }, { action: 'save' }).then(function (r) {
+      btn.classList.remove('loading'); btn.disabled = false;
+      if (!r.ok) return fail(r, 'Not saved');
+      UI.toast('Batch saved', '', { type: 'success', ms: 1500 });
+      loadCount();
+    });
+  }
+
+  function removeBatchLine(lineId) {
+    Api.post('stock_count', { line_id: lineId }, { action: 'remove_line' }).then(function (r) {
+      if (!r.ok) return fail(r, 'Not removed');
+      loadCount();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('cntmAddForm').addEventListener('submit', function (e) { e.preventDefault(); saveBatchLine(e.target); });
+    document.getElementById('cntmTable').addEventListener('click', function (e) {
+      var b = e.target.closest('.cntm-remove'); if (!b) return;
+      removeBatchLine(+b.dataset.line);
+    });
+    document.getElementById('cntModal').addEventListener('modal:close', function () { cntModalProdId = null; });
+  });
+
+  function finalizeCount() {
+    if (!CAN_MANAGE) return UI.toast('View only', 'Finalizing needs store-manager (level 3) access', { type: 'warning' });
+    var pendingCount = cntRows.filter(function (p) { return p.counted_qty !== null && !p.applied; }).length;
+    if (!pendingCount) { UI.toast('Nothing to finalize', 'Enter at least one count first', { type: 'warning' }); return; }
+    UI.confirm({
+      title: 'Finalize this stock count?',
+      text: pendingCount + ' counted product(s) will replace their live store balance. Products not counted yet are left untouched, and anything that changed since it was counted is skipped and flagged for a recount instead of being overwritten.',
+      ok: 'Finalize', danger: true
+    }).then(function (yes) {
+      if (!yes) return;
+      Api.post('stock_count', {}, { action: 'finalize' }).then(function (r) {
+        if (!r.ok) return fail(r, 'Could not finalize');
+        var d = r.data || {};
+        UI.toast('Stock count finalized', (d.applied || 0) + ' product(s) updated' + (d.conflicts && d.conflicts.length ? ', ' + d.conflicts.length + ' need a recount (changed while counting)' : ''), { type: 'success', ms: 3500 });
+        loadCount();
+      });
+    });
+  }
+
+  /* ---------------------------------------------------- distribution count
+
+     A separate, independent count from the store-side one above: staged in its own
+     dist_count_sessions / dist_count_lines tables, counted against the counter's own live
+     quantity (products.qtty) instead of a stock-ledger balance, and never summed or combined
+     with the store count - they answer different questions. Same one-time-migration nav alert
+     convention, independent of the store count's own session/lifecycle/alert.
+
+     Changed 2026-09-24 (Shema's request): reverted from the batch-entry modal back to a single
+     inline "Counted qty" input per row - batch numbers and expiry dates aren't needed for this
+     initial distribution count for now. Every save is written with a constant blank batchno
+     ('', matching the store side's own "batch optional" precedent), so the
+     UNIQUE(session_id, prod_id, batchno) upsert in dist_count.php naturally collapses every save
+     for a product onto one line - no schema change needed. `dist_count.php`'s save action was
+     relaxed at the same time so expdate is optional again (still saved as NULL rather than
+     required). */
+  var dcntRows = [], dcntTable = null, dcntFilter = 'pending', dcntSession = null, dcntMigrated = false;
+  Nav.register('DistCount', loadDistCount);
+
+  function dcntStatusBadge(p) {
+    if (p.applied) return '<span class="badge b-done"><span class="dot"></span>Applied</span>';
+    if (p.counted_qty === null) return '<span class="badge b-neutral">Pending</span>';
+    if (p.variance) return '<span class="badge b-waiting"><span class="dot"></span>Variance</span>';
+    return '<span class="badge b-done"><span class="dot"></span>Counted</span>';
+  }
+  function dcntVarianceCell(p) {
+    if (p.counted_qty === null) return '<span class="muted">-</span>';
+    var v = p.variance || 0;
+    if (!v) return '<span class="muted">0</span>';
+    return '<span class="' + (v > 0 ? 'text-warning' : 'text-danger') + ' bold">' + (v > 0 ? '+' : '') + fmt(v) + '</span>';
+  }
+
+  function loadDistCount() {
+    var gate = document.getElementById('dcntNoAccess'); if (gate) gate.classList.toggle('hidden', CAN_MANAGE);
+    Api.get('dist_count').then(function (r) {
+      if (!r.ok) return fail(r, 'Could not load the distribution count');
+      dcntRows = r.data || []; dcntSession = r.session || null; dcntMigrated = !!r.migrated;
+      var total = dcntRows.length,
+          counted = dcntRows.filter(function (p) { return p.counted_qty !== null; }).length,
+          pending = total - counted,
+          variance = dcntRows.filter(function (p) { return p.counted_qty !== null && p.variance; }).length;
+      document.getElementById('dcntTotal').textContent = fmt(total);
+      document.getElementById('dcntCounted').textContent = fmt(counted);
+      document.getElementById('dcntPending').textContent = fmt(pending);
+      document.getElementById('dcntVariance').textContent = fmt(variance);
+      document.getElementById('dcntc-all').textContent = total;
+      document.getElementById('dcntc-pending').textContent = pending;
+      document.getElementById('dcntc-counted').textContent = counted;
+      document.getElementById('dcntc-variance').textContent = variance;
+      var urgent = !dcntMigrated && pending > 0;
+      var nc = document.getElementById('navDistPending');
+      nc.textContent = pending;
+      nc.classList.toggle('hidden', pending === 0);
+      nc.classList.toggle('hot', urgent);
+      nc.classList.toggle('pulse', urgent);
+      var ncDot = document.getElementById('navDistDot');
+      if (ncDot) ncDot.classList.toggle('hidden', !urgent);
+      document.getElementById('dcntSessionNote').textContent = dcntSession
+        ? ('Count in progress since ' + H.fmtDate(dcntSession.started_at) + ', started by ' + (dcntSession.started_by_name || '-'))
+        : 'No count in progress - enter a quantity below to start one.';
+      if (!dcntTable) {
+        dcntTable = UI.table(document.getElementById('dcntTable'), {
+          rows: [], pageSize: 25, pager: '#dcntPager', sort: 'description', empty: 'No medicine matches',
+          rowAttrs: function (p) { return 'data-prod="' + p.prod_id + '"'; },
+          columns: [
+            { key: 'description', render: function (p) { return '<b>' + esc(p.description) + '</b>'; } },
+            { key: 'rssb_npc_code', cls: 'mono muted', render: function (p) { return p.rssb_npc_code ? esc(p.rssb_npc_code) : '<span class="muted">-</span>'; } },
+            { key: 'rms_npc_code', cls: 'mono muted', render: function (p) { return p.rms_npc_code ? esc(p.rms_npc_code) : '<span class="muted">-</span>'; } },
+            { key: 'dist_qty', cls: 'num tnum', render: function (p) { return fmt(p.dist_qty); } },
+            { key: 'counted_qty', cls: 'num', render: function (p) {
+                return '<input type="number" class="dcnt-qty-input" data-prod="' + p.prod_id + '" min="0" inputmode="numeric" placeholder="0" style="width:90px" value="' + (p.counted_qty === null ? '' : fmt(p.counted_qty)) + '">';
+              } },
+            { key: 'variance', cls: 'num tnum col-variance', render: dcntVarianceCell },
+            { key: 'counted_by', cls: 'muted col-countedby', render: function (p) { return p.counted_qty === null ? '<span class="muted">-</span>' : esc(p.counted_by || '-'); } },
+            { key: 'status', render: dcntStatusBadge }
+          ]
+        });
+        document.getElementById('dcntSearch').addEventListener('input', H.debounce(function (e) { dcntTable.search(e.target.value); }, 200));
+        document.getElementById('dcntTabs').addEventListener('tab:change', function (e) { dcntFilter = e.detail.value; applyDcntFilter(); });
+        document.getElementById('dcntTable').addEventListener('change', function (e) {
+          var input = e.target.closest('.dcnt-qty-input'); if (!input) return;
+          saveDistCountQty(+input.dataset.prod, input);
+        });
+      }
+      applyDcntFilter();
+    });
+  }
+
+  function applyDcntFilter() {
+    var rows = dcntRows.filter(function (p) {
+      if (dcntFilter === 'pending') return p.counted_qty === null;
+      if (dcntFilter === 'counted') return p.counted_qty !== null;
+      if (dcntFilter === 'variance') return p.counted_qty !== null && p.variance;
+      return true;
+    });
+    dcntTable.setRows(rows);
+    document.getElementById('dcntTable').classList.toggle('hide-pending-cols', dcntFilter === 'pending');
+  }
+
+  function saveDistCountQty(prodId, input) {
+    var qty = input.value.trim();
+    if (!/^\d+$/.test(qty)) { UI.toast('Enter a whole number, 0 or more', '', { type: 'warning' }); input.focus(); return; }
+    input.disabled = true;
+    Api.post('dist_count', { prod_id: prodId, batchno: '', expdate: '', counted_qty: +qty }, { action: 'save' }).then(function (r) {
+      input.disabled = false;
+      if (!r.ok) return fail(r, 'Not saved');
+      UI.toast('Count saved', '', { type: 'success', ms: 1500 });
+      loadDistCount();
+    });
+  }
+
+  function finalizeDistCount() {
+    if (!CAN_MANAGE) return UI.toast('View only', 'Finalizing needs store-manager (level 3) access', { type: 'warning' });
+    var pending = dcntRows.filter(function (p) { return p.counted_qty !== null && !p.applied; }).length;
+    if (!pending) { UI.toast('Nothing to finalize', 'Enter at least one count first', { type: 'warning' }); return; }
+    UI.confirm({
+      title: 'Finalize this distribution count?',
+      text: pending + ' counted product(s) will replace their live counter quantity. Products not counted yet are left untouched, and anything that changed since it was counted is skipped and flagged for a recount instead of being overwritten.',
+      ok: 'Finalize', danger: true
+    }).then(function (yes) {
+      if (!yes) return;
+      Api.post('dist_count', {}, { action: 'finalize' }).then(function (r) {
+        if (!r.ok) return fail(r, 'Could not finalize');
+        var d = r.data || {};
+        UI.toast('Distribution count finalized', (d.applied || 0) + ' product(s) updated' + (d.conflicts && d.conflicts.length ? ', ' + d.conflicts.length + ' need a recount (changed while counting)' : ''), { type: 'success', ms: 3500 });
+        loadDistCount();
+      });
+    });
+  }
+
   /* ============================================================ Reports */
   var rMonth = H.today().slice(0, 7), rTab = 'overview', rFrom = H.today().slice(0, 8) + '01', rTo = H.today();
   var rTables = {}, rLoaded = {};
   Nav.register('Reports', function () { loadReport(rTab); });
+
+  /* ============================================================== Dashboard */
+  var dbDate = H.today();
+  Nav.register('Dashboard', loadDashboard);
+  function loadDashboard(silent) {
+    Api.get('dashboard', { date: dbDate }, { silent: !!silent }).then(function (r) {
+      if (!r.ok) return fail(r, 'Could not load the dashboard');
+      var d = r.data, t = d.today, isToday = dbDate === H.today();
+      document.getElementById('dbDateLabel').textContent = isToday ? 'Today, ' + H.fmtDate(dbDate) : H.fmtDate(dbDate);
+      document.getElementById('dbStamp').textContent = 'updated ' + d.generated_at;
+      document.getElementById('dbKpis').innerHTML =
+        tile('--primary', 'list', 'Diagnosed', fmt(t.diagnosed) + ' <small>patients</small>', '<b>' + fmt(t.no_medicine) + '</b> with no medicine ordered') +
+        tile('--warning', 'clock', 'Waiting', fmt(t.waiting) + ' <small>patients</small>', '<b>' + fmt(t.unpaid) + '</b> still to pay at reception') +
+        tile('--success', 'check', 'Dispensed', fmt(t.dispensed) + ' <small>patients</small>', '<b>' + fmt(t.units_handed) + '</b> units handed over') +
+        tile('--purple', 'pill', 'Units ordered', fmt(t.units_ordered) + ' <small>units</small>', '<b>' + fmt(Math.max(0, t.units_ordered - t.units_handed)) + '</b> still to hand over') +
+        tile('--danger', 'alert', 'Out of stock', fmt(d.stock_out) + ' <small>medicines</small>', d.stock_out ? 'at zero or below' : 'nothing at zero');
+      var tr = d.trend || [], any = tr.some(function (x) { return x.diagnosed || x.medicine; });
+      var tb = document.getElementById('dbTrend');
+      tb.innerHTML = any ? '<div id="dbTrendChart"></div><div class="chart-legend"><span><i style="background:var(--primary)"></i> Diagnosed</span><span><i style="background:var(--success)"></i> With medicine</span></div>' : '<div class="empty-state-small"><span class="h-icon" data-icon="inbox"></span> No diagnosis or medicine in these 14 days</div>';
+      if (any) Charts.line('#dbTrendChart', { labels: tr.map(function (x) { return x.date.slice(8); }), series: [{ name: 'Diagnosed', values: tr.map(function (x) { return x.diagnosed; }) }, { name: 'With medicine', values: tr.map(function (x) { return x.medicine; }), color: getComputedStyle(document.documentElement).getPropertyValue('--success').trim() }], height: 120 });
+      var sv = document.getElementById('dbSvc');
+      sv.innerHTML = d.services.length ? '' : '<div class="empty-state-small"><span class="h-icon" data-icon="inbox"></span> Nobody diagnosed this day</div>';
+      if (d.services.length) Charts.hbars('#dbSvc', { rows: d.services.map(function (s) { return { label: s.service, value: s.patients }; }) });
+      var sf = d.staff || [], sTot = sf.reduce(function (a, x) { return a + x.patients; }, 0);
+      document.getElementById('dbStaffSub').textContent = sf.length ? sf.length + ' staff, ' + fmt(sTot) + ' diagnoses recorded' : '';
+      document.querySelector('#dbStaff tbody').innerHTML = sf.length ? sf.map(function (x) { return '<tr><td><b>' + esc(x.name) + '</b></td><td>' + (x.post ? esc(x.post) : '<span class="muted">-</span>') + '</td><td class="num"><b>' + fmt(x.patients) + '</b></td><td class="num"><b>' + fmt(x.drug_patients) + '</b></td><td class="num">' + fmt(x.drug_lines) + '</td><td class="num">' + fmt(x.drug_units) + '</td></tr>'; }).join('')
+        : '<tr><td colspan="6"><div class="table-empty">' + Icons.svg('inbox') + '<span>Nobody diagnosed this day</span></div></td></tr>';
+      Icons.hydrate(document.getElementById('page-Dashboard'));
+    });
+  }
+  (function () {
+    var di = document.getElementById('dbDate'); if (!di) return;
+    di.value = dbDate;
+    di.addEventListener('change', function () { if (di.value) { dbDate = di.value; document.getElementById('dbToday').disabled = dbDate === H.today(); loadDashboard(); } });
+    document.getElementById('dbToday').addEventListener('click', function () { dbDate = H.today(); di.value = dbDate; this.disabled = true; loadDashboard(); });
+  })();
   function money(v) { v = +v || 0; return v >= 1e9 ? (v / 1e9).toFixed(2) + ' B' : v >= 1e6 ? (v / 1e6).toFixed(1) + ' M' : fmt(Math.round(v)); }
   function tile(tok, icon, label, value, desc) {
     return '<div class="kpi-card kpi-rich" style="--c:var(' + tok + ')"><span class="kpi-top"><span class="kpi-ico">' + Icons.svg(icon) + '</span></span>' +
@@ -640,10 +1024,80 @@
       { key: 'comment', render: function (x) { return x.comment ? esc(x.comment) : '<span class="muted">none</span>'; }, search: function (x) { return x.comment; } },
       { key: 'qty', cls: 'num', render: function (x) { return fmt(x.qty); } },
       { key: 'unit_price', cls: 'num', render: function (x) { return fmt(x.unit_price, x.unit_price % 1 ? 2 : 0); } },
-      { key: 'value', cls: 'num', render: function (x) { return fmt(x.value); } }
+      { key: 'value', cls: 'num', render: function (x) { return fmt(x.value); } },
+      { key: 'by', render: function (x) { return x.by ? esc(x.by) : '<span class="muted">-</span>'; }, search: function (x) { return x.by; } }
     ] }).setRows(rows);
-    foot('rLossFoot', [{ html: '' }, { html: 'Total' }, { html: '' }, { html: '' }, { html: '' }, { html: '' }, { html: fmt(r.total_value), cls: 'num' }]);
+    foot('rLossFoot', [{ html: '' }, { html: 'Total' }, { html: '' }, { html: '' }, { html: '' }, { html: '' }, { html: fmt(r.total_value), cls: 'num' }, { html: '' }]);
   }
+
+  /* ---- Losses: Record losses / Losses historic ---- */
+  var lsProduct = null, lsReady = false;
+  function lsEl(id) { return document.getElementById(id); }
+  function lsShow(which) {
+    document.querySelectorAll('#rt-losses .ls-pane').forEach(function (el) { el.classList.toggle('hidden', el.id !== 'ls-' + which); });
+    if (which === 'record') lsLoadReasons(); else loadReport('losses');
+  }
+  function lsLoadReasons() {
+    if (lsReady) return;
+    Api.get('losses', { action: 'products', q: '' }, { silent: true }).then(function (r) {
+      if (!r.ok) return;
+      lsReady = true;
+      lsEl('lsReason').innerHTML = '<option value="">Select a reason</option>' + (r.reasons || []).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+    });
+  }
+  function lsUpdateSummary() {
+    var qty = parseInt(lsEl('lsQty').value, 10) || 0, box = lsEl('lsSummary');
+    if (!lsProduct || !qty) { box.innerHTML = ''; return; }
+    var after = lsProduct.counter_qty - qty, value = qty * lsProduct.unit_price;
+    box.innerHTML = '<div class="alert-box' + (after < 0 ? ' danger' : '') + '"><div><b>' + esc(lsProduct.description) + '</b>: ' + fmt(lsProduct.counter_qty) + ' at the counter now, ' +
+      (after < 0 ? '<b>not enough stock for this loss.</b>' : '<b>' + fmt(after) + '</b> after the loss') + '<span>Value lost: ' + fmt(Math.round(value)) + ' RWF</span></div></div>';
+  }
+  /* the comment box only appears when the reason is Other; any other reason is explained by itself */
+  function lsToggleComment() {
+    var other = lsEl('lsReason').value === 'Other';
+    lsEl('lsCommentWrap').classList.toggle('hidden', !other);
+    if (!other) lsEl('lsComment').value = '';
+  }
+  function lsReset() {
+    lsProduct = null;
+    ['lsProduct', 'lsProductId', 'lsQty', 'lsComment'].forEach(function (id) { lsEl(id).value = ''; });
+    lsEl('lsReason').value = ''; lsToggleComment(); lsEl('lsDate').value = H.today(); lsEl('lsDate').max = H.today();
+    lsEl('lsProductHint').textContent = 'Search a medicine to see how much is at the counter.'; lsEl('lsSummary').innerHTML = '';
+  }
+  function lsSave() {
+    var qty = parseInt(lsEl('lsQty').value, 10) || 0, reason = lsEl('lsReason').value, comment = lsEl('lsComment').value.trim();
+    if (!lsProduct) { UI.toast('Pick a medicine', 'Choose one from the list', { type: 'warning' }); lsEl('lsProduct').focus(); return; }
+    if (qty <= 0) { UI.toast('Enter the quantity lost', 'It must be greater than zero', { type: 'warning' }); lsEl('lsQty').focus(); return; }
+    if (qty > lsProduct.counter_qty) { UI.toast('Not enough stock', 'Only ' + fmt(lsProduct.counter_qty) + ' at the counter', { type: 'warning' }); return; }
+    if (!reason) { UI.toast('Choose a reason', '', { type: 'warning' }); lsEl('lsReason').focus(); return; }
+    if (reason === 'Other' && !comment) { UI.toast('Write a comment', 'Explain the loss when the reason is Other', { type: 'warning' }); lsEl('lsComment').focus(); return; }
+    var btn = lsEl('lsSave'); btn.disabled = true;
+    Api.post('losses', { product: lsProduct.prod_id, qtty: qty, date: lsEl('lsDate').value, reason: reason, comment: comment }, { action: 'record' }).then(function (r) {
+      btn.disabled = !CAN;
+      if (!r.ok) return fail(r, 'Could not record the loss');
+      UI.toast('Loss recorded', fmt(qty) + ' x ' + r.data.description + '. ' + fmt(r.data.counter_qty) + ' left at the counter.', { type: 'success', ms: 3500 });
+      lsReset();
+      delete rLoaded.losses; rLoaded.inventory = null; rLoaded.overview = null;   // the history, inventory and overview now differ
+      lsEl('lsProduct').focus();
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    lsEl('lsTabs').addEventListener('tab:change', function (e) { e.stopPropagation(); lsShow(e.detail.value); });
+    UI.typeahead(lsEl('lsProduct'), {
+      source: function (q) { return Api.get('losses', { action: 'products', q: q }, { silent: true }).then(function (r) { return (r.data || []).map(function (p) { return { code: fmt(p.counter_qty), label: p.description, p: p }; }); }); },
+      onPick: function (it) {
+        lsProduct = it.p; lsEl('lsProductId').value = it.p.prod_id;
+        lsEl('lsProductHint').innerHTML = '<b>' + esc(it.p.description) + '</b>: ' + fmt(it.p.counter_qty) + ' at the counter now. Type the quantity lost.';
+        lsEl('lsQty').focus(); lsUpdateSummary();
+      }
+    });
+    lsEl('lsProduct').addEventListener('input', function () { lsProduct = null; lsEl('lsProductId').value = ''; lsUpdateSummary(); });
+    lsEl('lsQty').addEventListener('input', lsUpdateSummary);
+    lsEl('lsReason').addEventListener('change', function () { lsToggleComment(); if (lsEl('lsReason').value === 'Other') lsEl('lsComment').focus(); });
+    lsEl('lsSave').addEventListener('click', lsSave);
+    lsEl('lsClear').addEventListener('click', lsReset);
+    lsReset(); lsLoadReasons();
+  });
   document.addEventListener('DOMContentLoaded', function () {
     var mi = document.getElementById('rMonth'); mi.value = rMonth; mi.max = rMonth;
     mi.addEventListener('change', function () { if (mi.value) { rMonth = mi.value; document.getElementById('rThisMonth').disabled = rMonth === H.today().slice(0, 7); loadReport(rTab); } });
@@ -659,6 +1113,7 @@
   document.addEventListener('page:show', function () { document.querySelectorAll('.modal-overlay.open').forEach(function (m) { UI.closeModal(m); }); if (Nav.current() !== 'Dispense') watchUnpaid(false); });
   document.addEventListener('DOMContentLoaded', function () {
     gate();
+    gateManageCount();
     if (window.OPEN_VISIT) { cur = { client: window.OPEN_VISIT.client, date: window.OPEN_VISIT.date }; setTimeout(function () { Nav.show('Dispense'); }, 0); }
     else { try { var s = JSON.parse(sessionStorage.getItem('live:dispense-visit') || 'null'); if (s && s.client) cur = s; } catch (e) {} }
     document.body.addEventListener('click', function (e) {
@@ -678,8 +1133,13 @@
       if ((t = e.target.closest('[data-action]'))) {
         switch (t.dataset.action) {
           case 'refresh-queue': loadQueue(); break;
+          case 'refresh-dashboard': loadDashboard(); break;
           case 'reload-visit': if (cur) loadVisit(cur.client, cur.date); break;
           case 'print': window.print(); break;
+          case 'refresh-count': loadCount(); break;
+          case 'finalize-count': finalizeCount(); break;
+          case 'refresh-distcount': loadDistCount(); break;
+          case 'finalize-distcount': finalizeDistCount(); break;
         }
       }
     });
@@ -696,7 +1156,7 @@
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === '/') { var box = { Queue: '#qSearch', History: '#hSearch' }[page]; if (box) { e.preventDefault(); document.querySelector(box).focus(); } return; }
+      if (e.key === '/') { var box = { Queue: '#qSearch', History: '#hSearch', Count: '#cntSearch', DistCount: '#dcntSearch' }[page]; if (box) { e.preventDefault(); document.querySelector(box).focus(); } return; }
       if (page === 'Queue') {
         if (e.key === 'ArrowDown') { e.preventDefault(); kbRow(kbIndex + 1); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); kbRow(kbIndex - 1); }

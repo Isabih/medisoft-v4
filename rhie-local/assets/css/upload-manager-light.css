@@ -1,0 +1,89 @@
+/* HIE Transfer Upload Manager - light theme in the look of the other Medisoft pages (13 Nov 2026).
+   Loaded by upload-manager.php only, after upload-manager.css: it re-colours the variables that file is built on and
+   the few colours written out in it for a dark background. */
+:root {
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --panel-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #1B3B6F;
+  --accent-2: #1B3B6F;
+  --ok: #15803d;
+  --warn: #a16207;
+  --err: #b91c1c;
+  --pending: #1d4ed8;
+  --dirty: #c2410c;
+  --radius: 10px;
+}
+body.um-light { background: var(--bg); color: var(--text); font-size: 13px; display: flex; flex-direction: column; min-height: 100vh; }
+body.um-light .hzl-topbar { margin: 0; }
+body.um-light .um-app { width: 100%; max-width: none; margin: 0; padding: 12px 14px 32px; flex: 1 0 auto; }
+body.um-light .um-panel, body.um-light .um-card { box-shadow: 0 1px 6px rgba(15, 23, 42, .05); }
+
+/* connection badge in the navy bar */
+body.um-light .um-badge { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); color: #fff; }
+body.um-light .um-badge.connected { background: rgba(34,197,94,.22); color: #bbf7d0; border-color: rgba(134,239,172,.5); }
+body.um-light .um-badge.slow { background: rgba(250,204,21,.2); color: #fde68a; border-color: rgba(253,224,71,.5); }
+body.um-light .um-badge.offline, body.um-light .um-badge.auth_failed { background: rgba(248,113,113,.22); color: #fecaca; border-color: rgba(252,165,165,.5); }
+body.um-light .hzl-topbar .um-btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); color: #fff; }
+body.um-light .hzl-topbar .um-btn:hover { background: rgba(255,255,255,.22); border-color: #FFC857; }
+
+/* alerts */
+body.um-light .um-alert { background: #fef9c3; border-color: #fde047; color: #713f12; }
+body.um-light .um-alert-info { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+body.um-light .um-alert-warn { background: #fef3c7; border-color: #fcd34d; color: #78350f; }
+
+/* figures */
+body.um-light .um-card.bridge strong { color: #0f172a; }
+body.um-light .um-card.bridge.staged strong, body.um-light .um-card.ok strong, body.um-light .um-card.health.fresh strong, body.um-light .um-svc.alive strong { color: #15803d; }
+body.um-light .um-card.bridge.gap strong, body.um-light .um-card.health.stale strong { color: #a16207; }
+body.um-light .um-card.timing strong, body.um-light .um-card.pending strong { color: #1d4ed8; }
+body.um-light .um-card.error strong, body.um-light .um-card.health.has-fail strong, body.um-light .um-svc.dead strong { color: #b91c1c; }
+body.um-light .um-card.dirty strong { color: #c2410c; }
+body.um-light .um-duration.uploaded { color: #15803d; }
+body.um-light .um-duration.waiting { color: #a16207; }
+
+/* buttons */
+body.um-light .um-btn { background: #fff; color: #1B3B6F; }
+body.um-light .um-btn:hover { background: #E4EAF4; border-color: #1B3B6F; }
+body.um-light .um-btn.primary { background: #1B3B6F; border-color: #1B3B6F; color: #fff; }
+body.um-light .um-btn.primary:hover { background: #122C56; }
+body.um-light .um-btn.warn { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+body.um-light .um-btn.danger { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+body.um-light .um-link { color: #1B3B6F; }
+
+/* pills, chips */
+body.um-light .um-pill.paused { background: #fef3c7; color: #78350f; border-color: #fcd34d; }
+body.um-light .um-pill.running { background: #dcfce7; color: #166534; border-color: #86efac; }
+body.um-light .status-chip.uploaded { background: #dcfce7; color: #166534; }
+body.um-light .status-chip.pending { background: #dbeafe; color: #1e40af; }
+body.um-light .status-chip.error { background: #fee2e2; color: #991b1b; }
+body.um-light .status-chip.needs-resync { background: #ffedd5; color: #9a3412; }
+body.um-light .status-chip.not-staged { background: #fef9c3; color: #854d0e; }
+body.um-light .status-chip.other { background: #e2e8f0; color: #334155; }
+
+/* tables */
+body.um-light .um-table th { background: #E4EAF4; color: #1B3B6F; }
+body.um-light .um-table tbody tr:hover td { background: #f8fafc; }
+body.um-light .um-row-unstaged td { background: #fffbeb; }
+body.um-light .um-row-unstaged .cause { color: #a16207; }
+
+/* the service log console and the JSON preview are light too (no black areas) */
+body.um-light .um-console { background: #f8fafc; color: #0f172a; border-color: #e2e8f0; }
+body.um-light .um-hint code, body.um-light .um-alert code { background: #e2e8f0; color: #0f172a; }
+
+/* the fix dialog */
+body.um-light .um-fix-checks li.ok { border-color: #86efac; }
+body.um-light .um-fix-checks li.fail { border-color: #fcd34d; background: #fffbeb; }
+body.um-light .um-fix-checks li.ok .um-fix-mark { background: #dcfce7; color: #166534; }
+body.um-light .um-fix-checks li.fail .um-fix-mark { background: #fef3c7; color: #92400e; }
+body.um-light .um-fix-hint { color: #a16207; }
+body.um-light .um-modal { background: rgba(15, 23, 42, .5); }
+body.um-light .um-preview-tabs .um-btn.active { background: #E4EAF4; border-color: #1B3B6F; color: #1B3B6F; }
+body.um-light .um-preview-meta .um-prereq { color: #1B3B6F; }
+body.um-light .um-preview-meta .um-warn { color: #a16207; }
+body.um-light .um-preview-meta .um-err { color: #b91c1c; }
+body.um-light .um-json { background: #f8fafc; color: #0f172a; }
+body.um-light .um-form-wrap { background: #e2e8f0; }

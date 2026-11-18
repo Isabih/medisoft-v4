@@ -126,7 +126,7 @@ try {
   }
   $percentage = $address['percentage'];
   // MUSA Percentage mode patient share, Settings > Insurance Billing
-  $musa_patient_percentage = musa_patient_percentage($address);
+  $musa_patient_percentage = musa_insurance_billing($pdo, $address, $client_id, $insu)['patient_share']; // same rule as receipts (MUSA category 1 = 0%)
   // Fetch insured orders
   $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 'finished');
   $ambulance = fetchAmbulance($pdo, $client_id, $date);

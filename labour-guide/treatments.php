@@ -39,7 +39,7 @@ if (!patientId) {
 function loadMedications() {
     if (!patientId) return;
 
-    const url = base_url + "app/api/maternity/get_med.php?patient_id=" + patientId + (currentDate ? "&date=" +
+    const url = base_url + "../app/api/maternity/get_med.php?patient_id=" + patientId + (currentDate ? "&date=" +
         currentDate : "");
     console.log("🔍 Fetching Medications URL:", url);
 

@@ -1,99 +1,135 @@
 /*
- * care-design-tokens.css
+ * care/css/care-design-tokens.css
  *
- * Reference extraction of the design tokens already defined in :root inside
- * hearts.css (see hearts.css lines 5-31). This file is NOT linked from any
- * page and changes no rendered output — it exists purely as a
- * directory-name-independent, standalone reference so other Medisoft
- * modules can copy these values (or eventually @import/<link> this file)
- * without having to load the rest of hearts.css's ~2,200 lines of
- * page-specific component rules.
+ * Machine-readable design tokens of the Medisoft "care" design system.
+ * Specification and evidence: docs/CARE_DESIGN_SYSTEM.md (section 3).
  *
- * Source of truth remains hearts.css. If the values below and hearts.css
- * ever disagree, hearts.css wins — update this file to match, not the
- * other way around.
+ * REFERENCE FILE - NOT LINKED BY ANY PAGE.
+ *   - The source of truth for live tokens is the :root block of care/css/hearts.css (lines 3-29).
+ *     Block 1 below repeats those 22 tokens verbatim; if the two ever differ, hearts.css wins.
+ *   - Block 2 lists PROPOSED tokens: values that the code already uses repeatedly as literals,
+ *     given names. No value here is new - each comment names where it is used today.
+ *     Adopting one = add it to hearts.css :root with the same value, then replace the literals.
+ *   - Linking this file would not change any screen: block 1 equals hearts.css, and nothing
+ *     references block 2 yet.
  *
- * See /opt/lampp/htdocs/hie/medisoft/docs/CARE_DESIGN_SYSTEM.md for the full
- * reverse-engineered specification (components, page patterns, do/don't
- * rules, known inconsistencies).
+ * No build step, no framework: plain CSS custom properties, like hearts.css.
  */
 
+/* ======================= Block 1: live tokens (copy of hearts.css :root) ======================= */
 :root {
-  /* ---------- color ---------- */
-  --hz-primary:       #2C7BE5;
-  --hz-primary-dark:  #1B5DB8;
+  --hz-primary: #2C7BE5;
+  --hz-primary-dark: #1B5DB8;
   --hz-primary-light: #E1ECF9;
-  --hz-navy:          #1B3B6F;
-  --hz-navy-dark:     #122C56;
-  --hz-accent:        #F39200; /* priority / IMCI yellow-band emphasis */
-
-  --hz-bg:            #F5F7FA; /* page background */
-  --hz-surface:       #FFFFFF; /* card/panel surfaces */
-  --hz-gray-bg:       #F1F3F6; /* neutral fill: muted badges, table bands */
-  --hz-border:        #E4E7EC;
-  --hz-text:          #1F2A37;
-  --hz-muted:         #6B7280;
-
-  --hz-success:       #28A745;
-  --hz-success-bg:    #E6F5EB;
-  --hz-danger:        #E63946;
-  --hz-danger-bg:     #FDECEC;
-  --hz-warning:       #D97706;
-  --hz-warning-bg:    #FEF3E2;
-
-  /* NOTE: identical to --hz-primary / --hz-primary-light in the source file.
-     Kept as-is for fidelity; decide intentionally before diverging them. */
-  --hz-info:          #2C7BE5;
-  --hz-info-bg:       #E1ECF9;
-
-  /* Added for a clinical-trends chart series (glucose) - a data-series
-     color, not a semantic status color. Don't reuse it for status/badges. */
-  --hz-purple:        #8B5CF6;
-
-  /* ---------- radius ---------- */
-  --hz-radius:    10px; /* cards, panels, surfaces, inputs */
-  --hz-radius-sm: 8px;  /* buttons, small controls (de facto - not in hearts.css as a var) */
-  --hz-radius-pill: 999px; /* badges, chips, search box (de facto - not in hearts.css as a var) */
-
-  /* ---------- elevation ---------- */
-  --hz-shadow:    0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+  --hz-navy: #1B3B6F;
+  --hz-navy-dark: #122C56;
+  --hz-accent: #F39200;
+  --hz-bg: #F5F7FA;
+  --hz-surface: #FFFFFF;
+  --hz-gray-bg: #F1F3F6;
+  --hz-border: #E4E7EC;
+  --hz-text: #1F2A37;
+  --hz-muted: #6B7280;
+  --hz-success: #28A745;
+  --hz-success-bg: #E6F5EB;
+  --hz-danger: #E63946;
+  --hz-danger-bg: #FDECEC;
+  --hz-warning: #D97706;
+  --hz-warning-bg: #FEF3E2;
+  --hz-info: #2C7BE5;
+  --hz-info-bg: #E1ECF9;
+  --hz-radius: 10px;
+  --hz-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
   --hz-shadow-lg: 0 10px 30px rgba(16, 24, 40, .12);
-
-  /* ---------- layout dimensions ---------- */
   --hz-sidebar-w: 220px;
-  --hz-topbar-h:  64px;
+  --hz-topbar-h: 64px;
+}
 
-  /* ---------- typography ---------- */
-  /* hearts.css applies this with !important directly on html/body.hz-body
-     to override inherited legacy fonts; do the same in any new context. */
-  --hz-font-sans: "Segoe UI", system-ui, -apple-system, "Inter", Roboto, sans-serif;
+/* ======================= Block 2: proposed tokens (de facto values) ======================= */
+:root {
+  /* ---- colour: recurring literals that are not tokens yet ---- */
+  --hz-success-text: #1e7d38;      /* text on --hz-success-bg: .hz-badge-success, .hz-wl-lab.is-ready, .hz-rp-oc.is-A (12 uses) */
+  --hz-warning-text: #7c3d00;      /* text on --hz-warning-bg: confirm panels, aide-memoire notes (12 uses) */
+  --hz-faint: #98a1ae;             /* table headers, placeholders, hints; replaces #98a1b0 #9aa3b0 #9aa3b1 #a2aab6 #a8b0bd #aeb5c0 */
+  --hz-faintest: #b6bdc8;          /* zero values, disabled figures; replaces #b6bdc9 #c2c8d2 #c5cbd4 */
+  --hz-divider: #eef0f4;           /* row dividers lighter than --hz-border: .hz-wl-r td, .hz-rp-t td */
+  --hz-row-hover: #fafbfd;         /* row hover / sub-panel background: .hz-wl-r:hover, .hz-rp-t tr:hover */
+  --hz-footer-bg: #fcfdfe;         /* panel and dialog footers: .hz-wl-foot, .hz-wl-dlg-foot */
+  --hz-primary-border: #c9dcf5;    /* border on primary-light surfaces: .hz-launch, .hz-chip:hover */
+  --hz-search-border: #d8dee7;     /* the search input's 1.5px border: .hz-wl-search */
+  --hz-backdrop: rgba(16, 24, 40, .45);  /* overlay backdrop: .hz-wl-dlg (one of four variants in use) */
+
+  /* ---- typography ---- */
+  --hz-font: "Segoe UI", system-ui, -apple-system, "Inter", Roboto, sans-serif;  /* hearts.css:38 */
   --hz-font-mono: ui-monospace, Consolas, monospace;
-  --hz-font-size-base: 14px;
-  --hz-line-height-base: 1.45;
+  --hz-fs-micro: 9.5px;            /* table column headers, band rows, KPI group labels */
+  --hz-fs-label: 11px;             /* form field labels, section labels (uppercase) */
+  --hz-fs-badge: 11.5px;           /* .hz-badge, meta text */
+  --hz-fs-meta: 12px;              /* small buttons, chips, captions */
+  --hz-fs-small: 12.5px;           /* sub-lines, dense table cells, help text */
+  --hz-fs-body: 13px;              /* tables, buttons, controls */
+  --hz-fs-base: 14px;              /* body base size */
+  --hz-fs-title-dialog: 15px;      /* .hz-wl-dlg-head h2 */
+  --hz-fs-title-overlay: 17px;     /* .hz-apps-head h2 */
+  --hz-fs-title-page: 19px;        /* .hz-wl-h1, .hz-rp-h1 */
+  --hz-fs-kpi: 19px;               /* .hz-rp-kpi b */
+  --hz-fs-kpi-hero: 30px;          /* .hz-rp-kpi.is-hero b */
+  --hz-fw-medium: 500;             /* buttons, default UI text */
+  --hz-fw-semibold: 600;           /* emphasis, chips, menu items */
+  --hz-fw-bold: 700;               /* headings, active states (most used weight) */
+  --hz-fw-heavy: 800;              /* figures, page titles, micro-labels */
+  --hz-ls-label: .5px;             /* uppercase labels */
+  --hz-ls-micro: .6px;             /* uppercase column headers */
+  --hz-ls-title: -.3px;            /* page titles (worklist uses -.2px) */
+  --hz-lh-base: 1.45;
+  --hz-lh-text: 1.55;
 
-  /* ---------- spacing (de facto scale, not tokenized in hearts.css) ----------
-     Sampled from real padding/margin usage across components. Card padding
-     gravitates to 12-16px vertical / 14-20px horizontal. Treat these as the
-     working scale for new work rather than picking an arbitrary value. */
-  --hz-space-1: 4px;
-  --hz-space-2: 8px;
-  --hz-space-3: 12px;
-  --hz-space-4: 16px;
-  --hz-space-5: 20px;
-  --hz-space-6: 24px;
+  /* ---- spacing scale (values in use; no spacing tokens exist yet) ---- */
+  --hz-space-1: 2px;
+  --hz-space-2: 4px;
+  --hz-space-3: 6px;
+  --hz-space-4: 8px;               /* most used gap */
+  --hz-space-5: 10px;
+  --hz-space-6: 12px;
+  --hz-space-7: 14px;              /* vertical rhythm between blocks (margin-bottom: 14px) */
+  --hz-space-8: 16px;
+  --hz-space-9: 18px;
+  --hz-space-10: 20px;
+  --hz-space-12: 24px;
+  --hz-card-pad: 16px 18px;        /* canonical card padding */
+  --hz-content-pad: 20px 24px 40px;   /* .hz-content (14px at <=992px) */
 
-  /* ---------- motion ----------
-     Hover/focus transitions across the app consistently use short
-     durations in this range; .12s-.14s is the most common. */
-  --hz-transition-fast: .12s;
-  --hz-transition-med:  .18s;
+  /* ---- radius ---- */
+  --hz-radius-xs: 6px;             /* inline notices, tiny buttons */
+  --hz-radius-sm: 7px;             /* buttons inside a segmented track, menu items */
+  --hz-radius-md: 8px;             /* buttons, inputs, small controls */
+  --hz-radius-compact: 9px;        /* KPI cards, segment tracks, dialog fields */
+  /*                     10px      = --hz-radius (cards) */
+  --hz-radius-dialog: 14px;        /* .hz-wl-dlg-box, .hz-apps-box (care modal uses 12px) */
+  --hz-radius-pill: 999px;
 
-  /* ---------- breakpoints (documentation only - CSS cannot use custom
-     properties inside @media; recorded here so new code reuses one of
-     these values instead of picking a 13th one-off breakpoint) ----------
-     Global layout breakpoint (sidebar collapse): 992px
-     Component-local breakpoints in use: 640, 760, 900, 1000, 1050, 1100,
-     1180, 1200, 1250, 1300, 1400px
-     NOTE: below 992px the sidebar simply disappears with no replacement
-     (no hamburger/bottom nav) - a known gap, not a pattern to copy. */
+  /* ---- elevation ---- */
+  --hz-ring: 0 0 0 3px var(--hz-primary-light);           /* focus ring on inputs (search uses 4px) */
+  --hz-shadow-lift: 0 1px 2px rgba(16, 24, 40, .12);      /* the "on" button of a segmented control */
+  --hz-shadow-menu: 0 10px 30px rgba(16, 24, 40, .16);    /* .hz-wl-menu */
+  --hz-shadow-dialog: 0 22px 60px rgba(16, 24, 40, .28);  /* .hz-wl-dlg-box */
+  --hz-bar-emergency: inset 3px 0 0 var(--hz-danger);     /* row status bar */
+  --hz-bar-priority: inset 3px 0 0 var(--hz-accent);
+
+  /* ---- layers (z-index values in use) ---- */
+  --hz-z-sticky: 3;                /* sticky table header (band rows use 2) */
+  --hz-z-topbar: 1030;
+  --hz-z-care: 1040;               /* care visit modal */
+  --hz-z-overlay: 1080;            /* services overlay */
+  --hz-z-menu: 1200;               /* row action menu */
+  --hz-z-dialog: 1300;             /* worklist dialogs */
+  --hz-z-top: 5000;                /* reference document viewer */
+
+  /* ---- motion ---- */
+  --hz-dur-fast: .12s;             /* colour / background / border transitions */
+  --hz-dur: .15s;                  /* chevrons, larger state changes */
+
+  /* ---- breakpoints (documentation only: custom properties cannot be used inside @media) ----
+     structural: 992px (sidebar hidden, content padding 14px)
+     component:  1400 1300 1250 1200 1100 1050 1000 900 760 700 640  (all max-width) */
 }

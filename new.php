@@ -11,9 +11,8 @@ if (empty($_SESSION['valid_user']) || empty($_SESSION['name'])) {
 }
 
 $usr = $_SESSION['name'];
-// App root derived from the request instead of hardcoded, so this still
-// resolves after the app is moved to a different vhost/directory.
-$base_url = $apiBaseUrl . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/app/api/historic/';
+require_once __DIR__ . '/config/app_paths.php';
+$base_url = app_url('app/api/historic/');
 
 /* CLIENT ID */
 $code = $_GET['client_id'] ?? null;

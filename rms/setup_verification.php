@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/app_paths.php';
 include(__DIR__ . '/../link.php');
 global $dbh;
 
@@ -230,14 +231,9 @@ foreach ($expectedPhpFiles as $expectedFile) {
     }
 }
 
-// App root derived from the request instead of hardcoded (rms/ is a direct
-// child of the install root), so the info/commands shown below stay correct
-// after the app is moved to a different vhost/directory.
-$appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
-
 $configInfo = [
     'Base URL' => 'http://' . $_SERVER['HTTP_HOST'],
-    'RMS Path' => $appRoot . '/rms/',
+    'RMS Path' => app_href('rms/'),
     'Database' => DB_NAME ?? 'Unknown',
     'Database Host' => DB_HOST ?? 'Unknown',
     'Timezone' => date_default_timezone_get(),
@@ -246,7 +242,7 @@ $configInfo = [
     'Current Date' => date('Y-m-d')
 ];
 
-$sampleCronUrl = "http://" . $_SERVER['HTTP_HOST'] . $appRoot . "/rms/cron_daily_product_fetch.php?token=YOUR_JWT_TOKEN";
+$sampleCronUrl = app_url('rms/cron_daily_product_fetch.php?token=YOUR_JWT_TOKEN');
 $sampleCronCommand = "0 2 * * * curl -s \"" . $sampleCronUrl . "\" > /dev/null 2>&1";
 
 

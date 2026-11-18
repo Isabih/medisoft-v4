@@ -1,20 +1,20 @@
 <?php
-require __DIR__ . '/../api_auth_guard.php';
+/**
+ * RETIRED 6 Oct 2026 (Phase 4 of the maternity gap plan).
+ *
+ * listing the newborn's postnatal checks now goes through the MVC endpoint, whose field
+ * allow-list lives in the model (one definition per table) and which no longer refuses a
+ * check because a free-text field was left blank:
+ *     GET app/api/maternity/postnatal.php?patient_id=N
+ *
+ * Kept as a 410 so a stale page or bookmark fails loudly rather than writing
+ * unchecked columns. Delete this file once no deployment references it.
+ */
+http_response_code(410);
 header('Content-Type: application/json');
-require __DIR__ . '/../link2.php';
-
-$patient_id = intval($_GET['patient_id'] ?? 0);
-if (!$patient_id) {
-    echo json_encode([]);
-    exit;
-}
-
-try {
-    $db = (new Database())->connect();
-    $stmt = $db->prepare("SELECT * FROM postnatal WHERE patient_id = ? ORDER BY done_on DESC");
-    $stmt->execute([$patient_id]);
-    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    echo json_encode($rows);
-} catch (PDOException $e) {
-    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
-}
+echo json_encode([
+    'ok'      => false,
+    'status'  => 'error',
+    'error'   => 'This endpoint was retired on 6 Oct 2026. Use GET app/api/maternity/postnatal.php?patient_id=N.',
+    'message' => 'This endpoint was retired on 6 Oct 2026. Use GET app/api/maternity/postnatal.php?patient_id=N.',
+]);

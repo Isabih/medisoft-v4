@@ -17,6 +17,7 @@ final class MedisoftPaymentSchemaInstaller
                 'client_id',
                 'visit_date',
                 'payment_method',
+                'gateway_source',
                 'status',
                 'expected_amount',
                 'currency',
@@ -45,6 +46,7 @@ final class MedisoftPaymentSchemaInstaller
                 client_id BIGINT NOT NULL,
                 visit_date DATE NOT NULL,
                 payment_method VARCHAR(20) NOT NULL,
+                gateway_source ENUM('central', 'local') NULL,
                 status VARCHAR(20) NOT NULL,
                 expected_amount DECIMAL(15,2) NOT NULL,
                 currency CHAR(3) NOT NULL DEFAULT 'RWF',
@@ -92,6 +94,29 @@ final class MedisoftPaymentSchemaInstaller
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
 
+        // Ensure columns used by verified Irembo receipt finalization.
+        // Existing values, payments and receipts are preserved.
+        foreach ([
+            'payer_phone' => 'VARCHAR(20) NULL',
+            'payer_phone_source' => 'VARCHAR(64) NULL',
+        ] as $column => $definition) {
+            $check = $pdo->prepare("
+                SELECT COUNT(*)
+                FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'payment_transactions'
+                  AND COLUMN_NAME = ?
+            ");
+            $check->execute([$column]);
+
+            if ((int) $check->fetchColumn() === 0) {
+                $pdo->exec(
+                    "ALTER TABLE payment_transactions " .
+                    "ADD COLUMN `{$column}` {$definition}"
+                );
+            }
+        }
+
         foreach ($tables as $table => $requiredColumns) {
             $stmt = $pdo->prepare("
                 SELECT COLUMN_NAME
@@ -104,6 +129,16 @@ final class MedisoftPaymentSchemaInstaller
 
             $existing = $stmt->fetchAll(PDO::FETCH_COLUMN);
             $missing = array_diff($requiredColumns, $existing);
+
+            if ($table === 'payment_transactions' &&
+                in_array('gateway_source', $missing, true)) {
+                $pdo->exec("
+                    ALTER TABLE payment_transactions
+                    ADD COLUMN gateway_source ENUM('central', 'local') NULL
+                    AFTER payment_method
+                ");
+                $missing = array_diff($missing, ['gateway_source']);
+            }
 
             if ($missing) {
                 throw new RuntimeException(

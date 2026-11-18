@@ -36,23 +36,66 @@ if [[ -f "${PROJECT_ROOT}/.env" ]] && ! grep -q '^RHIE_PROCESSING_START_DATE=' "
   grep '^RHIE_PROCESSING_START_DATE=' "${PROJECT_ROOT}/.env" >> "${ENV_DEST}" || true
 fi
 
-for unit in rhie-sync rhie-health rhie-monitor rhie-dashboard; do
-  dest="/etc/systemd/system/${unit}.service"
-  sed \
-    -e "s|/opt/lampp/htdocs/hie/medisoft|${PROJECT_ROOT}|g" \
-    -e "s|/usr/bin/php|${PHP_BIN}|g" \
-    -e "s|User=www-data|User=${SERVICE_USER}|g" \
-    -e "s|Group=www-data|Group=${SERVICE_GROUP}|g" \
-    "${SYSTEMD_SRC}/${unit}.service" > "${dest}"
-  echo "Installed ${dest}"
-done
-
 if [[ -f "${SYSTEMD_SRC}/logrotate-rhie" ]]; then
-  sed "s|/opt/lampp/htdocs/hie/medisoft|${PROJECT_ROOT}|g" \
+  sed -e "s|/opt/lampp/htdocs/hie/medisoft|${PROJECT_ROOT}|g" -e "s|/opt/lampp/htdocs/medisoft|${PROJECT_ROOT}|g" \
     "${SYSTEMD_SRC}/logrotate-rhie" > /etc/logrotate.d/rhie
   echo "Installed /etc/logrotate.d/rhie"
 fi
 
+# shellcheck source=boot-units.sh
+source "${SCRIPT_DIR}/boot-units.sh"
+UNITS="$(rhie_boot_unit_names "${RHIE_ROOT}/config" || true)"
+# Always install core RHIE daemons even if boot-services.txt is missing/empty on the HC.
+if [[ -z "${UNITS}" ]]; then
+  echo "WARN: boot-services.txt empty — installing default rhie units" >&2
+  UNITS=$'rhie-sync\nrhie-health\nrhie-monitor\nrhie-dashboard'
+fi
+
+INSTALLED=0
+while IFS= read -r unit; do
+  [[ -z "${unit}" ]] && continue
+  src="${SYSTEMD_SRC}/${unit}.service"
+  if [[ "${unit}" == "medisoft-lampp" && ! -x /opt/lampp/lampp ]]; then
+    echo "Skip medisoft-lampp — /opt/lampp/lampp is not on this computer"
+    continue
+  fi
+  if [[ ! -f "${src}" ]]; then
+    echo "Skip ${unit} — missing ${src}" >&2
+    continue
+  fi
+  dest="/etc/systemd/system/${unit}.service"
+  sed \
+    -e "s|/opt/lampp/htdocs/hie/medisoft|${PROJECT_ROOT}|g" \
+    -e "s|/opt/lampp/htdocs/medisoft|${PROJECT_ROOT}|g" \
+    -e "s|/usr/bin/php|${PHP_BIN}|g" \
+    -e "s|User=www-data|User=${SERVICE_USER}|g" \
+    -e "s|Group=www-data|Group=${SERVICE_GROUP}|g" \
+    "${src}" > "${dest}"
+  echo "Installed ${dest}"
+  INSTALLED=$((INSTALLED + 1))
+done <<< "${UNITS}"
+
+if [[ "${INSTALLED}" -eq 0 ]]; then
+  echo "ERROR: no systemd units were installed from ${SYSTEMD_SRC}" >&2
+  exit 1
+fi
+
+# Safety net: rewrite any leftover /hie/ paths already on disk.
+for dest in /etc/systemd/system/rhie-sync.service \
+            /etc/systemd/system/rhie-health.service \
+            /etc/systemd/system/rhie-monitor.service \
+            /etc/systemd/system/rhie-dashboard.service; do
+  [[ -f "${dest}" ]] || continue
+  sed -i \
+    -e "s|/opt/lampp/htdocs/hie/medisoft|${PROJECT_ROOT}|g" \
+    -e "s|/usr/bin/php|${PHP_BIN}|g" \
+    "${dest}"
+done
+if [[ -f /etc/rhie/rhie.env ]]; then
+  sed -i "s|/opt/lampp/htdocs/hie/medisoft|${PROJECT_ROOT}|g" /etc/rhie/rhie.env
+fi
+
 chmod +x "${RHIE_ROOT}/workers/"*.php
 systemctl daemon-reload
-echo "Done. Run: sudo ${SCRIPT_DIR}/enable-services.sh"
+echo "Done. Verify: systemctl cat rhie-sync | grep ExecStart"
+echo "Then: sudo ${SCRIPT_DIR}/enable-services.sh"

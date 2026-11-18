@@ -218,7 +218,7 @@ try {
             'arrived_at' => $tTime ?? $tStart,
             'done_at'    => $tEnd,
             'name'      => $name,
-            'upid'      => $r['upid'] ?: null,
+            'upid'      => (preg_match('/fetching|pending|generating/i', (string) $r['upid']) ? null : ($r['upid'] ?: null)),   // 6 Oct: the host's 'Fetching...' placeholder is not a UPID
             'tel'       => $r['tel'] ?: null,
             'sex'       => ((int) $r['sex'] === 1 ? 'M' : ((int) $r['sex'] === 2 ? 'F' : null)),
             'age_days'  => $days,

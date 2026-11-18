@@ -94,7 +94,7 @@ function red_check_box($date, $code, $checked, $disabled)
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="../css/consultation.css">
     <link rel="stylesheet" href="css/accordion.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- v114 2026-09-25: adds the .hz-acctmodal-* popup classes - the user badge now opens My Account in a modal (care/js/account-modal.js) instead of navigating away -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=132"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <script src="../transfert/js/referral.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -1602,7 +1602,9 @@ function red_check_box($date, $code, $checked, $disabled)
                 ];
                 ?>
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
-                <script src="../care/js/care-modal.js?v=22"></script>
+                <script src="../care/js/care-rules.js?v=1"></script>
+                <script src="../care/js/care-profiles.js?v=7"></script>
+                <script src="../care/js/care-modal.js?v=56"></script>
 
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
@@ -1610,6 +1612,7 @@ function red_check_box($date, $code, $checked, $disabled)
 </body>
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
+<script src="../care/js/ipd-entry.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </html>

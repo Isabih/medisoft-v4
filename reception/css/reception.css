@@ -1,4 +1,4 @@
-/*
+﻿/*
  * reception/css/reception.css
  *
  * Design-system theming for the Reception module. Loaded AFTER
@@ -35,6 +35,19 @@
 /* the shared Waiting List's own column rules (also linked by Billing) */
 @import url("waiting-list.css");
 
+/* ---------- overall density: Reception reads a size smaller than
+   hearts.css's 14px base (scoped to this page only via body.hz-recp-page,
+   so Billing/Worklist elsewhere aren't affected). */
+body.hz-recp-page { font-size: 13px; }
+
+/* ---------- toolbar buttons + status tabs: hearts.css's .hz-btn/.hz-badge/
+   .hz-rp-tabs sizes (shared with every other page), shrunk here only. */
+body.hz-recp-page .hz-btn { padding: 6px 11px; font-size: 12px; }
+body.hz-recp-page .hz-btn i { font-size: 11px; }
+body.hz-recp-page .hz-btn-sm { padding: 4px 8px; font-size: 11px; }
+body.hz-recp-page .hz-badge { padding: 1px 8px; font-size: 10.5px; }
+body.hz-recp-page .hz-rp-tabs button { padding: 5px 11px; font-size: 11.5px; }
+
 /* ---------- content panels ----------
    #receptionSectionsContent is just the Worklist/Billing switcher (no panel
    look of its own - it holds the toolbar + segmented control, which sit
@@ -62,6 +75,9 @@
 .hz-recp-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 28px; margin-bottom: 14px; }
 .hz-recp-group { min-width: 0; max-width: 100%; }
 .hz-recp-group > .hz-recp-toolbar { margin-bottom: 0; }
+/* 2026-10-11: Billing - the label sits on the same line as its buttons (wraps under it only on narrow screens). */
+.hz-recp-group-inline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.hz-recp-group-inline > .hz-pwl-lbl { margin: 0; white-space: nowrap; }
 
 /* ---------- action toolbar (Worklist) ---------- */
 .hz-recp-toolbar {
@@ -86,8 +102,8 @@
 /* Give every section a consistent page header (reusing hearts.css's own
    .hz-rp-head/.hz-rp-h1 page-title recipe, per the design system doc). */
 .hz-recp-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.hz-recp-head h1 { margin: 0; font-size: 19px; font-weight: 800; color: var(--hz-navy); letter-spacing: -.3px; }
-.hz-recp-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--hz-muted); }
+.hz-recp-head h1 { margin: 0; font-size: 17px; font-weight: 800; color: var(--hz-navy); letter-spacing: -.3px; }
+.hz-recp-head p { margin: 2px 0 0; font-size: 11.5px; color: var(--hz-muted); }
 
 /* ---------- Insurance cards (Worklist > Insurance modal) ---------- */
 .hz-recp-ins-grid {
@@ -109,10 +125,10 @@
   width: 34px; height: 34px; border-radius: 50%;
   background: var(--hz-primary-light); color: var(--hz-primary-dark);
   display: flex; align-items: center; justify-content: center;
-  font-size: 14px; margin-bottom: 4px;
+  font-size: 13px; margin-bottom: 4px;
 }
-.hz-recp-ins-name { font-size: 14px; font-weight: 700; color: var(--hz-text); }
-.hz-recp-ins-count { font-size: 12.5px; color: var(--hz-muted); }
+.hz-recp-ins-name { font-size: 13px; font-weight: 700; color: var(--hz-text); }
+.hz-recp-ins-count { font-size: 11.5px; color: var(--hz-muted); }
 .hz-recp-ins-count b { color: var(--hz-navy); font-variant-numeric: tabular-nums; }
 
 @media (max-width: 640px) {
@@ -121,108 +137,278 @@
 
 /* ---------- the pre-existing "Kwivuza" quick-login strip (unchanged behavior) ---------- */
 .hz-kwivuza-strip {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;   /* 2026-10-11: moved to the right side */
   padding: 6px 24px; background: var(--hz-gray-bg); border-bottom: 1px solid var(--hz-border);
-  font-size: 12px;
+  font-size: 11px;
 }
 .hz-kwivuza-strip label { color: var(--hz-muted); font-weight: 600; margin: 0; }
 .hz-kwivuza-strip-input {
   height: 28px; border: 1px solid var(--hz-border); border-radius: 8px; padding: 0 9px;
-  font: inherit; font-size: 12px; color: var(--hz-text); background: #fff; width: 140px;
+  font: inherit; font-size: 11px; color: var(--hz-text); background: #fff; width: 140px;
 }
 .hz-kwivuza-strip-input:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); outline: 0; }
 
 /* ---------- error banner (was a bare .alert.alert-danger) ---------- */
 .hz-recp-error {
   margin-top: 14px; background: var(--hz-danger-bg); color: var(--hz-danger);
-  border-left: 4px solid var(--hz-danger); border-radius: 6px; padding: 10px 14px; font-size: 13px;
+  border-left: 4px solid var(--hz-danger); border-radius: 6px; padding: 10px 14px; font-size: 12px;
 }
 
 /* =========================================================================
-   Theming for the untouched legacy tab content (Bootstrap classes only -
-   no ids/structure relied on here besides what already exists in those
-   files today).
+   Theming for the untouched legacy content - docs/MEDISOFT_DESIGN_SYSTEM.md §7
+   -------------------------------------------------------------------------
+   Two places render legacy Bootstrap markup that is not ours to edit
+   (app/views/list_patients.php, new_service.php, ncds_patients.php,
+   anc_patients.php, triage.php, forms/registration.php,
+   kosora/update-existing_patient.php - all shared with other pages):
+     .hz-app .tab-content   the Existing Patients list on the Worklist
+     .hz-modal-body         the Reception popups (direct children of <body>,
+                            outside .hz-app - which is why the rules here
+                            once missed them)
+   Everything below only restyles Bootstrap classes those files already use,
+   onto the design-system recipes (tables §3.12, buttons §3.6, badges §3.14,
+   forms §3.10, cards §3.8, alerts §3.16). No markup, id, name or JS hook in
+   those files changes. reception.css is loaded by Reception only, so
+   .hz-modal-body here never reaches Billing's popups.
    ========================================================================= */
 
-/* Plain Bootstrap tables used throughout list_patients.php, ncds_patients.php,
-   anc_patients.php, triage.php and the kosora tab - now split between
-   #worklistStatusContent (Existing Patients) and the five action modals. */
+/* ---------- tables (§3.12, report density): no zebra, dividers only ---------- */
 .hz-app .tab-content table.table,
-.hz-app .modal-body table.table {
-  font-size: 13px;
+.hz-modal-body table.table {
+  font-size: 12px !important;              /* list_patients.php sets an inline 14px */
+  color: var(--hz-text);
+  background: #fff;
   border-color: var(--hz-border);
+  --bs-table-bg: #fff;
+  --bs-table-striped-bg: transparent;      /* Bootstrap 5 zebra off */
+  --bs-table-hover-bg: #fafbfd;
 }
-.hz-app .tab-content table.table thead th,
-.hz-app .modal-body table.table thead th {
-  background: var(--hz-gray-bg);
-  color: #7b8494;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .5px;
-  border-bottom: 1px solid var(--hz-border);
-}
-.hz-app .tab-content table.table-striped > tbody > tr:nth-of-type(odd) > *,
-.hz-app .modal-body table.table-striped > tbody > tr:nth-of-type(odd) > * {
-  background-color: var(--hz-gray-bg);
-}
-.hz-app .tab-content table.table td, .hz-app .tab-content table.table th,
-.hz-app .modal-body table.table td, .hz-app .modal-body table.table th {
+.hz-app .tab-content table.table > :not(caption) > * > *,
+.hz-modal-body table.table > :not(caption) > * > * {
+  border-left-width: 0 !important;         /* .table-bordered: horizontal dividers only */
+  border-right-width: 0 !important;
+  border-color: #eef0f4;
+  padding: 8px 10px;
   vertical-align: middle;
 }
+.hz-app .tab-content table.table thead th,
+.hz-modal-body table.table thead th {
+  background: var(--hz-gray-bg);
+  color: #7b8494;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--hz-border);
+}
+.hz-app .tab-content table.table tbody tr:hover > *,
+.hz-modal-body table.table tbody tr:hover > * {
+  --bs-table-bg-state: #fafbfd;
+  background-color: #fafbfd;
+}
+/* controls inside rows (visit date, service picker, column filters): compact, 30px */
+.hz-app .tab-content table.table .form-control,
+.hz-app .tab-content table.table .form-select,
+.hz-app .tab-content table.table select,
+.hz-modal-body table.table .form-control,
+.hz-modal-body table.table .form-select,
+.hz-modal-body table.table select {
+  height: 30px; min-height: 30px; padding: 3px 8px; font-size: 11.5px;
+}
+.hz-app .tab-content table.table select,
+.hz-modal-body table.table select { min-width: 120px; }
+.hz-app .tab-content table.table input[type=date],
+.hz-modal-body table.table input[type=date] { min-width: 132px; }
+/* row actions sit side by side in the last column (they wrapped one under the other) */
+.hz-app .tab-content table.table td:last-child,
+.hz-modal-body table.table td:last-child { white-space: nowrap; }
+.hz-app .tab-content table.table td .btn,
+.hz-modal-body table.table td .btn { margin: 2px 4px 2px 0; }
 
-/* Cards used as section containers inside the tabs (registration.php,
-   new_service.php, triage.php's vitals panel). */
-.hz-app .tab-content .card,
-.hz-app .modal-body .card {
-  border: 1px solid var(--hz-border);
-  border-radius: var(--hz-radius);
+/* ---------- buttons (§3.6) ---------- */
+.hz-app .tab-content .btn,
+.hz-modal-body .btn {
+  border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 1.2; padding: 7px 12px;
   box-shadow: none;
 }
-.hz-app .tab-content .card-header,
-.hz-app .modal-body .card-header {
+.hz-app .tab-content .btn-sm,
+.hz-modal-body .btn-sm { font-size: 11px; padding: 5px 9px; }
+.hz-app .tab-content .btn.h6,
+.hz-modal-body .btn.h6 { margin-bottom: 0; }   /* legacy "h6" class on row buttons: no heading size/margin */
+.hz-app .tab-content .btn-sm.h6,
+.hz-modal-body .btn-sm.h6 { font-size: 11px; }
+.hz-app .tab-content .btn:focus-visible,
+.hz-modal-body .btn:focus-visible { outline: 2px solid var(--hz-primary); outline-offset: 2px; box-shadow: none; }
+.hz-app .tab-content .btn:disabled, .hz-modal-body .btn:disabled { opacity: .45; }
+/* primary / success: solid. hearts.css colours every .hz-app link primary, which
+   made the "Ok" link-button blue-on-blue (invisible) - the a.btn rules restore the label. */
+.hz-app .tab-content .btn-primary, .hz-modal-body .btn-primary,
+.hz-app .tab-content a.btn-primary, .hz-modal-body a.btn-primary {
+  background: var(--hz-primary); border-color: var(--hz-primary); color: #fff;
+}
+.hz-app .tab-content .btn-primary:hover, .hz-modal-body .btn-primary:hover,
+.hz-app .tab-content a.btn-primary:hover, .hz-modal-body a.btn-primary:hover {
+  background: var(--hz-primary-dark); border-color: var(--hz-primary-dark); color: #fff;
+}
+.hz-app .tab-content .btn-success, .hz-modal-body .btn-success,
+.hz-app .tab-content a.btn-success, .hz-modal-body a.btn-success { background: var(--hz-success); border-color: var(--hz-success); color: #fff; }
+.hz-app .tab-content .btn-success:hover, .hz-modal-body .btn-success:hover { background: #1f8a3a; border-color: #1f8a3a; color: #fff; }
+/* warning / danger / info: tinted, not solid */
+.hz-app .tab-content .btn-warning, .hz-modal-body .btn-warning,
+.hz-app .tab-content a.btn-warning, .hz-modal-body a.btn-warning { background: var(--hz-warning-bg); border-color: #f5d0a0; color: var(--hz-warning); }
+.hz-app .tab-content .btn-warning:hover, .hz-modal-body .btn-warning:hover { background: #fde7c7; border-color: #f5d0a0; color: var(--hz-warning); }
+.hz-app .tab-content .btn-danger, .hz-modal-body .btn-danger,
+.hz-app .tab-content a.btn-danger, .hz-modal-body a.btn-danger { background: var(--hz-danger-bg); border-color: #f5b5bb; color: var(--hz-danger); }
+.hz-app .tab-content .btn-danger:hover, .hz-modal-body .btn-danger:hover { background: var(--hz-danger-bg); border-color: var(--hz-danger); color: var(--hz-danger); }
+.hz-app .tab-content .btn-info, .hz-modal-body .btn-info,
+.hz-app .tab-content a.btn-info, .hz-modal-body a.btn-info { background: var(--hz-info-bg); border-color: #c9dcf5; color: var(--hz-primary-dark); }
+/* secondary / light / outline: the default white button */
+.hz-app .tab-content .btn-secondary, .hz-modal-body .btn-secondary,
+.hz-app .tab-content .btn-light, .hz-modal-body .btn-light,
+.hz-app .tab-content .btn-outline-secondary, .hz-modal-body .btn-outline-secondary {
+  background: #fff; border-color: var(--hz-border); color: var(--hz-text);
+}
+.hz-app .tab-content .btn-secondary:hover, .hz-modal-body .btn-secondary:hover,
+.hz-app .tab-content .btn-light:hover, .hz-modal-body .btn-light:hover,
+.hz-app .tab-content .btn-outline-secondary:hover, .hz-modal-body .btn-outline-secondary:hover {
+  background: var(--hz-gray-bg); color: var(--hz-text);
+}
+.hz-app .tab-content .btn-outline-primary, .hz-modal-body .btn-outline-primary {
+  background: #fff; border-color: var(--hz-primary); color: var(--hz-primary-dark);
+}
+.hz-app .tab-content .btn-outline-primary:hover, .hz-modal-body .btn-outline-primary:hover {
+  background: var(--hz-primary-light); color: var(--hz-primary-dark);
+}
+
+/* ---------- badges (§3.14): tinted pills, colour + word ---------- */
+.hz-app .tab-content .badge, .hz-modal-body .badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 600; line-height: 1.6;
+}
+.hz-app .tab-content .badge.bg-success, .hz-modal-body .badge.bg-success { background: var(--hz-success-bg) !important; color: #1e7d38 !important; }
+.hz-app .tab-content .badge.bg-danger,  .hz-modal-body .badge.bg-danger  { background: var(--hz-danger-bg) !important;  color: var(--hz-danger) !important; }
+.hz-app .tab-content .badge.bg-warning, .hz-modal-body .badge.bg-warning { background: var(--hz-warning-bg) !important; color: var(--hz-warning) !important; }
+.hz-app .tab-content .badge.bg-info, .hz-modal-body .badge.bg-info,
+.hz-app .tab-content .badge.bg-primary, .hz-modal-body .badge.bg-primary { background: var(--hz-info-bg) !important; color: var(--hz-primary-dark) !important; }
+.hz-app .tab-content .badge.bg-secondary, .hz-modal-body .badge.bg-secondary,
+.hz-app .tab-content .badge.bg-light, .hz-modal-body .badge.bg-light { background: var(--hz-gray-bg) !important; color: var(--hz-muted) !important; }
+.hz-app .tab-content .badge.bg-dark, .hz-modal-body .badge.bg-dark { background: var(--hz-navy) !important; color: #fff !important; }
+
+/* ---------- cards (§3.8) ---------- */
+.hz-app .tab-content .card, .hz-modal-body .card {
+  background: #fff;
+  border: 1px solid var(--hz-border) !important;   /* overrides .border-primary / .border-info frames */
+  border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow);
+}
+.hz-app .tab-content .card-header, .hz-modal-body .card-header {
   background: var(--hz-gray-bg);
   border-bottom: 1px solid var(--hz-border);
-  font-weight: 700;
-  color: var(--hz-navy);
+  font-size: 12.5px; font-weight: 700; color: var(--hz-navy);
+}
+.hz-app .tab-content .border-info, .hz-modal-body .border-info,
+.hz-app .tab-content .border-primary, .hz-modal-body .border-primary { border-color: var(--hz-border) !important; }
+
+/* ---------- section headings inside popups (kosora's <h3>s were 26px) ---------- */
+.hz-modal-body h2:not([class*="hz-"]),
+.hz-modal-body h3:not([class*="hz-"]),
+.hz-modal-body h4:not([class*="hz-"]) {
+  font-size: 14px; font-weight: 700; color: var(--hz-navy); margin: 0 0 10px; line-height: 1.3;
 }
 
-/* Status badges (paid/unpaid, lab status, etc.) - map Bootstrap's bg-*
-   badges onto the semantic tokens rather than Bootstrap's own palette. */
-.hz-app .tab-content .badge.bg-success, .hz-app .modal-body .badge.bg-success { background: var(--hz-success) !important; }
-.hz-app .tab-content .badge.bg-danger,  .hz-app .modal-body .badge.bg-danger  { background: var(--hz-danger)  !important; }
-.hz-app .tab-content .badge.bg-warning, .hz-app .modal-body .badge.bg-warning { background: var(--hz-warning) !important; color: #fff !important; }
-.hz-app .tab-content .badge.bg-dark,    .hz-app .modal-body .badge.bg-dark    { background: var(--hz-navy)    !important; }
-
-/* Buttons inside the legacy tab/modal content: keep Bootstrap's classes
-   working (nothing here changes markup) but align shape/weight with the
-   rest of Medisoft. */
-.hz-app .tab-content .btn,
-.hz-app .modal-body .btn {
-  border-radius: 8px;
-  font-weight: 500;
-}
-.hz-app .tab-content .btn-primary, .hz-app .modal-body .btn-primary { background: var(--hz-primary); border-color: var(--hz-primary); }
-.hz-app .tab-content .btn-primary:hover, .hz-app .modal-body .btn-primary:hover { background: var(--hz-primary-dark); border-color: var(--hz-primary-dark); }
-.hz-app .tab-content .btn-success, .hz-app .modal-body .btn-success { background: var(--hz-success); border-color: var(--hz-success); }
-.hz-app .tab-content .btn-warning, .hz-app .modal-body .btn-warning { background: var(--hz-warning-bg); border-color: #f5d0a0; color: var(--hz-warning); }
-.hz-app .tab-content .btn-danger,  .hz-app .modal-body .btn-danger  { background: var(--hz-danger-bg); border-color: #f5b5bb; color: var(--hz-danger); }
-
-/* Form controls not already covered by hearts.css's #nav-tabContent-scoped
-   rule (registration.php's own form lives directly inside a modal body,
-   not under #nav-tabContent). */
-.hz-app .tab-content .form-control, .hz-app .modal-body .form-control,
-.hz-app .tab-content .form-select,  .hz-app .modal-body .form-select {
+/* ---------- forms (§3.10, legacy context: .form-control + the two overrides + focus ring) ---------- */
+.hz-app .tab-content .form-control, .hz-modal-body .form-control,
+.hz-app .tab-content .form-select,  .hz-modal-body .form-select {
   border-radius: 8px;
   border-color: var(--hz-border);
+  font-size: 12px;
+  color: var(--hz-text);
 }
-.hz-app .tab-content .form-control:focus, .hz-app .modal-body .form-control:focus,
-.hz-app .tab-content .form-select:focus,  .hz-app .modal-body .form-select:focus {
+.hz-app .tab-content .form-control:not(:disabled):not([readonly]),
+.hz-modal-body .form-control:not(:disabled):not([readonly]),
+.hz-app .tab-content .form-select:not(:disabled),
+.hz-modal-body .form-select:not(:disabled) { background-color: #fff; }
+.hz-app .tab-content .form-control::placeholder, .hz-modal-body .form-control::placeholder { color: #98a1ae; }
+.hz-app .tab-content .form-control:focus, .hz-modal-body .form-control:focus,
+.hz-app .tab-content .form-select:focus,  .hz-modal-body .form-select:focus {
   border-color: var(--hz-primary);
   box-shadow: 0 0 0 3px var(--hz-primary-light);
+  outline: 0;
 }
-.hz-app .tab-content .form-label, .hz-app .modal-body .form-label,
-.hz-app .tab-content label,       .hz-app .modal-body label {
+.hz-app .tab-content .form-label, .hz-modal-body .form-label,
+.hz-app .tab-content label {
   color: var(--hz-muted);
+  font-size: 11.5px;
   font-weight: 600;
+  margin-bottom: 4px;
 }
+
+/* ---------- alerts (§3.16): inline contextual notice, left accent bar ---------- */
+.hz-app .tab-content .alert, .hz-modal-body .alert {
+  border: 0; border-left: 4px solid; border-radius: 6px; padding: 8px 12px; font-size: 12px;
+}
+.hz-app .tab-content .alert-info, .hz-modal-body .alert-info,
+.hz-app .tab-content .alert-primary, .hz-modal-body .alert-primary { background: var(--hz-info-bg); border-left-color: var(--hz-primary); color: var(--hz-text); }
+.hz-app .tab-content .alert-success, .hz-modal-body .alert-success { background: var(--hz-success-bg); border-left-color: var(--hz-success); color: #1e7d38; }
+.hz-app .tab-content .alert-warning, .hz-modal-body .alert-warning { background: var(--hz-warning-bg); border-left-color: var(--hz-warning); color: #7c3d00; }
+.hz-app .tab-content .alert-danger, .hz-modal-body .alert-danger { background: var(--hz-danger-bg); border-left-color: var(--hz-danger); color: var(--hz-danger); }
+
+/* =========================================================================
+   Small screens
+   ========================================================================= */
+@media (max-width: 992px) {
+  .hz-kwivuza-strip { padding: 6px 14px; }        /* line up with .hz-content's 14px */
+}
+@media (max-width: 640px) {
+  /* topbar fits a phone without scrolling sideways: name/role text and the
+     facility chip step aside (avatar, shortcuts and Logout stay) */
+  .hz-recp-page .hz-topbar { padding: 0 14px; gap: 8px; }
+  .hz-recp-page .hz-topbar .hz-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hz-recp-page .hz-topbar .hz-chip,
+  .hz-recp-page .hz-user-text { display: none; }
+  .hz-recp-page .hz-topbar .hz-icon-btn { width: 32px; height: 32px; flex: 0 0 32px; }
+  /* the Existing / Paid / Not Paid / Insurance switch scrolls inside itself */
+  #worklistStatusTabs { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+  #worklistStatusTabs > button { flex: 0 0 auto; }
+}
+
+/* =========================================================================
+   Navigation below 992px - the sidebar as a drawer
+   -------------------------------------------------------------------------
+   hearts.css hides .hz-sidebar at <=992px with nothing in its place, which
+   left Worklist / Billing / Settings unreachable on tablets and phones.
+   Here the topbar's menu button (#hzRecpNavBtn) opens the same sidebar as a
+   drawer over the page, with the overlay behaviour of §3.17 (scroll lock,
+   Escape / backdrop to close, focus moved in, trapped and restored) -
+   reception/js/reception-nav.js. Proposed for the design system (§15): it
+   fills the gap §2.6 records.
+   ========================================================================= */
+.hz-recp-navbtn { display: none; }
+.hz-recp-navback[hidden] { display: none; }
+@media (max-width: 992px) {
+  .hz-recp-navbtn { display: inline-flex; flex: 0 0 auto; }
+  body.hz-recp-nav-open { overflow: hidden; }
+  body.hz-recp-nav-open .hz-sidebar {
+    display: flex; position: fixed; top: 0; left: 0; bottom: 0; z-index: 1070;
+    height: 100vh; box-shadow: var(--hz-shadow-lg);
+  }
+  .hz-recp-navback { position: fixed; inset: 0; z-index: 1065; background: rgba(16, 24, 40, .45); }
+}
+
+/* ---------- patient list pager (11 Oct 2026) ----------
+   The bar under Worklist > Existing Patients: "Showing a-b of N", page buttons, rows per page.
+   Drawn by app/views/js/list_patient.js (#patientsPager). Tokens only. */
+.hz-pg { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; padding: 12px 2px 2px; font-size: 12px; color: var(--hz-muted, #6B7280); }
+.hz-pg[hidden] { display: none; }
+.hz-pg-info b { color: var(--hz-text, #1F2A37); font-weight: 700; }
+.hz-pg-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.hz-pg-btn { min-width: 32px; height: 32px; padding: 0 9px; border: 1px solid var(--hz-border, #E4E7EC); border-radius: 8px; background: #fff; color: var(--hz-text, #1F2A37); font: inherit; font-weight: 600; line-height: 1; cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+.hz-pg-btn:hover:not(:disabled):not(.is-on) { background: var(--hz-primary-light, #E1ECF9); border-color: var(--hz-primary, #2C7BE5); color: var(--hz-primary-dark, #1B5DB8); }
+.hz-pg-btn:focus-visible { outline: 2px solid var(--hz-primary, #2C7BE5); outline-offset: 2px; }
+.hz-pg-btn.is-on { background: var(--hz-primary, #2C7BE5); border-color: var(--hz-primary, #2C7BE5); color: #fff; cursor: default; }
+.hz-pg-btn.is-off, .hz-pg-btn:disabled { opacity: .45; cursor: not-allowed; }
+.hz-pg-gap { min-width: 22px; text-align: center; color: var(--hz-muted, #6B7280); }
+.hz-pg-size { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
+.hz-pg-size select { height: 32px; padding: 0 26px 0 10px; border: 1px solid var(--hz-border, #E4E7EC); border-radius: 8px; background-color: #fff; color: var(--hz-text, #1F2A37); font: inherit; font-weight: 600; }
+@media (max-width: 640px) { .hz-pg { justify-content: center; } .hz-pg-info { width: 100%; text-align: center; } }

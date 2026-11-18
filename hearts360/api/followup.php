@@ -60,7 +60,7 @@ safe_endpoint(function (): void {
         }
 
         $issue = query_param('issue', 'all');
-        $valid = ['ltfu', 'missed', 'dropout', 'transfer', 'other'];
+        $valid = ['ltfu', 'missed', 'no_reading', 'dropout', 'transfer', 'other'];
         $where = ($issue && in_array($issue, $valid, true)) ? 'WHERE issue_type = :issue' : '';
         $params = $where ? ['issue' => $issue] : [];
 
@@ -73,7 +73,7 @@ safe_endpoint(function (): void {
                         json_response([
                                 'ok' => true,
                                 'data' => [],
-                                'counts' => ['issues' => ['all' => 0, 'missed' => 0, 'ltfu' => 0, 'dropout' => 0], 'statuses' => []],
+                                'counts' => ['issues' => ['all' => 0, 'missed' => 0, 'ltfu' => 0, 'no_reading' => 0, 'dropout' => 0], 'statuses' => []],
                                 'total' => 0,
                                 'returned' => 0,
                                 'limit' => $limit,
@@ -109,6 +109,22 @@ safe_endpoint(function (): void {
                 }
 
                 if ($rows === null) {
+                /* 2026-10-01: the vitals source is either the module snapshot (systolic,
+                   diastolic, blood_sugar, measured_date) or Medisoft's view_ncd_vital_signs,
+                   whose column names differ by site (systolic_bp, visit_date, ...). Naming
+                   them blindly gave 1054 Unknown column 'vs.systolic' and an empty queue. */
+                $fuVs = array_flip(array_filter(array_map(static fn($r) => (string) ($r['column_name'] ?? $r['COLUMN_NAME'] ?? ''), ms_vitals_cols_rows())));
+                $fuPick = static function (array $names, string $fallback) use ($fuVs): string {
+                        foreach ($names as $n) { if (isset($fuVs[$n])) { return 'vs.`' . $n . '`'; } }
+                        return $fallback;
+                };
+                $fuSys  = $fuPick(['systolic', 'systolic_bp'], 'NULL');
+                $fuDia  = $fuPick(['diastolic', 'diastolic_bp'], 'NULL');
+                $fuGlu  = $fuPick(['blood_sugar', 'blood_glucose', 'rbs_mg_dl'], 'NULL');
+                $fuDate = $fuPick(['measured_date', 'visit_date', 'date', 'measured_at'], 'NULL');
+                ncd_materialise_readings();
+                $careExpr = ncd_care_status_expr('pe.care_status', 'ov.last_visit_at');
+                $readingExpr = ncd_reading_status_expr('enr2.enrolled_on', 'lr.measured_at', 'lr.systolic_bp', 'lr.diastolic_bp', 'lr.blood_glucose', true);
                 $rows = run_select(
                         "SELECT
                                 fe.id AS id,
@@ -147,22 +163,24 @@ safe_endpoint(function (): void {
                                    Explicit statuses set by staff always win.
                                    (The old 30/90-day thresholds here disagreed with
                                    every other page.) */
+                                /* 2026-09-30, one rule set (includes/cohort_rules.php):
+                                   ltfu        = no contact in 12 months (was 90 days; the old
+                                                 'dropout' at 12 months is folded in)
+                                   missed      = a module booking in the last 3 months without a visit
+                                   no_reading  = under care, enrolled > 3 months, no BP/glucose in
+                                                 3 months - the dashboard no-recent-visit group */
                                 CASE
-                                    WHEN COALESCE(pe.care_status, 'active') = 'dropped_out'
-                                         OR DATE(ov.last_visit_at) < (CURDATE() - INTERVAL 12 MONTH) THEN 'dropout'
-                                    WHEN COALESCE(pe.care_status, 'active') = 'lost_to_follow_up'
-                                         OR DATE(ov.last_visit_at) < (CURDATE() - INTERVAL 90 DAY) THEN 'ltfu'
+                                    WHEN ($careExpr) = 'lost_to_follow_up' THEN 'ltfu'
                                     WHEN ms.missed_date IS NOT NULL THEN 'missed'
+                                    WHEN ($readingExpr) = 'no_recent_reading' THEN 'no_reading'
                                     ELSE 'other'
                                 END AS issue_type,
                                 COALESCE(fe.outreach_status, 'needs-human-action') AS outreach_status,
                                 COALESCE(ms.missed_date, ov.last_visit_at) AS due_date,
                                 CASE
-                                    WHEN COALESCE(pe.care_status, 'active') = 'dropped_out'
-                                         OR DATE(ov.last_visit_at) < (CURDATE() - INTERVAL 12 MONTH) THEN 3
-                                    WHEN COALESCE(pe.care_status, 'active') = 'lost_to_follow_up'
-                                         OR DATE(ov.last_visit_at) < (CURDATE() - INTERVAL 90 DAY) THEN 2
+                                    WHEN ($careExpr) = 'lost_to_follow_up' THEN 3
                                     WHEN ms.missed_date IS NOT NULL THEN 2
+                                    WHEN ($readingExpr) = 'no_recent_reading' THEN 2
                                     ELSE 1
                                 END AS risk_rank,
                                 fe.feedback,
@@ -186,11 +204,11 @@ safe_endpoint(function (): void {
                                    No reading for people who plainly had one. Prefer the
                                    local row, fall back to the Medisoft view - 419 of
                                    451 patients have a reading there. */
-                                COALESCE(lv.systolic_bp, mvs.systolic)      AS systolic_bp,
-                                COALESCE(lv.diastolic_bp, mvs.diastolic)    AS diastolic_bp,
+                                COALESCE(lr.systolic_bp, lv.systolic_bp, mvs.systolic)      AS systolic_bp,
+                                COALESCE(lr.diastolic_bp, lv.diastolic_bp, mvs.diastolic)    AS diastolic_bp,
                                 lv.fbs_mg_dl,
-                                COALESCE(lv.rbs_mg_dl, mvs.blood_sugar)     AS rbs_mg_dl,
-                                COALESCE(lv.measured_at, mvs.measured_date) AS vitals_at,
+                                COALESCE(lv.rbs_mg_dl, mvs.blood_sugar, lr.blood_glucose)     AS rbs_mg_dl,
+                                COALESCE(lr.measured_at, lv.measured_at, mvs.measured_date) AS vitals_at,
                                 ov.last_visit_at AS last_visit_date,
                                 DATEDIFF(CURDATE(), ov.last_visit_at) AS days_since_visit,
                                 chw.full_name AS chw_name,
@@ -201,31 +219,10 @@ safe_endpoint(function (): void {
                          JOIN " . MEDISOFT_DB . ".patients mp ON mp.patient_id = p.medisoft_patient_id
                          JOIN " . $vncView . " v ON v.patient_id = p.medisoft_patient_id
                          LEFT JOIN ncd_program_enrollments pe ON pe.patient_id = p.id AND pe.program = 'ncd'
-                         LEFT JOIN (
-                                SELECT patient_id, MAX(" . $vncLastVisitCol . ") AS last_visit_at
-                                FROM " . MEDISOFT_DB . ".view_ncd_clients
-                                GROUP BY patient_id
-                         ) ov ON ov.patient_id = p.medisoft_patient_id
-                         LEFT JOIN (
-                                /* module appointments (ncd_appointments) in the last 90 days with no
-                                   attendance: not in Medisoft's queue and no closed encounter that day */
-                                SELECT p0.medisoft_patient_id AS client_id, MAX(a.appointment_date) AS missed_date
-                                FROM ncd_appointments a
-                                JOIN ncd_patients p0 ON p0.id = a.patient_id
-                                LEFT JOIN " . MEDISOFT_DB . ".clientts c
-                                    ON c.client_id = p0.medisoft_patient_id
-                                 AND c.date = a.appointment_date
-                                 AND c.service_id = 10
-                                 AND (c.deleted IS NULL OR c.deleted = 0)
-                                WHERE a.status NOT IN ('cancelled', 'completed', 'rescheduled')
-                                    AND p0.medisoft_patient_id IS NOT NULL
-                                    AND a.appointment_date < CURDATE()
-                                    AND a.appointment_date >= (CURDATE() - INTERVAL 90 DAY)
-                                    AND c.client_id IS NULL
-                                    AND NOT EXISTS (SELECT 1 FROM ncd_encounters e0 WHERE e0.patient_id = a.patient_id AND e0.voided_at IS NULL
-                                                      AND e0.status = 'closed' AND DATE(e0.encounter_date) = a.appointment_date)
-                                GROUP BY p0.medisoft_patient_id
-                         ) ms ON ms.client_id = p.medisoft_patient_id
+                         LEFT JOIN (SELECT pid AS patient_id, last_contact AS last_visit_at FROM (" . ncd_last_contact_sql() . ") lc0) ov ON ov.patient_id = p.medisoft_patient_id
+                         LEFT JOIN (SELECT pid AS client_id, missed_date FROM (" . ncd_missed_sql() . ") ms0) ms ON ms.client_id = p.medisoft_patient_id
+                         LEFT JOIN (" . ncd_latest_reading_sql() . ") lr ON lr.pid = p.medisoft_patient_id
+                         LEFT JOIN (" . ncd_enrolment_sql() . ") enr2 ON enr2.pid = p.medisoft_patient_id
                          LEFT JOIN ncd_v_latest_vitals lv ON lv.patient_id = p.id
                          /* One pass over the view, not two. view_ncd_vital_signs is
                             materialised in full before any predicate applies (~1.1s
@@ -235,11 +232,11 @@ safe_endpoint(function (): void {
                          LEFT JOIN (
                                 SELECT z.patient_id, z.systolic, z.diastolic, z.blood_sugar, z.measured_date
                                   FROM (
-                                        SELECT vs.patient_id, vs.systolic, vs.diastolic,
-                                               vs.blood_sugar, vs.measured_date,
+                                        SELECT vs.patient_id, $fuSys AS systolic, $fuDia AS diastolic,
+                                               $fuGlu AS blood_sugar, $fuDate AS measured_date,
                                                ROW_NUMBER() OVER (
                                                    PARTITION BY vs.patient_id
-                                                   ORDER BY vs.measured_date DESC
+                                                   ORDER BY $fuDate DESC
                                                ) AS rn
                                           FROM " . ms_vitals_src() . " vs
                                   ) z
@@ -272,10 +269,14 @@ safe_endpoint(function (): void {
                              AND p.medisoft_patient_id IS NOT NULL
                              AND COALESCE(pe.care_status, 'active') NOT IN ('deceased','transferred')
                              AND ov.last_visit_at IS NOT NULL
+                         /* one row per patient: a joined source with two equal rows for a patient
+                            (e.g. a repeated Medisoft diagnosis row) listed him twice and doubled
+                            the tab counts - 62 LTFU rows for 33 patients (2026-10-01) */
+                         GROUP BY p.id
                          /* Outreach targets an NCD problem list: a patient with no
                             recorded condition (local or Medisoft) is not actionable
                             for a CHW, so they stay out of the queue and the counts. */
-                         HAVING issue_type IN ('missed','ltfu','dropout')
+                         HAVING issue_type IN ('missed','ltfu','no_reading')
                             AND condition_label IS NOT NULL AND condition_label <> ''
                          ORDER BY risk_rank DESC, due_date ASC, full_name ASC LIMIT $limit",
                         []
@@ -289,7 +290,7 @@ safe_endpoint(function (): void {
         // (the old version applied the issue filter in SQL, which zeroed the
         // other tabs' counts), then narrow the returned rows to the requested
         // cohort.
-        $issues = ['all' => 0, 'missed' => 0, 'ltfu' => 0, 'dropout' => 0];
+        $issues = ['all' => 0, 'missed' => 0, 'ltfu' => 0, 'no_reading' => 0, 'dropout' => 0];
         foreach ($rows as $r) {
             $issues['all'] += 1;
             if (isset($issues[$r['issue_type']])) {

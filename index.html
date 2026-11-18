@@ -3,6 +3,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- localhost/medisoft/ goes straight to the login page (11 Oct 2026); index.html?landing keeps this page -->
+    <script>if (location.search.indexOf('landing') < 0) { location.replace('login.php'); }</script>
+    <noscript><meta http-equiv="refresh" content="0;url=login.php"></noscript>
     
 <!DOCTYPE html>
 <html lang="en" class="no-js">

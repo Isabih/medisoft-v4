@@ -20,6 +20,7 @@ require_once __DIR__ . '/../models/GetVisitEncounterModel.php';
 require_once __DIR__ . '/../models/VisitEncounterUploadModel.php';
 
 $dryRun = in_array('--dry-run', $argv ?? [], true);
+$hotOnly = in_array('--hot-only', $argv ?? [], true);
 $limit  = null;
 
 foreach ($argv ?? [] as $arg) {
@@ -36,7 +37,7 @@ $hieClient = new RhieHieClient($hieConfig);
 $logger = new RhieLogger('visit_encounter');
 $controller = new UploadVisitEncounterController($readModel, $writeModel, $hieClient, $logger, $dryRun);
 
-$pending = $readModel->getPendingVisits($limit ?? 0);
+$pending = $readModel->getPendingVisits($limit ?? 0, $hotOnly);
 
 if ($pending === []) {
     rhieBatchChildDone('No pending visit encounters to upload.');

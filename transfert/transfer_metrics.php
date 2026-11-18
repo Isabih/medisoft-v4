@@ -33,6 +33,7 @@ $currentMonth = (int) date('n');
                 <button type="button" id="printMetricsBtn" class="btn btn-primary btn-sm">
                     <i class="bi bi-printer"></i> Print Report
                 </button>
+                    <span data-ms-lang-slot></span>
             </div>
         </header>
 

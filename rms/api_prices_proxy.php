@@ -44,7 +44,7 @@ if (!isset($input['facilityId']) || !isset($input['program']) || !isset($input['
 }
 
 // $baseUrl = 'http://197.243.23.190:8089'; //Testing
-$baseUrl = 'http://197.243.23.190:9099'; //Production
+$baseUrl = 'https://api.rms.rw/emr'; //Production
 $url = $baseUrl . '/api/integration/prices';
 
 $options = [

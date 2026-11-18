@@ -678,25 +678,13 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
 
     <script>
-    if (input.type === 'select-multiple') {
-        // Gather all selected values as comma-separated string
-        value = Array.from(input.selectedOptions)
-            .map(opt => opt.value)
-            .filter(v => v !== '') // ignore empty placeholder
-            .join(',');
-    } else if (input.type === 'checkbox') {
-        value = input.checked ? '1' : '0';
-    } else if (input.type === 'radio') {
-        if (!input.checked) return;
-        value = input.value;
-    } else value = input.value.trim();
-
-    if (value !== '') {
-        await saveField(field, value);
-    }
+    // (removed an orphaned autosave fragment here that threw an "Illegal return"/"await"
+    //  SyntaxError and broke this whole block; the page's .autosave blur binding already
+    //  saves these fields. The hyperType toggle below is kept and null-guarded.)
     document.addEventListener('DOMContentLoaded', () => {
         const hyperType = document.getElementById('hypertensive_type');
         const hyperOther = document.getElementById('hypertensive_other_container');
+        if (!hyperType || !hyperOther) return;
 
         function toggleOther() {
             hyperOther.style.display = (hyperType.value === '6') ? 'block' : 'none';
@@ -819,6 +807,7 @@ function bindJsonAutosave(formSelector, hiddenInputId) {
 document.addEventListener('DOMContentLoaded', () => {
     const termSelect = document.querySelector('select[name="term_delivery"]');
     const noTermContainer = document.getElementById('noTermReasonContainer');
+    if (!termSelect || !noTermContainer) return;   // guard: elements not on this render
 
     function toggleNoTermReason() {
         if (termSelect.value === 'No') {

@@ -1,5 +1,5 @@
-/opt/lampp/htdocs/hie/medisoft/rhie-local/logs/*.log
-/opt/lampp/htdocs/hie/medisoft/rhie-local/logs/service_state/*.json
+/opt/lampp/htdocs/medisoft/rhie-local/logs/*.log
+/opt/lampp/htdocs/medisoft/rhie-local/logs/service_state/*.json
 {
     daily
     rotate 14

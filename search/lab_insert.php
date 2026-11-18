@@ -9,6 +9,10 @@ if(!empty($_POST["date"])) {
 // $result = $db_handle->runQuery($query);
 // if(!empty($result)) {
 	$exam = $_POST['keyword'];
+	require_once __DIR__ . '/../php/order_date_guard.php';
+	if (!ms_order_date_ok($_POST['date'])) {
+		die('Invalid date: ' . htmlspecialchars((string) $_POST['date']) . '. Use a real date from 2000 up to today.');
+	}
 	$date = date('Y-m-d', strtotime($_POST['date']));
 	$price = "SELECT act_id, ta,tb,tc,td,tf,tg,insured FROM acts WHERE act='$exam' LIMIT 1";
 	$retvalprice = mysqli_query($link, $price);

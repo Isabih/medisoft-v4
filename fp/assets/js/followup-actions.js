@@ -94,8 +94,19 @@ function fuCurrentUser() {
   return name || 'Nurse';
 }
 
-/* ---- CHW options for the client's area ---- */
+/* ---- CHW options for the client's area ----
+   FP_CHWS is a prototype list of five invented community health workers in
+   Kigali sectors. In the demo copy that is the point; in a live centre it is
+   not a cosmetic placeholder but a real-world action - "Assign to CHW" files
+   the client against whoever is picked, so the dropdown would hand a defaulting
+   client to a health worker who does not exist.
+
+   There is no CHW table in this database to read instead (nothing in api/ or
+   api.js serves one), so live mode offers no list at all and renderFuChwBlock()
+   asks for the name in free text. When a CHW register arrives, return its rows
+   here and the select comes back on its own. */
 function fuChwOptions(client) {
+  if (window.FP_API && FP_API.mode !== 'static') return [];
   var area = client.catchment || client.address || '';
   var list = (window.FP_CHWS || []).slice();
   /* CHWs from the client's own catchment come first */
@@ -181,11 +192,16 @@ function renderFuChwBlock() {
       (a.note ? ' · "' + fpEsc(a.note) + '"' : '') + '</span>' +
       '<button class="btn btn-sm" id="fua-chw-close" type="button">Close assignment</button></div>';
   } else {
+    var chws = fuChwOptions(FU_CLIENT);
     host.innerHTML =
       '<div class="fu-form">' +
-      '<select class="filter-chip" id="fua-chw-sel">' +
-      fuChwOptions(FU_CLIENT).map(function (c) { return '<option>' + c + '</option>'; }).join('') +
-      '</select>' +
+      /* No CHW register to choose from: ask for the name rather than offering
+         invented ones. Same id, so the Assign handler is unchanged. */
+      (chws.length
+        ? '<select class="filter-chip" id="fua-chw-sel">' +
+          chws.map(function (c) { return '<option>' + c + '</option>'; }).join('') +
+          '</select>'
+        : '<input id="fua-chw-sel" maxlength="80" placeholder="CHW name - e.g. Mukamana Josephine, Kabonero"/>') +
       '<input id="fua-chw-note" maxlength="120" placeholder="Instruction - e.g. trace and refer, verify outcome"/>' +
       '<button class="btn btn-blue btn-sm" id="fua-chw-assign" type="button">' + fpIcon('users', 12) + ' Assign</button>' +
       '</div>';
@@ -273,7 +289,12 @@ function wireFollowupModal() {
     }
 
     if (e.target.closest('#fua-chw-assign')) {
-      var chw = document.getElementById('fua-chw-sel').value;
+      var chw = (document.getElementById('fua-chw-sel').value || '').trim();
+      if (!chw) {
+        document.getElementById('fua-chw-sel').focus();
+        if (typeof showToast === 'function') showToast('Enter the CHW\'s name before assigning.', 'error');
+        return;
+      }
       var instr = document.getElementById('fua-chw-note').value.trim();
       fuSetAssignment(FU_CLIENT.upid, { chw: chw, note: instr, ts: new Date().toISOString() });
       fuRecordAction(FU_CLIENT.upid, { type: 'chw', outcome: 'Assigned to CHW', note: chw + (instr ? ' · ' + instr : ''), chw: chw, instruction: instr || null, ts: new Date().toISOString(), by: fuCurrentUser() });

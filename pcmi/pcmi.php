@@ -62,7 +62,7 @@ $use_id = getNurseByDiagnosticID($client_id);
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/pcmi.js"></script>
     <link rel="stylesheet" href="../css/consultation.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- v114 2026-09-25: adds the .hz-acctmodal-* popup classes - the user badge now opens My Account in a modal (care/js/account-modal.js) instead of navigating away -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=132"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
 
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft PCMI<?= $client['age_group'] ?></title>
@@ -300,7 +300,6 @@ $use_id = getNurseByDiagnosticID($client_id);
                     <button type="button" class="hz-btn hz-btn-primary" onclick="hzOpenCare()"><i class="fas fa-stethoscope"></i> Open care</button>
                     <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="hz-btn"><i class="fas fa-print"></i> Fiche MUSA</a>
                     <button type="button" class="hz-btn" data-bs-toggle="modal" data-bs-target="#drsNoteModal"><i class="far fa-sticky-note"></i> Dr's Note</button>
-                    <button type="button" class="hz-btn hz-btn-warning" onclick="openInternalOrientation()"><i class="fas fa-random"></i> Internal Orientation</button>
 
                             <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
                                 <input type="hidden" name="client_id" value="<?= $code ?>">
@@ -3020,13 +3019,16 @@ $use_id = getNurseByDiagnosticID($client_id);
                 ];
                 ?>
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
-                <script src="../care/js/care-modal.js?v=22"></script>
+                <script src="../care/js/care-rules.js?v=1"></script>
+                <script src="../care/js/care-profiles.js?v=7"></script>
+                <script src="../care/js/care-modal.js?v=56"></script>
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
     </div><!-- /.hz-app -->
 </body>
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
+<script src="../care/js/ipd-entry.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
@@ -3036,6 +3038,7 @@ function openInternalOrientation() {
         alert('Please select a patient first.');
         return;
     }
+    var hzXm = document.getElementById('internalOrientationModal'); if (hzXm && hzXm.parentNode !== document.body) document.body.appendChild(hzXm);   // 6 Nov 2026: above the backdrop (see care/js/host-orientation.js)
     $('#internalOrientationModal').modal('show');
 }
 

@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../link.php';
+require_once __DIR__ . '/../includes/ncd_orders_bridge.php';
 
 /**
  * GET api/worklist.php?date=YYYY-MM-DD[&facility_id=N][&district=Name]
@@ -140,6 +141,10 @@ safe_endpoint(function (): void {
     }
 
     $date = query_param('date', date('Y-m-d'));
+
+    // pull results the lab has already entered, so the row badges (In lab / Results ready) are current
+    try { ncd_sync_pending_lab_results((string) $date); } catch (Throwable $e) { error_log('[worklist] lab sync: ' . $e->getMessage()); }
+
     $facilityId = query_param('facility_id', null);
     $district = query_param('district', null);
 
@@ -230,7 +235,7 @@ safe_endpoint(function (): void {
     }
     // -------------------------------------------------------------------------
 
-    $params = ['visit_date' => $date, 'visit_date2' => $date, 'd_c' => $date, 'd_c2' => $date, 'd_v' => $date, 'd_r' => $date, 'd_l' => $date];
+    $params = ['visit_date_bk' => $date, 'visit_date' => $date, 'visit_date2' => $date, 'd_c' => $date, 'd_c2' => $date, 'd_v' => $date, 'd_r' => $date, 'd_l' => $date];
     $scope = '';
     if ($facilityId !== null && $facilityId !== '' && ctype_digit((string) $facilityId)) {
         // Keep Medisoft-only/new clients visible even when local appointment is missing.
@@ -286,8 +291,8 @@ safe_endpoint(function (): void {
             COALESCE(a.status, 'booked') AS appointment_status,
             'ncd_followup' AS visit_type,
             1 AS facility_id,
-            COALESCE((SELECT f.name FROM ncd_facilities f WHERE COALESCE(f.is_external,0) = 0 AND COALESCE(f.is_active,1) = 1 ORDER BY f.id LIMIT 1), 'Health centre') AS facility_name,  /* was hard-coded 'Kinyinya Health Center' (2026-09-23) */
-            NULL AS district,
+            COALESCE((SELECT NULLIF(TRIM(ad.hc), '') FROM " . MEDISOFT_DB . ".address ad ORDER BY ad.address_id LIMIT 1), (SELECT NULLIF(TRIM(ad.hospital), '') FROM " . MEDISOFT_DB . ".address ad ORDER BY ad.address_id LIMIT 1), 'Health centre') AS facility_name,  /* was hard-coded 'Kinyinya Health Center' (2026-09-23) */
+            (SELECT NULLIF(TRIM(ad.district), '') FROM " . MEDISOFT_DB . ".address ad ORDER BY ad.address_id LIMIT 1) AS district,
             p.id AS patient_id,
             COALESCE(
                 NULLIF(CASE WHEN p.patient_code LIKE 'MS-%' THEN SUBSTRING(p.patient_code, 4) ELSE p.patient_code END, ''),
@@ -337,6 +342,9 @@ safe_endpoint(function (): void {
             EXISTS(SELECT 1 FROM " . MEDISOFT_DB . ".ncds WHERE client_id = p.medisoft_patient_id) AS is_medisoft_enrolled,
             a.id AS appointment_id,
                         base.client_id AS medisoft_patient_id,
+                        -- 2026-09-28: 1 = a Medisoft client from an EARLIER day still waiting for NCD
+                        -- enrolment (the 30-day list), not a patient of this day
+                        (base.visit_date < :visit_date_bk) AS is_backlog,
             CASE
               WHEN EXISTS(SELECT 1 FROM ncd_encounters e WHERE e.patient_id=p.id AND DATE(e.encounter_date)=base.visit_date AND e.status='closed') THEN 'completed'
               WHEN a.status = 'completed' THEN 'completed'
@@ -400,7 +408,9 @@ safe_endpoint(function (): void {
     $unique = [];
     foreach ($rows as $row) {
         $pid = $row['patient_code'];
-        if (!isset($unique[$pid])) {
+        // One row per patient. When a patient is both on this day and on the
+        // 30-day enrolment list, keep THIS DAY's row (its visit, time, status).
+        if (!isset($unique[$pid]) || (!empty($unique[$pid]['is_backlog']) && empty($row['is_backlog']))) {
             $unique[$pid] = $row;
         }
     }
@@ -417,8 +427,8 @@ safe_endpoint(function (): void {
                 'booked' AS appointment_status,
                 'ncd_followup' AS visit_type,
                 1 AS facility_id,
-                COALESCE((SELECT f.name FROM ncd_facilities f WHERE COALESCE(f.is_external,0) = 0 AND COALESCE(f.is_active,1) = 1 ORDER BY f.id LIMIT 1), 'Health centre') AS facility_name,
-                NULL AS district,
+                COALESCE((SELECT NULLIF(TRIM(ad.hc), '') FROM " . MEDISOFT_DB . ".address ad ORDER BY ad.address_id LIMIT 1), (SELECT NULLIF(TRIM(ad.hospital), '') FROM " . MEDISOFT_DB . ".address ad ORDER BY ad.address_id LIMIT 1), 'Health centre') AS facility_name,
+                (SELECT NULLIF(TRIM(ad.district), '') FROM " . MEDISOFT_DB . ".address ad ORDER BY ad.address_id LIMIT 1) AS district,
                 p.id AS patient_id,
                 COALESCE(NULLIF(p.patient_code, ''), CAST(base.client_id AS CHAR)) AS patient_code,
                 " . $vncNameExpr . " AS full_name,

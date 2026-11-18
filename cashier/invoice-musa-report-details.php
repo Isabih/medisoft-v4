@@ -19,7 +19,7 @@ if (!$period) {
 }
 
 // Make BASE_URL available in JS
-require_once __DIR__ . '/../../config/db.php';  // to get BASE_URL constant
+require_once __DIR__ . '/config/db.php';  // to get BASE_URL constant
 
 include("includes/header.php");
 ?>

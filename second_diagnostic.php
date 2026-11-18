@@ -5,25 +5,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Insert Diagnostic</title>
-    <!-- Bootstrap CSS -->
-    <!-- jQuery and Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-    
+    <!-- 12 Nov 2026: the Bootstrap CSS link was missing, so the page showed as an unstyled form. Scripts now come from
+         this server (they also work without internet); jQuery UI keeps its CDN stylesheet only for the suggestion list. -->
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+    <script src="js/jquery-3.6.0.min.js"></script>
     <script src="assets/libs/popper.js/dist/umd/popper.min.js"></script>
     <script src="assets/libs/bootstrap/dist/js/bootstrap.min.js"></script>
-    <!-- jQuery UI CSS for autocomplete -->
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-    <!-- jQuery UI JS for autocomplete -->
-    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <script src="dist/js/jquery-ui.min.js"></script>
     <style>
+        body { background: #f4f6fb; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; }
         .form-container {
-            max-width: 600px;
-            /* margin: auto; */
-            padding: 20px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 640px;
+            padding: 16px 20px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
         }
+        .form-container h5 { color: #1B3B6F; font-weight: 700; }
+        .btn-success { background: #1B3B6F; border-color: #1B3B6F; }
+        .btn-success:hover { background: #122C56; border-color: #122C56; }
+        #diagnostic-list .list-group-item { padding: .3rem .75rem; font-size: .85rem; }
 
         .form-group {
             margin-bottom: 0;
@@ -38,9 +41,9 @@
 </head>
 
 <body>
-    <div class="container mt-5" style="float: left;">
+    <div class="container-fluid mt-3">
         <div class="form-container">
-            <h5 class="text-center mb-4">Add New Diagnostic</h5>
+            <h5 class="mb-3">Add New Diagnostic</h5>
             <form id="insertForm" action="insert_diagnostic.php" method="post">
                 <div class="form-group row">
                     <div class="col-sm-8">
@@ -60,7 +63,7 @@
 
     <script>
         $(function() {
-            $('#diagnostic').autocomplete({
+            if ($.fn.autocomplete) $('#diagnostic').autocomplete({
                 source: function(request, response) {
                     $.getJSON('search_diagnostic.php', {
                         term: request.term

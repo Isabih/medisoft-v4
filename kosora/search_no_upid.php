@@ -26,6 +26,7 @@ foreach ($results as $p) {
   <td>{$p['nida']}</td>
   <td>
     <button class='btn btn-sm btn-primary' onclick='editPatient(" . json_encode($p) . ")'>Edit</button>
+    <button type='button' class='btn btn-sm btn-outline-secondary' onclick='showClientPhoto(" . json_encode($p['nida']) . ", \"\")'>Photo</button>
     <button class='btn btn-sm btn-warning' onclick='generateUPID(" . json_encode($p['patient_id']) . ", " . json_encode($p['nida']) . ")'>Generate UPID</button>
   </td>
 </tr>";

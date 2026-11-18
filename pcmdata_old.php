@@ -1,6 +1,6 @@
 <?php
 error_reporting(1 | 0);
-include('../link.php');
+include(__DIR__ . '/link.php');
 session_start();
 // Check if a group parameter is passed and if it is "zone"
 if (isset($_REQUEST['group']) && $_REQUEST['group'] == 'zone') {
@@ -198,12 +198,12 @@ if (isset($_REQUEST['value'])) {
                   $type_encounter = "observationvital";
                   $id = $client;
                   $item_id = $name;
-                  include "../encounters/create_encounters.php";
+                  include __DIR__ . '/encounters/create_encounters.php';
                 } elseif ($name == 9) {
                   $type_encounter = "observationpaint";
                   $id = $client;
                   $item_id = $name;
-                  include "../encounters/create_encounters.php";
+                  include __DIR__ . '/encounters/create_encounters.php';
                 }
               }
             } else {
@@ -223,7 +223,7 @@ if (isset($_REQUEST['value'])) {
                   $type_encounter = "requestvital";
                   $id = $client;
                   $item_id = $name;
-                  include "../encounters/create_encounters.php";
+                  include __DIR__ . '/encounters/create_encounters.php';
                 }
               }
             }
@@ -364,7 +364,7 @@ if (isset($_REQUEST['value'])) {
                   $type_encounter = "observationvital";
                   $id = $client;
                   $item_id = $name;
-                  include "../encounters/create_encounters.php";
+                  include __DIR__ . '/encounters/create_encounters.php';
                 }
               }
             } else {
@@ -384,7 +384,7 @@ if (isset($_REQUEST['value'])) {
                   $type_encounter = "observationpaint";
                   $id = $client;
                   $item_id = $name;
-                  include "../encounters/create_encounters.php";
+                  include __DIR__ . '/encounters/create_encounters.php';
                 }
               }
             }
@@ -523,7 +523,7 @@ if (isset($_REQUEST['value'])) {
                   // $type_encounter = "observationvital";
                   // $id = $client;
                   // $item_id = 39;
-                  // include "../encounters/create_encounters.php";
+                  // include __DIR__ . '/encounters/create_encounters.php';
                 }
               }
             } else {

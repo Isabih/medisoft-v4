@@ -145,6 +145,7 @@ $(document).ready(function () {
       },
       error: function () {
         console.log("Error submitting consult order!");
+        alert("The consultation order could not be saved. Check the order list before trying again.");
       },
     });
   });
@@ -710,6 +711,7 @@ $(document).ready(function () {
       },
       error: function () {
         console.log("Error submitting rapid test!");
+        alert("The rapid test order could not be saved. Check the order list before trying again.");
       },
     });
   });
@@ -1010,6 +1012,7 @@ $(document).ready(function () {
       },
       error: function () {
         console.log("Error submitting act order!");
+        alert("The procedure order could not be saved. Check the order list before trying again.");
       },
     });
   });
@@ -1126,6 +1129,7 @@ $(document).ready(function () {
       },
       error: function () {
         console.log("Error submitting  hospitalized order!");
+        alert("The hospitalization order could not be saved. Check the order list before trying again.");
       },
     });
   });
@@ -1247,6 +1251,7 @@ $(document).ready(function () {
       },
       error: function () {
         console.log("Error submitting ambulance order!");
+        alert("The ambulance order could not be saved. Check the order list before trying again.");
       },
     });
   });
@@ -1349,6 +1354,7 @@ $(document).ready(function () {
       },
       error: function () {
         console.log("Error submitting diagnostic order!");
+        alert("The diagnostic order could not be saved. Check the order list before trying again.");
       },
     });
   });
@@ -1462,6 +1468,7 @@ $(document).ready(function () {
       },
       error: function () {
         console.log("Error submitting secondary diagnostic order!");
+        alert("The secondary diagnostic order could not be saved. Check the order list before trying again.");
       },
     });
   });
@@ -1575,6 +1582,7 @@ $(document).ready(function () {
       },
       error: function () {
         console.log("Error submitting reference order!");
+        alert("The referral order could not be saved. Check the order list before trying again.");
       },
     });
   });

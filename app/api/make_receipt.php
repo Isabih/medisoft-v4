@@ -1,16 +1,21 @@
 <?php
 header('Content-Type: application/json');
 require_once  __DIR__ . '/../../link2.php';
-require_once __DIR__ . '/../logics/musa_insurance_billing.php';
 
 function calculateLineTotal($quantity, $price)
 {
   return $quantity * $price;
 }
 
+/* 28 Sep 2026: ?all=1 also lists the lines already settled (status 1), so a paid
+   invoice still shows its items. Default behaviour (unpaid 'finished' lines only) unchanged;
+   the paid / receipt checks below never use this flag. */
+$HZ_ALL = !empty($_GET['all']);
 function fetchOrders($pdo, $client_id, $date, $insured, $status)
 {
-  $query = "SELECT o.order_id, o.item, o.type, o.quantity, o.unityp, o.insured,
+  global $HZ_ALL;
+  $statusSql = $HZ_ALL ? "o.status IN ('finished','1')" : "o.status = :status";
+  $query = "SELECT o.order_id, o.item, o.type, o.quantity, o.unityp, o.insured, o.status,
     CASE 
       WHEN o.type = 'med' THEN pr.description
       WHEN o.type = 'consommable' THEN co.name_consommable
@@ -29,16 +34,13 @@ function fetchOrders($pdo, $client_id, $date, $insured, $status)
       AND o.type IN ('TM','ambulance','consultation','consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
       AND o.client_id = :client_id
       AND o.date = :date
-      AND o.status = :status
+      AND $statusSql
       AND o.deleted = 0 LIMIT 50";
 
   $stmt = $pdo->prepare($query);
-  $stmt->execute([
-    ':insured' => $insured,
-    ':client_id' => $client_id,
-    ':date' => $date,
-    ':status' => $status
-  ]);
+  $params = [':insured' => $insured, ':client_id' => $client_id, ':date' => $date];
+  if (!$HZ_ALL) $params[':status'] = $status;
+  $stmt->execute($params);
   return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -76,7 +78,7 @@ function fetchTM($pdo, $client_id, $date, $insurance)
     AND o.client_id = :client_id
     AND o.date = :date
     AND o.deleted = 0
-    AND o.status = 'finished' LIMIT 5
+    AND " . ($GLOBALS['HZ_ALL'] ? "o.status IN ('finished','1')" : "o.status = 'finished'") . " LIMIT 5
   ");
 
   $item = 'TM-' . $insurance;
@@ -114,6 +116,7 @@ if (!$client_id || !$date || !$insu) {
 }
 
 try {
+  // (SELECT * so a facility DB without address.musa_patient_percentage still works)
   $stmtAddress = $pdo->prepare("SELECT * FROM address WHERE address_id = 1");
   $stmtAddress->execute();
   //assign percentage
@@ -122,8 +125,14 @@ try {
     throw new Exception("Address not found");
   }
   $percentage = $address['percentage'];
-  // MUSA Percentage mode patient share, Settings > Insurance Billing
-  $musa_patient_percentage = musa_patient_percentage($address);
+
+  /* Settings > Insurance Billing - the same rule make_tot_invoice.php (the summary
+     cards) applies, so the TM shown here, which PAYER posts and saves as the
+     TM-MUSA order, is the patient share the summary shows. */
+  require_once __DIR__ . '/../logics/musa_insurance_billing.php';
+  $musa_billing = musa_insurance_billing($pdo, $address, $client_id, $insu);
+  $musa_patient_total = 0; // patient's share of the insured lines, Percentage mode only
+  $musa_insured_gross = 0; // full price of those same lines (no TM, no ambulance), Percentage mode only
   // Fetch insured orders
   $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 'finished');
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
@@ -150,6 +159,11 @@ try {
     if ($order['type'] !== 'ambulance') {
       $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_insured += $order['line_total_insured'];
+      // same lines as the summary's insured total (it never counts TM rows)
+      if ($musa_billing['percentage_mode'] && $order['type'] !== 'TM') {
+        $musa_patient_total += musa_patient_line_share($order['line_total_insured'], $musa_billing['patient_share']);
+        $musa_insured_gross += $order['line_total_insured'];
+      }
     } else {
       $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']); // keep for display
     }
@@ -181,7 +195,7 @@ try {
     } elseif ($insu === 'MMI' || $insu === 'RSSB') {
 
       $tm_ambulance_amount = round($ambulanceData['line_total_ambulance'] * ($categorie / 100), 2);
-    } elseif ($insu === 'PRIVE' || $insu === 'GBV') {
+    } elseif ($insu === 'PRIVE') {
 
       $tm_ambulance_amount = $ambulanceData['line_total_ambulance'];
     } else {
@@ -202,10 +216,8 @@ try {
     $tm_amount = $total_insured + $total_not_insured + $tm_ambulance_amount;
   } elseif ($insu === 'MUSA') {
 
-    if ($percentage == 1) {
-      // Patient pays the configured share of the insured orders - the same
-      // rule and rounding as the Billing summary (make_tot_invoice.php).
-      $tm_amount = musa_patient_share_total($ordersInsured, $musa_patient_percentage);
+    if ($musa_billing['percentage_mode']) {
+      $tm_amount = $musa_patient_total;   // Patient pays the configured share of the insured part
     } else {
       $tm_amount = $tmOrder ? calculateLineTotal($tmOrder['quantity'], $tmOrder['unityp']) : 0;
     }
@@ -275,6 +287,9 @@ try {
     "insu" => $insu,
     "categorie" => $categorie,
     "percentage" => $percentage,
+    "musa_percentage_mode" => $musa_billing['percentage_mode'],
+    "musa_patient_percentage" => $musa_billing['patient_share'],
+    "musa_insured_gross" => round($musa_insured_gross, 2),
     "paid" => $paid,
     "has_receipt" => $hasReceipt
   ]);

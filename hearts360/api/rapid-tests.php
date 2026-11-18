@@ -19,7 +19,7 @@ safe_endpoint(function (): void {
         $enc = query_param('encounter_id');
         if ($enc && is_numeric($enc)) { $sql .= ' AND r.encounter_id = :e'; $params['e'] = (int) $enc; }
         // today=1 → only point-of-care results performed today (DB server CURDATE()).
-        if (query_param('today')) { $sql .= ' AND DATE(r.performed_at) = CURDATE()'; }
+        if (query_param('today')) { $sql .= ' AND DATE(r.performed_at) = :vday'; $params['vday'] = clinical_date(); }
         $sql .= ' ORDER BY r.performed_at DESC, r.id DESC';
         json_response(['ok' => true, 'data' => run_select($sql, $params)]);
     }
@@ -33,16 +33,7 @@ safe_endpoint(function (): void {
         $id = with_transaction(function (PDO $pdo) use ($body) {
             $eid = (!empty($body['encounter_id']) && is_numeric($body['encounter_id'])) ? (int) $body['encounter_id'] : null;
             if (!$eid) {
-                $open = $pdo->prepare("SELECT id FROM ncd_encounters WHERE patient_id = :p AND voided_at IS NULL ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1");
-                $open->execute(['p' => $body['patient_id']]);
-                $found = $open->fetchColumn();
-                $eid = $found ? (int) $found : null;
-                if (!$eid) {
-                    $pdo->prepare("INSERT INTO ncd_encounters (patient_id, facility_id, clinician_id, encounter_type, status, encounter_date, created_at, updated_at)
-                        VALUES (:p, :f, :c, 'ncd_followup', 'open', NOW(), NOW(), NOW())")
-                        ->execute(['p' => $body['patient_id'], 'f' => current_facility_id(), 'c' => current_user_id()]);
-                    $eid = (int) $pdo->lastInsertId();
-                }
+                $eid = visit_encounter_ensure($pdo, (int) $body['patient_id']);   // selected visit date
             }
             $look = $pdo->prepare('SELECT id FROM ncd_lab_test_catalog WHERE name = :n LIMIT 1');
             $look->execute(['n' => $body['test_name']]);
@@ -57,9 +48,9 @@ safe_endpoint(function (): void {
                 $tid = $look->fetchColumn();
             }
             $pdo->prepare('INSERT INTO ncd_rapid_tests (encounter_id, patient_id, test_id, result_value, result_unit, result_flag, performed_by, performed_at, created_at)
-                VALUES (:e, :p, :t, :val, :unit, :flag, :by, NOW(), NOW())')
+                VALUES (:e, :p, :t, :val, :unit, :flag, :by, :pat, NOW())')
                 ->execute(['e' => $eid, 'p' => $body['patient_id'], 't' => $tid ?: null,
-                    'val' => $body['result_value'], 'unit' => $body['result_unit'] ?? null, 'flag' => $body['result_flag'] ?? 'unknown', 'by' => current_user_id()]);
+                    'val' => $body['result_value'], 'unit' => $body['result_unit'] ?? null, 'flag' => $body['result_flag'] ?? 'unknown', 'by' => current_user_id(), 'pat' => clinical_now()]);
             return ['encounter_id' => $eid, 'id' => (int) $pdo->lastInsertId()];
         });
         audit('record_rapid_test', 'rapid_test', $id['id'], (int) $body['patient_id']);

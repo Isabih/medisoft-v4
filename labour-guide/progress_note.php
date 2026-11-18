@@ -153,7 +153,7 @@ $cons = $consStmt->fetch(PDO::FETCH_ASSOC);
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
     (() => {
-        const API_URL = base_url + 'labour-guide/progress_api.php';
+        const API_URL = base_url + '../labour-guide/progress_api.php';
 
         const clientId = parseInt(document.getElementById('client_id').value);
         const userId = parseInt(document.getElementById('user_id').value);

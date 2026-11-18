@@ -305,6 +305,7 @@ $top_services_res = mysqli_query($link, $top_services_sql);
             <?= cbhi_nav_links('other') ?>
         </div>
         <div class="sidebar-footer">
+            <span data-ms-lang-slot></span>
             <a href="../logout.php" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
     </div>

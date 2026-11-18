@@ -9,13 +9,9 @@ if (!$client_id) {
     die("client_id is required");
 }
 
-// Call the API — host + app root derived from the request instead of
-// hardcoded (this file is at the install root), so it still resolves after
-// the app is moved to a different vhost/directory.
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$appRoot = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
-$api_url = "{$isHttps}://{$host}{$appRoot}/app/api/fiches/fiche_display2_api.php?client_id=" . $client_id;
+// Call the API
+require_once __DIR__ . '/config/app_paths.php';
+$api_url = app_local_url('app/api/fiches/fiche_display2_api.php?client_id=') . $client_id;
 $response = file_get_contents($api_url);
 if (!$response) {
     die("API call failed");

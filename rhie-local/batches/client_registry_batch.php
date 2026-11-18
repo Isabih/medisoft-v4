@@ -31,11 +31,12 @@ require_once __DIR__ . '/../models/GetPatientModel.php';
 require_once __DIR__ . '/../models/PatientRegistryModel.php';
 
 /**
- * @return array{dry_run: bool, limit: int|null}
+ * @return array{dry_run: bool, limit: int|null, transfer_hot_only: bool}
  */
 function rhieParseClientRegistryArgs(array $argv): array
 {
     $dryRun = in_array('--dry-run', $argv, true);
+    $transferHotOnly = in_array('--transfer-hot-only', $argv, true);
     $limit  = null;
 
     foreach ($argv as $arg) {
@@ -44,7 +45,7 @@ function rhieParseClientRegistryArgs(array $argv): array
         }
     }
 
-    return ['dry_run' => $dryRun, 'limit' => $limit];
+    return ['dry_run' => $dryRun, 'limit' => $limit, 'transfer_hot_only' => $transferHotOnly];
 }
 
 $args = rhieParseClientRegistryArgs($argv ?? []);
@@ -74,18 +75,10 @@ $summary = [
     'failure_details' => [],
 ];
 
-if ($args['limit'] !== null) {
-    $pending = $readModel->getPendingUpidsForUpload($args['limit']);
-} else {
-    $maxClients = (int) ($batchConfig['max_clients_registry_per_run'] ?? 15);
-    $clientIds = $readModel->getPendingClientIds($maxClients);
-    $pending = [];
-    foreach ($clientIds as $clientId) {
-        foreach ($readModel->getPendingUpidsByClient($clientId) as $upid) {
-            $pending[] = ['upid' => $upid, 'patient_id' => $clientId];
-        }
-    }
-}
+// --transfer-hot-only: only patients with a referral in the hot window (unblocks today's transfers).
+// Always use the capped UPID query so the sync daemon cannot hang on a huge historical backlog.
+$cap = $args['limit'] ?? (int) ($batchConfig['max_clients_registry_per_run'] ?? 15);
+$pending = $readModel->getPendingUpidsForUpload(max(1, $cap), $args['transfer_hot_only']);
 
 if ($pending === []) {
     rhieBatchChildDone('No referred patients pending upload.');

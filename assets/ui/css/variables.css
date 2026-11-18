@@ -1,0 +1,67 @@
+/* =============================================================================
+   variables.css — Design tokens (single source of truth)
+   -----------------------------------------------------------------------------
+   Canonical palette = Medisoft NCD module (Simple-inspired).
+   Re-theme a module by overriding ONLY this file — never hard-code colours in
+   components. Per-module accent: set --primary / --primary-dark / --primary-light.
+   ----------------------------------------------------------------------------- */
+:root {
+  /* ---- Brand ---- */
+  --primary:        #2C7BE5;   /* action blue (buttons, active tabs, links) */
+  --primary-dark:   #1B5DB8;   /* hover / pressed */
+  --primary-light:  #E1ECF9;   /* chip & selected-row background */
+  --navy:           #1B3B6F;   /* sidebar top, care-modal header */
+  --navy-dark:      #122C56;   /* sidebar bottom */
+  --accent:         #F39200;   /* progress bar sweep, highlights */
+
+  /* ---- Surfaces ---- */
+  --bg:             #F5F7FA;   /* page background */
+  --surface:        #FFFFFF;   /* cards, panels, modals */
+  --surface-alt:    #FAFBFC;   /* table header, modal tabs strip, footers */
+  --gray-bg:        #F1F3F6;   /* search box, muted chips */
+  --border:         #E4E7EC;
+
+  /* ---- Text ---- */
+  --text:           #1F2A37;
+  --muted:          #6B7280;
+  --muted-2:        #9AA4B2;   /* empty-state icons, placeholders */
+
+  /* ---- Semantic ---- */
+  --success:        #28A745;  --success-bg: #E6F5EB;
+  --warning:        #D97706;  --warning-bg: #FEF3E2;
+  --danger:         #E63946;  --danger-bg:  #FDECEC;
+  --info:           #2C7BE5;  --info-bg:    #E1ECF9;
+  --purple:         #7C3AED;  --purple-bg:  #EFE9FE;
+  --teal:           #0EA5E9;  --teal-bg:    #E0F2FE;
+
+  /* ---- Clinical status colours (worklist chips, calendar bars) ---- */
+  --st-waiting:     var(--warning);
+  --st-arrived:     var(--info);
+  --st-lab:         var(--purple);
+  --st-results:     #0369A1;
+  --st-done:        #16A34A;
+  --st-missed:      var(--warning);
+  --st-controlled:  var(--success);
+  --st-uncontrolled:var(--danger);
+
+  /* ---- Typography ---- */
+  --font:           'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mono:           ui-monospace, Menlo, Consolas, monospace;
+  --fs-xs: 10px; --fs-sm: 11px; --fs-base: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 22px; --fs-kpi: 26px;
+
+  /* ---- Spacing / radius / shadow ---- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 28px;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 10px; --r-xl: 12px; --r-pill: 999px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 8px 24px rgba(0,0,0,.10);
+  --shadow-lg: 0 20px 50px rgba(0,0,0,.25);
+  --focus-ring: 0 0 0 3px var(--primary-light);
+
+  /* ---- Layout ---- */
+  --topbar-h: 57px;
+  --sidebar-w: 220px;
+  --content-max: 1600px;
+
+  /* ---- Z-index scale ---- */
+  --z-dropdown: 30; --z-topbar: 50; --z-modal: 100; --z-modal-2: 140; --z-toast: 4000; --z-loader: 11500; --z-progress: 12000;
+}

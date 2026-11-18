@@ -21,7 +21,9 @@ if (!$php) { http_response_code(500); exit('probe-web: no command-line PHP found
 
 $ep = preg_replace('/[^a-z0-9_-]/i', '', (string) ($_GET['ep'] ?? 'all'));
 $cmd = [$php, __DIR__ . '/../bin/ubuntu/probe.php', $ep];
-if ($ep !== 'all') { $cmd[] = '--short'; }
+if ($ep !== 'all') { $cmd[] = '--short'; }   // summaries only: never patient rows
+// optional ?pid=N: run a patient endpoint for that patient (digits only)
+if ($ep !== 'all' && preg_match('/^\d{1,10}$/', (string) ($_GET['pid'] ?? ''))) { $cmd[] = 'patient_id=' . $_GET['pid']; }
 $p = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname(__DIR__));
 $out = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
 fclose($pipes[1]); fclose($pipes[2]); $rc = proc_close($p);

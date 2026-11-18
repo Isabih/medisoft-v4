@@ -1,0 +1,26 @@
+{
+  "name": "medisoft-hivcare-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node init && vite --host 0.0.0.0",
+    "watch": "vite build --watch",
+    "build": "node init && vite build",
+    "deploy": "vite build && xcopy /E /I /Y dist\\assets ..\\assets && copy /Y dist\\index.html ..\\index_app.html",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "6.1.1",
+    "axios": "^1.7.9",
+    "chart.js": "^4.5.1",
+    "chartjs-plugin-datalabels": "^2.2.0",
+    "lucide-react": "1.48.0",
+    "react": "^19.0.0",
+    "react-chartjs-2": "^5.3.1",
+    "react-dom": "^19.0.0",
+    "sweetalert2": "^11.26.25",
+    "vite": "8.3.0",
+    "who-growth": "^1.7.0"
+  }
+}

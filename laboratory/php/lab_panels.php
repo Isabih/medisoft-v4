@@ -48,6 +48,7 @@ return [
 
   'urine' => [
     'label' => 'Urinalysis',
+    'overall' => true,   // 12 Nov 2026: the row also keeps the Positif / Negatif / Others / Not done selector (like Urea)
     'rhic'  => ['RLTC-BACT-022'],
     'match' => '/urinalysis|urine|urinaire|\becbu\b/i',
     'fields' => [
@@ -96,6 +97,23 @@ return [
       ['key' => 'Par/µL',  'label' => 'Parasites/µL',   'unit' => '/µL', 'type' => 'number'],
       ['key' => 'Gam',     'label' => 'Gametocytes',    'type' => 'select', 'options' => ['Absent', 'Present']],
       ['key' => 'Morph',   'label' => 'Cell morphology','type' => 'text', 'placeholder' => 'e.g. microcytic hypochromic'],
+    ],
+  ],
+
+  'bloodgroup' => [
+    /* Added 2026-09-26: this exam previously fell through to the generic
+       pos_neg() Positif/Negatif/Others select (the "std" default in
+       manage_laboratory.php's normal_input()), which makes no sense for a
+       blood type. The older groupe()/$isBloodGroup path in that same file
+       (item_id 14/241 only) is left untouched - it may serve a different,
+       older blood-group act elsewhere and its save behaviour was not
+       re-verified here. This panel reaches the ABO/Rh exam purely by its
+       own rhic code, independent of that legacy path. */
+    'label' => 'ABO / Rh blood group',
+    'rhic'  => ['RLTC-HEMA-009'],
+    'match' => '/abo.*rh|rh.*abo|blood group|groupe sanguin|blood typ/i',
+    'fields' => [
+      ['key' => 'Group', 'label' => 'Blood group', 'type' => 'select', 'options' => ['A-', 'A+', 'B-', 'B+', 'AB-', 'AB+', 'O-', 'O+']],
     ],
   ],
 

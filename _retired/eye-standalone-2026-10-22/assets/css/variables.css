@@ -1,0 +1,74 @@
+/* =============================================================================
+   TYPE SCALE
+   -----------------------------------------------------------------------------
+   Every font-size in this stylesheet set was multiplied by 1.15 on 2026-09-07
+   and rounded to the nearest 0.5px, with a floor of 11px - the 9px and 9.5px
+   labels the prototype used were below comfortable reading size for a clinic
+   screen, and rounding them up rather than scaling them was deliberate.
+
+   Sizes are literal px rather than rem because the module is embedded in
+   Medisoft, whose root font-size is not ours to depend on. To rescale again,
+   repeat the same multiply across assets/css/*.css - the values are the only
+   record of the scale, so keep this note in step with them.
+
+   base body 14px | field labels 14px | inputs 15px | small caps labels 12px
+   | client name 18.5px | page titles 23-39px
+   ============================================================================= */
+
+/* =============================================================================
+   variables.css - Design tokens for the Eye-care module
+   -----------------------------------------------------------------------------
+   Aligned to the NCD module's palette so both modules share the same look &
+   feel. FP-specific accents (rose for reproductive context, violet for LARC,
+   and the per-method colors) remain available for badges and cards but the
+   primary chrome - sidebar, buttons, tabs, focus rings - matches NCD.
+   ----------------------------------------------------------------------------- */
+
+:root {
+  /* === Primary palette - identical to NCD === */
+  --primary: #2C7BE5;          /* Simple app vibrant blue */
+  --primary-dark: #1B5DB8;     /* darker blue */
+  --primary-light: #E1ECF9;    /* pale blue chip bg */
+  --navy: #1B3B6F;             /* deep navy header */
+  --navy-dark: #122C56;        /* navy bottom */
+  --accent: #F39200;
+  --accent-soft: #FED7AA;
+
+  /* === FP secondary accents (kept for badges, charts, method cards) === */
+  --rose: #DB2777;
+  --rose-bg: #FCE7F3;
+  --violet: #7C3AED;
+  --violet-bg: #EFE9FE;
+
+  /* === Neutrals - identical to NCD === */
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --border: #E4E7EC;
+  --text: #1F2A37;
+  --muted: #6B7280;
+
+  /* === Status colors - identical to NCD === */
+  --success: #28A745;
+  --success-bg: #E6F5EB;
+  --warning: #D97706;
+  --warning-bg: #FEF3E2;
+  --danger: #E63946;
+  --danger-bg: #FDECEC;
+  --info: #2C7BE5;
+  --info-bg: #E1ECF9;
+  --gray-bg: #F1F3F6;
+
+  /* === Method-color tokens (FP method cards & badges only) === */
+  --m-pill: #2563EB;
+  --m-pill-bg: #DBEAFE;
+  --m-inject: #7C3AED;
+  --m-inject-bg: #EDE9FE;
+  --m-implant: #DB2777;
+  --m-implant-bg: #FCE7F3;
+  --m-iud: #0E9F8B;
+  --m-iud-bg: #CCFBF1;
+  --m-condom: #F59E0B;
+  --m-condom-bg: #FEF3C7;
+  --m-perm: #475569;
+  --m-perm-bg: #E2E8F0;
+}

@@ -1,8 +1,10 @@
 <?php
+require_once __DIR__ . '/reception_guard.php';   // 12 Nov 2026: reception cannot delete consultation items
 require_once __DIR__ . '/../models/Orders.php';
 require_once __DIR__ . '/../models/Hospitalized.php';
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+ini_set('display_errors', 0);   // a JSON API must not print warnings into its answer; they go to the error log
+ini_set('log_errors', 1);
+ini_set('display_startup_errors', 0);
 error_reporting(E_ALL);
 
 header("Content-Type: application/json");
@@ -52,6 +54,13 @@ class OrdersAPI
     if (!$input) {
       http_response_code(400);
       echo json_encode(["message" => "Invalid JSON input"]);
+      return;
+    }
+
+    if (($input['action'] ?? '') === 'set_exit') {
+      $result = $this->hospitalModel->setExitDate((int) ($input['id_hosp'] ?? 0), (int) ($input['client_id'] ?? 0), (string) ($input['exit_date'] ?? ''));
+      http_response_code(($result['status'] ?? '') === 'success' ? 200 : 400);
+      echo json_encode($result);
       return;
     }
 
@@ -191,12 +200,16 @@ class OrdersAPI
     // Call the model method to perform the soft delete
     $result = $this->ordersModel->updateHosp($hospData);
 
-    if (!is_array($result)) {
-      $result = ["status" => "error", "code" => 500, "message" => "Failed to update hosp"];
+    if (is_array($result) && isset($result['status']) && $result['status'] === 'success') {
+      http_response_code(200);
+      echo json_encode($result);
+    } else {
+      http_response_code(500);
+      echo json_encode([
+        "status" => "error",
+        "message" => $result['message'] ?? "Failed to update hosp"
+      ]);
     }
-    http_response_code($result['code'] ?? ($result['status'] === 'success' ? 200 : 500));
-    unset($result['code']);
-    echo json_encode($result);
   }
 }
 

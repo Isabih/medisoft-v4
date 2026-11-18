@@ -40,6 +40,7 @@
 			</button>
 			<div class="collapse navbar-collapse" id="navbarCollapse">
 				<ul class="navbar-nav ml-auto">
+					<li class="nav-item ml-auto d-flex align-items-center"><span data-ms-lang-slot></span></li>
 					<li class="nav-item ml-auto">
 						<?php
 						if ($_SESSION['user_id'] == 1 || $_SESSION['user_id'] == 6) {

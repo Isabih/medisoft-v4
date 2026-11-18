@@ -1,7 +1,7 @@
 <?php
 // appointments/diabetes-appointment.php
 session_start();
-include '../../link.php';  // adjust path as needed
+include __DIR__ . '/../link.php';  // adjust path as needed
 
 // Use today or passed filter_date
 $filterDate = $_GET['filter_date'] ?? date('Y-m-d');

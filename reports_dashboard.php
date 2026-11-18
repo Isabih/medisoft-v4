@@ -197,6 +197,26 @@ if (!isset($_SESSION['valid_user'])) {
         margin-bottom: 18px;
         font-size: 0.85rem;
     }
+
+    /* 12 Nov 2026: smaller data display (tighter padding, smaller figures, shorter charts) */
+    body { padding: 10px; font-size: 13px; }
+    .dash-title { margin-bottom: 8px; gap: 8px; }
+    .dash-title h4 { font-size: 1.1rem; }
+    .dash-title p { font-size: 0.75rem; margin-top: 0; }
+    .filter-bar { padding: 8px 12px; margin-bottom: 10px; gap: 10px; border-radius: 10px; }
+    .filter-bar .field label { font-size: 0.7rem; margin-bottom: 2px; }
+    .filter-bar input[type="date"] { padding: 4px 8px; font-size: 0.78rem; }
+    .btn-dash { padding: 5px 14px; font-size: 0.78rem; border-radius: 8px; }
+    .kpi-row { gap: 8px; margin-bottom: 10px; }
+    .kpi-card { padding: 8px 12px; border-radius: 10px; border-left-width: 3px; }
+    .kpi-card .label { font-size: 0.66rem; margin-bottom: 2px; }
+    .kpi-card .value { font-size: 1.2rem; }
+    .kpi-card .sub { font-size: 0.68rem; margin-top: 2px; }
+    .chart-grid { gap: 10px; margin-bottom: 10px; }
+    .chart-card { padding: 10px 12px; border-radius: 10px; }
+    .chart-card h6 { font-size: 0.82rem; margin-bottom: 6px; }
+    .chart-card .canvas-wrap { height: 175px !important; }
+    .empty-hint { padding: 20px 0; font-size: 0.78rem; }
 </style>
 </head>
 
@@ -279,9 +299,9 @@ if (!isset($_SESSION['valid_user'])) {
         </div>
     </div>
 
-    <div class="chart-card" style="margin-bottom:20px;">
+    <div class="chart-card" style="margin-bottom:10px;">
         <h6>Top 5 Diagnoses</h6>
-        <div class="canvas-wrap" style="height:220px;"><canvas id="diagChart"></canvas></div>
+        <div class="canvas-wrap" id="diagWrap"><canvas id="diagChart"></canvas></div>
     </div>
 
 </div>
@@ -439,6 +459,8 @@ function loadDashboard() {
             const hasDiag = data.top_diagnoses && data.top_diagnoses.length > 0;
             renderEmpty('diagChart', hasDiag);
             if (hasDiag) {
+                /* 12 Nov 2026: compact: about 26 px per diagnosis instead of a fixed 220 px box */
+                document.getElementById('diagWrap').style.setProperty('height', Math.max(70, data.top_diagnoses.length * 26 + 30) + 'px', 'important');
                 diagChart = new Chart(document.getElementById('diagChart'), {
                     type: 'bar',
                     data: {
@@ -447,7 +469,8 @@ function loadDashboard() {
                             label: 'Cases',
                             data: data.top_diagnoses.map(r => r.count),
                             backgroundColor: '#667eea',
-                            borderRadius: 6,
+                            borderRadius: 4,
+                            barThickness: 16,
                         }]
                     },
                     options: {

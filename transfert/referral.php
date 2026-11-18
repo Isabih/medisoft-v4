@@ -502,16 +502,34 @@ if ($loggedInUserId > 0) {
                         <div class="col-md-6 mb-3">
 
                             <label class="form-label referral-field-label" for="service_type">
-                                Service Type<span class="referral-required" aria-hidden="true">*</span>
+                                Care setting (Inpatient / OPD / Emergency)<span class="referral-required" aria-hidden="true">*</span>
                             </label>
 
                             <select name="service_type" id="service_type" class="select-consultation" required>
 
                                 <option value="">Select</option>
                                 <option value="1">Inpatient</option>
-                                <option value="2">Outpatient</option>
+                                <option value="2">Outpatient (OPD)</option>
                                 <option value="3">Emergency</option>
 
+                            </select>
+                            <div class="form-text">HIE Encounter.class only. Pick Receiving service for the destination clinic when needed.</div>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label referral-field-label" for="receiving_service">
+                                Receiving service
+                            </label>
+
+                            <?php
+                            if (!class_exists('RhieReceivingServices', false)) {
+                                require_once __DIR__ . '/config/receiving_services.php';
+                            }
+                            ?>
+                            <select name="receiving_service" id="receiving_service" class="select-consultation">
+                                <?= RhieReceivingServices::optionsHtml() ?>
                             </select>
 
                         </div>

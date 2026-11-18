@@ -5,9 +5,11 @@
    Same idea as hearts360/db/summary.php and fp/db/summary.php.
    -----------------------------------------------------------------------------
    Follows docs/RHIE_TRANSFER_WORKFLOW.md:
-     - the five migrations under db/migrations/ (2026_09_01 ... 2026_09_06):
+     - the migrations under db/migrations/ (2026_09_01 ... 2026_09_06 sync tracking, plus 2026_10_30 receiving service):
        every column / table each one adds is read FROM THE SQL FILE ITSELF and
        checked in this database, so a changed migration needs no change here;
+     - db_checkup: an explicit list of every Medisoft + transfer table/column the
+       upload path reads (referral, encounter_main, patients, clinical tables, …);
      - the code files the guide lists for a site deploy;
      - data readiness: referrals without a transfer_id, clinical staff without
        an RHIE licence, FULL_E_TRANSFER encounters uploaded / pending / error;
@@ -53,15 +55,135 @@ try {
 
     /* what is in the database */
     $tablesHere = array_flip($dbh->query('SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()')->fetchAll(PDO::FETCH_COLUMN));
+
+    /* Explicit checklist of every table / column e-transfer needs to run. */
+    $requiredTables = [
+        'referral' => 'Outbound transfer form',
+        'referral_feedback' => 'Receiving-facility feedback',
+        'referral_feedback_treatment' => 'Feedback treatment lines',
+        'rhie_upload_sync_log' => 'Upload Manager sync audit log',
+        'encounter_main' => 'VISIT + FULL_E_TRANSFER staging',
+        'upid_patients' => 'Client registry / UPID',
+        'patients' => 'Patient demographics',
+        'users' => 'Staff RHIE licence / doctor-details',
+        'clientts' => 'Same-day visit / care setting',
+        'address' => 'Sending facility (address_id=1)',
+        'reference_hospital' => 'Receiving hospital list',
+        'reference_reasons' => 'Referral reason list',
+        'services' => 'Care setting / service names',
+        'diag_client' => 'Same-day diagnosis',
+        'diags' => 'Diagnosis catalogue',
+        'vital_sign' => 'Same-day vitals / complaints',
+    ];
+    $requiredColumns = [
+        'referral' => [
+            'id', 'client_id', 'referral_date', 'deleted', 'reference_hospital_id', 'referral_reason_id',
+            'caregiver_id', 'service_type', 'receiving_service', 'rhie_transfer_type', 'transfer_id', 'qr_code',
+            'transport_type', 'ambulance_source', 'provider_facility_id', 'private_provider_name', 'provider_phone',
+            'parent_referral_id', 'transport_required', 'ambulance_id', 'vehicle_registration', 'transport_comments',
+            'recorded_by',
+        ],
+        'referral_feedback' => [
+            'id', 'referral_id', 'final_diagnosis', 'treatment_given', 'outcome', 'recommendation',
+            'comments', 'follow_up_date', 'referred_back_facility_id', 'deleted',
+        ],
+        'referral_feedback_treatment' => ['id', 'referral_feedback_id', 'treatment_type', 'description', 'sort_order'],
+        'rhie_upload_sync_log' => [
+            'id', 'encount_id', 'resource_type', 'sync_action', 'http_status', 'success',
+            'content_hash', 'error_message', 'client_id', 'transfer_id', 'created_at',
+        ],
+        'encounter_main' => [
+            'encount_id', 'type', 'client_id', 'date', 'time', 'upid',
+            'rhie_status', 'rhie_uploaded_at', 'rhie_content_hash', 'rhie_needs_resync',
+            'rhie_last_error', 'rhie_last_http_status', 'rhie_last_sync_action', 'rhie_last_attempt_at',
+        ],
+        'upid_patients' => ['patient_id', 'upid', 'status'],
+        'patients' => ['patient_id', 'beneficiary', 'district', 'sector', 'cellule', 'village', 'insurance_id'],
+        'users' => ['id', 'contact', 'license_number', 'qualification_code', 'specialty_code', 'email', 'gender', 'post'],
+        'clientts' => ['client_id', 'date', 'service_id'],
+        'address' => ['address_id'],
+        'reference_hospital' => ['id'],
+        'reference_reasons' => ['id'],
+        'services' => ['id'],
+        'diag_client' => ['id', 'client_id', 'diag_id', 'date'],
+        'diags' => ['id'],
+        'vital_sign' => ['vital_sign_id', 'patient_id', 'date', 'vital_id', 'value'],
+    ];
+    $checkupTableNames = array_keys($requiredTables);
+    $inList = "'" . implode("','", array_map('addslashes', $checkupTableNames)) . "'";
     $colsHere = [];
     foreach ($dbh->query("SELECT table_name t, column_name c FROM information_schema.columns
-                           WHERE table_schema = DATABASE() AND table_name IN ('referral','referral_feedback','referral_feedback_treatment','users','encounter_main','rhie_upload_sync_log')")->fetchAll(PDO::FETCH_NUM) as [$t, $c]) {
+                           WHERE table_schema = DATABASE() AND table_name IN ($inList)")->fetchAll(PDO::FETCH_NUM) as [$t, $c]) {
         $colsHere[$t . '.' . $c] = true;
     }
 
+    $dbCheckupTables = [];
+    $dbCheckupMissingTables = [];
+    foreach ($requiredTables as $table => $why) {
+        $ok = isset($tablesHere[$table]);
+        if (!$ok) {
+            $dbCheckupMissingTables[] = $table;
+        }
+        $dbCheckupTables[] = [
+            'table' => $table,
+            'present' => $ok,
+            'why' => $why,
+            'fixable' => in_array($table, ['referral_feedback', 'referral_feedback_treatment', 'rhie_upload_sync_log'], true),
+        ];
+    }
+
+    /* Columns the transfer migrations know how to add (used for Fix buttons). */
+    $migratableColKeys = [];
+    foreach (array_merge(
+        glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [],
+        glob($ROOT . '/db/migrations/2026_10_30_referral_receiving_service.sql') ?: []
+    ) as $f) {
+        foreach (et_migration_objects($f)['columns'] as $x) {
+            $migratableColKeys[$x[0] . '.' . $x[1]] = true;
+        }
+    }
+
+    $dbCheckupColumns = [];
+    $dbCheckupMissingColumns = [];
+    foreach ($requiredColumns as $table => $cols) {
+        foreach ($cols as $col) {
+            $key = $table . '.' . $col;
+            $ok = isset($colsHere[$key]);
+            if (!$ok) {
+                $dbCheckupMissingColumns[] = $key;
+            }
+            $dbCheckupColumns[] = [
+                'table' => $table,
+                'column' => $col,
+                'key' => $key,
+                'present' => $ok,
+                'table_present' => isset($tablesHere[$table]),
+                'fixable' => isset($migratableColKeys[$key]),
+            ];
+        }
+    }
+    $dbCheckup = [
+        'tables' => [
+            'expected' => count($requiredTables),
+            'present' => count($requiredTables) - count($dbCheckupMissingTables),
+            'missing' => $dbCheckupMissingTables,
+            'items' => $dbCheckupTables,
+        ],
+        'columns' => [
+            'expected' => count($dbCheckupColumns),
+            'present' => count($dbCheckupColumns) - count($dbCheckupMissingColumns),
+            'missing' => $dbCheckupMissingColumns,
+            'items' => $dbCheckupColumns,
+        ],
+        'ok' => !$dbCheckupMissingTables && !$dbCheckupMissingColumns,
+    ];
+
     /* the migrations, in file order */
     $migs = []; $missCols = []; $missTables = []; $expTables = [];
-    foreach (glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [] as $f) {
+    foreach (array_merge(
+        glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [],
+        glob($ROOT . '/db/migrations/2026_10_30_referral_receiving_service.sql') ?: []
+    ) as $f) {
         $o = et_migration_objects($f);
         $mc = array_values(array_filter($o['columns'], fn($x) => !isset($colsHere[$x[0] . '.' . $x[1]])));
         $mt = array_values(array_filter($o['tables'], fn($t) => !isset($tablesHere[$t])));
@@ -72,8 +194,8 @@ try {
         foreach ($o['tables'] as $t) { $expTables[$t] = true; }
     }
 
-    /* base tables the migrations alter */
-    $base = ['referral', 'users', 'encounter_main', 'upid_patients'];
+    /* base tables the migrations alter / e-transfer reads (not created by transfer SQL) */
+    $base = ['referral', 'users', 'encounter_main', 'upid_patients', 'patients', 'clientts', 'address', 'reference_hospital', 'reference_reasons', 'services'];
     $missingBase = array_values(array_filter($base, fn($t) => !isset($tablesHere[$t])));
 
     /* code files the guide lists for a site deploy */
@@ -84,13 +206,25 @@ try {
         'transfert/api/collect_transfer_id.php', 'transfert/api/collect_all_transfer_ids.php',
         'rhie-local/config/full_transfer.php', 'rhie-local/config/services.php',
         'rhie-local/lib/RhieTransferCodeMaps.php', 'rhie-local/lib/RhieTransferIdHelper.php',
-        'rhie-local/lib/RhieFullTransferPayloadBuilder.php', 'rhie-local/lib/RhieFullTransferFormatter.php', 'rhie-local/lib/RhieHieClient.php',
+        'rhie-local/lib/RhieTransferUploadPolicy.php', 'rhie-local/lib/RhieExternalTransferFormView.php',
+        'rhie-local/lib/RhieFullTransferPayloadBuilder.php', 'rhie-local/lib/RhieFullTransferFormatter.php', 'rhie-local/lib/RhieFullTransferValidator.php', 'rhie-local/lib/RhieHieClient.php',
         'rhie-local/models/GetFullTransferEncounterModel.php', 'rhie-local/models/FullTransferEncounterUploadModel.php', 'rhie-local/models/UploadManagerModel.php',
         'rhie-local/controllers/UploadFullTransferEncounterController.php', 'rhie-local/controllers/UploadManagerController.php',
+        'rhie-local/services/RealtimeTransferService.php',
         'rhie-local/batches/master_batch.php', 'rhie-local/batches/upload_full_transfer_encounters_batch.php',
         'rhie-local/upload-manager.php', 'rhie-local/api/upload_manager_api.php',
         'rhie-local/assets/css/upload-manager.css', 'rhie-local/assets/js/upload-manager.js',
         'rhie-local/scripts/test_transfer_details_payload.php', 'rhie-local/scripts/audit_full_transfer_business_values.php',
+        'rhie-local/scripts/verify_transfer_independence.php',
+        'transfert/js/transfers-dashboard.js', 'app/views/forms/fetch_citizen.php', 'app/views/js/registration.js',
+        'transfert/deploy/setup.php', 'rhie-local/deploy/setup-etransfer.sh',
+        'transfert/config/receiving_services.php',
+        'db/migrations/2026_10_30_referral_receiving_service.sql',
+        'config/hie.php',
+        'rhie-local/deploy/enable-boot.sh', 'rhie-local/deploy/boot-units.sh',
+        'rhie-local/config/boot-services.txt', 'rhie-local/systemd/medisoft-lampp.service',
+        'hearts360/index.html',
+        '.env.example',
         'usercontrolx.php', 'applications1x.php',
     ];
     $missingFiles = array_values(array_filter($files, fn($f) => !is_file($ROOT . '/' . $f)));
@@ -126,13 +260,63 @@ try {
         }
     }
 
+    /* Transfer upload policy — project .env + full_transfer.php */
+    require_once $ROOT . '/rhie-local/lib/RhieTransferUploadPolicy.php';
+    $ftCfg = require $ROOT . '/rhie-local/config/full_transfer.php';
+    $envPath = $ROOT . '/.env';
+    $envText = is_readable($envPath) ? (string) file_get_contents($envPath) : '';
+    $envHasRequireVisit = (bool) preg_match('/^\s*RHIE_TRANSFER_REQUIRE_VISIT\s*=/m', $envText);
+    $envRequireVisitZero = (bool) preg_match('/^\s*RHIE_TRANSFER_REQUIRE_VISIT\s*=\s*0\b/m', $envText);
+    $envHasPartOf = (bool) preg_match('/^\s*RHIE_TRANSFER_INCLUDE_PARTOF\s*=/m', $envText);
+    $transferPolicy = [
+        'mode' => RhieTransferUploadPolicy::modeLabel(),
+        'require_visit' => RhieTransferUploadPolicy::requireVisitForUpload(),
+        'include_partof' => RhieTransferUploadPolicy::includePartOfInPayload(),
+        'independent' => !RhieTransferUploadPolicy::requireVisitForUpload(),
+        'config_require_visit' => (bool) ($ftCfg['require_visit_for_upload'] ?? true),
+        'config_include_partof' => (bool) ($ftCfg['include_partof_in_payload'] ?? true),
+        'project_env' => is_file($envPath),
+        'env_has_require_visit' => $envHasRequireVisit,
+        'env_independent' => $envRequireVisitZero || (!$envHasRequireVisit && empty($ftCfg['require_visit_for_upload'])),
+        'env_has_partof' => $envHasPartOf,
+    ];
+
+    $hieSrc = is_file($ROOT . '/config/hie.php') ? (string) file_get_contents($ROOT . '/config/hie.php') : '';
+    $heartsSrc = is_file($ROOT . '/hearts360/index.html') ? (string) file_get_contents($ROOT . '/hearts360/index.html') : '';
+    $referralSrc = is_file($ROOT . '/transfert/referral.php') ? (string) file_get_contents($ROOT . '/transfert/referral.php') : '';
+    $config = [
+        'hie_credentials' => (bool) preg_match('/\$hie_url\s*=\s*[\'"]https?:\/\//', $hieSrc)
+            && (bool) preg_match('/\$hie_username\s*=\s*[\'"][^\'"]+/', $hieSrc)
+            && (bool) preg_match('/\$hie_password\s*=\s*[\'"][^\'"]+/', $hieSrc),
+        'env_require_visit_off' => $envRequireVisitZero,
+        'env_partof_on' => (bool) preg_match('/^\s*RHIE_TRANSFER_INCLUDE_PARTOF\s*=\s*(1|true)\b/mi', $envText),
+        'full_transfer_independent' => empty($ftCfg['require_visit_for_upload']),
+        'full_transfer_partof' => !empty($ftCfg['include_partof_in_payload']),
+        'receiving_services_file' => is_file($ROOT . '/transfert/config/receiving_services.php'),
+        'receiving_service_column' => isset($colsHere['referral.receiving_service']),
+        'hearts360_form' => strpos($heartsSrc, 'name="receiving_service"') !== false
+            && strpos($heartsSrc, 'value="1"') !== false
+            && strpos($heartsSrc, 'value="2"') !== false
+            && strpos($heartsSrc, 'value="3"') !== false,
+        'referral_form' => strpos($referralSrc, 'name="receiving_service"') !== false
+            && strpos($referralSrc, 'RhieReceivingServices') !== false,
+    ];
+
     /* Linux service install */
     $server = ['os' => PHP_OS_FAMILY];
     if (PHP_OS_FAMILY !== 'Windows') {
-        foreach (['rhie-sync', 'rhie-health', 'rhie-monitor', 'rhie-dashboard'] as $u) {
+        $unitNames = ['rhie-sync', 'rhie-health', 'rhie-monitor', 'rhie-dashboard'];
+        if (is_executable('/opt/lampp/lampp')) {
+            array_unshift($unitNames, 'medisoft-lampp');
+        }
+        foreach ($unitNames as $u) {
             $server['units'][$u] = is_file("/etc/systemd/system/$u.service") || is_file("/lib/systemd/system/$u.service");
         }
         $server['env'] = is_file('/etc/rhie/rhie.env');
+        $wants = '/etc/systemd/system/multi-user.target.wants';
+        $server['boot_enabled'] = is_file($wants . '/rhie-sync.service');
+        $server['lampp_present'] = is_executable('/opt/lampp/lampp');
+        $server['lampp_boot'] = is_file($wants . '/medisoft-lampp.service');
         /* the units write to rhie-local/logs/*.log (StandardOutput=append:...): when that
            folder is missing - a fresh git clone does not carry it - systemd cannot start them */
         $server['logs_dir'] = is_dir($ROOT . '/rhie-local/logs');
@@ -147,11 +331,27 @@ try {
         }
     }
 
-    if ($missingBase)                          { $state = 'blocked'; }
-    elseif ($missCols || $missTables)          { $state = 'migrate'; }
-    else                                       { $state = 'ready'; }
+    $allCols = [];
+    foreach (array_merge(
+        glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [],
+        glob($ROOT . '/db/migrations/2026_10_30_referral_receiving_service.sql') ?: []
+    ) as $f) {
+        foreach (et_migration_objects($f)['columns'] as $x) {
+            $allCols[$x[0] . '.' . $x[1]] = true;
+        }
+    }
+    $fixableTables = ['referral_feedback', 'referral_feedback_treatment', 'rhie_upload_sync_log'];
+    $unfixableTables = array_values(array_diff($dbCheckupMissingTables, $fixableTables));
+    $migratableCheckupCols = array_values(array_filter($dbCheckupMissingColumns, fn($k) => isset($allCols[$k])));
+    $coreMissingCols = array_values(array_diff($dbCheckupMissingColumns, $migratableCheckupCols));
 
-    $allCols = []; foreach (glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [] as $f) { foreach (et_migration_objects($f)['columns'] as $x) { $allCols[$x[0] . '.' . $x[1]] = true; } }
+    if ($missingBase || $unfixableTables || $coreMissingCols) {
+        $state = 'blocked';
+    } elseif ($missCols || $missTables || $dbCheckupMissingTables || $migratableCheckupCols) {
+        $state = 'migrate';
+    } else {
+        $state = 'ready';
+    }
 
     echo json_encode([
         'ok'         => true,
@@ -161,12 +361,15 @@ try {
         'state'      => $state,
         'columns'    => ['expected' => count($allCols), 'present' => count($allCols) - count($missCols), 'missing' => array_keys($missCols)],
         'tables'     => ['expected' => count($expTables), 'present' => count($expTables) - count($missTables), 'missing' => array_keys($missTables)],
+        'db_checkup' => $dbCheckup,
         'migrations' => $migs,
         'missing_base' => $missingBase,
         'files'      => ['expected' => count($files), 'missing' => $missingFiles],
         'tile'       => ['hie_uploads' => strpos($appSrc, 'rhie-local/upload-manager.php') !== false,
                          'transfers'   => strpos($appSrc, 'transfert/transfers_dashboard.php') !== false],
         'data'       => $data,
+        'transfer_policy' => $transferPolicy,
+        'config'     => $config,
         'server'     => $server,
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $e) {

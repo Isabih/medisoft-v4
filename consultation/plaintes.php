@@ -6,15 +6,11 @@ $service   = $_GET["service"] ?? null;
 $date      = $_GET["date"] ?? date('Y-m-d');
 $user_id   = $_SESSION["user_id"] ?? null;
 
-// curl_init() needs a full URL (protocol + host), not a bare path, so this
-// builds one from the request instead of a hardcoded install path.
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
-$API = "{$isHttps}://{$host}{$appRoot}/app/api/plaintes/plaintes_api.php";
+require_once __DIR__ . '/../config/app_paths.php';
+$API = app_href('app/api/plaintes/plaintes_api.php');
 
 /* ---- Load initial saved items with CURL (reliable) ---- */
-$initial_url = $API . "?mode=initial&client_id={$client_id}&date={$date}";
+$initial_url = app_local_url('app/api/plaintes/plaintes_api.php') . "?mode=initial&client_id={$client_id}&date={$date}";
 
 $ch = curl_init($initial_url);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

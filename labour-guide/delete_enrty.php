@@ -1,19 +1,10 @@
 <?php
-// delete_entry.php
-require __DIR__ . '/../api_auth_guard.php';
-require __DIR__ . '/../link2.php';
-
-$id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
-
-try {
-  if ($id > 0) {
-    $db = (new Database())->connect();
-    $stmt = $db->prepare("DELETE FROM labour_care_entries WHERE id = :id");
-    $stmt->execute([':id' => $id]);
-    $_SESSION['flash'] = ['type'=>'success','msg'=>'Entry deleted.'];
-  }
-} catch (Throwable $e) {
-  $_SESSION['flash'] = ['type'=>'danger','msg'=>'Delete failed: '.$e->getMessage()];
-}
-
-header('Location: index.php');
+/* Retired 6 Oct 2026. This endpoint wrote `labour_care_entries` — a dead table from an earlier
+ * labour-guide design (0 rows, one row per patient, so it could never hold hourly
+ * observations). No page has called this file since before 25 Sep 2026; the labour record
+ * lives in `maternity`, `surveillance`, `gynecology` and `newborn_details`, written through
+ * app/api/maternity/*. The table itself is renamed to _legacy_labour_care_entries by migration 030. */
+http_response_code(410);
+header('Content-Type: application/json');
+echo json_encode(['status' => 'error', 'code' => 'gone',
+    'message' => 'Retired 6 Oct 2026 — `labour_care_entries` is not part of the maternity record']);

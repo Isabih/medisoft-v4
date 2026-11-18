@@ -9,7 +9,8 @@ $client_id = $_GET['client_id'] ?? null;
 $date = $_GET['date'] ?? date('Y-m-d');
 $service = $_GET['service'] ?? '';
 
-if (!$client_id || !$date || !$service) {
+/* 2 Nov 2026: these three go into a URL and into SQL further down - accept only what they should be */
+if (!is_string($client_id) || !ctype_digit($client_id) || !is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !is_string($service) || !ctype_digit($service)) {
 	die("Missing parameters.");
 }
 
@@ -123,7 +124,13 @@ if (!empty($billingDetails['tm'])) {
 }
 
 $balance = 0;
-if ($patient['categorie'] != 1) {
+// MUSA Percentage mode (Settings > Insurance Billing): the patient pays the configured
+// share of the insured total (0% for category 1), the insurer the rest.
+$musaBilling = $data['musaBilling'] ?? ['percentage_mode' => false, 'patient_share' => 0];
+if (!empty($musaBilling['percentage_mode'])) {
+	$tm_frw = round($tot_frw * ($musaBilling['patient_share'] / 100), 2);
+	$balance = $tot_frw - $tm_frw;
+} elseif ($patient['categorie'] != 1) {
 	$balance = $tot_frw - $tm_frw;
 } else {
 	$tm_frw = 0;

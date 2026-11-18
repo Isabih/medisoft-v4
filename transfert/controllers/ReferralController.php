@@ -4,6 +4,7 @@ require_once '../models/ReferralModel.php';
 require_once __DIR__ . '/../models/ReferralDiagnosticModel.php';
 require_once __DIR__ . '/../../app/models/plaintes/PlainteModel.php';
 require_once __DIR__ . '/../../config/hie_link.php';
+require_once __DIR__ . '/../config/receiving_services.php';
 
 class ReferralController
 {
@@ -23,6 +24,31 @@ class ReferralController
         |--------------------------------------------------------------------------
         */
 
+    $caregiverId = trim((string) ($_POST['caregiver_id'] ?? ''));
+    if ($caregiverId === '') {
+      // Hearts360 legacy field name
+      $caregiverId = trim((string) ($_POST['referring_health_care_provider'] ?? ''));
+    }
+
+    $clinicianTitle = trim((string) ($_POST['receiving_clinician_title'] ?? ''));
+    if ($clinicianTitle === '') {
+      $clinicianTitle = $this->normalizeClinicianTitleAlias($_POST['clinician_title'] ?? null);
+    }
+
+    $insuranceType = $this->normalizeInsuranceType(trim((string) ($_POST['insurance_type'] ?? '')));
+    $serviceType = $this->normalizeServiceType(trim((string) ($_POST['service_type'] ?? '')));
+
+    $visitDate = trim((string) ($_POST['visit_date'] ?? ''));
+    if ($visitDate === '') {
+      $referralDateRaw = trim((string) ($_POST['referral_date'] ?? ''));
+      if ($referralDateRaw !== '') {
+        $ts = strtotime($referralDateRaw);
+        if ($ts !== false) {
+          $visitDate = date('Y-m-d', $ts);
+        }
+      }
+    }
+
     $data = [
 
       'client_id'                   => trim($_POST['client_id'] ?? ''),
@@ -35,12 +61,13 @@ class ReferralController
       'departure_time'              => trim($_POST['departure_time'] ?? '') ?: null,
       'receiving_clinician_contact' => trim($_POST['receiving_clinician_contact'] ?? ''),
       'receiving_clinician_name'    => trim($_POST['receiving_clinician_name'] ?? ''),
-      'receiving_clinician_title'   => trim($_POST['receiving_clinician_title'] ?? '') ?: null,
-      'insurance_type'              => trim($_POST['insurance_type'] ?? ''),
-      'caregiver_id'                => trim($_POST['caregiver_id'] ?? '') ?: null,
+      'receiving_clinician_title'   => $clinicianTitle !== '' ? $clinicianTitle : null,
+      'insurance_type'              => $insuranceType,
+      'caregiver_id'                => $caregiverId !== '' ? $caregiverId : null,
       'caregiver_contact'           => trim($_POST['caregiver_contact'] ?? ''),
-      'service_type'                => trim($_POST['service_type'] ?? ''),
-      'visit_date'                  => trim($_POST['visit_date'] ?? ''),
+      'service_type'                => $serviceType,
+      'receiving_service'           => RhieReceivingServices::normalize($_POST['receiving_service'] ?? null),
+      'visit_date'                  => $visitDate,
       'rhie_transfer_type'          => trim($_POST['rhie_transfer_type'] ?? '') ?: '2',
       'transport_type'              => trim($_POST['transport_type'] ?? '') ?: null,
       'ambulance_source'            => trim($_POST['ambulance_source'] ?? '') ?: null,
@@ -97,6 +124,16 @@ class ReferralController
       exit;
     }
 
+    $rawReceivingService = trim((string) ($_POST['receiving_service'] ?? ''));
+    if ($rawReceivingService !== '' && !RhieReceivingServices::isAllowed($rawReceivingService)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => 'Receiving service must be chosen from the list.',
+        'errors' => ['Receiving service must be chosen from the list.'],
+      ]);
+      exit;
+    }
+
 
     /*
         |--------------------------------------------------------------------------
@@ -135,9 +172,17 @@ class ReferralController
 
     /*
         |--------------------------------------------------------------------------
-        | FORMAT DATETIME
+        | FORMAT DATETIME — keep referral calendar day aligned with visit_date
+        | (diagnosis/vitals/complaint are keyed by visit_date).
         |--------------------------------------------------------------------------
         */
+
+    $visitDay = date('Y-m-d', strtotime((string) $data['visit_date']));
+    $referralTs = strtotime((string) $data['referral_date']);
+    if ($visitDay !== '1970-01-01' && $referralTs !== false) {
+      // Preserve time-of-day from referral_date, but force the visit calendar day.
+      $data['referral_date'] = $visitDay . ' ' . date('H:i:s', $referralTs);
+    }
 
     $data['referral_date'] =
       date('Y-m-d H:i:s', strtotime($data['referral_date']));
@@ -165,19 +210,24 @@ class ReferralController
 
     $referralId = null;
     $diagWarning = null;
+    $wasUpdate = false;
 
     if (is_int($insert) && $insert > 0) {
       $referralId = $insert;
     } elseif (is_array($insert) && isset($insert['referral_id']) && (int) $insert['referral_id'] > 0) {
       $referralId = (int) $insert['referral_id'];
       $diagWarning = $insert['diag_warning'] ?? null;
+      $wasUpdate = !empty($insert['updated']);
     }
 
     if ($referralId !== null) {
       $response = [
         "status" => "success",
-        "message" => "Referral saved successfully",
+        "message" => $wasUpdate
+          ? "Referral updated successfully"
+          : "Referral saved successfully",
         "referral_id" => $referralId,
+        "updated" => $wasUpdate,
       ];
 
       if ($diagWarning) {
@@ -196,22 +246,28 @@ class ReferralController
             $facilityId,
             (int) $data['client_id'],
             $data['referral_date'],
-            $referralId
+            $referralId,
+            false,
+            $wasUpdate
           );
 
           $response['hie_upload'] = $hieResult;
 
           if (!empty($hieResult['success'])) {
-            $response['message'] = 'Referral saved and transfer sent to HIE.';
+            $response['message'] = $wasUpdate
+              ? 'Referral updated and transfer re-sent to HIE (receiving hospital sees latest).'
+              : 'Referral saved and transfer sent to HIE.';
           } elseif (!empty($hieResult['message'])) {
-            $response['message'] = 'Referral saved. ' . $hieResult['message'];
+            $response['message'] = ($wasUpdate ? 'Referral updated. ' : 'Referral saved. ')
+              . $hieResult['message'];
           }
         } catch (Throwable $e) {
           $response['hie_upload'] = [
             'success' => false,
             'message' => $e->getMessage(),
           ];
-          $response['message'] = 'Referral saved locally. HIE transfer will retry in background.';
+          $response['message'] = ($wasUpdate ? 'Referral updated locally. ' : 'Referral saved locally. ')
+            . 'HIE transfer will retry in background.';
         }
       }
 
@@ -327,6 +383,86 @@ class ReferralController
    * @param array<string, mixed> $data
    * @return list<string>
    */
+  /**
+   * Hearts360 historically posted Dr/Nurse; Medisoft expects 1–4.
+   */
+  private function normalizeClinicianTitleAlias(?string $raw): string
+  {
+    $raw = trim((string) $raw);
+    if ($raw === '') {
+      return '';
+    }
+    if (ctype_digit($raw)) {
+      return $raw;
+    }
+    $map = [
+      'dr' => '1',
+      'doctor' => '1',
+      'nurse' => '2',
+      'paramedic' => '3',
+      'other' => '4',
+    ];
+
+    return $map[strtolower($raw)] ?? '';
+  }
+
+  /**
+   * Hearts360 historically posted CBHI/RSSB strings; Medisoft expects 1–13.
+   */
+  private function normalizeInsuranceType(string $raw): string
+  {
+    if ($raw === '') {
+      return '';
+    }
+    if (ctype_digit($raw)) {
+      return $raw;
+    }
+    $map = [
+      'musa' => '1',
+      'cbhi' => '1',
+      'rssb' => '2',
+      'rama' => '2',
+      'prive' => '3',
+      'private' => '3',
+      'mmi' => '4',
+      'indigent' => '5',
+      'prime' => '6',
+      'ubf' => '7',
+      'eden care' => '8',
+      'eden_care' => '8',
+      'ur' => '9',
+      'sanlam' => '10',
+      'radiant' => '11',
+      'prisoner' => '12',
+      'save the children' => '13',
+    ];
+
+    return $map[strtolower($raw)] ?? $raw;
+  }
+
+  /**
+   * Hearts360 historically posted NCDs/OPD strings; Medisoft expects 1/2/3 care setting.
+   */
+  private function normalizeServiceType(string $raw): string
+  {
+    if ($raw === '') {
+      return '';
+    }
+    if (in_array($raw, ['1', '2', '3'], true)) {
+      return $raw;
+    }
+    $map = [
+      'inpatient' => '1',
+      'ipd' => '1',
+      'outpatient' => '2',
+      'opd' => '2',
+      'ncds' => '2',
+      'emergency' => '3',
+    ];
+
+    return $map[strtolower($raw)] ?? $raw;
+  }
+
   private function validateReferralData(array $data): array
   {
     $errors = [];

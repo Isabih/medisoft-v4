@@ -1,15 +1,5 @@
-// App root derived from this script's own URL (captured while it's still
-// the currently-executing script) instead of a hardcoded install path, so
-// requests below still resolve after the app is moved to a different
-// vhost/directory.
-const _followupAppRoot = (() => {
-  const src = document.currentScript && document.currentScript.src;
-  if (!src) return "";
-  const path = new URL(src).pathname;
-  const marker = "/anc/js/followup.js";
-  const idx = path.indexOf(marker);
-  return idx !== -1 ? path.substring(0, idx) : "";
-})();
+// Project root URL, resolved from this script's own location (anc/js/followup.js), so it works wherever Medisoft is installed.
+var ANC_FOLLOWUP_APP_ROOT = (document.currentScript && document.currentScript.src) ? new URL('../../', document.currentScript.src).href : '../';
 
 const visitType = document.getElementById("visit_type");
 const visitDiv = document.getElementById("visit_div");
@@ -58,7 +48,7 @@ function loadFollowups() {
   if (cid) filters.consultation_id = cid;
   ancList("anc_followup", filters, function (err, rows) {
     if (err) {
-      alert(err);
+      ancToast(err);
       return;
     }
     const $tb = $("#tbl-followups").empty();
@@ -95,7 +85,7 @@ function loadFollowups() {
       if (confirm("Delete this follow-up?")) {
         ancDelete("anc_followup", id, function (err) {
           if (err) {
-            alert(err);
+            ancToast(err);
             return;
           }
           loadFollowups();
@@ -115,7 +105,7 @@ function loadFollowups() {
 
 function editFollowupPackage(cid) {
   if (!cid) {
-    alert("No consultation id");
+    ancToast("No consultation id");
     return;
   }
   const pid = ancGetPatientId();
@@ -340,12 +330,12 @@ function bindFollowupPackage() {
     e.preventDefault();
     const pid = ancGetPatientId();
     if (!pid) {
-      alert("No patient.");
+      ancToast("No patient.");
       return;
     }
     const cid = ancGetConsultationId();
     if (!cid) {
-      alert("No active consultation set. Please set active visit.");
+      ancToast("No active consultation set. Please set active visit.");
       return;
     }
     const fd = Object.fromEntries(new FormData(this).entries());
@@ -459,7 +449,8 @@ function bindFollowupPackage() {
       "calcium",
       "mosquito_net",
     ].forEach((k) => {
-      pe[k] = fd["pe_" + k] || "";
+      // 7 Oct 2026: these columns are NOT NULL in anc_prevention_education — an untouched select must save "No", not fail the whole package
+      pe[k] = fd["pe_" + k] || "No";
     });
 
     // Health education checkboxes (1 if checked, 0 if not)
@@ -493,32 +484,42 @@ function bindFollowupPackage() {
       );
     saveFollowupPackage(fu, us, vt, lp, pe);
 
-    ancSave("anc_followup", fu, function (err) {
+    // 7 Oct 2026: after each table is written, its new id goes back into the package's hidden field,
+    // so a package that fails half-way (e.g. a NOT NULL column) can be re-saved without duplicating
+    // the rows already written — the retry updates them instead.
+    const $pkg = $("#form-followup-package");
+    const keep = (pk, resp) => { if (resp && resp.inserted) $pkg.find("[name=" + pk + "]").val(resp.inserted); };
+    ancSave("anc_followup", fu, function (err, r1) {
       if (err) {
-        alert("Failed to save Follow-up data: " + err);
+        ancToast("Failed to save Follow-up data: " + err);
         return;
       }
-      ancSave("anc_ultrasound", us, function (err2) {
+      keep("anc_followup_id", r1);
+      ancSave("anc_ultrasound", us, function (err2, r2) {
         if (err2) {
-          alert("Failed to save Ultrasound data: " + err2);
+          ancToast("Failed to save Ultrasound data: " + err2);
           return;
         }
-        ancSave("anc_vitals", vt, function (err3) {
+        keep("anc_ultrasound_id", r2);
+        ancSave("anc_vitals", vt, function (err3, r3) {
           if (err3) {
-            alert("Failed to save Vitals data: " + err3);
+            ancToast("Failed to save Vitals data: " + err3);
             return;
           }
-          ancSave("anc_lab_panel", lp, function (err4) {
+          keep("anc_vitals_id", r3);
+          ancSave("anc_lab_panel", lp, function (err4, r4) {
             if (err4) {
-              alert("Failed to save Lab Panel data: " + err4);
+              ancToast("Failed to save Lab Panel data: " + err4);
               return;
             }
-            ancSave("anc_prevention_education", pe, function (err5) {
+            keep("anc_lab_panel_id", r4);
+            ancSave("anc_prevention_education", pe, function (err5, r5) {
               if (err5) {
-                alert("Failed to save Prevention & Education data: " + err5);
+                ancToast("Failed to save Prevention & Education data: " + err5);
                 return;
               }
-              alert("Follow-up package saved successfully!");
+              keep("anc_prevention_education_id", r5);
+              ancToast("Follow-up package saved successfully!");
               hideFollowupPackage();
               loadFollowups();
             });
@@ -531,7 +532,7 @@ function bindFollowupPackage() {
 
 function showFollowupView(cid) {
   if (!cid) {
-    alert("No consultation id");
+    ancToast("No consultation id");
     return;
   }
   const pid = ancGetPatientId();
@@ -747,7 +748,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
       const period = monthNames[date.getMonth()] + '-' + date.getFullYear();
       
-      $.post(_followupAppRoot + '/anc/api/insert_order.php', {
+      $.post(ANC_FOLLOWUP_APP_ROOT + 'anc/api/insert_order.php', {
         client_id: pid,
         item: 37,
         type: 'soins',
@@ -765,7 +766,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       ultrasoundSection.style.display = "none";
       if (this.value === "No") {
-        $.post(_followupAppRoot + '/anc/api/delete_order.php', {
+        $.post(ANC_FOLLOWUP_APP_ROOT + 'anc/api/delete_order.php', {
           client_id: pid,
           item: 37,
           date: followupDate

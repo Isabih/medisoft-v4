@@ -61,7 +61,7 @@ try {
             ':to_facility_id' => $receiving_facility_id,
             ':priority' => $priority,
             ':status' => $status,
-            ':transfer_date' => $referral_date ? date('Y-m-d', strtotime($referral_date)) : date('Y-m-d'),
+            ':transfer_date' => $referral_date ? date('Y-m-d', strtotime($referral_date)) : clinical_date(),
             ':reason' => $referral_reason_id,
             ':referring_user_id' => $user_id
         ]);

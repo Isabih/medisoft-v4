@@ -29,6 +29,7 @@ require __DIR__ . '/../register/manage_adress.php';
                             <option>indigent</option>
                             <option>ALIGHT/UNHCR</option>
                             <option>prisoner</option>
+                            <option>GBV</option>
                         </select>
                         <div class="invalid-feedback">Insurance is required.</div>
                     </div>
@@ -295,6 +296,16 @@ require __DIR__ . '/../register/manage_adress.php';
             </div>
             <div id="patientSearchResultsColumn" class="col-md-6 bg-light p-4 border rounded">
                 <div class="row" id="results"></div>
+
+                <!-- Citizen photo under results (after member / UPID / NID lookup) -->
+                <div id="citizenPhotoWrap" class="d-none mt-3 text-center">
+                    <div class="d-inline-block p-3 border rounded bg-white shadow-sm">
+                        <img id="citizenPhoto" alt="Citizen photo"
+                             class="rounded border"
+                             style="width: 220px; height: 280px; object-fit: cover; background: #eee; display: block;">
+                        <div class="small text-muted mt-2">Citizen photo (National ID Registry)</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

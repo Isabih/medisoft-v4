@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../config/app_paths.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <?php
@@ -174,10 +175,10 @@ $date_opd   = $date;
                                 FROM internal_transfers it
                                 LEFT JOIN services s ON it.from_service_id = s.id
                                 LEFT JOIN services t ON it.to_service_id = t.id
-                                WHERE it.client_id = ?
-                                ORDER BY it.created_at DESC LIMIT 1";
+                                WHERE it.client_id = ? AND it.transfer_date = ? AND it.to_service_id = ?
+                                ORDER BY it.created_at DESC, it.id DESC LIMIT 1";   // this visit's transfer to this service (2 Nov 2026)
                             $stmt = $pdo->prepare($transfer_query);
-                            $stmt->execute([$code]);
+                            $stmt->execute([$code, $date, (int) $service]);
                             $transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
 
                             if ($transfer_row) {
@@ -337,7 +338,6 @@ $date_opd   = $date;
                     <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="hz-btn"><i class="far fa-id-card"></i> Fiche du Patient</a>
                     <a href="../anc_report.php" target="_blank" class="hz-btn"><i class="far fa-chart-bar"></i> ANC Report</a>
                     <button type="button" class="hz-btn" data-bs-toggle="modal" data-bs-target="#drsNoteModal"><i class="far fa-sticky-note"></i> Dr's Note</button>
-                    <button type="button" class="hz-btn hz-btn-warning" onclick="openInternalOrientation()"><i class="fas fa-random"></i> Internal Orientation</button>
 
                     <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
                         <input type="hidden" name="client_id" value="<?= $code ?>">
@@ -365,6 +365,7 @@ $date_opd   = $date;
                             const clientId = '<?= $code ?>';
                             if (!clientId) { hzXferMsg('Please select a patient first.', 'err'); return; }
                             hzXferMsg('');
+                            var hzXm = document.getElementById('internalOrientationModal'); if (hzXm && hzXm.parentNode !== document.body) document.body.appendChild(hzXm);   // 6 Nov 2026: above the backdrop (see care/js/host-orientation.js)
                             $('#internalOrientationModal').modal('show');
                         }
                         function hzXferMsg(text, kind) {
@@ -549,7 +550,7 @@ $date_opd   = $date;
                         style="background:#E63946;color:#fff;border:0;border-radius:6px;font-size:13px;font-weight:700;padding:7px 16px;cursor:pointer;margin-left:auto;">&#10005;&nbsp; Close</button>
                 </div>
                 <div class="modal-body p-0" style="height:calc(100% - 46px);">
-                    <iframe id="ancWorklistFrame" data-src="<?= htmlspecialchars(rtrim(BASE_URL, '/'), ENT_QUOTES) ?>/anc_worklist/" title="ANC Worklists"
+                    <iframe id="ancWorklistFrame" data-src="<?= app_href('anc_worklist/') ?>" title="ANC Worklists"
                         style="width:100%;height:100%;border:0;display:block;"></iframe>
                 </div>
             </div>

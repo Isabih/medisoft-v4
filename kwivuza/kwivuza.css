@@ -206,3 +206,25 @@ table {
 .displayz.active .clonee:after {
   display: block;
 }
+
+/* 11 Nov 2026: the action buttons of the reception table (voucher, save, FICHE, RSSB DATA) in one tidy, centred row of
+   equal-height controls. The cell is the one that holds the voucher box or the Next button. */
+td:has(> #voucher), td:has(> button.print) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px;
+}
+td:has(> #voucher) #voucher { height: 38px; width: 96px; margin: 0; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: none; text-align: center; }
+td:has(> #voucher) > button:not(.print) { height: 38px; width: 44px; margin: 0; border: 0; border-radius: 8px; background: #0099dd; color: #fff; }
+td:has(> button.print) > button.print { height: 38px; width: auto; min-width: 112px; margin: 0; padding: 0 16px; border: 0; border-radius: 8px; background: #1B3B6F; color: #fff; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+td:has(> button.print) > button.print:hover { background: #122C56; }
+td:has(> button.print) > button.print a { color: #fff; text-decoration: none; }
+td:has(> button.print) > iframe { height: 38px; width: 64px; margin: 0; border-radius: 8px; flex: 0 0 auto; }
+td:has(> #voucher) > br, td:has(> button.print) > br { display: none; }
+
+/* Reset button (Voucher From RSSB row): same family as the row above -- rounded, 38 px, outlined, turns red on hover */
+div:has(> form > input[name="reset_rssb_code"]) { align-items: center; gap: 10px; }
+div:has(> form > input[name="reset_rssb_code"]) > form { margin: 0 !important; }
+input[name="reset_rssb_code"] {
+  height: 38px; padding: 0 18px !important; border: 1px solid #dc3545; border-radius: 8px;
+  background: #fff; color: #dc3545; font-weight: 600; cursor: pointer; transition: background .15s, color .15s;
+}
+input[name="reset_rssb_code"]:hover { background: #dc3545; color: #fff; }

@@ -110,10 +110,10 @@ $service_name = htmlspecialchars($client['service']);
                                     $transfer_query = "SELECT it.transfer_reason, s.service as from_service 
 												FROM internal_transfers it 
 												LEFT JOIN services s ON it.from_service_id = s.id 
-												WHERE it.client_id = ?  
-												ORDER BY it.created_at DESC LIMIT 1";
+												WHERE it.client_id = ? AND it.transfer_date = ? AND it.to_service_id = ?
+												ORDER BY it.created_at DESC, it.id DESC LIMIT 1";   // this visit's transfer to this service (2 Nov 2026)
                                     $stmt = $pdo->prepare($transfer_query);
-                                    $stmt->execute([$code]);
+                                    $stmt->execute([$code, $date, (int) $service]);
                                     $transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
 
                                     if ($transfer_row) {
@@ -284,8 +284,6 @@ $service_name = htmlspecialchars($client['service']);
                                 <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
                                     data-bs-target="#drsNoteModal">Dr's Note</button>
                                 <button class="btn btn-info position-relative m-2">Edit</button>
-                                <button class="btn btn-warning position-relative m-2"
-                                    onclick="openInternalOrientation()">Internal Orientation</button>
                                 <form action="../app/views/complete_token.php" method="post">
                                     <input type="hidden" name="client_id" value="<?= $code ?>">
                                     <input type="hidden" name="date" value="<?= $date ?>">
@@ -322,6 +320,16 @@ $service_name = htmlspecialchars($client['service']);
                                 <div class="border border-danger mt-5 shadow rounded">
                                     <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                                 </div>
+                                <?php
+                                    /* Cash / Irembo payment (rules in app/api/pay_visit.php). Read from the URL: the partials above overwrite $code and $service. */
+                                    $hzpClient = (int) ($_GET['client_id'] ?? 0);
+                                    $hzpDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_GET['date'] ?? '')) ? $_GET['date'] : date('Y-m-d');
+                                    $hzpService = (int) ($_GET['service'] ?? 0);
+                                    if ($hzpClient > 0 && $hzpService > 0): ?>
+                                    <link rel="stylesheet" href="../care/css/pay-panel.css?v=<?= @filemtime(__DIR__ . '/../care/css/pay-panel.css') ?: 1 ?>">
+                                    <div id="hzPayPanel" class="hzp" data-client="<?= $hzpClient ?>" data-date="<?= htmlspecialchars($hzpDate) ?>" data-service="<?= $hzpService ?>" data-api="../app/api/"></div>
+                                    <script src="../care/js/pay-panel.js?v=<?= @filemtime(__DIR__ . '/../care/js/pay-panel.js') ?: 1 ?>"></script>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -342,6 +350,7 @@ function openInternalOrientation() {
         alert('Please select a patient first.');
         return;
     }
+    var hzXm = document.getElementById('internalOrientationModal'); if (hzXm && hzXm.parentNode !== document.body) document.body.appendChild(hzXm);   // 6 Nov 2026: above the backdrop (see care/js/host-orientation.js)
     $('#internalOrientationModal').modal('show');
 }
 
@@ -378,4 +387,4 @@ function submitTransferReason() {
 }
 </script>
 
-</html>
+</html>

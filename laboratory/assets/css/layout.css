@@ -138,3 +138,30 @@ body.sidebar-collapsed .sidebar .nav-item { justify-content: center; padding: 10
   .content { padding: 16px; }
   .grid-3 { grid-template-columns: 1fr; }
 }
+
+/* ===== Navy topbar (matches the HEARTS shell / Applications launcher) ===== */
+.topbar {
+  background: var(--navy, #1B3B6F);
+  border-bottom: 1px solid var(--navy-dark, #122C56);
+}
+.topbar .logo img { background: #fff; border-radius: 7px; padding: 3px 7px; box-sizing: content-box; }
+.topbar .logo-divider { background: rgba(255,255,255,.22); }
+.topbar .crumbs { color: rgba(255,255,255,.68); }
+.topbar .crumbs strong { color: #fff; }
+.topbar .icon-btn,
+.topbar .icon-btn.round,
+.topbar .btn:not(.btn-primary) {
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); color: #fff;
+}
+.topbar .icon-btn:hover,
+.topbar .icon-btn.round:hover,
+.topbar .btn:not(.btn-primary):hover { background: rgba(255,255,255,.24); color: #fff; }
+.topbar .ctx-chip { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.16); color: #fff; }
+.topbar .ctx-chip .h-icon { color: rgba(255,255,255,.8); }
+.topbar .lang-switch { background: rgba(255,255,255,.12); }
+.topbar .lang-switch button { color: rgba(255,255,255,.75); }
+.topbar .lang-switch button.active { background: #fff; color: var(--navy, #1B3B6F); }
+.topbar .user-chip { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); }
+.topbar .user-chip .name { color: #fff; }
+.topbar .user-chip .role { color: rgba(255,255,255,.68); }
+.topbar .logo-fallback { color: #fff; }

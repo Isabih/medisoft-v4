@@ -30,6 +30,8 @@ $comment_value = $input['comment_value'] ?? null;
 
 // Next consultation
 $next_consultation = $input['next_consultation'] ?? null;
+if ($next_consultation !== null && trim((string) $next_consultation) === '') $next_consultation = '';   // keep the 'set' branch, store NULL below
+$next_consultation_param = ($next_consultation === '' ) ? null : $next_consultation;   // 6 Oct 2026: a cleared date is NULL, not '' (MySQL strict refused '')
 
 try {
     $db = (new Database())->connect();
@@ -57,7 +59,7 @@ try {
                 WHERE id = :id
             ");
             $stmt->execute([
-                ':next_consultation' => $next_consultation,
+                ':next_consultation' => $next_consultation_param,
                 ':user_id' => $user_id,
                 ':id' => $existingNextId
             ]);
@@ -72,7 +74,7 @@ try {
                 ':section' => $section_next,
                 ':complaint' => $complaint_next,
                 ':row_index' => $row_index_next,
-                ':next_consultation' => $next_consultation,
+                ':next_consultation' => $next_consultation_param,
                 ':user_id' => $user_id
             ]);
         }

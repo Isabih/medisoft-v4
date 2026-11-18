@@ -84,16 +84,33 @@ async function fetchServices() {
   }
 }
 
-// ✅ Fetch patients by search query
-let patientSearchRequest = 0;
+/* -----------------------------------------------------------------------------
+ * Pagination (11 Oct 2026). The two search APIs already page on the server
+ * (?page=&limit=, answer { data, pagination: { current_page, limit, total_records,
+ * total_pages } }) but the page never sent them, so only the first 30 patients
+ * could ever be reached. The list now sends the page and the page size, and a
+ * pager under the table (#patientsPager) drives it:
+ *   mode 'any'  - the name / NIDA / UPID box (get_client_by_any.php, newest first)
+ *   mode 'code' - the CODE box (get_client_by_client_id.php, code prefix)
+ * fetchPatients() with no argument reloads the CURRENT query and page (used after an
+ * update), a typed query goes back to page 1. Only the newest request may draw
+ * (typing fast can no longer let a slow old answer overwrite a newer one).
+ * ---------------------------------------------------------------------------*/
+const PATIENT_PAGE_SIZES = [10, 20, 30, 50, 100];
+const PATIENT_PAGE_KEY = "medisoft.reception.patientPageSize";
+const patientList = { mode: "any", query: "", page: 1, size: 20, seq: 0, pages: 1, total: 0 };
+try {
+  const saved = parseInt(window.localStorage.getItem(PATIENT_PAGE_KEY), 10);
+  if (PATIENT_PAGE_SIZES.includes(saved)) patientList.size = saved;
+} catch (e) { /* storage blocked: keep the default */ }
 
-async function fetchPatients(query = "") {
-  const requestId = ++patientSearchRequest;
-
+async function loadPatientPage() {
+  const mine = ++patientList.seq;
+  const q = encodeURIComponent(patientList.query);
+  const url = patientList.mode === "code"
+    ? base_url + `app/api/get_client_by_client_id.php?code=${q}&page=${patientList.page}&limit=${patientList.size}`
+    : base_url + `app/api/get_client_by_any.php?any=${q}&page=${patientList.page}&limit=${patientList.size}`;
   try {
-    const url = base_url + "app/api/get_client_by_any.php?any=" +
-      encodeURIComponent(query);
-
     const response = await fetch(url, {
       credentials: "same-origin",
       cache: "no-store"
@@ -102,20 +119,28 @@ async function fetchPatients(query = "") {
     if (!response.ok) {
       throw new Error("Patient API HTTP " + response.status);
     }
-
     const data = await response.json();
-
-    if (requestId !== patientSearchRequest) return;
-
+    if (mine !== patientList.seq) return;               // a newer request is on its way
     if (data?.status === "success" && Array.isArray(data.data)) {
+      const pg = data.pagination || {};
+      patientList.total = parseInt(pg.total_records, 10) || data.data.length;
+      patientList.pages = Math.max(1, parseInt(pg.total_pages, 10) || 1);
+      if (patientList.page > patientList.pages) {         // e.g. the list got shorter: go to the last page
+        patientList.page = patientList.pages;
+        return loadPatientPage();
+      }
       displayPatients(data.data);
+      renderPatientPager(data.data.length);
     } else {
+      patientList.total = 0;
+      patientList.pages = 1;
+      patientList.page = 1;
       showNoPatientsMessage();
+      renderPatientPager(0);
     }
   } catch (error) {
-    if (requestId !== patientSearchRequest) return;
+    if (mine !== patientList.seq) return;
 
-    console.error("Error fetching patients:", error);
     const tbody = document.getElementById("patientsTableBody");
 
     if (tbody) {
@@ -123,47 +148,106 @@ async function fetchPatients(query = "") {
         '<tr><td colspan="11" class="text-danger text-center">' +
         'Unable to load patients. Please retry.</td></tr>';
     }
+
+    renderPatientPager(0);
   }
+}
+
+// ✅ Fetch patients by search query (no argument = reload the current query and page)
+function fetchPatients(query) {
+  if (query !== undefined) {
+    patientList.mode = "any";
+    patientList.query = String(query);
+    patientList.page = 1;
+  }
+  return loadPatientPage();
+}
+
+// ✅ Fetch patients by ID (CODE box); an empty box goes back to the normal list
+function fetchPatientsCode(query = "") {
+  const q = String(query).trim();
+  if (q === "") {
+    const any = document.getElementById("searchInput");
+    return fetchPatients(any ? any.value.trim() : "");
+  }
+  patientList.mode = "code";
+  patientList.query = q;
+  patientList.page = 1;
+  return loadPatientPage();
 }
 
 // ✅ Display message when no patients are found
 function showNoPatientsMessage() {
   document.getElementById("patientsTableBody").innerHTML = `
     <tr>
-      <td colspan="10" class="text-danger text-center">
+      <td colspan="11" class="text-danger text-center">
         <span class="py-2 px-4">Click the + ADD New Patient button on your right</span>
       </td>
     </tr>
   `;
 }
 
-// ✅ Fetch patients by ID
-async function fetchPatientsCode(query = "") {
-  try {
-    const response = await fetch(
-      base_url + `app/api/get_client_by_client_id.php?code=${query}`
-    );
-    const data = await response.json();
-    if (data.status === "success") {
-      displayPatients(data.data);
-    } else {
-      showNoPatientsMessage();
-    }
-  } catch (error) {
-    console.error("Error fetching patients:", error);
-  }
+/** The page numbers to show: 1 … (p-1) p (p+1) … last, with no gaps of a single page. */
+function patientPageNumbers(page, pages) {
+  const set = new Set([1, pages, page - 1, page, page + 1]);
+  if (page <= 3) { set.add(2); set.add(3); }
+  if (page >= pages - 2) { set.add(pages - 1); set.add(pages - 2); }
+  const nums = [...set].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const out = [];
+  nums.forEach((n, i) => {
+    if (i && n - nums[i - 1] === 2) out.push(n - 1);       // a single missing page: show it, not "…"
+    else if (i && n - nums[i - 1] > 2) out.push("…");
+    out.push(n);
+  });
+  return out;
 }
 
-// ✅ Display message when no patients are found
-function showNoPatientsMessage() {
-  document.getElementById("patientsTableBody").innerHTML = `
-    <tr>
-      <td colspan="10" class="text-danger text-center">
-        <span class="py-2 px-4">Click the + ADD New Patient button on your right</span>
-      </td>
-    </tr>
-  `;
+function renderPatientPager(shown) {
+  const box = document.getElementById("patientsPager");
+  if (!box) return;
+  const { page, pages, size, total } = patientList;
+  if (!shown || !total) { box.hidden = true; box.innerHTML = ""; return; }
+  const from = (page - 1) * size + 1, to = from + shown - 1;
+  const btn = (label, target, extra = "", aria = "") =>
+    `<button type="button" class="hz-pg-btn${extra}" data-pg="${target}"${aria ? ` aria-label="${aria}"` : ""}${extra.includes("is-off") ? " disabled" : ""}>${label}</button>`;
+  const nums = patientPageNumbers(page, pages).map((n) =>
+    n === "…" ? `<span class="hz-pg-gap">…</span>` : btn(n, n, n === page ? " is-on" : "", `Page ${n}`)).join("");
+  box.innerHTML = `
+    <div class="hz-pg-info">Showing <b>${from.toLocaleString()}–${to.toLocaleString()}</b> of <b>${total.toLocaleString()}</b></div>
+    <div class="hz-pg-nav" role="navigation" aria-label="Patient list pages">
+      ${btn("&laquo;", 1, page === 1 ? " is-off" : "", "First page")}
+      ${btn("&lsaquo;", page - 1, page === 1 ? " is-off" : "", "Previous page")}
+      ${nums}
+      ${btn("&rsaquo;", page + 1, page === pages ? " is-off" : "", "Next page")}
+      ${btn("&raquo;", pages, page === pages ? " is-off" : "", "Last page")}
+    </div>
+    <label class="hz-pg-size">Rows
+      <select id="patientsPageSize" aria-label="Rows per page">
+        ${PATIENT_PAGE_SIZES.map((n) => `<option value="${n}"${n === size ? " selected" : ""}>${n}</option>`).join("")}
+      </select>
+    </label>`;
+  box.hidden = false;
 }
+
+document.addEventListener("click", function (ev) {
+  const b = ev.target.closest && ev.target.closest("#patientsPager [data-pg]");
+  if (!b || b.disabled) return;
+  const target = parseInt(b.dataset.pg, 10);
+  if (!target || target === patientList.page) return;
+  patientList.page = Math.min(Math.max(1, target), patientList.pages);
+  loadPatientPage();
+  const table = document.getElementById("patientsTableBody");
+  if (table && table.scrollIntoView) table.closest(".table-responsive")?.scrollIntoView({ block: "start", behavior: "smooth" });
+});
+document.addEventListener("change", function (ev) {
+  if (!ev.target || ev.target.id !== "patientsPageSize") return;
+  const n = parseInt(ev.target.value, 10);
+  if (!PATIENT_PAGE_SIZES.includes(n)) return;
+  patientList.size = n;
+  patientList.page = 1;
+  try { window.localStorage.setItem(PATIENT_PAGE_KEY, String(n)); } catch (e) { /* not remembered */ }
+  loadPatientPage();
+});
 
 /* -----------------------------------------------------------------------------
  * ADDED: services that should never be offered from this reception list.

@@ -104,7 +104,7 @@ function renderRapid168(rows) {
 function loadMaternityExams(patientId, date = "") {
     if (!patientId) return;
 
-    const url = base_url + "app/api/maternity/maternity_exams.php?patient_id=" +
+    const url = base_url + "../app/api/maternity/maternity_exams.php?patient_id=" +
         patientId + (date ? "&date=" + date : "");
 
     fetch(url)

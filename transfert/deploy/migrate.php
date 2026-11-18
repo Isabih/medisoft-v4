@@ -9,6 +9,7 @@
        db/migrations/2026_09_02_referral_recorded_by.sql
        db/migrations/2026_09_02_users_rhie_profile.sql
        db/migrations/2026_09_06_rhie_transfer_sync_tracking.sql
+       db/migrations/2026_10_30_referral_receiving_service.sql
    Every one of them is idempotent (information_schema checks, CREATE TABLE IF
    NOT EXISTS), so running all of them again is safe - that is what the guide
    says to do after a partial failure.
@@ -82,8 +83,11 @@ try {
     $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $dbh->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);   /* text protocol: PREPARE / EXECUTE / SET @x run as written */
 
-    $files = glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [];
-    sort($files);   /* 09_01 < 09_02_referral_hie < 09_02_referral_recorded < 09_02_users < 09_06 - the guide's order */
+    $files = array_merge(
+        glob($ROOT . '/db/migrations/2026_09_*.sql') ?: [],
+        glob($ROOT . '/db/migrations/2026_10_30_referral_receiving_service.sql') ?: []
+    );
+    sort($files);   /* September set, then 2026_10_30 receiving service */
     if (!$files) { throw new RuntimeException('no migration files in db/migrations/'); }
 
     /* ---- backup of the tables whose data changes ---- */

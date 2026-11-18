@@ -34,6 +34,14 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
     data-bs-target="#referralModal">
     <?= substr('REFERENCE', 0, 8); ?>
 </button>
+        <!-- Internal transfer (6 Nov 2026): moved here from the page's action bar. Like REFERENCE it is a tab that
+             opens a dialog instead of a pane: the same shared dialog as before (care/sections/orientation-modal.php,
+             openInternalOrientation() in care/js/host-orientation.js): service list + reason. The script below
+             removes the tab on a page that has no such dialog (PCIME red / yellow). -->
+        <button type="button" class="nav-link border border-info mr-1" id="nav-internal-tab"
+            data-bs-target="#internalOrientationModal"
+            onclick="if (typeof openInternalOrientation === 'function') openInternalOrientation();"
+            title="Send this patient to another service in the facility"><?= substr('INTERNAL TRANSFER', 0, 8); ?></button>
         <button class="nav-link border border-info mr-1" id="nav-sec-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-sec-diag" type="button" role="tab" aria-controls="nav-sec-diag"
             aria-selected="false"><?= substr('2nd DIAG  FOUNDATION', 0, 10) . "...."; ?></button>
@@ -41,6 +49,12 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
     </div>
 
 </nav>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var b = document.getElementById('nav-internal-tab');
+        if (b && !document.getElementById('internalOrientationModal')) b.remove();
+    });
+</script>
 <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
     style="height: 320px; background:#daf0f0;">
     <div class="tab-pane show active fade mx-1 my-2" id="nav-vital-sign" role="tabpanel"
@@ -265,7 +279,10 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             <input type="hidden" name="item" id="consult_id" readonly>
             <input type="hidden" name="type" value="consultation" readonly>
             <input type="hidden" name="unityp" id="price" readonly>
-            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <?php /* 6 Oct 2026: the seven order forms used to echo $_GET['service'] raw; with no ?service= in the URL
+                     PHP 8 printed its warning INTO the value, which was then posted as the service of the order.
+                     The including page's $service is the authoritative one (maternity defaults it to 5). */ ?>
+            <input type="hidden" name="service" value="<?= htmlspecialchars((string) ($service ?? ($_GET['service'] ?? ''))) ?>">
             <input type="hidden" name="period" value="<?php echo $period; ?>">
             <input type="hidden" name="date" value="<?= $date ?>">
             <input type="hidden" name="status" value="finished" readonly>
@@ -301,7 +318,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                     <input type="hidden" name="item" id="act_id">
                     <input type="hidden" name="type" value="laboratoire">
                     <input type="hidden" name="unityp" id="priceExam">
-                    <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+                    <input type="hidden" name="service" value="<?= htmlspecialchars((string) ($service ?? ($_GET['service'] ?? ''))) ?>">
                     <input type="hidden" name="period" value="<?= $period ?>">
                     <input type="hidden" name="date" value="<?= $date ?>">
                     <input type="hidden" name="status" value="finished">
@@ -340,7 +357,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                     <input type="hidden" name="item" id="rapid_act_id">
                     <input type="hidden" name="type" value="laboratoire">
                     <input type="hidden" name="unityp" id="priceRapidExam">
-                    <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+                    <input type="hidden" name="service" value="<?= htmlspecialchars((string) ($service ?? ($_GET['service'] ?? ''))) ?>">
                     <input type="hidden" name="period" value="<?= $period ?>">
                     <input type="hidden" name="date" value="<?= $date ?>">
                     <input type="hidden" name="status" value="finished">
@@ -386,6 +403,8 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
                 displayDiagnosticForm($code, $date, $service);
             elseif ($service == 15 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date, $service);
+            elseif (in_array((int) $service, [19, 20], true) && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
+                displayDiagnosticForm($code, $date, $service);
             elseif ($service == 18 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date, 'patient_id')):
                 displayDiagnosticForm($code, $date, $service);
             ?>
@@ -415,12 +434,15 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             </div>
             <div id="searchResultsDrugs" class="searchResultsDrugs-box list-group col-5 ml-1 "></div>
             <input type="hidden" name="client_id" id="code" value="<?= $code ?>">
-            <input type="hidden" name="encount_id" value="<?= $encount_id ?>">
+            <?php /* 28 Sep 2026: $encount_id was never defined on this page, so the PHP warning text
+                     itself was being stored in encounters.encount_id on every medication order.
+                     Empty until the RHIE pipeline supplies a visit encounter id. */ ?>
+            <input type="hidden" name="encount_id" value="<?= htmlspecialchars((string) ($encount_id ?? '')) ?>">
             <input type="hidden" name="item" id="drug_id" readonly>
             <input type="hidden" name="type" value="med" readonly>
             <input type="hidden" name="type-encounter" value="medication" readonly>
             <input type="hidden" name="unityp" id="pricedrug" readonly>
-            <input type="hidden" name="service" id="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="service" id="service" value="<?= htmlspecialchars((string) ($service ?? ($_GET['service'] ?? ''))) ?>">
             <input type="hidden" name="period" value="<?php echo $period; ?>">
             <input type="hidden" name="date" id="date" value="<?= $date ?>">
             <input type="hidden" name="upid" value="<?= $upid ?>">
@@ -449,7 +471,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             <input type="hidden" name="item" id="consum_id" readonly>
             <input type="hidden" name="type" value="consommable" readonly>
             <input type="hidden" name="unityp" id="priceConsum" readonly>
-            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="service" value="<?= htmlspecialchars((string) ($service ?? ($_GET['service'] ?? ''))) ?>">
             <input type="hidden" name="period" value="<?php echo $period; ?>">
             <input type="hidden" name="date" value="<?= $date ?>">
             <input type="hidden" name="status" value="finished" readonly>
@@ -475,7 +497,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             <input type="hidden" name="item" id="act_med_id" readonly>
             <input type="hidden" name="type" value="soins" readonly>
             <input type="hidden" name="unityp" id="priceActs" readonly>
-            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="service" value="<?= htmlspecialchars((string) ($service ?? ($_GET['service'] ?? ''))) ?>">
             <input type="hidden" name="period" value="<?php echo $period; ?>">
             <input type="hidden" name="date" value="<?= $date ?>">
             <input type="hidden" name="status" value="finished" readonly>
@@ -513,7 +535,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             <input type="hidden" name="item" id="act_hosp_id" readonly>
             <input type="hidden" name="type" value="hospitalisation" readonly>
             <input type="hidden" name="unityp" id="priceHosp" readonly>
-            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="service" value="<?= htmlspecialchars((string) ($service ?? ($_GET['service'] ?? ''))) ?>">
             <input type="hidden" name="period" value="<?php echo $period; ?>">
             <input type="hidden" name="date" value="<?= $date ?>">
             <input type="hidden" name="status" value="finished" readonly>

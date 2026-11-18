@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../config/app_paths.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <?php
@@ -119,10 +120,10 @@ $date_opd   = $date;
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/accordion.css">
     <link rel="stylesheet" href="../css/consultation.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- v114 2026-09-25: adds the .hz-acctmodal-* popup classes - the user badge now opens My Account in a modal (care/js/account-modal.js) instead of navigating away -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=132"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <!-- ANC forms' stylesheet, versioned here so a bump is made in one place
          (the ANC sections also link it; same file, later link wins) -->
-    <link rel="stylesheet" href="../anc/assets/css/anc.css?v=11">
+    <link rel="stylesheet" href="../anc/assets/css/anc.css?v=12">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="../transfert/js/referral.js"></script>
@@ -165,31 +166,8 @@ $date_opd   = $date;
                     require_once __DIR__ . '/sections/patient.php';
                     $date_opd = $date;
 
-                    // Transfer info (internal orientation) - unchanged query
-                    if (!empty($code)) {
-                        $db = new Database();
-                        $pdo = $db->connect();
-                        if ($pdo) {
-                            $transfer_query = "SELECT it.transfer_reason, s.service as from_service_name, t.service as to_service_name
-                                FROM internal_transfers it
-                                LEFT JOIN services s ON it.from_service_id = s.id
-                                LEFT JOIN services t ON it.to_service_id = t.id
-                                WHERE it.client_id = ?
-                                ORDER BY it.created_at DESC LIMIT 1";
-                            $stmt = $pdo->prepare($transfer_query);
-                            $stmt->execute([$code]);
-                            $transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-                            if ($transfer_row) {
-                                echo '<div class="hz-patient-alert">';
-                                echo '<strong>Transfer information:</strong> ';
-                                echo 'From: ' . htmlspecialchars($transfer_row['from_service_name'] ?? 'Unknown');
-                                echo ' &rarr; To: ' . htmlspecialchars($transfer_row['to_service_name'] ?? 'Unknown');
-                                echo ' &middot; Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
-                                echo '</div>';
-                            }
-                        }
-                    }
+                    // Transfer info (internal orientation): shared read-only banner (care/sections/transfer-banner.php)
+                    require __DIR__ . '/../care/sections/transfer-banner.php';
                     ?>
                 </div>
 
@@ -265,47 +243,8 @@ $date_opd   = $date;
                 </div>
                 <?php require_once __DIR__ . '/../app/rhie/history_popup.php'; ?>
 
-                <!-- Internal Orientation Modal -->
-                <div class="modal fade" id="internalOrientationModal" tabindex="-1"
-                    aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation - Transfer Patient</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <?php
-                                require_once __DIR__ . '/../link2.php';
-                                $database = new Database();
-                                $pdo = $database->connect();
-                                ?>
-                                <form id="transferReasonForm">
-                                    <div class="mb-3">
-                                        <label for="toServiceSelect" class="form-label">Service to Transfer To:</label>
-                                        <select name="to_service" id="toServiceSelect" class="form-control" required>
-                                            <option value="">Select Service</option>
-                                            <?php
-                                            $stmt = $pdo->query("SELECT id, service FROM services WHERE id NOT IN (12,16,17) ORDER BY service ASC");
-                                            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                                                echo '<option value="' . $row['id'] . '">' . htmlspecialchars($row['service']) . '</option>';
-                                            }
-                                            ?>
-                                        </select>
-                                        <label for="transferReason" class="form-label">Transfer Reason:</label>
-                                        <textarea class="form-control" id="transferReason" name="reason" rows="4"
-                                            placeholder="Enter reason for internal orientation..." required></textarea>
-                                    </div>
-                                </form>
-                                <div class="hz-wl-dlg-msg" id="hzXferMsg" hidden></div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="button" class="btn btn-primary" id="hzXferGo" onclick="submitTransferReason()">Submit Transfer</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <!-- Internal Orientation: shared dialog (care/sections/orientation-modal.php) -->
+                <?php require __DIR__ . '/../care/sections/orientation-modal.php'; ?>
 
                 <?php if (empty($code)): ?>
                 <div class="hz-patient-alert"><strong>No patient selected.</strong>
@@ -361,35 +300,9 @@ $date_opd   = $date;
                         }
                         function turnGreen(form) { /* colour changes only after the server redirect */ }
 
-                        function openInternalOrientation() {
-                            const clientId = '<?= $code ?>';
-                            if (!clientId) { hzXferMsg('Please select a patient first.', 'err'); return; }
-                            hzXferMsg('');
-                            $('#internalOrientationModal').modal('show');
-                        }
-                        function hzXferMsg(text, kind) {
-                            var m = document.getElementById('hzXferMsg'); if (!m) return;
-                            m.hidden = !text; m.textContent = text || '';
-                            m.className = 'hz-wl-dlg-msg' + (kind ? ' is-' + kind : '');
-                        }
-                        function submitTransferReason() {
-                            const reason = document.getElementById('transferReason').value.trim();
-                            const to = document.getElementById('toServiceSelect').value;
-                            if (!to) { hzXferMsg('Choose the service to send this patient to.', 'err'); return; }
-                            if (!reason) { hzXferMsg('A reason is required for every transfer.', 'err'); return; }
-                            const data = {
-                                client_id: '<?= $code ?>', from_service_id: '<?= $service ?>',
-                                to_service_id: to, transfer_date: '<?= $date ?>', reason: reason
-                            };
-                            var go = document.getElementById('hzXferGo'); go.disabled = true;
-                            $.post(base_url + '../APIs/opd/internal_transfer.php', data)
-                                .done(function (response) {
-                                    if (response.status === 'success') { $('#internalOrientationModal').modal('hide'); location.reload(); }
-                                    else { go.disabled = false; hzXferMsg('Transfer NOT done: ' + (response.message || 'the server refused it.'), 'err'); }
-                                })
-                                .fail(function () { go.disabled = false; hzXferMsg('Transfer NOT done: the server could not be reached.', 'err'); });
-                        }
                     </script>
+                    <script>window.HZ_XFER = { code: '<?= $code ?>', service: '<?= $service ?>', date: '<?= $date ?>' };</script>
+                    <script src="../care/js/host-orientation.js?v=2"></script>
                 </div>
 
                 <!-- ===== Stepper (was: vertical pills). The care modal turns the host
@@ -439,7 +352,9 @@ $date_opd   = $date;
                     </div>
 
                     <?php if ($gender == 'F'): ?>
-                    <!-- ANC forms, folded in unchanged (§2 items still to be settled) -->
+                    <!-- ANC forms (anc/sections/*). anc.js (the ANC data helpers) is loaded once here, since 7 Oct 2026;
+                         each section's own script is anc/assets/js/sections/<name>.js, loaded at the foot of the section. -->
+                    <script src="../anc/assets/js/anc.js?v=5"></script>
                     <div class="tab-pane fade" id="tab-patient" role="tabpanel" aria-labelledby="tab-patient-tab">
                         <?php require_once '../anc/sections/patient_details.php'; ?>
                     </div>
@@ -475,6 +390,10 @@ $date_opd   = $date;
                     </div>
                     <?php endif; ?>
                 </div>
+
+                <!-- ===== Outcome (A/H/R/C/D) — added 7 Oct 2026 (live test: the CPN page never had it, so no ANC
+                     visit ever recorded an outcome): care/sections/outcome-opd.php + care/js/host-outcome.js. ===== -->
+                <?php require __DIR__ . '/../care/sections/outcome-opd.php'; ?>
 
                 <!-- ===== Orders / invoice ===== -->
                 <div class="hz-invoice">
@@ -531,7 +450,10 @@ $date_opd   = $date;
                 ];
                 ?>
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
-                <script src="../care/js/care-modal.js?v=22"></script>
+                <script src="../care/js/care-rules.js?v=1"></script>
+                <script src="../care/js/care-profiles.js?v=7"></script>
+                <script src="../care/js/care-modal.js?v=56"></script>
+                <script src="../care/js/host-outcome.js?v=1"></script>
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
     </div><!-- /.hz-app -->
@@ -549,7 +471,7 @@ $date_opd   = $date;
                         style="background:#E63946;color:#fff;border:0;border-radius:6px;font-size:13px;font-weight:700;padding:7px 16px;cursor:pointer;margin-left:auto;">&#10005;&nbsp; Close</button>
                 </div>
                 <div class="modal-body p-0" style="height:calc(100% - 46px);">
-                    <iframe id="ancWorklistFrame" data-src="<?= htmlspecialchars(rtrim(BASE_URL, '/'), ENT_QUOTES) ?>/../anc_worklist/" title="ANC Worklists"
+                    <iframe id="ancWorklistFrame" data-src="<?= app_href('anc_worklist/') ?>" title="ANC Worklists"
                         style="width:100%;height:100%;border:0;display:block;"></iframe>
                 </div>
             </div>
@@ -568,11 +490,12 @@ $date_opd   = $date;
     <!-- ANC forms friendliness layer: one-click choices, collapsed empty tables.
          Presentation only; the real <select>s still submit. -->
     <script>window.ANC_DISCHARGED = <?= json_encode(isset($discharged) && $discharged === true) ?>;</script>
-    <script src="../anc/assets/js/anc-ui.js?v=10"></script>
+    <script src="../anc/assets/js/anc-ui.js?v=11"></script>
     <!-- js/opd.js keeps the host NAC handler etc.; loaded last as before. -->
     <script src="js/opd.js"></script>
     <script src="js/consultation.js"></script>
     <script src="../app/views/js/manage_orders.js"></script>
+    <script src="../care/js/ipd-entry.js?v=1"></script>
 </body>
 
 </html>

@@ -9,9 +9,9 @@
  * progress on existing events is never overwritten).
  *
  * Cohorts (outreach — patients NOT currently attending):
- *   - missed        a 'missed' appointment in the last N days
- *   - ltfu          program_enrollments.care_status = 'lost_to_follow_up'
- *   - dropout       program_enrollments.care_status = 'dropped_out'
+ *   - missed        a module booking in the last 3 months with no visit that day
+ *   - ltfu          program_enrollments.care_status = 'lost_to_follow_up' (no contact in 12 months)
+ *   - no_reading    under care, enrolled > 3 months, no BP/glucose reading in 3 months
  * (Uncontrolled-but-attending patients are a clinical concern handled at the visit,
  *  not an outreach cohort, so they are intentionally NOT queued here.)
  *
@@ -28,19 +28,26 @@ declare(strict_types=1);
  */
 function generate_followups(PDO $pdo, int $missedWindowDays = 90): array
 {
+    /* 2026-09-30, one rule set (includes/cohort_rules.php):
+         ltfu        care_status = lost_to_follow_up (no contact in 12 months, set by recompute_status)
+         missed      a module booking in the last 3 months with no visit that day (ncd_missed_sql)
+         no_reading  under care, enrolled > 3 months, no BP/glucose in 3 months
+       The old 'dropout' cohort is folded into ltfu. */
+    require_once __DIR__ . '/../includes/bootstrap.php';
+    ncd_materialise_readings();
     $log = [];
 
     // ltfu -----------------------------------------------------------------
     $stmt = $pdo->prepare(
         "INSERT INTO ncd_followup_events
                 (patient_id, issue_type, due_date, risk_rank, outreach_status, created_at, updated_at)
-         SELECT p.id, 'ltfu', CURDATE(), 2, 'needs-human-action', NOW(), NOW()
+         SELECT p.id, 'ltfu', CURDATE(), 3, 'needs-human-action', NOW(), NOW()
          FROM ncd_patients p
          JOIN ncd_program_enrollments e ON e.patient_id = p.id AND e.program = 'ncd'
-         WHERE e.care_status = 'lost_to_follow_up'
+         WHERE e.care_status IN ('lost_to_follow_up', 'dropped_out')
            AND NOT EXISTS ( SELECT 1 FROM ncd_followup_events fe
                              WHERE fe.patient_id = p.id
-                               AND fe.issue_type = 'ltfu'
+                               AND fe.issue_type IN ('ltfu', 'dropout')
                                AND fe.outreach_status <> 'completed' )"
     );
     $stmt->execute();
@@ -50,38 +57,41 @@ function generate_followups(PDO $pdo, int $missedWindowDays = 90): array
     $stmt = $pdo->prepare(
         "INSERT INTO ncd_followup_events
                 (patient_id, appointment_id, issue_type, due_date, risk_rank, outreach_status, created_at, updated_at)
-         SELECT a.patient_id, MAX(a.id), 'missed', CURDATE(), 1, 'needs-human-action', NOW(), NOW()
-         FROM ncd_appointments a
-         JOIN ncd_program_enrollments e ON e.patient_id = a.patient_id AND e.program = 'ncd'
-         WHERE a.status = 'missed'
-           AND a.appointment_date >= DATE_SUB(CURDATE(), INTERVAL :days DAY)
-           AND e.care_status NOT IN ('transferred','deceased')
+         SELECT m.patient_id,
+                (SELECT MAX(a.id) FROM ncd_appointments a WHERE a.patient_id = m.patient_id AND a.appointment_date = m.missed_date),
+                'missed', m.missed_date, 2, 'needs-human-action', NOW(), NOW()
+         FROM (" . ncd_missed_sql() . ") m
+         JOIN ncd_program_enrollments e ON e.patient_id = m.patient_id AND e.program = 'ncd'
+         WHERE e.care_status NOT IN ('transferred','deceased')
            AND NOT EXISTS ( SELECT 1 FROM ncd_followup_events fe
-                             WHERE fe.patient_id = a.patient_id
+                             WHERE fe.patient_id = m.patient_id
                                AND fe.issue_type = 'missed'
-                               AND fe.outreach_status <> 'completed' )
-         GROUP BY a.patient_id"
-    );
-    $stmt->execute(['days' => $missedWindowDays]);
-    $log['missed_created'] = $stmt->rowCount();
-
-    // dropout --------------------------------------------------------------
-    // Disengaged beyond the dropout window (care_status maintained by the
-    // care-status recompute). Distinct from LTFU (shorter gap) and missed (recent).
-    $stmt = $pdo->prepare(
-        "INSERT INTO ncd_followup_events
-                (patient_id, issue_type, due_date, risk_rank, outreach_status, created_at, updated_at)
-         SELECT p.id, 'dropout', CURDATE(), 3, 'needs-human-action', NOW(), NOW()
-         FROM ncd_patients p
-         JOIN ncd_program_enrollments e ON e.patient_id = p.id AND e.program = 'ncd'
-         WHERE e.care_status = 'dropped_out'
-           AND NOT EXISTS ( SELECT 1 FROM ncd_followup_events fe
-                             WHERE fe.patient_id = p.id
-                               AND fe.issue_type = 'dropout'
                                AND fe.outreach_status <> 'completed' )"
     );
     $stmt->execute();
-    $log['dropout_created'] = $stmt->rowCount();
+    $log['missed_created'] = $stmt->rowCount();
+
+    // no_reading -----------------------------------------------------------
+    $care = ncd_care_status_expr('e.care_status', 'lc.last_contact');
+    $reading = ncd_reading_status_expr('enr2.enrolled_on', 'lr.measured_at', 'lr.systolic_bp', 'lr.diastolic_bp', 'lr.blood_glucose', true);
+    $stmt = $pdo->prepare(
+        "INSERT INTO ncd_followup_events
+                (patient_id, issue_type, due_date, risk_rank, outreach_status, created_at, updated_at)
+         SELECT p.id, 'no_reading', CURDATE(), 2, 'needs-human-action', NOW(), NOW()
+         FROM ncd_patients p
+         JOIN ncd_program_enrollments e ON e.patient_id = p.id AND e.program = 'ncd'
+         LEFT JOIN (" . ncd_last_contact_sql() . ") lc ON lc.pid = p.medisoft_patient_id
+         LEFT JOIN (" . ncd_latest_reading_sql() . ") lr ON lr.pid = p.medisoft_patient_id
+         LEFT JOIN (" . ncd_enrolment_sql() . ") enr2 ON enr2.pid = p.medisoft_patient_id
+         WHERE p.deleted_at IS NULL AND p.medisoft_patient_id IS NOT NULL
+           AND ($care) = 'active' AND ($reading) = 'no_recent_reading'
+           AND NOT EXISTS ( SELECT 1 FROM ncd_followup_events fe
+                             WHERE fe.patient_id = p.id
+                               AND fe.issue_type IN ('no_reading', 'missed')
+                               AND fe.outreach_status <> 'completed' )"
+    );
+    $stmt->execute();
+    $log['no_reading_created'] = $stmt->rowCount();
 
     return $log;
 }

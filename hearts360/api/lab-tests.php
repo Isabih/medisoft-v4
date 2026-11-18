@@ -167,15 +167,7 @@ function lab_active_order(PDO $pdo, int $encounterId): ?int
 function lab_ensure_encounter(PDO $pdo, int $patientId, $given): int
 {
     if (!empty($given) && is_numeric($given)) { return (int) $given; }
-    $open = $pdo->prepare("SELECT id FROM ncd_encounters WHERE patient_id = :p AND voided_at IS NULL ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1");
-    $open->execute(['p' => $patientId]);
-    $eid = $open->fetchColumn();
-    if ($eid) { return (int) $eid; }
-    // encounter_date follows the visit date the user is working on.
-    $pdo->prepare("INSERT INTO ncd_encounters (patient_id, facility_id, clinician_id, encounter_type, status, encounter_date, created_at, updated_at)
-        VALUES (:p, :f, :c, 'ncd_followup', 'open', COALESCE(:vd,NOW()), NOW(), NOW())")
-        ->execute(['p' => $patientId, 'f' => current_facility_id(), 'c' => current_user_id(), 'vd' => visit_now()]);
-    return (int) $pdo->lastInsertId();
+        return visit_encounter_ensure($pdo, $patientId);   // the encounter of the selected visit date
 }
 
 safe_endpoint(function (): void {
@@ -190,7 +182,7 @@ safe_endpoint(function (): void {
             if (!$pid) { json_response(['ok' => true, 'data' => []]); }
             $encounterId = query_param('encounter_id');
             $sql = "SELECT lo.id AS lab_order_id, lo.patient_id, lo.encounter_id, lo.priority, lo.status AS order_status, lo.ordered_at,
-                    lot.id AS order_test_id, lot.test_id, lt.name AS test_name, sp.name AS sample_type, lot.status AS test_status,
+                    lot.id AS order_test_id, lot.test_id, lot.medisoft_order_id, lot.medisoft_note, lt.name AS test_name, sp.name AS sample_type, lot.status AS test_status,
                     COALESCE(rr.ref_low, lt.ref_low) AS ref_low, COALESCE(rr.ref_high, lt.ref_high) AS ref_high,
                     COALESCE(rr.crit_low, lt.crit_low) AS crit_low, COALESCE(rr.crit_high, lt.crit_high) AS crit_high,
                     lr.result_value, COALESCE(lr.result_unit, lt.unit) AS result_unit, lr.result_flag, lr.resulted_at
@@ -214,7 +206,7 @@ safe_endpoint(function (): void {
             if ($encounterId && is_numeric($encounterId)) { $sql .= ' AND lo.encounter_id = :e'; $params['e'] = (int) $encounterId; }
             // today=1 → only this visit's labs: tests ordered today OR results recorded today
             // (uses the DB server's CURDATE() so "today" is consistent with how rows are stamped).
-            if (query_param('today')) { $sql .= ' AND (DATE(lo.ordered_at) = CURDATE() OR DATE(lr.resulted_at) = CURDATE())'; }
+            if (query_param('today')) { $sql .= ' AND (DATE(lo.ordered_at) = :vday OR DATE(lr.resulted_at) = :vday2)'; $params['vday'] = clinical_date(); $params['vday2'] = clinical_date(); }
             $sql .= ' ORDER BY lo.ordered_at DESC, lot.id';
 
             // Sync lab results from Medisoft BEFORE fetching, so they are read directly from lab_results
@@ -227,7 +219,9 @@ safe_endpoint(function (): void {
             foreach ($data as &$row) {
                 if ($row['test_status'] === 'ordered' || $row['test_status'] === 'sample_received' || $row['test_status'] === 'processing') {
                     if (empty($row['result_value'])) {
-                        $row['result_value'] = 'Waiting for results';
+                        // never reached the laboratory: say so instead of promising a result
+                        $notSent = empty($row['medisoft_order_id']) && stripos((string) ($row['medisoft_note'] ?? ''), 'not in Medisoft lab catalogue') !== false;
+                        $row['result_value'] = $notSent ? 'Not sent to lab - exam not in the laboratory catalogue' : 'Waiting for results';
                         $row['result_flag'] = 'unknown';
                     }
                 }

@@ -23,6 +23,7 @@
       <div class="hl-header-links">
         <a href="docs/SWAGGER_LOOKUP_ANALYSIS.md" target="_blank" rel="noopener">Swagger analysis</a>
         <a href="ops-dashboard.php">Operations Dashboard</a>
+        <span data-ms-lang-slot></span>
       </div>
     </header>
 

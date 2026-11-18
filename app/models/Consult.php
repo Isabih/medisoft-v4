@@ -11,35 +11,10 @@ class Consult
     $this->db = $database->connect();
   }
 
-  /**
-   * Some sites' `acts` table has no `code` (or `rapid`) column. Selecting a
-   * missing column throws, and the API then returns an HTML error page instead
-   * of JSON ("Unexpected token '<'" in manage_consult.js). Detect them once.
-   */
-  private static $actsColumns = null;
-
-  private function actsHasColumn($column)
-  {
-    if (self::$actsColumns === null) {
-      self::$actsColumns = [];
-      $stmt = $this->db->query("SHOW COLUMNS FROM acts");
-      foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $col) {
-        self::$actsColumns[strtolower($col['Field'])] = true;
-      }
-    }
-    return isset(self::$actsColumns[strtolower($column)]);
-  }
-
-  private function actsCodeSelect()
-  {
-    return $this->actsHasColumn('code') ? 'code' : 'NULL AS code';
-  }
-
   public function getActs($type, $insu, $search = '')
   {
     $priceColumn = $this->getPriceColumn($insu);
-    $code = $this->actsCodeSelect();
-    $sql = "SELECT act_id, act, $code, $priceColumn AS price,insured FROM acts WHERE type = :type AND act LIKE :search LIMIT 15";
+    $sql = "SELECT act_id, act, code, $priceColumn AS price,insured FROM acts WHERE type = :type AND act LIKE :search LIMIT 15";
 
     $stmt = $this->db->prepare($sql);
 
@@ -55,11 +30,7 @@ class Consult
   public function getRapidExams($type, $insu, $search = '')
   {
     $priceColumn = $this->getPriceColumn($insu);
-    $code = $this->actsCodeSelect();
-    if (!$this->actsHasColumn('rapid')) {
-      return []; // this site does not flag rapid tests
-    }
-    $sql = "SELECT act_id, act, $code, $priceColumn AS price,insured FROM acts WHERE type = :type AND act LIKE :search AND rapid = 1 LIMIT 15";
+    $sql = "SELECT act_id, act, code, $priceColumn AS price,insured FROM acts WHERE type = :type AND act LIKE :search AND rapid = 1 LIMIT 15";
 
     $stmt = $this->db->prepare($sql);
 
@@ -75,8 +46,7 @@ class Consult
   public function getActsNoInsured($insu, $search = '')
   {
     $priceColumn = $this->getPriceColumn($insu);
-    $code = $this->actsCodeSelect();
-    $sql = "SELECT act_id, act, $code, $priceColumn AS price,insured FROM acts WHERE act LIKE :search AND insured = 0 LIMIT 15";
+    $sql = "SELECT act_id, act, code, $priceColumn AS price,insured FROM acts WHERE act LIKE :search AND insured = 0 LIMIT 15";
 
     $stmt = $this->db->prepare($sql);
 

@@ -1,46 +1,11 @@
 <?php
-session_start();
+/* Retired 6 Oct 2026 (Phase 1 of the maternity gap plan). This endpoint wrote its table
+ * directly with its own column list; that allow-list now lives in GynecologyModel and the
+ * selftest checks it against the live schema, so a field without a column is caught
+ * before a nurse meets "Unknown column".
+ * Replacement: app/api/maternity/gynecology.php?patient_id=… | ?id=…
+ * The old file is kept as a 410 so nothing silently writes through it again. */
+http_response_code(410);
 header('Content-Type: application/json');
-require __DIR__ . '/../link2.php';
-
-$user_id = $_SESSION['user_id'] ?? 0;
-if (!$user_id) {
-    echo json_encode(['status' => 'error', 'message' => 'Not logged in']);
-    exit;
-}
-
-$id = intval($_GET['id'] ?? 0);
-$patient_id = intval($_GET['patient_id'] ?? 0);
-
-try {
-    $db = (new Database())->connect();
-
-    if ($id) {
-        // Fetch single record for editing
-        $stmt = $db->prepare("SELECT * FROM gynecology WHERE id = :id LIMIT 1");
-        $stmt->execute([':id' => $id]);
-        $record = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if ($record) {
-            echo json_encode($record);
-        } else {
-            echo json_encode(['status' => 'error', 'message' => 'Record not found']);
-        }
-        exit;
-    }
-
-    if ($patient_id) {
-        // Fetch all records for a patient
-        $stmt = $db->prepare("SELECT * FROM gynecology WHERE patient_id = :pid ORDER BY id DESC");
-        $stmt->execute([':pid' => $patient_id]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        echo json_encode(['status' => 'success', 'data' => $rows]);
-        exit;
-    }
-
-    echo json_encode(['status' => 'error', 'message' => 'Missing parameters']);
-} catch (PDOException $e) {
-    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
-}
-?>
+echo json_encode(['status' => 'error', 'code' => 'gone',
+    'message' => 'Retired 6 Oct 2026 — use app/api/maternity/gynecology.php?patient_id=… | ?id=…']);

@@ -3,6 +3,12 @@
  * RHIE Operations & Monitoring Dashboard — Phase 3.5
  * Read-only monitoring. Does not modify upload logic.
  */
+$opsLightVer = @filemtime(__DIR__ . '/assets/css/ops-dashboard-light.css') ?: time();
+if (session_status() === PHP_SESSION_NONE) { @session_start(); }
+$opsUser = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
+$opsPost = isset($_SESSION['post']) ? (string) $_SESSION['post'] : '';
+$opsInitials = $opsUser !== '' ? strtoupper(substr(trim($opsUser), 0, 1)) : '?';
+if (preg_match('/\s([A-Za-z])/', trim($opsUser), $opsM)) $opsInitials .= strtoupper($opsM[1]);
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,30 +16,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RHIE Operations Center</title>
   <link rel="stylesheet" href="assets/css/ops-dashboard.css">
+  <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/hearts-launcher.css?v=14">
+  <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- only for .hz-acctmodal-* (the My Account popup) -->
+  <link rel="stylesheet" href="assets/css/ops-dashboard-light.css?v=<?= (int) $opsLightVer ?>">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="assets/js/ops-dashboard.js" defer></script>
 <?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
-<body>
-  <div class="ops-dashboard">
+<body class="ops-light">
+  <!-- TOP BAR: the navy launcher bar; the facility / environment / time / refresh line keeps its ids -->
+  <header class="hzl-topbar">
+    <a href="../applicationsx.php" class="hzl-brand">
+      <img src="../img/medisoft.jpeg" alt="Medisoft" class="hzl-logo">
+    </a>
+    <div class="hzl-head-text">
+      <h1>RHIE Integration Platform</h1>
+      <p>Facility: <strong id="facilityName">—</strong> &middot; Environment: <strong id="environment">—</strong> &middot; <strong id="currentTime">—</strong> &middot; Last refresh: <strong id="lastRefresh">—</strong></p>
+    </div>
+    <div class="hzl-spacer"></div>
+    <div id="connectionBadge" class="connection-badge offline">
+      <span class="status-dot"></span> Checking…
+    </div>
+    <a href="upload-manager.php" class="hzl-btn">Upload Manager</a>
+    <a href="../transfert/transfers_dashboard.php" class="hzl-btn">Transfers</a>
+    <span data-ms-lang-slot></span>
+    <a href="../homex.php" class="hzl-icon-btn" title="Reception"><i class="fas fa-home"></i></a>
+    <?php if ($opsUser !== ''): ?>
+      <a class="hzl-user" id="hzAcctBtn" href="../care/myaccount.php" title="My account" aria-haspopup="dialog" aria-controls="hzAcctModal">
+        <span class="hzl-avatar"><?= htmlspecialchars($opsInitials) ?></span>
+        <span>
+          <b><?= htmlspecialchars(substr($opsUser, 0, 28)) ?></b>
+          <i><?= htmlspecialchars($opsPost) ?></i>
+        </span>
+      </a>
+    <?php endif; ?>
+    <a href="../logout.php" class="hzl-btn hzl-btn-primary">Logout</a>
+  </header>
 
-    <!-- TOP BAR -->
-    <header class="ops-topbar">
-      <div class="ops-topbar-left">
-        <h1>RHIE Integration Platform</h1>
-        <div class="ops-topbar-meta">
-          <span>🏥 Facility: <strong id="facilityName">—</strong></span>
-          <span>🌍 Environment: <strong id="environment">—</strong></span>
-          <span>🕐 <strong id="currentTime">—</strong></span>
-          <span>↻ Last refresh: <strong id="lastRefresh">—</strong></span>
-        </div>
-      </div>
-      <div class="ops-topbar-right">
-        <div id="connectionBadge" class="connection-badge offline">
-          <span class="status-dot"></span> Checking…
-        </div>
-      </div>
-    </header>
+  <div class="ops-dashboard">
 
     <!-- CONTROLS & FILTERS -->
     <div class="ops-controls">
@@ -219,5 +240,23 @@
   </div>
 
   <div class="toast-container" id="toastContainer"></div>
+
+  <!-- "My Account" popup: same markup and script as the other launcher pages -->
+  <div class="hz-acctmodal" id="hzAcctModal" hidden>
+    <div class="hz-acctmodal-box" role="dialog" aria-modal="true" aria-labelledby="hzAcctModalTitle">
+      <div class="hz-acctmodal-head">
+        <div>
+          <h2 id="hzAcctModalTitle">My Account</h2>
+          <p class="hz-acctmodal-sub">Profile, password and security questions.</p>
+        </div>
+        <button type="button" class="hz-acctmodal-x" data-acct-close aria-label="Close">&times;</button>
+      </div>
+      <div class="hz-acctmodal-body">
+        <div class="hz-acctmodal-msg" id="hzAcctMsg">Loading your account&hellip;</div>
+        <iframe id="hzAcctFrame" title="My Account" src="about:blank"></iframe>
+      </div>
+    </div>
+  </div>
+  <script src="../care/js/account-modal.js?v=1"></script>
 </body>
 </html>

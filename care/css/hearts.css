@@ -21,10 +21,6 @@
   --hz-warning-bg: #FEF3E2;
   --hz-info: #2C7BE5;
   --hz-info-bg: #E1ECF9;
-  /* clinical-trends: no existing token fit "glucose" (every other slot here is
-     already claimed by a clinical meaning - danger/warning/success/etc), so a
-     new one was added rather than reusing an unrelated color for it. */
-  --hz-purple: #8B5CF6;
   --hz-radius: 10px;
   --hz-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
   --hz-shadow-lg: 0 10px 30px rgba(16, 24, 40, .12);
@@ -65,12 +61,12 @@ html, body.hz-body {
 }
 .hz-sidebar .hz-brand {
   height: var(--hz-topbar-h);
-  display: flex; align-items: center; gap: 10px;
-  padding: 0 16px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 12px;
   background: var(--hz-navy-dark);
 }
 .hz-sidebar .hz-brand img { height: 36px; width: auto; background: #fff; border-radius: 6px; padding: 2px 6px; }
-.hz-sidebar .hz-brand span { font-weight: 700; letter-spacing: .3px; font-size: 15px; }
+.hz-sidebar .hz-brand span { font-weight: 700; text-transform: uppercase; color: #FFC857; letter-spacing: .2px; font-size: 12px; line-height: 1.15; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; }
 .hz-sidebar .hz-menu-label {
   font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase;
   color: rgba(255,255,255,.55); padding: 18px 20px 6px;
@@ -93,60 +89,37 @@ html, body.hz-body {
 .hz-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .hz-topbar {
   height: var(--hz-topbar-h);
-  background: var(--hz-surface);
-  border-bottom: 1px solid var(--hz-border);
+  background: var(--hz-navy);                         /* 2026-10-11: navy, like the Applications header */
+  border-bottom: 1px solid var(--hz-navy-dark);
   display: flex; align-items: center; gap: 14px;
   padding: 0 24px;
   position: sticky; top: 0; z-index: 1030;
 }
-.hz-topbar .hz-title { font-size: 14px; color: var(--hz-muted); }
-.hz-topbar .hz-title b { color: var(--hz-text); font-weight: 600; }
+.hz-topbar .hz-title { font-size: 14px; color: rgba(255,255,255,.68); }
+.hz-topbar .hz-title b { color: #fff; font-weight: 600; }
 .hz-topbar .hz-chip {
-  border: 1px solid var(--hz-border); border-radius: 999px; padding: 3px 10px;
-  font-size: 12px; color: var(--hz-muted); background: var(--hz-gray-bg);
+  border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 3px 10px;
+  font-size: 12px; color: rgba(255,255,255,.85); background: rgba(255,255,255,.12); cursor: default;
 }
 .hz-topbar .hz-spacer { flex: 1; }
-.hz-topbar .hz-user { display: flex; align-items: center; gap: 10px; }
+.hz-topbar .hz-user { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
 .hz-avatar {
   width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   background: var(--hz-primary-light); color: var(--hz-primary-dark); font-weight: 700; font-size: 13px; flex: 0 0 auto;
 }
 .hz-user .hz-user-name { font-size: 13px; font-weight: 600; line-height: 1.1; }
 .hz-user .hz-user-role { font-size: 11px; color: var(--hz-muted); }
+.hz-topbar .hz-user-name { color: #fff; }
+.hz-topbar .hz-user-role { color: rgba(255,255,255,.62); }
+.hz-topbar .hz-avatar { background: var(--hz-primary); color: #fff; }
 .hz-topbar .hz-icon-btn {
-  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--hz-border);
-  display: inline-flex; align-items: center; justify-content: center; color: var(--hz-muted); background: #fff;
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16);
+  display: inline-flex; align-items: center; justify-content: center; color: #fff; background: rgba(255,255,255,.12);
+  text-decoration: none; transition: background .14s;
 }
-.hz-topbar .hz-icon-btn:hover { color: var(--hz-primary); border-color: var(--hz-primary); }
-/* 2026-09-25: the user badge is now a link to My Account (care/myaccount.php,
-   sections/navbar.php) - keep its text colors as they were (the global
-   ".hz-app a" rule further up would otherwise tint the name/role blue like any
-   other link) and add a subtle hover so it still reads as clickable. */
-.hz-topbar a.hz-user { color: inherit; border-radius: 8px; padding: 4px 6px; margin: -4px -6px; }
-.hz-topbar a.hz-user:hover, .hz-topbar a.hz-user:hover .hz-user-name, .hz-topbar a.hz-user:hover .hz-user-role { background: var(--hz-gray-bg); color: inherit; }
+.hz-topbar .hz-icon-btn:hover { color: #fff; background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.16); }
 
 .hz-content { padding: 20px 24px 40px; }
-
-/* ---------- My Account (care/myaccount.php) ---------- */
-.hz-acct-wrap { max-width: 680px; }
-.hz-acct-card {
-  background: #fff; border: 1px solid var(--hz-border); border-radius: var(--hz-radius);
-  box-shadow: var(--hz-shadow); padding: 20px 22px; margin-bottom: 16px;
-}
-.hz-acct-card h2 { font-size: 15px; margin: 0 0 4px; }
-.hz-acct-sub { font-size: 12.5px; color: var(--hz-muted); margin: 0 0 16px; }
-.hz-acct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
-.hz-acct-f label {
-  display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .4px; color: var(--hz-muted); margin-bottom: 5px;
-}
-.hz-acct-f .form-control { height: 42px; border-radius: 10px !important; font-size: 14px; }
-.hz-acct-f .form-control:disabled { background: var(--hz-gray-bg); color: var(--hz-muted); }
-.hz-acct-foot { margin-top: 4px; }
-.hz-acct-msg { border-radius: 8px; padding: 9px 12px; font-size: 13px; margin-bottom: 16px; }
-.hz-acct-msg.is-ok { background: var(--hz-success-bg); color: #1e7d38; }
-.hz-acct-msg.is-err { background: var(--hz-danger-bg); color: var(--hz-danger); }
-@media (max-width: 640px) { .hz-acct-grid { grid-template-columns: 1fr; } }
 
 /* ---------- buttons ---------- */
 .hz-btn {
@@ -166,6 +139,9 @@ html, body.hz-body {
 .hz-btn-danger { background: var(--hz-danger-bg); border-color: #f5b5bb; color: var(--hz-danger); }
 .hz-btn-ghost { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); color: #fff; }
 .hz-btn-ghost:hover { background: rgba(255,255,255,.22); color: #fff; }
+/* Internal transfer button in the care header (moved out of the stepper, 7 Nov 2026) */
+.hz-patient-side .hz-xfer-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+.hz-patient-side .hz-xfer-btn .hz-ico { width: 15px; height: 15px; flex: none; }
 .hz-btn-sm { padding: 5px 9px; font-size: 12px; }
 
 .hz-app .hz-actions .btn-warning { background: var(--hz-accent) !important; border-color: var(--hz-accent) !important; color: #fff !important; }
@@ -599,7 +575,9 @@ body .modal-backdrop { z-index: 1060; }
 }
 .hz-care-body .hz-imci #v-pills-tab .nav-link .hz-step { margin-top: 1px; }
 .hz-care-body .hz-imci #v-pills-tab .nav-link.active { background: var(--hz-primary-light); border-left-color: var(--hz-primary); border-bottom-color: transparent; }
-.hz-care-body .hz-imci #v-pills-tab .nav-link[hidden] { display: none; }
+.hz-care-body .hz-imci #v-pills-tab .nav-link[hidden],
+#v-pills-tab .nav-link.hz-scr-retired,
+.tab-pane.hz-scr-retired { display: none !important; }
 .hz-care-body .hz-imci #v-pills-tabContent {
   flex: 1 1 auto; min-width: 0; border: 1px solid var(--hz-border) !important; border-radius: var(--hz-radius); padding: 16px !important;
 }
@@ -732,17 +710,6 @@ body .modal-backdrop { z-index: 1060; }
 .hz-delta { font-weight: 700; font-size: 11.5px; padding: 1px 6px; border-radius: 999px; }
 .hz-delta.up { background: var(--hz-success-bg); color: #1e7d38; }
 .hz-delta.down { background: var(--hz-danger-bg); color: var(--hz-danger); }
-/* clinical-trends: legend row under a .hz-chart-head (Systolic/Diastolic/
-   Target on the Blood pressure card, Glucose on the Blood sugar card) - a
-   small colored dot per series, reusing the theme's existing semantic colors
-   plus the new --hz-purple for glucose (nothing else in the palette fit). */
-.hz-ctrends-legend { display: flex; flex-wrap: wrap; align-items: center; font-size: 10.5px; color: var(--hz-muted); margin-bottom: 8px; }
-.hz-ctrends-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin: 0 4px 0 10px; }
-.hz-ctrends-dot:first-child { margin-left: 0; }
-.hz-ctd-sys { background: var(--hz-danger); }
-.hz-ctd-dia { background: var(--hz-primary); }
-.hz-ctd-target { background: var(--hz-success); }
-.hz-ctd-glucose { background: var(--hz-purple); }
 .hz-readings > summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--hz-navy); text-transform: uppercase; letter-spacing: .5px; padding: 6px 0; }
 /* vitals list modal (moved to body) */
 body > #vitalsModal .modal-dialog { max-width: 900px; }
@@ -913,7 +880,7 @@ body > #vitalsModal .modal-body.border-bottom { border: 0 !important; padding: 8
 /* ---------- Medication step ---------- */
 .hz-rx { background: #fff; border: 1px solid var(--hz-border); border-radius: var(--hz-radius); box-shadow: var(--hz-shadow); padding: 16px 18px; }
 .hz-rx > form { border: 0 !important; padding: 0 !important; box-shadow: none !important; background: transparent !important; }
-.hz-rx-grid { display: grid; grid-template-columns: minmax(260px, 2.2fr) 1fr .8fr .8fr 1fr auto; gap: 12px; align-items: end; }   /* 2026-09-23: columns reordered to match the field order in care-modal.js's hzMedPolish() - Medicine, Posology, Duration, Quantity, Total, Action (was Medicine, Quantity, Posology, Duration, Total, Action) */
+.hz-rx-grid { display: grid; grid-template-columns: minmax(260px, 2.2fr) .8fr 1fr .8fr 1fr auto; gap: 12px; align-items: end; }
 .hz-rx-f { position: relative; }
 .hz-rx-f label, .hz-rx-total label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--hz-muted); margin-bottom: 5px; }
 .hz-rx-f label small { text-transform: none; font-weight: 500; letter-spacing: 0; }
@@ -922,7 +889,7 @@ body > #vitalsModal .modal-body.border-bottom { border: 0 !important; padding: 8
 .hz-rx-total b { display: flex; align-items: center; height: 44px; padding: 0 12px; background: var(--hz-primary-light); color: var(--hz-navy); border-radius: 10px; font-size: 15px; white-space: nowrap; }
 .hz-rx-act button { height: 44px; border-radius: 10px; padding: 0 16px; margin: 0 !important; white-space: nowrap; background: var(--hz-primary); border-color: var(--hz-primary); }
 .hz-rx-act button:disabled { opacity: .5; }
-.hz-rx-search .suggestions-box { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; width: auto !important; max-width: none !important; margin: 4px 0 0 !important; }   /* 2026-09-23: the box still carried Bootstrap 4's "col-5" class (max-width: 41.666667%, vendored in bootstrap/css/bootstrap.css) which this rule never reset - only width was, so the dropdown was capped to ~42% of the Medicine field no matter how wide that field was. See also the classList fix in care-modal.js's hzMedPolish(), which now strips col-N/ml-N off the box directly so this cannot recur even if the CSS override is ever dropped. */
+.hz-rx-search .suggestions-box { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; width: auto !important; max-width: none !important; margin: 4px 0 0 !important; }   /* 2026-10-11: max-width too - the drug box still carries Bootstrap 4's .col-5 (max-width 41.67%) */
 .hz-rx-search .list-group-item { border: 0; border-bottom: 1px solid var(--hz-border); padding: 7px 10px; display: flex; align-items: center; }
 .hz-rx-stock { font-weight: 700; border-radius: 999px; padding: 2px 9px; font-size: 12px; }
 .hz-rx-stock.is-ok { background: var(--hz-success-bg); color: #1e7d38; }
@@ -946,7 +913,7 @@ body > #vitalsModal .modal-body.border-bottom { border: 0 !important; padding: 8
 .hz-rx-gate { display: flex; align-items: center; gap: 10px; background: var(--hz-warning-bg); border: 1px solid #f5d9a8; border-left: 4px solid var(--hz-warning); color: #7c3d00; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 13px; }
 .hz-rx-gate .hz-btn { margin-left: auto; }
 /* medication: wider fields, posology select */
-.hz-rx-grid { grid-template-columns: minmax(280px, 2fr) minmax(230px, 1.4fr) minmax(110px, .7fr) minmax(110px, .7fr) minmax(130px, .9fr) auto; }   /* 2026-09-23: this rule wins over the earlier .hz-rx-grid above (same specificity, later in file) - reordered the same way: Medicine, Posology (wide, holds the preset select), Duration, Quantity, Total, Action */
+.hz-rx-grid { grid-template-columns: minmax(280px, 2fr) minmax(110px, .7fr) minmax(230px, 1.4fr) minmax(110px, .7fr) minmax(130px, .9fr) auto; }
 .hz-rx-f .form-control, .hz-rx-f select.form-control { width: 100% !important; min-width: 0; flex: none !important; max-width: none !important; }
 .hz-rx-f select.hz-rx-posel { height: 44px; border-radius: 10px; font-size: 14px; padding: 0 10px; }
 .hz-rx-f input[name="posologie"]:not([hidden]) { margin-top: 6px !important; }
@@ -1203,6 +1170,26 @@ body > #referralModal.hz-ref .btn-close.btn-close-white { background: rgba(255,2
 .hz-inv-pay { margin-top: 14px; }
 .hz-inv-paybtn { width: 100%; height: 42px; font-size: 14px; font-weight: 700; border-radius: 9px; justify-content: center; }
 .hz-inv-payhint { display: block; font-size: 11px; color: var(--hz-muted); margin-top: 7px; line-height: 1.45; }
+/* Payment panel of the Invoice step: Cash or Irembo (care/js/care-modal.js, amounts from app/api/pay_visit.php) */
+.hz-pm { margin-top: 14px; }
+.hz-pm-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.hz-pm-seg button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px; background: var(--hz-surface, #fff); border: 1px solid var(--hz-border); border-radius: 9px; color: var(--hz-text); font-size: 13px; cursor: pointer; }
+.hz-pm-seg button i { font-size: 18px; color: var(--hz-muted); }
+.hz-pm-seg button b { font-weight: 600; }
+.hz-pm-seg button.is-on { border: 2px solid var(--hz-primary); background: var(--hz-primary-light); color: var(--hz-primary-dark); padding: 9px 5px; }
+.hz-pm-seg button.is-on i { color: var(--hz-primary); }
+.hz-pm-box[hidden] { display: none; }
+.hz-pm-box label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 600; color: var(--hz-muted); }
+.hz-pm-box input { width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--hz-border); border-radius: 8px; background: #fff; font-size: 14px; color: var(--hz-text); }
+.hz-pm-box input:focus { outline: none; border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); }
+.hz-pm-chg, .hz-pm-note { display: block; margin-top: 6px; font-size: 11.5px; line-height: 1.45; color: var(--hz-muted); }
+.hz-pm-err { margin: 8px 0 0; font-size: 12px; color: var(--hz-danger); }
+.hz-pm-err:empty { display: none; }
+.hz-pm .hz-inv-paybtn { margin-top: 10px; }
+.hz-pm-rules { margin-top: 12px; padding: 0; border: 0; background: none; font-size: 12px; color: var(--hz-muted); }
+.hz-pm-rules summary { padding: 0; font-size: 12px; font-weight: 600; color: var(--hz-muted); cursor: pointer; }
+.hz-pm-rules ul { margin: 6px 0 0; padding-left: 16px; line-height: 1.5; }
+.hz-pm-print { width: 100%; margin-top: 10px; justify-content: center; }
 .hz-inv-paid, .hz-inv-paynone, .hz-inv-fail, .hz-inv-confirm { margin-top: 14px; border-radius: 9px; padding: 11px 12px; font-size: 12px; }
 .hz-inv-paid { background: var(--hz-success-bg); color: #1e6b32; }
 .hz-inv-paynone { background: #e9edf2; color: var(--hz-muted); }
@@ -1254,7 +1241,7 @@ body > #referralModal.hz-ref .btn-close.btn-close-white { background: rgba(255,2
 
 .hz-wl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
 .hz-wl-h1 { margin: 0; font-size: 19px; font-weight: 800; color: var(--hz-navy); letter-spacing: -.2px; }
-.hz-wl-sub { font-size: 14.5px; color: var(--hz-muted); margin-top: 2px; letter-spacing: .1px; } /* accessibility: bumped from 12.5px, the "OPD Adults · date · N patients queued" line */
+.hz-wl-sub { font-size: 12.5px; color: var(--hz-muted); margin-top: 2px; letter-spacing: .1px; }
 .hz-wl-stale { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; padding: 2px 9px;
   border-radius: 999px; background: var(--hz-warning-bg); color: var(--hz-warning);
   font-size: 11px; font-weight: 700; white-space: nowrap; }
@@ -1273,11 +1260,11 @@ body > #referralModal.hz-ref .btn-close.btn-close-white { background: rgba(255,2
 .hz-wl-fg { display: inline-flex; background: var(--hz-gray-bg); border: 1px solid var(--hz-border);
   border-radius: 10px; padding: 3px; gap: 2px; }
 .hz-wl-fg button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent;
-  border-radius: 7px; padding: 6px 11px; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--hz-muted); /* accessibility: bumped from 12.5px, the filter chips e.g. "All", "Emergency", "Any age" */
+  border-radius: 7px; padding: 6px 11px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--hz-muted);
   cursor: pointer; white-space: nowrap; transition: color .12s, background .12s; }
 .hz-wl-fg button:hover { color: var(--hz-navy); }
 .hz-wl-fg button.is-on { background: #fff; color: var(--hz-navy); font-weight: 700; box-shadow: 0 1px 2px rgba(16,24,40,.12); }
-.hz-wl-fg button b { font-weight: 700; font-size: 13.5px; color: #a8b0bd; font-variant-numeric: tabular-nums; } /* accessibility: bumped from 11.5px, the chip's count number */
+.hz-wl-fg button b { font-weight: 700; font-size: 11.5px; color: #a8b0bd; font-variant-numeric: tabular-nums; }
 .hz-wl-fg button.is-on b { color: var(--hz-navy); }
 .hz-wl-fg button b.is-danger { color: var(--hz-danger); }
 /* a lab result waiting to be read: worth the eye, not worth an alarm */
@@ -1285,23 +1272,6 @@ body > #referralModal.hz-ref .btn-close.btn-close-white { background: rgba(255,2
 .hz-wl-fg button.has-back { background: #fff; box-shadow: inset 0 0 0 1px #f0cfa0; }
 .hz-wl-fg button.has-back .hz-wl-ico { color: var(--hz-accent); opacity: 1; }
 .hz-wl-fg button.has-back.is-on { box-shadow: inset 0 0 0 1px #f0cfa0, 0 1px 2px rgba(16,24,40,.12); }
-
-/* colorize: give each status chip its own semantic color (reusing the app's
-   existing palette) so the filter row is scannable at a glance, not just text.
-   Declared after the base/.is-on rules above so the semantic color wins over
-   the plain hover/active navy in both states. */
-.hz-wl-fg button[data-v="emergency"] { color: var(--hz-danger); }
-.hz-wl-fg button[data-v="emergency"].is-on { background: var(--hz-danger-bg); color: var(--hz-danger); box-shadow: inset 0 0 0 1px rgba(230,57,70,.3); }
-.hz-wl-fg button[data-v="priority"] { color: var(--hz-accent); }
-.hz-wl-fg button[data-v="priority"].is-on { background: var(--hz-warning-bg); color: var(--hz-accent); box-shadow: inset 0 0 0 1px rgba(243,146,0,.3); }
-.hz-wl-fg button[data-v="untriaged"] { color: var(--hz-warning); }
-.hz-wl-fg button[data-v="untriaged"].is-on { background: var(--hz-warning-bg); color: var(--hz-warning); box-shadow: inset 0 0 0 1px rgba(217,119,6,.25); }
-.hz-wl-fg button[data-v="labs"] { color: var(--hz-primary); }
-.hz-wl-fg button[data-v="labs"].is-on { background: var(--hz-primary-light); color: var(--hz-primary-dark); }
-.hz-wl-fg button[data-v="completed"] { color: var(--hz-success); }
-.hz-wl-fg button[data-v="completed"].is-on { background: var(--hz-success-bg); color: var(--hz-success); box-shadow: inset 0 0 0 1px rgba(40,167,69,.3); }
-/* "All" and "Open" stay neutral on purpose — they're default/overview views, not a state that needs its own color */
-
 .hz-wl-div { width: 1px; height: 22px; background: var(--hz-border); }
 
 .hz-wl-ico { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: currentColor;
@@ -1408,20 +1378,20 @@ body.hz-wl-dlg-open { overflow: hidden; }
   font-size: 12px; color: var(--hz-muted); }
 .hz-wl-regnote.is-err { color: var(--hz-danger); }
 
-.hz-wl-t { width: 100%; border-collapse: collapse; font-size: 15px; } /* accessibility: bumped from 13px so worklist text is easier to read */
+.hz-wl-t { width: 100%; border-collapse: collapse; font-size: 13px; }
 
-.hz-wl-t thead th { text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; /* accessibility: bumped from 9.5px, column headers were too small to read */
-  color: #98a1ae; padding: 10px 10px; border-bottom: 1px solid var(--hz-border); background: #fff; white-space: nowrap; /* accessibility: slightly more padding to match larger header text */
+.hz-wl-t thead th { text-align: left; font-size: 9.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase;
+  color: #98a1ae; padding: 8px 10px; border-bottom: 1px solid var(--hz-border); background: #fff; white-space: nowrap;
   position: sticky; top: 64px; z-index: 3; box-shadow: 0 1px 0 var(--hz-border); }
 
 .hz-wl-band td { position: sticky; top: 91px; z-index: 2; }
 
-.hz-wl-band td { padding: 8px 12px 6px; font-size: 12px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; /* accessibility: bumped from 9.5px */
+.hz-wl-band td { padding: 8px 12px 6px; font-size: 9.5px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase;
   color: var(--hz-muted); background: var(--hz-gray-bg); border-top: 1px solid var(--hz-border); border-bottom: 1px solid var(--hz-border); }
 .hz-wl-band.is-r0 td { color: var(--hz-danger); background: #fdf3f4; }
 .hz-wl-band.is-r1 td { color: #b45309; background: #fdf8ef; }
 
-.hz-wl-r td { padding: 12px 10px; border-bottom: 1px solid #eef0f4; vertical-align: middle; } /* accessibility: slightly more vertical padding to match the larger row text */
+.hz-wl-r td { padding: 10px 10px; border-bottom: 1px solid #eef0f4; vertical-align: middle; }
 .hz-wl-r:hover td { background: #fafbfd; }
 .hz-wl-r.is-emergency td:first-child { box-shadow: inset 3px 0 0 var(--hz-danger); }
 .hz-wl-r.is-priority td:first-child { box-shadow: inset 3px 0 0 var(--hz-accent); }
@@ -1430,48 +1400,47 @@ body.hz-wl-dlg-open { overflow: hidden; }
 .hz-wl-r.is-done .hz-wl-vitals { opacity: .65; }
 .hz-wl-tok { width: 46px; text-align: center; font-weight: 800; color: #98a1ae; font-variant-numeric: tabular-nums; }
 .hz-wl-qn { display: inline-block; min-width: 24px; padding: 2px 6px; border-radius: 7px;
-  background: var(--hz-gray-bg); color: var(--hz-navy); font-weight: 800; font-size: 15px; } /* accessibility: bumped from 13px */
+  background: var(--hz-gray-bg); color: var(--hz-navy); font-weight: 800; font-size: 13px; }
 .hz-wl-qn.is-triage { background: var(--hz-primary-light); color: var(--hz-primary-dark); }
 .hz-wl-r.is-done .hz-wl-qn { background: transparent; color: #b6bdc8; }
-.hz-wl-toksrc { display: block; margin-top: 2px; font-style: normal; font-size: 12.5px; color: #b6bdc8; } /* accessibility: bumped from 10px */
+.hz-wl-toksrc { display: block; margin-top: 2px; font-style: normal; font-size: 10px; color: #b6bdc8; }
 .hz-wl-p b { display: block; color: var(--hz-text); font-weight: 700; line-height: 1.25; }
-.hz-wl-p em { font-style: normal; font-size: 13px; color: #98a1ae; } /* accessibility: bumped from 10.5px, patient sub-line (id/sex/insurance) */
-.hz-wl-code { color: var(--hz-primary-dark); font-weight: 700; } /* colorize: the facility "Code 1234" stands out in blue from the UPID/sex/insurance that follow it */
+.hz-wl-p em { font-style: normal; font-size: 10.5px; color: #98a1ae; }
 .hz-wl-none { color: #ccd2dc; }
 
 /* age and category read as one fact */
-.hz-wl-agec { white-space: nowrap; font-size: 15px; color: var(--hz-text); } /* accessibility: bumped from 12.5px */
-.hz-wl-grp { display: inline-block; margin-left: 7px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; /* accessibility: bumped from 9px, e.g. the "12 AND OVER" age-band pill */
-  padding: 2px 7px; border-radius: 999px; background: var(--hz-primary-light); color: var(--hz-primary-dark); vertical-align: 1px; } /* colorize: was flat gray; the real IMCI colour bands below (is-red/is-yellow/is-white) still override this with their own true colour */
+.hz-wl-agec { white-space: nowrap; font-size: 12.5px; color: var(--hz-text); }
+.hz-wl-grp { display: inline-block; margin-left: 7px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+  padding: 2px 7px; border-radius: 999px; background: var(--hz-gray-bg); color: var(--hz-muted); vertical-align: 1px; }
 
 .hz-wl-grp.is-white { background: #fff; color: #6b7683; box-shadow: inset 0 0 0 1px #d9dee6; }
 .hz-wl-grp.is-red { background: #fdf1f2; color: #c53742; }
 .hz-wl-grp.is-yellow { background: #fdf6ec; color: #b06f12; }
 
-.hz-wl-vitals { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 14px; color: #a2aab6; font-variant-numeric: tabular-nums; } /* accessibility: bumped from 11.5px */
+.hz-wl-vitals { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11.5px; color: #a2aab6; font-variant-numeric: tabular-nums; }
 .hz-wl-vitals b { color: #55606f; font-weight: 600; }
 .hz-wl-vitals .is-priority b, .hz-wl-vitals .is-emergency b { color: var(--hz-text); font-weight: 700; }
-.hz-wl-untriaged { font-size: 14px; color: #9aa3b0; font-weight: 600; } /* accessibility: bumped from 11.5px, e.g. "not triaged" */
+.hz-wl-untriaged { font-size: 11.5px; color: #9aa3b0; font-weight: 600; }
 
 .hz-wl-flags { max-width: 280px; }
-.hz-wl-flag { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 600; /* accessibility: bumped from 11px */
+.hz-wl-flag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600;
   color: #5b6675; margin: 1px 12px 1px 0; white-space: nowrap; }
 .hz-wl-flag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px; background: currentColor; }
 .hz-wl-flag.is-emergency { color: var(--hz-danger); }
 .hz-wl-flag.is-emergency span { color: #4a5563; }
 .hz-wl-flag.is-priority { color: var(--hz-accent); }
 .hz-wl-flag.is-priority span { color: #5b6675; }
-.hz-wl-ok { font-size: 14px; color: #9aa3b0; } /* accessibility: bumped from 11.5px */
-.hz-wl-lab { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; } /* accessibility: bumped from 10.5px */
+.hz-wl-ok { font-size: 11.5px; color: #9aa3b0; }
+.hz-wl-lab { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .hz-wl-lab.is-pending { background: var(--hz-gray-bg); color: var(--hz-muted); }
 .hz-wl-lab.is-ready { background: var(--hz-success-bg); color: #1e7d38; }
 .hz-wl-lab.is-back { background: var(--hz-warning-bg); color: var(--hz-warning); }
 
 .hz-wl-waitc { white-space: nowrap; text-align: right; }
-.hz-wl-wait { font-size: 15px; font-weight: 700; color: #4a5563; font-variant-numeric: tabular-nums; } /* accessibility: bumped from 12.5px, e.g. "13m" */
+.hz-wl-wait { font-size: 12.5px; font-weight: 700; color: #4a5563; font-variant-numeric: tabular-nums; }
 .hz-wl-wait.is-mid { color: #4a5563; }
 .hz-wl-wait.is-long { color: #b45309; }
-.hz-wl-time { display: block; font-style: normal; font-size: 13px; color: #b6bdc8; font-variant-numeric: tabular-nums; } /* accessibility: bumped from 10.5px, e.g. "07:23" */
+.hz-wl-time { display: block; font-style: normal; font-size: 10.5px; color: #b6bdc8; font-variant-numeric: tabular-nums; }
 
 .hz-wl-go { text-align: right; white-space: nowrap; }
 .hz-wl-go .hz-btn-primary { background: #fff; color: var(--hz-primary-dark); border: 1px solid #cfd8e6;
@@ -1480,10 +1449,10 @@ body.hz-wl-dlg-open { overflow: hidden; }
 .hz-wl-go .hz-btn-primary:hover, .hz-wl-go .hz-btn-primary:focus-visible {
   background: var(--hz-primary); border-color: var(--hz-primary); color: #fff; }
 
-.hz-wl-msg { padding: 34px 20px; text-align: center; color: var(--hz-muted); font-size: 15px; line-height: 1.55; } /* accessibility: bumped from 13px */
+.hz-wl-msg { padding: 34px 20px; text-align: center; color: var(--hz-muted); font-size: 13px; line-height: 1.55; }
 .hz-wl-msg.is-err { color: var(--hz-danger); background: var(--hz-danger-bg); }
 .hz-wl-recent { margin-top: 12px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-.hz-wl-day { border: 1px solid var(--hz-border); background: #fff; border-radius: 999px; padding: 4px 11px; font-size: 14px; /* accessibility: bumped from 12px */
+.hz-wl-day { border: 1px solid var(--hz-border); background: #fff; border-radius: 999px; padding: 4px 11px; font-size: 12px;
   font-weight: 600; color: var(--hz-navy); cursor: pointer; }
 .hz-wl-day i { font-style: normal; color: var(--hz-muted); font-weight: 700; margin-left: 4px; }
 .hz-wl-day:hover { border-color: var(--hz-primary); }
@@ -1493,19 +1462,19 @@ body.hz-wl-dlg-open { overflow: hidden; }
 .hz-wl-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
   padding: 10px 16px; border-top: 1px solid var(--hz-border); background: #fcfdfe; }
 .hz-wl-foot[hidden] { display: none !important; }
-.hz-wl-showing { font-size: 14px; color: var(--hz-muted); font-variant-numeric: tabular-nums; } /* accessibility: bumped from 12px */
+.hz-wl-showing { font-size: 12px; color: var(--hz-muted); font-variant-numeric: tabular-nums; }
 .hz-wl-showing b { color: var(--hz-navy); font-weight: 800; }
 .hz-wl-pages { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .hz-wl-pg { min-width: 30px; height: 30px; padding: 0 9px; border: 1px solid var(--hz-border); background: #fff;
-  border-radius: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--hz-navy); cursor: pointer; /* accessibility: bumped from 12px */
+  border-radius: 8px; font: inherit; font-size: 12px; font-weight: 700; color: var(--hz-navy); cursor: pointer;
   font-variant-numeric: tabular-nums; }
 .hz-wl-pg:hover:not(:disabled) { border-color: var(--hz-primary); color: var(--hz-primary-dark); }
 .hz-wl-pg.is-on { background: var(--hz-primary); border-color: var(--hz-primary); color: #fff; }
 .hz-wl-pg:disabled { color: #c2c8d2; cursor: default; background: var(--hz-gray-bg); }
-.hz-wl-gap { color: #c2c8d2; padding: 0 2px; font-size: 14px; } /* accessibility: bumped from 12px */
-.hz-wl-per { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--hz-muted); font-weight: 600; } /* accessibility: bumped from 12px */
+.hz-wl-gap { color: #c2c8d2; padding: 0 2px; font-size: 12px; }
+.hz-wl-per { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--hz-muted); font-weight: 600; }
 .hz-wl-per select { height: 30px; border: 1px solid var(--hz-border); border-radius: 8px; padding: 0 6px;
-  font: inherit; font-size: 14px; font-weight: 700; color: var(--hz-navy); background: #fff; } /* accessibility: bumped from 12px */
+  font: inherit; font-size: 12px; font-weight: 700; color: var(--hz-navy); background: #fff; }
 
 
 /* ================= Reports page ================= */
@@ -1871,57 +1840,6 @@ body.hz-apps-open { overflow: hidden; }
   .hz-apps-note { width: 100%; margin: 0 0 6px; }
 }
 
-/* ===== My Account modal (topbar user badge) ===============================
-   2026-09-25: "Display the profile in pop up" - the account badge now opens
-   this instead of navigating away. The body is an <iframe> (myaccount.php /
-   change-password.php, both with ?embed=1) rather than markup fetched and
-   spliced in the way the services modal above works - see the comments in
-   js/account-modal.js and in navbar.php for why. Structure/naming mirrors
-   .hz-apps-* above for visual consistency between the two popups. */
-.hz-acctmodal {
-  position: fixed; inset: 0; z-index: 1080;
-  display: flex; align-items: center; justify-content: center;
-  padding: 20px; background: rgba(16, 28, 48, .55);
-  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
-}
-.hz-acctmodal[hidden] { display: none !important; }
-body.hz-acctmodal-open { overflow: hidden; }
-
-.hz-acctmodal-box {
-  width: min(760px, 100%); height: min(88vh, 720px);
-  display: flex; flex-direction: column;
-  background: var(--hz-bg); border-radius: 14px; overflow: hidden;
-  box-shadow: 0 24px 60px rgba(16, 28, 48, .34);
-}
-.hz-acctmodal-head {
-  display: flex; align-items: flex-start; gap: 16px;
-  padding: 16px 20px; background: var(--hz-navy); color: #fff;
-}
-.hz-acctmodal-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .2px; }
-.hz-acctmodal-sub { margin: 3px 0 0; font-size: 12.5px; color: rgba(255,255,255,.72); }
-.hz-acctmodal-x {
-  margin-left: auto; width: 30px; height: 30px; flex: 0 0 30px;
-  border: 0; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer;
-  background: rgba(255,255,255,.16); color: #fff;
-}
-.hz-acctmodal-x:hover { background: rgba(255,255,255,.3); }
-
-.hz-acctmodal-body { flex: 1; position: relative; background: #fff; }
-.hz-acctmodal-body iframe { width: 100%; height: 100%; border: 0; display: block; }
-.hz-acctmodal-msg {
-  position: absolute; inset: 0; z-index: 1;
-  display: flex; align-items: center; justify-content: center;
-  padding: 0 20px; text-align: center; font-size: 13.5px; color: var(--hz-muted);
-  background: #fff;
-}
-.hz-acctmodal-msg.is-err { color: var(--hz-danger); font-weight: 600; }
-.hz-acctmodal-msg[hidden] { display: none !important; }
-
-@media (max-width: 640px) {
-  .hz-acctmodal { padding: 10px; }
-  .hz-acctmodal-box { height: min(92vh, 100%); }
-}
-
 /* ===== OPD Adults page (11 Sep 2026) ===== */
 /* which triage limits apply: a neutral chip beside the name, where PCIME shows the band pill */
 .hz-care-rules { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); }
@@ -2083,13 +2001,7 @@ body.hz-acctmodal-open { overflow: hidden; }
 .hz-cmp-st { margin-left: auto; font-size: 11px; color: var(--hz-muted); white-space: nowrap; }
 .hz-cmp-st.is-busy { color: var(--hz-primary); }
 .hz-cmp-st.is-err { color: var(--hz-danger); font-weight: 700; white-space: normal; }
-/* delete-button color pass (2026-09-23): this "x" removes a saved complaint
-   from the visit -- a real delete, just phrased as "remove" in the UI. It
-   used to sit muted gray (#b6bdc9) at rest and only turn red on hover, so a
-   destructive action looked no different from any other icon button until
-   you touched it. Now it's red (--hz-danger) at rest, like the rest of the
-   theme's destructive controls (.hz-cmp-retry, .hz-btn-danger), and the
-   hover state just adds a light red background wash for feedback. */
+/* 2026-10-11 (ported from medisoftn, 2026-09-23 "make all delete buttons red"): red at rest, like the other destructive controls; hover only adds the light-red wash. */
 .hz-cmp-x { border: 0; background: transparent; color: var(--hz-danger); font-size: 19px; line-height: 1; width: 26px; height: 26px;
   border-radius: 6px; cursor: pointer; flex: 0 0 26px; }
 .hz-cmp-x:hover { background: var(--hz-danger-bg); }
@@ -2228,3 +2140,77 @@ body.hz-ref-open { overflow: hidden; }
 @media print { .hz-sg, .hz-ref-wrap { display: none !important; } }
 .hz-sg-empty { margin: 10px 0 0; font-size: 12.5px; line-height: 1.6; color: #4a5563; }
 .hz-sg-empty code { background: var(--hz-gray-bg); padding: .1em .35em; border-radius: 4px; font-size: 11.5px; }
+
+/* ---- 6 Oct: maternity worklist tabs — Today's queue · Follow-up (two pages, one strip) ---- */
+.hz-pagetabs { display: flex; gap: 4px; border-bottom: 2px solid var(--hz-border); margin: 0 0 16px; }
+.hz-pagetab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px 9px; margin-bottom: -2px; border-bottom: 2px solid transparent;
+  color: var(--hz-muted); font-weight: 600; font-size: 13.5px; text-decoration: none; border-radius: 8px 8px 0 0; }
+.hz-pagetab svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hz-pagetab:hover { color: var(--hz-text); background: var(--hz-gray-bg, #F3F4F6); text-decoration: none; }
+.hz-pagetab.is-on { color: var(--hz-primary); border-bottom-color: var(--hz-primary); }
+.hz-pagetab-hint { font-weight: 400; font-size: 11.5px; color: var(--hz-muted); }
+.hz-pagetab.is-on .hz-pagetab-hint { color: var(--hz-primary); opacity: .8; }
+@media (max-width: 700px) { .hz-pagetab-hint { display: none; } }
+
+/* v120 2026-10-11: merged from medisoftn (25 Sep) - the .hz-acctmodal-* popup rules below only add new classes; nothing above was changed. */
+/* ===== My Account modal (topbar user badge) ===============================
+   2026-09-25: "Display the profile in pop up" - the account badge now opens
+   this instead of navigating away. The body is an <iframe> (myaccount.php /
+   change-password.php, both with ?embed=1) rather than markup fetched and
+   spliced in the way the services modal above works - see the comments in
+   js/account-modal.js and in navbar.php for why. Structure/naming mirrors
+   .hz-apps-* above for visual consistency between the two popups. */
+.hz-acctmodal {
+  position: fixed; inset: 0; z-index: 1080;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(16, 28, 48, .55);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.hz-acctmodal[hidden] { display: none !important; }
+body.hz-acctmodal-open { overflow: hidden; }
+
+.hz-acctmodal-box {
+  width: min(760px, 100%); height: min(88vh, 720px);
+  display: flex; flex-direction: column;
+  background: var(--hz-bg); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(16, 28, 48, .34);
+}
+.hz-acctmodal-head {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 16px 20px; background: var(--hz-navy); color: #fff;
+}
+.hz-acctmodal-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .2px; }
+.hz-acctmodal-sub { margin: 3px 0 0; font-size: 12.5px; color: rgba(255,255,255,.72); }
+.hz-acctmodal-x {
+  margin-left: auto; width: 30px; height: 30px; flex: 0 0 30px;
+  border: 0; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer;
+  background: rgba(255,255,255,.16); color: #fff;
+}
+.hz-acctmodal-x:hover { background: rgba(255,255,255,.3); }
+
+.hz-acctmodal-body { flex: 1; position: relative; background: #fff; }
+.hz-acctmodal-body iframe { width: 100%; height: 100%; border: 0; display: block; }
+.hz-acctmodal-msg {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 20px; text-align: center; font-size: 13.5px; color: var(--hz-muted);
+  background: #fff;
+}
+.hz-acctmodal-msg.is-err { color: var(--hz-danger); font-weight: 600; }
+.hz-acctmodal-msg[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .hz-acctmodal { padding: 10px; }
+  .hz-acctmodal-box { height: min(92vh, 100%); }
+}
+
+/* 9 Nov 2026: patient name = link to the editable profile (overlay with an iframe) */
+.hz-patient-name .hz-name-link { color: inherit; text-decoration: none; border-bottom: 1px dashed rgba(255,255,255,.55); cursor: pointer; }
+.hz-patient-name .hz-name-link:hover { border-bottom-style: solid; text-decoration: none; color: #fff; }
+.hz-profile-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.hz-profile-box { width: min(1020px, 100%); height: min(780px, 100%); background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.hz-profile-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* 11 Nov 2026: patient ID on the same line as the name (worklist rows) */
+.hz-wl-p .hz-wl-nm { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.hz-wl-p .hz-wl-id { display: inline-block; padding: 0 7px; border-radius: 999px; background: #E4EAF4; color: #1B3B6F; font-size: 10.5px; font-weight: 700; line-height: 17px; white-space: nowrap; }

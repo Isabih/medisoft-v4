@@ -35,6 +35,7 @@ final class RhieServiceStatus
             'updated_at' => date('c'),
         ]);
         file_put_contents($path, json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        self::shareWithWeb($path);
     }
 
     /**
@@ -73,16 +74,39 @@ final class RhieServiceStatus
     private function enrichWithProcessInfo(array $status): array
     {
         $pid = isset($status['pid']) ? (int) $status['pid'] : 0;
-        if ($pid > 0 && $this->pidAlive($pid)) {
+        $alive = $pid > 0 && $this->pidAlive($pid);
+        $via = $alive ? 'pid' : null;
+
+        // Apache often cannot see /proc for systemd workers — use fresh heartbeat.
+        // Long generate batches can exceed 3 minutes; keep "alive" for 10 minutes of heartbeats.
+        if (!$alive) {
+            $hb = $status['last_heartbeat'] ?? $status['updated_at'] ?? null;
+            if (is_string($hb) && $hb !== '') {
+                $ts = strtotime($hb);
+                if ($ts !== false && (time() - $ts) <= 600) {
+                    $alive = true;
+                    $via = 'heartbeat';
+                }
+            }
+        }
+
+        if ($alive) {
             $status['process_alive'] = true;
+            $status['alive_via'] = $via;
+            if (($status['state'] ?? '') === 'stopped' || ($status['state'] ?? '') === '') {
+                $status['state'] = 'running';
+            }
             if (!empty($status['started_at'])) {
                 $started = strtotime((string) $status['started_at']);
                 if ($started !== false) {
                     $status['uptime_seconds'] = time() - $started;
                 }
+            } elseif (!empty($status['last_heartbeat'])) {
+                // Keep existing uptime_seconds if daemon wrote it; else leave null
             }
         } else {
             $status['process_alive'] = false;
+            $status['alive_via'] = null;
             if (($status['state'] ?? '') === 'running') {
                 $status['state'] = 'stopped';
             }
@@ -116,14 +140,41 @@ final class RhieServiceStatus
         return rtrim($this->config['state_dir'], '/') . '/' . $serviceName . '.json';
     }
 
+    /**
+     * Make status/live JSON readable by Apache after daemon writes (umask 0022 → 0644/0755).
+     */
+    public static function shareWithWeb(string $path): void
+    {
+        if ($path === '' || !file_exists($path)) {
+            return;
+        }
+        if (is_dir($path)) {
+            @chmod($path, 0755);
+            return;
+        }
+        @chmod($path, 0644);
+    }
+
     private function pidAlive(int $pid): bool
     {
         if ($pid <= 0) {
             return false;
         }
-        if (function_exists('posix_kill')) {
-            return @posix_kill($pid, 0);
+        // /proc is authoritative on Linux even when we cannot signal another user's PID
+        if (is_dir('/proc/' . $pid)) {
+            return true;
         }
-        return is_dir('/proc/' . $pid);
+        if (function_exists('posix_kill') && @posix_kill($pid, 0)) {
+            return true;
+        }
+        // macOS / no /proc
+        if (!is_dir('/proc')) {
+            $out = [];
+            $code = 1;
+            @exec('ps -p ' . $pid . ' -o pid= 2>/dev/null', $out, $code);
+            return $code === 0 && trim(implode('', $out)) !== '';
+        }
+
+        return false;
     }
 }

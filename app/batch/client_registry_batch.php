@@ -15,7 +15,7 @@ $config = [
   'url' => $hie_url,
   'username' => $hie_username,
   'password' => $hie_password,
-  'local_api_url' => BASE_URL . '/app/api/view_upid_data.php'
+  'local_api_url' => app_local_url('app/api/view_upid_data.php')
 ];
 
 // 🔹 DB connection

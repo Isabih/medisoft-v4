@@ -42,6 +42,9 @@ if (isset($_POST['tarif'])) {
 
 // DELETE
 if (isset($_POST['mid'])) {
+    // Delete is limited to admin / accountant / titulaire (pricingx.php hides the button for others)
+    $__role = strtolower(trim((string)($_SESSION['post'] ?? '')));
+    if (!in_array($__role, ['admin', 'accountant', 'titulaire'], true)) { exit('Forbidden'); }
     $mid = $_POST['mid'];
 
     mysqli_query($link, "DELETE FROM products WHERE prod_id='$mid'");

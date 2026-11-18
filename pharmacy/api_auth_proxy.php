@@ -11,8 +11,9 @@ if (!isset($input['username']) || !isset($input['password'])) {
     exit;
 }
 
-$baseUrl = 'http://197.243.24.244:8086'; // testing
-// $baseUrl = 'http://197.243.23.190:9099'; // production
+// $baseUrl = 'http://197.243.24.244:8086'; // testing
+// $baseUrl = 'https://api.rms.rw/emr'; // old production
+$baseUrl = 'https://api.rms.rw/emr'; // production
 $url = $baseUrl . '/api/authenticate';
 
 $options = [

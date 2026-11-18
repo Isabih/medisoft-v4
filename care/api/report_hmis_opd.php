@@ -28,22 +28,8 @@
  *   GET service  queue for scope=svc (default 1)
  */
 
-header('Content-Type: application/json; charset=utf-8');
-session_start();
-if (empty($_SESSION['valid_user'])) {
-    http_response_code(401);
-    echo json_encode(['status' => 'error', 'code' => 'auth', 'message' => 'Not logged in']);
-    exit;
-}
-require_once __DIR__ . '/../../link.php';   // supplies $dbh (PDO); never hardcode the database
-require_once __DIR__ . '/hz_clinical.php';
+require_once __DIR__ . '/lib/bootstrap.php';   // guard, $dbh, hz_clinical, hz_fail() (lib/respond.php)
 
-function hz_fail($msg, $code = 400)
-{
-    http_response_code($code);
-    echo json_encode(['status' => 'error', 'message' => $msg]);
-    exit;
-}
 
 $month   = (string) ($_GET['month'] ?? '');
 $scope   = (($_GET['scope'] ?? 'svc') === 'all') ? 'all' : 'svc';

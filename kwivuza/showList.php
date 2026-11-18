@@ -1,10 +1,8 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-// error_reporting(1 | 0);
 require __DIR__ . '/../link.php';
-$date = $_POST['date'] ?? date('Y-m-d');
-$query = mysqli_query($link, "SELECT DISTINCT orders.client_id,orders.voucher_rssb FROM orders,patients WHERE orders.date = '$date' AND orders.deleted = 0 AND orders.client_id = patients.patient_id AND patients.insurance_id IN (1,2,3) ORDER BY orders.voucher_rssb");
+require __DIR__ . '/lib/day_list.php';
+$date = kwivuza_date($_POST['date'] ?? null);
+$rows = kwivuza_musa_list($link, $date);   // one query for the whole day (see lib/day_list.php)
 ?>
 
 <div class="container-fluid">
@@ -16,7 +14,7 @@ $query = mysqli_query($link, "SELECT DISTINCT orders.client_id,orders.voucher_rs
             <form class="row g-3 align-items-end" method="post">
                 <div class="col-md-3">
                     <label class="form-label fw-semibold">Select Date</label>
-                    <input type="date" class="form-control" value="<?= $date ?>" name="date">
+                    <input type="date" class="form-control" value="<?= htmlspecialchars($date) ?>" name="date">
                 </div>
 
                 <div class="col-md-2">
@@ -25,7 +23,7 @@ $query = mysqli_query($link, "SELECT DISTINCT orders.client_id,orders.voucher_rs
                 </div>
 
                 <div class="col-md-4 text-muted">
-                    <small>Showing results for: <strong><?= $date ?></strong></small>
+                    <small>Showing results for: <strong><?= htmlspecialchars($date) ?></strong></small>
                 </div>
             </form>
 
@@ -55,40 +53,17 @@ $query = mysqli_query($link, "SELECT DISTINCT orders.client_id,orders.voucher_rs
                     <tbody>
                         <?php
             $i = 0;
-            while ($row = mysqli_fetch_array($query)) {
+            foreach ($rows as $row) {
               $i++;
-              $id = $row['client_id'];
-
-              $clients = mysqli_query($link, "
-                                SELECT beneficiary, insurance
-                                FROM patients p
-                                LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-                                LEFT JOIN insurances i ON ip.insu_id = i.id
-                                WHERE patient_id = '$id'
-                                AND p.insurance_id IN (1,2,3)
-                            ");
-
-              $diagnostics = mysqli_query($link, "
-                                SELECT english, date 
-                                FROM diag_client, diags 
-                                WHERE diag_client.client_id ='$id'
-                                AND diag_client.diag_id=diags.id 
-                                AND diag_client.date ='$date'
-                            ");
-
-              $diagnostic = mysqli_fetch_array($diagnostics);
-              $client = mysqli_fetch_array($clients);
-
-              if (trim(strtoupper($client['insurance'])) == 'MUSA'):
             ?>
                         <tr>
                             <td><?= $i ?></td>
-                            <td><?= $row['client_id'] ?></td>
-                            <td class="fw-semibold"><?= strtoupper($client['beneficiary']) ?></td>
-                            <td><?= $row['voucher_rssb'] ?></td>
+                            <td><?= htmlspecialchars($row['client_id']) ?></td>
+                            <td class="fw-semibold"><?= htmlspecialchars(strtoupper((string) $row['beneficiary'])) ?></td>
+                            <td><?= htmlspecialchars($row['voucher_rssb']) ?></td>
 
                             <td>
-                                <?php if (!empty($diagnostic['english'] ?? null)) : ?>
+                                <?php if ($row['has_diag']) : ?>
                                 <span class="badge bg-success">Available</span>
                                 <?php else : ?>
                                 <span class="badge bg-secondary">No Diagnostic</span>
@@ -102,49 +77,24 @@ $query = mysqli_query($link, "SELECT DISTINCT orders.client_id,orders.voucher_rs
                             </td>
 
                             <td>
-                                <?php
-                    $query5 = mysqli_query($link, "
-                                    SELECT printed 
-                                    FROM orders 
-                                    WHERE date = '$date' 
-                                    AND client_id = '$id' 
-                                    AND printed = 0
-                                ");
-
-                    if (mysqli_num_rows($query5) > 0) {
-                      echo '<span class="badge bg-warning text-dark">Not Printed</span>';
-                    } else {
-                      echo '<span class="badge bg-primary">Printed</span>';
-                    }
-                    ?>
+                                <?= $row['not_printed']
+                      ? '<span class="badge bg-warning text-dark">Not Printed</span>'
+                      : '<span class="badge bg-primary">Printed</span>' ?>
                             </td>
 
                             <td>
-                                <?php
-                    $query5 = mysqli_query($link, "
-                                    SELECT cache 
-                                    FROM orders 
-                                    WHERE date = '$date' 
-                                    AND client_id = '$id' 
-                                    AND (cache = 0 OR cache = 2)
-                                ");
-
-                    if (mysqli_num_rows($query5) > 0) {
-                      echo '<span class="badge bg-danger">Not Completed</span>';
-                    } else {
-                      echo '<span class="badge bg-info text-dark">Completed</span>';
-                    }
-                    ?>
+                                <?= $row['not_completed']
+                      ? '<span class="badge bg-danger">Not Completed</span>'
+                      : '<span class="badge bg-info text-dark">Completed</span>' ?>
                             </td>
                         </tr>
                         <?php
-              endif;
             }
             ?>
                         <?php if ($i === 0): ?>
                         <tr>
                             <td colspan="8" class="text-center py-4 text-muted">
-                                No patients received on this date: <?= $date ?>.
+                                No patients received on this date: <?= htmlspecialchars($date) ?>.
                             </td>
                         </tr>
                         <?php endif; ?>
@@ -156,4 +106,4 @@ $query = mysqli_query($link, "SELECT DISTINCT orders.client_id,orders.voucher_rs
         </div>
     </div>
 
-</div>
+</div>

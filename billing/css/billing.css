@@ -21,6 +21,40 @@
  * everything below is expressed with the tokens from care/css/hearts.css.
  */
 
+/* ---------- overall density: Rapid Entry (billing/details.php) reads a size
+   smaller than hearts.css's 14px base and this file's own defaults. Scoped
+   to body.hz-bldetails-page only, so Insurance Eligibility (which shares
+   .hz-billing-panel/.hz-bl-* with this page, see the v2 note below) and
+   every other .hz-wl-*/.hz-btn/.hz-badge page elsewhere keep their size. */
+body.hz-bldetails-page { font-size: 13px; }
+body.hz-bldetails-page .hz-wl-h1 { font-size: 17px; }
+body.hz-bldetails-page .hz-wl-sub { font-size: 11.5px; }
+body.hz-bldetails-page .hz-btn { padding: 6px 11px; font-size: 12px; }
+body.hz-bldetails-page .hz-btn i { font-size: 11px; }
+body.hz-bldetails-page .hz-badge { padding: 1px 8px; font-size: 10.5px; }
+body.hz-bldetails-page .hz-billing-error { font-size: 12px; }
+body.hz-bldetails-page .hz-billing-debt { font-size: 12px; }
+body.hz-bldetails-page .hz-billing-chip { font-size: 11.5px; }
+body.hz-bldetails-page .hz-billing-panel table.table { font-size: 12px; }
+body.hz-bldetails-page .hz-billing-panel table.table thead th { font-size: 10px; }
+body.hz-bldetails-page .hz-billing-panel .nav-tabs .nav-link { font-size: 12px; }
+body.hz-bldetails-page .hz-bl-prow { font-size: 12px; }
+/* the name no longer claims the full row (flex: 1 0 100%) so the NIDA line
+   that follows it sits on the same row instead of wrapping underneath */
+body.hz-bldetails-page .hz-bl-prow > div:first-child {
+  flex: 0 1 auto; margin-bottom: 0; margin-right: 10px; font-size: 14px;
+}
+body.hz-bldetails-page .hz-bl-prow > font:only-child { font-size: 13px !important; }
+body.hz-bldetails-page .hz-bl-debt { font-size: 12px; }
+body.hz-bldetails-page .hz-bl-open table.table { font-size: 13px; }
+body.hz-bldetails-page .hz-bl-open table.table thead th,
+body.hz-bldetails-page .hz-bl-open table.table thead tr[bgcolor] th { font-size: 11px; }
+body.hz-bldetails-page .hz-bl-open .card h5 { font-size: 12px; }
+body.hz-bldetails-page .hz-bl-open .card h5 span { font-size: 17px; }
+body.hz-bldetails-page .hz-bl-t .hz-badge { font-size: 11.5px; }
+body.hz-bldetails-page .hz-bl-nida { font-size: 12px; }
+body.hz-bldetails-page .hz-bl-t .form-control { font-size: 12px; }
+
 /* ---------- panel wrapper around the untouched legacy billing content ---------- */
 .hz-billing-panel {
   background: var(--hz-surface);
@@ -151,6 +185,10 @@
    Rapid Entry's legacy typeahead boxes and tabs must not be cut off */
 .hz-wl-panel.hz-bl-open { overflow: visible; padding: 0; }
 .hz-bl-pad { padding: 14px 16px; }
+/* the invoice grid is a fixed 7-column layout: whenever it is wider than its
+   panel (phones, and tablets up to ~1050px) it scrolls inside the panel - the
+   same answer hearts.css gives .hz-form - rather than widening the page */
+.hz-bl-invoice { overflow-x: auto; }
 /* the Receipt is kept in the DOM (its inputs/nodes feed the totals JS) but never shown */
 .hz-bl-receipt[hidden] { display: none !important; }
 
@@ -208,13 +246,17 @@
 .hz-bl-open .card h5 span { font-size: 19px; font-weight: 800; color: var(--hz-navy) !important; font-variant-numeric: tabular-nums; }
 
 /* ---------- the four invoice summary cards (app/views/manage_invoice_details.php) ----------
-   Only the header band is recoloured; the cards keep their Bootstrap
-   col-md-3 row, size, spacing and neutral body. Muted tones, not neon:
-   total insured = salmon, insurer share = soft blue, TM = soft green, due = apple green. */
-.hz-bl-sum-total { --hz-bl-sum-bg: #F6C1B3; --hz-bl-sum-fg: #7A2E1F; }
-.hz-bl-sum-insu  { --hz-bl-sum-bg: #D2E3F5; --hz-bl-sum-fg: var(--hz-navy); }
-.hz-bl-sum-tm    { --hz-bl-sum-bg: #D4EDDA; --hz-bl-sum-fg: #1E5631; }
+   Order (markup): Assurance (total), Assurance (insurer), Ticket
+   moderateur, Total to be paid. Layout is the view's own Bootstrap row of four
+   col-md-3 cards (one row from 768px, stacked below), unchanged here.
+   Only the header band is coloured - the body stays
+   neutral so the amount reads first. Muted tones, not neon (the values
+   Billing has used since v10): total to be paid = apple green, TM = soft
+   green, insurer share = soft blue, total insured = salmon. */
 .hz-bl-sum-due   { --hz-bl-sum-bg: #8CC152; --hz-bl-sum-fg: #1F3A0B; }
+.hz-bl-sum-tm    { --hz-bl-sum-bg: #D4EDDA; --hz-bl-sum-fg: #1E5631; }
+.hz-bl-sum-insu  { --hz-bl-sum-bg: #D2E3F5; --hz-bl-sum-fg: var(--hz-navy); }
+.hz-bl-sum-total { --hz-bl-sum-bg: #F6C1B3; --hz-bl-sum-fg: #7A2E1F; }
 .hz-bl-open .hz-bl-sum table.table thead tr[bgcolor] th {
   background: var(--hz-bl-sum-bg); color: var(--hz-bl-sum-fg); border-bottom-color: var(--hz-bl-sum-bg); }
 
@@ -234,7 +276,6 @@
 /* inside a dialog / the workspace the sticky header sticks to the scroll box, not under the topbar */
 .hz-bl-wl .hz-wl-t thead th { top: 0; }
 .hz-bl-t td.hz-wl-msg { padding: 34px 20px; border: 0; }
-.hz-bl-t .hz-wl-p b { font-size: 15px; }
 .hz-bl-t .hz-badge { font-size: 12.5px; padding: 3px 10px; }
 .hz-bl-nida { font-size: 13px; color: #55606f; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* the row's own date + service controls (detail/css/style.css sets a
@@ -256,9 +297,6 @@
 /* patient.php hides NIDA below Bootstrap's md: the next fact then opens the line */
 @media (max-width: 767.98px) { .hz-bl-prow > div + div:nth-child(3)::before { content: none; } }
 @media (max-width: 760px) {
-  /* the invoice grid is a fixed 7-column layout: scroll it inside its panel
-     (the same answer hearts.css gives .hz-form) rather than the whole page */
-  .hz-bl-invoice { overflow-x: auto; }
   .hz-bl-dlg { padding: 10px; }
   .hz-bl-wl .hz-wl-searchwrap { width: 100%; max-width: none; }
   .hz-bl-svc { justify-content: flex-start; }
@@ -309,3 +347,145 @@
    !important }"), which also caught Billing's. Put it back on the shared
    ladder in reception/css/modal.css (popup 1080) with its own backdrop. */
 .hz-app #searchPatient.hz-bl-dlg { z-index: 1080 !important; background: rgba(16, 24, 40, .45) !important; }
+
+/* =====================================================================
+ * Navigation below 992px - the sidebar as a drawer
+ *
+ * hearts.css hides .hz-sidebar at <=992px with nothing in its place, so
+ * Rapid Entry / Insurance Eligibility / Reception were unreachable on
+ * tablets and phones. The topbar menu button (#hzRecpNavBtn,
+ * sections/topbar.php) opens the same sidebar as a drawer, driven by
+ * Reception's own reception/js/reception-nav.js (§3.17 overlay
+ * behaviour: scroll lock, Escape / backdrop close, focus moved in,
+ * trapped and restored). Same values as reception/css/reception.css;
+ * ".hz-topbar" qualifies the button so hearts.css's
+ * ".hz-topbar .hz-icon-btn { display:inline-flex }" cannot show it on
+ * desktop.
+ * ===================================================================== */
+.hz-topbar .hz-recp-navbtn { display: none; }
+.hz-recp-navback[hidden] { display: none; }
+@media (max-width: 992px) {
+  .hz-topbar .hz-recp-navbtn { display: inline-flex; flex: 0 0 auto; }
+  body.hz-recp-nav-open { overflow: hidden; }
+  body.hz-recp-nav-open .hz-sidebar {
+    display: flex; position: fixed; top: 0; left: 0; bottom: 0; z-index: 1070;
+    height: 100vh; box-shadow: var(--hz-shadow-lg);
+  }
+  .hz-recp-navback { position: fixed; inset: 0; z-index: 1065; background: rgba(16, 24, 40, .45); }
+  .hz-topbar { padding: 0 14px; gap: 10px; }
+}
+@media (max-width: 640px) {
+  /* the topbar fits a phone: name/role step aside (avatar, shortcuts and Logout stay) */
+  .hz-topbar .hz-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hz-topbar .hz-user-text { display: none; }
+  .hz-topbar .hz-icon-btn { width: 32px; height: 32px; flex: 0 0 32px; }
+}
+
+/* =====================================================================
+ * Insurance Eligibility (.hz-bl-elig) - theming for the untouched
+ * app/views/components/insurance_component.php markup (§7: restyle the
+ * Bootstrap classes it already uses onto tokens; no markup, id or JS hook
+ * changes). Buttons and inputs are already covered by the
+ * .hz-billing-panel rules above; these cover what is left in Bootstrap's
+ * own #0d6efd blue.
+ * ===================================================================== */
+.hz-bl-elig .text-primary { color: var(--hz-navy) !important; }
+.hz-bl-elig h5.text-primary { font-size: 15px; font-weight: 700; }
+.hz-bl-elig .border-primary { border-color: var(--hz-border) !important; border-radius: var(--hz-radius); }
+.hz-bl-elig .badge.bg-primary { background: var(--hz-info-bg) !important; color: var(--hz-primary-dark) !important;
+  border-radius: 999px; font-size: 11.5px; font-weight: 600; padding: 2px 9px; }
+/* the left menu: §3.19-style list, current item = primary tint, not solid blue */
+.hz-bl-elig .list-group { border-radius: var(--hz-radius); }
+.hz-bl-elig .list-group-item { border-color: var(--hz-border); color: var(--hz-text); font-size: 13px; padding: 9px 12px; }
+.hz-bl-elig .list-group-item-action:hover { background: var(--hz-gray-bg); color: var(--hz-text); }
+.hz-bl-elig .list-group-item.active { background: var(--hz-primary-light); border-color: var(--hz-border);
+  color: var(--hz-primary-dark); font-weight: 700; box-shadow: inset 3px 0 0 var(--hz-primary); }
+.hz-bl-elig .form-label { color: var(--hz-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.hz-bl-elig .form-check-input:checked { background-color: var(--hz-primary); border-color: var(--hz-primary); }
+.hz-bl-elig .form-check-input:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); }
+
+/* =====================================================================
+ * Search Patients dialog, drawn as care/worklist.php's worklist
+ * (detail/sections/navbar.php markup, detail/js/navbar.js rows -
+ * presentation from commit b9d5bb1c3). Rapid Entry's waiting patients are
+ * the one shared Waiting List (reception/sections/waiting-list.php), styled
+ * by reception/css/modal.css, popup-worklist.css and waiting-list.css.
+ * The base .hz-bl-dlg / .hz-bl-t / .hz-bl-scroll rules are further up;
+ * these are the parts that were missing on this branch.
+ * ===================================================================== */
+.hz-bl-dlg .hz-wl-panel { box-shadow: none; }
+.hz-bl-dlg .hz-wl-listhead { flex-wrap: wrap; }
+.hz-bl-dlg .hz-wl-searchwrap { width: 360px; }
+.hz-bl-dlg .hz-wl-search { padding-right: 40px; }
+.hz-bl-dlg .hz-wl-bar { margin-bottom: 14px; }
+/* the header sticks to the dialog's scroll box, not under the page topbar */
+.hz-bl-dlg .hz-wl-t thead th { top: 0; }
+
+@media (max-width: 760px) {
+  .hz-bl-dlg .hz-wl-searchwrap { width: 100%; max-width: none; }
+  /* Search Patients keeps every column (date + service are inputs Go reads); .hz-bl-scroll scrolls it */
+}
+
+/* Client signature (Bootstrap dialog #signatureModal, app/views/manage_reception.php).
+   Its canvas is a fixed 400px and detail/js/manage_signeture.js draws at the
+   raw mouse offset, so it must not be scaled; on a phone (dialog narrower
+   than the canvas) the canvas area scrolls sideways inside the dialog
+   instead of running off the screen. Layer: reception/css/modal.css puts
+   Bootstrap dialogs (1110, backdrop 1100) above every popup (1080). */
+#signatureModal .modal-body > div:has(> #signatureCanvas) { overflow-x: auto; }
+
+/* ---------- 2026-10-11: top bar in navy, like the Applications header (css/hearts-launcher.css .hzl-topbar) ---------- */
+.hz-topbar { background: var(--hz-navy); border-bottom: 1px solid var(--hz-navy-dark); }
+.hz-topbar .hz-title { color: rgba(255,255,255,.68); }
+.hz-topbar .hz-title b { color: #fff; }
+.hz-topbar .hz-icon-btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.16); color: #fff; }
+.hz-topbar .hz-icon-btn:hover { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.16); color: #fff; }
+.hz-topbar .hz-avatar { background: var(--hz-primary); color: #fff; }
+.hz-topbar .hz-user-name { color: #fff; }
+.hz-topbar .hz-user-role { color: rgba(255,255,255,.62); }
+
+/* ===== Rapid Entry patient card (9 Nov 2026, white version): one compact white banner with a blue accent line.
+   Name + chips on the first line, every fact on the muted lines under it, the photo in the right corner.
+   Markup: detail/sections/patient.php. The older .hz-bl-prow rules above (flex, dots between facts) no longer apply. */
+.hz-bl-prow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 8px 12px; padding: 10px 14px;
+  background: #fff; color: var(--hz-text); border: 1px solid #dfe5ee; border-left: 4px solid var(--hz-primary, #2c7be5); border-radius: 10px; }
+body.hz-bldetails-page .hz-bl-prow > .bl-pat:first-child { margin: 0; font-size: 12px; color: var(--hz-text); }
+.bl-pat-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
+.bl-pat-name { font-size: 16px; font-weight: 700; letter-spacing: .2px; color: var(--hz-text); }
+.bl-chip { display: inline-block; padding: 1px 9px; border-radius: 999px; background: #e1ecf9; border: 1px solid #c7dbf5; color: var(--hz-primary-dark); font-size: 10.5px; font-weight: 600; }
+.bl-chip.is-alert { background: #fff3cd; border-color: #ffe08a; color: #7c3d00; }
+.bl-pat-meta { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 4px; font-size: 12px; color: var(--hz-muted); }
+.bl-pat-meta span + span::before { content: "\00b7"; margin: 0 7px; color: #c2c8d2; }
+.bl-pat-meta b { color: var(--hz-text); font-weight: 700; }
+.bl-pat-meta .bl-warn { color: #d97706; }
+.bl-pat-photo { position: relative; width: 66px; height: 82px; border-radius: 8px; overflow: hidden; background: #eef1f5; border: 1px solid #c5cdd6;
+  display: flex; align-items: center; justify-content: center; }
+.bl-pat-ph { font-size: 20px; font-weight: 700; color: #aab3c0; }
+.bl-pat-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.bl-pat-photo img[hidden] { display: none; }
+.bl-pat-photo.has-photo .bl-pat-ph { display: none; }
+@media (max-width: 700px) { .hz-bl-prow { grid-template-columns: 1fr; } .bl-pat-photo { order: -1; } }
+
+/* ===== Rapid Entry: tighter vertical spacing (9 Nov 2026) - page head, patient panel and the gaps between panels ===== */
+body.hz-bldetails-page .hz-content { padding-top: 10px; }
+body.hz-bldetails-page .hz-wl-head { margin-bottom: 8px; gap: 8px 16px; }
+body.hz-bldetails-page .hz-bl-patient, body.hz-bldetails-page .hz-bl-open { margin-bottom: 8px; }
+body.hz-bldetails-page .hz-bl-patient .hz-wl-listhead { padding: 5px 14px; }
+body.hz-bldetails-page .hz-bl-patient .hz-bl-prow { margin: 6px 10px; padding: 8px 12px; }
+body.hz-bldetails-page .hz-bl-patient .hz-wl-foot { padding: 6px 14px; }
+
+/* Last visit tag on the "Add items" strip: larger text */
+body.hz-bldetails-page .hz-billing-panel > .hz-wl-listhead .hz-wl-grp { font-size: 13px; padding: 4px 12px; letter-spacing: 0; }
+body.hz-bldetails-page .hz-billing-panel > .hz-wl-listhead .hz-wl-grp b { font-size: 14px; }
+
+/* patient name = link to the editable profile; overlay; hidden photo must stay hidden */
+body.hz-bldetails-page .bl-name-link { color: inherit; text-decoration: none; border-bottom: 1px dashed #94a3b8; cursor: pointer; }
+body.hz-bldetails-page .bl-name-link:hover { color: #1d4ed8; border-bottom-style: solid; }
+body.hz-bldetails-page .bl-pat-photo img[hidden] { display: none !important; }
+.hz-profile-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.hz-profile-box { width: min(1020px, 100%); height: min(780px, 100%); background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.hz-profile-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* 17 Nov 2026: the patient code stands out - bigger and red */
+.bl-pat-meta .bl-code { font-size: 15px; }
+.bl-pat-meta .bl-code b { font-size: 18px; color: #dc2626; font-weight: 800; }

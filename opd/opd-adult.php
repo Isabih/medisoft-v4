@@ -50,7 +50,14 @@ function redirectIfNotSame($target, $currentFile)
 	}
 }
 
-if ($client['age_group'] == 'White') {
+/* Nutrition (PLANS/09-nutrition Phase 3, 16 Oct 2026): a nutrition visit opens this page with the nutrition
+   profile regardless of age -- the under-5 redirect to PCIME below applies to the other services only. The
+   service id is read by name from `services` (hz_is_nutrition_service), never typed. */
+$hz_nutrition_page = hz_is_nutrition_service($service, $dbh);
+
+if ($hz_nutrition_page) {
+	/* stays here: routing for this service is the 'else' branch's case 18 / adult-page rule */
+} elseif ($client['age_group'] == 'White') {
 	redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date", $currentFile);
 } elseif ($client['age_group'] == 'Yellow') {
 	redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
@@ -67,6 +74,8 @@ if ($client['age_group'] == 'White') {
 			case 13:
 			case 15:
 			case 18:
+			case 19:
+			case 20:   // Inter-transfer (6 Nov 2026): same page as OPD Adults
 				redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
 				break;
 			case 10:
@@ -84,6 +93,8 @@ if ($client['age_group'] == 'White') {
 			case 13:
 			case 15:
 			case 18:
+			case 19:
+			case 20:   // Inter-transfer (6 Nov 2026): same page as OPD Adults
 				redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
 				break;
 			case 10:
@@ -109,7 +120,9 @@ try {
 	$hz_sn = $dbh->prepare("SELECT service FROM services WHERE id = ?");
 	$hz_sn->execute([$service]);
 	$hz_svc_url_name = (string) $hz_sn->fetchColumn();
+	$hz_svc_label = hz_service_label($service, $hz_svc_url_name);
 } catch (Throwable $e) { /* the sidebar title falls back to 'OPD' */ }
+if (!isset($hz_svc_label)) $hz_svc_label = $hz_svc_url_name;
 if (!empty($code)) {
 	try {
 		$hz_qs = $dbh->prepare("SELECT c.service_id, s.service
@@ -117,7 +130,7 @@ if (!empty($code)) {
 		                        WHERE c.client_id = ? AND c.`date` = ? AND (c.deleted IS NULL OR c.deleted = 0)
 		                        ORDER BY c.`time` ASC");
 		$hz_qs->execute([(int) $code, $date]);
-		while ($hz_r = $hz_qs->fetch(PDO::FETCH_ASSOC)) $hz_queued[(int) $hz_r['service_id']] = (string) $hz_r['service'];
+		while ($hz_r = $hz_qs->fetch(PDO::FETCH_ASSOC)) $hz_queued[(int) $hz_r['service_id']] = hz_service_label($hz_r['service_id'], $hz_r['service']);
 	} catch (Throwable $e) { /* the pill falls back to the host's own label */ }
 }
 $hz_in_queue = isset($hz_queued[$service]);
@@ -127,12 +140,54 @@ $hz_in_queue = isset($hz_queued[$service]);
 $hz_years = hz_age_years($client['age'] ?? '', $date);
 $hz_rules_label = $hz_years === null ? 'Age unknown: HR, RR, BP not graded'
                 : ($hz_years >= HZ_IITT_ADULT_MIN_YEARS ? 'Adult limits, 12 and over'
-                : ($hz_years >= HZ_IITT_CHILD_MIN_YEARS ? 'Child limits, 5 to 11' : 'Under 5: belongs in PCIME'));
+                : ($hz_years >= HZ_IITT_CHILD_MIN_YEARS ? 'Child limits, 5 to 11' : ($hz_nutrition_page ? 'Under 5: WHO growth standards' : 'Under 5: belongs in PCIME')));
 
 $hz_shell = '../care/';   // the shared shell (worklist, care modal, styles, APIs) lives in care/
 $hz_adult = true;
-$hz_module = 'OPD Module';
-$hz_wl = ['title' => ($hz_svc_url_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_url_name))) : 'OPD') . ' worklist'];
+/* Dentistry (PLANS/08-dental, 14 Oct 2026): same page, care-modal profile 'dental' -- the adult profile
+   plus the dental delta (markup sections/dental.php, behaviour ../care/js/dental-modal.js). */
+$hz_dental = hz_is_dental_service($service);
+$hz_dn_catalogue = null;
+if ($hz_dental) {
+	$hz_dn_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/dn-catalogue.json'), true);
+	if (!is_array($hz_dn_catalogue)) $hz_dental = false;   // no catalogue: fall back to the adult profile rather than half a dental one
+}
+/* Mental Health (service 11): same page, profile 'mental'. Tab 4 is labelled Mental Health Records. */
+$hz_mental = hz_is_mental_service($service);
+$hz_mh_catalogue = null;
+if ($hz_mental) {
+	$hz_mh_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/mh-catalogue.json'), true);
+	if (!is_array($hz_mh_catalogue)) $hz_mental = false;
+}
+/* Primary eye care (service 3): same page, profile 'eye'. The host service name stays OPHTALMOLOGY. */
+$hz_eye = hz_is_eye_service($service);
+$hz_eye_catalogue = null;
+if ($hz_eye) {
+	$hz_eye_catalogue = json_decode((string) @file_get_contents(__DIR__ . '/../care/config/eye-catalogue.json'), true);
+	if (!is_array($hz_eye_catalogue)) $hz_eye = false;
+}
+/* Inpatient has no services.id. The Screening label becomes Inpatient only when this
+   consultation was opened from a stay that belongs to the patient on the page. */
+$hz_ipd = false;
+$hz_ipd_row = null;
+$hz_ipd_id = isset($_GET['ipd']) ? (int) $_GET['ipd'] : 0;
+if ($hz_ipd_id > 0 && !empty($code)) {
+	try {
+		require_once __DIR__ . '/../app/models/ipd/AdmissionModel.php';
+		$hz_try = (new AdmissionModel($dbh))->find($hz_ipd_id);
+		if ($hz_try && (int) $hz_try['patient_id'] === (int) $code) {
+			$hz_ipd = true;
+			$hz_ipd_row = $hz_try;
+		}
+	} catch (Throwable $e) {
+		$hz_ipd = false;
+	}
+}
+$hz_ipd_catalogue = $hz_ipd ? json_decode((string) @file_get_contents(__DIR__ . '/../care/config/ipd-catalogue.json'), true) : null;
+if ($hz_ipd && !is_array($hz_ipd_catalogue)) $hz_ipd = false;
+$hz_eye_ui = $hz_eye && !$hz_ipd;
+$hz_module = ($hz_svc_label !== '' ? str_replace('Opd', 'OPD', ucwords(strtolower($hz_svc_label))) : 'OPD') . ' Module';
+$hz_wl = ['title' => ($hz_svc_label !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_label))) : 'OPD') . ' worklist'];
 $date_opd = $date;
 
 /* One screening group = one radio set. Ids, names and the onclick handler
@@ -176,7 +231,15 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
-	<link rel="stylesheet" href="../care/css/hearts.css?v=116"> <!-- v116 2026-09-25: adds the .hz-acctmodal-* popup classes - the user badge now opens My Account in a modal (js/account-modal.js) instead of navigating away -->
+	<link rel="stylesheet" href="../care/css/hearts.css?v=135">
+	<!-- Care modal backdrop is solid on this page: the consultation page behind the popup is not shown while it is open (2026-10-27, requested).
+	     Remove this block to get the translucent backdrop back. -->
+	<style>.hz-care { background: var(--hz-gray-bg, #eef2f8); backdrop-filter: none; }</style>
+	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=2"><?php endif; ?>
+	<?php if ($hz_nutrition_page): ?><link rel="stylesheet" href="../care/css/nut-modal.css?v=1"><?php endif; ?>
+	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=1"><?php endif; ?>
+	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=7"><?php endif; ?>
+	<?php if ($hz_ipd): ?><link rel="stylesheet" href="../care/css/ipd.css?v=2"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
@@ -216,31 +279,8 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					require_once __DIR__ . '/sections/patient.php';
 					$date_opd = $date;
 
-					// Transfer info (internal orientation) - unchanged query
-					if (!empty($code)) {
-						$db = new Database();
-						$pdo = $db->connect();
-						if ($pdo) {
-							$transfer_query = "SELECT it.transfer_reason, s.service as from_service_name, t.service as to_service_name
-								FROM internal_transfers it
-								LEFT JOIN services s ON it.from_service_id = s.id
-								LEFT JOIN services t ON it.to_service_id = t.id
-								WHERE it.client_id = ?
-								ORDER BY it.created_at DESC LIMIT 1";
-							$stmt = $pdo->prepare($transfer_query);
-							$stmt->execute([$code]);
-							$transfer_row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-							if ($transfer_row) {
-								echo '<div class="hz-patient-alert">';
-								echo '<strong>Transfer information:</strong> ';
-								echo 'From: ' . htmlspecialchars($transfer_row['from_service_name'] ?? 'Unknown');
-								echo ' &rarr; To: ' . htmlspecialchars($transfer_row['to_service_name'] ?? 'Unknown');
-								echo ' &middot; Reason: ' . htmlspecialchars($transfer_row['transfer_reason']);
-								echo '</div>';
-							}
-						}
-					}
+					// Transfer info (internal orientation): shared read-only banner (care/sections/transfer-banner.php)
+					require __DIR__ . '/../care/sections/transfer-banner.php';
 					?>
 				</div>
 
@@ -349,48 +389,8 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</div>
 				<?php require_once __DIR__ . '/../app/rhie/history_popup.php'; ?>
 
-				<!-- Internal Orientation Modal -->
-				<div class="modal fade" id="internalOrientationModal" tabindex="-1"
-					aria-labelledby="internalOrientationModalLabel" aria-hidden="true">
-					<div class="modal-dialog">
-						<div class="modal-content">
-							<div class="modal-header">
-								<h5 class="modal-title" id="internalOrientationModalLabel">Internal Orientation - Transfer Patient</h5>
-								<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-							</div>
-							<div class="modal-body">
-								<?php
-								require_once __DIR__ . '/../link2.php';
-								$database = new Database();
-								$pdo = $database->connect();
-								?>
-								<form id="transferReasonForm">
-									<div class="mb-3">
-										<label for="toServiceSelect" class="form-label">Service to Transfer To:</label>
-										<select name="to_service" id="toServiceSelect" class="form-control" required>
-											<option value="">Select Service</option>
-											<?php
-											// Fetch services from database
-											$stmt = $pdo->query("SELECT id, service FROM services WHERE id NOT IN (12,16,17) ORDER BY service ASC");
-											while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-												echo '<option value="' . $row['id'] . '">' . htmlspecialchars($row['service']) . '</option>';
-											}
-											?>
-										</select>
-										<label for="transferReason" class="form-label">Transfer Reason:</label>
-										<textarea class="form-control" id="transferReason" name="reason" rows="4"
-											placeholder="Enter reason for internal orientation..." required></textarea>
-									</div>
-								</form>
-								<div class="hz-wl-dlg-msg" id="hzXferMsg" hidden></div>
-							</div>
-							<div class="modal-footer">
-								<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-								<button type="button" class="btn btn-primary" id="hzXferGo" onclick="submitTransferReason()">Submit Transfer</button>
-							</div>
-						</div>
-					</div>
-				</div>
+				<!-- Internal Orientation: shared dialog (care/sections/orientation-modal.php) -->
+				<?php require __DIR__ . '/../care/sections/orientation-modal.php'; ?>
 
 				<?php if (empty($code)): ?>
 				<!-- No patient in the URL: say so and point at the queue, instead of a blank pill -->
@@ -407,7 +407,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						<?php
 						/* The pill names the service in the URL, and warns from THIS date's
 						   queue rows rather than from getClientInfo()'s undated row. */
-						$hz_pill = $hz_svc_url_name !== '' ? htmlspecialchars($hz_svc_url_name) : $service_name;
+						$hz_pill = $hz_svc_label !== '' ? htmlspecialchars($hz_svc_label) : $service_name;
 						if (empty($code) || $hz_in_queue || (!$hz_queued && $client['service_id'] == $_GET['service'])) {
 							echo $hz_pill;
 						} elseif ($hz_queued) {
@@ -426,7 +426,6 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 						target="_blank" class="hz-btn"><i class="fas fa-print"></i> Fiche MUSA</a>
 					<a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="hz-btn"><i class="far fa-id-card"></i> Fiche du Patient</a>
 					<button type="button" class="hz-btn" data-bs-toggle="modal" data-bs-target="#drsNoteModal"><i class="far fa-sticky-note"></i> Dr's Note</button>
-					<button type="button" class="hz-btn hz-btn-warning" onclick="openInternalOrientation()"><i class="fas fa-random"></i> Internal Orientation</button>
 					<a href="../new.php?client_id=<?= $code ?>" target="_blank" class="hz-btn"><i class="fas fa-history"></i> Historique</a>
 
 					<form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
@@ -469,53 +468,9 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 							// Do nothing visually here - only change after successful PHP redirect
 						}
 
-						function openInternalOrientation() {
-							const clientId = '<?= $code ?>';
-							if (!clientId) {
-								hzXferMsg('Please select a patient first.', 'err');
-								return;
-							}
-							hzXferMsg('');
-							$('#internalOrientationModal').modal('show');
-						}
-
-						/* messages stay inside the dialog: a native alert() froze the page */
-						function hzXferMsg(text, kind) {
-							var m = document.getElementById('hzXferMsg'); if (!m) return;
-							m.hidden = !text; m.textContent = text || '';
-							m.className = 'hz-wl-dlg-msg' + (kind ? ' is-' + kind : '');
-						}
-
-						function submitTransferReason() {
-							const reason = document.getElementById('transferReason').value.trim();
-							const to = document.getElementById('toServiceSelect').value;
-							if (!to) { hzXferMsg('Choose the service to send this patient to.', 'err'); return; }
-							if (!reason) { hzXferMsg('A reason is required for every transfer.', 'err'); return; }
-
-							const data = {
-								client_id: '<?= $code ?>',
-								from_service_id: '<?= $service ?>',
-								to_service_id: to,
-								transfer_date: '<?= $date ?>',
-								reason: reason
-							};
-							var go = document.getElementById('hzXferGo'); go.disabled = true;
-							$.post(base_url + '../APIs/opd/internal_transfer.php', data)
-								.done(function(response) {
-									if (response.status === 'success') {
-										$('#internalOrientationModal').modal('hide');
-										location.reload();
-									} else {
-										go.disabled = false;
-										hzXferMsg('Transfer NOT done: ' + (response.message || 'the server refused it.'), 'err');
-									}
-								})
-								.fail(function() {
-									go.disabled = false;
-									hzXferMsg('Transfer NOT done: the server could not be reached.', 'err');
-								});
-						}
 					</script>
+					<script>window.HZ_XFER = { code: '<?= $code ?>', service: '<?= $service ?>', date: '<?= $date ?>' };</script>
+					<script src="../care/js/host-orientation.js?v=2"></script>
 				</div>
 
 				<!-- ===== Stepper (was: vertical pills). The care modal turns these into
@@ -527,16 +482,15 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 							aria-selected="true"><span class="hz-step">1</span> Consultation (drugs,acts,diag,..)</button>
 						<button class="nav-link mb-1" id="v-GroupName0Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName0Div" type="button" role="tab" aria-controls="v-GroupName0Div"
-							aria-selected="false"><span class="hz-step">2</span> History of fever within 48 hours</button>
-						<!-- Outcome result: 2026-09-23, moved up from its old standalone spot below the
-						     tab-content (after the last screening tab, before Orders/invoice) into its
-						     own screening tab, second - right after Fever - per request. Same radios,
-						     same ids (pcm21-25) and the same updateOutcomeSelection() calls as before;
-						     only where it lives in the stepper changed. See imciSections below, which is
-						     what turns this into an entry in the care modal's "Screening" list. -->
+							aria-selected="false"><span class="hz-step">2</span> History of fever in the last 48 hours</button>
+						<!-- Outcome result: 2026-10-11 (ported from medisoftn, 2026-09-23). The A/H/R/C/D outcome
+						     block (care/sections/outcome-opd.php, saved by care/js/host-outcome.js) is shown here as the
+						     second screening step instead of as its own top-level care step. See the matching pane below and the
+						     imciSections entry, which turns this into an entry in the care modal's "Screening" list. -->
 						<button class="nav-link mb-1" id="v-GroupNameOutcomeDiv-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupNameOutcomeDiv" type="button" role="tab" aria-controls="v-GroupNameOutcomeDiv"
 							aria-selected="false"><span class="hz-step">3</span> Outcome result</button>
+						<!-- The dépistage groups below are screening sections of the care modal (see imciSections). -->
 						<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName1Div" type="button" role="tab" aria-controls="v-GroupName1Div"
 							aria-selected="false"><span class="hz-step">4</span> Dépistage TB, TB Screening</button>
@@ -583,33 +537,20 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					     (updateFeverHistorySelection + the fetch of the saved answer). -->
 					<div class="tab-pane fade" id="v-GroupName0Div" role="tabpanel" aria-labelledby="v-GroupName0Div-tab">
 						<section class="questions"><div class="row"><div class="col-md-4">
-							<?php hz_scr_group('History of fever within 48 hours', 'required', 'fever_history', 'updateFeverHistorySelection', [
+							<?php hz_scr_group('History of fever in the last 48 hours', 'required', 'fever_history', 'updateFeverHistorySelection', [
 								[35, 'O = Oui', 'Fever in the last 48 h: yes'],
 								[36, 'N = Non', 'Fever in the last 48 h: no'],
 							]); ?>
 						</div></div></section>
 					</div>
 
-					<!-- Outcome result: moved here 2026-09-23 (was a standalone block after the
-					     tab-content, below all the screening tabs). Same markup, same radios
-					     (pcm21-25 / outcome_selection), same updateOutcomeSelection() calls as
-					     before - only wrapped in the same section/row/col-md-4 shell every other
-					     screening tab uses, so it reads consistently with the rest of the stepper. -->
+					<!-- Outcome result: 2026-10-11 (ported from medisoftn). The block itself is the shared
+					     care/sections/outcome-opd.php (same radios pcm21-25 / outcome_selection, same host-outcome.js
+					     save and restore) - only wrapped in the same section/row/col shell the other screening
+					     tabs use, and moved here from its old standalone spot below the tab-content. -->
 					<div class="tab-pane fade" id="v-GroupNameOutcomeDiv" role="tabpanel" aria-labelledby="v-GroupNameOutcomeDiv-tab">
 						<section class="questions"><div class="row"><div class="col-md-4">
-							<div class="hz-outcome">
-								<span class="hz-outcome-label">Résultat / outcome <small class="hz-req">required</small></span>
-								<label class="hz-outcome-opt"><b>A</b> Ambulatoire <input type="radio" name="outcome_selection" id="pcm21"
-									onclick="updateOutcomeSelection(21, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
-								<label class="hz-outcome-opt"><b>H</b> Hospitalisé <input type="radio" name="outcome_selection" id="pcm22"
-									onclick="updateOutcomeSelection(22, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
-								<label class="hz-outcome-opt"><b>R</b> Référé <input type="radio" name="outcome_selection" id="pcm23"
-									onclick="updateOutcomeSelection(23, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
-								<label class="hz-outcome-opt"><b>C</b> Contre-référé <input type="radio" name="outcome_selection" id="pcm24"
-									onclick="updateOutcomeSelection(24, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
-								<label class="hz-outcome-opt"><b>D</b> Décédé <input type="radio" name="outcome_selection" id="pcm25"
-									onclick="updateOutcomeSelection(25, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"></label>
-							</div>
+							<?php require __DIR__ . '/../care/sections/outcome-opd.php'; ?>
 						</div></div></section>
 					</div>
 
@@ -758,14 +699,8 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				})();
 				</script>
 
-				<!-- Outcome result (A/H/R/C/D) used to live here as its own standalone block,
-				     right after the last screening tab and before Orders/invoice. Moved
-				     2026-09-23 into the screening stepper itself, as the "Outcome result" tab
-				     right after "History of fever within 48 hours" - see v-GroupNameOutcomeDiv
-				     above and the imciSections entry below. Nothing about the field itself
-				     changed (same ids, same updateOutcomeSelection() calls); only where it's
-				     shown moved, so it now also appears as its own entry in the care modal's
-				     "Screening" list instead of being invisible to it. -->
+				<!-- ===== Outcome (A/H/R/C/D): care/sections/outcome-opd.php + care/js/host-outcome.js; required. =====
+				     2026-10-11: moved into the Screening stepper as the "Outcome result" tab (v-GroupNameOutcomeDiv, above). -->
 
 				<!-- ===== Orders / invoice ===== -->
 				<div class="hz-invoice">
@@ -812,6 +747,11 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					})();
 				</script>
 
+				<?php if ($hz_dental) require __DIR__ . '/sections/dental.php'; ?>
+				<?php if ($hz_mental) require __DIR__ . '/sections/mental-health.php'; ?>
+				<?php if ($hz_eye_ui) require __DIR__ . '/sections/eye.php'; ?>
+				<?php if ($hz_ipd) require __DIR__ . '/../care/sections/ipd-tab.php'; ?>
+
 				<!-- ===== Care modal ===== -->
 				<div class="hz-care" id="hzCare" hidden>
 					<div class="hz-care-dialog" role="dialog" aria-modal="true" aria-labelledby="hzCareTitle">
@@ -829,10 +769,10 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</div>
 				<?php
 				$hz_care = [
-					'profile'     => 'adult',
+					'profile'     => $hz_ipd ? 'inpatient' : ($hz_eye_ui ? 'eye' : ($hz_mental ? 'mental' : ($hz_nutrition_page ? 'nutrition' : ($hz_dental ? 'dental' : 'adult')))),
 					'clientId'    => (int) $code,
 					'service'     => (int) $service,
-					'serviceName' => $hz_svc_url_name !== '' ? $hz_svc_url_name : $service_name,
+					'serviceName' => $hz_svc_label !== '' ? $hz_svc_label : $service_name,
 					'date'        => $date,
 					'insurance'   => $insu ?? '',
 					'ageYears'    => $hz_years,                                   // as of the visit date, parsed like the worklist
@@ -843,7 +783,8 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					// rulesLabel is left unset: sections/patient.php already prints the same badge in the header
 					'autoOpen'    => !empty($code),
 					'imciFirst'   => 'v-GroupName0Div',
-					'assessTitle' => 'Screening',
+					'assessTitle' => $hz_ipd ? 'Inpatient' : ($hz_mental ? 'Mental Health Records' : ($hz_dental ? 'Dental Records' : 'Screening')),
+					'ipdAdmission'=> $hz_ipd ? (int) $hz_ipd_row['id'] : null,
 					'api'         => '../care/api/',
 					'worklist'    => '../care/worklist.php',
 					'imciSections' => [
@@ -859,16 +800,38 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				];
 				?>
 				<script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
-				<script src="../care/js/care-modal.js?v=27"></script>   <!-- v27 2026-09-23: Prescription card - removed the keydown-based digit blocker on Duration (it read e.key, which is keyboard-layout-dependent and blocked digit entry on AZERTY layouts); digits-only is now enforced solely by the layout-safe input-value sanitizer -->
+				<?php if ($hz_dental): ?>
+				<script>window.HZ_DN_CATALOGUE = <?= json_encode($hz_dn_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+				<?php endif; ?>
+				<script src="../care/js/care-rules.js?v=3"></script>
+				<script src="../care/js/care-profiles.js?v=7"></script>
+				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=2"></script><?php endif; ?>
+				<?php if ($hz_nutrition_page): ?><script src="../care/js/nut-modal.js?v=2"></script><?php endif; ?>
+				<?php if ($hz_mental): ?>
+				<script>window.HZ_MH_CATALOGUE = <?= json_encode($hz_mh_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+				<script src="../care/js/mental-modal.js?v=1"></script>
+				<?php endif; ?>
+				<?php if ($hz_eye_ui): ?>
+				<script>window.HZ_EYE_CATALOGUE = <?= json_encode($hz_eye_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+				<script src="../care/js/eye-modal.js?v=2"></script>
+				<?php endif; ?>
+				<?php if ($hz_ipd): ?>
+				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
+				<script src="../care/js/ipd-app.js?v=2"></script>
+				<script src="../care/js/ipd-modal.js?v=1"></script>
+				<?php endif; ?>
+				<script src="../care/js/care-modal.js?v=56"></script>
+				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->
 	</div><!-- /.hz-app -->
 	<!-- js/opd.js re-declares updateTBSelection() and updateNACSelection() to post through
 	     opd/pcmdata_old.php; it also owns the fever-history and outcome handlers. Loaded last,
 	     as before, so the behaviour is the one the page has always had. -->
-	<script src="js/opd.js?v=2"></script>
+	<script src="js/opd.js?v=3"></script>
 	<script src="js/consultation.js"></script>
-	<script src="../app/views/js/manage_orders.js"></script>
+	<script src="../app/views/js/manage_orders.js?v=hzfr1"></script>
+	<script src="../care/js/ipd-entry.js?v=1"></script>
 </body>
 
 </html>

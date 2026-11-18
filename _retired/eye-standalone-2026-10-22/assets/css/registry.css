@@ -1,0 +1,74 @@
+/* =============================================================================
+   registry.css - the "New / search client" pop-up and the registration form (client-register.js)
+   Same rules as fp/assets/css/registry.css, minus the FP Registrations page.
+   ============================================================================= */
+
+/* ---- enroll popup: search <-> register switch ------------------------------ */
+.ep-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 8px;
+}
+.ep-switch .ep-link {
+  border: 0; background: transparent; color: var(--primary-dark, #1B5DB8);
+  font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 2px 0;
+}
+.ep-switch .ep-link:hover { text-decoration: underline; }
+#clientModal .modal.wide.ep-register-mode { max-width: 980px; }
+
+/* ---- registration form ------------------------------------------------------ */
+.rg-form .form-grid { gap: 10px 14px; }
+.rg-form .field label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rg-form input[readonly] { background: #f8fafc; }
+
+.rg-seg {
+  display: flex; background: #f1f5f9; border: 1px solid var(--border);
+  border-radius: 8px; padding: 2px; gap: 2px;
+}
+.rg-seg button {
+  flex: 1; border: 0; background: transparent; padding: 7px 6px; border-radius: 6px;
+  font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap;
+}
+.rg-seg button.on { background: #fff; color: var(--primary-dark, #1B5DB8); box-shadow: 0 1px 3px rgba(15, 23, 42, .16); }
+
+.rg-dob { display: flex; gap: 6px; }
+.rg-dob select:nth-child(1) { flex: 1.3; }
+.rg-dob select:nth-child(2) { flex: 1; }
+.rg-dob select:nth-child(3) { flex: .8; }
+
+.rg-chip {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10.5px;
+  font-weight: 700; background: #f1f5f9; color: #475569;
+}
+.rg-chip.good { background: #dcfce7; color: #166534; }
+
+.rg-invalid { border-color: var(--danger, #E63946) !important; }
+.rg-err {
+  margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: 12.5px;
+  background: var(--danger-bg, #FDECEC); color: #b91c1c;
+}
+.rg-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+
+/* "already on file" confirmation card */
+.rg-exists {
+  margin-top: 12px; padding: 12px 14px; border-left: 4px solid #047857;
+  background: #ecfdf5; border-radius: 8px;
+}
+.rg-exists-title { font-weight: 700; color: #065f46; font-size: 13px; margin-bottom: 2px; }
+.rg-exists-sub { font-size: 12px; color: #334155; margin-bottom: 8px; }
+.rg-exists-who { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+.rg-exists-who b { font-size: 13px; }
+.rg-exists-meta { font-size: 11px; color: var(--muted); }
+.rg-exists-btns { display: flex; gap: 8px; }
+.rg-ava {
+  width: 28px; height: 28px; border-radius: 8px; background: #e0e7ff; color: #3730a3;
+  font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none;
+}
+
+/* ---- eligibility status line of the registration form (fp-register.js) ----- */
+.rg-status {
+  margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; font-size: 12.5px;
+  background: var(--info-bg); color: var(--text);
+}
+.rg-status.ok   { background: var(--success-bg); color: var(--success); }
+.rg-status.warn { background: var(--warning-bg); color: var(--warning); }
+.rg-status.bad  { background: #fee2e2; color: #991b1b; }

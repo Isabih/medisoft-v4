@@ -1,280 +1,174 @@
 <?php
+/* ---------------------------------------------------------------------------
+   Revenues by service - rebuilt on the orders table (the invoice_act /
+   invoice_prod / invoice_conso tables the old page read no longer exist).
+   Two views of one month: by cost type and by service.
+   TM (ticket moderateur) is the patient's co-pay: shown in its own column,
+   never inside the insurer totals. Insurer share uses the same rates as
+   Monthly invoices (RSSB, MMI 85% - Mediplan, Sanlam, Radiant 90%).
+   --------------------------------------------------------------------------- */
 ini_set('memory_limit', '500M');
-ini_set('max_execution_time', 30000);
-?>
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
+ini_set('max_execution_time', 300);
 
-<head>
-  <meta charset="utf-8">
-  <title>Dashboard - Home</title>
-  <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-  <script src="../bootstrap/js/jquery.min.js"></script>
-  <script src="../bootstrap/js/bootstrap.min.js"></script>
-  <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-  <link href="../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-  <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="../css/sidenav-home.css">
-  <link rel="stylesheet" href="../css/sidemenu.css">
-  <link rel="stylesheet" href="../css/reporting.css">
+require __DIR__ . '/sections/auth.php';
+require __DIR__ . '/../link.php';
+require_once __DIR__ . '/sections/revenues_model.php';
+require_once __DIR__ . '/sections/reports_shell.php';
 
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background-image: url('../img/31.jpg');
-      background-size: cover;
-      background-attachment: fixed;
-      font-family: 'Arial', sans-serif;
+$months = rev_months($link);
+$ym = (string) ($_GET['m'] ?? '');
+$known = array_column($months, 'ym');
+if (!in_array($ym, $known, true)) $ym = $known[0] ?? '';
+$idx = array_search($ym, $known, true);
+$prevYm = ($idx !== false && isset($known[$idx + 1])) ? $known[$idx + 1] : null;
+$nextYm = ($idx !== false && $idx > 0) ? $known[$idx - 1] : null;
+$monthLabel = $ym !== '' ? date('F Y', strtotime($ym . '-01')) : 'No data';
+$rows = $ym !== '' ? rev_month_rows($link, $ym) : [];
+
+/* ---- Pivot (presentation) ---- */
+$byType = [];    // insurer => type => amount   (excludes TM)
+$bySvc = [];     // insurer => service => amount (excludes TM)
+$tm = [];        // insurer => TM amount
+$gross = [];     // insurer => amount excluding TM
+$typeTot = [];
+$svcTot = [];
+$lines = 0;
+foreach ($rows as $r) {
+    $ins = $r['insurance'];
+    $lines += $r['lines'];
+    if (strcasecmp($r['type'], 'TM') === 0) {
+        $tm[$ins] = ($tm[$ins] ?? 0) + $r['amount'];
+        continue;
     }
-  </style>
-</head>
+    $t = rev_type_label($r['type']) ?? 'Other';
+    $s = rev_service_label($r['service']);
+    $byType[$ins][$t] = ($byType[$ins][$t] ?? 0) + $r['amount'];
+    $bySvc[$ins][$s] = ($bySvc[$ins][$s] ?? 0) + $r['amount'];
+    $typeTot[$t] = ($typeTot[$t] ?? 0) + $r['amount'];
+    $svcTot[$s] = ($svcTot[$s] ?? 0) + $r['amount'];
+    $gross[$ins] = ($gross[$ins] ?? 0) + $r['amount'];
+}
+$insurers = array_unique(array_merge(array_keys($gross), array_keys($tm)));
+usort($insurers, function ($a, $b) use ($gross) { return ($gross[$b] ?? 0) <=> ($gross[$a] ?? 0); });
 
-<body>
-  <?php include "sections/sidenav.html"; ?>
-  <div class="container-fluid">
-    <div class="container">
-      <!-- header section -->
-      <?php
-      require "../php/reports-header.php";
-      createHeaderDash('home', 'Reports', 'Monthly Revenues');
-      require "../link.php";
-      ?>
-      <!-- header section end -->
+/* Column order: fixed order for cost types, largest first for services. Empty columns are dropped. */
+$typeOrder = ['Consultation', 'Laboratory', 'Procedures (soins)', 'Hospitalisation', 'Medicines', 'Consumables', 'Ambulance', 'Other'];
+$typeCols = array_values(array_filter($typeOrder, function ($t) use ($typeTot) { return !empty($typeTot[$t]); }));
+arsort($svcTot);
+$svcCols = array_keys(array_filter($svcTot));
 
-      <!-- form content -->
-      <div class="card" style="overflow: auto;">
-        <div class="card-body">
-          <div class="row ">
-            <div class="col-md-4">
-              <fieldset>
-                <legend>Revenues Period</legend>
-                <form action="" method="post">
-                  <div class="d-flex">
-                    <div>
-                      <!-- <label for="periode">&nbsp;</label> -->
-                      <select class="form-control mx-2" style="width:230px;" id="periode" name="periode">
-                        <?php
-                        $per = "SELECT DISTINCT period  FROM orders ORDER BY time DESC";
-                        $retvalper = mysqli_query($link, $per);
-                        if (!$retvalper) {
-                          die('Could not get data: ' . mysqli_error($link));
-                        }
-                        while ($rowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-                          echo '<option value="' . $rowper['period'] . '">' . $rowper['period'] . '</option>';
-                        }
-                        ?>
-                      </select>
-                    </div>
+$totGross = array_sum($gross);
+$totTm = array_sum($tm);
+$totShare = 0;
+foreach ($gross as $ins => $g) $totShare += $g * rev_insurer_rate($ins);
 
-                    <div>
-                      <!-- <label for="submit">&nbsp;</label> -->
-                      <button class="btn btn-primary" type="submit" id="submit" name="submit" value="submit">OK</button>
-                    </div>
-                  </div>
-                </form>
-              </fieldset>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-md-9">
-              <?php
-              $defper = "SELECT DISTINCT period  FROM orders ORDER BY time DESC LIMIT 1";
-              $defretvalper = mysqli_query($link, $defper);
-              if (!$retvalper) {
-                die('Could not get data: ' . mysqli_error($link));
-              }
-              while ($defrowper = mysqli_fetch_array($defretvalper, MYSQLI_ASSOC)) {
-                $defperiod = $defrowper['period'];
-              }
+$insLabel = function ($ins) { return $ins === 'UNKNOWN' ? 'No insurance linked' : $ins; };
+$fmt = function ($v) { return number_format((float) $v); };
+$cell = function ($v) use ($fmt) { return $v ? '<td>' . $fmt($v) . '</td>' : '<td><span class="inv-zero">0</span></td>'; };
 
+/* ---- Page ---- */
+$picker = '<div class="period-picker no-print">'
+        . ($prevYm ? '<a href="?m=' . $prevYm . '" aria-label="Previous month" class="pp-btn"><span class="h-icon" data-icon="chevron-left"></span></a>' : '<span class="pp-btn is-off"><span class="h-icon" data-icon="chevron-left"></span></span>')
+        . '<select id="monthSelect" aria-label="Month">';
+foreach ($months as $m) {
+    $picker .= '<option value="' . rep_h($m['ym']) . '"' . ($m['ym'] === $ym ? ' selected' : '') . '>' . date('F Y', strtotime($m['ym'] . '-01')) . '</option>';
+}
+$picker .= '</select>'
+        . ($nextYm ? '<a href="?m=' . $nextYm . '" aria-label="Next month" class="pp-btn"><span class="h-icon" data-icon="chevron-right"></span></a>' : '<span class="pp-btn is-off"><span class="h-icon" data-icon="chevron-right"></span></span>')
+        . '</div>';
 
-              ?>
-            </div>
-            <div class="col-md-12">
-              <table class="text-dark" width="100%" height="194" border="1" cellpadding="0" cellspacing="0">
-                <tr>
-                  <th class="text-center" colspan="17"><?php if (isset($_POST['periode'])) $defperiod;
-                                                        else echo 'No period Selected'; ?></th>
-                </tr>
-                <tr>
-                  <?php
-                  cost_header('Assurances', 180, '#FFF');
-                  cost_header('COST FOR CONSULTATION', 50, '#ccc');
-                  cost_header('COST FOR LABORATORY TESTS', 50, '#ccc');
-                  cost_header('COST FOR MEDICAL IMAGING', 50, '#ccc');
-                  cost_header('COST FOR HOSPITALISATION', 50, '#ccc');
-                  cost_header('OPHTALMOLOGY', 50, '#ccc');
-                  cost_header('PHYSIOTHELAPY', 50, '#ccc');
-                  cost_header('CPN', 50, '#ccc');
-                  cost_header('MAT', 50, '#ccc');
-                  cost_header('PF', 50, '#ccc');
-                  cost_header('COST FOR PRCEDURES AND MATERIALS', 50, '#ccc');
-                  cost_header('COST FOR OTHERS CONSUMABLES', 50, '#ccc');
-                  cost_header('COST FOR AMBULANCES ', 50, '#ccc');
-                  cost_header('COST FOR MEDECINES', 50, '#ccc');
-                  cost_header('TOTAL AMOUNT', 50, '#ccc');
-                  cost_header('15% TOTAL AMOUNT', 50, '#ccc');
-                  cost_header('85% TOTAL AMOUNT', 50, '#ccc');
-                  ?>
-                </tr>
-                <?php
-                if (isset($_POST['periode'])) {
-                  $defperiod = $_POST['periode'];
-                ?>
-                  <tr>
-                    <?php
-                    cost_calculation($link, $defperiod, 'RSSB');
-                    ?>
-                  </tr>
-                  <tr>
-                    <?php
-                    cost_calculation($link, $defperiod, 'MMI');
-                    ?>
-                  </tr>
-                  <tr>
-                    <?php
-                    cost_calculation($link, $defperiod, 'MUSA');
-                    ?>
-                  </tr>
-                  <tr>
-                    <?php
-                    cost_calculation($link, $defperiod, 'INDIGENTS');
-                    ?>
-                  </tr>
-                  <tr>
-                    <?php
-                    cost_calculation($link, $defperiod, 'PRIVE');
-                    ?>
-                  </tr>
-                  <tr>
-                    <?php
-                    cost_calculation($link, $defperiod, 'ALIGHT/UNHCR');
-                    ?>
-                  </tr>
-                  <tr>
-                    <?php
-                    cost_calculation($link, $defperiod, 'MIS UR');
-                    ?>
-                  </tr>
-                  <tr>
-                    <?php
-                    cost_calculation($link, $defperiod, 'PRISONERS');
-                    ?>
-                  </tr>
-                  <tr>
-                    <?php
-                    cost_calculation($link, $defperiod, 'UBF');
-                    ?>
-                  </tr>
-                  <tr>
-                    <?php
-                    cost_calculation($link, $defperiod, 'EDEN CARE');
-                    ?>
-                  </tr>
-                  <tr>
-                    <?php
-                    tot_calculation($link, $defperiod, 'TOTAL');
-                    ?>
-                  </tr>
-                <?php } ?>
-              </table>
-            </div>
-          </div>
+reports_shell_head([
+    'title'    => 'Revenues by service',
+    'crumb'    => 'Revenues by service',
+    'subtitle' => 'What one month earned, by cost type and by service, for each insurer.',
+    'active'   => 'revenues',
+    'actions'  => $picker
+                . '<button class="btn" type="button" data-action="print"><span class="h-icon" data-icon="print"></span> Print</button>'
+                . '<button class="btn" type="button" id="revCsv"' . ($insurers ? '' : ' disabled') . '><span class="h-icon" data-icon="download"></span> Export CSV</button>',
+]);
+?>
+      <div class="print-header print-only">
+        <h1>Revenues by service - <?= rep_h($monthLabel) ?></h1>
+        <div class="meta">Printed <?= date('d M Y H:i') ?><?= !empty($_SESSION['name']) ? ' by ' . rep_h($_SESSION['name']) : '' ?></div>
+      </div>
+
+<?php if (!$insurers): ?>
+      <div class="panel"><div class="empty-state"><span class="h-icon" data-icon="chart"></span><h4>No billed orders</h4><p>Nothing was billed in <?= rep_h($monthLabel) ?>.</p></div></div>
+<?php else: ?>
+      <div class="kpi-grid cols-4">
+        <div class="kpi-card kpi-blue"><span class="kpi-icon"><span class="h-icon" data-icon="file"></span></span>
+          <div class="kpi-label">Billed · <?= rep_h($monthLabel) ?></div>
+          <div class="kpi-value"><?= $fmt($totGross) ?> <small>RWF</small></div>
+          <span class="kpi-delta">Excluding TM co-pay</span></div>
+        <div class="kpi-card kpi-green"><span class="kpi-icon"><span class="h-icon" data-icon="check"></span></span>
+          <div class="kpi-label">Claimable from insurers</div>
+          <div class="kpi-value"><?= $fmt($totShare) ?> <small>RWF</small></div>
+          <span class="kpi-delta">Invoice rates applied</span></div>
+        <div class="kpi-card kpi-amber"><span class="kpi-icon"><span class="h-icon" data-icon="users"></span></span>
+          <div class="kpi-label">TM (patient co-pay)</div>
+          <div class="kpi-value"><?= $fmt($totTm) ?> <small>RWF</small></div>
+          <span class="kpi-delta">Ticket modérateur lines</span></div>
+        <div class="kpi-card kpi-purple"><span class="kpi-icon"><span class="h-icon" data-icon="list"></span></span>
+          <div class="kpi-label">Order lines</div>
+          <div class="kpi-value"><?= number_format($lines) ?></div>
+          <span class="kpi-delta"><?= count($insurers) ?> insurer<?= count($insurers) === 1 ? '' : 's' ?></span></div>
+      </div>
+
+      <nav class="subnav" role="tablist" id="revTabs">
+        <button type="button" class="active" data-tab="type" role="tab" aria-selected="true">By cost type</button>
+        <button type="button" data-tab="service" role="tab" aria-selected="false">By service</button>
+      </nav>
+
+<?php
+    /* One table per view. $cols = column labels, $data = insurer => label => amount. */
+    $renderTable = function ($id, $cols, $data, $colTotals, $caption) use ($insurers, $gross, $tm, $totGross, $totTm, $totShare, $insLabel, $fmt, $cell) {
+?>
+      <div class="panel rev-pane" id="<?= $id ?>">
+        <div class="panel-header">
+          <h2><?= rep_h($caption) ?></h2>
+          <span class="sub">Amounts in RWF · gross order value</span>
+          <span class="inv-note ml-auto"><b>Claimable</b> = total × insurer rate (RSSB, MMI 85% · Mediplan, Sanlam, Radiant 90% · others 100%) · <b>TM</b> shown apart</span>
+        </div>
+        <div class="inv-scroll">
+          <table class="inv-table rev-table">
+            <thead><tr>
+              <th class="l">Insurer</th>
+              <?php foreach ($cols as $c): ?><th><?= rep_h($c) ?></th><?php endforeach; ?>
+              <th class="rev-sum">Total</th>
+              <th>Rate</th>
+              <th class="rev-sum">Claimable</th>
+              <th class="rev-tm">TM co-pay</th>
+            </tr></thead>
+            <tbody>
+            <?php foreach ($insurers as $ins): $g = $gross[$ins] ?? 0; $rate = rev_insurer_rate($ins); ?>
+              <tr class="<?= $ins === 'UNKNOWN' ? 'rep-unknown' : '' ?>">
+                <td class="l inv-month"><?= rep_h($insLabel($ins)) ?></td>
+                <?php foreach ($cols as $c) echo $cell($data[$ins][$c] ?? 0); ?>
+                <td class="rev-sum"><?= $fmt($g) ?></td>
+                <td class="muted"><?= round($rate * 100) ?>%</td>
+                <td class="rev-sum"><?= $fmt($g * $rate) ?></td>
+                <td class="rev-tm"><?= ($tm[$ins] ?? 0) ? $fmt($tm[$ins]) : '<span class="inv-zero">0</span>' ?></td>
+              </tr>
+            <?php endforeach; ?>
+            </tbody>
+            <tfoot><tr>
+              <td class="l">Total</td>
+              <?php foreach ($cols as $c): ?><td><?= $fmt($colTotals[$c] ?? 0) ?></td><?php endforeach; ?>
+              <td><?= $fmt($totGross) ?></td>
+              <td></td>
+              <td><?= $fmt($totShare) ?></td>
+              <td><?= $fmt($totTm) ?></td>
+            </tr></tfoot>
+          </table>
         </div>
       </div>
-    </div>
-  </div>
-  <?php
-  function cost_calculation($link, $defperiod, $insu)
-  {
-    echo '<td class="p-2">' . $insu . '</td>';
-    echo '<td class="p-2">' . calculate($link, 'consultation', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, 'laboratoire', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, '', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, 'hospitalisation', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, '', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, '', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, '', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, '', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, '', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, '', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, 'medical', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, 'ambulance', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . calculate($link, 'med', $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . tot_insu_calculate($link, $defperiod, $insu) . '</td>';
-    echo '<td class="p-2">' . round(tot_insu_calculate($link, $defperiod, $insu) * 0.15, 2) . '</td>';
-    echo '<td class="p-2">' . round(tot_insu_calculate($link, $defperiod, $insu) * 0.85, 2) . '</td>';
-  }
+<?php
+    };
+    $renderTable('pane-type', $typeCols, $byType, $typeTot, 'By cost type · ' . $monthLabel);
+    $renderTable('pane-service', $svcCols, $bySvc, $svcTot, 'By service · ' . $monthLabel);
+?>
+<?php endif; ?>
 
-  function tot_calculation($link, $defperiod, $insu)
-  {
-    echo '<td class="p-2">' . $insu . '</td>';
-    echo '<td class="p-2">' . TOT_calculate($link, 'consultation', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, 'laboratoire', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, '', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, 'hospitalisation', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, '', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, '', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, '', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, '', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, '', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, '', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, 'medical', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, 'ambulance', $defperiod) . '</td>';
-    echo '<td class="p-2">' . tot_calculate($link, 'med', $defperiod) . '</td>';
-    echo '<td class="p-2">' . gtot_insu_calculate($link, $defperiod) . '</td>';
-    echo '<td class="p-2">' . round(gtot_insu_calculate($link, $defperiod) * 0.15, 2) . '</td>';
-    echo '<td class="p-2">' . round(gtot_insu_calculate($link, $defperiod) * 0.85, 2) . '</td>';
-  }
-
-  function cost_header($title, $width, $bgcolor)
-  {
-    echo '<th bgcolor=' . $bgcolor . ' class="p-2" width="' . $width . '%">' . $title . '</th>';
-  }
-
-  function calculate($link, $type, $defperiod, $insu)
-  {
-    $totc = 0;
-    if ($type == 'med')
-      $cost_calc =  mysqli_query($link, "SELECT SUM(quantity), unityp  FROM invoice_prod WHERE type='$type' AND period='$defperiod' AND insurance = '$insu'");
-    elseif ($type == 'medical')
-      $cost_calc =  mysqli_query($link, "SELECT SUM(quantity), unityp  FROM invoice_conso WHERE type='$type' AND period='$defperiod' AND insurance = '$insu'");
-    else
-      $cost_calc =  mysqli_query($link, "SELECT SUM(quantity), unityp  FROM invoice_act WHERE type='$type' AND period='$defperiod' AND insurance = '$insu'");
-    if (!$cost_calc) {
-      die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($rowmed1 = mysqli_fetch_array($cost_calc, MYSQLI_ASSOC)) {
-      $medcost = $rowmed1['SUM(quantity)'] * $rowmed1['unityp'];
-      $totc += $medcost;
-    }
-    return $totc;
-  }
-
-
-  function tot_calculate($link, $type, $defperiod)
-  {
-    $totalc = 0;
-    $totalc = calculate($link, $type, $defperiod, 'RSSB') + calculate($link, $type, $defperiod, 'MMI') + calculate($link, $type, $defperiod, 'MUSA') + calculate($link, $type, $defperiod, 'INDIGENTS') + calculate($link, $type, $defperiod, 'PRIVE') + calculate($link, $type, $defperiod, 'ALIGHT/UNHCR') + calculate($link, $type, $defperiod, 'MIS UR') + calculate($link, $type, $defperiod, 'PRISONERS') + calculate($link, $type, $defperiod, 'UBF') + calculate($link, $type, $defperiod, 'EDEN CARE');
-    return $totalc;
-  }
-
-  function tot_insu_calculate($link, $defperiod, $insu)
-  {
-    $totalc = 0;
-    $totalc = calculate($link, 'consultation', $defperiod, $insu) + calculate($link, 'laboratoire', $defperiod, $insu) + calculate($link, '', $defperiod, $insu) + calculate($link, 'hospitalisation', $defperiod, $insu) + calculate($link, '', $defperiod, $insu) + calculate($link, '', $defperiod, $insu) + calculate($link, '', $defperiod, $insu) + calculate($link, '', $defperiod, $insu) + calculate($link, '', $defperiod, $insu) + calculate($link, '', $defperiod, $insu) + calculate($link, 'medical', $defperiod, $insu) + calculate($link, 'ambulance', $defperiod, $insu) + calculate($link, 'med', $defperiod, $insu);
-    return $totalc;
-  }
-
-  function gtot_insu_calculate($link, $defperiod)
-  {
-    $totalc = 0;
-    $totalc = tot_insu_calculate($link, $defperiod, 'RSSB') + tot_insu_calculate($link, $defperiod, 'MMI') + tot_insu_calculate($link, $defperiod, 'MUSA') + tot_insu_calculate($link, $defperiod, 'INDIGENTS') + tot_insu_calculate($link, $defperiod, 'PRIVE') + tot_insu_calculate($link, $defperiod, 'ALIGHT/UNHCR') + tot_insu_calculate($link, $defperiod, 'MIS UR') + tot_insu_calculate($link, $defperiod, 'PRISONERS') + tot_insu_calculate($link, $defperiod, 'UBF') + tot_insu_calculate($link, $defperiod, 'EDEN CARE');
-    return $totalc;
-  }
-  ?>
-</body>
-
-</html>
+<?php reports_shell_foot([
+    'scripts' => '<script src="assets/js/revenues.js?v=' . reports_shell_ver() . '"></script>',
+]); ?>

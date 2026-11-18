@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Shared clinical constants and helpers for the worklists: PCIME/IMCI
  * (children under 5) and, since 11 Sep 2026, the adult queues (WHO IITT
@@ -107,9 +108,13 @@ function hz_parse_dob($dob)
 {
     $dob = trim((string) $dob);
     if (preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/', $dob, $m)) {
-        $y = (int) $m[1]; $mo = (int) $m[2]; $dd = (int) $m[3];
+        $y = (int) $m[1];
+        $mo = (int) $m[2];
+        $dd = (int) $m[3];
     } elseif (preg_match('/^(\d{1,2})-(\d{1,2})-(\d{4})$/', $dob, $m)) {
-        $y = (int) $m[3]; $mo = (int) $m[2]; $dd = (int) $m[1];
+        $y = (int) $m[3];
+        $mo = (int) $m[2];
+        $dd = (int) $m[1];
     } else {
         return null;
     }
@@ -247,14 +252,129 @@ const HZ_IITT_ADULT_MIN_YEARS = 12;   // IITT's own split between its two tools
  * Services whose consultation page is opd/opd-adult.php (the redirect map in
  * app/views/complete_token.php and opd/opd-adult.php): OPD Adults,
  * Ophthalmology, Dentistry, Mental Health, Emergency, Physiotherapy,
- * Inter-transfer. One definition, so the worklist, the search and the page
- * agree on which queues are "adult".
+ * Nutrition (18), ASRH (19), Inter-transfer (20, 6 Nov 2026). One definition,
+ * so the worklist, the search and the page agree on which queues are "adult".
  */
-const HZ_ADULT_PAGE_SERVICES = [1, 3, 9, 11, 13, 15, 18];
+const HZ_ADULT_PAGE_SERVICES = [1, 3, 9, 11, 13, 15, 18, 19, 20, 27];
+
+/**
+ * Inter-transfer (service 20, 6 Nov 2026): the queue of patients another service sent here through
+ * "Internal transfer" (the tab of the consultation pages, care/sections/orientation-modal.php). It opens
+ * the OPD-style worklist and opd/opd-adult.php, like OPD Adults. Row added by
+ * db/migrations/2026_11_06_service_inter_transfer.sql; checked on Settings > Internal Transfer.
+ */
+const HZ_INTER_TRANSFER_SERVICE = 20;
 
 function hz_is_adult_service($service)
 {
-    return in_array((int) $service, HZ_ADULT_PAGE_SERVICES, true);
+    return in_array((int) $service, HZ_ADULT_PAGE_SERVICES, true)
+        || hz_is_surgery_service($service)
+        || hz_is_cancer_service($service);
+}
+
+/**
+ * Surgery (service 8, 2 Nov 2026, PLANS/12-surgery): an adult queue (adult triage, age groups, OPD register)
+ * whose consultation page is its own file, opd/surgery.php -- built to look exactly like opd/opd-adult.php
+ * (decision S1), with the surgical records inside tab 4. Read by care/worklist.php ("Open care" target).
+ */
+const HZ_SURGERY_SERVICES = [8];
+
+function hz_is_surgery_service($service)
+{
+    return in_array((int) $service, HZ_SURGERY_SERVICES, true);
+}
+
+/**
+ * Dentistry (service 9, added 14 Oct 2026): still an adult-page service (above) -- same page,
+ * same adult triage -- but with the care modal's 'dental' profile, the dental worklist chips, the
+ * Dental register tab and the tariff-gap link (PLANS/08-dental). One definition, read by
+ * opd/opd-adult.php, care/worklist.php, care/reports.php and sections/sidebar.php.
+ */
+const HZ_DENTAL_SERVICES = [9];
+
+function hz_is_dental_service($service)
+{
+    return in_array((int) $service, HZ_DENTAL_SERVICES, true);
+}
+
+/** Mental Health (service 11). Same adult page, care-modal profile 'mental'. */
+const HZ_MENTAL_SERVICES = [11];
+
+function hz_is_mental_service($service)
+{
+    return in_array((int) $service, HZ_MENTAL_SERVICES, true);
+}
+
+/** Eye-care (service 3). The host names it OPHTALMOLOGY; screens say Eye-care. */
+const HZ_EYE_SERVICES = [3];
+
+function hz_is_eye_service($service)
+{
+    return in_array((int) $service, HZ_EYE_SERVICES, true);
+}
+
+/**
+ * Cancer Screening (Breast + Cervical). Preferred id 27; resolved by name from services
+ * (app/models/cancer/CancerService.php). Opens cancer/cancer-care.php via worklist profile.
+ */
+function hz_cancer_service_id($db = null): ?int
+{
+    require_once __DIR__ . '/../../app/models/cancer/CancerService.php';
+    $db = $db ?: ($GLOBALS['dbh'] ?? null);
+    if (!$db instanceof PDO) {
+        return null;
+    }
+    try {
+        return CancerService::id($db);
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+function hz_is_cancer_service($service, $db = null): bool
+{
+    $id = hz_cancer_service_id($db);
+
+    return $id !== null && (int) $service === $id;
+}
+
+/** The name a screen shows: the host's own, except Eye-care / Cancer Screening. Display only. */
+function hz_service_label($serviceId, $hostName)
+{
+    if (hz_is_eye_service($serviceId)) {
+        return 'Eye-care';
+    }
+    if (hz_is_cancer_service($serviceId)) {
+        return 'Cancer Screening';
+    }
+
+    return (string) $hostName;
+}
+
+/**
+ * Nutrition (16 Oct 2026, PLANS/09-nutrition): an adult-page service (above: id 18 is already routed to
+ * opd/opd-adult.php) with the care modal's 'nutrition' profile, the nutrition worklist chips and the
+ * programme pages. Unlike the constants above, its id is read BY NAME from the host catalogue
+ * (services.service = 'NUTRITION', app/models/nutrition/NutritionService.php), never typed: this is the
+ * one function that reads the database in this file. $db defaults to the page's $dbh (link.php).
+ * Null when the centre has no Nutrition row yet (app/api/nutrition/register_service.php adds it).
+ */
+function hz_nutrition_service_id($db = null)
+{
+    require_once __DIR__ . '/../../app/models/nutrition/NutritionService.php';
+    $db = $db ?: ($GLOBALS['dbh'] ?? null);
+    if (!$db instanceof PDO) return null;
+    try {
+        return NutritionService::id($db);
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+function hz_is_nutrition_service($service, $db = null)
+{
+    $id = hz_nutrition_service_id($db);
+    return $id !== null && (int) $service === $id;
 }
 
 /**
@@ -306,9 +426,16 @@ function hz_num($x)
 function hz_flags_iitt($v, $years)
 {
     $f = [];
-    $get = function ($k) use ($v) { return isset($v[$k]) && $v[$k] !== null ? (float) $v[$k] : null; };
-    $temp = $get('temp'); $spo2 = $get('spo2'); $rr = $get('resp');
-    $hr = $get('hr'); $sbp = $get('sbp'); $dbp = $get('dbp'); $pain = $get('pain');
+    $get = function ($k) use ($v) {
+        return isset($v[$k]) && $v[$k] !== null ? (float) $v[$k] : null;
+    };
+    $temp = $get('temp');
+    $spo2 = $get('spo2');
+    $rr = $get('resp');
+    $hr = $get('hr');
+    $sbp = $get('sbp');
+    $dbp = $get('dbp');
+    $pain = $get('pain');
 
     $adult = $years !== null && $years >= HZ_IITT_ADULT_MIN_YEARS;
     $child = $years !== null && !$adult;          // 5-11; under-5s never reach here
@@ -386,9 +513,14 @@ const HZ_ANC_DBP_SEVERE = 110;
 function hz_flags_anc($v, $years)
 {
     $f = [];
-    foreach (hz_flags_iitt($v, $years) as $fl) { if ($fl[0] !== 'bp') $f[] = $fl; }
-    $get = function ($k) use ($v) { return isset($v[$k]) && $v[$k] !== null ? (float) $v[$k] : null; };
-    $sbp = $get('sbp'); $dbp = $get('dbp');
+    foreach (hz_flags_iitt($v, $years) as $fl) {
+        if ($fl[0] !== 'bp') $f[] = $fl;
+    }
+    $get = function ($k) use ($v) {
+        return isset($v[$k]) && $v[$k] !== null ? (float) $v[$k] : null;
+    };
+    $sbp = $get('sbp');
+    $dbp = $get('dbp');
     if ($sbp === null && $dbp === null) return $f;
     $bp = ($sbp !== null ? hz_num($sbp) : '–') . '/' . ($dbp !== null ? hz_num($dbp) : '–');
     if ($sbp !== null && $sbp < 90) {
@@ -411,7 +543,9 @@ function hz_flags_anc($v, $years)
 function hz_flags_maternity($v, $years)
 {
     $f = [];
-    foreach (hz_flags_iitt($v, $years) as $fl) { if ($fl[0] !== 'bp') $f[] = $fl; }
+    foreach (hz_flags_iitt($v, $years) as $fl) {
+        if ($fl[0] !== 'bp') $f[] = $fl;
+    }
     return $f;
 }
 
@@ -486,9 +620,17 @@ function hz_dob_sql($col)
  * Returns [key, label] or null when the birth date cannot be read.
  * ------------------------------------------------------------------------- */
 const HZ_REGISTER_BANDS = [
-    ['0_11m',  '0-11 mois'], ['1_4',   '1-4 ans'],   ['5_9',   '5-9 ans'],   ['10_14', '10-14 ans'],
-    ['15_19',  '15-19 ans'], ['20_24', '20-24 ans'], ['25_29', '25-29 ans'], ['30_34', '30-34 ans'],
-    ['35_49',  '35-49 ans'], ['50_70', '50-70 ans'], ['70p',   '70+ ans'],
+    ['0_11m',  '0-11 mois'],
+    ['1_4',   '1-4 ans'],
+    ['5_9',   '5-9 ans'],
+    ['10_14', '10-14 ans'],
+    ['15_19',  '15-19 ans'],
+    ['20_24', '20-24 ans'],
+    ['25_29', '25-29 ans'],
+    ['30_34', '30-34 ans'],
+    ['35_49',  '35-49 ans'],
+    ['50_70', '50-70 ans'],
+    ['70p',   '70+ ans'],
 ];
 function hz_register_band($dob, $date)
 {

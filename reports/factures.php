@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/sections/auth.php';
 include __DIR__ . '/../link.php';
 
 /* ===============================
@@ -46,180 +47,192 @@ function val($data, $period, $key)
 
 function cell($value, $link)
 {
-    return "
-    <td class='text-end'>
-        <a href='$link' target='_blank' class='text-decoration-none'>
-            <span class='badge bg-primary-subtle text-primary fw-semibold px-3 py-2'>
-                " . number_format($value) . "
-            </span>
-        </a>
-    </td>";
+    // Presentation only: same value, same invoice link as before.
+    if ((float) $value == 0.0) {
+        return "<td><span class='inv-zero'>0</span></td>";
+    }
+    return "<td><a href='$link' target='_blank' rel='noopener' class='inv-cell' title='Open invoice'>" . number_format($value) . "</a></td>";
+}
+
+/* ===============================
+   🖼️ PRESENTATION (UI only)
+================================ */
+$partial = isset($_GET['partial']);
+
+/* Display order: newest month first by real date (period is stored as text in
+   mixed formats, so SQL's text sort is alphabetical). Values are untouched. */
+function inv_period_ts($p)
+{
+    $p = trim((string) $p);
+    foreach (['!F-Y', '!M-Y', '!Y-m', '!Y-m-d', '!Y-m-d H:i:s'] as $f) {
+        $d = DateTime::createFromFormat($f, $p);
+        if ($d && $d->format(ltrim($f, '!')) === $p) return (int) $d->format('U');
+    }
+    return null;
+}
+function inv_period_flag($p)
+{
+    $ts = inv_period_ts($p);
+    if ($ts === null) return 'unreadable date';
+    $y = (int) date('Y', $ts);
+    if ($y < 2000) return 'check year';
+    if (date('Y-m', $ts) > date('Y-m')) return 'future month';
+    return '';
+}
+uksort($data, function ($a, $b) {
+    $ta = inv_period_ts($a); $tb = inv_period_ts($b);
+    if ($ta === $tb) return strcmp((string) $a, (string) $b);
+    if ($ta === null) return 1;
+    if ($tb === null) return -1;
+    return $tb <=> $ta;
+});
+$colTotals = array_fill(0, 16, 0);
+$insurerCols = [
+    ['MUSA', 'Mutuelle de Santé (CBHI)'],
+    ['RSSB', 'RSSB (RAMA) - shown at 85%'],
+    ['MMI',  'MMI - shown at 85%'],
+    ['MED',  'Mediplan - shown at 90%'],
+    ['SAN',  'Sanlam - shown at 90%'],
+    ['PRI',  'Prime'],
+    ['RAD',  'Radiant - shown at 90%'],
+    ['COM',  'Compassion'],
+    ['IND',  'Indigents'],
+    ['PRV',  'Privé (private)'],
+    ['ALI',  'Alight / UNHCR'],
+    ['MIS',  'MIS UR'],
+    ['PRS',  'Prisoners'],
+    ['UBF',  'UBF'],
+    ['EDN',  'Eden Care'],
+];
+if (!$partial) {
+    require_once __DIR__ . '/sections/reports_shell.php';
+    reports_shell_head([
+        'title'    => 'Monthly invoices',
+        'crumb'    => 'Monthly invoices',
+        'subtitle' => 'Amount claimable from each insurer per month. Click an amount to open that invoice.',
+        'active'   => 'invoices',
+        'actions'  => '<a class="btn" href="dashboard.php"><span class="h-icon" data-icon="arrow-left"></span> Dashboard</a>'
+                    . '<button class="btn" type="button" data-action="print"><span class="h-icon" data-icon="print"></span> Print</button>',
+    ]);
+    echo '<div class="print-header print-only"><h1>Monthly insurance invoices</h1><div class="meta">Printed ' . date('d M Y H:i') . '</div></div>';
 }
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <title>Factures</title>
-
-    <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <style>
-    body {
-        background: #f5f7fb;
-    }
-
-    .card {
-        border-radius: 12px;
-    }
-
-    .table th {
-        font-size: 13px;
-    }
-
-    .table td {
-        font-size: 13px;
-    }
-
-    .badge {
-        min-width: 70px;
-    }
-    </style>
-</head>
-
-<body>
-
-
-    <div class="container-fluid">
-        <!-- CARD -->
-        <!-- <div class="card shadow-sm border-0 mt-4"> -->
-
-        <div class="card-header bg-white fw-semibold d-flex justify-content-between">
-            <span>📊 Monthly Insurance Summary</span>
-
-            <!-- BACK BUTTON -->
-            <button class="btn btn-outline-primary btn-sm" onclick="window.location.href='dashboard.php'">
-                ← Back to Dashboard
-            </button>
-        </div>
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered table-hover align-middle mb-0 text-center">
-
-                <!-- HEADER -->
-                <thead class="table-dark">
-                    <tr>
-                        <th rowspan="2">#</th>
-                        <th rowspan="2">Month</th>
-                        <th colspan="15">Insurances</th>
-                        <th rowspan="2">Total</th>
-                    </tr>
-
-                    <tr class="table-light text-dark">
-                        <th>MUSA</th>
-                        <th>RSSB</th>
-                        <th>MMI</th>
-                        <th>MED</th>
-                        <th>SAN</th>
-                        <th>PRI</th>
-                        <th>RAD</th>
-                        <th>COM</th>
-                        <th>IND</th>
-                        <th>PRV</th>
-                        <th>ALI</th>
-                        <th>MIS</th>
-                        <th>PRS</th>
-                        <th>UBF</th>
-                        <th>EDN</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    <?php
-                    $i = 0;
-
-                    foreach ($data as $period => $row) {
-
-                        $i++;
-
-                        // RAW VALUES
-                        $musa       = val($data, $period, 'MUSA');
-                        $rama       = val($data, $period, 'RSSB');
-                        $mmi        = val($data, $period, 'MMI');
-                        $mediplan   = val($data, $period, 'MEDIPLAN');
-                        $sanlam     = val($data, $period, 'SANLAM');
-                        $prime      = val($data, $period, 'PRIME');
-                        $radiant    = val($data, $period, 'RADIANT');
-                        $compassion = val($data, $period, 'COMPASSION');
-                        $indigent   = val($data, $period, 'INDIGENT');
-                        $prive      = val($data, $period, 'PRIVE');
-                        $alight     = val($data, $period, 'ALIGHT/UNHCR');
-                        $misur      = val($data, $period, 'UR');
-                        $prisoner   = val($data, $period, 'PRISONER');
-                        $ubf        = val($data, $period, 'UBF');
-                        $eden       = val($data, $period, 'EDEN CARE');
-
-                        /* ===============================
-                       🎯 APPLY OLD LOGIC RULES
-                    ================================ */
-
-                        $rama *= 0.85;
-                        $mmi *= 0.85;
-                        $mediplan *= 0.90;
-                        $sanlam *= 0.90;
-                        $radiant *= 0.90;
-
-                        /* ===============================
-                       💰 TOTAL
-                    ================================ */
-                        $total =
-                            $musa + $rama + $mmi +
-                            $mediplan + $sanlam + $radiant +
-                            $compassion + $indigent + $prive +
-                            $alight + $misur +
-                            $prisoner + $ubf + $eden;
-
-                        echo "<tr>";
-
-                        echo "<td>$i</td>";
-                        echo "<td class='fw-semibold'>$period</td>";
-
-                        echo cell($musa, "../vouchers.php?p=$period");
-                        echo cell($rama, "../rssbinvoice.php?p=$period");
-                        echo cell($mmi, "../mminvoice.php?p=$period");
-                        echo cell($mediplan, "../mediplaninvoice.php?p=$period");
-                        echo cell($sanlam, "../sanlaminvoice.php?p=$period");
-                        echo cell($prime, "../priminvoice.php?p=$period");
-                        echo cell($radiant, "../radiantinvoice.php?p=$period");
-                        echo cell($compassion, "../compassinvoice.php?p=$period");
-                        echo cell($indigent, "../indigentinvoice.php?p=$period");
-                        echo cell($prive, "../priveinvoice.php?p=$period");
-                        echo cell($alight, "../savechildreninvoice.php?p=$period");
-                        echo cell($misur, "../misurinvoice.php?p=$period");
-                        echo cell($prisoner, "../prisonerinvoice.php?p=$period");
-                        echo cell($ubf, "../ubfinvoice.php?p=$period");
-                        echo cell($eden, "../edeninvoice.php?p=$period");
-
-                        echo "<td class='fw-bold text-end bg-light'>" . number_format($total) . "</td>";
-
-                        echo "</tr>";
-                    }
-                    ?>
-
-                </tbody>
-
-            </table>
-
-        </div>
-        <!-- </div> -->
-
+<div class="panel">
+    <div class="panel-header">
+        <h2>Monthly insurance summary</h2>
+        <span class="sub"><?= count($data) ?> month<?= count($data) === 1 ? '' : 's' ?> · amounts in RWF</span>
+        <span class="inv-note ml-auto"><b>RSSB, MMI</b> at 85% · <b>Mediplan, Sanlam, Radiant</b> at 90% (insurer share)</span>
     </div>
 
-</body>
+    <?php if (!$data): ?>
+    <div class="empty-state"><span class="h-icon" data-icon="file"></span><h4>No invoices yet</h4><p>Billed orders will appear here grouped by month.</p></div>
+    <?php else: ?>
+    <div class="inv-scroll">
+        <table class="inv-table">
+            <thead>
+                <tr>
+                    <th class="l">#</th>
+                    <th class="l">Month</th>
+                    <?php foreach ($insurerCols as $c): ?>
+                    <th><abbr title="<?= htmlspecialchars($c[1], ENT_QUOTES) ?>"><?= $c[0] ?></abbr></th>
+                    <?php endforeach; ?>
+                    <th>Total</th>
+                </tr>
+            </thead>
 
-</html>
+            <tbody>
+
+                <?php
+                $i = 0;
+
+                foreach ($data as $period => $row) {
+
+                    $i++;
+
+                    // RAW VALUES
+                    $musa       = val($data, $period, 'MUSA');
+                    $rama       = val($data, $period, 'RSSB');
+                    $mmi        = val($data, $period, 'MMI');
+                    $mediplan   = val($data, $period, 'MEDIPLAN');
+                    $sanlam     = val($data, $period, 'SANLAM');
+                    $prime      = val($data, $period, 'PRIME');
+                    $radiant    = val($data, $period, 'RADIANT');
+                    $compassion = val($data, $period, 'COMPASSION');
+                    $indigent   = val($data, $period, 'INDIGENT');
+                    $prive      = val($data, $period, 'PRIVE');
+                    $alight     = val($data, $period, 'ALIGHT/UNHCR');
+                    $misur      = val($data, $period, 'UR');
+                    $prisoner   = val($data, $period, 'PRISONER');
+                    $ubf        = val($data, $period, 'UBF');
+                    $eden       = val($data, $period, 'EDEN CARE');
+
+                    /* ===============================
+                   🎯 APPLY OLD LOGIC RULES
+                ================================ */
+
+                    $rama *= 0.85;
+                    $mmi *= 0.85;
+                    $mediplan *= 0.90;
+                    $sanlam *= 0.90;
+                    $radiant *= 0.90;
+
+                    /* ===============================
+                   💰 TOTAL
+                ================================ */
+                    $total =
+                        $musa + $rama + $mmi +
+                        $mediplan + $sanlam + $radiant +
+                        $compassion + $indigent + $prive +
+                        $alight + $misur +
+                        $prisoner + $ubf + $eden;
+
+                    // Footer totals (display only)
+                    foreach ([$musa, $rama, $mmi, $mediplan, $sanlam, $prime, $radiant, $compassion, $indigent, $prive, $alight, $misur, $prisoner, $ubf, $eden, $total] as $k => $v) {
+                        $colTotals[$k] += $v;
+                    }
+
+                    echo "<tr>";
+
+                    echo "<td class='l muted'>$i</td>";
+                    $flag = inv_period_flag($period);
+                    echo "<td class='l inv-month'>" . htmlspecialchars((string) $period) . ($flag !== '' ? " <span class='inv-flag' title='This period value looks wrong in orders.period'>" . $flag . "</span>" : '') . "</td>";
+
+                    echo cell($musa, "../vouchers.php?p=$period");
+                    echo cell($rama, "../rssbinvoice.php?p=$period");
+                    echo cell($mmi, "../mminvoice.php?p=$period");
+                    echo cell($mediplan, "../mediplaninvoice.php?p=$period");
+                    echo cell($sanlam, "../sanlaminvoice.php?p=$period");
+                    echo cell($prime, "../priminvoice.php?p=$period");
+                    echo cell($radiant, "../radiantinvoice.php?p=$period");
+                    echo cell($compassion, "../compassinvoice.php?p=$period");
+                    echo cell($indigent, "../indigentinvoice.php?p=$period");
+                    echo cell($prive, "../priveinvoice.php?p=$period");
+                    echo cell($alight, "../savechildreninvoice.php?p=$period");
+                    echo cell($misur, "../misurinvoice.php?p=$period");
+                    echo cell($prisoner, "../prisonerinvoice.php?p=$period");
+                    echo cell($ubf, "../ubfinvoice.php?p=$period");
+                    echo cell($eden, "../edeninvoice.php?p=$period");
+
+                    echo "<td class='inv-total'>" . number_format($total) . "</td>";
+
+                    echo "</tr>";
+                }
+                ?>
+
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="l" colspan="2">All months</td>
+                    <?php foreach ($colTotals as $v): ?>
+                    <td><?= number_format($v) ?></td>
+                    <?php endforeach; ?>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    <?php endif; ?>
+</div>
+<?php
+if (!$partial) {
+    reports_shell_foot();
+}

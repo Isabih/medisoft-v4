@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/app_paths.php';
 // app/views/debt_status_notice.php
 // Renders a debt status badge for the current patient using the calculatePatientDebt API.
 ?>
@@ -19,16 +20,10 @@
 
     const patientCode = codeField.value;
 
-    // Derive the project base path from the current URL (find the "medisoft" segment).
+    // Project base path, detected server-side (config/app_paths.php) wherever Medisoft is installed.
     function resolveApiUrl() {
-        const pathParts = window.location.pathname.split('/').filter(Boolean);
-        const medisoftIndex = pathParts.indexOf('medisoft');
-        if (medisoftIndex === -1) {
-            return null;
-        }
-        const baseParts = pathParts.slice(0, medisoftIndex + 1);
-        const basePath = '/' + baseParts.join('/');
-        return window.location.origin + basePath + '/app/api/cashier/analysis/calculatePatientDebt.php?patient_id=' + encodeURIComponent(patientCode);
+        const basePath = <?= json_encode(APP_BASE_PATH) ?>;
+        return window.location.origin + basePath + 'app/api/cashier/analysis/calculatePatientDebt.php?patient_id=' + encodeURIComponent(patientCode);
     }
 
     function setState(text, cssClass) {

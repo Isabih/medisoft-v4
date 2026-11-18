@@ -17,7 +17,7 @@ echo " Time: " . date('Y-m-d H:i:s') . "\n";
 echo "====================================\n";
 
 // Paths
-$php = PHP_BINARY ?: '/usr/bin/php';
+$php = '/usr/bin/php';
 $base = __DIR__;
 
 $ancBatch   = "$php $base/upload_anc_patients.php";

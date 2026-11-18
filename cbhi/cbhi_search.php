@@ -165,6 +165,7 @@ $display_range = date('d M Y', strtotime($start_date)) . ' - ' . date('d M Y', s
             <?= cbhi_nav_links('') ?>
         </div>
         <div class="sidebar-footer">
+            <span data-ms-lang-slot></span>
             <a href="../logout.php" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
     </div>

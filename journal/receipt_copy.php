@@ -28,10 +28,8 @@
 
     $apiBaseUrl = $isHttps . '://' . $serverName;
 
-    // App root derived from the request instead of hardcoded (journal/ is a
-    // direct child of the install root), so it still resolves after a move.
-    $appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
-    $apiRoot = $apiBaseUrl . $appRoot . '/app/api/';
+    require_once __DIR__ . '/../config/app_paths.php';
+    $apiRoot = app_url('app/api/');
     $receiptprintBase = $apiRoot . 'cashier/analysis/';
 
     $receiptprinturl = $receiptprintBase . 'receipt_print_api.php';

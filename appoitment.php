@@ -1,7 +1,7 @@
 <?php
 // appointment.php
 session_start();
-include '../link.php';  // make sure '../link.php' sets up $link (mysqli) correctly
+include __DIR__ . '/link.php';  // make sure '../link.php' sets up $link (mysqli) correctly
 
 // 1) Fetch all upcoming (status=1, not deleted) appointments for JS filtering
 $res = mysqli_query($link, "

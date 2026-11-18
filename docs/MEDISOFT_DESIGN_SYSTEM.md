@@ -1,8 +1,11 @@
 # Medisoft Design System
 
-**This is the canonical design-system specification for the entire Medisoft application.**
+**The design authority for all Medisoft UI work.**
 
-Read this document before writing or modifying any UI code in Medisoft — new page, new feature, form, table, dashboard, report, modal, navigation, filter, or a fix to an existing screen. It is self-contained: you should not need to go spelunking through `medisoft/care` to make ordinary UI decisions. When you do need implementation detail beyond what's written here, the reference files in §14 and the deeper audit in `docs/CARE_DESIGN_SYSTEM.md` are the next stop, in that order.
+Read this document before you build or change anything a user sees in Medisoft: a page, a feature, a form,
+a table, a dashboard, a report, a modal, navigation, filters or search, a new module, a refactor, a fix, or
+the modernisation of a legacy page. It is self-contained: the tokens, component recipes, page patterns and
+rules you need are all here. You should not have to open `care/` to make an ordinary design decision.
 
 ```
                     MEDISOFT
@@ -26,363 +29,831 @@ Read this document before writing or modifying any UI code in Medisoft — new p
              ONE COHERENT PRODUCT
 ```
 
+**Companion documents.** `docs/CARE_DESIGN_SYSTEM.md` is the audit behind this file: counts, every
+inconsistency found, defects, dependency traces. `care/css/care-design-tokens.css` is the machine-readable
+token list (a reference file, not linked by any page). When this document and the code disagree on a value,
+the code (`care/css/hearts.css`) wins — then fix this document (§15).
+
+---
+
+## Quick start (read this if nothing else)
+
+1. Every page sits in the **application shell**: navy sidebar, 64px white topbar, content on `#F5F7FA` (§3.1).
+2. Colours come from the **`--hz-*` tokens** in `care/css/hearts.css`. Never write a new hex value (§2.1).
+3. Containers use the **card recipe**: white, 1px `#E4E7EC` border, 10px radius, `--hz-shadow`, `16px 18px` padding (§3.8).
+4. Actions use **`.hz-btn`** + one modifier; warning/danger buttons are *tinted*, not solid (§3.6).
+5. Status uses **`.hz-badge-*`**, **status dots** and the **3px inset row bar** — colour plus shape/text (§3.14–3.15).
+6. Type is the **system font at 14px**; UI text 11–13px; 700 is the main weight; labels are small uppercase (§2.2).
+7. Empty/loading/error states use **`.hz-rp-state`**; never leave a blank area (§3.20).
+8. Overlays follow **one behaviour**: `hidden` attribute, body scroll-lock class, focus save/restore, Escape and backdrop close (§3.17).
+9. URLs come from the app's **path helpers**, never from a folder name (§14).
+10. Before you finish, run the **checklist** (§12).
+
 ---
 
 ## 0. Where this comes from
 
-`medisoft/care` is the **reference implementation** of the Medisoft visual language — not because it is one page you should copy, but because it is the one part of the codebase where a real design system (color tokens, a naming convention, a repeatable component vocabulary) was actually built and consistently applied. This document extracts that design system from `care` so it can be applied to the rest of Medisoft:
+`medisoft/care` (the clinical worklist, the reports page and the clinical-visit modal) is the **reference
+implementation** of the Medisoft visual language. It is the one part of the codebase where a real design
+system was built and applied: one stylesheet (`care/css/hearts.css`), one namespace (`.hz-*`), 22 colour and
+layout tokens, and a repeatable component vocabulary.
 
 ```
 medisoft/care  (concrete implementation)
       ↓
-design language   (colors, type, spacing, shapes actually used)
+design language   (colours, type, spacing, shapes actually used)
       ↓
-design system     (tokens + reusable components + page patterns, this document)
+design system     (tokens + reusable components + page patterns — this document)
       ↓
 all Medisoft modules
 ```
 
-`care` itself is not perfect — the full audit (`docs/CARE_DESIGN_SYSTEM.md`) documents real inconsistencies inside `care` (multiple competing badge/card/modal implementations that grew independently over time). This document distills the **canonical** pattern out of each of those cases, not every variant that happens to exist. Where `care` has 3–6 ways of doing the same thing, this document tells you which one to build on next — don't invent a 7th.
+The goal is **not** to make every page look like one `care` page. The goal is that every page is built
+from the same tokens and components, so the whole application reads as one product.
+
+`care` is not perfect. Over time it grew 2–5 variants of several components (cards, badges, segmented
+controls, overlays, close buttons). This document names the **canonical** form of each and treats the rest
+as drift (§10). Two things inside `care/` are explicitly **not** part of the system:
+
+- the **legacy override layer** in `hearts.css` that restyles old Bootstrap consultation markup by id and
+  `!important` (`#v-pills-tab`, `#nav-tabContent`, `.questions table`, `.hz-triage .col-md-*`);
+- the **dashboard stylesheets** `care/css/anc-dash.css` and `care/css/mat-dash.css` — a generated copy of
+  another application's CSS with its own unprefixed tokens, `.btn`, `.badge`, `.panel` and `.stat`.
+
+Do not copy either into new work.
 
 ---
 
 ## 1. Design principles
 
-These are the principles that make `care` (and should make all of Medisoft) read as one product, derived from what its code actually does, not aspiration:
+These principles are what the code of `care` consistently does.
 
-- **Information density over whitespace.** Body text runs 12–14px, table rows are tight, and a screen shows as much of a clinician's working set (queue, vitals, flags) as it can without scrolling. Don't design for a spacious marketing-site feel — this is a working clinical tool.
-- **Color carries meaning, not decoration.** The palette is small and semantic (primary/success/warning/danger/info + navy/accent), and every non-neutral color used should map to one of those meanings. A new color is almost never the right answer to a visual problem.
-- **Status is always visible at a glance.** Rows, badges, and dots communicate severity/state (emergency, priority, pending, done) via color + shape before the user reads any text — worklist rows use an inset colored bar, lab status uses a filled pill, IMCI triage uses a colored dot. Any new "list of things" should carry the same at-a-glance status signal.
-- **Search and filtering are first-class, not an afterthought.** The pill-shaped search input with a keyboard-shortcut hint is deliberately polished — reuse it rather than a plain Bootstrap `.form-control` search box.
-- **Consistency over local optimization.** The clearest failure mode observed in `care` itself is a feature team solving an already-solved problem (a card, a badge, a modal) with a new one-off class instead of reusing the existing one. Treat every new UI need as "has this already been solved somewhere in Medisoft?" first.
-- **Progressive, non-destructive change.** Nothing in this system requires a framework migration or a full rewrite. It is a set of conventions layered on the existing Bootstrap + hand-authored CSS stack (§13).
-- **Directory- and facility-independence.** The application must render identically regardless of the install path or which facility's database it's pointed at (§15). No visual or functional element may depend on a specific folder name.
-- **Accessibility as legibility, not decoration.** The one deliberate, documented accessibility change in `care` (bumping the worklist table's type size) shows the intent — legible type sizes and sufficient contrast for a clinical, often low-connectivity, sometimes older-hardware environment take priority over visual density when the two conflict.
+- **Information density over whitespace.** Base text is 14px, most UI text 11–13px, table rows ~40px,
+  card padding 16px. A clinician should see their working set (queue, vitals, flags) without scrolling.
+  Medisoft is a working clinical tool, not a marketing site.
+- **A navy frame, a quiet surface, one blue.** Navy (`#1B3B6F`) frames the app and carries headings and
+  figures. The work surface is near-white. One blue (`#2C7BE5`) marks primary actions, focus and the current
+  selection. Everything else that is coloured means something.
+- **Colour carries meaning, never decoration.** The palette is semantic: primary, success, warning, danger,
+  accent (priority), navy. A new colour is almost never the answer to a visual problem.
+- **Status is visible before text is read.** Emergency/priority rows carry a 3px inset bar; triage bands are
+  colour dots; lab, payment and outcome states are tinted pills. Status always pairs colour with a shape,
+  a letter or a word, so it survives black-and-white printing and colour-blindness.
+- **Figures are first-class.** Counts, waits and KPIs are bold, navy and set in tabular figures so columns
+  align.
+- **Search and filtering are part of the page, not an add-on.** The pill search box with its `/` shortcut and
+  the segmented filters with live counts are the most polished parts of `care`; reuse them.
+- **Honest states.** Every panel has an explicit idle, loading, empty and error state. A failed refresh keeps
+  the last good data and says it is stale — it never silently shows an empty list.
+- **Quiet motion.** 0.12–0.15s colour/border/shadow transitions only. Nothing slides, bounces or animates
+  layout.
+- **Consistency over local optimisation.** The main failure seen in `care` itself is a feature solving an
+  already-solved problem with a new class. Always ask "does Medisoft already have this?" first.
+- **Progressive, non-destructive change.** The system is a set of conventions layered on the existing PHP +
+  Bootstrap + hand-written CSS stack. Nothing here requires a framework or a rewrite.
+- **Location independence.** The UI must render identically under any install folder and against any
+  facility database (§14).
+- **Legibility is accessibility.** Readable sizes, sufficient contrast, visible focus and keyboard access take
+  priority over density when they conflict.
 
 ---
 
 ## 2. Design tokens
 
-These are the actual values in use in `care/css/hearts.css`. A machine-readable copy also lives at `care/css/care-design-tokens.css` (not yet linked from any page — a reference/reuse copy). **Use these values. Do not invent new ones.**
+Tokens are CSS custom properties declared once in the `:root` of `care/css/hearts.css` (lines 3–29). Use
+`var(--hz-…)` in all new CSS. **Do not invent values.**
 
-### 2.1 Colors
+### 2.1 Colours
 
-| Role | Token | Value |
+**Live tokens**
+
+| Role | Token | Value | Use |
+|---|---|---|---|
+| Primary | `--hz-primary` | `#2C7BE5` | primary buttons, links, focus border, current/selected state |
+| Primary hover / active | `--hz-primary-dark` | `#1B5DB8` | primary hover; text on primary-light |
+| Primary tint | `--hz-primary-light` | `#E1ECF9` | selected/hover fill, focus ring, info badge background |
+| Brand / chrome ("secondary") | `--hz-navy` | `#1B3B6F` | sidebar, page titles, figures, navy bands |
+| Brand dark | `--hz-navy-dark` | `#122C56` | sidebar brand band |
+| Accent (priority) | `--hz-accent` | `#F39200` | priority rows/flags, yellow triage band, "result back" — emphasis, not error |
+| Page background | `--hz-bg` | `#F5F7FA` | page and modal-body background |
+| Surface | `--hz-surface` | `#FFFFFF` | cards, panels, topbar, dialogs |
+| Neutral fill | `--hz-gray-bg` | `#F1F3F6` | segment tracks, band rows, muted badges, hover on white buttons |
+| Border | `--hz-border` | `#E4E7EC` | every default border and divider |
+| Text | `--hz-text` | `#1F2A37` | body text |
+| Muted text | `--hz-muted` | `#6B7280` | secondary text, labels, captions |
+| Success | `--hz-success` / `--hz-success-bg` | `#28A745` / `#E6F5EB` | done, paid, ready, negative test |
+| Warning | `--hz-warning` / `--hz-warning-bg` | `#D97706` / `#FEF3E2` | caution, awaiting, stale |
+| Danger | `--hz-danger` / `--hz-danger-bg` | `#E63946` / `#FDECEC` | emergency, error, high value, destructive |
+| Info | `--hz-info` / `--hz-info-bg` | `#2C7BE5` / `#E1ECF9` | identical to primary/primary-light; "primary blue in an informational role" |
+
+**State colours (derived, already in use)**
+
+| State | Recipe |
+|---|---|
+| Hover on a white control | background `--hz-gray-bg` |
+| Hover on a primary control | background/border `--hz-primary-dark` |
+| Hover on an interactive outline (chip, tile, pager) | border `--hz-primary` |
+| Row hover | `#fafbfd` |
+| Active / selected (segment, page, tab) | white button on grey track with navy text, or primary fill (pager), or primary underline (tabs) |
+| Focus | border `--hz-primary` + ring `0 0 0 3px var(--hz-primary-light)`; or `outline: 2px solid var(--hz-primary); outline-offset: 2px` |
+| Disabled | `opacity: .45; cursor: default; box-shadow: none` |
+| On navy | white text; muted `rgba(255,255,255,.72)`; fills `rgba(255,255,255,.12–.16)`, borders `.22–.25` |
+
+**Recurring values that are not tokens yet** (use these exact values; they are proposed for promotion in
+`care/css/care-design-tokens.css`)
+
+| Value | Proposed name | Use |
 |---|---|---|
-| Primary | `--hz-primary` | `#2C7BE5` |
-| Primary (hover/active) | `--hz-primary-dark` | `#1B5DB8` |
-| Primary (tint/fill) | `--hz-primary-light` | `#E1ECF9` |
-| Brand / chrome | `--hz-navy` | `#1B3B6F` |
-| Brand (darker band) | `--hz-navy-dark` | `#122C56` |
-| Accent (priority emphasis) | `--hz-accent` | `#F39200` |
-| Page background | `--hz-bg` | `#F5F7FA` |
-| Surface (card/panel) | `--hz-surface` | `#FFFFFF` |
-| Neutral fill | `--hz-gray-bg` | `#F1F3F6` |
-| Border | `--hz-border` | `#E4E7EC` |
-| Text | `--hz-text` | `#1F2A37` |
-| Muted / secondary text | `--hz-muted` | `#6B7280` |
-| Success | `--hz-success` / `--hz-success-bg` | `#28A745` / `#E6F5EB` |
-| Danger | `--hz-danger` / `--hz-danger-bg` | `#E63946` / `#FDECEC` |
-| Warning | `--hz-warning` / `--hz-warning-bg` | `#D97706` / `#FEF3E2` |
-| Info | `--hz-info` / `--hz-info-bg` | `#2C7BE5` / `#E1ECF9` (currently identical to primary — treat info as "primary blue used in an informational context", don't diverge it without a deliberate decision) |
-| Chart/data-series only | `--hz-purple` | `#8B5CF6` — **not** a status color; reserved for a data series (e.g. a trend line) that needs to be visually distinct from the semantic palette. Never use it for a badge or alert. |
+| `#1e7d38` | `--hz-success-text` | text on `--hz-success-bg` |
+| `#7c3d00` | `--hz-warning-text` | text on `--hz-warning-bg` when amber `#D97706` is too light |
+| `#98a1ae` | `--hz-faint` | table column headers, placeholders, hints |
+| `#b6bdc8` | `--hz-faintest` | zero values, disabled figures |
+| `#eef0f4` | `--hz-divider` | row dividers inside tables |
+| `#fafbfd` | `--hz-row-hover` | row hover, sub-panel background |
+| `#fcfdfe` | `--hz-footer-bg` | panel and dialog footers |
+| `#c9dcf5` | `--hz-primary-border` | border on primary-light surfaces |
 
-Focus ring: `0 0 0 3px var(--hz-primary-light)` (or `0 0 0 4px` on the search input) around `var(--hz-primary)` border — use this exact recipe for any new focusable control's `:focus`/`:focus-visible` state.
-
-**Known duplicate hex values to avoid reintroducing** (documented in the audit, `docs/CARE_DESIGN_SYSTEM.md` §3.1): several near-duplicate muted grays and dark-warning-text shades exist in `hearts.css` from independent one-off decisions. When you need "a darker/lighter version of an existing token," check whether one of those near-duplicates already covers it before picking a new hex — and prefer proposing a named token addition (`--hz-muted-2`, `--hz-warning-dark`) over a bare hex literal.
+`--hz-purple` does **not** exist. If a chart needs a series colour outside the semantic palette, raise it as
+a design decision (§15) instead of picking one.
 
 ### 2.2 Typography
 
-- **Font stack:** `"Segoe UI", system-ui, -apple-system, "Inter", Roboto, sans-serif` — apply with `!important` at the `html`/`body` level only (to override any legacy inherited font), not on every element.
-- **Monospace:** `ui-monospace, Consolas, monospace` — for tabular/code-like fragments only.
-- **Base body text:** 14px / line-height 1.45.
-- **Weight scale:** 500 (default UI text), 600 (emphasis, form labels), **700 (dominant — headings, strong emphasis, active states)**, 800 (numbers/KPIs/stat callouts). Avoid 400 and 900 — both are rare in the reference implementation and read as off-system.
-- **No formal H1–H6 scale exists yet in `care`.** Until one is formally adopted, use these de facto sizes for the equivalent role, taken from the highest-traffic examples:
-  - Page title (e.g. "Reports", "Worklist"): **19–20px / weight 800**, `var(--hz-navy)`, tight letter-spacing (`-0.3px`).
-  - Modal / section title: **17px / weight 700**.
-  - Card / panel title: **14–15px / weight 700**.
-  - Table column header: **9.5–12px / weight 800, uppercase, +0.6px letter-spacing**, muted color (`#7b8494`–`#98a1ae` range).
-  - Body / default UI text: **13–14px / weight 500**.
-  - Meta / secondary text: **11–12.5px**, `var(--hz-muted)`.
-  - Micro labels (form field labels, badges): **10–11.5px**, often uppercase with letter-spacing for section labels.
-- **Numeric/tabular values** (counts, wait times, KPIs) should use `font-variant-numeric: tabular-nums` so digits align in tables and stat strips.
+- **Font family:** `"Segoe UI", system-ui, -apple-system, "Inter", Roboto, sans-serif`, set once with
+  `!important` on `html, body.hz-body`. System fonts only — nothing is downloaded. Monospace (rare):
+  `ui-monospace, Consolas, monospace`.
+- **Base:** 14px, line-height 1.45, colour `--hz-text`.
+- **Weights:** 500 (buttons, default UI), 600 (emphasis, chips, menu items, form labels in legacy forms),
+  **700 (headings, active states — the workhorse)**, 800 (figures, page titles, micro-labels). Avoid 400 for
+  UI labels and avoid 900.
+- **Tabular figures:** `font-variant-numeric: tabular-nums` on every count, wait time, money value and KPI.
+- **Uppercase** only for micro-labels and column headers, always with positive letter-spacing.
+
+**Type scale (roles)** — there are no global `h1–h6` styles; roles are carried by component classes.
+
+| Role | Size / weight | Other | Example class |
+|---|---|---|---|
+| Page title | 19px / 800 | `--hz-navy`, letter-spacing −0.3px | `.hz-rp-h1`, `.hz-wl-h1` |
+| Patient name (navy header) | 20px / 700 | white | `.hz-patient-name` |
+| Large overlay title (navy band) | 17px / 700 | white | `.hz-apps-head h2` |
+| Dialog title | 15px / 700 | `--hz-navy` | `.hz-wl-dlg-head h2` |
+| Card / section title | 14–15px / 700 | `--hz-text` or navy | `.hz-launch-title` |
+| Body / table text | 13px | line-height 1.45 | `.hz-wl-t`, `.hz-rp-t` |
+| Dense table cell | 12.5px | line-height 1.4 | `.hz-rp-t td` |
+| Button | 13px / 500 (small 12px) | | `.hz-btn`, `.hz-btn-sm` |
+| Meta / sub-line / help | 11.5–12.5px | `--hz-muted` | `.hz-wl-sub`, `.hz-rp-note` |
+| Badge | 11.5px / 600 | | `.hz-badge` |
+| Form field label | 11px / 700 | uppercase, +0.5px, muted | `.hz-wl-f > span` |
+| Section micro-label | 10–11px / 700–800 | uppercase, +0.5–1.2px, muted/faint | `.hz-menu-label`, `.hz-rp-fld-l` |
+| Table column header | 9.5px / 800 | uppercase, +0.6px, `#98a1ae` | `.hz-wl-t thead th` |
+| KPI figure | 19px / 800 (hero 30px) | navy (hero: white on navy), tabular | `.hz-rp-kpi b` |
+
+Line heights: 1.45 base; 1.5–1.55 for paragraphs and notes; 1–1.15 for figures; 1.2–1.25 for buttons and
+names.
 
 ### 2.3 Spacing
 
-No spacing tokens are formally declared, but a real working scale exists. Use it rather than picking an arbitrary pixel value:
+There are no spacing tokens; use this scale (it is what the code uses):
 
-`4px · 8px · 12px · 14px · 16px · 18px · 20px · 24px`
+`2 · 4 · 6 · 8 · 10 · 12 · 14 · 16 · 18 · 20 · 24 px`
 
-- Card/panel padding: **12–16px vertical, 14–20px horizontal** (most common: `16px 18px`).
-- Gap between inline elements (icon+text, chip contents): **6–10px**.
-- Gap between stacked blocks/sections: **10–14px**.
-- Table cell padding: **8–12px** vertical, **10px** horizontal.
-
-### 2.4 Borders, radius, shadow
-
-| Value | Use |
+| Role | Value |
 |---|---|
-| `1px solid var(--hz-border)` | default border for cards, panels, table dividers, inputs |
-| `1.5px solid #d8dee7` | search input border (slightly heavier + a distinct shade — this is intentional for the search component specifically) |
-| `var(--hz-radius)` = `10px` | cards, panels, surfaces, larger inputs |
-| `8px` | buttons, small controls, table-corner rounding |
-| `999px` | pills — badges, chips, search box, pagination-adjacent controls |
-| `50%` | avatars, circular icon/close buttons, status dots |
-| `var(--hz-shadow)` = `0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08)` | default elevation for any card/panel |
-| `var(--hz-shadow-lg)` = `0 10px 30px rgba(16,24,40,.12)` | modals, dropdowns, anything visually "floating above" the page |
+| Gap between icon and text, chip contents | 6–8px |
+| Gap between controls in a toolbar | 8px |
+| Gap between groups in a bar | 10–16px |
+| Vertical rhythm between stacked blocks | **14px** (`margin-bottom: 14px`) |
+| Card padding | **16px 18px** (bars and compact cards 9–12px × 13–16px) |
+| Content padding | 20px 24px 40px (14px at ≤992px) |
+| Table cells | 10px (queue rows), 8px 10px (headers and report cells) |
+| Badge / chip padding | 2px 9px (badge), 3px 10px (chip), 4px 11px (date/quick chip) |
 
-Transitions on hover/focus states: **0.12s–0.14s**, on `background`, `border-color`, `color`, or `box-shadow` — never longer than ~0.25s, and avoid animating `transform`/layout properties for simple state changes.
+### 2.4 Borders, radius, shadows
+
+**Borders:** 1px `--hz-border` for cards, panels, inputs and dividers; row dividers `#eef0f4`; the search box
+uses `1.5px solid #d8dee7` (intentional); status bars are `inset 3px` box-shadows, not borders; inline notices
+use a 4px left border.
+
+| Radius | Use |
+|---|---|
+| `var(--hz-radius)` = 10px | cards, panels, bars, segment tracks |
+| 9px | compact/KPI cards, dialog form fields, date field |
+| 8px | buttons, inputs, selects, small controls, pager buttons |
+| 7px | buttons inside a segmented track, menu items, small square icon buttons |
+| 6px | inline notices, tiny delete buttons |
+| 12–14px | dialogs and overlays |
+| 999px | pills: badges, chips, the search box |
+| 50% | avatars, status dots, round close buttons |
+
+| Shadow | Value | Use |
+|---|---|---|
+| `--hz-shadow` | `0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08)` | every card and panel |
+| `--hz-shadow-lg` | `0 10px 30px rgba(16,24,40,.12)` | dropdown/suggestion lists, Bootstrap modals |
+| Focus ring | `0 0 0 3px var(--hz-primary-light)` (4px on the search box) | focused inputs |
+| Segment lift | `0 1px 2px rgba(16,24,40,.12)` | the "on" button of a segmented control |
+| Floating menu | `0 10px 30px rgba(16,24,40,.16)` | row action menu |
+| Dialog | `0 22px 60px rgba(16,24,40,.28)` | dialogs |
+| Status bar | `inset 3px 0 0 <colour>` | row emergency/priority marker |
+
+Shadow colour is always `rgba(16,24,40,…)`. Transitions: 0.12–0.15s on `color`, `background`,
+`border-color`, `box-shadow` — never on layout.
 
 ### 2.5 Layout dimensions
 
-| Token | Value |
+| Token / value | Meaning |
 |---|---|
-| `--hz-sidebar-w` | `220px` |
-| `--hz-topbar-h` | `64px` (also the sticky-header `top` offset for tables under the topbar) |
-| Page background | `var(--hz-bg)` |
-| Content padding | `24px` desktop, `14px` at ≤992px |
+| `--hz-sidebar-w` 220px | sidebar width |
+| `--hz-topbar-h` 64px | topbar height, and the `top` offset for sticky table headers |
+| Page / content width | fluid — no global max-width; limit width per component when a line would get too long (forms ~1040px, dialogs 400–460px, prose ~92ch) |
+| Content padding | 20px 24px 40px; 14px at ≤992px |
+| Grid | CSS flex/grid per component (`display:grid; grid-template-columns: repeat(auto-fill, minmax(…,1fr))` for tiles); no 12-column grid in new `.hz-*` code |
+| Layers (z-index) | sticky header 3 → topbar 1030 → full-screen modal 1040 → Bootstrap modal 1065 → overlay 1080 → menu 1200 → dialog 1300 |
 
 ### 2.6 Breakpoints
 
-There is **one real global breakpoint**: **`992px`** — below this, the sidebar is hidden and content padding shrinks. **There is currently no mobile/tablet replacement for the sidebar** (no hamburger menu, no bottom nav) — this is a known gap, not a pattern to copy. If you need a Medisoft page to work well below 992px today, you must design that navigation replacement yourself; do not assume one exists.
+Desktop-first, `max-width` queries only.
 
-Beyond the global breakpoint, reuse one of these existing component-level values rather than inventing a new one: `640, 760, 900, 1000, 1050, 1100, 1180, 1200, 1250, 1300, 1400px`.
+- **992px — the one structural breakpoint:** sidebar hidden, content padding 14px.
+- **Component breakpoints in use** (reuse one of these): 1400, 1300, 1250, 1200, 1100, 1050, 1000, 900, 760,
+  700, 640px.
+
+**Known gap:** below 992px there is no navigation replacement (no menu button, no drawer). A page that must
+work on tablets or phones needs that designed and added to the system (§15), not improvised per page.
 
 ---
 
 ## 3. Component specifications
 
-For each component: purpose, structure, states, usage rules, and reference files. Build new instances by composing these, don't invent a new visual for a need already covered here.
+Every component: purpose · appearance · structure · spacing · typography · colours · states · responsive ·
+usage · do · don't · reference. Class names are the real ones in `care/css/hearts.css`; build new instances
+with them. Several components carry a `wl` (worklist) prefix for historical reasons but are **global**
+(`.hz-wl-panel`, `.hz-wl-listhead`, `.hz-wl-search*`, `.hz-wl-fg`, `.hz-wl-seg`, `.hz-wl-dot`, `.hz-wl-date`,
+`.hz-wl-msg`, `.hz-wl-dlg*`, `.hz-wl-menu`, `.hz-wl-pg`); `care/reports.php` already reuses them.
 
 ### 3.1 Application shell
-**Purpose:** the consistent frame every authenticated page lives inside.
-**Structure:**
-```html
-<body class="hz-body">
-  <div class="hz-app">
-    <aside class="hz-sidebar">…</aside>
-    <div class="hz-main">
-      <header class="hz-topbar">…</header>
-      <div class="hz-content">…page body…</div>
+
+- **Purpose:** the frame every authenticated page lives in.
+- **Appearance:** navy sidebar on the left, white topbar across the top of the content column, content on
+  the pale page background.
+- **Structure:**
+  ```html
+  <body class="hz-body">
+    <div class="hz-app">                     <!-- flex row, min-height 100vh -->
+      <aside class="hz-sidebar">…</aside>    <!-- §3.3 -->
+      <div class="hz-main">                  <!-- flex column, min-width 0 -->
+        <header class="hz-topbar">…</header> <!-- §3.2 -->
+        <div class="hz-content">…</div>      <!-- page body -->
+      </div>
     </div>
-  </div>
-</body>
-```
-**Colors:** `--hz-bg` page background, `--hz-navy` sidebar, `--hz-surface` topbar.
-**Responsive:** sidebar hides completely at ≤992px (no replacement yet, see §2.6).
-**Do:** include the auth/session-timeout check (see reference files) at the top of every authenticated page.
-**Don't:** invent a new page wrapper class or a different sidebar width/color.
-**Reference:** `care/sections/sidebar.php`, `care/sections/navbar.php`, wrapper markup in `care/worklist.php:112-117`.
+  </body>
+  ```
+- **Spacing:** `.hz-content` padding 20px 24px 40px (14px at ≤992px).
+- **Colours:** body `--hz-bg`; sidebar `--hz-navy`; topbar `--hz-surface`.
+- **Responsive:** sidebar hidden at ≤992px (no replacement yet — §2.6).
+- **Usage:** start every authenticated page with the session check, the redirect to login and the 900s idle
+  timeout, each followed by `exit` (see `care/worklist.php:1-16` — note it is missing the `exit` after the
+  logout redirect; add it in new code). There is no breadcrumb, footer or page container.
+- **Do:** keep the order sidebar → main → topbar → content; include `care/css/hearts.css` before any
+  module stylesheet that builds on it.
+- **Don't:** invent another page wrapper, change the sidebar width/colour, or add a second header row.
+- **Reference:** `care/worklist.php:65-70`, `care/sections/sidebar.php`, `care/sections/navbar.php`,
+  `care/css/hearts.css:32-118, 413-417`.
 
-### 3.2 Header / Topbar
-**Purpose:** page title, contextual chips, global actions, user identity.
-**Structure:** `.hz-topbar` → `.hz-title` (muted label + bold value) → `.hz-chip`(s) → `.hz-spacer` → icon buttons (`.hz-icon-btn`) → `.hz-user` (`.hz-avatar` initials + name/role) → logout (`.hz-btn.hz-btn-primary.hz-btn-sm`).
-**Typography:** title 14px muted, bold value inherits `--hz-text`.
-**Do:** keep the topbar height fixed at `--hz-topbar-h` (64px) so sticky table headers elsewhere continue to line up under it.
-**Don't:** add a second header row or vary topbar height per page.
-**Reference:** `care/sections/navbar.php`.
+### 3.2 Header (topbar)
 
-### 3.3 Sidebar / Navigation
-**Purpose:** primary module navigation.
-**Structure:** `.hz-brand` (logo, 64px band) → repeated `.hz-menu-label` (uppercase section label) + `<ul class="hz-nav"><li><a>` — each link: inline `<svg viewBox="0 0 20 20">` icon + label, `.active` state on the current page.
-**Typography:** menu label 10px uppercase +1.2px letter-spacing; nav item 13.5px.
-**States:** default (translucent white text), hover (subtle white-tinted background), `.active` (stronger white-tinted background + bold + full-opacity icon).
-**Do:** compute `.active` from the current page/service identity, matching the existing pattern (string comparison against a page/service variable set by the parent page).
-**Don't:** build a second, differently-styled nav list for a new module — add to the existing sidebar structure.
-**Reference:** `care/sections/sidebar.php`.
+- **Purpose:** page identity, context chips, global shortcuts, the user, logout.
+- **Appearance:** 64px white bar with a bottom border, sticky at the top.
+- **Structure:** `header.hz-topbar` → `.hz-title` (muted module name + `<b>` page name) → `.hz-chip` context
+  chips → `.hz-spacer` → `a.hz-icon-btn` shortcuts → `.hz-user` (`.hz-avatar` initials, `.hz-user-name`,
+  `.hz-user-role`) → `a.hz-btn.hz-btn-primary.hz-btn-sm` Logout.
+- **Spacing:** padding 0 24px; gap 14px.
+- **Typography:** title 14px muted, page name 600 in `--hz-text`; chips 12px; name 13px/600; role 11px muted.
+- **Colours:** chips `--hz-gray-bg` with border, muted text; icon buttons white with border, muted → primary
+  on hover; avatar `--hz-primary-light` / `--hz-primary-dark`.
+- **States:** icon button hover = primary icon and border.
+- **Responsive:** does not wrap; keep the number of chips and icons small.
+- **Usage:** height is fixed at `--hz-topbar-h` because sticky table headers are offset by it.
+- **Do:** give icon links a `title` and `aria-label`.
+- **Don't:** vary the height, add a second row, or place page-specific actions here (they go in the page
+  header, §3.5).
+- **Reference:** `care/sections/navbar.php`, `care/css/hearts.css:90-116`.
+
+### 3.3 Sidebar and navigation
+
+- **Purpose:** primary navigation of a module.
+- **Appearance:** navy column, brand band at the top, grouped links as rounded rows, foot text pinned to the
+  bottom.
+- **Structure:** `aside.hz-sidebar` → `.hz-brand` (64px, `--hz-navy-dark`, logo on a white 6px-radius plate +
+  module name) → repeated `.hz-menu-label` + `ul.hz-nav > li > a` (icon + label) → `.hz-sidebar-foot`.
+- **Spacing:** nav list padding 0 10px; item padding 10px 12px, gap 10px, 2px between items; label padding
+  18px 20px 6px.
+- **Typography:** item 13.5px; brand 15px/700; menu label 10px uppercase +1.2px; foot 11px.
+- **Colours:** item `rgba(255,255,255,.85)`; label `.55`; foot `.5`.
+- **States:** hover `rgba(255,255,255,.08)`; `.active` `rgba(255,255,255,.14)` + weight 600; icons 0.8 → 1
+  opacity on hover/active.
+- **Responsive:** hidden at ≤992px.
+- **Usage:** icons are inline SVG, 20×20 viewBox, rendered 18px, `stroke: currentColor`, stroke-width 1.6.
+  Compute `.active` on the server by comparing the current page (`basename($_SERVER['SCRIPT_NAME'])`) with
+  the item. List top-level destinations only, not every action.
+- **Do:** add new destinations to the existing structure.
+- **Don't:** build a second, differently styled navigation; link to pages that do not exist.
+- **Reference:** `care/sections/sidebar.php`, `care/css/hearts.css:50-87`.
 
 ### 3.4 Breadcrumbs
-Not present as a distinct component anywhere in `care` — page identity is instead carried by the topbar title (§3.2) and a page-level title inside the content area. **Do not invent a breadcrumb component for consistency's sake alone**; if a new deeply-nested page genuinely needs one, model it on the topbar's `.hz-title` typography (muted label style) rather than a generic Bootstrap breadcrumb.
 
-### 3.5 Page header (in-content)
-**Purpose:** the title/actions row at the top of a page's content area (distinct from the topbar, which is the app-wide chrome).
-**Structure (from reports.php, the strongest example):** `.hz-rp-head` (flex, wraps) → `.hz-rp-h1` (page title, 19px/800, `--hz-navy`) → tabs/switcher if the page has modes → `.hz-rp-head-a` (`margin-left:auto`, right-aligned actions).
-**Do:** put primary page actions top-right of the page header, following this pattern.
-**Reference:** `care/reports.php` head markup (~line 100).
+Not used anywhere in `care`. Page identity is carried by the topbar title and the page header. **Do not add
+breadcrumbs for decoration.** If a deeply nested page genuinely needs one, style it like `.hz-title` (14px
+muted, current item bold) and add it to this document (§15).
+
+### 3.5 Page header
+
+- **Purpose:** the title row of the content area, with page-level tools.
+- **Appearance:** title (and optional sub-line) on the left, tools pushed right; wraps on narrow widths.
+- **Structure:**
+  ```html
+  <div class="hz-rp-head">                 <!-- or .hz-wl-head for title + sub-line + tools -->
+    <h1 class="hz-rp-h1">Reports</h1>
+    <nav class="hz-rp-tabs">…</nav>        <!-- optional mode switch, §3.19 -->
+    <div class="hz-rp-head-a">…buttons…</div>  <!-- margin-left:auto -->
+  </div>
+  ```
+- **Spacing:** flex, gap 16px, `margin-bottom` 10–14px.
+- **Typography:** title 19px/800 navy, letter-spacing −0.3px; sub-line 12.5px muted.
+- **States:** page actions that need data start `disabled`.
+- **Responsive:** wraps; tools drop below the title.
+- **Usage:** the primary page action is the last (right-most) button and uses `.hz-btn-primary`.
+- **Do:** keep one `<h1>` per page.
+- **Don't:** put the page title in the topbar only, or style titles ad hoc.
+- **Reference:** `care/reports.php` (`header.hz-rp-head`), `care/worklist.php` (`.hz-wl-head`),
+  `care/css/hearts.css:1197-1211, 1440-1448`.
 
 ### 3.6 Buttons
-**Purpose:** all clickable actions.
-**Structure:** `.hz-btn` base + one modifier: `.hz-btn-primary` / `.hz-btn-success` / `.hz-btn-warning` / `.hz-btn-danger` / `.hz-btn-ghost`; add `.hz-btn-sm` for compact contexts (table rows, dialogs).
-**Typography:** 13px / weight 500, 12px for `.hz-btn-sm`.
-**Colors:** primary = `--hz-primary` fill; success = `--hz-success` fill; warning/danger = tinted background (`*-bg` token) + colored text/border, **not** a solid fill (this is the established convention — warning/danger buttons read as "tinted," not "loud").
-**States:** hover darkens (primary/success) or deepens the tint (warning/danger); disabled = 45% opacity, no shadow, `cursor: default`.
-**Icon:** either a Font Awesome `<i class="fas ...">` or an inline `<svg>` — pick one **per feature area** and stay consistent within it (don't mix both inside the same button group).
-**Do:** use `.hz-btn-ghost` for a button placed on a dark background (e.g. inside the navy patient header).
-**Don't:** use raw Bootstrap `.btn-primary`/`.btn-secondary` for new custom UI — reserve those only for content genuinely inside an untouched legacy Bootstrap modal you are not otherwise redesigning.
-**Reference:** `care/css/hearts.css:151-175`.
 
-### 3.7 Icon buttons / close buttons
-**Purpose:** a button whose content is only an icon (topbar actions, modal close, kebab menus).
-**Structure:** circular or square, `border:0`, transparent/tinted background, icon centered.
-**Do:** for any new modal's close control, name the class `<component>-x` following the existing convention (e.g. `hz-yourmodal-x`) and give it a 30–36px circular hit target with `50%` radius — this matches every close button in `care` even though (per the audit) they unfortunately don't share one base class yet. If you're touching this area anyway, prefer factoring a shared `.hz-modal-close` instead of adding a fourth variant.
-**Reference:** `.hz-apps-x`, `.hz-acctmodal-x`, `.hz-wl-dlg-x` in `care/css/hearts.css`.
+- **Purpose:** every clickable action.
+- **Appearance:** compact rounded rectangle, optional leading icon.
+- **Structure:** `<button class="hz-btn [modifier] [hz-btn-sm]"><i class="fas fa-…"></i> Label</button>`
+  (also on `<a>`).
+- **Spacing:** padding 7px 12px (small 5px 9px); icon gap 6px.
+- **Typography:** 13px/500 (small 12px), line-height 1.2, no wrapping.
+- **Colours:**
 
-### 3.8 Cards / panels
-**Purpose:** the default container for any grouped content block.
-**Canonical recipe (use this exact recipe for any new card):**
-```css
-background: #fff;
-border: 1px solid var(--hz-border);
-border-radius: var(--hz-radius);
-box-shadow: var(--hz-shadow);
-padding: 16px 18px;
-```
-A smaller "compact card" variant (used for KPI tiles) uses `9px` radius and `9px 13px`–`9px 16px` padding — use the compact variant only for small stat/KPI tiles, the full recipe for everything else.
-**Structure:** optional head (title + optional right-aligned meta/actions) → body → optional foot (usually a single right- or left-aligned action).
-**Do:** compose this recipe directly (there is no shared `.hz-card` base class yet in `care` — see §11 on why that's the top consolidation candidate). If you're building new shared infrastructure anyway, introducing a real `.hz-card` class and using it is **encouraged**, not just tolerated.
-**Don't:** invent a different card shadow, radius, or padding scheme "because it looks a bit different for this feature."
-**Reference:** `.hz-cmp-card`, `.hz-lab-card`, `.hz-triage`, `.hz-outcome` in `care/css/hearts.css`.
+  | Modifier | Background | Text | Border | Hover |
+  |---|---|---|---|---|
+  | (default) | `#fff` | `--hz-text` | `--hz-border` | `--hz-gray-bg` |
+  | `.hz-btn-primary` | `--hz-primary` | `#fff` | primary | `--hz-primary-dark` |
+  | `.hz-btn-success` | `--hz-success` | `#fff` | success | `#1f8a3a` |
+  | `.hz-btn-warning` | `--hz-warning-bg` | `--hz-warning` | `#f5d0a0` | `#fde7c7` |
+  | `.hz-btn-danger` | `--hz-danger-bg` | `--hz-danger` | `#f5b5bb` | — |
+  | `.hz-btn-ghost` (on navy) | `rgba(255,255,255,.12)` | `#fff` | `rgba(255,255,255,.25)` | `.22` |
+
+- **States:** hover as above; disabled `opacity:.45; cursor:default; box-shadow:none`; focus-visible
+  `outline: 2px solid var(--hz-primary); outline-offset: 2px`; loading = replace the label with
+  `<i class="fas fa-circle-notch fa-spin"></i> Running…` and disable the button.
+- **Responsive:** in a bar that stacks at ≤760px, the main action becomes full width (`.hz-rp-run`).
+- **Usage:** one primary button per area; warning/danger are **tinted, not solid**. Row actions use
+  `.hz-btn-sm`; the row "Open" action may use the outlined-then-filled variant (`.hz-wl-go`).
+- **Do:** use a verb label; pick one icon set per button group.
+- **Don't:** use Bootstrap `.btn-primary` / `.btn-secondary` in new UI; make destructive buttons solid red;
+  mix Font Awesome and SVG icons in one group.
+- **Reference:** `care/css/hearts.css:120-138, 1400-1405, 1447-1448`; loading state `care/js/reports.js:66-69`.
+
+### 3.7 Icon buttons and close buttons
+
+- **Purpose:** a button whose content is only an icon (topbar shortcuts, row menus, close controls).
+- **Appearance / structure:**
+  - Topbar shortcut `a.hz-icon-btn`: 36×36, radius 8px, 1px border, white, muted icon.
+  - Row kebab `button.hz-wl-more`: 28×28, radius 7px, transparent until hover.
+  - **Close (canonical):** a round 30–36px button with a `×` glyph at 20–22px, `aria-label="Close"`:
+    on a navy band `background: rgba(255,255,255,.16); color:#fff` (hover `.3`) — `.hz-apps-x`, `.hz-care-close`;
+    on white `background: var(--hz-gray-bg); color: var(--hz-text)` (hover `--hz-danger-bg` / danger) —
+    the unified Bootstrap close at `hearts.css:903-918`.
+- **States:** hover tints; focus-visible outline as §3.6.
+- **Do:** always give an accessible name (`aria-label`); keep the hit target ≥28px.
+- **Don't:** add a sixth close-button style. Several exist today (`.hz-wl-dlg-x` square 28px, `.hz-ref-x`
+  32px); new code uses the round canonical form.
+- **Reference:** `care/css/hearts.css:112-116, 1274-1279, 1740-1745, 903-918`.
+
+### 3.8 Cards and panels
+
+- **Purpose:** the default container for any group of content.
+- **Appearance:** white surface, hairline border, 10px corners, a barely visible shadow.
+- **Canonical recipe (use exactly):**
+  ```css
+  background: var(--hz-surface);
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);   /* 10px */
+  box-shadow: var(--hz-shadow);
+  padding: 16px 18px;                /* bars: 9–12px 14px */
+  ```
+- **Structure:** optional head (title left, meta/actions right) → body → optional foot. **Panel with chrome**
+  (for lists): `.hz-wl-panel` (no padding, `overflow: clip`) containing `.hz-wl-listhead` (9px 16px, bottom
+  border, caption + tools), the content, and `.hz-wl-foot` (10px 16px, top border, `#fcfdfe`).
+- **Spacing:** 14px between cards.
+- **Typography:** card title 14–15px/700; list-head caption 12.5px muted with the count in navy 800.
+- **Variants:** compact KPI card (radius 9px, padding 9px 13px, §3.9); launcher card on
+  `--hz-primary-light` with a `#c9dcf5` border (`.hz-launch`); navy band header for formal sections
+  (`.hz-hmis-title`, `.hz-f-band`: navy background, white 13.5px/700); collapsible card = native
+  `<details>` with a CSS chevron (`.hz-rp-defs`).
+- **Responsive:** cards are fluid; grids of cards collapse columns at a component breakpoint.
+- **Usage:** there is no shared `.hz-card` class yet — compose the recipe in your component's class. If you
+  are building shared infrastructure, introducing `.hz-card` with exactly this recipe is encouraged (§11).
+- **Do:** nest a lighter inner panel as `--hz-gray-bg` with a border and no shadow.
+- **Don't:** change the shadow, radius or padding "because this card is different"; put shadows on cards
+  inside cards; build on the dashboard `.panel`/`.stat` classes.
+- **Reference:** `.hz-wl-panel` `care/css/hearts.css:1245-1248`, `.hz-rp-bar` 1463, `.hz-actions` 209,
+  `.hz-diag-col` 590.
 
 ### 3.9 Statistic / KPI cards
-**Purpose:** headline numbers on a report/dashboard page.
-**Structure:** `.hz-rp-kpi` (compact card, §3.8) → bold number (19–30px/800, `tabular-nums`) → small label with optional leading icon glyph. A `.hz-rp-kpi.is-hero` variant uses a navy fill and larger (30px) number for the single most important stat in a group. `.hz-rp-grp` groups several related mini-stats (`.hz-rp-st`) inside one card with a small uppercase group label.
-**Colors:** default number color `--hz-navy`; `.is-danger`/`.is-warn` modifiers recolor the number using the semantic tokens when the stat itself represents a problem count.
-**Do:** use `.hz-wl-dot` (a small colored circle, §3.15) inline before a stat label when the stat has a status color, exactly as reports.php does.
-**Reference:** `care/css/hearts.css` reports KPI block (~line 1493 onward), `care/reports.php`.
 
-### 3.10 Forms — layout, inputs, labels
-**Purpose:** any data-entry form.
-**Structure:** label above input (`<label for="x">Label</label>` then the control), grouped 2-column on wider screens for related short fields, wrapped in a card (§3.8). Inputs/selects/textareas use plain Bootstrap `.form-control` — **this is intentional**, `care` never re-skinned form controls beyond a border-radius override (`8px`) and a border-color match to `--hz-border`. Do the same: don't invent an `.hz-input` class, just apply the same two overrides if you're styling raw Bootstrap controls in a new context.
-**Read-only display fields:** rendered as a `disabled` `.form-control`, not plain text — follow this for consistency even though a `<dl>`/plain-text presentation would also be reasonable; matching the existing pattern matters more here than the abstract "best" choice.
-**Required fields:** currently only marked with the invisible HTML5 `required` attribute — no visual asterisk exists in `care`. If your form needs a visible required-marker (recommended for anything beyond a short admin form), introduce one **consistently** as a small addition (e.g. a `*` in `--hz-danger` or `--hz-warning` after the label) and note it in this document's changelog (§16) so it becomes the new default rather than a one-off.
-**Help / hint text:** small muted text under a card title or field — currently the same class serves both "section sub-heading" and "field help text" roles; when you have a choice, keep them visually similar (small, muted, `11.5–13px`) but you may use distinct classes if you need to target them separately in CSS.
-**Validation messages:** `care` has no shared inline-field-error component. The existing patterns are (a) a page-level success/error banner after a full server round-trip (§3.19), or (b) ad hoc per-feature JS text+class toggling. For a new form, prefer a page-level banner for simple forms; for anything with live client-side validation, add an inline message directly under the field using the same typography as help text but colored `--hz-danger`, and toggle it with a class rather than removing/re-adding the DOM node.
-**Reference:** `care/myaccount.php:178-271`, `care/change-password.php`.
+- **Purpose:** headline figures on a report or dashboard.
+- **Appearance:** small card with a large bold figure and a muted label; one hero variant in navy.
+- **Structure:**
+  ```html
+  <div class="hz-rp-kpi"><b>128</b><span><i class="hz-wl-dot is-red"></i> Children seen</span></div>
+  <div class="hz-rp-kpi is-hero"><b>412</b><span>Visits</span></div>
+  <div class="hz-rp-grp">
+    <span class="hz-rp-grp-l">Triage</span>
+    <div class="hz-rp-grp-r"><span class="hz-rp-st"><b>4</b><span>Emergency</span></span>…</div>
+  </div>
+  ```
+- **Spacing:** padding 9px 13px (hero 11px 18px); radius 9px; min-width 92px (hero 132px); group stats gap 18px.
+- **Typography:** figure 19px/800 navy tabular (hero 30px white); label 11px/600 muted; group label 9.5px/800
+  uppercase.
+- **States:** `.is-danger` / `.is-warn` recolour the figure; `.is-zero` greys it (`#c5cbd4`).
+- **Responsive:** wraps; the hero goes full width at ≤760px. Inside a list head the strip flattens to inline
+  figures separated by 1px dividers.
+- **Do:** use a status dot when the figure has a status colour.
+- **Don't:** add icons in coloured squares, gradients or trend arrows that the system does not have.
+- **Reference:** `care/css/hearts.css:1478-1525`, `care/js/reports.js:71-83`.
+
+### 3.10 Forms
+
+There are two form contexts and both are canonical where they apply.
+
+**New `.hz-*` forms** (dialogs, pickers, new pages):
+
+- **Structure:**
+  ```html
+  <label class="hz-wl-f">
+    <span>Reason</span>                       <!-- label above the control -->
+    <textarea rows="3"></textarea>
+  </label>
+  <div class="hz-wl-dlg-msg is-err" hidden></div>   <!-- message box, §3.16 -->
+  ```
+- **Spacing:** 13px between fields; label 5px above the control; control padding 9px 11px.
+- **Typography:** label 11px/700 uppercase +0.5px muted; control 13px `--hz-text`.
+- **Colours / states:** 1px `--hz-border`, radius 9px, white; focus = `--hz-primary` border + 3px
+  primary-light ring, no outline.
+- **Layout:** fields stacked; group short related fields in two columns on wide screens; wrap a page form in a
+  card (§3.8) with the submit button in the card foot.
+
+**Legacy Bootstrap forms** (inside old pages you are not redesigning): keep `.form-control` and apply only
+the two overrides `border-radius: 8px; border-color: var(--hz-border)` plus the focus ring.
+
+**3.10.1 Inputs** — as above. Search inputs use §3.11.
+**3.10.2 Selects** — same recipe as inputs (`.hz-wl-f select`); a standalone picker is 38px high, radius 9px
+(`.hz-rp-sel`); a compact toolbar select is 30px, radius 8px, 12px/700 navy (`.hz-wl-per select`).
+**3.10.3 Checkboxes and radio buttons** — native controls with `accent-color: var(--hz-primary)`; label
+beside the control. A choice of 2–5 exclusive options that the user must see together is drawn as segmented
+option tiles (`.hz-seg` / `.hz-seg-opt`) or pill options (`.hz-outcome-opt`: 1px border, 999px, 4px 10px).
+**3.10.4 Date inputs** — native `<input type="date">` inside a bordered label:
+`<label class="hz-wl-date"><span>Date</span><input type="date"></label>` (white, 1px border, radius 9px,
+padding 5px 10px, 12px/600 muted label, 13px/600 value). A range = two date fields with a muted "to"
+(`.hz-rp-to`) and quick chips (§3.22).
+**3.10.5 Required fields** — mark with a small amber word, not an asterisk: `<small class="hz-req">required</small>`
+(11px/500, `--hz-accent`); keep the HTML `required` attribute.
+**3.10.6 Validation messages** — for a simple form, one message box after submit (§3.16); for live
+validation, an inline message under the field in `--hz-danger`, 12.5px, toggled with a class or `hidden`
+(not by removing the node). Example: `.hz-rx-guard` (8px 12px, radius 8px, `--hz-danger-bg`, 12.5px/600).
+**3.10.7 Help text** — 11.5–12.5px `--hz-muted` under the field or the card title.
+
+- **Do:** validate on the server as well; keep labels visible (no placeholder-only fields); show read-only
+  values as disabled controls inside legacy forms.
+- **Don't:** invent an `.hz-input` look different from the recipe; use red borders without a message.
+- **Reference:** `care/worklist.php:116-145` (dialog form), `care/css/hearts.css:1310-1315, 1631-1633,
+  1204-1206, 747-754, 262-266, 1809, 1194`; legacy overrides 335-338.
 
 ### 3.11 Search input
-**Purpose:** any live/typeahead search box — this is the most polished, most reusable component in `care`. Reuse it as-is for any new search need.
-**Structure:** wrapping `div` → left search icon (inline SVG) → `<input type="search">` (999px pill radius, 40px height for a primary search bar, 30–32px for a compact/secondary one) → a keyboard-shortcut hint badge (e.g. `/`) that fades out on focus → a clear ("×") button that appears once there's input.
-**States:** default border `#d8dee7`; hover darkens border slightly; focus shows `--hz-primary` border + a 4px `--hz-primary-light` glow; `.is-live` (has an active query) tints the icon and border primary-colored.
-**Do:** reuse this exact structure and states for any new search box in Medisoft.
-**Reference:** `care/css/hearts.css:1305-1331` (`.hz-wl-search*`), used at two sizes in `care/worklist.php` and `care/reports.php` (`.hz-rp-find`).
+
+- **Purpose:** any live search or type-ahead. The most reusable component in the system.
+- **Appearance:** pill field with a search icon on the left, a `/` key hint on the right that fades when the
+  field is used, and a round × that appears when there is text.
+- **Structure:**
+  ```html
+  <div class="hz-wl-searchwrap">
+    <svg class="hz-wl-searchico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.4"/><path d="m12.8 12.8 4 4"/></svg>
+    <input type="search" class="hz-wl-search" autocomplete="off" placeholder="Search…">
+    <kbd class="hz-wl-kbd">/</kbd>
+    <button type="button" class="hz-wl-clear" hidden aria-label="Clear search">&times;</button>
+  </div>
+  ```
+- **Spacing / size:** 40px high (compact 32px via `.hz-rp-find`), width 400px max 52vw; text padding
+  0 74px 0 39px.
+- **Colours / states:** border `1.5px solid #d8dee7`; hover `#c3ccda`; focus primary border + 4px primary-light
+  ring; `.is-live` (query active) keeps the primary border and icon; placeholder `#98a1ae`.
+- **Behaviour:** instant filtering of the visible list; server search debounced 180–250ms with a 2-character
+  minimum and stale responses ignored; `/` focuses the box unless a modifier is held or focus is already in a
+  field; Escape clears.
+- **Do:** say in the placeholder what is searched.
+- **Don't:** use a plain square `.form-control` for search.
+- **Reference:** `care/worklist.php:99-107`, `care/css/hearts.css:1250-1272, 1533-1537`,
+  `care/js/worklist.js:520-543, 720-730`.
 
 ### 3.12 Tables
-**Purpose:** any tabular data list.
-**Structure:** `<table>` with a **sticky header** (`position: sticky; top: var(--hz-topbar-h)` or `top: 0` inside a scrollable panel), left-aligned uppercase column headers (weight 800, 9.5–12px, muted color), row hover = subtle background tint, an action column (if any) always last.
-**Status/severity signaling:** an `inset box-shadow` colored bar on the row's first cell (not a background tint) for emergency/priority rows — reuse this technique rather than a full-row background color, which reads as noisier at scale.
-**Grouping:** where rows need a group header (e.g. by triage band, by date), use a synthetic full-width `<tr>` "band" row rather than `:nth-child` zebra striping — `care` does not use zebra striping anywhere; don't introduce it as a new pattern.
-**Numeric columns:** right-align, use `tabular-nums`.
-**Long text:** clamp to 2–3 lines with `-webkit-line-clamp` rather than truncating with ellipsis, when the full text matters (e.g. free-text complaints) — full text should still be available on hover/print.
-**Empty / error state:** replace the table body area with a centered message (icon + bold message + muted sub-text, §3.20), not an empty `<tr>`.
-**Pagination:** numbered page buttons (not just prev/next), a "showing X of Y" label, and a per-page selector — see §3.13.
-**Do:** match column-header type size and weight to whichever existing table (worklist vs. reports) is the closer analogue for your new table's density needs — but pick one and be consistent within your new feature; don't blend the two scales.
-**Reference:** `.hz-wl-t`/`.hz-wl-r` in `care/css/hearts.css:1387-1480` (`care/worklist.php`); `.hz-rp-t` (`care/reports.php`) for a denser, report-style table; `.hz-hmis-t`/`.hz-f-t` only if you are specifically replicating a fixed government/paper form layout — not a general-purpose table pattern.
+
+- **Purpose:** every tabular list.
+- **Appearance:** clean rows with light dividers, small uppercase headers, no zebra stripes, status shown at
+  the row edge.
+- **Queue/list table** (`table.hz-wl-t`): 13px; header 9.5px/800 uppercase +0.6px `#98a1ae` on white,
+  **sticky** at `top: var(--hz-topbar-h)`; cells 10px; dividers `#eef0f4`; hover `#fafbfd`;
+  `tr.is-emergency td:first-child { box-shadow: inset 3px 0 0 var(--hz-danger) }`, `.is-priority` accent;
+  completed rows `.is-done` muted; group headers are sticky **band rows**
+  (`tr.hz-wl-band td`: 9.5px/800 uppercase on `--hz-gray-bg`, red/amber tints for the top two bands).
+- **Report table** (`table.hz-rp-t`): denser — header on `--hz-gray-bg`, `#7b8494` text, cells 8px 10px at
+  12.5px/1.4; numeric tables right-align fixed 84px columns (`.hz-rp-t-num`); totals row with a 2px top
+  border (`tr.is-total`); long text clamped to 2–3 lines (`.hz-rp-clamp`) with the full text in print;
+  horizontal scroll inside `.hz-rp-scroll`.
+- **Form facsimile** (`table.hz-f-t`): full 1px `#c9d0da` cell borders — only for reproducing a paper
+  government form.
+- **States:** hover tint; empty/error replaces the table with §3.20; loading caption "Loading…".
+- **Responsive:** hide low-priority columns with `nth-child` at a component breakpoint (worklist hides
+  columns 4 and 6 at 1250/1050px), or scroll horizontally inside the panel.
+- **Usage:** actions are the last column, right-aligned; numeric columns right-aligned and tabular; pick the
+  queue or report density per feature and stay with it.
+- **Do:** put tables inside a panel (§3.8); give the header `position: sticky`.
+- **Don't:** zebra-stripe; colour whole rows; add sortable-column chrome (no sorting exists in the system —
+  sort with a segmented control, as the worklist does).
+- **Reference:** `care/css/hearts.css:1336-1415` (queue), `1572-1620` (report), `1853-1899` (facsimile);
+  `care/js/worklist.js:305-337`.
 
 ### 3.13 Pagination
-**Purpose:** paging through a long table/list.
-**Structure:** numbered page buttons (`.hz-wl-pg`, min 30×30px, `8px` radius) + a `…` gap indicator for skipped ranges + a "showing N–M of T" label + a per-page `<select>`.
-**States:** `.is-on` (current page, primary fill); `:disabled` (muted, no pointer).
-**Do:** reuse this exact control for any new paginated list rather than a bare prev/next pair or a different numbering style.
-**Reference:** `care/css/hearts.css` worklist footer block (~line 1470+), `care/worklist.php:447-480`.
 
-### 3.14 Badges / status pills
-**Purpose:** a small colored label communicating category or status.
-**Canonical structure:** `.hz-badge` base (999px pill, 11.5px/600, `padding: 2px 9px`) + one modifier: `-info` / `-success` / `-danger` / `-warning` / `-muted` / `-light`.
-**Do:** use `.hz-badge-*` for **any new status indicator**, full stop. Map your status's meaning onto the closest existing modifier (e.g. "completed" → success, "overdue" → danger, "pending" → muted or warning depending on severity) rather than adding a new color.
-**Don't:** invent a new one-off pill class for a new status set (this happened at least 6 times inside `care` itself — see the audit — don't make it a 7th). Don't use Bootstrap's bare `.badge` for new work.
-**Reference:** `care/css/hearts.css:176-187`.
+- **Purpose:** paging through a long list.
+- **Structure:** in the panel foot: `.hz-wl-showing` ("Showing **1–7** of **42**") · `.hz-wl-pages`
+  (`button.hz-wl-pg` numbers, `span.hz-wl-gap` "…", Prev/Next) · `label.hz-wl-per` with a `<select>`
+  (7/10/25/50/100/All).
+- **Spacing:** buttons min 30×30, padding 0 9px, gap 4px, radius 8px.
+- **Typography:** 12px/700 navy, tabular.
+- **States:** `.is-on` primary fill white text; hover primary border; `:disabled` `#c2c8d2` on gray-bg.
+- **Behaviour:** window = first, last, current ±1; changing page scrolls back to the panel.
+- **Do:** add `aria-current="page"` to the current page button (missing today).
+- **Don't:** use bare prev/next only.
+- **Reference:** `care/css/hearts.css:1417-1432`, `care/js/worklist.js:236-269`.
 
-### 3.15 Status dots
-**Purpose:** an inline colored circle indicating severity/category, used beside a stat or a patient row where a full badge would be too heavy.
-**Structure:** small circle (9–14px), color fill via `currentColor`, an inset ring (`box-shadow: inset 0 0 0 1.5px rgba(16,24,40,.4)`) for definition against light or dark backgrounds.
-**Reference:** `.hz-wl-dot` in `care/css/hearts.css`.
+### 3.14 Badges and status pills
 
-### 3.16 Alerts / notices
-**Purpose:** a page- or section-level success/error/warning message.
-**Structure:** left-accent-bar banner (`border-left: 4px solid <semantic-color>`, tinted background, `6px` radius) for an inline contextual notice; or a full-width top banner with an icon (Font Awesome check/exclamation) for a page-level post-action confirmation.
-**Colors:** map directly to the semantic tokens (`--hz-success-bg`/`--hz-warning-bg`/`--hz-danger-bg` background + the matching solid color for text/icon).
-**Do:** use the left-accent-bar style for contextual/inline notices (e.g. "this patient has an open referral") and the full-width icon banner for post-submit confirmation/error messages — `care` uses both, for those two different jobs; don't conflate them.
-**Reference:** `.hz-patient-alert`, `.hz-acct-msg` in `care/css/hearts.css`; `care/myaccount.php:170-176`.
+- **Purpose:** a small coloured label for category or state.
+- **Structure:** `<span class="hz-badge hz-badge-success">Paid</span>`.
+- **Spacing / type:** padding 2px 9px, radius 999px, 11.5px/600, line-height 1.6, no wrap.
+- **Colours:**
 
-### 3.17 Modals / overlays
-**Purpose:** any dialog that overlays the current page.
-**Canonical anatomy:** overlay backdrop (`rgba(16,28,48,.55)`, optional blur) → centered box (`border-radius:14px`, `box-shadow: var(--hz-shadow-lg)`) → head (colored `--hz-navy` band, title + close button top-right) → scrollable body → optional footer with right-aligned actions.
-**Canonical JS behavior (use this for any new overlay):**
-1. Toggle a `hidden` attribute on the modal root (not a Bootstrap `.show`/`.fade` dance) + add/remove a `body.<name>-open` class (to lock page scroll).
-2. Save `document.activeElement` before opening (falling back to the trigger button if it's `body`); restore focus to it on close.
-3. Focus the first close/focusable element inside the modal on open.
-4. Close on Escape key and on backdrop click, both via a single delegated listener.
-5. Guard trigger clicks: skip `preventDefault()` when `metaKey || ctrlKey || shiftKey || altKey || button !== 0` so ctrl/cmd-click-to-new-tab still works.
-6. Escape/innerHTML-sanitize any interpolated text before inserting it.
-**Do:** copy `care/js/apps-modal.js` or `care/js/account-modal.js` as your starting point for a new overlay's JS — they are the cleanest, smallest implementations of this pattern in the codebase (cleaner than the equivalent logic embedded in `care-modal.js`).
-**Don't:** reach for Bootstrap's modal API for a *new* overlay just because Bootstrap is on the page — the plain hidden+class pattern above is the established convention for anything `care` built itself; Bootstrap's own modal is only still used for pre-existing dialogs `care` didn't rebuild.
-**Reference:** `care/js/apps-modal.js`, `care/js/account-modal.js`, `.hz-acctmodal*` in `care/css/hearts.css:1865-1936`.
+  | Modifier | Background | Text | Meaning |
+  |---|---|---|---|
+  | `-info` | `--hz-info-bg` | `--hz-primary-dark` | informational, neutral highlight |
+  | `-success` | `--hz-success-bg` | `#1e7d38` | done, paid, ready, negative |
+  | `-warning` | `--hz-warning-bg` | `--hz-warning` | pending attention, awaiting, back |
+  | `-danger` | `--hz-danger-bg` | `--hz-danger` | emergency, failed, high, positive |
+  | `-muted` | `--hz-gray-bg` | `--hz-muted` | pending, not set, inactive |
+  | `-light` | `rgba(255,255,255,.16)` | `#fff` | on a navy band |
 
-### 3.18 Dropdowns
-No bespoke dropdown component exists in the audited `care` files beyond native `<select>` (styled per §3.10) and the per-page-select in pagination (§3.13). For a new dropdown/menu need, use Bootstrap's dropdown component with the same border-radius/shadow overrides already applied to Bootstrap modals (`8px` radius, `var(--hz-shadow-lg)`) rather than inventing a custom one.
+- **Usage:** map any new status onto an existing modifier. Lab values may use the letter + arrow chips
+  (`.hz-lab-v.is-high/.is-low/.is-pos/.is-neg`) so the flag survives printing.
+- **Do:** pair the colour with a word or letter.
+- **Don't:** create a new pill family (`care` already has ten near-duplicates — §10); use Bootstrap `.badge`.
+- **Reference:** `care/css/hearts.css:145-155, 1979-1994`.
 
-### 3.19 Tabs / stepper / view switcher
-**Purpose:** switching between mutually-exclusive views/modes on one page.
-**Two canonical variants, pick based on context:**
-- **Segmented pill switcher** (`.hz-rp-tabs`): a rounded-rect container with a subtle background, individual pill buttons, the active one lifted with a white background + small shadow. Use this for switching **report/view type** on a page (few options, no deep nesting).
-- **Underline stepper** (the clinical-visit stepper): horizontal tabs with a bottom border indicator and a numbered circle badge per step, active tab colored primary with a bold underline. Use this for a **sequential, multi-step process** (a form/workflow with ordered steps).
-**Don't:** build a third tab visual for a need either of these already covers — the audit found a third, page-local implementation (`.hz-anc-views`) that duplicated the segmented-switcher concept for no discernible functional reason; don't repeat that.
-**Reference:** `.hz-rp-tabs` in `care/css/hearts.css` / `care/reports.php`; `#v-pills-tab`/`.hz-step` stepper styling in `care/css/hearts.css:252-289`.
+### 3.15 Status indicators (dots, bars, flags)
 
-### 3.20 Empty / loading / error states
-**Purpose:** what to show a table/panel/section when there's nothing to display, it's still loading, or it failed.
-**Canonical structure (`.hz-rp-state`):** centered column — icon (20px, muted or semantic-colored) → bold message (14px/700) → muted sub-text (12.5px, max ~54 characters per line). Modifiers: `.is-idle` (soft primary icon, "nothing selected yet"), `.is-err` (danger-tinted background + colored icon/text), `.is-busy` (primary-colored icon, use with a simple "Loading…" message — no spinner animation library needed, a static icon + text is the established convention).
-**Do:** use this component for any new panel/table's empty/loading/error state instead of a bespoke message div.
-**Don't:** blank out an entire section on a transient error if there's a reasonable "last good" state to keep showing instead (see `care/js/apps-modal.js`'s explicit "keep the grid visible on a failed refresh" behavior) — prefer that pattern for anything that auto-refreshes.
-**Reference:** `.hz-rp-state` in `care/css/hearts.css`, used throughout `care/reports.php`.
+- **Status dot** `.hz-wl-dot` — 14px box with an inner circle in `currentColor` and a 1.5px inset ring;
+  `.is-white` (white), `.is-red` (danger), `.is-yellow` (accent), `.is-adult`/`.is-unknown` (`#dfe3e9`),
+  `.is-emergency`, `.is-priority`. Scale to 9–12px inside stats and pills.
+- **Row bar** — `inset 3px 0 0` on the first cell (§3.12).
+- **Flag** `.hz-wl-flag` — 11px/600 text with a 6px dot in `currentColor`; `.is-emergency` danger,
+  `.is-priority` accent.
+- **Wait time** — 12.5px/700 tabular; `.is-long` (≥120 min) `#b45309`.
+- **Stale marker** — amber pill beside the title (`.hz-wl-stale`).
+- **Do:** use a dot where a badge would be too heavy (beside a name or a figure).
+- **Reference:** `care/css/hearts.css:1237-1243, 1380-1398, 1200-1202, 1816-1817`.
+
+### 3.16 Alerts and notices
+
+- **Inline contextual notice** (something the user should know while working): left 4px bar in the semantic
+  colour, tinted background, radius 6px, padding 8px 12px, 13px. Reference `.hz-patient-alert`.
+- **Message box** (result of an action, inside a form or dialog): tinted box, radius 8px, padding 9px 11px,
+  12.5px, line-height 1.45; `is-err` danger. Reference `.hz-wl-dlg-msg`.
+- **Result panel** (payment, irreversible actions): tinted block with a bold first line; confirmation panels
+  in `--hz-warning-bg` with a `#f0dcb8` border and `#7c3d00` text. Reference `.hz-inv-paid/-fail/-confirm`.
+- **Colours:** success-bg/`#1e7d38`, warning-bg/warning (or `#7c3d00`), danger-bg/danger, info-bg/primary-dark.
+- **Behaviour:** no toasts exist; transient confirmations clear themselves (about 4s). Never use `alert()`.
+- **Do:** say what happened and what to do next.
+- **Don't:** use Bootstrap `.alert` boxes in new UI; stack several alerts for one action.
+- **Reference:** `care/css/hearts.css:177-181, 1316-1318, 1148-1159`.
+
+### 3.17 Modals and overlays
+
+- **Purpose:** a dialog over the page.
+- **Appearance:** dark translucent backdrop, centred box with 12–14px corners and a large shadow; a white
+  head with a bottom border (small dialogs) or a navy band (large overlays); scrolling body; footer with
+  right-aligned actions.
+- **Structure (small dialog — canonical):**
+  ```html
+  <div class="hz-wl-dlg" id="myDlg" hidden>
+    <div class="hz-wl-dlg-box" role="dialog" aria-modal="true" aria-labelledby="myDlgTitle">
+      <div class="hz-wl-dlg-head"><h2 id="myDlgTitle">Title</h2>
+        <button type="button" class="hz-wl-dlg-x" data-close aria-label="Close">&times;</button></div>
+      <div class="hz-wl-dlg-body">…</div>
+      <div class="hz-wl-dlg-foot"><button class="hz-btn" data-close>Cancel</button>
+        <button class="hz-btn hz-btn-primary">Confirm</button></div>
+    </div>
+  </div>
+  ```
+- **Sizes:** dialog max 460px (`.is-narrow` 400px); large overlay up to 1020px (`.hz-apps-box`); full-screen
+  work modal `min(1720px,100%) × (100vh − 28px)` (`.hz-care-dialog`).
+- **Spacing:** head 15px 18px 13px; body 16px 18px; foot 13px 18px on `#fcfdfe`.
+- **Typography:** title 15px/700 navy (navy band: 17px/700 white).
+- **Colours:** backdrop `rgba(16,24,40,.45)`; box shadow `0 22px 60px rgba(16,24,40,.28)`.
+- **Behaviour (required for every new overlay):**
+  1. Show/hide with the `hidden` attribute; add a `body.<name>-open` class that sets `overflow: hidden`.
+  2. Save `document.activeElement` on open (fall back to the trigger if it is `body`); restore it on close.
+  3. Move focus to the close button (or the first field) on open; keep focus inside while open.
+  4. Close on Escape and on a click on the backdrop itself — one delegated listener. If the overlay holds a
+     widget that also uses Escape (a suggestion list), that widget must `stopPropagation()`.
+  5. On the trigger, skip `preventDefault()` when `metaKey || ctrlKey || shiftKey || altKey || button !== 0`,
+     and keep a real `href`, so open-in-new-tab still works.
+  6. Escape or sanitise any text you insert.
+- **Do:** start from `care/js/apps-modal.js:145-178` — the only overlay that already implements 1, 2, 4 and 5.
+- **Don't:** use Bootstrap's modal API for new overlays; add a fifth backdrop colour; close a work modal in a
+  way that discards unsaved input without warning.
+- **Reference:** `care/worklist.php:116-162`, `care/css/hearts.css:1294-1320, 1719-1796, 447-599`,
+  `care/js/apps-modal.js`.
+
+### 3.18 Dropdowns and menus
+
+- **Purpose:** a short list of actions or suggestions anchored to a control.
+- **Structure:** `div.hz-wl-menu[role=menu]` with `a`/`button[role=menuitem]` items (15px SVG + label) and an
+  optional `.hz-wl-menu-note`; trigger `button.hz-wl-more[aria-haspopup=menu][aria-expanded]`.
+- **Appearance:** white, 1px border, radius 11px, padding 5px, min-width 218px, shadow
+  `0 10px 30px rgba(16,24,40,.16)`; positioned `fixed` so a clipping panel cannot cut it.
+- **Typography:** items 12.5px/600, radius 7px, padding 8px 10px.
+- **States:** item hover `--hz-gray-bg`, navy text, primary icon.
+- **Suggestion lists** (type-ahead) use the same box with `--hz-shadow-lg`, radius 9–10px, max-height
+  260–300px, item hover `--hz-primary-light` (`.hz-rp-dxlist`, `.hz-cmp-sug`).
+- **Behaviour:** close on outside click, Escape, scroll and resize. Add arrow-key navigation and move focus
+  into the menu (missing today).
+- **Don't:** use native `<select>` for actions; build another menu style.
+- **Reference:** `care/css/hearts.css:1274-1292, 1637-1643, 1934-1939`, `care/js/worklist.js:547-615`.
+
+### 3.19 Tabs and view switchers
+
+| Variant | Use | Recipe | Reference |
+|---|---|---|---|
+| **Segmented control** | switching mode, report type, sort, filters (2–7 options) | grey track (`--hz-gray-bg`, 1px border, radius 10px, padding 3px, gap 2px); buttons transparent, radius 7px, 6px 13px, 12.5px/600 muted; `.is-on` white, navy, 700, segment lift shadow; optional 15px SVG icon, primary when on | `.hz-rp-tabs` `hearts.css:1451-1460` |
+| **Underline stepper** | ordered steps of one process | tabs with a 3px bottom border, numbered 20px circle `.hz-step` (primary when active), 13px/500 → 600 primary when active | `hearts.css:222-246`, care modal 487-502 |
+| **Page tabs** | sibling pages of one area | links with a 2px underline, 13.5px/600 muted → primary | `.hz-pagetabs` `hearts.css:2099-2107` |
+
+- **Accessibility:** `role=tablist`/`tab`, `aria-selected`, Left/Right arrow keys (as `reports.js` does);
+  segmented filters expose `aria-pressed`.
+- **Don't:** build another tab look (`care` already has extra variants — `.hz-wl-seg`, `.hz-wl-fg`, `.hz-seg`,
+  uppercase `#nav-tab`; prefer the three above); remove the focus outline (`hearts.css:430` does — don't copy).
+
+### 3.20 Empty, loading and error states
+
+- **Purpose:** what a panel shows when it has nothing, is working, or failed.
+- **Structure:** `<div class="hz-rp-state is-idle"><i class="fas fa-info-circle"></i><b>Nothing selected</b><span>Choose a period and press Run.</span></div>`
+- **Appearance:** centred column; 20px icon `#c6cdd8`; title 14px/700; text 12.5px muted max 54ch;
+  padding 46px 24px (in-panel variant `.hz-wl-msg`: 34px 20px, 13px).
+- **Variants:** `.is-idle` (primary icon at 0.5 — nothing chosen yet), `.is-busy` (primary icon,
+  "Loading…" / spinner icon), `.is-err` (danger background and text), default = empty.
+- **Behaviour:** an empty list can offer a way forward (the worklist offers recent days with data as
+  `.hz-wl-day` pills). A failed auto-refresh keeps the last good data and shows a stale marker; only a failed
+  first load shows the error state, and it says not to assume the list is empty.
+- **Don't:** leave a blank area, an empty `<tbody>`, or a bare "No data".
+- **Reference:** `care/css/hearts.css:1562-1569, 1407-1413`, `care/js/worklist.js:364-375, 433-445`.
 
 ### 3.21 Reports
-**Purpose:** a filterable, printable data report.
-See the full Report page pattern in §4.5 — reports.php is the single most complete, well-executed page in `care` and the strongest reference for any new reporting screen, including its dedicated print stylesheet.
+
+A report is a page (§4.5) assembled from: page header with a segmented report switcher, a filter bar
+(§3.22), a KPI strip (§3.9), a report table (§3.12) or a form facsimile, collapsible definitions
+(`<details class="hz-rp-defs">`), and a **dedicated print stylesheet**:
+
+- `@page { size: A4 landscape; margin: 10mm; }`;
+- hide sidebar, topbar, controls, pickers, search;
+- show a print-only header (`.hz-rp-print-head`: facility 11px uppercase, title 16px/800 navy, period 11px,
+  2px navy rule);
+- remove shadows; unclamp text; table cells 4px 6px at 10.5px; `thead` repeats per page; rows avoid breaks;
+- force tints that carry meaning with `print-color-adjust: exact`; status chips print grey with letter +
+  arrow.
+
+CSV export and Print stay disabled until data is shown. Reference: `care/reports.php`, `care/js/reports.js`,
+`care/css/hearts.css:1435-1715, 1825-1914`.
+
+### 3.22 Filters and filter bars
+
+- **Purpose:** narrowing what a list or report shows.
+- **Report filter bar** — a card (§3.8) `div.hz-rp-bar` (padding 9px 14px, gap 14px) containing
+  `.hz-rp-fld` groups (label visually hidden inside the bar, 10px/800 uppercase when shown), date range
+  (§3.10.4), quick chips, a segmented band filter, and the Run button pushed right (`.hz-rp-run`, 34px high,
+  700). At ≤760px it stacks and Run goes full width.
+- **List filter bar** — `div.hz-wl-bar` (gap 10px, margin-bottom 14px) of segmented filter groups
+  (`.hz-wl-fg`) with live counts `<b>` (11.5px/700 tabular; `.is-danger` red, `.is-back` accent), status
+  dots or 14px icons, divided by `.hz-wl-div` (1px × 22px).
+- **Quick chips** — `button.hz-chip` (1px border, white, 999px, 3px 10px, 12px/600 navy; hover primary-light).
+- **Removable chips** — `.hz-rp-chip` (primary-light, primary-dark text, 4px 6px 4px 11px, round 20px ×).
+- **Behaviour:** cheap filters apply instantly; expensive reports wait for Run.
+- **Reference:** `care/reports.php` (`.hz-rp-bar`), `care/css/hearts.css:1213-1230, 1462-1475, 890-891,
+  1644-1650`, `care/js/worklist.js:70-118`.
+
+### 3.23 Icons
+
+- **Inline SVG** (navigation, filters, menus — preferred for new code): 20×20 viewBox, `fill: none;
+  stroke: currentColor; stroke-width: 1.6–1.8; stroke-linecap: round; stroke-linejoin: round`, rendered
+  14–18px, opacity 0.65–0.8 → 1 on hover/active, `aria-hidden="true"`.
+- **Font Awesome 5** (local, `dist/css/icons/font-awesome/`): button glyphs (`fa-sync-alt`, `fa-print`,
+  `fa-download`, `fa-plus`), state icons, the spinner `fa-circle-notch fa-spin`. Icon inside a button: 12px.
+- **Colour:** inherit (`currentColor`); muted at rest, primary when active.
+- **Don't:** add another icon library; use icons without a text label for anything but universally
+  understood actions (close, search, refresh) — and then give them an `aria-label`.
+
+### 3.24 Patient header (clinical identity)
+
+Navy card (radius 10px, padding 18px 20px 16px): 52px white avatar with navy initials, name 20px/700, meta
+line 13px `rgba(255,255,255,.85)` separated by `·`, actions as `.hz-btn-ghost` on the right, a white
+key-value strip of `.hz-kv` cells (label 10.5px uppercase muted, value 13.5px/600, `.is-danger` red), and an
+amber left-bar alert for warnings. Use it wherever a page is about one patient. Reference
+`care/css/hearts.css:157-181`.
 
 ---
 
 ## 4. Standard page patterns
 
 ### 4.1 Application shell
-Every authenticated page starts with the shell in §3.1, plus the auth/session-timeout boilerplate currently duplicated at the top of every `care` page (session check, redirect-to-login, 900s idle timeout). If you're building shared infrastructure, factoring this into one include is explicitly recommended (§11) — but every existing page does it inline today, so a new page following that same inline pattern is still "correct" by current convention.
+Every page: §3.1 + the auth/idle-timeout boilerplate (each redirect followed by `exit`).
 
-### 4.2 List page
-Directly observed in `care/worklist.php`:
+### 4.2 List page — reference `care/worklist.php`
 ```
 Application shell
-→ Page header (title + primary action, if any)
-→ Search + filter controls (search input §3.11, quick-filter chips/day-picker)
-→ Table (§3.12) — sticky header, banded grouping, status signaling, action column
-→ Pagination (§3.13)
-→ Empty/error state (§3.20) in place of the table when there's nothing to show
+→ Page header: title + live sub-line | tools (date field, sort segment, Today, Refresh = primary)
+→ Filter bar: segmented filter groups with live counts and status dots
+→ Panel
+   ├── List head: caption with navy count | search box (§3.11)
+   ├── Table (§3.12): sticky header, sticky band rows, status bars, row menu, row action last
+   ├── Foot: showing N–M of T · pager · rows per page (§3.13)
+   └── (optional) extended results in a second head + table inside the same panel
+→ Dialogs as siblings of the panel (§3.17)
 ```
+Behaviour: poll every 30s only while the tab is visible; redraw only when data changed; postpone while a menu
+or dialog is open or the search box is in use; after 3 failed refreshes show the stale marker.
 
 ### 4.3 Detail page
-**Not directly present** as a single-record "detail view" in the audited `care` files — the closest analogues are `myaccount.php` (a single-entity edit view) and a worklist row's "Open care" action (which opens the full clinical-visit stepper, not a lighter detail view). Until a real detail page exists in `care` to reference, synthesize one from the closest available pieces rather than inventing new visuals:
+`care` has no standalone detail page; its detail view is the clinical-visit modal (a navy patient header, a
+numbered stepper, white step cards on `--hz-bg`, a footer with status note and actions). For a standalone
+detail page compose:
 ```
 Application shell
-→ Page header (entity name/identifier + primary actions, top-right per §3.5)
-→ Summary card (§3.8) — key fields at a glance, using the disabled-form-control convention (§3.10) for read-only data
-→ Additional information sections as further cards (§3.8), each with a head/body
-→ Related records as a table (§3.12) if applicable
-```
-Flag this pattern as provisional in your PR/commit description if you build the first real instance of it, and consider adding it to `care` and back to this document (§16) once it exists.
-
-### 4.4 Create/Edit page
-Directly observed in `care/myaccount.php` and `care/change-password.php`:
-```
-Application shell
-→ Page header
-→ Single card (or a few cards, if the form has distinct sections) — head (title + optional sub/help text) → 2-column field grid (§3.10) → footer with a single right/left-aligned submit button
-→ Page-level success/error banner (§3.16) after submit
-→ Optional iframe-embeddable / chrome-less mode if this form needs to be opened from a modal elsewhere (see `$hz_embed` pattern in myaccount.php)
+→ Page header (entity name + primary actions right)
+→ Summary: patient header (§3.24) or a summary card with key–value pairs
+→ Information sections: cards (§3.8), each with a head and body; collapsible with <details> if long
+→ Related records: panel + table (§3.12)
+→ Actions: in the page header or the card foot, never floating
 ```
 
-### 4.5 Report page
-Directly observed in `care/reports.php` — the strongest, most complete pattern in `care`; use it as the template for any new reporting screen:
+### 4.4 Create / edit page
 ```
 Application shell
-→ Page header with a segmented tab switcher (§3.19) if the report has multiple modes
-→ Filter bar (§3.8 card recipe) — date range + quick-preset chips + removable filter chips, primary "Run" action right-aligned
-→ KPI strip (§3.9) summarizing the filtered result set
-→ Scrollable data table (§3.12) or a form-facsimile grid if replicating a fixed external form (e.g. a government reporting form)
-→ Collapsible definitions/help (`<details>`) if the report has jargon/codes to explain
-→ Dedicated print stylesheet (@media print) — hide interactive chrome, show a print-only header, unclamp truncated text, tighten table padding for paper
+→ Page header (what is being created/edited)
+→ Form card(s) (§3.8), one per section: title + help → fields (§3.10) → foot with Cancel + primary action
+→ Validation: inline under fields for live checks; one message box after submit (§3.16)
+```
+The small canonical form is the worklist dialog (`care/worklist.php:116-145`).
+
+### 4.5 Report page — reference `care/reports.php`
+```
+Application shell
+→ Page header: title · segmented report switcher · facility chip · CSV · Print (disabled until data)
+→ Print-only header
+→ One section per report (only the active one visible)
+   ├── Filter bar card: date range + quick chips · band filter · Run (primary, right)
+   ├── Panel: list head = inline KPI strip + caption + find box | scrolling report table
+   ├── idle / busy / empty / error state in place of the table (§3.20)
+   └── <details> definitions
+→ Print stylesheet (§3.21)
 ```
 
 ### 4.6 Dashboard
-**Not directly present** as a distinct page in the audited `care` files. `reports.php`'s KPI strip (§3.9, §4.5) is the closest existing analogue for "at-a-glance summary numbers." If a true multi-widget dashboard is needed, compose it from: page header (§3.5) → a KPI strip (§3.9) → one or more cards (§3.8) each containing either a table (§3.12) or a chart. For charts, note that `care` has **no charting library** — its two chart instances (growth curves, clinical trend lines) are hand-drawn inline SVG polylines. Decide deliberately whether a new dashboard's charts should follow that same hand-rolled approach (zero new dependency) or introduce a charting library (a real architectural decision, not a pure styling one — flag it for discussion rather than deciding unilaterally).
+There is no canonical dashboard in the design system (the ANC dashboard uses the separate `anc-dash.css`
+system and must not be copied). Compose:
+```
+Application shell
+→ Page header (title, period, refresh)
+→ Summary: KPI strip or KPI cards (§3.9)
+→ Main content: grid of panels (§3.8) holding tables or charts
+→ Secondary content: smaller panels / lists
+```
+Charts: `care` uses no charting library — its charts are hand-drawn inline SVG with token colours
+(`care/js/care-modal.js`, growth curves). Adding a chart library is an architectural decision; raise it (§15).
+
+### 4.7 Search / filter page
+A list or report page whose filter bar (§3.22) and search box (§3.11) lead: instant filters for what is
+loaded, debounced server search beyond it, explicit Run for expensive queries.
 
 ---
 
@@ -390,16 +861,23 @@ Application shell
 
 Before implementing any new UI in Medisoft:
 
-1. **Check this document first.** Read the relevant component spec (§3) and page pattern (§4) before writing markup or CSS.
-2. **Identify an existing component that matches the requirement.** Search this document, then `care/css/hearts.css`, for a class/pattern that already solves the problem.
-3. **Reuse the established component/pattern whenever one exists.** Copy its structure, class names (or the equivalent naming convention scoped to your feature), and states.
-4. **Do not create a new visual pattern when an existing one already solves the problem** — this includes not adding a 4th modal style, a 7th badge family, or a new card recipe.
-5. **Follow the canonical design tokens (§2)** for every color, size, radius, and shadow. Never write a bare hex value or an arbitrary pixel size that isn't one of the documented scale values.
-6. **Follow the established responsive behavior (§2.6)** — reuse an existing breakpoint value; if you need mobile support the sidebar doesn't yet provide, design and document that solution rather than quietly working around the gap per-page.
-7. **Keep spacing, typography, borders, colors, and interaction states consistent** with the nearest equivalent component in this document.
-8. **Preserve the existing Medisoft information hierarchy** — status/severity signaling before secondary detail, primary action visually dominant, muted text for meta information.
-9. **Avoid introducing arbitrary styles** — no new one-off inline `style="..."` attributes for anything expressible via an existing token or class.
-10. **Test the feature against this design system before considering it done** — use the checklist in §12.
+1. **Check `docs/MEDISOFT_DESIGN_SYSTEM.md` first** — the component specs (§3) and page patterns (§4).
+2. **Identify the existing component that matches the requirement** — here, then in `care/css/hearts.css`.
+3. **Reuse the established component or pattern whenever possible** — same classes, same structure, same
+   states.
+4. **Do not create a new visual pattern when an existing pattern already solves the problem** — no fifth
+   modal, eleventh badge, new card recipe.
+5. **Follow the canonical design tokens** (§2) for every colour, size, radius and shadow.
+6. **Follow the established responsive behaviour** (§2.6) — reuse an existing breakpoint; if you need
+   sub-992px navigation, design it once for the system.
+7. **Keep spacing, typography, borders, colours and interaction states consistent** with the nearest
+   component.
+8. **Preserve the Medisoft information hierarchy** — status first, figures bold and navy, primary action
+   dominant, meta muted.
+9. **Avoid arbitrary styles** — no inline `style=""` and no new hex/px values for anything a token or class
+   covers.
+10. **Test the feature against the design system** — the checklist (§12), keyboard use, print if it is a
+    report, and the widths 1440/1024/768/390px.
 
 ---
 
@@ -407,84 +885,115 @@ Before implementing any new UI in Medisoft:
 
 When changing an existing page or feature:
 
-1. **Preserve its business logic** unless the task explicitly requires changing it.
-2. **Preserve existing functionality** — a visual/consistency pass should not change what the feature does.
-3. **Identify the page's current UI pattern** — which component/page pattern in this document is it closest to?
-4. **Compare it against the canonical pattern** — is it using the current card recipe? The current badge system? The current table conventions?
-5. **Fix visual inconsistencies when appropriate** — but scope this deliberately; don't let a functional bug fix balloon into an unplanned visual rewrite, and don't let a visual cleanup silently touch logic.
-6. **Avoid introducing another competing design** — if the page already has its own bespoke (but internally consistent) pattern and your task doesn't call for a visual pass, it's often better to leave it than to half-migrate it.
-7. **Reuse existing components** for anything you do touch.
-8. **Maintain responsive behavior** — don't regress whatever breakpoint behavior the page already had.
-9. **Maintain accessibility** — don't remove ARIA attributes, keyboard handling, or focus management that's already there (some pages, like `complaints.php`'s combobox, are ahead of the rest of the app on this — don't downgrade them while "cleaning up").
-10. **Do not unnecessarily rewrite working legacy code** — a page that looks a little dated but works and isn't part of the current task's scope does not need to be touched.
+- **Preserve its business logic** unless the task explicitly requires changing it.
+- **Preserve existing functionality** — a visual change must not change what the feature does.
+- **Identify the page's current UI pattern** (which §3/§4 entry is it closest to?).
+- **Compare it with the canonical pattern** (card recipe, badge system, table conventions…).
+- **Fix visual inconsistencies when appropriate** and in scope — do not let a bug fix grow into an unplanned
+  redesign, and do not let a visual clean-up touch logic.
+- **Avoid introducing another competing design.** If the page has its own consistent style and the task is
+  not a visual pass, leave it rather than half-migrate it.
+- **Reuse existing components** for anything you touch.
+- **Maintain responsive behaviour** and **maintain accessibility** — never remove ARIA attributes, keyboard
+  handling or focus management that is already there.
+- **Do not rewrite working legacy code unnecessarily.**
 
-**Before changing anything that conflicts with this design system, determine whether the difference is intentional or legacy/inconsistent:**
-- *Intentional* signals: a comment explaining the deviation, a genuinely different use case (e.g. a printed-form facsimile table is legitimately not a data table), or a deliberate recent change (check git history/commit messages).
-- *Legacy/inconsistent* signals: no explanation, an older `git blame` date than the component it's supposed to match, or a pattern that exists nowhere else and solves a problem the design system already solves elsewhere.
+**Intentional or legacy?** Before changing something that conflicts with this document, decide which it is:
 
-Only change confirmed legacy/inconsistent patterns; leave intentional deviations alone unless the task specifically asks you to reconsider them.
+- *Intentional* — a comment explains it; the use case genuinely differs (a paper-form facsimile is not a data
+  table; a navy patient header is not a card); it is a recent deliberate change (check `git log`).
+- *Legacy / inconsistent* — no explanation; it solves a problem the system already solves; it duplicates a
+  component with slightly different values; it is older than the canonical component.
+
+Only change confirmed legacy/inconsistent patterns. Leave intentional deviations unless the task asks.
 
 ---
 
 ## 7. Bringing Legacy Pages Into the Medisoft Design System
 
-> When working on a legacy Medisoft page that does not visually feel like the rest of the application, progressively bring its UI into alignment with the canonical design system instead of creating another independent design language.
+> When working on a legacy Medisoft page that does not visually feel like the rest of the application,
+> progressively bring its UI into alignment with the canonical design system instead of creating another
+> independent design language.
 
-Process:
 ```
 Current page
       ↓
-Canonical care patterns (this document, §2-4)
+Canonical care patterns (this document, §2–4)
       ↓
 Identify differences
       ↓
 Classify differences (intentional vs. legacy/inconsistent — §6)
       ↓
-Apply appropriate design-system components to confirmed-legacy differences
+Apply the appropriate design-system components to the legacy differences
       ↓
 Verify functionality remains unchanged
 ```
 
-**Prioritize in this order** (fix foundational/structural mismatches before cosmetic ones — each later item is easier to get right once the earlier ones are consistent):
+**Priority order** (structure before cosmetics):
 
-1. Application shell (§3.1/§4.1)
-2. Header/topbar (§3.2)
-3. Sidebar/navigation (§3.3)
+1. Application shell (§3.1)
+2. Header / topbar (§3.2)
+3. Sidebar / navigation (§3.3)
 4. Page header (§3.5)
 5. Typography (§2.2)
-6. Colors (§2.1)
+6. Colours (§2.1)
 7. Spacing (§2.3)
 8. Forms (§3.10)
 9. Tables (§3.12)
 10. Buttons (§3.6)
 11. Cards (§3.8)
-12. Alerts/statuses (§3.14, §3.16)
-13. Responsive behavior (§2.6)
+12. Alerts / statuses (§3.14–3.16)
+13. Responsive behaviour (§2.6)
 14. Remaining page-specific styling
 
-**Do not blindly rewrite the page.** Bring it into alignment incrementally, verifying functionality at each step, and stop once the page reads as part of the same product — a legacy page doesn't need every pixel to match `care` exactly, it needs to stop looking like a different application.
+**How, in practice** (the technique `care`, `reception/`, `billing/` and `settings/` already use):
+
+- Link `care/css/hearts.css` (path relative to the page, or under a computed `<base href>` — §14), then a
+  small module stylesheet that only adds what `hearts.css` lacks and themes the untouched legacy markup with
+  tokens.
+- Wrap untouched legacy includes in system containers (a panel, a dialog body) instead of editing them.
+- Theme legacy Bootstrap classes in the module stylesheet with tokens (`.btn-primary` → primary, `.badge` →
+  semantic tints, `.form-control` radius 8px + border token) without changing markup.
+- Keep every id, name, form action and JS hook the legacy code relies on.
+
+**Do not blindly rewrite the page.** Stop when it reads as part of the same product; it does not need
+pixel-identity with `care`.
 
 ---
 
 ## 8. Instructions for AI Coding Agents
 
-> Before writing UI code for Medisoft, read this document.
+> **Before writing UI code for Medisoft, read this document.**
 
-> Treat this document as the canonical Medisoft design-system specification.
+> **Treat this document as the canonical Medisoft design-system specification.** It overrides your own
+> defaults, framework conventions and personal taste.
 
-> When an existing component or pattern (§3, §4) satisfies the requirement, reuse it rather than creating a visually different implementation.
+> **When an existing component or pattern satisfies the requirement, reuse it** — its classes, structure and
+> states — rather than creating a visually different implementation.
 
-> When no existing component satisfies the requirement, design the new component so that it is visually and behaviorally consistent with the documented tokens (§2) and the nearest analogous component (§3) — extend the system, don't sidestep it.
+> **When no existing component satisfies the requirement, design the new component so that it is visually
+> and behaviourally consistent with the documented system**: compose it from the tokens (§2) and the nearest
+> component (§3), and say in your summary that you introduced it so it can be added here (§15).
 
-> Do not introduce arbitrary colors, fonts, spacing, border radii, shadows, button styles, card styles, or layout patterns not found in §2–§3.
+> **Do not introduce arbitrary colours, fonts, spacing, border radii, shadows, button styles, card styles or
+> layout patterns.** Every value must trace to §2 or §3.
 
-> Do not introduce a competing design system, even a well-intentioned one — this includes not adopting a CSS framework, utility-class system, or component library not already in use (§13).
+> **Do not introduce a competing design system** — no Tailwind, no component library, no new framework, no
+> new icon set, no copied template CSS.
 
-> Do not make Medisoft pages look like unrelated modern SaaS templates. The reference is `care`'s dense, clinical, information-forward style — not a generic dashboard-template aesthetic.
+> **Do not make pages look like unrelated modern SaaS templates** (oversized hero headers, gradient cards,
+> large rounded "bubbles", airy spacing, pastel illustrations). Medisoft is dense, clinical and
+> information-first.
 
-> The final result should feel as though the feature was designed as part of the same Medisoft product from the beginning.
+> **Preserve business logic, ids, names, form actions and JS hooks** when you restyle.
 
-> If a task requires a genuinely new pattern this document doesn't cover, say so explicitly, propose the new pattern by composing existing tokens, and flag it for addition to this document (§16) rather than silently inventing and shipping it.
+> **Keep paths location-independent** (§14). Never hardcode an install folder or facility.
+
+> **Verify before you claim done:** run the checklist (§12); check 1440/1024/768/390px; check keyboard focus;
+> report honestly what you could and could not test.
+
+> **The final result should feel as though the feature was designed as part of the same Medisoft product
+> from the beginning.**
 
 ---
 
@@ -494,15 +1003,13 @@ Verify functionality remains unchanged
 Need a UI element?
         │
         ▼
-Does this document (§3) already have a component for it?
+Does Medisoft already have this component? (§3 of this document)
         │
    ┌────┴────┐
    YES       NO
     │         │
     ▼         ▼
-Reuse it   Check care/css/hearts.css and the
-           audit (docs/CARE_DESIGN_SYSTEM.md)
-           for an unconsidered existing pattern
+Reuse it   Check care (care/css/hearts.css, care/*.php, docs/CARE_DESIGN_SYSTEM.md)
               │
               ▼
        Is there an equivalent?
@@ -510,150 +1017,208 @@ Reuse it   Check care/css/hearts.css and the
          YES         NO
           │           │
           ▼           ▼
-       Adapt it   Compose a new pattern
-       (and add                │
-       it to §3            strictly from
-       if it's                 │
-       genuinely          existing tokens (§2)
-       missing)                │
-                                ▼
-                        Flag it for review and
-                        addition to this document
-                        (§16) once confirmed
+       Adapt it   Create a new pattern
+       (same          │
+       recipe,        ▼
+       same      Compose strictly from the design tokens (§2)
+       states)   and the nearest component's structure/states
+                      │
+                      ▼
+             Document it here if it is reusable (§15)
 ```
 
 ---
 
 ## 10. Preventing Design Drift
 
-Every new feature built without checking this document is an opportunity for Medisoft to slowly diverge into several different-looking products — this already happened *inside* `care` itself (the audit found 3–6 independent implementations of the same badge/card/modal concept, each introduced by a different feature at a different time). Left unchecked, the same drift happens at the whole-application scale:
+Every feature built without this document nudges Medisoft towards several products. It has already happened
+inside `care` itself: the same ideas were rebuilt with slightly different values —
 
-- a slightly different blue for "primary" on a new page
-- a new button shape or corner radius "because it looked fine"
-- a new card style with its own shadow/padding
-- new spacing values that don't match the established scale
-- a new typography size introduced ad hoc instead of reusing §2.2's scale
-- a new table design solving a problem §3.12 already solves
-- a new modal design instead of reusing §3.17's pattern
-- new form controls that don't match §3.10's conventions
+- **ten pill/badge classes** where one (`.hz-badge`) would do;
+- **four segmented controls** (`.hz-wl-seg`, `.hz-wl-fg`, `.hz-rp-tabs`, `.hz-seg`) with radii 9 vs 10px and
+  weights 600 vs 700;
+- **five overlays with four backdrop colours** and three box radii;
+- **five close-button sizes/shapes**;
+- **26 rules re-declaring the card recipe** instead of one class;
+- **nine near-identical greys** for faint text;
+- page titles at −0.2px vs −0.3px letter-spacing;
+- a whole second design system (the dashboard stylesheets) with its own blue tokens, buttons, badges and
+  cards.
 
-**The rule:** every new visual decision must be traceable to an existing token or component in this document. If it isn't, that's a signal to either reuse something that already exists, or to deliberately extend the system and document the extension (§16) — not to quietly add a one-off.
+Left unchecked the same thing happens across the app: a slightly different blue, a new button shape, a new
+radius, another card shadow, new spacing values, another type size, another table look, another modal,
+another form control.
+
+**The rule:** every visual decision must trace to a token (§2) or a component (§3). If it does not, either
+reuse what exists or extend the system deliberately and document the extension (§15). Never add a silent
+one-off.
 
 ---
 
-## 11. Known consolidation opportunities (fix here, then reuse everywhere)
+## 11. Known consolidation opportunities
 
-These are the specific places where `care` itself has not yet converged on one canonical implementation. If your task touches one of these areas, prefer consolidating it (inside `care` first) over adding yet another variant:
+Where `care` has not converged yet. If your task touches one of these areas, converge rather than add a
+variant. Introducing an additive shared class is low risk; migrating callers is where the risk is.
 
-| Area | Current state | Target |
-|---|---|---|
-| Cards | 10+ independent declarations of the same 5-property recipe (§3.8), no shared base class | introduce a real `.hz-card` class |
-| Badges/status pills | 6 independent families (§3.14) | consolidate onto `.hz-badge-*` |
-| Modal chrome | 3 custom conventions + raw Bootstrap (§3.17) | one shared modal base |
-| Modal open/close JS | 3 near-identical implementations (§3.17) | one shared `hzOverlay()` helper |
-| Pagination | 2 independent implementations (§3.13) | one shared helper |
-| Loading/empty/error state | 4–5 independent idioms (§3.20) | standardize on `.hz-rp-state` |
-| Page shell + auth boilerplate | duplicated per page (§3.1) | a real shared layout include (do this last — highest blast radius) |
+| Area | Today | Target | Risk |
+|---|---|---|---|
+| Cards | recipe re-declared in 26 rules | a real `.hz-card` (+ head/foot/compact) | Low |
+| Empty/loading/error | 5 idioms | `.hz-rp-state` everywhere (alias `.hz-state`) | Low |
+| Close buttons | 5 variants | one round `.hz-x` (+ on-dark) | Low |
+| Badges | 10 pill classes | `.hz-badge` + an `-xs` size | Low–medium |
+| Segmented controls | 4 implementations | the `.hz-rp-tabs` recipe as `.hz-segmented` | Medium |
+| Overlays | 4 JS copies, 4 backdrops | one `hzOverlay()` helper + `.hz-overlay` (§3.17 behaviour + focus trap) | Medium |
+| JS helpers | escape ×5, ISO date ×4, search matching ×2 | one shared utility file | Low–medium |
+| Shell markup | `care/sections` + copies in `reception/`, `billing/`, `settings/` | one parameterised include | High |
+| Auth + idle timeout | inline in 68 files | one include that ends with `exit` | High — do last |
+| Tokens | `hearts.css :root` + unprefixed copies in the dashboard CSS | one `:root`; promote the de facto values (§2.1) | Low |
 
-Full detail and file:line references for each are in `docs/CARE_DESIGN_SYSTEM.md` §8–9.
+Full evidence: `docs/CARE_DESIGN_SYSTEM.md` §10–11.
 
 ---
 
 ## 12. Medisoft UI Completion Checklist
 
-Use this before considering any UI task complete:
-
 ```
-[ ] Uses canonical Medisoft colors (§2.1) — no new hex values
-[ ] Uses canonical typography (§2.2) — sizes/weights from the documented scale
-[ ] Uses canonical spacing (§2.3)
-[ ] Uses canonical border/radius/shadow values (§2.4)
-[ ] Uses existing components where appropriate (§3), not new one-offs
-[ ] Uses the standard application shell (§3.1/§4.1)
-[ ] Uses the standard page-header pattern (§3.5)
-[ ] Uses canonical buttons (§3.6) — correct modifier for the action's semantics
-[ ] Uses canonical forms (§3.10) — Bootstrap .form-control + the two documented overrides
-[ ] Uses canonical tables (§3.12) — sticky header, status-bar signaling, no zebra striping
-[ ] Uses canonical cards (§3.8) — exact recipe, not an approximation
-[ ] Uses canonical alerts/statuses (§3.14, §3.16)
-[ ] Uses canonical modals (§3.17), including the standard open/close JS behavior
-[ ] Responsive behavior matches Medisoft (§2.6) — reused breakpoint, sidebar behavior accounted for
-[ ] No arbitrary visual styles introduced (no stray inline `style=`, no new hex/px values)
-[ ] No competing design language introduced (no new CSS framework, no unrelated visual style)
-[ ] Existing functionality preserved (for modifications to existing features)
-[ ] Accessibility considered — keyboard access, focus management, ARIA where the existing pattern has it
+[ ] Uses canonical Medisoft colours (§2.1) — every colour is a --hz-* token or a listed de facto value
+[ ] Uses canonical typography (§2.2) — sizes/weights from the role table; figures in tabular-nums
+[ ] Uses canonical spacing (§2.3) — values on the 2…24px scale; 14px between blocks
+[ ] Uses canonical borders, radii and shadows (§2.4)
+[ ] Uses existing components where appropriate (§3) — no new one-off classes for solved problems
+[ ] Uses the standard application shell (§3.1) with auth + idle timeout, each redirect followed by exit
+[ ] Uses the standard page-header pattern (§3.5) — one h1, primary action right-most
+[ ] Uses canonical buttons (§3.6) — correct modifier; tinted warning/danger; disabled and focus states
+[ ] Uses canonical forms (§3.10) — visible labels, focus ring, inline/box validation
+[ ] Uses canonical search (§3.11) and filters (§3.22) where the page searches or filters
+[ ] Uses canonical tables (§3.12) — sticky header, status bars, no zebra striping, actions last
+[ ] Uses canonical cards (§3.8) — exact recipe
+[ ] Uses canonical badges/status (§3.14–3.15) — colour paired with text or shape
+[ ] Uses canonical alerts (§3.16) — no alert(), no Bootstrap .alert in new UI
+[ ] Uses canonical modals (§3.17) — hidden attribute, scroll lock, focus save/restore/trap, Escape, backdrop
+[ ] Has idle/loading/empty/error states (§3.20)
+[ ] Reports have a print stylesheet (§3.21)
+[ ] Responsive behaviour matches Medisoft (§2.6) — checked at 1440 / 1024 / 768 / 390px, no new horizontal overflow
+[ ] Accessibility — keyboard reachable, visible focus, aria-label on icon-only buttons, dialogs labelled by an existing id
+[ ] No arbitrary visual styles — no inline style="" for token-covered values, no new hex/px values
+[ ] No competing design language — no new framework, icon set, or copied template CSS
+[ ] Existing functionality and business logic preserved; ids, names and JS hooks intact
 [ ] Legacy inconsistencies addressed where in scope, left alone where out of scope (§6)
-[ ] Directory/facility independence preserved — no hardcoded install-path or facility assumptions (§15)
-[ ] Page feels like part of the same Medisoft product as `care`
+[ ] Location independence preserved — no install-folder, facility or address_id assumptions (§14)
+[ ] The page feels like part of the same Medisoft product as care
 ```
 
 ---
 
 ## 13. Architectural constraint
 
-The design system runs on Medisoft's existing stack and must stay compatible with it:
+The system runs on the existing Medisoft stack and must stay compatible with it:
 
-- **Bootstrap 5.3** (CSS vendored locally, JS bundle currently CDN-loaded — see the note below) + **Font Awesome** (vendored locally) + **jQuery 3.6** (currently CDN-loaded) + hand-authored `hearts.css` on top, with a small number of hand-authored vanilla-JS files for interaction (no framework).
-- **No build step, bundler, or preprocessor** — everything is authored and served directly.
-- **Do not introduce** React, Vue, Next.js, Tailwind, a new component framework, or any other frontend framework/rewrite to achieve design consistency. The objective is design consistency, not architectural modernization — if such a migration is ever independently justified, it is a separate decision from this document's scope.
-- **Do vendor CDN-loaded libraries locally** if you're touching a page's `<head>` anyway — Bootstrap's JS bundle and jQuery currently load from CDN despite the application having facilities with no reliable internet (an existing, documented tension worth closing opportunistically, not as a mandatory blocking task).
+- **PHP pages and includes**, hand-written CSS (`care/css/hearts.css` + small module stylesheets), vanilla
+  JavaScript (jQuery only where legacy code already needs it), **Bootstrap** as the legacy base, Font Awesome 5
+  (local), no build step, no bundler, no preprocessor.
+- **Bootstrap versions today:** `care/` loads Bootstrap **4.4.1 CSS** (local) with the **5.3.0 JS bundle**
+  (CDN); `reception/`, `billing/` and others load **5.3.2 CSS** and 5.3.0 JS (CDN). New `.hz-*` UI must not
+  depend on Bootstrap's component visuals or JS, so it looks the same on either.
+- **Do not require** React, Vue, Next.js, Tailwind, a component framework, a CSS rewrite or a framework
+  migration. The objective is design consistency, not architectural modernisation.
+- **Offline facilities:** prefer local assets. When you touch a page's `<head>` anyway, vendoring a
+  CDN-loaded library locally is welcome; adding a new CDN dependency is not.
 
 ---
 
 ## 14. Deployment and Directory Independence
 
-Because Medisoft may be installed under different directory names, and each facility runs against its own database, the UI must not depend on any specific installation path or facility identity:
+Medisoft is installed under different folder names and each facility runs on its own database. The UI must
+render and work identically whether the application lives at `/medisoft`, `/medisoft-2026`, `/hospital-a`,
+`/hospital-b` or the web root.
 
-- **Never hardcode** `/medisoft/`, `/medisoft-2026/`, a facility name, or any other install-path assumption into CSS, JS, `<link>`/`<script>` `src`/`href` values, or generated URLs.
-- **Do** use the project's existing dynamic base-URL mechanism (`BASE_URL`, computed per-request in `link_base_url.php`) for any server-rendered path, and `__DIR__`-relative PHP includes.
-- **Do** use relative paths (`../`, or a page-templated JS base constant / `HZ.api`-style relative default) for any client-side asset or API reference — never an absolute path or a literal hostname.
-- The visual system must render identically whether the application is installed as `medisoft`, `medisoft-2026`, `hospital-a`, or any other folder name.
-- **One existing gap to avoid repeating:** `care/reports.php` currently hardcodes `address_id = 1` to resolve "the" facility name for a report header — a single-tenant assumption that doesn't fit the per-facility-database architecture. Don't introduce a similar assumption in new code; resolve facility identity from the current request/session context instead of a fixed row.
+**Never hardcode** `/medisoft/`, `/medisoft-2026/`, `/facility-name/`, a hostname, or any install path in CSS,
+JavaScript, `href`/`src` attributes, redirects or generated URLs.
+
+**Use the existing mechanisms:**
+
+| Need | Mechanism |
+|---|---|
+| Server-side include | `__DIR__`-relative paths: `require_once __DIR__ . '/../care/sections/navbar.php';` |
+| Application root URL (any depth, any folder) | `config/app_paths.php` → `app_href('path/from/root')` / `APP_BASE_PATH`; a page can set `<base href="<?= htmlspecialchars(app_href()) ?>">` and then write root-relative paths like `care/css/hearts.css` (as `settings/` does) |
+| Current directory URL for API calls | `link_base_url.php` → `BASE_URL` (the current script's directory), exposed to JS as `const base_url = "<?= BASE_URL ?>";` and used as `base_url + 'api/…'` |
+| Static assets from a page one level deep | relative paths: `../care/css/hearts.css`, `../img/logo.png` |
+| JS-built URLs | from `base_url` or a page-provided config object (`window.HZ_*`) — never a literal folder |
+
+**Facility independence:** resolve facility identity from the current database/session, not a fixed row.
+Existing code still reads `address WHERE address_id = 1` and hardcodes service ids (`NOT IN (12,16,17)`,
+default service `7`); do not copy these assumptions into new UI.
+
+**Known existing violations to avoid repeating:** `care/js/apps-modal.js` tests the URL for `'/pcmi/'`;
+`care/sections/complaints.php` spells out the folder name `care/` in an API path; most of `care/` assumes it
+sits exactly one level below the application root.
 
 ---
 
 ## 15. Updating the Design System
 
-This document will need to evolve as Medisoft grows. When you introduce something genuinely new:
+The system will evolve. When you intentionally introduce a reusable pattern:
 
-1. **Determine whether it is genuinely new** — re-check §3/§4 and the deeper audit (`docs/CARE_DESIGN_SYSTEM.md`) first; most "new" needs turn out to already have a component.
-2. **Check whether an existing component can be extended instead** of adding a new one (e.g. a new badge color mapped onto an existing modifier, rather than a new badge family).
-3. **Avoid creating duplicate components** — if you're about to add a 2nd card style or 7th badge family, stop and reconsider.
-4. **If the new pattern is genuinely canonical, update this file** — add it to the relevant §3/§4 section with the same structure (purpose/structure/states/do/don't/reference) used throughout.
+1. **Determine whether it is genuinely new** — re-check §3/§4 and `docs/CARE_DESIGN_SYSTEM.md`.
+2. **Check whether an existing component can be extended instead** (a new modifier rather than a new family).
+3. **Avoid creating duplicate components.**
+4. **If the new pattern becomes canonical, update this file** — add it to §3/§4 with the same structure
+   (purpose, appearance, structure, spacing, typography, colours, states, responsive, usage, do, don't,
+   reference). Keep existing section numbers stable: module stylesheets cite them (e.g. `§3.8`, `§3.10`,
+   `§3.16`, `§3.17`); add new components at the end of §3.
 5. **Add its reference implementation** to §16.
-6. **Make future features use the updated pattern** — treat the update as the new default, not an alternative.
+6. **Make future features use the updated pattern** — it becomes the default, not an alternative.
 
-This keeps the design system accurate and prevents it from becoming a stale document nobody trusts.
+When you promote a de facto value to a token, add it to `care/css/hearts.css :root` first (with the value
+already in use), then to `care/css/care-design-tokens.css` and §2 here, then replace the literals.
 
 ---
 
 ## 16. Reference Implementations
 
-| Component / Pattern | Reference |
+| Component / pattern | Reference |
 |---|---|
-| Application shell | `care/sections/sidebar.php`, `care/sections/navbar.php`, wrapper markup in `care/worklist.php:112-117` |
-| Design tokens (source of truth) | `care/css/hearts.css:5-31` (`:root`) |
-| Design tokens (standalone reference copy) | `care/css/care-design-tokens.css` |
-| List page | `care/worklist.php` |
-| Report page (dashboard-adjacent) | `care/reports.php` (the strongest single page in `care`) |
-| Create/Edit page | `care/myaccount.php`, `care/change-password.php` |
-| Forms | `care/myaccount.php:178-271` |
-| Tables (list/queue style) | `care/css/hearts.css:1387-1480`, `care/worklist.php` |
-| Tables (report style) | `care/reports.php`, `.hz-rp-t` in `care/css/hearts.css` |
-| Buttons / badges | `care/css/hearts.css:151-187` |
-| Search input | `care/css/hearts.css:1305-1331` |
-| Modal (JS behavior, cleanest examples) | `care/js/apps-modal.js`, `care/js/account-modal.js` |
-| Modal (visual, account popup) | `care/css/hearts.css:1865-1936` |
-| Tabs — segmented switcher | `care/reports.php` (`.hz-rp-tabs`) |
-| Tabs — sequential stepper | `care/css/hearts.css:252-289`, clinical-visit stepper via `care/js/care-modal.js` |
-| Empty/loading/error states | `.hz-rp-state` in `care/css/hearts.css`, used throughout `care/reports.php` |
-| Print stylesheet | `care/css/hearts.css:1748-1780` (`@media print`), `care/reports.php` |
-| Full audit (rationale, inconsistency inventory, roadmap) | `docs/CARE_DESIGN_SYSTEM.md` |
+| Design tokens (source of truth) | `care/css/hearts.css:3-29` |
+| Token reference + proposed tokens | `care/css/care-design-tokens.css` |
+| Application shell | `care/worklist.php:65-70`, `care/css/hearts.css:32-118` |
+| Header / topbar | `care/sections/navbar.php`, `care/css/hearts.css:90-116` |
+| Sidebar / navigation | `care/sections/sidebar.php`, `care/css/hearts.css:50-87` |
+| Page header | `care/reports.php` (`.hz-rp-head`), `care/css/hearts.css:1197-1211, 1440-1448` |
+| Buttons | `care/css/hearts.css:120-138` |
+| Badges | `care/css/hearts.css:145-155` |
+| Status dots / flags | `care/css/hearts.css:1237-1243, 1380-1398` |
+| Cards / panels | `care/css/hearts.css:1245-1248` (`.hz-wl-panel`), 1463 (`.hz-rp-bar`) |
+| KPI cards | `care/css/hearts.css:1478-1525`, `care/js/reports.js:71-83` |
+| Forms (dialog form) | `care/worklist.php:116-145`, `care/css/hearts.css:1310-1320` |
+| Search input | `care/worklist.php:99-107`, `care/css/hearts.css:1250-1272` |
+| Filters | `care/reports.php` (`.hz-rp-bar`), `care/css/hearts.css:1213-1230, 1462-1475` |
+| List page | `care/worklist.php`, `care/js/worklist.js` |
+| Tables — queue | `care/css/hearts.css:1336-1415` |
+| Tables — report | `care/css/hearts.css:1572-1620` |
+| Tables — form facsimile | `care/css/hearts.css:1825-1914` |
+| Pagination | `care/css/hearts.css:1417-1432`, `care/js/worklist.js:236-269` |
+| Segmented control | `care/css/hearts.css:1451-1460` (`.hz-rp-tabs`) |
+| Stepper | `care/css/hearts.css:222-246, 487-502` |
+| Dialog | `care/worklist.php:116-162`, `care/css/hearts.css:1294-1320` |
+| Overlay behaviour (best) | `care/js/apps-modal.js:145-178`, `care/css/hearts.css:1719-1796` |
+| Row menu | `care/css/hearts.css:1274-1292`, `care/js/worklist.js:547-615` |
+| Combobox (most accessible widget) | `care/sections/complaints.php`, `care/css/hearts.css:1916-1973` |
+| Empty / loading / error | `care/css/hearts.css:1562-1569, 1407-1413` |
+| Report page + print | `care/reports.php`, `care/js/reports.js`, `care/css/hearts.css:1435-1715` |
+| Detail / multi-step | `care/js/care-modal.js`, `care/css/hearts.css:438-599` |
+| Patient header | `care/css/hearts.css:157-181` |
+| Modules already built on the system | `reception/index.php` + `reception/css/reception.css`; `billing/` + `billing/css/billing.css`; `settings/` + `settings/css/settings.css` |
+| Full audit (evidence, inconsistencies, defects, roadmap) | `docs/CARE_DESIGN_SYSTEM.md` |
 
 ---
 
 ## 17. Final statement
 
-Any competent developer or AI coding agent can read this document alone and build or modify a Medisoft feature without accidentally introducing a different visual language. Any existing Medisoft page that currently does not feel like it belongs to the same product as `care` can use this document to systematically bring its UI into alignment — following §7's prioritized order, verifying functionality at each step, without a wholesale rewrite.
+Any competent developer or AI coding agent can read this document and build or modify a Medisoft feature
+without accidentally introducing a different visual language. Any existing Medisoft page that does not yet
+feel like the same product can use it — §7's priority order, the components in §3, the checklist in §12 — to
+come into line with `care` step by step, without a rewrite and without changing what the page does.
 
-The goal is not a superficial style guide. It is a working development standard: concrete tokens, component rules, page patterns, reference implementations, and a completion checklist — enough to make every part of Medisoft, old and new, read as **one coherent product**.
+The goal is not a style guide. It is a working development standard: concrete tokens, component rules, page
+patterns, reference implementations, and completion criteria — enough to make every part of Medisoft, old
+and new, read as **one coherent product**.

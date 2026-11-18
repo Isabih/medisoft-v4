@@ -10,7 +10,7 @@ function getConsultationRoute(serviceId) {
     5: "../maternity/maternity.php",
     6: "../consultation/consultation.php",
     7: "../pcmi/pcmi.php",
-    8: "../consultation/consultation.php",
+    8: "../opd/surgery.php",            /* Surgery: same look as OPD Adults (PLANS/12-surgery) */
     9: "../opd/opd-adult.php",
     10: "../ncds/ncds.php",
     11: "../opd/opd-adult.php",
@@ -39,6 +39,7 @@ function getServiceName(serviceId) {
     13: "EMERGENCY Consultation",
     14: "ECHOGRAPHY Consultation",
     15: "PHYSIOTHERAPY Consultation",
+    19: "ASRH Consultation",
     18: "INTERNAL Consultation",
   };
 

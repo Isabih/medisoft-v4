@@ -1,357 +1,130 @@
-<!DOCTYPE html>
-<html lang="en">
+<?php
+require __DIR__ . '/sections/auth.php';
+/* ---------------------------------------------------------------------------
+   Insurance dashboard - UI redesign on the Medisoft template kit.
+   Back-end wiring is unchanged: same API endpoint (app/api/invoice/
+   factures-data.php) for the overview, same factures.php for the invoices tab.
+   --------------------------------------------------------------------------- */
+$serverName = $_SERVER['SERVER_NAME'] ?? 'localhost';
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Insurance Dashboard</title>
+$apiBaseUrl = $isHttps . '://' . $serverName;
+require_once __DIR__ . '/../config/app_paths.php';
+$apiRoot = app_url('app/api/');
+$facturesBase = $apiRoot . 'invoice/';
+$invoicereporturl = $facturesBase . 'factures-data.php';
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+require_once __DIR__ . '/sections/reports_shell.php';
 
-    <!-- Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+reports_shell_head([
+    'title'    => 'Insurance billing',
+    'crumb'    => 'Insurance dashboard',
+    'subtitle' => 'What the facility billed each month, and to which insurer.',
+    'active'   => 'dashboard',
+    'actions'  => '<button class="btn" type="button" data-action="print"><span class="h-icon" data-icon="print"></span> Print</button>'
+                . '<button class="btn" type="button" id="exportCsv" disabled><span class="h-icon" data-icon="download"></span> Export CSV</button>',
+    'head'     => '<script>window.INVOICE_REPORT_URL = ' . json_encode($invoicereporturl) . ';</script>',
+]);
+?>
+      <div class="print-header print-only">
+        <h1>Insurance billing</h1>
+        <div class="meta"><span id="printScope">-</span><br>Printed <?= date('d M Y H:i') ?><?= !empty($_SESSION['name']) ? ' by ' . rep_h($_SESSION['name']) : '' ?></div>
+      </div>
 
-    <!-- Chart.js -->
+      <!-- Page tabs -->
+      <nav class="subnav" role="tablist" id="repTabs">
+        <button type="button" class="active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+        <button type="button" data-tab="invoices" role="tab" aria-selected="false">Invoices by month</button>
+      </nav>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-    <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-    <link href="../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-    <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="../css/home.css">
+      <!-- ================= Overview ================= -->
+      <div class="rep-pane" id="tab-overview">
 
-    <style>
-    body {
-        background: #f5f7fb;
-    }
-
-    .tab-content {
-        background: #fff;
-        padding: 20px;
-        border-radius: 10px;
-    }
-
-    .card {
-        border-radius: 12px;
-    }
-
-    canvas {
-        max-height: 300px;
-    }
-    </style>
-</head>
-
-<body>
-
-    <?php
-    $serverName = $_SERVER['SERVER_NAME'] ?? 'localhost';
-    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-
-    $apiBaseUrl = $isHttps . '://' . $serverName;
-    // App root derived from the request instead of hardcoded (reports/ is a
-    // direct child of the install root), so it still resolves after a move.
-    $appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
-    $apiRoot = $apiBaseUrl . $appRoot . '/app/api/';
-    $facturesBase = $apiRoot . 'invoice/';
-    $invoicereporturl = $facturesBase . 'factures-data.php';
-    ?>
-
-
-    <div class="container-fluid py-4">
-        <!-- HEADER -->
-        <?php
-        require "../php/reports-header.php";
-        createHeaderDash('home', 'Factures', 'All insurance bills');
-        ?>
-
-        <!-- HEADER -->
-        <!-- <div class="d-flex justify-content-between align-items-center mb-4">
-            <h4>🏥 Insurance Dashboard</h4>
-        </div> -->
-
-        <!-- ERROR -->
-        <div id="errorBox" class="alert alert-danger d-none"></div>
-
-        <!-- LOADER -->
-        <div id="loader" class="text-center py-5">
-            <div class="spinner-border text-primary"></div>
-            <p class="mt-2">Loading dashboard...</p>
+        <div class="rep-filters no-print">
+          <div class="seg-tabs" data-tabs="range" id="rangeTabs">
+            <div class="seg-tab active" data-value="12m">Last 12 months</div>
+            <div class="seg-tab" data-value="ytd">This year</div>
+            <div class="seg-tab" data-value="all">All time</div>
+          </div>
+          <div class="filter-wrap">
+            <button class="filter-chip" type="button" data-dropdown="#insurerDropdown" aria-haspopup="true" aria-expanded="false">
+              Insurer: <span class="chip-value">All</span> <span class="h-icon" data-icon="chevron-down"></span>
+            </button>
+            <div class="dropdown left" id="insurerDropdown">
+              <div class="dropdown-header">Show one insurer</div>
+              <div class="dropdown-item selected" data-val="All" data-chip="All"><span class="lead">All insurers</span></div>
+            </div>
+          </div>
+          <span class="rep-scope muted small" id="scopeLabel"></span>
         </div>
 
-        <!-- TABS -->
-        <ul class="nav nav-tabs mb-3">
-            <li class="nav-item">
-                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#dashboardTab">Dashboard</button>
-            </li>
-            <li class="nav-item">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#invoicesTab">Invoices</button>
-            </li>
-            <!-- <li class="nav-item">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#revenuesTab">Revenues</button>
-            </li> -->
-        </ul>
-
-        <!-- CONTENT -->
-        <div class="tab-content">
-
-            <!-- DASHBOARD -->
-            <div class="tab-pane fade show active" id="dashboardTab">
-
-                <!-- KPI -->
-                <div class="row mb-4">
-                    <div class="col-md-4">
-                        <div class="card p-3 shadow-sm">
-                            <h6>Total Revenue</h6>
-                            <h4 id="totalRevenue">0 RWF</h4>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row g-4">
-
-                    <!-- MONTHLY -->
-                    <div class="col-md-6">
-                        <div class="card shadow-sm">
-                            <div class="card-header">Monthly Revenue</div>
-                            <div class="card-body">
-                                <canvas id="monthlyChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- INSURANCE -->
-                    <div class="col-md-6">
-                        <div class="card shadow-sm">
-                            <div class="card-header">Insurance Distribution</div>
-                            <div class="card-body">
-                                <canvas id="insuranceChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- EMPTY TABS -->
-            <div class="tab-pane fade" id="invoicesTab">
-                <div id="invoicesLoader" class="text-center py-4 d-none">
-                    <div class="spinner-border text-primary"></div>
-                    <p class="mt-2">Loading invoices...</p>
-                </div>
-
-                <div id="invoicesContent"></div>
-            </div>
-
-            <div class="tab-pane fade" id="revenuesTab">
-                <p>Revenues content coming soon...</p>
-            </div>
-
+        <div id="errorBox" class="alert-box danger hidden" role="alert">
+          <span class="h-icon" data-icon="alert"></span>
+          <div><b>Could not load the dashboard</b><span id="errorText">-</span></div>
+          <button class="btn small" type="button" id="retryBtn" style="margin-left:auto">Retry</button>
         </div>
 
-    </div>
+        <div id="dqBox" class="alert-box warn hidden" role="status"></div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <!-- KPIs -->
+        <div class="kpi-grid cols-4" id="kpis">
+          <div class="kpi-card"><div class="skel line" style="width:50%"></div><div class="skel line" style="height:24px;width:70%"></div><div class="skel line" style="width:40%"></div></div>
+          <div class="kpi-card"><div class="skel line" style="width:50%"></div><div class="skel line" style="height:24px;width:70%"></div><div class="skel line" style="width:40%"></div></div>
+          <div class="kpi-card"><div class="skel line" style="width:50%"></div><div class="skel line" style="height:24px;width:70%"></div><div class="skel line" style="width:40%"></div></div>
+          <div class="kpi-card"><div class="skel line" style="width:50%"></div><div class="skel line" style="height:24px;width:70%"></div><div class="skel line" style="width:40%"></div></div>
+        </div>
 
-    <script>
-    const INVOICE_REPORT_URL = <?= json_encode($invoicereporturl); ?>;
-
-    let monthlyChartInstance = null;
-    let insuranceChartInstance = null;
-    let cachedData = null;
-
-    const loader = document.getElementById("loader");
-    const errorBox = document.getElementById("errorBox");
-
-    function showError(msg) {
-        errorBox.classList.remove("d-none");
-        errorBox.innerText = msg;
-    }
-
-    function transformData(apiData) {
-        let monthly = {};
-        let insuranceTotals = {};
-
-        apiData.forEach(row => {
-            const period = row.period;
-            const insurance = row.insurance || "UNKNOWN";
-            const amount = parseFloat(row.total_amount || 0);
-
-            if (!monthly[period]) monthly[period] = 0;
-            monthly[period] += amount;
-
-            if (!insuranceTotals[insurance]) insuranceTotals[insurance] = 0;
-            insuranceTotals[insurance] += amount;
-        });
-
-        return {
-            monthly,
-            insuranceTotals
-        };
-    }
-
-    function renderCharts(data) {
-
-        const {
-            monthly,
-            insuranceTotals
-        } = transformData(data);
-
-        const months = Object.keys(monthly).sort();
-        const monthTotals = months.map(m => monthly[m]);
-
-        const insurances = Object.keys(insuranceTotals);
-        const insuranceTotalsArr = Object.values(insuranceTotals);
-
-        // KPI
-        const total = monthTotals.reduce((a, b) => a + b, 0);
-        document.getElementById("totalRevenue").innerText =
-            total.toLocaleString() + " RWF";
-
-        // Destroy old charts
-        if (monthlyChartInstance) monthlyChartInstance.destroy();
-        if (insuranceChartInstance) insuranceChartInstance.destroy();
-
-        // Monthly chart
-        monthlyChartInstance = new Chart(
-            document.getElementById('monthlyChart'), {
-                type: 'line',
-                data: {
-                    labels: months,
-                    datasets: [{
-                        label: 'Revenue',
-                        data: monthTotals,
-                        borderColor: '#0d6efd',
-                        backgroundColor: 'rgba(13,110,253,0.2)',
-                        fill: true,
-                        tension: 0.3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    scales: {
-                        y: {
-                            ticks: {
-                                callback: value => value.toLocaleString() + " RWF"
-                            }
-                        }
-                    }
-                }
-            }
-        );
-
-        // Insurance chart
-        insuranceChartInstance = new Chart(
-            document.getElementById('insuranceChart'), {
-                type: 'doughnut',
-                data: {
-                    labels: insurances,
-                    datasets: [{
-                        data: insuranceTotalsArr,
-                        backgroundColor: [
-                            '#0d6efd', '#198754', '#ffc107',
-                            '#dc3545', '#6f42c1', '#20c997'
-                        ]
-                    }]
-                },
-                options: {
-                    responsive: true
-                }
-            }
-        );
-    }
-
-    async function loadCharts() {
-        loader.style.display = "block";
-
-        try {
-            if (cachedData) {
-                renderCharts(cachedData);
-                return;
-            }
-
-            const res = await fetch(INVOICE_REPORT_URL);
-
-            if (!res.ok) {
-                throw new Error("HTTP error " + res.status);
-            }
-
-            let response;
-
-            try {
-                response = await res.json();
-            } catch {
-                showError("Invalid server response (not JSON)");
-                return;
-            }
-
-            if (response.status !== "success" || !Array.isArray(response.data)) {
-                showError("Invalid API format");
-                return;
-            }
-
-            cachedData = response.data;
-
-            renderCharts(response.data);
-
-        } catch (err) {
-            console.error(err);
-            showError("Failed to load dashboard data");
-        } finally {
-            loader.style.display = "none";
-        }
-    }
-
-    // Load on start
-    loadCharts();
-    let invoicesLoaded = false;
-
-    async function loadInvoices() {
-        if (invoicesLoaded) return;
-
-        const loader = document.getElementById("invoicesLoader");
-        const container = document.getElementById("invoicesContent");
-
-        loader.classList.remove("d-none");
-
-        try {
-            const res = await fetch("factures.php");
-
-            if (!res.ok) {
-                throw new Error("Failed to load invoices");
-            }
-
-            const html = await res.text();
-
-            container.innerHTML = html;
-            invoicesLoaded = true;
-
-        } catch (err) {
-            container.innerHTML = `
-            <div class="alert alert-danger">
-                Failed to load invoices
+        <!-- Charts -->
+        <div class="dash-grid-2">
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <div><h3>Billed per month</h3><p id="trendSub">RWF, gross order value</p></div>
+              <div class="legend" id="trendLegend"></div>
             </div>
-        `;
-            console.error(err);
-        } finally {
-            loader.classList.add("d-none");
-        }
-    }
-    document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
-        tab.addEventListener("shown.bs.tab", function(e) {
+            <div id="chartTrend" class="rep-chart"><div class="skel" style="height:220px"></div></div>
+          </div>
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <div><h3>By insurer</h3><p>Share of the period. Click an insurer to focus on it.</p></div>
+            </div>
+            <div id="insurerBars" class="rep-bars"><div class="skel line"></div><div class="skel line"></div><div class="skel line"></div></div>
+          </div>
+        </div>
 
-            const target = e.target.getAttribute("data-bs-target");
+        <!-- Insurer table -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Insurers</h2>
+            <span class="sub" id="tableSub">-</span>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl rep-table" id="insurerTable">
+              <thead>
+                <tr>
+                  <th>Insurer</th>
+                  <th class="num" id="thLatest">Latest month</th>
+                  <th class="num" id="thPrev">Previous</th>
+                  <th class="num" id="thChange">Change</th>
+                  <th class="num">Period total</th>
+                  <th class="num">Share</th>
+                  <th class="no-print">Trend</th>
+                </tr>
+              </thead>
+              <tbody><tr><td colspan="7"><div class="skel line"></div><div class="skel line"></div></td></tr></tbody>
+              <tfoot></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
 
-            if (target === "#invoicesTab") {
-                loadInvoices();
-            }
+      <!-- ================= Invoices by month ================= -->
+      <div class="rep-pane hidden" id="tab-invoices">
+        <div id="invoicesContent">
+          <div class="panel"><div class="empty-state"><div class="skel line" style="width:260px"></div><p>Loading invoices...</p></div></div>
+        </div>
+      </div>
 
-        });
-    });
-    </script>
-
-</body>
-
-</html>
+<?php reports_shell_foot([
+    'scripts' => '<script src="assets/js/charts.js?v=' . reports_shell_ver() . '"></script>'
+               . '<script src="assets/js/dashboard.js?v=' . reports_shell_ver() . '"></script>',
+]); ?>

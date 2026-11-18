@@ -1,0 +1,143 @@
+{
+  "yes_no": { "1": "Yes", "2": "No" },
+  "accompanied_relation": { "1": "Family", "2": "Friend", "3": "Caregiver", "4": "Other" },
+  "referral_source": {
+    "1": "Self-Referral",
+    "2": "Family Member",
+    "3": "School Counsellors",
+    "4": "Community Health Worker",
+    "5": "Other"
+  },
+  "programme_status": { "1": "Active", "2": "Abandoned", "3": "Completed", "4": "Referred" },
+  "marital_status": { "1": "One spouse", "2": "More than one spouse" },
+  "discharge_status": {
+    "1": "Discharged",
+    "2": "Patient Cured",
+    "3": "Patient Defaulted",
+    "4": "Patient Died",
+    "5": "Patient Transferred Out",
+    "6": "Patient Abandoned",
+    "7": "Patient Lost to Follow-up"
+  },
+  "relation": {
+    "1": "Own child",
+    "2": "Patient's other partner",
+    "3": "Child with other partner",
+    "4": "Sibling",
+    "5": "Father's other partner",
+    "6": "Mother's other partner",
+    "7": "Child of father's other partner",
+    "8": "Child of mother's other partner"
+  },
+  "sex": { "1": "Male", "2": "Female" },
+  "hiv_detail": { "1": "PLHIV known", "2": "Newly HIV positive" },
+  "treatment_type": {
+    "1": "Medication Only",
+    "2": "Therapeutic Intervention Only",
+    "3": "Both"
+  },
+  "classification": {
+    "1": "Agitation & Aggression",
+    "2": "Anxiety Disorders",
+    "3": "Bipolar Disorder",
+    "4": "Neurocognitive Disorders",
+    "5": "Major Depressive Disorder",
+    "6": "Epileptic Disorders",
+    "7": "Neurodevelopmental Disorders",
+    "8": "Psychotic Disorders",
+    "9": "Post-Traumatic Stress Disorder",
+    "10": "Somatic Symptom Disorder",
+    "11": "Suicide Risk"
+  },
+  "phq_score": {
+    "0": "Not at all",
+    "1": "Several days",
+    "2": "More than half the days",
+    "3": "Nearly every day"
+  },
+  "phq_difficulty": {
+    "0": "Not difficult at all",
+    "1": "Somewhat difficult",
+    "2": "Very difficult",
+    "3": "Extremely difficult"
+  },
+  "phq_severity": {
+    "1": "Minimal",
+    "2": "Mild",
+    "3": "Moderate",
+    "4": "Moderately severe",
+    "5": "Severe"
+  },
+  "phq_algorithm": {
+    "none": "No provisional depressive syndrome",
+    "other_depressive": "Other depressive syndrome possible",
+    "mdd_possible": "Major depressive disorder possible"
+  },
+  "phq9": [
+    { "no": 1, "text": "Little interest or pleasure in doing things" },
+    { "no": 2, "text": "Feeling down, depressed, or hopeless" },
+    { "no": 3, "text": "Trouble falling or staying asleep, or sleeping too much" },
+    { "no": 4, "text": "Feeling tired or having little energy" },
+    { "no": 5, "text": "Poor appetite or overeating" },
+    { "no": 6, "text": "Feeling bad about yourself, or that you are a failure or have let yourself or your family down" },
+    { "no": 7, "text": "Trouble concentrating on things, such as reading the newspaper or watching television" },
+    { "no": 8, "text": "Moving or speaking so slowly that other people could have noticed, or the opposite: being so fidgety or restless that you have been moving around a lot more than usual" },
+    { "no": 9, "text": "Thoughts that you would be better off dead or of hurting yourself in some way" }
+  ],
+  "mse": [
+    { "code": "hallucinations", "label": "Hallucinations", "options": [
+      { "code": "auditory", "label": "Auditory" }, { "code": "visual", "label": "Visual" },
+      { "code": "other", "label": "Other" }, { "code": "none", "label": "None" } ] },
+    { "code": "posture", "label": "Posture", "options": [
+      { "code": "upright", "label": "Upright" }, { "code": "slouched", "label": "Slouched" },
+      { "code": "rigid", "label": "Rigid" }, { "code": "other", "label": "Other" }, { "code": "none", "label": "None" } ] },
+    { "code": "tics", "label": "Tics", "options": [
+      { "code": "present", "label": "Present" }, { "code": "not_present", "label": "Not Present" } ] },
+    { "code": "evasive", "label": "Evasive", "options": [ { "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" } ] },
+    { "code": "hostile", "label": "Hostile", "options": [ { "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" } ] },
+    { "code": "agitated", "label": "Agitated", "options": [ { "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" } ] },
+    { "code": "friendly", "label": "Friendly", "options": [ { "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" } ] },
+    { "code": "grooming", "label": "Grooming", "options": [
+      { "code": "well_groomed", "label": "Well-Groomed" }, { "code": "poorly_groomed", "label": "Poorly Groomed" },
+      { "code": "disheveled", "label": "Disheveled" }, { "code": "other", "label": "Other" } ] },
+    { "code": "restless", "label": "Restless", "options": [ { "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" } ] },
+    { "code": "illusions", "label": "Illusions", "options": [
+      { "code": "present", "label": "Present" }, { "code": "not_present", "label": "Not Present" } ] },
+    { "code": "impassive", "label": "Impassive", "options": [ { "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" } ] },
+    { "code": "perplexed", "label": "Perplexed", "options": [ { "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" } ] },
+    { "code": "seductive", "label": "Seductive", "options": [ { "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" } ] },
+    { "code": "aggressive", "label": "Aggressive", "options": [ { "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" } ] },
+    { "code": "suspicious", "label": "Suspicious", "options": [ { "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" } ] },
+    { "code": "speech_rate", "label": "Rate of speech", "options": [
+      { "code": "slow", "label": "Slow" }, { "code": "normal", "label": "Normal" },
+      { "code": "rapid", "label": "Rapid" }, { "code": "pressured", "label": "Pressured" } ] },
+    { "code": "emotional_range", "label": "Emotional range", "options": [
+      { "code": "flat", "label": "Flat" }, { "code": "blunted", "label": "Blunted" },
+      { "code": "restricted", "label": "Restricted" }, { "code": "normal", "label": "Normal" }, { "code": "labile", "label": "Labile" } ] },
+    { "code": "mood", "label": "Mood description", "options": [
+      { "code": "depressed", "label": "Depressed Mood" }, { "code": "anxious", "label": "Anxious Turmoil" },
+      { "code": "euthymic", "label": "Euthymic" }, { "code": "irritable", "label": "Irritable" },
+      { "code": "angry", "label": "Angry" }, { "code": "euphoric", "label": "Euphoric" } ] },
+    { "code": "speech_volume", "label": "Volume of speech", "options": [
+      { "code": "soft", "label": "Soft" }, { "code": "normal", "label": "Normal" },
+      { "code": "loud", "label": "Loud" }, { "code": "shouting", "label": "Shouting" } ] },
+    { "code": "speech_quality", "label": "Quality of speech", "options": [
+      { "code": "accent", "label": "Accent" }, { "code": "rhythm", "label": "Rhythm" },
+      { "code": "impediments", "label": "Impediments" }, { "code": "other", "label": "Other" } ] },
+    { "code": "speech_quantity", "label": "Quantity of speech", "options": [
+      { "code": "nil", "label": "Nil Spontaneous" }, { "code": "normal", "label": "Normal" }, { "code": "talkative", "label": "Talkative" } ] },
+    { "code": "affect", "label": "Affect appropriateness", "options": [
+      { "code": "appropriate", "label": "Appropriate" }, { "code": "inappropriate", "label": "Inappropriate" } ] },
+    { "code": "derealisation", "label": "Derealisation / Depersonalisation", "options": [
+      { "code": "derealisation", "label": "Derealisation" }, { "code": "depersonalisation", "label": "Depersonalisation" },
+      { "code": "none", "label": "None" } ] }
+  ],
+  "rules": {
+    "phq": "kroenke2001",
+    "citation": "Kroenke, Spitzer & Williams 2001",
+    "item9_flag_approved": false,
+    "defaulter_thresholds_approved": false,
+    "marriage_age_rule_approved": false,
+    "hmis_approved": false
+  }
+}

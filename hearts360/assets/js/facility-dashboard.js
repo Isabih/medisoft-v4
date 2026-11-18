@@ -11,7 +11,8 @@
 (function () {
   'use strict';
 
-  var loaded = false, loading = false, DATA = null, RANGE = 12;
+  var loaded = false, loading = false, DATA = null, RANGE = 12, DX = 'all';
+  var DX_TITLE = { all: 'All NCD patients', htn: 'Hypertension', dm: 'Diabetes (T2DM)', asthma: 'Asthma / COPD', hf: 'Heart failure' };
   var C = { good: '#1baf7a', bad: '#e34948', warn: '#eda100', blue: '#0a72e8',
             goodInk: '#0e7a55', badInk: '#c1332f', warnInk: '#8a6100', track: '#e8e7e0' };
 
@@ -39,7 +40,10 @@
        (the old preserveAspectRatio=none approach distorted labels). */
     var W = host.clientWidth || opts.w || 900, H = opts.h || 240, mL = opts.pct ? 44 : 48, mR = 34, mT = 16, mB = 22;
     var series = seriesArr.map(function (s) { return Object.assign({}, s, { values: slice(s.values) }); });
-    var all = []; series.forEach(function (s) { all = all.concat(s.values); });
+    /* null = no data for that month (API sends null when the cohort is empty): the line
+       breaks there instead of dropping to a fake 0. */
+    var isNum = function (v) { return v !== null && v !== undefined && !isNaN(v); };
+    var all = []; series.forEach(function (s) { all = all.concat(s.values.filter(isNum)); });
     var yMax = opts.yMax || Math.ceil(Math.max.apply(null, all.concat([1])) * 1.12);
     var n = series[0].values.length;
     var X = function (i) { return mL + (W - mL - mR) * (n === 1 ? 0.5 : i / (n - 1)); };
@@ -60,16 +64,28 @@
     }
     var labelYs = [];   /* anti-collision: keep end labels from overlapping */
     series.forEach(function (s) {
-      var pts = s.values.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); });
-      if (s.area) svg += '<path d="M' + pts.join(' L') + ' L' + X(n - 1).toFixed(1) + ' ' + Y(0) + ' L' + X(0).toFixed(1) + ' ' + Y(0) + ' Z" fill="' + s.color + '" fill-opacity="0.10"/>';
-      svg += '<polyline fill="none" points="' + pts.join(' ') + '" stroke="' + s.color + '" stroke-width="' + (s.width || 3) + '" stroke-linejoin="round" stroke-linecap="round"/>';
-      if (s.markers) s.values.forEach(function (v, i) {
-        svg += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="3.5" fill="#fff" stroke="' + s.color + '" stroke-width="2.2"/>';
+      /* split into runs of consecutive numeric points; each run is its own line/area */
+      var runs = [], run = [];
+      s.values.forEach(function (v, i) {
+        if (isNum(v)) { run.push({ i: i, v: v }); } else if (run.length) { runs.push(run); run = []; }
       });
-      var lx = X(n - 1), ly = Y(s.values[n - 1]);
+      if (run.length) runs.push(run);
+      runs.forEach(function (r) {
+        var pts = r.map(function (p) { return X(p.i).toFixed(1) + ',' + Y(p.v).toFixed(1); });
+        var x0 = X(r[0].i).toFixed(1), x1 = X(r[r.length - 1].i).toFixed(1);
+        if (s.area) svg += '<path d="M' + pts.join(' L') + ' L' + x1 + ' ' + Y(0) + ' L' + x0 + ' ' + Y(0) + ' Z" fill="' + s.color + '" fill-opacity="0.10"/>';
+        if (r.length === 1) svg += '<circle cx="' + x0 + '" cy="' + Y(r[0].v) + '" r="3.5" fill="' + s.color + '"/>';
+        else svg += '<polyline fill="none" points="' + pts.join(' ') + '" stroke="' + s.color + '" stroke-width="' + (s.width || 3) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+      });
+      if (s.markers) s.values.forEach(function (v, i) {
+        if (isNum(v)) svg += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="3.5" fill="#fff" stroke="' + s.color + '" stroke-width="2.2"/>';
+      });
+      var lastI = n - 1; while (lastI > 0 && !isNum(s.values[lastI])) lastI--;
+      if (!isNum(s.values[lastI])) return;                     /* nothing numeric at all */
+      var lx = X(lastI), ly = Y(s.values[lastI]);
       svg += '<circle cx="' + lx + '" cy="' + ly + '" r="5" fill="#fff" stroke="' + s.color + '" stroke-width="3"/>';
       if (s.label) {
-        var lbl = opts.pct ? s.values[n - 1] + '%' : fmt(s.values[n - 1]);
+        var lbl = opts.pct ? s.values[lastI] + '%' : fmt(s.values[lastI]);
         var ty = Math.max(mT + 12, ly - 12);
         var clash = function (y) { return labelYs.some(function (p) { return Math.abs(y - p) < 16; }); };
         if (clash(ty)) { ty = ly + 18; }                     /* flip below the point   */
@@ -130,13 +146,21 @@
   function sparkSvg(values, color) {
     var vals = slice(values);
     var W = 92, H = 30, n = vals.length;
-    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var num = vals.filter(function (v) { return v !== null && v !== undefined && !isNaN(v); });
+    if (!num.length) return '';
+    var min = Math.min.apply(null, num), max = Math.max.apply(null, num);
     var X = function (i) { return 3 + (W - 8) * (n === 1 ? 0.5 : i / (n - 1)); };
     var Y = function (v) { return max === min ? H / 2 : 4 + (H - 10) * (1 - (v - min) / (max - min)); };
-    var pts = vals.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); });
+    var segs = [], seg = [];
+    vals.forEach(function (v, i) {
+      if (v !== null && v !== undefined && !isNaN(v)) { seg.push(X(i).toFixed(1) + ',' + Y(v).toFixed(1)); }
+      else if (seg.length) { segs.push(seg); seg = []; }
+    });
+    if (seg.length) segs.push(seg);
+    var lastI = n - 1; while (lastI > 0 && (vals[lastI] === null || vals[lastI] === undefined)) lastI--;
     return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">'
-      + '<polyline fill="none" points="' + pts.join(' ') + '" stroke="#c3c2b7" stroke-width="1.6" stroke-linejoin="round"/>'
-      + '<circle cx="' + X(n - 1) + '" cy="' + Y(vals[n - 1]) + '" r="3" fill="' + color + '" stroke="#fff" stroke-width="1.5"/></svg>';
+      + segs.map(function (p) { return '<polyline fill="none" points="' + p.join(' ') + '" stroke="#c3c2b7" stroke-width="1.6" stroke-linejoin="round"/>'; }).join('')
+      + '<circle cx="' + X(lastI) + '" cy="' + Y(vals[lastI]) + '" r="3" fill="' + color + '" stroke="#fff" stroke-width="1.5"/></svg>';
   }
 
   function months(hostId, labels) {
@@ -191,13 +215,13 @@
     var k = d.kpis, s = d.series, host = $('fd-tiles');
     if (!host) return;
     var tiles = [
-      ['BP controlled', k.ctrl_pct + '%', C.goodInk, fmt(k.ctrl_n) + ' patients', s.c, C.good],
-      ['BP not controlled', k.unc_pct + '%', C.badInk, fmt(k.unc_n) + ' patients', s.u, C.bad],
+      [(d.dx === 'dm' ? 'Glucose controlled' : 'BP controlled'), k.ctrl_pct + '%', C.goodInk, fmt(k.ctrl_n) + ' patients', s.c, C.good],
+      [(d.dx === 'dm' ? 'Glucose not controlled' : 'BP not controlled'), k.unc_pct + '%', C.badInk, fmt(k.unc_n) + ' patients', s.u, C.bad],
       ['Patients under care', fmt(k.uc), '#0b0b0b', 'of ' + fmt(k.registered) + ' registered', s.uc, '#eb6834'],
       k.target
         ? ['Target reached', k.target_pct + '%', '#1a6ee0', fmt(k.registered) + ' of ' + fmt(k.target) + ' target', s.cum, C.blue]
         : ['Ever registered', fmt(k.registered), '#0b0b0b', 'cumulative', s.cum, C.blue],
-      ['3-mo no recent visit', k.nv_pct + '%', C.warnInk, fmt(k.nv_n) + ' of ' + fmt(k.den) + ' patients', s.nv, C.warn],
+      ['No reading 3+ months', k.nv_pct + '%', C.warnInk, fmt(k.nv_n) + ' of ' + fmt(k.den) + ' patients', s.nv, C.warn],
       ['12-mo lost to follow-up', k.ltfu_pct + '%', '#b4522b', fmt(k.ltfu_n) + ' patients', null, null],
       ['Crisis BP alerts', String(k.crisis), C.badInk, 'latest reading ≥180/110', null, null]
     ];
@@ -219,21 +243,36 @@
       return;
     }
     DATA = d;
+    var CTRL_LABEL = (d.dx === 'dm') ? 'Glucose controlled' : 'BP controlled';
+    document.querySelectorAll('#page-dashboard .fd-cap h3, #page-dashboard .fd-mini-meta').forEach(function (el) {
+      if (/BP controlled|Glucose controlled/.test(el.textContent)) { el.innerHTML = el.innerHTML.replace(/BP controlled|Glucose controlled/g, CTRL_LABEL); }
+    });
     var k = d.kpis, pr = d.protocol, t = d.today || {};
     var todayLine = '';
     if (t && (t.seen || t.bp_taken)) todayLine = ' · today: ' + (t.seen || 0) + ' patients seen, ' + (t.bp_taken || 0) + ' BP taken';
     else if (t && (t.booked != null)) todayLine = ' · today: ' + t.seen + ' seen, ' + t.arrived + ' waiting, ' + t.booked + ' expected';
     setText('fd-updated', 'Live from this facility’s EMR · queried ' + d.queried + todayLine);
+    /* Say which cohort this page is: the Patients register's Hypertension tab, not "All patients". */
+    (function () {
+      var h = document.querySelector('#page-dashboard .ncd-main-title, .ncd-dash-header .ncd-main-title');
+      if (!h) return;
+      var sub = document.getElementById('fd-cohort-line');
+      if (!sub) { sub = document.createElement('div'); sub.id = 'fd-cohort-line'; sub.style.cssText = 'font-size:12px;color:var(--fd-muted);margin-top:2px'; h.insertAdjacentElement('afterend', sub); }
+      sub.textContent = (DX_TITLE[d.dx || DX] || 'This') + ' cohort = the Patients page › ' + (DX_TITLE[d.dx || DX] || '') + ' tab (' + fmt(k.registered) + ' registered). Every figure here is computed by the same rules as that tab' + ((d.dx || DX) === 'dm' ? ' · control = glucose < 126 mg/dL' : ' · control = BP < 140/90') + '.';
+    })();
 
     /* hero */
     setText('fd-hero-pct', k.ctrl_pct);
     setText('fd-hero-sub', fmt(k.ctrl_n) + ' of ' + fmt(k.den)
-      + ' patients under care had blood pressure below 140/90 at their latest visit.');
+      + (d.dx === 'dm' ? ' patients under care had glucose below 126 mg/dL at their latest reading.' : ' patients under care had blood pressure below 140/90 at their latest visit.'));
+    document.querySelectorAll('#page-dashboard .fd-subtxt').forEach(function (el) {
+      if (/140\/90|126 mg/.test(el.textContent)) { el.textContent = d.dx === 'dm' ? 'with glucose <126 mg/dL at their latest reading in the trailing 3 months' : 'with BP <140/90 at their latest visit in the trailing 3 months'; }
+    });
     splitBar('fd-hero-split', [
-      ['Controlled', k.ctrl_n, C.good], ['Not controlled', k.unc_n, C.bad], ['No recent visit', k.nv_n, C.warn]
+      ['Controlled', k.ctrl_n, C.good], ['Not controlled', k.unc_n, C.bad], ['No reading 3+ mo', k.nv_n, C.warn]
     ], k.den);
     keys('fd-hero-keys', [
-      ['Controlled', k.ctrl_n, C.good], ['Not controlled', k.unc_n, C.bad], ['No recent visit', k.nv_n, C.warn]
+      ['Controlled', k.ctrl_n, C.good], ['Not controlled', k.unc_n, C.bad], ['No reading 3+ mo', k.nv_n, C.warn]
     ]);
 
     /* protocol mini (hero card) */
@@ -252,12 +291,14 @@
       if (d.cascade.target) st.push(['Catchment target', d.cascade.target, '#8e8e8e']);
       st.push(['Registered', d.cascade.registered, '#4e97f0']);
       st.push(['Under care', d.cascade.uc, '#1a6ee0']);
-      st.push(['BP controlled', d.cascade.ctrl, C.good]);
+      st.push([CTRL_LABEL, d.cascade.ctrl, C.good]);
       var base = st[0][1] || 1;
       var steps = [null,
         d.cascade.target ? Math.round(100 * d.cascade.registered / d.cascade.target) + '% of the estimated burden reached' : null,
         Math.round(100 * d.cascade.uc / Math.max(1, d.cascade.registered)) + '% of registered remain in care',
-        Math.round(100 * d.cascade.ctrl / Math.max(1, d.cascade.uc)) + '% of those under care controlled'];
+        /* same denominator as the hero card and the register (under care, 3+ months enrolled),
+           so the page never shows two different "controlled" percentages */
+        (k.ctrl_pct == null ? Math.round(100 * d.cascade.ctrl / Math.max(1, d.cascade.uc)) : k.ctrl_pct) + '% of those under care 3+ months controlled'];
       if (!d.cascade.target) steps = [null, steps[2], steps[3]];
       casc.innerHTML = st.map(function (g, i) {
         var p = Math.round(1000 * g[1] / base) / 10; if (p >= 10) p = Math.round(p);
@@ -284,9 +325,9 @@
     var att = $('fd-att');
     if (att) {
       att.innerHTML = [
-        [k.overdue_n == null ? '—' : k.overdue_n, 'patients overdue, not yet returned', C.bad],
+        [k.overdue_n == null ? '—' : k.overdue_n, 'missed appointments · booking passed, not seen since (3 mo)', C.bad],
         [k.ltfu_n, 'lost to follow-up (12 mo)', C.warn],
-        [k.preltfu_n, 'slipping away · 8–12 months since last visit', '#ec835a'],
+        [k.preltfu_n, 'not seen 6+ months · 6–12 months since last contact', '#ec835a'],
         [k.crisis, 'crisis-range latest reading (≥180/110)', C.bad]
       ].map(function (r) {
         return '<li><span class="d" style="background:' + r[2] + '"></span><b>' + (r[0] === '—' ? '—' : fmt(r[0])) + '</b><span>' + esc(r[1]) + '</span></li>';
@@ -330,7 +371,7 @@
     ], pr.episodes);
     keys('fd-p5-keys', [
       ['On time', pr.on_time, C.good], ['Late', pr.late, C.warn], ['Missed', pr.missed, C.bad],
-      ['Uncontrolled readings', pr.episodes, '#898781']
+      ['Uncontrolled readings in 12 months (episodes, not patients)', pr.episodes, '#898781']
     ]);
     setText('fd-p5-inertia', pr.inertia_pct == null ? 'n/a' : pr.inertia_pct + '%');
     var im = $('fd-p5-inertia-meta');
@@ -391,7 +432,40 @@
   }
 
   /* ------------------------------------------------------------- wiring -- */
+  function wireDxTabs() {
+    var grp = $('fd-dx-tabs');
+    if (!grp || grp._wired) return;
+    grp._wired = true;
+    grp.addEventListener('click', function (e) {
+      var tab = e.target.closest('.disease-tab'); if (!tab) return;
+      var dx = tab.getAttribute('data-dx') || 'all';
+      if (dx === DX) return;
+      DX = dx;
+      grp.querySelectorAll('.disease-tab').forEach(function (t) { t.classList.toggle('active', t === tab); });
+      setText('fd-title', (DX_TITLE[DX] || 'NCD') + ' · this facility');
+      loaded = false;
+      loadFacilityDashboard(true);
+    });
+    /* tab counts = registered per cohort, from the register's own cohort_counts (one call,
+       same rule, same numbers as the Patients page's tabs) */
+    fetch('api/patients.php?summary=1&dx=all', { credentials: 'same-origin' }).then(function (r) { return r.json(); })
+      .then(function (j) {
+        var cc = j && j.cohort_counts;
+        ['all', 'htn', 'dm', 'asthma', 'hf'].forEach(function (dx) {
+          var el = grp.querySelector('[data-fd-count="' + dx + '"]'); if (!el) return;
+          if (cc && cc[dx] != null) { el.textContent = fmt(cc[dx]); return; }
+          if (dx === 'all' && j && j.data) { el.textContent = fmt(j.data.total || 0); return; }
+          /* older server: fall back to one summary per cohort */
+          fetch('api/patients.php?summary=1&dx=' + dx, { credentials: 'same-origin' }).then(function (r) { return r.json(); })
+            .then(function (k) { if (k && k.data) el.textContent = fmt(k.data.total || 0); })
+            .catch(function () { /* count stays – */ });
+        });
+      })
+      .catch(function () { /* counts stay – */ });
+  }
+
   function wireChips() {
+    wireDxTabs();
     var grp = $('fd-chips');
     if (!grp || grp._wired) return;
     grp._wired = true;
@@ -533,6 +607,68 @@
     fdBanner(notes.length ? notes.map(function (n) { return '<div>' + n + '</div>'; }).join('') : '');
   }
 
+  /* Step-by-step fix, chosen from the error text (2026-09-30). Shown only after
+     the automatic retries and the server's own repair attempt have all failed. */
+  function fdHelp(reason) {
+    var r = String(reason || '').toLowerCase();
+    var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    var title, steps;
+    if (/undefined function|failed opening required|no such file|failed to open stream|class .* not found/.test(r)) {
+      title = 'Some HEARTS360 program files are missing on this computer.';
+      steps = ['The update was copied without all its new files (for example <code>includes/cohort_rules.php</code>).',
+               'On this computer, in the <code>hearts360</code> folder, run <code>git pull</code> - or copy the whole folder again from a working computer.',
+               'Reload this page (Ctrl+F5).'];
+    } else if (/1055|only_full_group_by|1114|is full|1163|blob\/text|1142|command denied/.test(r)) {
+      title = 'This database server uses stricter settings than the one the module was built on.';
+      steps = ['Reload this page (Ctrl+F5) - the module now adjusts its own connection for this.',
+               'If this message stays, open <a href="db/errorlog.php" target="_blank">db/errorlog.php</a> and send the last line to Medisoft support.'];
+    } else if (/2002|2003|refused|gone away|no route|getaddrinfo|database unavailable|connection/.test(r)) {
+      title = 'The dashboard cannot reach the MySQL database.';
+      steps = ['Open the <b>XAMPP Control Panel</b> on the server computer.',
+               'Check that <b>MySQL</b> shows <b>Running</b> (green). If not, click <b>Start</b>.',
+               'Wait 20 seconds, then reload this page (Ctrl+F5).'];
+    } else if (/1045|access denied/.test(r)) {
+      title = 'MySQL refused the database login.';
+      steps = ['The database user or password in <code>medisoft\\link.php</code> no longer matches MySQL.',
+               'Ask the system administrator to correct it (the same login the rest of Medisoft uses).',
+               'Reload this page.'];
+    } else if (/1049|unknown database/.test(r)) {
+      title = 'The Medisoft database name is wrong.';
+      steps = ['Open <code>hearts360\\.env</code> and check <b>MEDISOFT_DB</b> (for example <code>zaza_445</code>).',
+               'Save, then reload this page.'];
+    } else if (/1146|doesn.t exist|1449|definer|1356|view|unknown column|1054/.test(r)) {
+      title = 'A table or view the dashboard reads is missing or broken.';
+      steps = ['Open <a href="db/migrate.php?action=up" target="_blank">db/migrate.php?action=up</a> - it creates anything missing.',
+               'Open <a href="db/host-views.php" target="_blank">db/host-views.php</a> - it repairs the Medisoft NCD views.',
+               'Reload this page.'];
+    } else if (/timeout|max_execution|lock wait|1205|deadlock|1213/.test(r)) {
+      title = 'The database was busy (another job was using it).';
+      steps = ['Wait one minute, then reload this page.',
+               'If it keeps happening, run <code>bin\\run_recompute.bat</code> once outside working hours.'];
+    } else {
+      title = 'The dashboard could not build its figures.';
+      steps = ['Reload this page (Ctrl+F5).',
+               'Open <a href="db/sweep.php" target="_blank">db/sweep.php</a> and look for a <b>FAIL</b> line.',
+               'Open <a href="db/errorlog.php" target="_blank">db/errorlog.php</a> - it shows the exact error.',
+               'Send that error line to Medisoft support.'];
+    }
+    /* #fd-att is a <ul> whose <li> rows are a 3-column KPI grid - the help is built
+       from plain block elements with its own spacing so that styling cannot squeeze it. */
+    var html = '<div style="display:block;width:100%;color:#1f2a37;font-size:12.5px;line-height:1.45">'
+      + '<div style="font-weight:700;font-size:13.5px;margin:2px 0 4px">' + title + '</div>'
+      + '<div style="color:#b3261e;margin-bottom:8px">Figures are hidden rather than shown as zero.</div>'
+      + steps.map(function (s, i) {
+          return '<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #eee">'
+               + '<span style="flex:none;width:20px;height:20px;border-radius:50%;background:#0a72e8;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">' + (i + 1) + '</span>'
+               + '<span style="flex:1;min-width:0;overflow-wrap:anywhere">' + s + '</span></div>';
+        }).join('')
+      + (reason ? '<details style="margin-top:6px;color:#6b7280"><summary style="cursor:pointer">Technical detail</summary>'
+               + '<code style="display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;margin-top:4px">' + esc(reason).slice(0, 400) + '</code></details>' : '')
+      + '</div>';
+    var host = document.getElementById('fd-att') || document.getElementById('fd-hero-sub');
+    if (host) host.innerHTML = '<li style="display:block;border:none;padding:0">' + html + '</li>';
+  }
+
   function fdNote(msg, isError) {
     var el = document.getElementById('fd-att') || document.getElementById('fd-hero-sub');
     if (el) el.innerHTML = '<div style="font-size:12px;color:' + (isError ? '#b3261e' : '#6b7280') + ';padding:4px 0">' + msg + '</div>';
@@ -598,15 +734,35 @@
     if (hero && !loaded) hero.textContent = '…';
     if (!loaded) fdLoader(true);
     try {
-      var res = await fetch('api/facility-dashboard.php', { credentials: 'same-origin' });
-      var txt = await res.text();
-      var d;
-      try { d = JSON.parse(txt); }
-      catch (pe) {
-        console.error('[facility-dashboard] endpoint did not return JSON (HTTP ' + res.status + '):', txt.slice(0, 300));
+      /* SELF-RECOVERY (2026-09-30): a failed or degraded answer is retried before
+         anything is shown - most failures are transient (MySQL still starting, a
+         migration or the nightly job holding a table, a view the server repairs on
+         the first failed call). Attempt 2 bypasses the 120 s cache; attempt 3 also
+         asks the server to repair views / module tables first (?heal=1). Only when
+         all three fail does the user see anything - a step-by-step fix, not a
+         bare error. */
+      var res = null, txt = '', d = null;
+      for (var attempt = 1; attempt <= 3; attempt++) {
+        if (attempt > 1) {
+          var tx0 = $('fd-loader-tx'); if (tx0) tx0.textContent = 'Reconnecting to the EMR (attempt ' + attempt + ' of 3)…';
+          await new Promise(function (r) { setTimeout(r, attempt === 2 ? 1500 : 3000); });
+        }
+        try {
+          res = await fetch('api/facility-dashboard.php?dx=' + encodeURIComponent(DX)
+                            + (attempt > 1 ? '&fresh=1' : '') + (attempt > 2 ? '&heal=1' : ''),
+                            { credentials: 'same-origin' });
+          txt = await res.text();
+          try { d = JSON.parse(txt); } catch (pe) { d = null; }
+        } catch (ne) { res = null; txt = String(ne.message || ne); d = null; }
+        var good = d && d.ok && d.kpis && d.source !== 'empty-backend-placeholder';
+        var authErr = d && d.context && d.context.code === 'auth';   /* not signed in: retrying won't help */
+        if (good || authErr) break;
+        console.warn('[facility-dashboard] attempt ' + attempt + ' failed:', res && res.status, d || txt.slice(0, 300));
+      }
+      if (!d) {
+        console.error('[facility-dashboard] endpoint did not return JSON (HTTP ' + (res ? res.status : 'no response') + '):', txt.slice(0, 300));
         fdBlankFigures();
-        fdNote('Dashboard data error: the endpoint returned HTTP ' + res.status + ' — ' +
-          (txt.slice(0, 160).replace(/</g, '&lt;') || 'empty response'), true);
+        fdHelp((res ? 'HTTP ' + res.status + ' - ' : '') + (txt.slice(0, 300) || 'empty response'));
         fdLoader(false); loading = false; return;
       }
       fdLoader(false);
@@ -629,13 +785,15 @@
       } else if (d && d.ok && degraded) {
         console.error('[facility-dashboard] degraded payload (endpoint query failed server-side):', d);
         fdBlankFigures();
-        fdNote('Dashboard data unavailable: the server could not read this facility’s EMR. '
-             + 'Figures are hidden rather than shown as zero. Check the Apache error log for the '
-             + '[facility dashboard] PDO error.', true);
+        fdHelp(d.reason || d.degraded || d.message || '');
       } else {
         console.error('[facility-dashboard] endpoint error payload:', d);
         fdBlankFigures();
-        fdNote('Dashboard data error: ' + String((d && (d.error || d.message)) || 'unknown').replace(/</g, '&lt;'), true);
+        if (d && d.context && d.context.code === 'auth') {
+          fdNote('You are signed out of Medisoft. Sign in again, then reload this page.', true);
+        } else {
+          fdHelp(String((d && (d.error || d.message)) || 'unknown'));
+        }
       }
       var facilityHasStock = !(d && d.capabilities && d.capabilities.stock === false);
       if (d && d.stock && d.stock.length) { paintStock(d.stock); }
@@ -650,7 +808,7 @@
     } catch (e) {
       console.error('[facility-dashboard] load failed:', e);
       fdBlankFigures();
-      fdNote('Could not reach api/facility-dashboard.php — ' + String(e.message || e).replace(/</g, '&lt;'), true);
+      fdHelp(String(e.message || e));
       fdLoader(false);
     }
     loading = false;

@@ -1,44 +1,57 @@
 <?php
+require_once __DIR__ . '/../config/idle_timeout.php';   // 13 Nov 2026: sign out after 15 minutes without activity (all pages)
 /**
- * settings/admin_guard.php - the one Admin definition for the Settings module.
+ * settings/admin_guard.php
  *
- * Used by BOTH the Settings menu entry (reception/sections/sidebar.php, to
- * decide whether to print it) and every Settings page itself
- * (settings/index.php, settings/insurance-coverage.php, to refuse anyone
- * else), so the two can never disagree.
+ * Admin-only authorization for the settings/ module. Introduces NO new role
+ * system: "Admin" is exactly what the login already decides -
+ * authentificating.php copies users.post into $_SESSION['post'], and a user
+ * is an admin when that value is 'admin' (the same test pricingx.php's
+ * $isAdmin and usermanagerx.php already use). Refused users get the
+ * application's usual answer, a redirect to no.php ("Access denied").
  *
- * Admin = the login role authentificating.php stores in $_SESSION['post'],
- * the same value it tests to set $_SESSION['adm'] = 'admin'. 'post' is used
- * rather than 'adm' because login overwrites 'post' every time but never
- * clears 'adm' - a stale 'adm' would survive an admin re-logging in as a
- * cashier in the same session.
- *
- * Denials follow the existing pattern (e.g. tabs_phar.php): no session ->
- * login.php, logged in without the role -> no.php.
+ *   medisoft_is_admin()      - true/false only. No session_start, no output,
+ *                              no redirect: safe to call from inside an
+ *                              already-rendering page (reception's sidebar
+ *                              uses it to decide whether to print the
+ *                              Settings link at all).
+ *   medisoft_require_admin() - the server-side gate every settings/ page
+ *                              calls BEFORE producing any output. Hiding the
+ *                              menu link is only cosmetic; this is the
+ *                              actual protection against typing the URL.
  */
 
-if (session_status() !== PHP_SESSION_ACTIVE && !headers_sent()) {
-  session_start();
+require_once __DIR__ . '/../config/app_paths.php';
+
+function medisoft_is_admin()
+{
+    return !empty($_SESSION['valid_user'])
+        && (string) ($_SESSION['post'] ?? '') === 'admin';
 }
 
-if (!function_exists('medisoft_is_admin')) {
-  function medisoft_is_admin()
-  {
-    return !empty($_SESSION['valid_user']) && ($_SESSION['post'] ?? '') === 'admin';
-  }
-}
+function medisoft_require_admin()
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
 
-if (!function_exists('medisoft_require_admin')) {
-  /** $root: relative path from the calling page to the Medisoft root. */
-  function medisoft_require_admin($root = '../')
-  {
+    /* not logged in -> login page (same as every authenticated page) */
     if (empty($_SESSION['valid_user'])) {
-      header("Location: {$root}login.php");
-      exit;
+        header('Location: ' . app_href('login.php'));
+        exit;
     }
+
+    /* same 900s idle rule as reception/index.php and billing/ */
+    $idletime = 900;
+    if (isset($_SESSION['timeout']) && (time() - $_SESSION['timeout']) > $idletime) {
+        header('Location: ' . app_href('logout.php'));
+        exit;
+    }
+    $_SESSION['timeout'] = time();
+
+    /* logged in, but not an admin -> the app's normal "Access denied" page */
     if (!medisoft_is_admin()) {
-      header("Location: {$root}no.php");
-      exit;
+        header('Location: ' . app_href('no.php'));
+        exit;
     }
-  }
 }

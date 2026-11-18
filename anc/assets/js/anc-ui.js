@@ -10,7 +10,12 @@
    Safe to load on any page: it only touches selects inside .anc-card. */
 (function () {
     'use strict';
-    var MAX_OPTS = 4, MAX_LABEL = 16, POLL_MS = 1000;
+    /* A page may widen the one-click rule before this script loads, e.g. the maternity
+       shell sets window.ANC_UI = {maxOpts: 6, maxLabel: 60} so its 5-6 option / long-label
+       selects (mode of delivery, proteinuria, symptoms...) become buttons too. ANC keeps
+       the defaults. Labels longer than 16 chars render as wrapping chips (.anc-yn--wrap). */
+    var CFG = window.ANC_UI || {};
+    var MAX_OPTS = CFG.maxOpts || 4, MAX_LABEL = CFG.maxLabel || 16, POLL_MS = 1000, WRAP_AT = 16;
 
     function realOptions(sel) {
         var out = [];
@@ -25,9 +30,10 @@
         if (sel.multiple || sel.dataset.ancYn) return false;
         if (!sel.closest('.anc-card')) return false;
         var opts = realOptions(sel);
+        if (sel.dataset.ancForce) return opts.length >= 2;   /* a form may opt a longer list in (chips) */
         if (opts.length < 2 || opts.length > MAX_OPTS) return false;
         for (var i = 0; i < opts.length; i++) {
-            if ((opts[i].textContent || '').trim().length > MAX_LABEL) return false;
+            if ((opts[i].textContent || '').replace(/\s+/g, ' ').trim().length > MAX_LABEL) return false;
         }
         return true;
     }
@@ -35,18 +41,24 @@
         var opts = realOptions(sel);
         var seg = document.createElement('div');
         seg.className = 'anc-yn';
+        var txt = function (o) { return (o.textContent || '').replace(/\s+/g, ' ').trim(); };
+        if (opts.length > 6 || opts.some(function (o) { return txt(o).length > WRAP_AT; })) seg.classList.add('anc-yn--wrap');
         seg.setAttribute('role', 'group');
         opts.forEach(function (o) {
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'anc-yn-b';
             b.dataset.val = o.value;
-            b.textContent = (o.textContent || '').trim();
+            b.textContent = txt(o);
             b.addEventListener('click', function () {
                 if (sel.disabled) return;
                 sel.value = o.value;
                 sel.dispatchEvent(new Event('change', { bubbles: true }));
                 sel.dispatchEvent(new Event('input', { bubbles: true }));
+                /* Maternity's labour-guide forms autosave on BLUR, not change; the
+                   segmented control never blurs the (hidden) select, so fire it too.
+                   Guarded to .autosave selects so ANC (which saves on change) is untouched. */
+                if (sel.classList.contains('autosave')) sel.dispatchEvent(new Event('blur', { bubbles: true }));
                 sync(sel, seg);
             });
             seg.appendChild(b);
@@ -90,6 +102,7 @@
                 if (sel.disabled) return;
                 o.selected = !o.selected;
                 sel.dispatchEvent(new Event('change', { bubbles: true }));
+                if (sel.classList.contains('autosave')) sel.dispatchEvent(new Event('blur', { bubbles: true }));
                 syncMulti(sel, wrap);
             });
             wrap.appendChild(b);
@@ -398,7 +411,9 @@
         if (window.__ancToast) return; window.__ancToast = true;
         var host = document.createElement('div'); host.className = 'anc-toasts'; document.body.appendChild(host);
         var native = window.alert;
-        window.alert = function (msg) {
+        /* 7 Oct 2026 (code quality pass): the ANC scripts call ancToast() (anc.js) explicitly; it lands here.
+           window.alert stays overridden for host scripts that still alert(). */
+        window.ancToastShow = window.alert = function (msg) {
             try {
                 var text = String(msg == null ? '' : msg);
                 var bad = /error|fail|not saved|invalid|denied|cannot|unable|exception/i.test(text);

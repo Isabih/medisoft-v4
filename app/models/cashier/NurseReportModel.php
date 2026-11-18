@@ -452,6 +452,7 @@ final class NurseReportModel
             '13' => 'EMERGENCY',
             '14' => 'ECHOGRAPHY',
             '15' => 'PHYSIOTHERAPY',
+            '19' => 'ASRH',
             default => 'UNKNOWN',
         };
     }

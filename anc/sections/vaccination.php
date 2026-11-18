@@ -9,23 +9,17 @@ if (session_status() === PHP_SESSION_NONE) {
 $db = new Database();
 $pdo = $db->connect();
 ?>
-<link rel="stylesheet" href="../anc/assets/css/anc.css?v=2">
-<script src="../anc/assets/js/anc.js"></script>
 
 <div class="anc-guard-container"></div>
 <?php
 // Logged-in user ID
 $user_id = isset($_SESSION['user_id']) ? intval($_SESSION['user_id']) : 1;
 
-// Fetch practitioner details (fullname + post)
-$stmt = $pdo->prepare("SELECT fullname, post FROM users WHERE id = ?");
-$stmt->execute([$user_id]);
-$loggedUser = $stmt->fetch(PDO::FETCH_ASSOC);
-
-// Fetch Health Center (company) using PDO, not $db
-$add = $pdo->prepare("SELECT hc FROM address WHERE address_id = 1");
-$add->execute();
-$address = $add->fetch(PDO::FETCH_ASSOC);
+// the practitioner (fullname + post) and the facility name, printed into the form's defaults
+require_once __DIR__ . '/../../app/models/anc/AncFollowupViewModel.php';
+$ancView = new AncFollowupViewModel($pdo);
+$loggedUser = $ancView->practitioner($user_id);
+$address = $ancView->facility();
 ?>
 
 
@@ -138,138 +132,5 @@ $address = $add->fetch(PDO::FETCH_ASSOC);
 	</div>
 </div>
 
-<script>
-	$(function() {
-		ancGuardPatientDetails(() => {});
-		$('input[name=consultation_id]').val(ancGetConsultationId() || '');
-		ancBindForm('form-vax', 'anc_vaccinations');
-		loadVax();
-	});
-
-	function loadVax() {
-		ancList('anc_vaccinations', {
-			patient_id: ancGetPatientId()
-		}, function(err, rows) {
-			if (err) {
-				alert(err);
-				return;
-			}
-			renderVaxRows(rows);
-		});
-	}
-
-	function renderVaxRows(rows) {
-		const $tbody = $('#tbl-vax');
-		const $form = $('#form-vax');
-		const $showBtn = $('#btn-show-vax-form');
-
-		$tbody.empty();
-
-		// NO records → show form, hide button
-		if (!rows || !rows.length) {
-			$tbody.append('<tr><td colspan="9"><em>No records</em></td></tr>');
-			$form.show();
-			$showBtn.hide();
-			return;
-		}
-
-		// HAS records → hide form, show "Add Vaccination" button
-		$form.hide();
-		$showBtn.show();
-
-		rows.forEach((r, index) => {
-			const editBtn =
-				`<button class="btn btn-sm btn-outline-primary me-1" onclick="editVax(${r.anc_vaccination_id})">Edit</button>`;
-			const delBtn =
-				`<button class="btn btn-sm btn-outline-danger" onclick="deleteVax(${r.anc_vaccination_id})">Delete</button>`;
-			$tbody.append(`
-            <tr>
-                <td>${index + 1}</td>
-                <td>${r.taken_on || ''}</td>
-                <td>${r.vaccine || ''}</td>
-                <td>${r.dosage || ''}</td>
-                <td>${r.practitioner_name || ''}</td>
-                <td>${r.company || ''}</td>
-                <td class="text-end">${editBtn}${delBtn}</td>
-            </tr>
-        `);
-		});
-	}
-
-
-	function ancGet(resource, id, cb) {
-		$.ajax({
-			url: ANC_API_BASE,
-			type: 'GET',
-			data: {
-				action: 'get',
-				resource: resource,
-				id: id
-			},
-			dataType: 'json',
-			crossDomain: true,
-			timeout: 30000
-		}).done(function(resp) {
-			if (resp.status === 'success') {
-				cb(null, resp.data);
-			} else {
-				cb(resp.message || 'Error');
-			}
-		}).fail(function(xhr) {
-			console.error('ancGet failed:', xhr);
-			cb(xhr.responseText || 'Request failed');
-		});
-	}
-
-	function editVax(id) {
-		ancGet('anc_vaccinations', id, function(err, data) {
-			if (err) {
-				alert(err);
-				return;
-			}
-
-			$('#form-vax').show();
-			$('#btn-show-vax-form').hide();
-
-			$('input[name=anc_vaccination_id]').val(data.anc_vaccination_id);
-			$('input[name=taken_on]').val(data.taken_on);
-			$('select[name=vaccine]').val(data.vaccine);
-			$('select[name=dosage]').val(data.dosage);
-			$('input[name=practitioner]').val(data.practitioner);
-			$('input[name=practitioner_name]').val(data.practitioner_name);
-			$('input[name=company]').val(data.company);
-
-			$('#btn-submit').text('Update Vaccination');
-			$('#btn-cancel').show();
-		});
-	}
-
-
-	function deleteVax(id) {
-		if (confirm('Delete this vaccination record?')) {
-			ancDelete('anc_vaccinations', id, function(err) {
-				if (err) {
-					alert(err);
-					return;
-				}
-				loadVax();
-			});
-		}
-	}
-	$('#btn-show-vax-form').on('click', function() {
-		resetForm();
-		$('#form-vax').slideDown();
-		$(this).hide();
-	});
-
-	function resetForm() {
-		$('#form-vax')[0].reset();
-		$('input[name=anc_vaccination_id]').val('');
-		$('input[name=taken_on]').val('<?= date('Y-m-d') ?>');
-		$('input[name=practitioner]').val('<?= $loggedUser['post'] ?>');
-		$('input[name=practitioner_name]').val('<?= $loggedUser['fullname'] ?>');
-		$('input[name=company]').val('<?= $address['hc'] ?>');
-		$('#btn-submit').text('Add Vaccination');
-		$('#btn-cancel').hide();
-	}
-</script>
+<script>window.ANC_CTX = Object.assign(window.ANC_CTX || {}, { today: <?= json_encode(date('Y-m-d')) ?>, userPost: <?= json_encode((string) ($loggedUser['post'] ?? ''), JSON_UNESCAPED_UNICODE) ?>, userName: <?= json_encode((string) ($loggedUser['fullname'] ?? ''), JSON_UNESCAPED_UNICODE) ?>, facility: <?= json_encode((string) ($address['hc'] ?? ''), JSON_UNESCAPED_UNICODE) ?> });</script>
+<script src="../anc/assets/js/sections/vaccination.js?v=1"></script>

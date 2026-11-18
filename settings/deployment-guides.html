@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Prevention Modules - Master Deployment Guide (Medisoft Server)</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.55;}
+  .guide-hero{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#3b82f6 100%);color:#fff;padding:30px 40px;box-shadow:0 14px 30px rgba(29,78,216,.18);}
+  .guide-hero h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.02em;}
+  .guide-hero p{margin:6px 0 0;font-size:14px;opacity:.92;font-weight:600;}
+  .guide-hero .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;color:#fff;text-decoration:none;font-size:13px;font-weight:800;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;}
+  .guide-hero .back:hover{background:rgba(255,255,255,.28);}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 20px 60px;}
+  .card{background:#fff;border:1px solid #dbe7f5;border-radius:16px;padding:22px 26px;margin-bottom:18px;box-shadow:0 8px 22px rgba(15,23,42,.05);}
+  .card h2{margin:0 0 12px;font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#1d4ed8;border-bottom:1px solid #e2e8f0;padding-bottom:10px;}
+  .card h3{margin:18px 0 6px;font-size:14px;font-weight:800;color:#0f172a;}
+  .card p{margin:6px 0;font-size:13.5px;color:#334155;}
+  .card ul,.card ol{margin:8px 0 8px 20px;padding:0;font-size:13.5px;color:#334155;}
+  .card li{margin:4px 0;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0;}
+  th{background:#f8fafc;font-size:11px;font-weight:800;color:#475569;text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+  td{padding:8px 10px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:top;}
+  code{display:inline-block;padding:1px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;font-size:11.5px;font-weight:700;font-family:ui-monospace,Consolas,monospace;color:#0f172a;word-break:break-all;}
+  .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:10.5px;font-weight:800;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;white-space:nowrap;}
+  .chip.warn{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
+  .chip.new{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe;}
+  .chip.shared{background:#ecfdf5;color:#047857;border-color:#a7f3d0;}
+  .tip{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 14px;font-size:13px;color:#0c4a6e;margin:10px 0;}
+  .warnbox{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 14px;font-size:13px;color:#9a3412;margin:10px 0;}
+  .toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;}
+  .toc a{display:block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;color:#0f172a;text-decoration:none;}
+  .toc a:hover{border-color:#3b82f6;color:#1d4ed8;background:#eff6ff;}
+  .modgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:10px 0;}
+  .modcard{border:1px solid #dbe7f5;border-radius:12px;padding:14px 16px;background:#fbfdff;}
+  .modcard h4{margin:0 0 6px;font-size:14px;font-weight:900;color:#1e3a8a;}
+  .modcard p{margin:3px 0;font-size:12.5px;color:#475569;}
+  .modcard a{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:#1d4ed8;text-decoration:none;}
+  .modcard a:hover{text-decoration:underline;}
+  .stepnum{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:#1d4ed8;color:#fff;font-size:12px;font-weight:900;margin-right:6px;flex-shrink:0;}
+  .flowstep{display:flex;gap:10px;align-items:flex-start;margin:10px 0;}
+  .flowstep>div{flex:1;}
+  @media print{.guide-hero .back{display:none;}body{background:#fff;}.card{box-shadow:none;page-break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="guide-hero">
+  <a class="back" href="index.php">&larr; Back to Settings</a>
+  <h1>Prevention Modules - Master Deployment Guide</h1>
+  <p>Server-side deployment reference for the standalone Medisoft modules: <b>PrEP</b>, <b>HTS</b>, <b>PEP</b>, <b>Discordant Couples</b>, <b>KPOP</b> and <b>VMMC</b> &middot; all file locations, database objects and steps in one document</p>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>Contents</h2>
+    <div class="toc">
+      <a href="#overview">1. Module overview</a>
+      <a href="#matrix">2. Files to change - master matrix</a>
+      <a href="#permod">3. Per-module file inventory</a>
+      <a href="#shared">4. Shared dependencies</a>
+      <a href="#db">5. Database objects</a>
+      <a href="#order">6. Deployment order</a>
+      <a href="#checklist">7. Go-live checklist</a>
+      <a href="#rollback">8. Rollback</a>
+    </div>
+  </div>
+
+  <div class="card" id="overview">
+    <h2>1. Module overview</h2>
+    <p>All five prevention modules share the <b>same standalone architecture</b>: a self-contained folder under the Medisoft root (e.g. <code>C:\xampp\htdocs\medisoft\</code>) with its own HTML/CSS/JS front-end, a single-file PHP API, and module-owned MySQL tables in the shared Medisoft database. Client <i>registration</i> is shared (<code>patients</code>/<code>upid_patients</code>); visit data stays module-owned. None of them is part of the HIV Care React build.</p>
+    <div class="modgrid">
+      <div class="modcard">
+        <h4>PrEP Management</h4>
+        <p>Folder <code>prep/</code> &middot; Service <b>21</b> &middot; <code>prep-management</code></p>
+        <p>Deployment page: <code>settings/prep_deployment.php</code></p>
+        <a href="../prep/deployment-guide.html" target="_blank">Deployment guide &rarr;</a>
+        <a href="../prep/user-guide.html" target="_blank">User guide &rarr;</a>
+      </div>
+      <div class="modcard">
+        <h4>HIV Testing Services (HTS)</h4>
+        <p>Folder <code>hts/</code> &middot; Service <b>22</b> &middot; <code>hiv-testing</code></p>
+        <p>Deployment page: <code>settings/hts_deployment.php</code></p>
+        <a href="../hts/deployment-guide.html" target="_blank">Deployment guide &rarr;</a>
+        <a href="../hts/user-guide.html" target="_blank">User guide &rarr;</a>
+      </div>
+      <div class="modcard">
+        <h4>PEP Management</h4>
+        <p>Folder <code>pep/</code> &middot; Service <b>23</b> &middot; <code>pep-management</code></p>
+        <p>Deployment page: <code>settings/pep_deployment.php</code></p>
+        <a href="../pep/deployment-guide.html" target="_blank">Deployment guide &rarr;</a>
+        <a href="../pep/user-guide.html" target="_blank">User guide &rarr;</a>
+      </div>
+      <div class="modcard">
+        <h4>Discordant Couples</h4>
+        <p>Folder <code>disco/</code> &middot; Service <b>24</b> &middot; <code>discordant-management</code></p>
+        <p>Deployment page: <code>settings/disco_deployment.php</code></p>
+        <a href="../disco/deployment-guide.html" target="_blank">Deployment guide &rarr;</a>
+        <a href="../disco/user-guide.html" target="_blank">User guide &rarr;</a>
+      </div>
+      <div class="modcard">
+        <h4>Key Population (KPOP)</h4>
+        <p>Folder <code>kpop/</code> &middot; Service <b>25</b> &middot; <code>kpop-management</code></p>
+        <p>Deployment page: <code>settings/kpop_deployment.php</code></p>
+        <a href="../kpop/deployment-guide.html" target="_blank">Deployment guide &rarr;</a>
+        <a href="../kpop/user-guide.html" target="_blank">User guide &rarr;</a>
+      </div>
+      <div class="modcard">
+        <h4>VMMC</h4>
+        <p>Folder <code>vmmc/</code> &middot; Service <b>26</b> &middot; <code>vmmc-management</code></p>
+        <p>Deployment page: <code>settings/vmmc_deployment.php</code></p>
+        <a href="../vmmc/deployment-guide.html" target="_blank">Deployment guide &rarr;</a>
+        <a href="../vmmc/user-guide.html" target="_blank">User guide &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="matrix">
+    <h2>2. Files to change in Medisoft - master matrix</h2>
+    <p>Every path below is <b>relative to the Medisoft root</b> (e.g. <code>C:\xampp\htdocs\medisoft\</code>). <span class="chip new">NEW</span> = file must be added &middot; <span class="chip">EDIT</span> = existing file modified &middot; <span class="chip shared">SHARED</span> = must exist / stay current, serves all modules.</p>
+    <table>
+      <tr><th style="width:265px;">Location</th><th style="width:80px;">Action</th><th>What it does / what to change</th></tr>
+      <tr><td><code>applications1x.php</code></td><td><span class="chip">EDIT</span></td><td>Applications menu - add one service card per module pointing to <code>prep/</code>, <code>hts/</code>, <code>pep/</code>, <code>disco/</code>, <code>kpop/</code>, <code>vmmc/</code> <code>index.html</code>. <b>Already in place</b> - verify all 6 cards exist.</td></tr>
+      <tr><td><code>settings/index.php</code></td><td><span class="chip">EDIT</span></td><td>Settings home - deployment cards for each module (PrEP, HTS, PEP, Discordant Couples, KPOP, VMMC) + this guides card. <b>Already in place</b>.</td></tr>
+      <tr><td><code>settings/prep_deployment.php</code></td><td><span class="chip new">NEW</span></td><td>PrEP deployment page (file checks, service 21, <code>prep_*</code> tables).</td></tr>
+      <tr><td><code>settings/hts_deployment.php</code></td><td><span class="chip new">NEW</span></td><td>HTS deployment page (file checks, service 22, <code>hts_*</code> tables).</td></tr>
+      <tr><td><code>settings/pep_deployment.php</code></td><td><span class="chip new">NEW</span></td><td>PEP deployment page (file checks, service 23, <code>pep_*</code> tables).</td></tr>
+      <tr><td><code>settings/disco_deployment.php</code></td><td><span class="chip new">NEW</span></td><td>Discordant Couples deployment page (service 24, <code>disco_*</code> tables).</td></tr>
+      <tr><td><code>settings/kpop_deployment.php</code></td><td><span class="chip new">NEW</span></td><td>KPOP deployment page (service 25, <code>kpop_*</code> tables).</td></tr>
+      <tr><td><code>settings/vmmc_deployment.php</code></td><td><span class="chip new">NEW</span></td><td>VMMC deployment page (service 26, <code>vmmc_*</code> tables).</td></tr>
+      <tr><td><code>settings/deployment-guides.html</code></td><td><span class="chip new">NEW</span></td><td>This master guide.</td></tr>
+      <tr><td><code>hearts360/api/citizen-lookup.php</code></td><td><span class="chip shared">SHARED</span></td><td>NIDA/UPI registry lookup - must be the version with the hardened date-of-birth parser (explicit ISO / day-first / timestamp parsing; never emits 1970-01-01). One copy serves all modules via each API's proxy route.</td></tr>
+      <tr><td><code>hearts360/api/patients.php</code></td><td><span class="chip shared">SHARED</span></td><td>UPID/care-status lookup used by the same proxy routes.</td></tr>
+      <tr><td><code>laboratory/php/lab_panels.php</code></td><td><span class="chip shared">SHARED</span></td><td>Lab act catalogue - the module APIs <code>include</code> it for lab orders/results panels.</td></tr>
+      <tr><td><code>rhie-local/</code></td><td><span class="chip shared">SHARED</span></td><td>Rwanda HIE sync library (Patient / VISIT_ENCOUNTER / E_TRANSFER / ServiceRequest / Observation resources). Required when HIE sync is enabled; deploy the whole folder.</td></tr>
+      <tr><td><code>link.php</code>, <code>link2.php</code></td><td><span class="chip shared">SHARED</span></td><td>Medisoft root DB credentials - <b>read only</b>; each module's <code>includes/db.php</code> loads them. No edits.</td></tr>
+      <tr><td><code>hivcare/hivcare-frontend/src/*</code></td><td><span class="chip warn">DO NOT</span></td><td>These modules are <b>standalone</b> - do not re-add them to the HIV Care React sidebar, worklist, registers or <code>medisoftWorkflows.js</code>. PEP/Discordant/KPOP/VMMC were deliberately removed from HIV Care.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="permod">
+    <h2>3. Per-module file inventory</h2>
+    <p>Each module folder <code>&lt;mod&gt;/</code> (prep, hts, pep, disco, kpop, vmmc) must contain the same file set - copy the whole folder, do not cherry-pick:</p>
+    <table>
+      <tr><th style="width:290px;">Path</th><th>Role</th></tr>
+      <tr><td><code>&lt;mod&gt;/index.html</code></td><td>Module UI (all pages). Contains the <code>app.js?v=…</code> cache-buster - bump it after any JS update.</td></tr>
+      <tr><td><code>&lt;mod&gt;/api/index.php</code></td><td>Module API router (clients, records, settings, registers, lab proxy, HIE hooks). Self-creates the module tables if missing.</td></tr>
+      <tr><td><code>&lt;mod&gt;/includes/db.php</code></td><td>DB binding - loads <code>../../link.php</code>, exposes the module PDO + helpers.</td></tr>
+      <tr><td><code>&lt;mod&gt;/assets/js/app.js</code></td><td>All module logic (visit tabs, RBC algorithm, validation gates, HMIS report, autosave, history).</td></tr>
+      <tr><td><code>&lt;mod&gt;/assets/js/xlsx.full.min.js</code></td><td>SheetJS - Excel exports (bundled, offline-capable).</td></tr>
+      <tr><td><code>&lt;mod&gt;/assets/js/chart.umd.min.js</code></td><td>Chart.js - dashboard charts.</td></tr>
+      <tr><td><code>&lt;mod&gt;/assets/css/</code> (8 files)</td><td><code>base.css</code>, <code>components.css</code>, <code>layout.css</code>, <code>modals.css</code>, <code>pages.css</code>, <code>responsive.css</code>, <code>user-management.css</code>, <code>variables.css</code>.</td></tr>
+      <tr><td><code>&lt;mod&gt;/assets/images/medisoft.jfif</code></td><td>Sidebar logo.</td></tr>
+      <tr><td><code>&lt;mod&gt;/user-guide.html</code></td><td>End-user navigation guide (banner button).</td></tr>
+      <tr><td><code>&lt;mod&gt;/deployment-guide.html</code></td><td>Module-specific deployment guide (linked from its settings page).</td></tr>
+    </table>
+    <div class="tip">Extra prep-only files (<code>prep/PREP_MANAGEMENT_DOCUMENTATION.html</code>, <code>*.xlsx</code> source forms, <code>FUTURE_BACKEND_TASKS.md</code>, <code>PrEP condtions.txt</code>) are documentation - optional on the server.</div>
+  </div>
+
+  <div class="card" id="shared">
+    <h2>4. Shared dependencies the modules rely on</h2>
+    <table>
+      <tr><th style="width:250px;">Dependency</th><th>Used for</th></tr>
+      <tr><td><code>link.php</code> / <code>link2.php</code></td><td>DB credentials - loaded by every <code>&lt;mod&gt;/includes/db.php</code> and every <code>settings/&lt;mod&gt;_deployment.php</code>.</td></tr>
+      <tr><td><code>hearts360/api/*</code></td><td>NIDA/UPI citizen lookup proxied via <code>&lt;mod&gt;/api/index.php?route=upid-gen</code> - populates names, photo, sex, Year/Month/Day of birth.</td></tr>
+      <tr><td><code>laboratory/php/lab_panels.php</code></td><td>Lab act catalogue for the order-tests modal and lab results panels.</td></tr>
+      <tr><td><code>orders</code>, <code>lab_results</code>, <code>lab_visit_status</code></td><td>Lab orders, results, per-visit status (shared tables).</td></tr>
+      <tr><td><code>clientts</code></td><td>Reception worklist - clients routed to a service appear on its Worklist page.</td></tr>
+      <tr><td><code>rhie-local/</code></td><td>HIE outbound sync (FHIR-style resources) - HIV testing info synchronised to Rwanda HIE.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="db">
+    <h2>5. Database objects</h2>
+    <h3>Service registration (one row each in <code>services</code>)</h3>
+    <table>
+      <tr><th>id</th><th>service</th><th>Module</th><th>workflow_type</th></tr>
+      <tr><td>21</td><td>PrEP Management</td><td><code>prep/</code></td><td><code>prep-management</code></td></tr>
+      <tr><td>22</td><td>HIV Testing Services</td><td><code>hts/</code></td><td><code>hiv-testing</code></td></tr>
+      <tr><td>23</td><td>Post-Exposure Prophylaxis (PEP)</td><td><code>pep/</code></td><td><code>pep-management</code></td></tr>
+      <tr><td>24</td><td>Discordant Couples Management</td><td><code>disco/</code></td><td><code>discordant-management</code></td></tr>
+      <tr><td>25</td><td>Key Population (KPOP) Services</td><td><code>kpop/</code></td><td><code>kpop-management</code></td></tr>
+      <tr><td>26</td><td>Voluntary Medical Male Circumcision (VMMC)</td><td><code>vmmc/</code></td><td><code>vmmc-management</code></td></tr>
+    </table>
+    <h3>Tables created per module (<code>CREATE TABLE IF NOT EXISTS</code>)</h3>
+    <table>
+      <tr><th style="width:230px;">Table</th><th>Purpose</th></tr>
+      <tr><td><code>&lt;mod&gt;_settings</code></td><td>Module settings: working days, closures, option lists.</td></tr>
+      <tr><td><code>&lt;mod&gt;_clients</code></td><td>Client registry mirror (UPID/UIC + demographics).</td></tr>
+      <tr><td><code>&lt;mod&gt;_records</code></td><td>Visit records - <code>workflow_type</code>-tagged, JSON payload.</td></tr>
+      <tr><td><code>lab_visit_status</code></td><td>Shared lab status per client/date (created once, used by all).</td></tr>
+    </table>
+    <p class="tip">i.e. <code>prep_settings / prep_clients / prep_records</code>, <code>hts_*</code>, <code>pep_*</code>, <code>disco_*</code>, <code>kpop_*</code>, <code>vmmc_*</code>. The deployment pages create them; the module APIs also self-create on first run and migrate legacy <code>hivcare_workflow_records</code> rows (nothing is deleted).</p>
+  </div>
+
+  <div class="card" id="order">
+    <h2>6. Deployment order (all modules)</h2>
+    <div class="flowstep"><span class="stepnum">1</span><div><b>Shared layer first.</b> Confirm <code>link.php</code>/<code>link2.php</code>, <code>hearts360/api/citizen-lookup.php</code> (current version), <code>laboratory/php/lab_panels.php</code> and <code>rhie-local/</code> are deployed and working.</div></div>
+    <div class="flowstep"><span class="stepnum">2</span><div><b>Copy all six module folders</b> (<code>prep/</code>, <code>hts/</code>, <code>pep/</code>, <code>disco/</code>, <code>kpop/</code>, <code>vmmc/</code>) under the Medisoft root.</div></div>
+    <div class="flowstep"><span class="stepnum">3</span><div><b>Deploy the six settings pages</b> (<code>settings/*_deployment.php</code>) and confirm the cards in <code>settings/index.php</code> + service cards in <code>applications1x.php</code>.</div></div>
+    <div class="flowstep"><span class="stepnum">4</span><div><b>Per module</b>: open <code>settings/&lt;mod&gt;_deployment.php</code> &rarr; all file checks green &rarr; <b>Register service</b> &rarr; <b>Create missing tables</b> &rarr; banner shows "Ready".</div></div>
+    <div class="flowstep"><span class="stepnum">5</span><div><b>Smoke test each module</b>: reception routes a client &rarr; Worklist &rarr; open visit &rarr; save &rarr; Register row + next appointment visible &rarr; HMIS report runs + Excel export works.</div></div>
+  </div>
+
+  <div class="card" id="checklist">
+    <h2>7. Go-live checklist (repeat per module)</h2>
+    <table>
+      <tr><th style="width:30px;"></th><th>Check</th></tr>
+      <tr><td>&#9744;</td><td><code>&lt;mod&gt;/index.html</code> loads; sidebar = Dashboard / Worklist / Clients / Visit / Appointments / Lab Report / Reports / Admin.</td></tr>
+      <tr><td>&#9744;</td><td>Deployment page banner = "Ready"; service id registered in <code>services</code>.</td></tr>
+      <tr><td>&#9744;</td><td>NIDA lookup fills names/photo/sex/Year-Month-Day of birth; no 1970 dates.</td></tr>
+      <tr><td>&#9744;</td><td>Saved visit persists (auto-save pill), appears in Register + History modal.</td></tr>
+      <tr><td>&#9744;</td><td>MoH/RBC validation gates fire (e.g. PEP &gt;72h block, discordant PrEP rule, KPOP linkage rule, VMMC 10-49y/contraindication/positive-baseline blocks, HTS T1&rarr;T2&rarr;T3 chain).</td></tr>
+      <tr><td>&#9744;</td><td>HMIS report filters by month/quarter/custom range and exports to Excel.</td></tr>
+      <tr><td>&#9744;</td><td>User guide + Deployment guide buttons open their pages.</td></tr>
+      <tr><td>&#9744;</td><td>(If enabled) HIE sync dispatches FHIR-style resources - check <code>rhie-local</code> logs.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="rollback">
+    <h2>8. Rollback</h2>
+    <ol>
+      <li>Remove the module's card from <code>applications1x.php</code> (module disappears from the menu - data untouched).</li>
+      <li>Optional full removal: <code>DELETE FROM services WHERE id=&lt;svc&gt;</code>, drop <code>&lt;mod&gt;_settings/_clients/_records</code> (<b>data loss</b> - export the register first), delete <code>&lt;mod&gt;/</code> and <code>settings/&lt;mod&gt;_deployment.php</code>.</li>
+      <li>Shared files (<code>hearts360/</code>, <code>laboratory/</code>, <code>rhie-local/</code>) are used by other modules - do not remove them when rolling back a single module.</li>
+    </ol>
+    <div class="warnbox"><b>Never delete <code>hivcare_workflow_records</code></b> - legacy rows were migrated into each <code>&lt;mod&gt;_records</code> table but the source table may still be read by HIV Care.</div>
+  </div>
+
+</div>
+</body>
+</html>

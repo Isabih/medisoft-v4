@@ -94,6 +94,7 @@ margin-top:0;
             </button>
             <div class="collapse navbar-collapse" id="navbarCollapse">
                 <ul class="navbar-nav ml-auto">
+                  <li class="nav-item ml-auto d-flex align-items-center"><span data-ms-lang-slot></span></li>
                     <li class="nav-item ml-auto">
                         <?php
                         if ($_SESSION['post'] != 'nurse' && $_SESSION['post'] != 'pharmacist' && $_SESSION['post'] != 'laboratin'  && $_SESSION['post'] != 'babyl') {

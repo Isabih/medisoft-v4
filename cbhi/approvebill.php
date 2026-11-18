@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/app_paths.php';
 session_start();
 require_once __DIR__ . '/cbhi_role_guard.php';
 cbhi_require_access();
@@ -1490,7 +1491,7 @@ if (isset($_POST['verify_claim'])) {
             const modalContent = document.getElementById('musaModalContent');
             
             modal.style.display = 'flex';
-            modalContent.innerHTML = '<iframe src="<?= htmlspecialchars(cbhi_app_root_url(), ENT_QUOTES) ?>/app/views/forms/form_copy_nurse.php?client_id=' + clientId + '&date=' + visitDate + '&service=1" style="width: 100%; height: 80vh; border: none;"></iframe>';
+            modalContent.innerHTML = '<iframe src="<?= app_href('app/views/forms/form_copy_nurse.php') ?>?client_id=' + clientId + '&date=' + visitDate + '&service=1" style="width: 100%; height: 80vh; border: none;"></iframe>';
         }
         
         function closeMusaModal() {

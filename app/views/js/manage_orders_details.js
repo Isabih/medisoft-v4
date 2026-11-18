@@ -98,7 +98,7 @@ async function fetchOrders(code, date, insu, cat) {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
       if (printBtn) printBtn.style.display = "none";
       if (payerBtn) payerBtn.style.display = "inline-block";
-    } else if ((totalAmount > 0 && insu === "PRIVE") || insu === "GBV") {
+    } else if (totalAmount > 0 && insu === "PRIVE") {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
       if (printBtn) printBtn.style.display = "none";
       if (payerBtn) payerBtn.style.display = "inline-block";
@@ -172,6 +172,11 @@ $(document).ready(function () {
         const totalNotInsured = parseFloat(data.total_not_insured) || 0;
         const totalAmbulance = parseFloat(data.total_ambulance) || 0;
         const percentage = parseFloat(data.percentage) || 0;
+        // MUSA Percentage mode (Settings > Insurance Billing), decided by
+        // make_tot_invoice.php: there total_insured is the patient's share and
+        // total_insured_gross the full price of the insured lines.
+        const musaPercentageMode = data.musa_percentage_mode === true;
+        const totalInsuredGross = parseFloat(data.total_insured_gross) || 0;
         // if (1 === 1) {
         // const tm = parseFloat(data.total_to_be_paid) || 0;
         // } else {
@@ -179,24 +184,23 @@ $(document).ready(function () {
         // }
         setText("not_insured", totalNotInsured.toFixed(2));
         setText("ambulance", totalAmbulance.toFixed(2));
-        if (insurance === "MUSA" && percentage === 1) {
-          const tot = totalInsured / 0.1;
-          setText("total_insured", tot.toFixed(2));
+        if (musaPercentageMode) {
+          setText("total_insured", totalInsuredGross.toFixed(2));
         } else {
           setText("total_insured", totalInsured.toFixed(2));
         }
 
-        if (insurance === "PRIVE" || insurance === "GBV") {
+        if (insurance === "PRIVE") {
           const insuredSum = totalInsured + totalAmbulance + totalNotInsured;
           setText("insured", insuredSum.toFixed(2));
         } else {
           setText("insured", totalInsured.toFixed(2));
         }
 
-        if (insurance === "PRIVE" || insurance === "GBV") {
+        if (insurance === "PRIVE") {
           const tmSum = totalInsured + totalAmbulance + totalNotInsured;
           setText("tm", tmSum.toFixed(2));
-        } else if (insurance === "MUSA" && percentage === 1) {
+        } else if (musaPercentageMode) {
           setText("tm", totalInsured.toFixed(2));
         } else {
           setText("tm", tm.toFixed(2));
@@ -205,11 +209,12 @@ $(document).ready(function () {
         const insuredAmbulance = totalInsured + totalAmbulance;
         setText("insured_ambulance", insuredAmbulance.toFixed(2));
 
-        if (insurance === "PRIVE" || insurance === "GBV") {
+        if (insurance === "PRIVE") {
           const assurance = totalInsured + totalAmbulance + totalNotInsured;
           setText("assurance", assurance.toFixed(2));
-        } else if (insurance === "MUSA" && percentage === 1) {
-          const assurance = totalInsured * 9;
+        } else if (musaPercentageMode) {
+          // insurer's part = full price - patient's share
+          const assurance = totalInsuredGross - totalInsured;
 
           setText("assurance", assurance.toFixed(2));
         } else {
@@ -218,10 +223,10 @@ $(document).ready(function () {
         }
 
         // const toBePaid = insurance === "PRIVE" ? totalInsured + totalNotInsured + totalAmbulance : totalNotInsured + tm + totalAmbulance;
-        if (insurance === "PRIVE" || insurance === "GBV") {
+        if (insurance === "PRIVE") {
           toBePaid = totalInsured + totalNotInsured + totalAmbulance;
         } else if (insurance === "MUSA") {
-          if (percentage === 1) {
+          if (musaPercentageMode) {
             toBePaid = totalNotInsured + totalAmbulance + totalInsured;
           } else {
             toBePaid =

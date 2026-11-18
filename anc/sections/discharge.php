@@ -1,6 +1,4 @@
 <?php require_once __DIR__ . '/_common.php'; ?>
-<link rel="stylesheet" href="../anc/assets/css/anc.css?v=2">
-<script src="../anc/assets/js/anc.js"></script>
 
 <div class="anc-guard-container"></div>
 
@@ -31,17 +29,4 @@
   </div>
 </div>
 
-<script>
-$(function(){
-  ancGuardPatientDetails(()=>{});
-  ancBindForm('form-discharge','anc_discharge');
-  
-  // After successful discharge save, reload to apply disabled state
-  $('#form-discharge').on('submit', function(e){
-    const originalHandler = $(this).data('submit-handler');
-    setTimeout(function(){
-      location.reload();
-    }, 1500);
-  });
-});
-</script>
+<script src="../anc/assets/js/sections/discharge.js?v=1"></script>

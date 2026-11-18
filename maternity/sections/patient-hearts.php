@@ -116,6 +116,7 @@ if ($code):
         <button type="button" class="hz-btn hz-btn-ghost" onclick="openPopup()"><i class="fas fa-history"></i> Patient History (RHIE)</button>
       </div>
     </div>
+    <?php require __DIR__ . "/../../care/sections/citizen-photo.php"; ?>
     <div class="hz-patient-strip">
       <div class="hz-kv"><div class="hz-k">Age</div><div class="hz-v"><?= $hz_age ?></div></div>
       <div class="hz-kv"><div class="hz-k">Sex</div><div class="hz-v"><?= $gender ?></div></div>

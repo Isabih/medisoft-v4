@@ -2,7 +2,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/admin_guard.php';
-medisoft_require_admin('../');
+medisoft_require_admin();
+
+require_once __DIR__ . '/../link2.php';
 
 require_once __DIR__ . '/../app/logics/LocalIremboSettings.php';
 require_once __DIR__ . '/../app/logics/MedisoftFacilityPaymentConfig.php';
@@ -54,16 +56,24 @@ try {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <?php require __DIR__ . '/sections/head.php'; ?>
-    <link rel="stylesheet" href="css/irembo-payment.css?v=20261101-3">
+    <meta charset="utf-8">
+    <base href="<?= htmlspecialchars(app_href()) ?>">
+    <title>IremboPay &middot; Medisoft Settings</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="care/css/hearts.css">
+    <link rel="stylesheet" href="settings/css/settings.css?v=<?= @filemtime(__DIR__ . '/css/settings.css') ?: '1' ?>">
+    <link rel="stylesheet" href="settings/css/irembo-payment.css?v=20261101-3">
 </head>
 <body class="hz-body">
 <div class="hz-app">
 
-    <?php require __DIR__ . '/sections/sidebar.php'; ?>
+    <?php require __DIR__ . '/layout/sidebar.php'; ?>
 
     <div class="hz-main">
-        <?php require __DIR__ . '/sections/topbar.php'; ?>
+        <?php require __DIR__ . '/layout/topbar.php'; ?>
 
         <main class="hz-content">
             <div class="hz-irembo-page">
@@ -108,7 +118,7 @@ try {
     </div>
 
     <form method="post"
-      action="api/irembo-mode.php"
+      action="settings/api/irembo-mode.php"
       id="iremboModeSwitchForm">
 
     <input type="hidden"
@@ -326,7 +336,7 @@ try {
         </button>
     </div>
 
-    <form action="api/irembo-settings.php"
+    <form action="settings/api/irembo-settings.php"
           method="post"
           autocomplete="off">
 

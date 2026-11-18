@@ -347,3 +347,19 @@ function ms_vitals_status(): array
     } catch (Throwable $e) { $out['error'] = $e->getMessage(); }
     return $out;
 }
+
+/* ---------------------------------------------------------------------------
+ * 2026-09-30: the register-source helpers that lived here moved to
+ * includes/cohort_rules.php (one rule set for every screen). These wrappers keep
+ * the old names working.
+ * ------------------------------------------------------------------------- */
+function ncd_module_last_visit_sql(): string
+{
+    return "SELECT pid AS medisoft_patient_id, last_contact AS last_module_visit FROM (" . ncd_last_contact_sql() . ") mlv0";
+}
+function ncd_last_visit_expr(string $hostDateExpr, string $moduleAlias = 'mlv'): string
+{
+    /* the module-side table now already contains the host check-ins, so the later of the two is itself */
+    $h = "(CASE WHEN DATE($hostDateExpr) <= CURDATE() THEN DATE($hostDateExpr) END)"; $m = "$moduleAlias.last_module_visit";
+    return "CASE WHEN $m IS NULL THEN $h WHEN $h IS NULL THEN $m WHEN $m > $h THEN $m ELSE $h END";
+}

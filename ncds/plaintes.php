@@ -29,15 +29,12 @@ if (empty($client_id) || empty($service)) {
           </div>';
 }
 
-// curl_init() needs a full URL (protocol + host), not a bare path, so this
-// builds one from the request instead of a hardcoded install path.
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
-$API = "{$isHttps}://{$host}{$appRoot}/app/api/plaintes/plaintes_api.php";
+// $API = "/hie/rhie-medisoft/app/api/plaintes/plaintes_api.php";
+require_once __DIR__ . '/../config/app_paths.php';
+$API = app_href('app/api/plaintes/plaintes_api.php');
 
 /* ---- Load initial saved items with CURL ---- */
-$initial_url = $API . "?mode=initial&client_id={$client_id}&date={$date}";
+$initial_url = app_local_url('app/api/plaintes/plaintes_api.php') . "?mode=initial&client_id={$client_id}&date={$date}";
 
 $ch = curl_init($initial_url);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

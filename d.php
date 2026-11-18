@@ -492,6 +492,10 @@
 			$reste = $amount - $dispo;
 			$pdate = mysqli_real_escape_string($link, $_POST['pdate']);
 			$date = mysqli_real_escape_string($link, $_POST['date']);
+			require_once __DIR__ . '/php/order_date_guard.php';
+			if (!ms_order_date_ok($date)) {
+				die('Invalid date: ' . htmlspecialchars($date) . '. Use a real date from 2000 up to today.');
+			}
 			$user = mysqli_real_escape_string($link, $_SESSION['name']);
 			$period = date("F-Y", strtotime($date));
 

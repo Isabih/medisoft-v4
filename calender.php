@@ -4,7 +4,7 @@ $year = 2025;
 
 function getAppointmentsByYear($client_id, $year)
 {
-  require_once '../link2.php'; // adjust path if needed
+  require_once __DIR__ . '/link2.php'; // adjust path if needed
   $database = new Database();
   $conn = $database->connect();
 

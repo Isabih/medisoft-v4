@@ -1,33 +1,11 @@
 <?php
 // Diagnosis report API. Read-only counts from diag_client for chosen diagnoses or an HMIS indicator.
 
-header('Content-Type: application/json');
-session_start();
-if (empty($_SESSION['valid_user'])) {
-    http_response_code(401);
-    echo json_encode(['status' => 'error', 'code' => 'auth', 'message' => 'Not logged in']);
-    exit;
-}
-require_once __DIR__ . '/../../link.php';   // supplies $dbh (PDO); never hardcode the database
+require_once __DIR__ . '/lib/bootstrap.php';   // guard, $dbh, hz_fail() and hz_dob_expr() (lib/)
 
 $action = isset($_GET['action']) ? trim((string) $_GET['action']) : 'counts';
 
-function hz_fail($msg, $code = 400)
-{
-    http_response_code($code);
-    echo json_encode(['status' => 'error', 'message' => $msg]);
-    exit;
-}
 
-function hz_dob_expr($col)
-{
-    return "(CASE
-        WHEN NULLIF(TRIM($col), '') IS NULL THEN NULL
-        WHEN TRIM($col) REGEXP '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$' THEN STR_TO_DATE(TRIM($col), '%Y-%m-%d')
-        WHEN TRIM($col) REGEXP '^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}$' THEN STR_TO_DATE(TRIM($col), '%d-%m-%Y')
-        ELSE NULL
-    END)";
-}
 
 function hz_indicator_model($dbh)
 {

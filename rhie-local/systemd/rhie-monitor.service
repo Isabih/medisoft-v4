@@ -1,6 +1,6 @@
 [Unit]
 Description=RHIE Monitor Service — queue, failures, retries, and alerts
-Documentation=file:///opt/lampp/htdocs/hie/medisoft/rhie-local/docs/SYSTEMD_SERVICES.md
+Documentation=file:///opt/lampp/htdocs/medisoft/rhie-local/docs/SYSTEMD_SERVICES.md
 After=rhie-sync.service rhie-health.service
 Wants=rhie-health.service
 
@@ -8,17 +8,17 @@ Wants=rhie-health.service
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/opt/lampp/htdocs/hie/medisoft
+WorkingDirectory=/opt/lampp/htdocs/medisoft
 EnvironmentFile=-/etc/rhie/rhie.env
-ExecStart=/usr/bin/php /opt/lampp/htdocs/hie/medisoft/rhie-local/workers/monitor_daemon.php
+ExecStart=/usr/bin/php /opt/lampp/htdocs/medisoft/rhie-local/workers/monitor_daemon.php
 ExecStop=/bin/kill -TERM $MAINPID
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=always
 RestartSec=20
 TimeoutStopSec=20
 
-StandardOutput=append:/opt/lampp/htdocs/hie/medisoft/rhie-local/logs/monitor.log
-StandardError=append:/opt/lampp/htdocs/hie/medisoft/rhie-local/logs/errors.log
+StandardOutput=append:/opt/lampp/htdocs/medisoft/rhie-local/logs/monitor.log
+StandardError=append:/opt/lampp/htdocs/medisoft/rhie-local/logs/errors.log
 
 NoNewPrivileges=true
 

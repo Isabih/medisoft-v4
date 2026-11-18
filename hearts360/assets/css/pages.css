@@ -2309,3 +2309,7 @@
 #page-patients table .name { font-size: 13px; line-height: 1.2; }
 #page-patients table .id { font-size: 11px; }
 
+
+/* 16 Nov 2026: smaller text on the NCD Worklist page: the whole page body (headings, tiles, tabs, table, side panels) at 88%, the
+   sidebar and the top bar stay as they were. Remove this rule to go back. */
+#page-worklist { zoom: .88; }

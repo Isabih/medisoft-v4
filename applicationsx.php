@@ -37,6 +37,9 @@ session_start();
 <body class="hzl-body">
 <?php
 include(__DIR__ . '/lib/library.php');
+require_once __DIR__ . '/settings/admin_guard.php'; // medisoft_is_admin(): gates the Medisoft Admin tile
+require_once __DIR__ . '/lib/services_names.php';
+medisoft_sync_service_names();   // INTER-TRANSFER -> DOCTORS&SPECIALIST, OPHTALMOLOGY -> EYE CARE, each time this page opens
 
 $hzx_post = isset($_SESSION['post']) ? $_SESSION['post'] : '';
 
@@ -55,11 +58,12 @@ function hzx_icon(string $title): string
         'LABORATORY'     => 'M8.1 2.6v5.1L4 15.1A1.6 1.6 0 0 0 5.4 17.5h9.2a1.6 1.6 0 0 0 1.4-2.4L11.9 7.7V2.6M6.9 2.6h6.2M6.2 12.3h7.6',
         'PHARMACY'       => 'M4.4 9.2 9.2 4.4a3.4 3.4 0 0 1 4.8 4.8l-4.8 4.8a3.4 3.4 0 0 1-4.8-4.8M6.8 6.8l4.8 4.8',
         'CONSUMABLES'    => 'M2.8 6.6 10 3.2l7.2 3.4-7.2 3.4ZM2.8 6.6v6.8L10 16.8l7.2-3.4V6.6M10 10v6.8',
-        'HISTORIQUE'     => 'M3.4 10a6.6 6.6 0 1 0 1.9-4.6M3.2 3.6v3.2h3.2M10 6.4V10l2.6 1.6',
+        'CLIENT DIRECTORY' => 'M5 2.8h10.2v14.4H5ZM3.4 6h3M3.4 10h3M3.4 14h3M10.2 6.4a2 2 0 1 0 0 4 2 2 0 0 0 0-4M7.4 14.2a2.8 2.8 0 0 1 5.6 0',   // address book
         'CASHIER'        => 'M2.6 5.8h14.8v8.4H2.6ZM10 7.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4M5.4 8.2v.01M14.6 11.8v.01',
         'INVOICES'       => 'M4.6 2.8h7l4 4v10.4H4.6ZM11.4 2.8v4.2h4.2M7.2 10.4h5.6M7.2 13.2h5.6',
         'PRICING'        => 'M10.6 2.8H17v6.4l-7.6 7.6a1.4 1.4 0 0 1-2 0l-4.4-4.4a1.4 1.4 0 0 1 0-2ZM13.8 6.2v.01',
         'REPORTS'        => 'M3.4 16.6V9.4M8.4 16.6V4.2M13.4 16.6v-8M2.6 16.6h14.8',
+        'ADMINISTRATIVE FILES' => 'M4.6 2.8h7l4 4v10.4H4.6ZM11.4 2.8v4.2h4.2M7.2 10.4h5.6M7.2 13.2h5.6',
         'DATA MANAGER'   => 'M10 2.8c3.4 0 6.2 1 6.2 2.2S13.4 7.2 10 7.2 3.8 6.2 3.8 5s2.8-2.2 6.2-2.2M3.8 5v10c0 1.2 2.8 2.2 6.2 2.2s6.2-1 6.2-2.2V5M3.8 10c0 1.2 2.8 2.2 6.2 2.2s6.2-1 6.2-2.2',
         'USERS'          => 'M7.4 3.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8M2.6 16.4v-2A3.6 3.6 0 0 1 6.2 11h2.4a3.6 3.6 0 0 1 3.6 3.4v2M13.6 4a2.4 2.4 0 0 1 0 4.6M17.4 16.4v-2a3.6 3.6 0 0 0-2.8-3.3',
         'Medisoft Admin' => 'M10 7.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2M10 2.4l1 1.9 2.1-.4.5 2.1 2 .7-.8 2 1.4 1.6-1.4 1.6.8 2-2 .7-.5 2.1-2.1-.4-1 1.9-1-1.9-2.1.4-.5-2.1-2-.7.8-2L2.8 10l1.4-1.6-.8-2 2-.7.5-2.1 2.1.4Z',
@@ -76,6 +80,7 @@ function hzx_description(string $title): string
 {
     $descriptions = [
         'REPORTS'        => 'Generate and view system reports',
+        'ADMINISTRATIVE FILES' => 'Letters, forms and shared admin documents',
         'PRICING'        => 'Manage pricing and tariffs',
         'PHARMACY'       => 'Pharmacy management system',
         'POINTAGE'       => 'Time tracking and attendance',
@@ -84,7 +89,7 @@ function hzx_description(string $title): string
         'INVOICES'       => 'Invoice generation and tracking',
         'DATA MANAGER'   => 'Data management dashboard',
         'LABORATORY'     => 'Lab tests and results',
-        'HISTORIQUE'     => 'Patient history and records',
+        'CLIENT DIRECTORY' => 'Find any client, see what was billed',
         'VERIFICATION'   => 'System verification tools',
         'USERS'          => 'User management system',
         'CONSUMABLES'    => 'Inventory and consumables',
@@ -106,16 +111,18 @@ function hzx_color(string $title): string
         'LABORATORY'     => '#0F766E', // teal
         'PHARMACY'       => '#6D28D9', // violet
         'CONSUMABLES'    => '#C2410C', // orange
-        'HISTORIQUE'     => '#0E7490', // cyan
+        'CLIENT DIRECTORY'     => '#0E7490', // cyan
         'CASHIER'        => '#047857', // emerald
         'INVOICES'       => '#0369A1', // sky
         'PRICING'        => '#B45309', // bronze
         'REPORTS'        => '#4338CA', // indigo
+        'ADMINISTRATIVE FILES' => '#7C3AED', // purple
         'DATA MANAGER'   => '#0891B2', // cyan-blue
         'USERS'          => '#BE185D', // rose
         'Medisoft Admin' => '#334155', // slate
         'VERIFICATION'   => '#15803D', // green
         'POINTAGE'       => '#9333EA', // purple
+        'NCD CLINIC'     => '#B91C1C', // red - HEARTS360 hypertension & diabetes module
     ];
     return $colors[$title] ?? '#2C7BE5';
 }
@@ -142,9 +149,9 @@ function hzx_group(string $title): string
 {
     static $groups = [
         'CONSULTATION' => 'care', 'LABORATORY' => 'care', 'PHARMACY' => 'care',
-        'CONSUMABLES'  => 'care', 'HISTORIQUE' => 'care',
+        'CONSUMABLES'  => 'care', 'CLIENT DIRECTORY' => 'care', 'NCD CLINIC' => 'care',
         'CASHIER' => 'money', 'INVOICES' => 'money', 'PRICING' => 'money',
-        'REPORTS' => 'admin', 'DATA MANAGER' => 'admin', 'USERS' => 'admin',
+        'REPORTS' => 'admin', 'ADMINISTRATIVE FILES' => 'admin', 'DATA MANAGER' => 'admin', 'USERS' => 'admin',
         'Medisoft Admin' => 'admin', 'VERIFICATION' => 'admin', 'POINTAGE' => 'admin',
     ];
     return $groups[$title] ?? 'admin';
@@ -193,6 +200,7 @@ const HZX_PHARMACY_WAYS_IN = [
  */
 if ($hzx_post == 'nurse' || $hzx_post == 'pharmacist' || $hzx_post == 'midwife' || $hzx_post == 'doctor' || $hzx_post == 'dentist') {
     hzx_card('REPORTS',        'applications-fichex.php');
+    hzx_card('ADMINISTRATIVE FILES', 'adminfiles/index.php');
     hzx_card('PRICING',        'pricingx.php');
     hzx_card('PHARMACY',       'applications0x.php', '', HZX_PHARMACY_WAYS_IN);
     hzx_card('POINTAGE',       'pharmacy/dispense/index.php');   // new dispensing screen (old one: pharmacy/pointage.php)
@@ -204,8 +212,9 @@ if ($hzx_post == 'nurse' || $hzx_post == 'pharmacist' || $hzx_post == 'midwife' 
     hzx_card('PHARMACY',       'applications0x.php', '', HZX_PHARMACY_WAYS_IN);
     hzx_card('LABORATORY',     'laboratory/laboratory.php');
     hzx_card('PRICING',        'pricingx.php');
-    hzx_card('HISTORIQUE',     'clientsx.php');
+    hzx_card('CLIENT DIRECTORY',     'clientsx.php');
     hzx_card('REPORTS',        'applications-fichex.php');
+    hzx_card('ADMINISTRATIVE FILES', 'adminfiles/index.php');
     hzx_card('VERIFICATION',   'accessx.php');
     hzx_card('USERS',          'usercontrolx.php');
     hzx_card('CONSUMABLES',    'consum-recx.php');
@@ -216,9 +225,10 @@ if ($hzx_post == 'nurse' || $hzx_post == 'pharmacist' || $hzx_post == 'midwife' 
     hzx_card('PHARMACY',       'applications0x.php', '', HZX_PHARMACY_WAYS_IN);
     hzx_card('LABORATORY',     'laboratory/laboratory.php');
     hzx_card('PRICING',        'pricingx.php');
-    hzx_card('HISTORIQUE',     'clientsx.php');
+    hzx_card('CLIENT DIRECTORY',     'clientsx.php');
     hzx_card('REPORTS',        'applications-fichex.php');
-    hzx_card('Medisoft Admin', 'settings/dashboard.php');
+    hzx_card('ADMINISTRATIVE FILES', 'adminfiles/index.php');
+    if (medisoft_is_admin()) { hzx_card('Medisoft Admin', 'settings/index.php'); } // Settings: admin only (server-side check, settings/admin_guard.php)
     hzx_card('USERS',          'usercontrolx.php');
     hzx_card('CONSUMABLES',    'consum-recx.php');
     hzx_card('CONSULTATION',   'applications1x.php');
@@ -229,8 +239,9 @@ if ($hzx_post == 'nurse' || $hzx_post == 'pharmacist' || $hzx_post == 'midwife' 
     hzx_card('PHARMACY',       'applications0x.php', '', HZX_PHARMACY_WAYS_IN);
     hzx_card('LABORATORY',     'laboratory/laboratory.php');
     hzx_card('PRICING',        'pricingx.php');
-    hzx_card('HISTORIQUE',     'clientsx.php');
+    hzx_card('CLIENT DIRECTORY',     'clientsx.php');
     hzx_card('REPORTS',        'applications-fichex.php');
+    hzx_card('ADMINISTRATIVE FILES', 'adminfiles/index.php');
     hzx_card('USERS',          'usercontrolx.php');
     hzx_card('CONSUMABLES',    'consum-recx.php');
     hzx_card('CONSULTATION',   'applications1x.php');

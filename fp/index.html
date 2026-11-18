@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="medisoft-app" content="live"/>
 <title>Medisoft - Family Planning Module</title>
 <!-- The Medisoft mark, shared with the rest of the suite rather than copied
      into this module: hie/medisoft/img/icon.jpg. It replaces `data:,` - an
@@ -12,12 +13,13 @@
 <link href="../img/icon.jpg" rel="icon" type="image/jpeg"/>
 <link href="assets/css/variables.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/base.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/layout.css?v=20260907i" rel="stylesheet"/>
-<link href="assets/css/components.css?v=20260913b" rel="stylesheet"/>
-<link href="assets/css/pages.css?v=20260914e" rel="stylesheet"/>
+<link href="assets/css/layout.css?v=20261106b" rel="stylesheet"/>
+<link href="assets/css/components.css?v=20261106a" rel="stylesheet"/>
+<link href="assets/css/pages.css?v=20261116f" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/vitals-trends.css?v=20260915c" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260907i" rel="stylesheet"/>
+<link href="assets/css/registry.css?v=20261020b" rel="stylesheet"/>
 </head>
 <body>
 <!-- ===== Topbar ===== -->
@@ -30,6 +32,8 @@
 <div class="crumbs">Family Planning Module  ›  <strong id="crumb-page">Worklist</strong></div>
 <span class="brand-kicker">FP</span>
 <div class="spacer"></div>
+<a class="nav-btn" href="../homex.php" title="Reception"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10v9.5h13V10"></path><path d="M10 19.5v-5h4v5"></path></svg></a>
+<a class="nav-btn" href="../applications1x.php" title="Clinical Services"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1"></rect><path d="M13.5 13.5h3v3h-3zM18.5 13.5h2M13.5 18.5h2M18.5 18.5v2"></path></svg></a>
 <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
 <button data-lang="en" type="button" class="active">EN</button>
 <button data-lang="fr" type="button">FR</button>
@@ -58,6 +62,14 @@
 <div class="nav-item" data-page="FpList">
 <span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path><circle cx="2.5" cy="6" r="0.6"></circle><circle cx="2.5" cy="12" r="0.6"></circle><circle cx="2.5" cy="18" r="0.6"></circle></svg></span>
       FP List
+    </div>
+<div class="nav-item" data-page="FpNoId">
+<span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h10"></path><circle cx="19" cy="18" r="2.2"></circle></svg></span>
+      FP List (No ID)
+    </div>
+<div class="nav-item" data-page="FpRegistrations">
+<span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6s4.9 1.6 5.5 4.6"></path><path d="M18 8v6"></path><path d="M15 11h6"></path></svg></span>
+      FP Registrations
     </div>
 <div class="nav-item" data-page="Appointments">
 <span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 10h18"></path><path d="M8 2v4"></path><path d="M16 2v4"></path></svg></span>
@@ -422,6 +434,32 @@ Open one to carry on where it stopped.
 </table>
 </div>
 </div>
+<!-- Sent to the PF service by reception but no FP method yet (not the same as Unfinished) -->
+<div class="panel hidden" id="fpl-nomethod-panel">
+<div class="panel-header">
+<h2>Sent to PF, no method yet</h2>
+<span class="panel-chip" id="fpl-nomethod-summary">-</span>
+</div>
+<div class="unfinished-note">
+Clients reception sent to the Family Planning service who have no method yet.
+Clients with a consultation started and not finished are under "Unfinished" instead.
+</div>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Client</th>
+<th>Age</th>
+<th>Last sent to PF</th>
+<th>Seen by FP</th>
+<th>Phone</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="fpl-nomethod-body"></tbody>
+</table>
+</div>
+</div>
 <div class="panel" id="fpl-registry-panel">
 <div class="panel-header">
 <h2>Client registry</h2>
@@ -480,6 +518,160 @@ Open one to carry on where it stopped.
 <div class="pagination">
 <div></div>
 <div class="pager" id="fpl-pager"></div>
+</div>
+</div>
+</div>
+<!-- =============== FP LIST (NO ID) ================== -->
+<div class="page hidden" id="page-fp-noid">
+<div class="page-header">
+<div class="page-title">
+<h1>FP Client List - No ID</h1>
+<p>Family Planning clients registered without an ID document · click a card to filter the list.</p>
+</div>
+<div class="page-actions">
+<button class="btn btn-blue" id="fpnl-new" type="button"><span class="icon" data-icon="plus"></span> Register client without ID</button>
+</div>
+</div>
+<div class="method-chip-strip" id="fpnl-cards" style="margin-bottom:0;"></div>
+<div class="method-chip-strip" id="fpnl-method-cards"></div>
+<div class="panel">
+<div class="panel-header">
+<h2>Client registry (no ID)</h2>
+<span class="panel-chip" id="fpnl-summary">-</span>
+</div>
+<div class="toolbar">
+<div class="search">
+<span class="icon" data-icon="search"></span>
+<input id="fpnl-search" placeholder="Search by name, code, phone or address..."/>
+</div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpnl-reason" style="padding-right:30px;"></select>
+</div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpnl-status" style="padding-right:30px;">
+<option value="all">Status: All</option>
+<option value="Active">Active</option>
+<option value="Discharged">Discharged</option>
+</select>
+</div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpnl-sort" style="padding-right:30px;">
+<option value="name">Sort: Name</option>
+<option value="age">Sort: Age</option>
+<option value="registered">Sort: Registration date</option>
+</select>
+</div>
+<div style="flex:1;"></div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpnl-pagesize" style="padding-right:30px;">
+<option value="10">10 / page</option>
+<option value="25">25 / page</option>
+<option value="50">50 / page</option>
+</select>
+</div>
+</div>
+<div class="table-scroll">
+<table>
+<thead>
+<tr><th>Client</th><th>Age</th><th>Sex</th><th>Current FP method</th><th>Phone</th><th>Why no ID</th><th>Address</th><th>Registered</th><th>Status</th><th>Action</th></tr>
+</thead>
+<tbody id="fpnl-body"></tbody>
+</table>
+</div>
+<div class="pagination">
+<div></div>
+<div class="pager" id="fpnl-pager"></div>
+</div>
+</div>
+</div>
+<!-- =============== FP REGISTRATIONS ================== -->
+<div class="page hidden" id="page-fp-registrations">
+<div class="page-header">
+<div class="page-title">
+<h1>FP Registrations</h1>
+<p>Clients registered directly in the Family Planning module · click a card to filter the list.</p>
+</div>
+<div class="page-actions">
+<button class="btn btn-blue" id="open-register-client" type="button"><span class="icon" data-icon="plus"></span> Register new client</button>
+</div>
+</div>
+<div class="method-chip-strip" id="fpr-cards" style="margin-bottom:0;"></div>
+<div class="method-chip-strip" id="fpr-method-cards"></div>
+<div class="panel">
+<div class="panel-header">
+<h2>Registered clients</h2>
+<span class="panel-chip" id="fpr-summary">-</span>
+</div>
+<div class="toolbar">
+<div class="search">
+<span class="icon" data-icon="search"></span>
+<input id="fpr-search" placeholder="Search name, code, ID, UPID, phone..."/>
+</div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpr-status" style="padding-right:30px;">
+<option value="all">Status: All</option>
+<option value="Active">Active</option>
+<option value="Discharged">Discharged</option>
+</select>
+</div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpr-period" style="padding-right:30px;">
+<option value="">Period: All time</option>
+<option value="1">Today</option>
+<option value="7">Last 7 days</option>
+<option value="30">Last 30 days</option>
+</select>
+</div>
+<div style="flex:1;"></div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpr-pagesize" style="padding-right:30px;">
+<option value="10">10 / page</option>
+<option value="25">25 / page</option>
+<option value="50">50 / page</option>
+</select>
+</div>
+</div>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Registered</th>
+<th>Client</th>
+<th>Code</th>
+<th>Age</th>
+<th>Sex</th>
+<th>ID / UPID</th>
+<th>Phone</th>
+<th>Address</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="fpr-body"></tbody>
+</table>
+</div>
+<div class="pagination">
+<div></div>
+<div class="pager" id="fpr-pager"></div>
+</div>
+</div>
+
+<!-- Clients registered without an ID (api/noid.php, table fp_no_id_clients) -->
+<div class="panel" id="fpn-panel" style="margin-top:18px;">
+<div class="panel-header">
+<h2>Clients without ID</h2>
+<span class="panel-chip" id="fpn-summary">-</span>
+</div>
+<div class="toolbar">
+<div class="search"><span class="icon" data-icon="search"></span><input id="fpn-search" placeholder="search name, code, phone..."/></div>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Registered</th><th>Client</th><th>Age</th><th>Sex</th><th>Phone</th><th>Why no ID</th><th>Address</th></tr>
+</thead>
+<tbody id="fpn-body"></tbody>
+</table>
 </div>
 </div>
 </div>
@@ -766,9 +958,7 @@ Open one to carry on where it stopped.
 <p>Complete the consultation in a nurse-friendly sequence. Required fields are marked with <span class="text-danger">*</span>.</p>
 </div>
 <div class="page-actions">
-<button class="btn btn-blue todays-visits-launch" id="openTodayVisitsConsultModal" type="button">
-            <span class="icon" data-icon="clipboard"></span> Today's Visits <span class="btn-count" id="consult-today-count">0</span>
-</button>
+
 </div>
 </div>
 <div class="consult-resume-banner hidden" id="consult-resume-banner"></div>
@@ -792,7 +982,9 @@ Open one to carry on where it stopped.
 <span class="autosave-chip" id="consult-autosave" title="Everything you type is saved automatically on this computer"><span id="consult-autosave-text">Autosave on</span></span>
 <button class="btn btn-sm btn-blue orders-launch" id="openOrdersModal" type="button"><span class="icon" data-icon="clipboard"></span> Orders &amp; billing <span class="orders-badge hidden" id="orders-badge"></span></button>
 <button class="btn btn-sm" id="openPaperForm" title="Open the MoH consultation form filled with this consultation - print or save as PDF" type="button"><span class="icon" data-icon="printer"></span> Form / PDF</button>
-<button class="btn btn-sm" id="changeConsultClientBtn" type="button">Change client</button>
+<button class="btn btn-sm todays-visits-launch" id="openTodayVisitsConsultModal" type="button">
+            <span class="icon" data-icon="clipboard"></span> Today's Visits <span class="btn-count" id="consult-today-count">0</span>
+</button><button class="btn btn-sm" id="changeConsultClientBtn" type="button" hidden style="display:none">Change client</button>
 </div>
 <div class="consult-stepper" id="consult-stepper" role="tablist" aria-label="Consultation stages">
 <button class="stage active" data-stage="vitals" role="tab" type="button">
@@ -823,6 +1015,12 @@ Open one to carry on where it stopped.
 <span class="stage-num">5</span>
 <span class="stage-info"><b>Care &amp; Close</b><span class="stage-sub">Treatment · Follow-up · Discharge</span></span>
 <span class="stage-state" data-stage-state="care"></span>
+</button>
+<span class="stage-connector"></span>
+<button class="stage" data-stage="transfer" role="tab" type="button">
+<span class="stage-num">6</span>
+<span class="stage-info"><b>Transfer</b><span class="stage-sub">Internal · E-transfer</span></span>
+<span class="stage-state" data-stage-state="transfer"></span>
 </button>
 </div>
 <div class="clinical-subnav hidden" id="clinical-subnav"></div>
@@ -1211,6 +1409,13 @@ Open one to carry on where it stopped.
 </div>
 </div>
 
+<!-- HIDDEN 2026-09-29 (requested by Esther): "Clinical examination" section.
+     Wrapped in .hidden rather than deleted: the sub-step tabs and focus-mode
+     paging skip any section under a .hidden ancestor, and consultation.js
+     still finds exam-general-condition / exam-onfile / exam-save-btn, so
+     nothing throws and saved data is untouched. To restore: remove this
+     wrapper div and its closing tag marked END HIDDEN. -->
+<div class="hidden" id="exam-section-hidden">
 <div class="form-section-title" id="sec-exam">Clinical examination</div>
 <div class="form-grid cols-1 smart-grid">
 <div class="field field-wide"><label>General condition</label><textarea id="exam-general-condition" maxlength="2000" placeholder="Describe the client's overall state."></textarea></div>
@@ -1233,6 +1438,7 @@ Open one to carry on where it stopped.
 <span class="icon" data-icon="check"></span> Save examination</button>
 </div>
 </div>
+</div><!-- END HIDDEN: Clinical examination -->
 <!-- Vital signs moved to the "Vitals & Trends" stage (pane data-tab="vitals").
      The fields kept their ids (vs-weight, vs-bp-sys, ...) so BMI, the vital
      range flags, the eligibility prefill and the printed MoH form all still
@@ -1618,6 +1824,26 @@ Open one to carry on where it stopped.
 </div>
 </div>
 </div>
+<!-- 9. TRANSFER -->
+<div class="fp-form-pane" data-tab="transfer">
+<div class="form-section-title">Transfer</div><div class="section-helper">Send this client to another service of the facility, or refer him or her to another hospital. Same transfers as in OPD.</div>
+<div class="fpx-who" id="fpx-client">No client selected yet</div>
+<div class="fpx-grid">
+<div class="fpx-card">
+<div class="fpx-card-t">Internal transfer</div>
+<p class="help">Puts the client in the queue of another service of this facility for the visit date.</p>
+<div class="field"><label for="fpx-to">Service to transfer to</label><select id="fpx-to"><option value="">Select Service</option></select></div>
+<div class="field"><label for="fpx-reason">Transfer reason</label><textarea id="fpx-reason" rows="4" placeholder="Enter reason for internal orientation..."></textarea></div>
+<div class="fpx-msg" id="fpx-msg" hidden></div>
+<div><button class="btn btn-blue" id="fpx-go" type="button">Submit transfer</button></div>
+</div>
+<div class="fpx-card">
+<div class="fpx-card-t">E-transfer (referral to another hospital)</div>
+<p class="help">Opens the same referral form as OPD: complaint and diagnostic, receiving facility, reason, transport and clinician.</p>
+<div><button class="btn btn-blue" id="fpx-eref" type="button">Open the e-transfer form</button></div>
+</div>
+</div>
+</div>
 <!-- 8. DISCHARGE -->
 <div class="fp-form-pane" data-tab="discharge">
 <div class="form-section-title">Discharge / close follow-up</div><div class="section-helper">Only complete this section when active FP follow-up is ending.</div>
@@ -1920,28 +2146,35 @@ Open one to carry on where it stopped.
 </div>
 </div>
 <script src="assets/js/data.js?v=20260906g"></script>
-<script src="assets/js/api.js?v=20260914a"></script>
+<script src="assets/js/api.js?v=20261106a"></script>
 <script src="assets/js/integration.js?v=20260907i"></script>
 <script src="assets/js/helpers.js?v=20260907h"></script>
-<script src="assets/js/navigation.js?v=20260901a"></script>
+<script src="assets/js/navigation.js?v=20261106a"></script>
 <script src="assets/js/modals.js?v=20260913b"></script>
 <script src="assets/js/followup-actions.js?v=20260906h"></script>
 <script src="assets/js/worklist.js?v=20260907h"></script>
 <script src="assets/js/dashboard.js?v=20260907i"></script>
-<script src="assets/js/fp-list.js?v=20260913d"></script>
+<script src="assets/js/fp-list.js?v=20261106b"></script>
+<script src="assets/js/fp-register.js?v=20261020a"></script>
+<script src="assets/js/fp-registrations.js?v=20261106a"></script>
+<script src="assets/js/fp-noid.js?v=20261106g"></script>
+<script src="assets/js/fp-noid-list.js?v=20261106d"></script>
+<script src="assets/js/fp-link.js?v=20261020a"></script>
 <script src="assets/js/reports.js?v=20260905a"></script>
-<script src="assets/js/eligibility.js?v=20260911d"></script>
+<script src="assets/js/eligibility.js?v=20261103b"></script>
 <script src="assets/js/vitals-trends.js?v=20260915b"></script>
 <script src="assets/js/prescription.js?v=20260914b"></script>
-<script src="assets/js/consultation.js?v=20260915c"></script>
+<script src="assets/js/consultation.js?v=20261116a"></script>
 <script src="assets/js/billing.js?v=20260914f"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/diagnoses.js?v=20260906q"></script>
 <script src="assets/js/complaints.js?v=20260920a"></script>
+<script src="assets/js/transfer.js?v=20261116a"></script>
 <script src="assets/js/orders-modal.js?v=20260903a"></script>
 <script src="assets/js/paper-form.js?v=20260903j"></script>
 <script src="assets/js/appointments.js?v=20260907h"></script>
 <script src="assets/js/app.js?v=20260901a"></script>
 <script src="assets/js/i18n.js?v=20260913b"></script>
+<script src="../js/idle-logout.js?v=20261115" data-minutes="15" data-logout="../logout.php?idle=1" data-ping="../idle_ping.php" data-fresh="1"></script>
 </body>
 </html>

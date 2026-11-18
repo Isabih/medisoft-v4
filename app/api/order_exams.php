@@ -1,6 +1,8 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+require_once __DIR__ . '/reception_guard.php';   // 12 Nov 2026: reception cannot delete consultation items
+ini_set('display_errors', 0);   // a JSON API must not print warnings into its answer; they go to the error log
+ini_set('log_errors', 1);
+ini_set('display_startup_errors', 0);
 error_reporting(E_ALL);
 require_once __DIR__ . '/../models/Orders.php';
 
@@ -104,6 +106,12 @@ class OrdersAPI
     ];
 
     $result = $this->ordersModel->updateExam($examData);
+
+    if (is_array($result) && ($result['status'] ?? '') === 'locked') {
+      http_response_code(409);
+      echo json_encode(["status" => "locked", "message" => $result['message']]);
+      return;
+    }
 
     if ($result) {
       http_response_code(200);

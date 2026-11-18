@@ -77,6 +77,9 @@ $stations   = $link->query("SELECT sector_id, sector FROM sectors_client");
 
 $sections   = $link->query("SELECT fosaid FROM address");
 $section    = $sections ? ($sections->fetch_assoc() ?: []) : [];
+/* 2026-10-11: the health center's name (address.hc) for the topbar chip; never blocks the page if it cannot be read. */
+$hz_hc = '';
+try { $hz_r = $link->query("SELECT hc FROM address WHERE address_id = 1 LIMIT 1"); if ($hz_r && ($hz_row = $hz_r->fetch_assoc())) { $hz_hc = trim((string) ($hz_row['hc'] ?? '')); } } catch (Throwable $e) { $hz_hc = ''; }
 
 $user       = $_SESSION['user_id'] ?? '';
 $offline    = getOffline();
@@ -300,7 +303,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   </style>
 </head>
 
-<body class="hz-body">
+<body class="hz-body hz-recp-page">
   <div class="hz-app">
     <?php include __DIR__ . '/sections/sidebar.php'; ?>
 
@@ -312,7 +315,10 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
 
           <!-- ===================== WORKLIST ===================== -->
           <div class="tab-pane fade show active" id="worklistPane" role="tabpanel" aria-labelledby="worklist-tab">
+            <!-- 2026-10-11: page title hidden on request (the "Worklist" label inside the Actions group below stays).
+                 Restore by removing this comment wrapper:
             <div class="hz-recp-head"><h1>Worklist</h1></div>
+            -->
 
             <!-- Actions, in two labelled groups. Every button opens the
                  EXISTING corresponding feature; none of the included files
@@ -325,8 +331,10 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
                               module's two pages (the same links its own
                               sidebar, billing/sections/sidebar.php, uses). -->
             <div class="hz-recp-actions">
-              <div class="hz-recp-group" role="group" aria-labelledby="hzRecpGrpWorklist">
+              <div class="hz-recp-group" role="group" aria-label="Worklist">
+                <!-- 2026-10-11: "Worklist" group label hidden on request. Restore by removing this comment wrapper:
                 <span class="hz-pwl-lbl" id="hzRecpGrpWorklist">Worklist</span>
+                -->
                 <div class="hz-recp-toolbar">
                   <button type="button" class="hz-btn hz-btn-primary" data-modal-open="#addPatientModal">
                     <i class="fas fa-plus"></i> Add New Patient
@@ -350,7 +358,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
                 </div>
               </div>
 
-              <div class="hz-recp-group" role="group" aria-labelledby="hzRecpGrpBilling">
+              <div class="hz-recp-group hz-recp-group-inline" role="group" aria-labelledby="hzRecpGrpBilling">
                 <span class="hz-pwl-lbl" id="hzRecpGrpBilling">Billing</span>
                 <div class="hz-recp-toolbar">
                   <?php $hz_wl_btn_class = 'hz-btn'; include __DIR__ . '/sections/waiting-list-button.php'; ?>
@@ -602,6 +610,8 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
     });
   </script>
 
+  <!-- Sidebar as a drawer below 992px (topbar menu button) - presentation only -->
+  <script src="reception/js/reception-nav.js?v=<?= @filemtime(__DIR__ . '/js/reception-nav.js') ?: '1' ?>"></script>
   <script src="app/views/js/locations.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 

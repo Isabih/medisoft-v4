@@ -1,0 +1,136 @@
+/* =============================================================================
+   care/css/dental.css — the Dentistry additions to the care shell (14 Oct 2026, PLANS/08-dental).
+   Loaded after hearts.css by opd/opd-adult.php (dental services only) and care/dn-tarif-gap.php.
+   Only what hearts.css has no recipe for: the FDI tooth chart, quadrant / arch / surface toggles,
+   per-field save states and the struck-through "removed from the bill" line. Cards, badges, chips,
+   segmented tiles, labels and empty states reuse hearts.css (.hz-rx, .hz-badge, .hz-chip, .hz-seg,
+   .hz-rx-f, .hz-rp-state). Colours are --hz-* tokens or docs/MEDISOFT_DESIGN_SYSTEM.md de facto values.
+   ========================================================================== */
+
+/* ---- cards and fields inside the dental steps ---- */
+.hz-dn-pane > .hz-dn-card, .hz-dn-card + .hz-dn-card { margin-bottom: 14px; }
+#nav-diag > .hz-dn-card, #nav-treat > .hz-dn-card, #nav-act-med > .hz-dn-card, #v-GroupName2Div > .hz-dn-card { margin-top: 14px; }
+.hz-dn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.hz-dn-f { margin-bottom: 12px; }
+.hz-dn-grid .hz-dn-f { margin-bottom: 0; }
+.hz-dn-f textarea.form-control { height: auto; min-height: 64px; resize: vertical; line-height: 1.45; padding: 9px 11px; }
+.hz-dn-narrow { max-width: 360px; }
+.hz-dn-seg { max-width: 420px; }
+.hz-dn-seg .hz-seg-opt { padding: 8px 8px; }
+.hz-dn-seg .hz-seg-opt b { font-size: 13px; font-weight: 700; }
+.hz-dn-seg .hz-seg-opt:has(input:focus-visible) { outline: 2px solid var(--hz-primary); outline-offset: -2px; }
+.hz-dn-dep { margin-top: 10px; }
+.hz-dn-dep > label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--hz-muted); margin-bottom: 5px; }
+.hz-dn-notice { margin: 10px 0 0; padding: 9px 11px; border-left: 4px solid var(--hz-primary); background: var(--hz-primary-light); border-radius: 6px; font-size: 12.5px; color: var(--hz-navy); max-width: 92ch; }
+.hz-dn-loaderr { margin: 0 0 12px; padding: 9px 11px; border-left: 4px solid var(--hz-danger); background: var(--hz-danger-bg); border-radius: 6px; font-size: 12.5px; color: var(--hz-danger); }
+.hz-dn-none { color: var(--hz-muted); font-size: 12.5px; }
+
+/* ---- save state: colour AND icon AND words ---- */
+.hz-dn-state { display: inline-flex; align-items: center; gap: 6px; min-height: 18px; margin-top: 4px; font-size: 11.5px; font-weight: 600; color: var(--hz-muted); }
+.hz-dn-state:empty { display: none; }
+.hz-dn-state.is-saving { color: var(--hz-primary-dark); }
+.hz-dn-state.is-saved { color: #1e7d38; }
+.hz-dn-state.is-err { color: var(--hz-danger); }
+.hz-dn-state .hz-btn { margin-left: 4px; }
+
+/* ---- presumptive diagnosis ---- */
+.hz-dn-sug { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin-top: 4px; max-height: 280px; overflow: auto; box-shadow: var(--hz-shadow-lg); border-radius: 10px; }
+.hz-dn-sug .list-group-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+.hz-dn-sug .list-group-item small { color: var(--hz-muted); white-space: nowrap; }
+.hz-dn-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.hz-dn-pxchip { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+.hz-dn-x { width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--hz-gray-bg); color: var(--hz-muted); line-height: 1; font-size: 15px; padding: 0; }
+.hz-dn-x:hover { background: var(--hz-danger-bg); color: var(--hz-danger); }
+.hz-dn-x:focus-visible { outline: 2px solid var(--hz-primary); outline-offset: 1px; }
+
+/* ---- the tooth selector ---- */
+.hz-dn-line { border: 1px solid var(--hz-border); border-radius: var(--hz-radius); padding: 12px 14px; margin-bottom: 12px; background: var(--hz-surface); }
+.hz-dn-line.is-busy .hz-dn-sel, .hz-dn-line.is-busy .hz-dn-surf { opacity: .55; pointer-events: none; }
+.hz-dn-lh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.hz-dn-lname { font-size: 13.5px; color: var(--hz-navy); }
+.hz-dn-qty { font-size: 12.5px; color: var(--hz-muted); font-variant-numeric: tabular-nums; }
+.hz-dn-lh .hz-dn-state { margin: 0 0 0 auto; }
+.hz-dn-over { margin: 0 0 10px; padding: 9px 11px; border-left: 4px solid var(--hz-danger); background: var(--hz-danger-bg); border-radius: 6px; font-size: 12.5px; color: var(--hz-danger); }
+.hz-dn-dent { margin-bottom: 8px; }
+.hz-dn-dentl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--hz-muted); margin: 6px 0 4px; }
+.hz-dn-dentl small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.hz-dn-arch { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.hz-dn-archl { width: 44px; flex: 0 0 44px; font-size: 11px; font-weight: 700; color: var(--hz-muted); }
+.hz-dn-half { display: flex; gap: 3px; }
+.hz-dn-mid { width: 2px; align-self: stretch; background: var(--hz-border); margin: 0 4px; }
+.hz-dn-tooth, .hz-dn-s { width: 34px; height: 32px; border: 1px solid var(--hz-border); border-radius: 7px; background: var(--hz-surface); color: var(--hz-text);
+    font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 0; transition: background .12s, border-color .12s; }
+.hz-dn-s { width: 30px; height: 28px; font-size: 12px; }
+.hz-dn-tooth:hover, .hz-dn-s:hover, .hz-dn-q:hover { border-color: var(--hz-primary); background: var(--hz-primary-light); }
+.hz-dn-tooth.is-on, .hz-dn-s.is-on, .hz-dn-q.is-on { background: var(--hz-primary); border-color: var(--hz-primary); color: #fff; }
+.hz-dn-tooth:focus-visible, .hz-dn-s:focus-visible, .hz-dn-q:focus-visible { outline: 2px solid var(--hz-primary-dark); outline-offset: 2px; }
+.hz-dn-qs { display: grid; grid-template-columns: repeat(2, minmax(0, 170px)); gap: 6px; margin-bottom: 6px; }
+.hz-dn-q { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 11px; border: 1px solid var(--hz-border); border-radius: 8px; background: var(--hz-surface); color: var(--hz-text); text-align: left; }
+.hz-dn-q b { font-size: 13px; }
+.hz-dn-q span { font-size: 11px; color: var(--hz-muted); }
+.hz-dn-q.is-on span { color: rgba(255,255,255,.85); }
+.hz-dn-more { margin-top: 4px; }
+.hz-dn-surf { margin-top: 6px; }
+.hz-dn-surfrow { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.hz-dn-surfrow > b { width: 34px; font-size: 12.5px; color: var(--hz-navy); font-variant-numeric: tabular-nums; }
+.hz-dn-note { margin: 10px 0 0; max-width: 560px; }
+.hz-dn-line.is-ro .hz-dn-tooth, .hz-dn-line.is-ro .hz-dn-q, .hz-dn-line.is-ro .hz-dn-s { pointer-events: none; }
+.hz-dn-line.is-gone { background: var(--hz-gray-bg); }
+.hz-dn-line.is-gone .hz-dn-lname { text-decoration: line-through; color: var(--hz-muted); }
+.hz-dn-gone { font-size: 12.5px; color: var(--hz-muted); }
+.hz-dn-rdv { display: block; margin-top: 6px; }
+
+/* ---- the invoice line ---- */
+.hz-dn-inv { display: block; font-size: 11.5px; color: var(--hz-primary-dark); font-weight: 600; }
+
+/* ---- tariff gap page ---- */
+.hz-tg-h { padding: 12px 16px 6px; font-size: 13px; font-weight: 700; color: var(--hz-navy); }
+.hz-tg-h b { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.hz-tg-h small { font-weight: 500; color: var(--hz-muted); margin-left: 6px; }
+.hz-tg-no { width: 40px; color: var(--hz-muted); font-variant-numeric: tabular-nums; }
+.hz-tg-p { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---- Dental Records: internal sidebar inside the Screening step ---- */
+#nav-imci.hz-dn-imci.active { flex-direction: column; align-items: stretch; min-width: 0; }
+#nav-imci.hz-dn-imci > .hz-stepper-wrap[hidden],
+#nav-imci.hz-dn-imci > #v-pills-tabContent[hidden],
+#nav-imci.hz-dn-imci .hz-imci-foot[hidden] { display: none !important; }
+.hz-dn-keep { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; min-width: 0; }
+.hz-dn-keep > .tab-pane { display: block !important; opacity: 1 !important; min-width: 0; }
+.hz-care-body #nav-imci.hz-dn-imci .hz-dn-keep .questions > .row { display: block; margin: 0; }
+.hz-care-body #nav-imci.hz-dn-imci .hz-dn-keep .questions > .row > [class*="col-md-"] { min-width: 0; max-width: 100%; width: 100%; flex: 1 1 auto; }
+.hz-dn-keep .hz-outcome { margin-top: 0; }
+.hz-dn-records { display: flex; gap: 16px; align-items: flex-start; min-width: 0; }
+.hz-dn-side { flex: 0 0 220px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; max-width: 100%; }
+.hz-dn-secbtn { display: block; width: 100%; text-align: left; border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 8px; background: transparent; color: var(--hz-text); font-size: 13px; font-weight: 600; padding: 9px 10px; }
+.hz-dn-secbtn.is-on { background: var(--hz-primary-light); border-left-color: var(--hz-primary); color: var(--hz-primary-dark); }
+.hz-dn-secbtn.is-err { box-shadow: inset 3px 0 0 var(--hz-danger); }
+.hz-dn-secbtn:focus-visible { outline: 2px solid var(--hz-primary); outline-offset: 1px; }
+.hz-dn-panel { flex: 1 1 auto; min-width: 0; }
+.hz-dn-sec[hidden] { display: none !important; }
+#dnScreen #v-GroupName2Div { display: block !important; }
+#dnScreen .hz-dn-hiv { margin-top: 12px; }
+
+@media (max-width: 1050px) {
+    .hz-dn-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+    .hz-dn-keep { grid-template-columns: 1fr; }
+    .hz-dn-records { flex-direction: column; }
+    .hz-dn-side { position: static; flex: none; width: 100%; flex-direction: row; flex-wrap: wrap; }
+    .hz-dn-secbtn { width: auto; flex: 1 1 calc(50% - 4px); }
+}
+@media (max-width: 640px) {
+    .hz-dn-arch { flex-wrap: wrap; }
+    .hz-dn-archl { width: 100%; flex-basis: 100%; }
+    .hz-dn-half { flex-wrap: wrap; }
+    .hz-dn-tooth { width: 30px; height: 30px; font-size: 12px; }
+    .hz-dn-qs { grid-template-columns: 1fr 1fr; }
+}
+@media print {
+    .hz-dn-tooth, .hz-dn-q, .hz-dn-s { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---- Dentistry worklist: new / follow-up and RDV chips under the patient name ---- */
+.hz-wl-xchips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.hz-wl-xchips .hz-badge { font-size: 11px; padding: 1px 8px; }

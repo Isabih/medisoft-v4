@@ -1,27 +1,11 @@
 <?php
-session_start();
+/* Retired 6 Oct 2026 (Phase 1 of the maternity gap plan). This endpoint wrote its table
+ * directly with its own column list; that allow-list now lives in SurveillanceModel and the
+ * selftest checks it against the live schema, so a field without a column is caught
+ * before a nurse meets "Unknown column".
+ * Replacement: POST app/api/maternity/surveillance.php?action=delete {patient_id, id}
+ * The old file is kept as a 410 so nothing silently writes through it again. */
+http_response_code(410);
 header('Content-Type: application/json');
-require __DIR__ . '/../link2.php';
-
-$user_id = $_SESSION['user_id'] ?? 0;
-if (!$user_id) {
-    echo json_encode(['status' => 'error', 'message' => 'Not logged in']);
-    exit;
-}
-
-$input = json_decode(file_get_contents('php://input'), true);
-$id = intval($input['id'] ?? 0);
-if (!$id) {
-    echo json_encode(['status' => 'error', 'message' => 'Missing ID']);
-    exit;
-}
-
-try {
-    $db = (new Database())->connect();
-    $stmt = $db->prepare("DELETE FROM surveillance WHERE id = :id");
-    $stmt->execute([':id' => $id]);
-    echo json_encode(['status' => 'success', 'message' => 'Deleted successfully']);
-} catch (PDOException $e) {
-    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
-}
-?>
+echo json_encode(['status' => 'error', 'code' => 'gone',
+    'message' => 'Retired 6 Oct 2026 — use POST app/api/maternity/surveillance.php?action=delete {patient_id, id}']);

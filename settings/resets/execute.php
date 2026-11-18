@@ -1,5 +1,11 @@
 <?php
 session_start();
+/* Admin only - the same server-side gate as every settings/ page
+   (settings/admin_guard.php): not logged in -> login, logged in but not
+   admin -> no.php ("Access denied"). Must run before anything else: this
+   script changes data. */
+require_once __DIR__ . '/../admin_guard.php';
+medisoft_require_admin();
 // if (!isset($_SESSION['user_id']) || $_SESSION['user_id'] == 1) {
 //   die("Access Denied.");
 // }

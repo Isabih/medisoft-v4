@@ -1,0 +1,254 @@
+import React, { useState, useEffect } from 'react';
+import axiosClient, { apiRoute } from '../api/axiosClient.js';
+
+export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavigate, formulary }) {
+  const defaultDsdmGroups = [
+    'Stable', 'Unstable', 'New ART / newly initiated', 'PMTCT', 'Adolescent', 'Key Population (KP)', 'Pediatric'
+  ];
+  const defaultRegimens = [
+    'TDF/3TC/DTG', 'ABC/3TC + DTG', 'TDF/3TC/EFV', 'ABC/3TC + EFV', 'AZT/3TC/ATV/r', 'AZT/3TC/LPV/r',
+    'AZT/3TC/DTG', 'TDF/3TC/ATV/r', 'TDF/3TC/LPV/r', 'ABC/3TC/ATV/r', 'ABC/3TC/LPV/r', 'TAF/3TC/DTG',
+    'DRV/r', 'RAL', 'DTG', 'AZT/3TC', 'ABC/3TC', 'TDF/3TC'
+  ];
+
+  let systemSettings = formulary;
+  try {
+    const stored = localStorage.getItem('medisoft.hiv.systemSettings');
+    if (stored) systemSettings = JSON.parse(stored);
+  } catch (e) {}
+
+  const activeSystemDsdm = systemSettings?.dsdmModels?.filter(m => m.enabled !== false).map(m => m.name);
+  let dsdmOptions = [];
+  if (activeSystemDsdm?.length > 0) {
+    dsdmOptions = activeSystemDsdm;
+  } else if (systemSettings?.dsdmModels && systemSettings.dsdmModels.length > 0) {
+    // If they explicitly configured models but none are active, or we read it, respect that!
+    dsdmOptions = activeSystemDsdm;
+  } else {
+    dsdmOptions = systemSettings?.dsdmGroups?.length > 0 ? systemSettings.dsdmGroups : (systemSettings?.defaultDsdmGroups?.length > 0 ? systemSettings.defaultDsdmGroups : defaultDsdmGroups);
+  }  
+  let medicationOptions = [];
+  if (systemSettings?.regimens?.length > 0) {
+    medicationOptions = systemSettings.regimens.map(r => r.name || r);
+  } else {
+    medicationOptions = Array.from(new Set([client?.regimen, ...defaultRegimens].filter(Boolean)));
+  }
+
+  const [formData, setFormData] = useState({
+    enrollmentDate: '',
+    diagnosisDate: '',
+    hivPositiveTestDate: '',
+    phone: '',
+    secondaryPhone: '',
+    relativeName: '',
+    relativePhone: '',
+    dsdmGroup: '',
+    regimenLine: '',
+    currentMedications: []
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (client) {
+      setFormData({
+        enrollmentDate: client.enrollmentDate || '',
+        diagnosisDate: client.diagnosisDate || '',
+        hivPositiveTestDate: client.hivPositiveTestDate || client.diagnosisDate || '',
+        phone: client.phone || '',
+        secondaryPhone: client.secondaryPhone || '',
+        relativeName: client.relativeName || '',
+        relativePhone: client.relativePhone || '',
+        dsdmGroup: client.dsdmGroup || '',
+        regimenLine: client.regimenLine || '',
+        currentMedications: client.currentMedications || []
+      });
+    }
+  }, [client]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleMedicationToggle = (med) => {
+    setFormData(prev => {
+      const current = prev.currentMedications;
+      if (current.includes(med)) {
+        return { ...prev, currentMedications: current.filter(m => m !== med) };
+      } else {
+        return { ...prev, currentMedications: [...current, med] };
+      }
+    });
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError(null);
+    const payload = {
+      ...client,
+      enrollmentDate: formData.enrollmentDate,
+      diagnosisDate: formData.diagnosisDate,
+      hivPositiveTestDate: formData.hivPositiveTestDate,
+      phone: formData.phone,
+      secondaryPhone: formData.secondaryPhone,
+      relativeName: formData.relativeName,
+      relativePhone: formData.relativePhone,
+      dsdmGroup: formData.dsdmGroup,
+      regimenLine: formData.regimenLine,
+      currentMedications: formData.currentMedications
+    };
+    try {
+      const res = await axiosClient.post('', payload, apiRoute('clients'));
+      if (res.ok) {
+        if (onSaved) onSaved(res.client);
+      } else {
+        setError(res.message || 'Failed to save');
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to save');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!client) return null;
+
+  return (
+    <div className="modal-overlay" style={{
+      position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+      backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
+      display: 'flex', alignItems: 'center', justifyContent: 'center'
+    }}>
+      <div className="modal-content" style={{
+        background: '#fff', borderRadius: '12px', width: '90%', maxWidth: '600px',
+        maxHeight: '90vh', display: 'flex', flexDirection: 'column', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
+      }}>
+        
+        <div style={{ padding: '20px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h2 style={{ margin: 0, fontSize: '18px', color: '#0f172a' }}>Edit Clinical Information</h2>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>&times;</button>
+        </div>
+
+        <div style={{ padding: '24px', overflowY: 'auto' }}>
+          {error && (
+            <div style={{ padding: '12px', background: '#fee2e2', color: '#b91c1c', borderRadius: '6px', marginBottom: '16px', fontSize: '14px' }}>
+              <i className="fas fa-exclamation-circle"></i> {error}
+            </div>
+          )}
+
+          <div style={{ marginBottom: '16px' }}>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#334155', marginBottom: '6px' }}>Enrollment Date</label>
+            <input 
+              type="date" 
+              className="form-control"
+              name="enrollmentDate"
+              value={formData.enrollmentDate}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+            <label style={{ fontSize: '14px', fontWeight: '500', color: '#334155' }}>HIV-positive test date
+              <input type="date" className="form-control" name="hivPositiveTestDate" value={formData.hivPositiveTestDate} onChange={handleChange} />
+            </label>
+            <label style={{ fontSize: '14px', fontWeight: '500', color: '#334155' }}>Diagnosis date
+              <input type="date" className="form-control" name="diagnosisDate" value={formData.diagnosisDate} onChange={handleChange} />
+            </label>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+            <label style={{ fontSize: '14px', fontWeight: '500', color: '#334155' }}>Primary phone
+              <input type="tel" className="form-control" name="phone" value={formData.phone} onChange={handleChange} />
+            </label>
+            <label style={{ fontSize: '14px', fontWeight: '500', color: '#334155' }}>Other phone
+              <input type="tel" className="form-control" name="secondaryPhone" value={formData.secondaryPhone} onChange={handleChange} />
+            </label>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+            <label style={{ fontSize: '14px', fontWeight: '500', color: '#334155' }}>Relative name
+              <input type="text" className="form-control" name="relativeName" value={formData.relativeName} onChange={handleChange} />
+            </label>
+            <label style={{ fontSize: '14px', fontWeight: '500', color: '#334155' }}>Relative phone
+              <input type="tel" className="form-control" name="relativePhone" value={formData.relativePhone} onChange={handleChange} />
+            </label>
+          </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#334155', marginBottom: '6px' }}>DSDM Line (Model/Group)</label>
+            <select 
+              className="form-control"
+              name="dsdmGroup"
+              value={formData.dsdmGroup}
+              onChange={handleChange}
+            >
+              <option value="">-- Select --</option>
+              {dsdmOptions.map(g => (
+                <option key={g} value={g}>{g}</option>
+              ))}
+            </select>
+          </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#334155', marginBottom: '6px' }}>Regimen Line</label>
+            <select 
+              className="form-control"
+              name="regimenLine"
+              value={formData.regimenLine}
+              onChange={handleChange}
+            >
+              <option value="">-- Select --</option>
+              <option value="First line">First line</option>
+              <option value="Second line">Second line</option>
+              <option value="Third line">Third line</option>
+            </select>
+          </div>
+
+          <div style={{ marginBottom: '16px' }}>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#334155', marginBottom: '6px' }}>Medications</label>
+            <div style={{ border: '1px solid #e2e8f0', borderRadius: '6px', padding: '12px', maxHeight: '200px', overflowY: 'auto' }}>
+              {medicationOptions.map((med, i) => (
+                <label key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', cursor: 'pointer', fontSize: '14px' }}>
+                  <input 
+                    type="checkbox" 
+                    checked={formData.currentMedications.includes(med)}
+                    onChange={() => handleMedicationToggle(med)}
+                  />
+                  {med}
+                </label>
+              ))}
+              {medicationOptions.length === 0 && (
+                <div style={{ fontSize: '14px', color: '#64748b' }}>No medications found.</div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'flex-end', gap: '12px', background: '#f8fafc', borderBottomLeftRadius: '12px', borderBottomRightRadius: '12px' }}>
+          {String(client.status || '').toLowerCase() !== 'exited' && String(client.status || '').toLowerCase() !== 'dead' && (
+            <button className="btn btn-outline-danger" onClick={() => { onClose(); onNavigate?.('exit', { prefillClientId: client.id }); }} disabled={saving}>
+              Exit from Care
+            </button>
+          )}
+          <button 
+            className="btn btn-secondary" 
+            onClick={onClose}
+            disabled={saving}
+          >
+            Cancel
+          </button>
+          <button 
+            className="btn btn-primary" 
+            onClick={handleSave}
+            disabled={saving}
+            style={{ minWidth: '100px' }}
+          >
+            {saving ? 'Saving...' : 'Save Changes'}
+          </button>
+        </div>
+        
+      </div>
+    </div>
+  );
+}

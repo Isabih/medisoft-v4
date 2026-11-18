@@ -266,16 +266,33 @@ final class RhieLiveExecutionTracker
     }
 
     /**
+     * @param list<string>|null $onlyNames When set (transfer express), keep only these step names in order.
      * @return list<array<string, mixed>>
      */
-    public function enabledPipelineSteps(): array
+    public function enabledPipelineSteps(?array $onlyNames = null): array
     {
-        $steps = [];
+        $byName = [];
         foreach ($this->config['sync_pipeline'] as $step) {
             if (!empty($step['optional']) && empty($this->config['enable_transfer_encounter'])) {
                 continue;
             }
-            $steps[] = $step;
+            $name = (string) ($step['name'] ?? '');
+            if ($name === '') {
+                continue;
+            }
+            $byName[$name] = $step;
+        }
+
+        if ($onlyNames === null || $onlyNames === []) {
+            return array_values($byName);
+        }
+
+        $steps = [];
+        foreach ($onlyNames as $name) {
+            $name = (string) $name;
+            if (isset($byName[$name])) {
+                $steps[] = $byName[$name];
+            }
         }
 
         return $steps;
@@ -375,12 +392,22 @@ final class RhieLiveExecutionTracker
     private function writeJson(string $path, array $data): void
     {
         file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        if (class_exists('RhieServiceStatus') && method_exists('RhieServiceStatus', 'shareWithWeb')) {
+            RhieServiceStatus::shareWithWeb($path);
+        } else {
+            @chmod($path, 0644);
+        }
     }
 
     private function ensureDirs(): void
     {
         if (!is_dir($this->config['state_dir'])) {
             mkdir($this->config['state_dir'], 0755, true);
+        }
+        if (class_exists('RhieServiceStatus') && method_exists('RhieServiceStatus', 'shareWithWeb')) {
+            RhieServiceStatus::shareWithWeb($this->config['state_dir']);
+        } else {
+            @chmod($this->config['state_dir'], 0755);
         }
     }
 }

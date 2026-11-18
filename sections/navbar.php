@@ -32,6 +32,7 @@
 			</button>
 		</div>
 		<div class="col-md-3 col-lg-4 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+			<span data-ms-lang-slot style="display:inline-flex;align-items:center;background:#1B3B6F;border-radius:10px"></span>
 			<a href="../kwivuza.php" class="nav-link text-light" target="_blank">
 				<span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
 			</a>

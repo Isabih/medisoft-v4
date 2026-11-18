@@ -8,8 +8,8 @@ $service = $_GET['service'];
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
-include '../link.php';
-include_once('../app/api/get_one_client_info.php');
+include __DIR__ . '/link.php';
+include_once(__DIR__ . '/app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
@@ -78,7 +78,7 @@ include 'php/fun-opd.php';
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <label class="my-1 h6 bg-light border border-light p-2 rounded">
-                            <?php include_once(__DIR__ . '/../app/views/ncds_form.php');
+                            <?php include_once(__DIR__ . '/app/views/ncds_form.php');
                             ?>
                         </label>
                     </div>
@@ -96,7 +96,7 @@ include 'php/fun-opd.php';
                     ?>
                 </div>
                 <?php
-                require_once __DIR__ . '/../app/rhie/history_popup.php';
+                require_once __DIR__ . '/app/rhie/history_popup.php';
                 require_once __DIR__ . '/sections/ncds_followup.php';
                 ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
@@ -153,11 +153,11 @@ include 'php/fun-opd.php';
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
-                                require_once __DIR__ . '/../app/views/manage_consult.php';
+                                require_once __DIR__ . '/app/views/manage_consult.php';
                                 ?>
 
                                 <div class="border border-danger mt-5 shadow rounded">
-                                    <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+                                    <?php require_once __DIR__ . '/app/views/manage_invoice.php'; ?>
                                 </div>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"

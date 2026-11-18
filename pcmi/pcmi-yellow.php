@@ -62,6 +62,8 @@ if ($service == 7) {
             case 11:
             case 13:
             case 15:
+            case 19:
+            case 20:   // Inter-transfer (6 Nov 2026)
                 redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
                 break;
             case 10:
@@ -78,6 +80,8 @@ if ($service == 7) {
             case 11:
             case 13:
             case 15:
+            case 19:
+            case 20:   // Inter-transfer (6 Nov 2026)
                 redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
                 break;
             case 10:
@@ -139,7 +143,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <link rel="stylesheet" href="css/accordion.css">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=114"> <!-- v114 2026-09-25: adds the .hz-acctmodal-* popup classes - the user badge now opens My Account in a modal (care/js/account-modal.js) instead of navigating away -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=132"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="js/pcmi.js"></script>
     <script src="../app/views/js/manage_consult.js"></script>
@@ -1556,7 +1560,9 @@ function yellow_check_box($date, $code, $checked, $disabled)
                 ];
                 ?>
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
-                <script src="../care/js/care-modal.js?v=22"></script>
+                <script src="../care/js/care-rules.js?v=1"></script>
+                <script src="../care/js/care-profiles.js?v=7"></script>
+                <script src="../care/js/care-modal.js?v=56"></script>
 
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
@@ -1564,6 +1570,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 </body>
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
+<script src="../care/js/ipd-entry.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </html>

@@ -1,56 +1,55 @@
 /*
- * settings/js/insurance-billing.js - Insurance Billing form (settings/insurance-coverage.php).
+ * settings/js/insurance-billing.js — Settings > Insurance Billing form.
  *
- * Convenience only: shows the details of the selected method, keeps the
- * "MUSA pays the remaining N%" hint in step, and flags an invalid
- * percentage before submit. The server validates everything again and is
- * the only authority.
+ * Convenience only: shows the panel for the selected method, keeps the
+ * "patient pays" hint in step with the percentage, and flags an invalid
+ * percentage before submitting. settings/insurance-billing.php validates
+ * everything again server-side.
  */
 (function () {
-  var form = document.getElementById('hzInsuranceBillingForm');
+  var form = document.getElementById("hzInsuranceBillingForm");
   if (!form) return;
 
-  var input = document.getElementById('hzMusaPercent');
-  var share = document.getElementById('hzMusaInsurerShare');
-  var err = document.getElementById('hzMusaPercentErr');
-  var inputLocked = input && input.disabled; // migration not run yet
+  var input = document.getElementById("hzIbPercent");
+  var err = document.getElementById("hzIbPercentErr");
+  var share = document.getElementById("hzIbPatientShare");
 
   function method() {
-    var on = form.querySelector('input[name="billing_method"]:checked');
-    return on ? on.value : '';
+    var on = form.querySelector('input[name="insurance_billing_method"]:checked');
+    return on ? on.value : "";
   }
 
-  function valid(v) {
+  function validPercent(v) {
     return /^\d{1,3}$/.test(v) && Number(v) <= 100;
   }
 
   function sync() {
     var m = method();
-    form.querySelectorAll('.hz-st-option-detail').forEach(function (el) {
-      el.hidden = el.getAttribute('data-method') !== m;
+    form.querySelectorAll("[data-ib-panel]").forEach(function (p) {
+      p.hidden = p.getAttribute("data-ib-panel") !== m;
     });
-    if (input && !inputLocked) input.disabled = m !== 'percentage';
-    if (input && share) {
-      var v = input.value.trim();
-      share.textContent = valid(v) ? String(100 - Number(v)) : '–';
+    input.disabled = m !== "percentage";
+  }
+
+  function showShare() {
+    var v = input.value.trim();
+    share.textContent = validPercent(v) ? String(100 - Number(v)) : "—";
+    if (validPercent(v)) {
+      err.hidden = true;
+      input.classList.remove("is-invalid");
     }
   }
 
-  form.addEventListener('change', sync);
-  if (input) {
-    input.addEventListener('input', function () {
-      sync();
-      if (err) err.hidden = true;
-      input.classList.remove('is-invalid');
-    });
-  }
+  form.addEventListener("change", function (e) {
+    if (e.target.name === "insurance_billing_method") sync();
+  });
+  input.addEventListener("input", showShare);
 
-  form.addEventListener('submit', function (e) {
-    if (method() !== 'percentage' || !input || inputLocked) return;
-    if (!valid(input.value.trim())) {
+  form.addEventListener("submit", function (e) {
+    if (method() === "percentage" && !validPercent(input.value.trim())) {
       e.preventDefault();
-      if (err) err.hidden = false;
-      input.classList.add('is-invalid');
+      err.hidden = false;
+      input.classList.add("is-invalid");
       input.focus();
     }
   });

@@ -1,21 +1,20 @@
 <?php
-// fetch-providers.php
-session_start();
+/**
+ * RETIRED 6 Oct 2026 (Phase 4 of the maternity gap plan).
+ *
+ * listing the mother's postpartum checks now goes through the MVC endpoint, whose field
+ * allow-list lives in the model (one definition per table) and which no longer refuses a
+ * check because a free-text field was left blank:
+ *     GET app/api/maternity/postpartum.php?patient_id=N
+ *
+ * Kept as a 410 so a stale page or bookmark fails loudly rather than writing
+ * unchecked columns. Delete this file once no deployment references it.
+ */
+http_response_code(410);
 header('Content-Type: application/json');
-require __DIR__ . '/../link2.php';
-
-$patient_id = intval($_GET['patient_id'] ?? 0);
-$user_id = $_SESSION['user_id'] ?? 0;
-
-if (!$user_id || !$patient_id) {
-    echo json_encode([]);
-    exit;
-}
-
-$db = (new Database())->connect();
-
-$stmt = $db->prepare("SELECT * FROM postpartum WHERE patient_id = :pid ORDER BY id ASC");
-$stmt->execute([':pid' => $patient_id]);
-$providers = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-echo json_encode($providers);
+echo json_encode([
+    'ok'      => false,
+    'status'  => 'error',
+    'error'   => 'This endpoint was retired on 6 Oct 2026. Use GET app/api/maternity/postpartum.php?patient_id=N.',
+    'message' => 'This endpoint was retired on 6 Oct 2026. Use GET app/api/maternity/postpartum.php?patient_id=N.',
+]);

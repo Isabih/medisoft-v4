@@ -52,7 +52,7 @@ class ServiceMetricsModel
         WHEN s.service IN ('NCDs') THEN 'NCDS MANAGEMENT'
         WHEN s.service IN ('DENTISTRY') THEN 'DENTISTRY'
         WHEN s.service IN ('TRANSFER') THEN 'TRANSFER'
-        WHEN s.service IN ('OPTHALMOLOGY') THEN 'OPHTALMOLOGY'
+        WHEN s.service IN ('OPTHALMOLOGY', 'OPHTALMOLOGY', 'EYE CARE') THEN 'OPHTALMOLOGY'
         WHEN s.service IN ('ARV') THEN 'ARV'
         WHEN s.service IN ('EMERGENCY') THEN 'EMERGENCY'
         WHEN s.service IN ('PHYSIOTHERAPY') THEN 'PHYSIOTHERAPY'

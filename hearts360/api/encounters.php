@@ -229,6 +229,16 @@ function finalize_encounter(array $body): void
                  'pulse' => $v['pulse'] ?? null, 'temp' => $v['temperature_c'] ?? null, 'wt' => $v['weight_kg'] ?? null, 'ht' => $v['height_cm'] ?? null,
                  'spo2' => $v['spo2'] ?? null, 'fbs' => $v['fbs_mg_dl'] ?? null, 'rbs' => $v['rbs_mg_dl'] ?? null,
                  'rr' => $v['respiratory_rate'] ?? null, 'waist' => $v['waist_cm'] ?? null, 'pain' => $v['pain_score'] ?? null]);
+            /* 16 Nov 2026: the same reading is also written to Medisoft's vital_sign, like a save from the vitals form */
+            try {
+                require_once __DIR__ . '/../includes/ncd_orders_bridge.php';
+                $vrow = $pdo->prepare('SELECT * FROM ncd_vitals WHERE id = :id');
+                $vrow->execute(['id' => (int) $pdo->lastInsertId()]);
+                $vr = $vrow->fetch(PDO::FETCH_ASSOC);
+                if ($vr) ncd_push_vitals_to_medisoft($pdo, $vr);
+            } catch (Throwable $e) {
+                error_log('[encounters] ncd_push_vitals_to_medisoft failed: ' . $e->getMessage());
+            }
         }
 
         // 3. Complaints → encounter_symptoms.

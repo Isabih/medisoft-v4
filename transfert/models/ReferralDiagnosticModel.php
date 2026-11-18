@@ -43,6 +43,25 @@ class ReferralDiagnosticModel
         return (bool) $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * SQL for the diagnosis code column. `diags.code` exists on some centres only (here the table is id, english, french):
+     * naming a missing column made every query of this class fail with a fatal error, so the e-transfer thought no diagnostic
+     * had been recorded and could not search one either (16 Nov 2026). Where the column is missing the code is simply NULL.
+     */
+    private function codeColumn(string $alias = ''): string
+    {
+        static $has = null;
+        if ($has === null) {
+            try {
+                $q = $this->conn->query("SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'diags' AND column_name = 'code' LIMIT 1");
+                $has = (bool) ($q && $q->fetchColumn());
+            } catch (Throwable $e) {
+                $has = false;
+            }
+        }
+        return $has ? ($alias !== '' ? $alias . '.code' : 'code') : 'NULL AS code';
+    }
+
     public function getActiveDiagnostics($client_id, $date): array
     {
         $client_id = (int) $client_id;
@@ -51,7 +70,7 @@ class ReferralDiagnosticModel
         }
 
         $stmt = $this->conn->prepare(
-            "SELECT dc.id AS diag_client_id, dc.diag_id, d.code, d.english, d.french
+            "SELECT dc.id AS diag_client_id, dc.diag_id, " . $this->codeColumn('d') . ", d.english, d.french
              FROM diag_client dc
              LEFT JOIN diags d ON d.id = dc.diag_id
              WHERE dc.client_id = :client_id
@@ -148,7 +167,7 @@ class ReferralDiagnosticModel
         $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $normalized);
         $like = '%' . $escaped . '%';
 
-        $sql = "SELECT id, code, english, french
+        $sql = "SELECT id, " . $this->codeColumn() . ", english, french
                 FROM diags
                 WHERE LOWER(english) LIKE :en ESCAPE '\\\\'
                    OR LOWER(french) LIKE :fr ESCAPE '\\\\'
@@ -171,7 +190,7 @@ class ReferralDiagnosticModel
         }
 
         $stmt = $this->conn->prepare(
-            "SELECT id, code, english, french
+            "SELECT id, " . $this->codeColumn() . ", english, french
              FROM diags
              WHERE id = :id
              LIMIT 1"

@@ -2,26 +2,27 @@
 /**
  * detail/details.php — compatibility redirect.
  *
- * Billing's "Rapid Entry" functionality and presentation now live at
- * medisoft/billing/details.php (see docs/MEDISOFT_DESIGN_SYSTEM.md for the
- * design system it follows, and docs/CARE_DESIGN_SYSTEM.md for the
- * reference implementation it's built from).
+ * Billing's "Rapid Entry" functionality and presentation live at
+ * medisoft/billing/details.php (Medisoft design system,
+ * docs/MEDISOFT_DESIGN_SYSTEM.md). That page runs the same session/auth
+ * checks, includes, queries and scripts this page used to run - including
+ * the TM-MUSA rule of commit 3a4397fed - so nothing about authentication or
+ * billing is skipped or changed by going through this redirect.
  *
- * This file is kept, unremoved, because several files across Medisoft
- * navigate straight to "detail/details.php" (app/views/new_service.php,
- * app/views/ncds_patients.php, app/views/js/registration.js,
- * app/views/js/new_service.js, app/views/js/list_patient.js,
- * app/controllers/ExistingFamilleController.php) - moving the destination
- * without this shim would break every one of them. Any query string
- * (client_id, service, date, categorie, etc.) is forwarded unchanged.
- * billing/details.php re-runs the exact same session/auth checks this file
- * always ran, so nothing about authentication is skipped by going through
- * this redirect first.
+ * Kept, not removed, because Medisoft navigates here with GET query strings
+ * (client_id, service, date, categorie, ...), all forwarded unchanged:
+ *   app/views/new_service.php, app/views/ncds_patients.php,
+ *   app/views/js/registration.js, app/views/js/new_service.js,
+ *   app/views/js/list_patient.js, app/controllers/ExistingFamilleController.php,
+ *   reception/sections/waiting-list.php, detail/eligible.php,
+ *   detail/js/navbar.js (same-page "details.php" navigation from Billing).
+ * Nothing includes this file or POSTs to it. The many "../details.php" /
+ * "details.php" forms in home/, insurances/, musa.php etc. target the
+ * different root-level details.php, which is untouched.
  *
- * detail/sections/navbar.php, detail/sections/patient.php,
- * detail/sections/receipt_on_right.php, detail/css/*, detail/js/* are all
- * still used in place by billing/details.php - only this one top-level
- * entry file was replaced.
+ * detail/sections/*, detail/css/* and detail/js/* are still used in place by
+ * billing/details.php - only this one top-level entry file is a redirect.
+ * The full previous page is in git history (e.g. commit 3a4397fed).
  */
 
 $qs = $_SERVER['QUERY_STRING'] ?? '';

@@ -2,10 +2,25 @@ const fs = require('fs');
 const puppeteer = require('puppeteer');
 require('dotenv').config({path:'.env_rssb'});
 
-// The Medisoft install's base URL — configurable via MEDISOFT_BASE_URL in
-// .env_rssb, defaulting to the previous hardcoded value so existing
-// deployments keep working unchanged.
-const MEDISOFT_BASE_URL = (process.env.MEDISOFT_BASE_URL || 'http://localhost/hie/medisoft').replace(/\/+$/, '');
+async function selectDayInLatestCalendar(page, targetDay) {
+  const panels = await page.$$('.text-base.shadow-lg');
+  if (!panels.length) {
+    throw new Error('Calendar popup not found');
+  }
+
+  const activePanel = panels[panels.length - 1];
+  const dayButtons = await activePanel.$$('.rdp-cell .rdp-day');
+
+  for (const dayButton of dayButtons) {
+    const text = await dayButton.evaluate((el) => el.textContent.trim());
+    if (text === String(targetDay)) {
+      await dayButton.click();
+      return;
+    }
+  }
+
+  throw new Error(`Day ${targetDay} not found in the active calendar`);
+}
 
 async function run(cid,id,age,name,telephone,nurse,date,diag,consu,conso,lab,med,ref,hosp,amb,act){
     // console.log(typeof(lab))
@@ -50,196 +65,168 @@ async function run(cid,id,age,name,telephone,nurse,date,diag,consu,conso,lab,med
         await page.waitForSelector('label[for^="ui-radio-"]:nth-of-type(2)');
         await page.click('label[for^="ui-radio-"]:nth-of-type(2)');      
         await page.waitForTimeout(2000);
-        if(hosp.length > 0){    
-          // await page.waitForSelector('[id^="headlessui-menu-button-"]');    
-          // await page.click('[id^="headlessui-menu-button-"]'); 
-          const buttons = await page.$$('[id^="headlessui-menu-button-"]');   
-          await buttons[0].click();      
-          await page.waitForSelector('.text-base.shadow-lg');
-          await page.waitForSelector('.text-base.shadow-lg .rdp-table');          
-          const [years, months, days] = hosp[1][0].split('-').map(Number);
-          console.log(`Parsed Hosp Entry date: Day=${days}, Month=${months}, Year=${years}`);
-         
-          let currentMonth;
-            switch (new Date().getMonth()) {
-              case 0:
-                currentMonth = "January";
-                break;
-              case 1:
-                currentMonth = "February";
-                break;
-              case 2:
-                currentMonth = "March";
-                break;
-              case 3:
-                currentMonth = "April";
-                break;
-              case 4:
-                currentMonth = "May";
-                break;
-              case 5:
-                currentMonth = "June";
-                break;
-              case 6:
-                currentMonth = "July";
-                break;
-              case 7:
-                currentMonth = "August";
-                break;
-              case 8:
-                currentMonth = "September";
-                break;
-              case 9:
-                currentMonth = "October";
-                break;
-              case 10:
-                currentMonth = "November";
-                break;
-              case 11:
-                currentMonth = "December";
-                break;
-              default:
-                currentMonth = "Unknown";
-            }
-    
-            console.log(`The current month is ${currentMonth}`);    
-            const currentYearIndex = new Date().getFullYear();    
-            const currentMonthIndex = new Date().getMonth();
-            const targetYearIndex = years;
-            const targetMonthIndex = months - 1;
-            const yearDifference = targetYearIndex - currentYearIndex;
-            const monthDifference = (targetMonthIndex - currentMonthIndex) + (yearDifference * 12);
-            console.log(`Year difference: ${yearDifference}`);
-            console.log(`Month difference: ${monthDifference}`);
-            // await page.waitForSelector('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end');
-            if (monthDifference > 0) {
-              const left_direction = await page.$$('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:last-of-type');
-              await page.waitForTimeout(500);
-              // console.log("Mon > 0");
-              for (let i = 0; i < Math.abs(monthDifference); i++) {
-                // await page.click('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:nth-of-type(2)');
-                await left_direction[0].click();
-                await page.waitForTimeout(500); // wait for 500ms
-              }      
-            } else if (monthDifference < 0) {
-              const left_direction = await page.$$('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-              await page.waitForTimeout(500);
-              // console.log("Mon < 0");
-              for (let i = 0; i < Math.abs(monthDifference); i++) {
-                // await page.click('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-                await left_direction[0].click();
-                await page.waitForTimeout(500); // wait for 500ms
-              }
-            }
+        if(hosp.length > 0){
+          const datePickers = await page.$$('[id^="headlessui-menu-button-"]');
 
-          await page.$$eval('.text-base.shadow-lg .rdp-table .rdp-tbody', (elements, days) =>
-            elements.flatMap((e) =>
-              Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButtons) => {              
-                if (dayButtons.innerText === days.toString()) {
-                  dayButtons.click();
-                }
-              })
-            ),
-            days
-          );    
-    
-           await page.waitForTimeout(1000);           
-          // await page.waitForSelector('[id^="headlessui-menu-button-"]');    
-          // await page.click('[id^="headlessui-menu-button-"]');    
-          // await page.waitForSelector('[id^="headlessui-menu-items-"]');
-          // await page.waitForSelector('[id^="headlessui-menu-items-"] .rdp-table');            
-          await buttons[1].click();    
+          await datePickers[0].click();
           await page.waitForSelector('.text-base.shadow-lg');
           await page.waitForSelector('.text-base.shadow-lg .rdp-table');
+
+          const [years, months, days] = hosp[1][0].split('-').map(Number);
+          console.log(`Parsed Hosp Entry date: Day=${days}, Month=${months}, Year=${years}`);
+
+          let currentMonth;
+          switch (new Date().getMonth()) {
+            case 0:
+              currentMonth = 'January';
+              break;
+            case 1:
+              currentMonth = 'February';
+              break;
+            case 2:
+              currentMonth = 'March';
+              break;
+            case 3:
+              currentMonth = 'April';
+              break;
+            case 4:
+              currentMonth = 'May';
+              break;
+            case 5:
+              currentMonth = 'June';
+              break;
+            case 6:
+              currentMonth = 'July';
+              break;
+            case 7:
+              currentMonth = 'August';
+              break;
+            case 8:
+              currentMonth = 'September';
+              break;
+            case 9:
+              currentMonth = 'October';
+              break;
+            case 10:
+              currentMonth = 'November';
+              break;
+            case 11:
+              currentMonth = 'December';
+              break;
+            default:
+              currentMonth = 'Unknown';
+          }
+
+          console.log(`The current month is ${currentMonth}`);
+          const currentYearIndex = new Date().getFullYear();
+          const currentMonthIndex = new Date().getMonth();
+          const targetYearIndex = years;
+          const targetMonthIndex = months - 1;
+          const yearDifference = targetYearIndex - currentYearIndex;
+          const monthDifference = (targetMonthIndex - currentMonthIndex) + (yearDifference * 12);
+          console.log(`Year difference: ${yearDifference}`);
+          console.log(`Month difference: ${monthDifference}`);
+
+          if (monthDifference > 0) {
+            const left_direction = await page.$$('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:last-of-type');
+            await page.waitForTimeout(500);
+            for (let i = 0; i < Math.abs(monthDifference); i++) {
+              await left_direction[0].click();
+              await page.waitForTimeout(500);
+            }
+          } else if (monthDifference < 0) {
+            const left_direction = await page.$$('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
+            await page.waitForTimeout(500);
+            for (let i = 0; i < Math.abs(monthDifference); i++) {
+              await left_direction[0].click();
+              await page.waitForTimeout(500);
+            }
+          }
+
+          await selectDayInLatestCalendar(page, days);
+          await page.waitForTimeout(1000);
+
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(500);
+
+          await datePickers[1].click();
+          await page.waitForSelector('.text-base.shadow-lg');
+          await page.waitForSelector('.text-base.shadow-lg .rdp-table');
+
           const [yearz, monthz, dayz] = hosp[1][1].split('-').map(Number);
           console.log(`Parsed Hosp Exit date: Day=${dayz}, Month=${monthz}, Year=${yearz}`);
-    
+
           let currentMonthx;
-            switch (new Date().getMonth()) {
-              case 0:
-                currentMonthx = "January";
-                break;
-              case 1:
-                currentMonthx = "February";
-                break;
-              case 2:
-                currentMonthx = "March";
-                break;
-              case 3:
-                currentMonthx = "April";
-                break;
-              case 4:
-                currentMonthx = "May";
-                break;
-              case 5:
-                currentMonthx = "June";
-                break;
-              case 6:
-                currentMonthx = "July";
-                break;
-              case 7:
-                currentMonthx = "August";
-                break;
-              case 8:
-                currentMonthx = "September";
-                break;
-              case 9:
-                currentMonthx = "October";
-                break;
-              case 10:
-                currentMonthx = "November";
-                break;
-              case 11:
-                currentMonthx = "December";
-                break;
-              default:
-                currentMonthx = "Unknown";
+          switch (new Date().getMonth()) {
+            case 0:
+              currentMonthx = 'January';
+              break;
+            case 1:
+              currentMonthx = 'February';
+              break;
+            case 2:
+              currentMonthx = 'March';
+              break;
+            case 3:
+              currentMonthx = 'April';
+              break;
+            case 4:
+              currentMonthx = 'May';
+              break;
+            case 5:
+              currentMonthx = 'June';
+              break;
+            case 6:
+              currentMonthx = 'July';
+              break;
+            case 7:
+              currentMonthx = 'August';
+              break;
+            case 8:
+              currentMonthx = 'September';
+              break;
+            case 9:
+              currentMonthx = 'October';
+              break;
+            case 10:
+              currentMonthx = 'November';
+              break;
+            case 11:
+              currentMonthx = 'December';
+              break;
+            default:
+              currentMonthx = 'Unknown';
+          }
+
+          console.log(`The current month is ${currentMonthx}`);
+          const currentYearxIndex = new Date().getFullYear();
+          const currentMonthxIndex = new Date().getMonth();
+          const targetYearxIndex = yearz;
+          const targetMonthxIndex = monthz - 1;
+          const yearxDifference = targetYearxIndex - currentYearxIndex;
+          const monthxDifference = (targetMonthxIndex - currentMonthxIndex) + (yearxDifference * 12);
+          console.log(`Yearx difference: ${yearxDifference}`);
+          console.log(`Monthx difference: ${monthxDifference}`);
+
+          const calendars = await page.$$('[id^="headlessui-menu-items-"] .rdp-month');
+          await page.waitForTimeout(500);
+
+          if (monthxDifference > 0) {
+            for (let i = 0; i < Math.abs(monthxDifference); i++) {
+              const leftBtnSecond = await calendars[1].$('button:last-of-type');
+              await leftBtnSecond.click();
+              await page.waitForTimeout(500);
             }
-    
-            console.log(`The current month is ${currentMonthx}`);  
-            const currentYearxIndex = new Date().getFullYear();      
-            const currentMonthxIndex = new Date().getMonth();
-            const targetYearxIndex = yearz;
-            const targetMonthxIndex = monthz - 1;
-            const yearxDifference = targetYearxIndex - currentYearxIndex;
-            const monthxDifference = (targetMonthxIndex - currentMonthxIndex) + (yearxDifference * 12);
-            console.log(`Yearx difference: ${yearxDifference}`);
-            console.log(`Monthx difference: ${monthxDifference}`);
-            // await page.waitForSelector('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end');
-            const calendars = await page.$$('[id^="headlessui-menu-items-"] .rdp-month');
-            await page.waitForTimeout(500);
-            if (monthxDifference > 0) {
-              // console.log('here!!');
-              for (let i = 0; i < Math.abs(monthxDifference); i++) {
-                // await page.click('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:last-of-type');
-                const leftBtnSecond = await calendars[1].$('button:last-of-type');
-                await leftBtnSecond.click();
-                await page.waitForTimeout(500); // wait for 1500ms
-              }    
-            } else if (monthxDifference < 0) {
-              // console.log('here also!!');
-              for (let i = 0; i < Math.abs(monthxDifference); i++) {
-                // await page.click('[id^="headlessui-menu-items-"] div.rdp-month.rdp-caption_start.rdp-caption_end button:first-of-type');
-                const leftBtnSecond = await calendars[1].$('button:first-of-type');
-                await leftBtnSecond.click();
-                await page.waitForTimeout(500); // wait for 1500ms
-              }
+          } else if (monthxDifference < 0) {
+            for (let i = 0; i < Math.abs(monthxDifference); i++) {
+              const leftBtnSecond = await calendars[1].$('button:first-of-type');
+              await leftBtnSecond.click();
+              await page.waitForTimeout(500);
             }
-    
-          await page.$$eval('.text-base.shadow-lg .rdp-table .rdp-tbody', (elements, dayz) =>
-            elements.flatMap((e) =>
-              Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButtonz) => {              
-                if (dayButtonz.innerText === dayz.toString()) {
-                  dayButtonz.click();
-                }
-              })
-            ),
-            dayz
-          );      
-    
-          // await page.waitForTimeout(1000);
-          // await page.waitForSelector('.flex.items-center.w-full.justify-end .flex button');      
-          // await page.click('.flex.items-center.w-full.justify-end .flex button');  
+          }
+
+          await selectDayInLatestCalendar(page, dayz);
+          await page.waitForTimeout(1000);
         }
     }else{
         await page.waitForSelector('label[for^="ui-radio-"]');
@@ -623,7 +610,7 @@ async function run(cid,id,age,name,telephone,nurse,date,diag,consu,conso,lab,med
       console.log('Voucher saved !');
     });
             ///      
-            const url = `${MEDISOFT_BASE_URL}/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&telephone=${encodeURIComponent(telephone)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;
+            const url = `http://localhost/medisoft/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&telephone=${encodeURIComponent(telephone)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;      
 
             try {
               const response = await fetch(url);

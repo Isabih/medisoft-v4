@@ -1,39 +1,9 @@
 <?php
 require __DIR__ . '/../link.php';
 
-$date = $_POST['date'] ?? date('Y-m-d');
-
-/*
-    Get patients WITHOUT diagnostic (MUSA only)
-*/
-$query = mysqli_query($link, "
-    SELECT DISTINCT 
-        o.client_id,
-        o.voucher_rssb,
-        p.beneficiary,
-        i.insurance
-    FROM orders o
-
-    LEFT JOIN diag_client dc 
-        ON dc.client_id = o.client_id 
-        AND dc.date = '$date'
-
-    LEFT JOIN patients p
-        ON p.patient_id = o.client_id
-
-    LEFT JOIN insurance_patients ip
-        ON p.insurance_id = ip.id
-
-    LEFT JOIN insurances i
-        ON ip.insu_id = i.id
-
-    WHERE o.date = '$date'
-      AND o.deleted = 0
-      AND dc.client_id IS NULL
-      AND UPPER(TRIM(i.insurance)) = 'MUSA'
-
-    ORDER BY o.voucher_rssb
-");
+require_once __DIR__ . '/lib/day_list.php';
+$date = kwivuza_date($_POST['date'] ?? null);
+$rows = kwivuza_no_diag_list($link, $date);   // one query for the whole day (see lib/day_list.php)
 ?>
 
 <div class="container-fluid">
@@ -44,7 +14,7 @@ $query = mysqli_query($link, "
             <form class="row g-3 align-items-end" method="post">
                 <div class="col-md-3">
                     <label class="form-label fw-semibold">Select Date</label>
-                    <input type="date" class="form-control" value="<?= $date ?>" name="date">
+                    <input type="date" class="form-control" value="<?= htmlspecialchars($date) ?>" name="date">
                 </div>
 
                 <div class="col-md-2">
@@ -56,7 +26,7 @@ $query = mysqli_query($link, "
                 <div class="col-md-4 text-muted">
                     <small>
                         Patients WITHOUT Diagnostic on:
-                        <strong><?= $date ?></strong>
+                        <strong><?= htmlspecialchars($date) ?></strong>
                     </small>
                 </div>
             </form>
@@ -85,46 +55,19 @@ $query = mysqli_query($link, "
                     <tbody>
                         <?php
             $i = 0;
+            $services = ['1' => 'OPD ADULTS', '2' => 'CPN', '3' => 'IPD', '4' => 'PF', '5' => 'Maternity', '6' => 'ARV', '7' => 'OPD KIDS', '8' => 'SURGERY', '9' => 'DENTISTRY', '10' => 'NCDs', '11' => 'MENTAL HEALTH', '12' => 'BABYL'];
 
-            while ($row = mysqli_fetch_assoc($query)) {
-
+            foreach ($rows as $row) {
               $i++;
-              $id = $row['client_id'];
-
-              /* Get service */
-              $serviceResult = mysqli_query($link, "
-                                SELECT service 
-                                FROM orders 
-                                WHERE client_id = '$id'
-                                  AND date = '$date'
-                                LIMIT 1
-                            ");
-
-              $service = mysqli_fetch_assoc($serviceResult);
-
-              $serviceLabel = match ($service['service'] ?? '') {
-                "1"  => 'OPD ADULTS',
-                "2"  => 'CPN',
-                "3"  => 'IPD',
-                "4"  => 'PF',
-                "5"  => 'Maternity',
-                "6"  => 'ARV',
-                "7"  => 'OPD KIDS',
-                "8"  => 'SURGERY',
-                "9"  => 'DENTISTRY',
-                "10" => 'NCDs',
-                "11" => 'MENTAL HEALTH',
-                "12" => 'BABYL',
-                default => 'Unknown'
-              };
+              $serviceLabel = $services[(string) ($row['service'] ?? '')] ?? 'Unknown';
             ?>
                         <tr>
                             <td><?= $i ?></td>
-                            <td><?= $row['client_id'] ?></td>
+                            <td><?= htmlspecialchars($row['client_id']) ?></td>
                             <td class="fw-semibold">
-                                <?= strtoupper($row['beneficiary'] ?? '') ?>
+                                <?= htmlspecialchars(strtoupper((string) ($row['beneficiary'] ?? ''))) ?>
                             </td>
-                            <td><?= $row['voucher_rssb'] ?></td>
+                            <td><?= htmlspecialchars($row['voucher_rssb']) ?></td>
 
                             <td>
                                 <span class="badge bg-secondary">
@@ -139,35 +82,15 @@ $query = mysqli_query($link, "
                             </td>
 
                             <td>
-                                <?php
-                  $printedCheck = mysqli_query($link, "
-                                        SELECT printed 
-                                        FROM orders 
-                                        WHERE date = '$date'
-                                          AND client_id = '$id'
-                                          AND printed = 0
-                                    ");
-
-                  echo mysqli_num_rows($printedCheck) > 0
+                                <?= $row['not_printed']
                     ? '<span class="badge bg-warning text-dark">Not Printed</span>'
-                    : '<span class="badge bg-primary">Printed</span>';
-                  ?>
+                    : '<span class="badge bg-primary">Printed</span>' ?>
                             </td>
 
                             <td>
-                                <?php
-                  $statusCheck = mysqli_query($link, "
-                                        SELECT cache 
-                                        FROM orders 
-                                        WHERE date = '$date'
-                                          AND client_id = '$id'
-                                          AND (cache = 0 OR cache = 2)
-                                    ");
-
-                  echo mysqli_num_rows($statusCheck) > 0
+                                <?= $row['not_completed']
                     ? '<span class="badge bg-danger">Not Completed</span>'
-                    : '<span class="badge bg-info text-dark">Completed</span>';
-                  ?>
+                    : '<span class="badge bg-info text-dark">Completed</span>' ?>
                             </td>
                         </tr>
                         <?php } ?>
@@ -187,4 +110,4 @@ $query = mysqli_query($link, "
         </div>
     </div>
 
-</div>
+</div>

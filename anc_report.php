@@ -105,10 +105,8 @@
 
     $apiBaseUrl = $isHttps . '://' . $serverName;
 
-    // App root derived from the request instead of hardcoded (this file is
-    // at the install root), so it still resolves after a move.
-    $appRoot = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
-    $apiRoot = $apiBaseUrl . $appRoot . '/app/api/';
+    require_once __DIR__ . '/config/app_paths.php';
+    $apiRoot = app_url('app/api/');
     $ancReportBase = $apiRoot . 'anc/';
 
     $ancreporturl = $ancReportBase . 'anc_report_api.php';

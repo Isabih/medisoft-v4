@@ -111,7 +111,7 @@ safe_endpoint(function (): void {
     $vncDobCol = isset($vncColSet['date_of_birth']) ? 'date_of_birth' : (isset($vncColSet['dob']) ? 'dob' : null);
     $vncPhoneCol = isset($vncColSet['telephone']) ? 'telephone' : (isset($vncColSet['phone']) ? 'phone' : 'telephone');
     $vncLastVisitCol = isset($vncColSet['last_ncd_visit']) ? 'last_ncd_visit' : (isset($vncColSet['last_visit_date']) ? 'last_visit_date' : null);
-        $vncAgeExpr = $vncAgeCol
+        $vncAgeExprView = $vncAgeCol
                 ? ("CASE
                             WHEN v." . $vncAgeCol . " REGEXP '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$'
                                 THEN TIMESTAMPDIFF(YEAR, STR_TO_DATE(v." . $vncAgeCol . ", '%Y-%m-%d'), CURDATE())
@@ -119,15 +119,28 @@ safe_endpoint(function (): void {
                      END")
                 : ($vncDobCol ? ('TIMESTAMPDIFF(YEAR, v.' . $vncDobCol . ', CURDATE())') : 'NULL');
     $vncDobExpr = $vncDobCol ? ('v.' . $vncDobCol) : 'NULL';
-    $vncLastVisitExpr = $vncLastVisitCol ? ('v.' . $vncLastVisitCol) : 'NULL';
+    /* 2026-10-01: register members that are not in Medisoft's NCD view (they qualify
+       by a cohort only) have no view row - sex and age then come from Medisoft's own
+       patients record (sex 1 = M, 2 = F; age holds an age or a date of birth). */
+    $vncAgeExpr = "COALESCE(" . $vncAgeExprView . ", CASE
+            WHEN mp.age REGEXP '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}' THEN TIMESTAMPDIFF(YEAR, STR_TO_DATE(LEFT(mp.age, 10), '%Y-%m-%d'), CURDATE())
+            WHEN mp.age REGEXP '^[0-9]{1,3}$' THEN CAST(mp.age AS UNSIGNED) END)";
+    $vncSexExpr = "COALESCE(NULLIF(TRIM(v." . $vncGenderCol . "), ''), CASE mp.sex WHEN 1 THEN 'Male' WHEN 2 THEN 'Female' END)";
+    /* Last visit = the later of Medisoft's reception check-in (view_ncd_clients) and the
+       module's own record (closed encounter / vitals / attended appointment) - see
+       ncd_module_last_visit_sql() in includes/ms_vitals.php. Host-only made 82 Zaza patients
+       "lost to follow-up" who had been consulted in the module within 90 days. */
+    $vncLastVisitExpr = ncd_last_visit_expr($vncLastVisitCol ? ('v.' . $vncLastVisitCol) : 'NULL');
+    $mlvJoin = " LEFT JOIN (" . ncd_module_last_visit_sql() . ") mlv ON mlv.medisoft_patient_id = v.patient_id ";
     $vncNameExpr = "COALESCE(NULLIF(TRIM(v." . $vncNameCol . "), ''), NULLIF(TRIM(mp.beneficiary), ''), NULLIF(TRIM(CONCAT_WS(' ', mp.family_name, mp.given_name)), ''))";
     $vncPhoneExpr = "COALESCE(NULLIF(TRIM(v." . $vncPhoneCol . "), ''), NULLIF(TRIM(mp.tel), ''))";
-    $vncView = "(SELECT patient_id, MAX(" . $vncNameCol . ") AS " . $vncNameCol . ", MAX(" . $vncGenderCol . ") AS " . $vncGenderCol
-        . ($vncAgeCol ? (", MAX(" . $vncAgeCol . ") AS " . $vncAgeCol) : '')
-        . ($vncDobCol ? (", MAX(" . $vncDobCol . ") AS " . $vncDobCol) : '')
-        . ", MAX(" . $vncPhoneCol . ") AS " . $vncPhoneCol
-        . ($vncLastVisitCol ? (", MAX(" . $vncLastVisitCol . ") AS " . $vncLastVisitCol) : '')
-        . " FROM " . MEDISOFT_DB . ".view_ncd_clients GROUP BY patient_id)";
+    /* Register members = Medisoft NCD view + every disease cohort (ncd_register_pids_sql, 2026-10-01). */
+    $vncView = "(SELECT r.pid AS patient_id, MAX(x." . $vncNameCol . ") AS " . $vncNameCol . ", MAX(x." . $vncGenderCol . ") AS " . $vncGenderCol
+        . ($vncAgeCol ? (", MAX(x." . $vncAgeCol . ") AS " . $vncAgeCol) : '')
+        . ($vncDobCol ? (", MAX(x." . $vncDobCol . ") AS " . $vncDobCol) : '')
+        . ", MAX(x." . $vncPhoneCol . ") AS " . $vncPhoneCol
+        . ($vncLastVisitCol ? (", MAX(x." . $vncLastVisitCol . ") AS " . $vncLastVisitCol) : '')
+        . " FROM (" . ncd_register_pids_sql() . ") r LEFT JOIN " . MEDISOFT_DB . ".view_ncd_clients x ON x.patient_id = r.pid GROUP BY r.pid)";
 
     $vvsCols = ms_vitals_cols_rows() /* snapshot-aware, see includes/ms_vitals.php */;
     $vvsColSet = array_flip(array_filter(array_map(static fn($r) => (string) ($r['column_name'] ?? $r['COLUMN_NAME'] ?? ''), $vvsCols)));
@@ -165,7 +178,7 @@ safe_endpoint(function (): void {
                 : '';
             $rows = run_select(
                 "SELECT COALESCE(p.id, v.patient_id) AS id, COALESCE(p.patient_code, CONCAT('MS-', v.patient_id)) AS patient_code, 
-                    " . $vncNameExpr . " AS full_name, v." . $vncGenderCol . " AS sex, " . $vncAgeExpr . " AS age, " . $vncDobExpr . " AS date_of_birth, " . $vncPhoneExpr . " AS phone,
+                    " . $vncNameExpr . " AS full_name, " . $vncSexExpr . " AS sex, " . $vncAgeExpr . " AS age, " . $vncDobExpr . " AS date_of_birth, " . $vncPhoneExpr . " AS phone,
                     COALESCE(e.care_status, 'active') AS care_status, " . $vncLastVisitExpr . " AS last_visit_at,
                         e.facility_id $deathSel $recorderSel,
                         (SELECT id_value FROM ncd_patient_identifiers pi WHERE pi.patient_id = p.id AND pi.id_type='national_id' LIMIT 1) AS national_id,
@@ -177,6 +190,7 @@ safe_endpoint(function (): void {
                  LEFT JOIN ncd_patients p ON p.id = p_map.id
                  LEFT JOIN " . MEDISOFT_DB . ".patients mp ON mp.patient_id = v.patient_id
                  LEFT JOIN ncd_program_enrollments e ON e.patient_id = p.id AND e.program='ncd'
+                 $mlvJoin
                  WHERE $where LIMIT 1", $params);
             if (!$rows) { json_response(['ok' => true, 'data' => null]); }
             
@@ -235,92 +249,35 @@ safe_endpoint(function (): void {
         $conditionExpr = "COALESCE(NULLIF(cond.condition_text, ''), " . $medisoftDxExpr . ", '')";
         $dxWhere = '';
         $dxParams = [];
-        if ($dx && $dx !== 'all') {
-            $dxMap = ['htn' => 'Hypertension', 'dm' => 'Diabetes', 'asthma' => 'Asthma', 'hf' => 'Heart failure'];
-            if (isset($dxMap[$dx])) {
-                $dxWhere = " AND " . $conditionExpr . " LIKE :dx ";
-                $dxParams = ['dx' => '%' . $dxMap[$dx] . '%'];
-            }
+        if ($dx && $dx !== 'all' && isset(ncd_cohort_defs()[$dx])) {
+            /* Cohort membership = the shared rule (includes/cohort_rules.php): Medisoft ncds
+               diagnosis, module problem list, Medisoft diagnosis text, and for HTN the district's
+               "anti-hypertensives on >= 2 dates" rule - identical to the facility dashboard. */
+            $dxWhere = " AND v.patient_id IN (SELECT pid FROM (" . ncd_cohort_sql($dx) . ") coh) ";
         }
 
-        /* Enrolment date, the way the facility dashboard derives it: the
-           earliest ncds record per client, preferring the explicit
-           date_erollement when that column holds one. Both the table and the
-           column are introspected first - this endpoint runs under
-           safe_endpoint, and an unguarded reference to a missing column would
-           silently blank the whole register (see claude/silent-get-failures). */
-        $ncdsHasEnrolCol = (bool) (run_select(
-            "SELECT 1 FROM information_schema.columns
-              WHERE table_schema = :db AND table_name = 'ncds' AND column_name = 'date_erollement' LIMIT 1",
-            ['db' => MEDISOFT_DB]
-        )[0] ?? false);
-        $ncdsExists = $ncdsHasEnrolCol || (bool) (run_select(
-            "SELECT 1 FROM information_schema.tables
-              WHERE table_schema = :db AND table_name = 'ncds' LIMIT 1",
-            ['db' => MEDISOFT_DB]
-        )[0] ?? false);
-        $enrDateExpr = $ncdsHasEnrolCol ? "COALESCE(n.date_erollement, DATE(n.date))" : "DATE(n.date)";
-        $enrJoin = $ncdsExists
-            ? " LEFT JOIN (
-                    SELECT n.client_id, MIN($enrDateExpr) AS enrolled_on
-                      FROM " . MEDISOFT_DB . ".ncds n
-                     WHERE COALESCE(n.deleted, 0) = 0
-                     GROUP BY n.client_id
-               ) enr2 ON enr2.client_id = v.patient_id "
-            : "";
-
-        /* Control status, aligned with the HTN facility dashboard's rules
-           (api/facility-dashboard.php, which replicates the district pipeline):
-             - only a reading from the LAST 3 MONTHS counts. The old version
-               used the latest reading EVER, so a 125/80 taken ten months ago
-               still showed "controlled" here while the dashboard filed the
-               same patient under "No recent visit" - that is why the register
-               said 92% controlled while the dashboard said 86%.
-             - patients enrolled less than 3 months ago are not judged at all
-               (same grace period as the dashboard's denominator): they have
-               not had time to be titrated to target, so they sit in
-               'unknown' / Under confirmation until their 3 months are up.
-           One deliberate difference stays: glucose >= 200 still counts as
-           uncontrolled. The dashboard is HTN-only so it has no glucose rule,
-           but this register also holds the diabetic cohort, and dropping the
-           glucose test would mark uncontrolled diabetics as controlled. */
-        $recentReading = "(lv.measured_at IS NOT NULL AND lv.measured_at >= (CURDATE() - INTERVAL 3 MONTH))";
-        $recentlyEnrolledExpr = $enrJoin
-            ? "(enr2.enrolled_on IS NOT NULL AND enr2.enrolled_on >= (CURDATE() - INTERVAL 3 MONTH))"
-            : "0";
-        $ctrlExpr = "CASE
-            WHEN $recentlyEnrolledExpr THEN 'unknown'
-            WHEN $recentReading AND (lv.systolic_bp >= 140 OR lv.diastolic_bp >= 90 OR lv.blood_glucose >= 200) THEN 'uncontrolled'
-            WHEN $recentReading AND (lv.systolic_bp IS NOT NULL OR lv.diastolic_bp IS NOT NULL OR lv.blood_glucose IS NOT NULL) THEN 'controlled'
-            ELSE 'unknown' END";
-
-        // Live/effective care status. Explicit exits (transferred/deceased) and
-        // statuses already set by the nightly recompute win; otherwise derive
-        // LTFU (not seen > 90 days) and dropped-out (no visit in 12 months)
-        // from the last NCD visit date, so the stat cards stay real even when
-        // bin/recompute_status.php has never run on this install. Patients with
-        // no recorded visit yet are left 'active' (likely newly registered).
-        $lastVisitDateExpr = $vncLastVisitCol ? ('DATE(v.' . $vncLastVisitCol . ')') : 'NULL';
-        $effStatusExpr = "CASE
-            WHEN e.care_status IN ('transferred','deceased','dropped_out','lost_to_follow_up') THEN e.care_status
-            WHEN $lastVisitDateExpr IS NOT NULL AND $lastVisitDateExpr < (CURDATE() - INTERVAL 12 MONTH) THEN 'dropped_out'
-            WHEN $lastVisitDateExpr IS NOT NULL AND $lastVisitDateExpr < (CURDATE() - INTERVAL 90 DAY) THEN 'lost_to_follow_up'
-            ELSE 'active' END";
-
-        // Real missed-appointment test: a locally recorded miss, a local booking
-        // whose date has passed, or a Medisoft NCD appointment (service 10) in
-        // the past with no attendance (clientts) row on that date — the same
-        // rule the follow-up queue uses, limited to the last 3 months: beyond
-        // that a patient is lost to follow-up, not merely missing appointments.
-        // Both sources are
-        // aggregated ONCE into derived tables (lam/mam in $baseJoins below)
-        // instead of a correlated subquery per patient — much faster.
-        $missedApptExpr = "(lam.has_missed IS NOT NULL)";
-
+        /* ONE RULE SET (2026-09-30, includes/cohort_rules.php). Readings, contacts,
+           enrolment, missed bookings and the status expressions are the same SQL the
+           facility dashboard, the export, the follow-up queue and the nightly job use,
+           so this page's cards equal the dashboard's for the same cohort. The readings
+           pass is materialised once per request (MEMORY table) because contacts,
+           enrolment and latest-reading all derive from it. */
+        ncd_materialise_readings();
+        $effStatusExpr = ncd_care_status_expr('e.care_status', 'lc.last_contact');
+        /* The Diabetes tab is assessed on glucose (latest glucose within 3 months, < 126), every
+           other view on BP - the same two measures the dashboard's HTN and Diabetes tabs use. */
+        $readingExpr = ($dx === 'dm')
+            ? ncd_reading_status_expr('enr2.enrolled_on', 'gl.dt', 'lv.systolic_bp', 'lv.diastolic_bp', 'gl.glu', 'glucose')
+            : ncd_reading_status_expr('enr2.enrolled_on', 'lv.measured_at', 'lv.systolic_bp', 'lv.diastolic_bp', 'lv.blood_glucose', true);
+        $ctrlExpr = ncd_control_status_expr($readingExpr);
+        $recentlyEnrolledExpr = "(($readingExpr) = 'new')";
+        $missedApptExpr = "(lam.pid IS NOT NULL)";
         $highRiskExpr = "(($effStatusExpr) = 'active' AND (
-                $ctrlExpr = 'uncontrolled'
+                ($readingExpr) = 'uncontrolled'
                 OR (LENGTH(" . $conditionExpr . ") - LENGTH(REPLACE(" . $conditionExpr . ", ',', '')) + 1) >= 2
             ))";
+        $lastContactExpr = 'lc.last_contact';
+        $enrJoin = true;
 
         $baseJoins = "
              FROM " . $vncView . " v
@@ -330,53 +287,55 @@ safe_endpoint(function (): void {
              LEFT JOIN ncd_patients p ON p.id = p_map.id
              LEFT JOIN " . MEDISOFT_DB . ".patients mp ON mp.patient_id = v.patient_id
              LEFT JOIN ncd_program_enrollments e ON e.patient_id=p.id AND e.program='ncd'
-                 LEFT JOIN (
-                     SELECT pc.patient_id, GROUP_CONCAT(DISTINCT cc.name ORDER BY cc.name SEPARATOR ', ') AS condition_text
-                     FROM ncd_patient_conditions pc
-                     JOIN ncd_condition_catalog cc ON cc.id = pc.condition_id
-                     WHERE pc.status = 'active'
-                     GROUP BY pc.patient_id
-                 ) cond ON cond.patient_id = p.id
              LEFT JOIN (
-                SELECT vs.patient_id, vs." . $vvsSysCol . " AS systolic_bp, vs." . $vvsDiaCol . " AS diastolic_bp, vs." . $vvsGluCol . " AS blood_glucose, vs." . $vvsDateCol . " AS measured_at
-                FROM " . ms_vitals_src() . " vs
-                INNER JOIN (
-                    SELECT patient_id, MAX(" . $vvsDateCol . ") AS max_date FROM " . ms_vitals_src() . " GROUP BY patient_id
-                ) AS latest ON latest.patient_id = vs.patient_id AND latest.max_date = vs." . $vvsDateCol . "
-             ) lv ON lv.patient_id = v.patient_id
-             " . $enrJoin . "
-             LEFT JOIN (
-                SELECT a.patient_id, 1 AS has_missed
-                  FROM ncd_appointments a
-                 WHERE (a.status = 'missed' OR (a.status = 'booked' AND a.appointment_date < CURDATE()
-                        AND NOT EXISTS (SELECT 1 FROM ncd_encounters e0 WHERE e0.patient_id = a.patient_id AND e0.voided_at IS NULL AND e0.status = 'closed' AND DATE(e0.encounter_date) = a.appointment_date)))
-                   AND a.appointment_date >= (CURDATE() - INTERVAL 3 MONTH)
-                 GROUP BY a.patient_id
-             ) lam ON lam.patient_id = p.id
-             /* Missed appointments come from ncd_appointments only (lam) since 2026-09-23. */
+                 SELECT pc.patient_id, GROUP_CONCAT(DISTINCT cc.name ORDER BY cc.name SEPARATOR ', ') AS condition_text
+                 FROM ncd_patient_conditions pc
+                 JOIN ncd_condition_catalog cc ON cc.id = pc.condition_id
+                 WHERE pc.status = 'active'
+                 GROUP BY pc.patient_id
+             ) cond ON cond.patient_id = p.id
+             LEFT JOIN (" . ncd_last_contact_sql() . ") lc ON lc.pid = v.patient_id
+             LEFT JOIN (" . ncd_latest_reading_sql() . ") lv ON lv.pid = v.patient_id
+             LEFT JOIN (" . ncd_latest_glucose_sql() . ") gl ON gl.pid = v.patient_id
+             LEFT JOIN (" . ncd_enrolment_sql() . ") enr2 ON enr2.pid = v.patient_id
+             LEFT JOIN (" . ncd_missed_sql() . ") lam ON lam.pid = v.patient_id
                " . ($hasMedisoftDx ? ("LEFT JOIN " . MEDISOFT_DB . ".ncd_diagnoses nd ON nd.patient_id = v.patient_id") : "") . "
         ";
+
+        /* Registered per cohort, for the disease tabs of BOTH the register and the dashboard
+           (2026-09-30): the same COUNT each ?dx= view reports as `total`, so a tab badge can
+           never disagree with the cards under it. The register's badges used to be a client-side
+           word match on the diagnosis text ("hypertens…"), which missed the cohort members that
+           qualify by prescription or by a Medisoft diagnosis code alone (380 vs 384 at Zaza). */
+        $cohortCounts = ['all' => (int) (run_select("SELECT COUNT(*) AS n FROM " . $vncView . " v")[0]['n'] ?? 0)];
+        foreach (array_keys(ncd_cohort_defs()) as $code) {
+            $cohortCounts[$code] = (int) (run_select(
+                "SELECT COUNT(*) AS n FROM " . $vncView . " v WHERE v.patient_id IN (SELECT pid FROM (" . ncd_cohort_sql($code) . ") coh)"
+            )[0]['n'] ?? 0);
+        }
 
         if (query_param('summary') === '1') {
             $rows = run_select(
                 "SELECT
                     SUM(($effStatusExpr)='active') AS active,
-                    SUM(($effStatusExpr)='dropped_out') AS inactive,
+                    0 AS inactive,
                     SUM(($effStatusExpr)='lost_to_follow_up') AS lost,
                     SUM(($effStatusExpr)='transferred') AS transferred,
                     SUM(($effStatusExpr)='deceased') AS deceased,
-                    SUM(($effStatusExpr)='active' AND $ctrlExpr = 'controlled') AS controlled,
-                    SUM(($effStatusExpr)='active' AND $ctrlExpr = 'uncontrolled') AS uncontrolled,
-                    SUM(($effStatusExpr)='active' AND $ctrlExpr = 'unknown') AS under_confirmation,
-                    SUM(($effStatusExpr)='active' AND $recentlyEnrolledExpr) AS recently_enrolled,
+                    SUM(($effStatusExpr)='active' AND ($readingExpr) = 'controlled') AS controlled,
+                    SUM(($effStatusExpr)='active' AND ($readingExpr) = 'uncontrolled') AS uncontrolled,
+                    SUM(($effStatusExpr)='active' AND ($readingExpr) = 'no_recent_reading') AS no_recent_reading,
+                    SUM(($effStatusExpr)='active' AND ($readingExpr) = 'new') AS recently_enrolled,
+                    SUM(($effStatusExpr)='active' AND ($readingExpr) IN ('no_recent_reading','new')) AS under_confirmation,
                     SUM(($effStatusExpr)='active' AND $missedApptExpr) AS missed_appt,
+                    SUM(($effStatusExpr)='active' AND lc.last_contact < (CURDATE() - INTERVAL " . NCD_STALE_MONTHS . " MONTH)) AS not_seen_6m,
                     SUM($highRiskExpr) AS high_risk,
                     COUNT(*) AS total
                  $baseJoins
                  WHERE 1=1 $dxWhere", $dxParams);
             $s = $rows[0] ?? [];
             foreach ($s as $k => $v) { $s[$k] = (int) $v; }
-            $payload = ['ok' => true, 'data' => $s];
+            $payload = ['ok' => true, 'data' => $s, 'cohort_counts' => $cohortCounts];
             patients_cache_put($cacheKey, $payload);
             json_response($payload);
         }
@@ -406,42 +365,46 @@ safe_endpoint(function (): void {
         $pdo = db();
         $tmp = 'h360_register_' . substr(md5(uniqid('', true)), 0, 8);
         $pdo->exec("DROP TEMPORARY TABLE IF EXISTS `$tmp`");
-        $ins = $pdo->prepare(
-            "CREATE TEMPORARY TABLE `$tmp` AS
-             SELECT COALESCE(p.id, v.patient_id) AS id, COALESCE(p.patient_code, CONCAT('MS-', v.patient_id)) AS patient_code,
-                          " . $vncNameExpr . " AS full_name, v." . $vncGenderCol . " AS gender, " . $vncAgeExpr . " AS age, " . $vncDobExpr . " AS date_of_birth, " . $vncPhoneExpr . " AS phone,
-                          ($effStatusExpr) AS care_status, " . $vncLastVisitExpr . " AS last_visit_at, ($ctrlExpr) AS control_status,
+        /* GTID-safe (2026-09-30): ncd_create_scratch() instead of CREATE ... AS SELECT. */
+        $regSelect = (
+            "SELECT COALESCE(p.id, v.patient_id) AS id, COALESCE(p.patient_code, CONCAT('MS-', v.patient_id)) AS patient_code,
+                          " . $vncNameExpr . " AS full_name, " . $vncSexExpr . " AS gender, " . $vncAgeExpr . " AS age, " . $vncDobExpr . " AS date_of_birth, " . $vncPhoneExpr . " AS phone,
+                          ($effStatusExpr) AS care_status, $lastContactExpr AS last_visit_at, ($ctrlExpr) AS control_status, ($readingExpr) AS reading_status,
                     (SELECT f.name FROM ncd_facilities f WHERE f.id = e.facility_id) AS facility_name,
                           " . $conditionExpr . " AS conditions_text,
                     v.patient_id AS medisoft_patient_id,
                     CASE WHEN $missedApptExpr THEN 1 ELSE 0 END AS has_missed,
-                    " . ($enrJoin ? "enr2.enrolled_on" : "NULL") . " AS registered_on,
+                    enr2.enrolled_on AS registered_on,
+                    lv.systolic_bp, lv.diastolic_bp, lv.blood_glucose, lv.measured_at AS reading_at,
                     v." . $vncNameCol . " AS _sort_name
              $baseJoins
                       WHERE 1=1 $dxWhere"
         );
-        $ins->execute($dxParams);
+        ncd_create_scratch($pdo, "`$tmp`", '', $regSelect, $dxParams, true);
         try {
             $rows = $pdo->query(
                 "SELECT id, patient_code, full_name, gender, age, date_of_birth, phone, care_status, last_visit_at,
-                        control_status, facility_name, conditions_text, medisoft_patient_id, has_missed, registered_on
+                        control_status, reading_status, facility_name, conditions_text, medisoft_patient_id, has_missed, registered_on,
+                        systolic_bp, diastolic_bp, blood_glucose, reading_at
                    FROM `$tmp` ORDER BY _sort_name LIMIT 1000"
             )->fetchAll(PDO::FETCH_ASSOC);
-            $payload = ['ok' => true, 'data' => $rows];
+            $payload = ['ok' => true, 'data' => $rows, 'cohort_counts' => $cohortCounts];
             if ($q === null || $q === '') {
                 $s = $pdo->query(
                     "SELECT
                         SUM(care_status='active') AS active,
-                        SUM(care_status='dropped_out') AS inactive,
+                        0 AS inactive,
                         SUM(care_status='lost_to_follow_up') AS lost,
                         SUM(care_status='transferred') AS transferred,
                         SUM(care_status='deceased') AS deceased,
-                        SUM(care_status='active' AND control_status='controlled') AS controlled,
-                        SUM(care_status='active' AND control_status='uncontrolled') AS uncontrolled,
-                        SUM(care_status='active' AND control_status='unknown') AS under_confirmation,
-                        SUM(care_status='active' AND registered_on IS NOT NULL AND registered_on >= (CURDATE() - INTERVAL 3 MONTH)) AS recently_enrolled,
+                        SUM(care_status='active' AND reading_status='controlled') AS controlled,
+                        SUM(care_status='active' AND reading_status='uncontrolled') AS uncontrolled,
+                        SUM(care_status='active' AND reading_status='no_recent_reading') AS no_recent_reading,
+                        SUM(care_status='active' AND reading_status='new') AS recently_enrolled,
+                        SUM(care_status='active' AND reading_status IN ('no_recent_reading','new')) AS under_confirmation,
                         SUM(care_status='active' AND has_missed = 1) AS missed_appt,
-                        SUM(care_status='active' AND (control_status='uncontrolled'
+                        SUM(care_status='active' AND last_visit_at < (CURDATE() - INTERVAL " . NCD_STALE_MONTHS . " MONTH)) AS not_seen_6m,
+                        SUM(care_status='active' AND (reading_status='uncontrolled'
                             OR (LENGTH(conditions_text) - LENGTH(REPLACE(conditions_text, ',', '')) + 1) >= 2)) AS high_risk,
                         COUNT(*) AS total
                      FROM `$tmp`"

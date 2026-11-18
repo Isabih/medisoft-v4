@@ -19,6 +19,9 @@ Medisoft session whose post is `admin` or `titulaire`.
 | # | What |
 |---|---|
 | 001 | baseline: every `ncd_` table/view; imports a stand-alone `hearts360_v2` in place |
+| 005 | `ncd_followup_events.issue_type` accepts `no_reading` (one rule set, 2026-09-30) |
+| 004 | referenced seed facilities marked `is_external` |
+| 003 | facility identity: one active `ncd_facilities` row named after the database (or `api/facility-config.php` 'facility'), seed Kigali rows deactivated when unreferenced, NULL facility_id rows attached, `facility_name` setting set |
 | 002 | appointments are module-owned: copies Medisoft's service-10 `appointement` rows into `ncd_appointments` once (`source_key = medisoft_appt:<id>`); after this nothing is mirrored into Medisoft's table and every NCD screen reads `ncd_appointments` (walk-ins still from `clientts`) |
 
 ## New centre

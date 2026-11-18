@@ -1,14 +1,7 @@
 <?php
 // HMIS section III (IMCI under 5) for one period. Read-only: clientts, evaluations*, vital_sign, orders, diag_client.
 
-header('Content-Type: application/json');
-session_start();
-if (empty($_SESSION['valid_user'])) {
-    http_response_code(401);
-    echo json_encode(['status' => 'error', 'code' => 'auth', 'message' => 'Not logged in']);
-    exit;
-}
-require_once __DIR__ . '/../../link.php';   // supplies $dbh (PDO); never hardcode the database
+require_once __DIR__ . '/lib/bootstrap.php';   // guard, $dbh, hz_dob_expr() (lib/host.php)
 
 $from = (string) ($_GET['date_from'] ?? '');
 $to   = (string) ($_GET['date_to'] ?? '');
@@ -34,15 +27,6 @@ function hz_col($days)
     return null;
 }
 
-function hz_dob_expr($col)
-{
-    return "(CASE
-        WHEN NULLIF(TRIM($col), '') IS NULL THEN NULL
-        WHEN TRIM($col) REGEXP '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$' THEN STR_TO_DATE(TRIM($col), '%Y-%m-%d')
-        WHEN TRIM($col) REGEXP '^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}$' THEN STR_TO_DATE(TRIM($col), '%d-%m-%Y')
-        ELSE NULL
-    END)";
-}
 
 // Row definitions. Per column: null = the form for that age has no such field (shown as a dash),
 // 'na' = not applicable on the HMIS form (grey), otherwise sets of indicator ids per source table.

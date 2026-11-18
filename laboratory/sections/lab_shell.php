@@ -25,7 +25,7 @@ if (!function_exists('lab_service_name')) {
         static $services = [
             1 => 'OPD', 2 => 'CPN', 3 => 'OPHTALMOLOGY', 4 => 'PF', 5 => 'MATERNITY', 6 => 'ARV',
             7 => 'PCMIE', 8 => 'SURGERY', 9 => 'DENTISTRY', 10 => 'NCDs', 11 => 'MENTAL HEALTH',
-            12 => 'BABYL', 13 => 'EMERGENCY', 14 => 'ECHOGRAPHY', 15 => 'PHYSIOTHERAPY',
+            12 => 'BABYL', 13 => 'EMERGENCY', 14 => 'ECHOGRAPHY', 15 => 'PHYSIOTHERAPY', 19 => 'ASRH',
             '' => 'Reception', 0 => 'Reception',
         ];
         return $services[$id] ?? 'Unknown';
@@ -77,7 +77,7 @@ if (!function_exists('lab_shell_head')) {
         $active   = (string) ($o['active'] ?? '');
         $actions  = (string) ($o['actions'] ?? '');
         $count    = array_key_exists('queueCount', $o) ? $o['queueCount'] : null;
-        $ver      = '20260914g';
+        $ver  = '20261117a';
         $userName = (string) ($_SESSION['name'] ?? '');
         $userRole = (string) ($_SESSION['post'] ?? '');
         $css = ['variables', 'base', 'layout', 'components', 'forms', 'modals', 'pages'];
@@ -140,7 +140,7 @@ if (!function_exists('lab_shell_foot')) {
     function lab_shell_foot(array $o = [])
     {
         $base = $o['base'] ?? '';
-        $ver  = '20260914g';
+        $ver  = '20261117a';
 ?>
     </section>
   </main>

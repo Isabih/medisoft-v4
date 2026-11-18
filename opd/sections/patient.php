@@ -88,8 +88,9 @@ if ($code):
           <span><?= $gender ?></span>
           <?php if (!empty($data['nida'])): ?><span>NIDA <?= htmlspecialchars($data['nida']); ?></span><?php endif; ?>
           <span>Tel <?= htmlspecialchars($data['tel']); ?></span>
-        </div>
-        <div class="hz-patient-meta">
+          <!-- 2026-10-11: UPID / Insurance used to be a second .hz-patient-meta line under this one;
+               now the same line (it still wraps by itself when the header is narrow). The "·"
+               separators come from the .hz-patient-meta span + span rule, so nothing else changes. -->
           <span>UPID
             <?php if (!$upid) { echo '<b style="color:#FFD7B5;">No UPID</b>'; } else { echo '<b>' . htmlspecialchars($data['upid']) . '</b>'; } ?>
           </span>
@@ -100,6 +101,8 @@ if ($code):
         <button type="button" class="hz-btn hz-btn-ghost" onclick="openPopup()"><i class="fas fa-history"></i> Patient History (RHIE)</button>
       </div>
     </div>
+    <?php require __DIR__ . '/../../care/sections/citizen-photo.php'; ?>
+
     <div class="hz-patient-strip">
       <div class="hz-kv"><div class="hz-k">Age</div><div class="hz-v"><?= $hz_age ?></div></div>
       <div class="hz-kv"><div class="hz-k">Sex</div><div class="hz-v"><?= $gender ?></div></div>

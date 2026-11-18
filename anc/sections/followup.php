@@ -1,168 +1,39 @@
 <?php require_once __DIR__ . '/_common.php'; ?>
-<link rel="stylesheet" href="../anc/assets/css/anc.css?v=2">
-<script src="../anc/assets/js/anc.js"></script>
 <?php
-// Get patient ID
-$patient_id = $_GET['client_id'] ?? 0;
-$date_sql = $_GET['date'] ?? date('Y-m-d');
-// Fetch LMP and EDD for this patient for today's visit
-$ancSql = "SELECT lmp_date, edd_date 
-           FROM anc_patient_details 
-           WHERE patient_id = :pid AND visit_date = CURDATE()";
-$ancStmt = $pdo->prepare($ancSql);
-$ancStmt->execute([':pid' => $patient_id]);
-$ancData = $ancStmt->fetch(PDO::FETCH_ASSOC);
-
-$lmp = $ancData['lmp_date'] ?? '';
-$edd = $ancData['edd_date'] ?? '';
-// 2. Consultation acts for today
-$consSql = "SELECT orders.item, acts.act  
-              FROM orders
-              JOIN acts ON orders.item = acts.act_id
-              WHERE orders.client_id = ? 
-                AND orders.type = 'consultation'
-                AND DATE(orders.date) = ?";
-$consStmt = $pdo->prepare($consSql);
-$consStmt->execute([$patient_id, $date_sql]);
-$cons = $consStmt->fetch(PDO::FETCH_ASSOC);
-// Query to fetch vitals
-$today = date('Y-m-d');
-
-$query = "
-     SELECT vital_id, value
-    FROM vital_sign
-    WHERE patient_id = :pid
-      AND date = :today
-      AND service = 2
-";
-$stmt = $pdo->prepare($query);
-$stmt->execute([
-    ':pid'   => $patient_id,
-    ':today' => $today
-]);
-
-$vitals = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-
-// Initialize values
-$bmi = $temperature = $muac = $height = $weight = $systolic = $diastolic = "";
-
-// Map vital IDs → values
-foreach ($vitals as $row) {
-    switch ($row['vital_id']) {
-
-        case 1: // BMI
-            $bmi = $row['value'];
-            break;
-
-        case 29: // Temperature 
-            $temperature = $row['value'];
-            break;
-
-        case 27: // MUAC
-            $muac = $row['value'];
-            break;
-
-        case 2: // Height (cm)
-            $height = $row['value'];
-            break;
-
-        case 3: // Weight (kg)
-            $weight = $row['value'];
-            break;
-
-        case 11: // Systolic BP (host vital id 11 = systolic; was swapped, fixed 13 Sep 2026)
-            $systolic = $row['value'];
-            break;
-
-        case 12: // Diastolic BP (host vital id 12 = diastolic)
-            $diastolic = $row['value'];
-            break;
-        case 30: // Systolic BP
-            $heart_rate = $row['value'];
-            break;
-    }
-}
-
-// Construct BP display e.g. "120/80"
-$bp_display = ($systolic && $diastolic) ? "$systolic/$diastolic" : "";
-
+/* anc/sections/followup.php — the follow-up package (visit · ultrasound · vitals · lab panel · preventive measures).
+   Included by cpn/cpn.php, which supplies $pdo, $partner_id (the linked partner) and $discharged.
+   Everything read from the database comes through AncFollowupViewModel (7 Oct 2026, code quality pass phase 4);
+   the lab panel through LabResultsModel as before. The page's own scripts: assets/js/sections/followup.js
+   (helpers) and js/followup.js (the package save). */
+require_once __DIR__ . '/../../app/models/anc/AncFollowupViewModel.php';
 require_once __DIR__ . '/../../app/models/anc/LabResultsModel.php';
-// Use date from URL if provided, otherwise fallback
 
-$date_sql = $_GET['date'];
-echo ($date_sql);
+$patient_id = $_GET['client_id'] ?? 0;
+$date_sql   = $_GET['date'] ?? date('Y-m-d');
+$service    = isset($_GET['service']) ? (int) $_GET['service'] : 2;
+$today      = date('Y-m-d');
+$view       = new AncFollowupViewModel($pdo);
 
-$service = isset($_GET['service']) ? (int)$_GET['service'] : 2;
+$dating = $view->datingForToday((int) $patient_id);                 // today's Patient-details row
+$lmp = $dating['lmp']; $edd = $dating['edd'];
+$cons = $view->consultationActOn((int) $patient_id, $date_sql);     // the consultation act ordered today
+$vt = $view->triageVitals((int) $patient_id, $today);               // the triage readings (vital_sign, service 2)
+$bmi = $vt['bmi']; $temperature = $vt['temperature']; $muac = $vt['muac']; $height = $vt['height']; $weight = $vt['weight'];
+$systolic = $vt['systolic']; $diastolic = $vt['diastolic']; $heart_rate = $vt['heart_rate']; $resp_rate = $vt['resp_rate'];
+$bp_display = $vt['bp'];
+
 $labModel = new LabResultsModel();
 $lab_results = $labModel->getLabResults($patient_id, $date_sql);
 
-// Check if partner has rapid test data
-$partner_id = $_GET['partner_id'] ?? 0;
-$hasPartnerRapidTests = false;
-if ($partner_id) {
-    $partnerTestSql = "SELECT COUNT(*) as count FROM orders o 
-                      JOIN acts a ON o.item = a.act_id 
-                      WHERE o.client_id = ? AND a.act_id = 168 AND DATE(o.date) = ?";
-    $partnerTestStmt = $pdo->prepare($partnerTestSql);
-    $partnerTestStmt->execute([$partner_id, $date_sql]);
-    $partnerTestResult = $partnerTestStmt->fetch(PDO::FETCH_ASSOC);
-    $hasPartnerRapidTests = $partnerTestResult['count'] > 0;
-}
+// 7 Oct 2026: the linked partner comes from the woman's record (cpn/sections/patient.php sets $partner_id from
+// anc_patient_details.partner_name = his patient id); ?partner_id= in the URL is only a manual override.
+$partner_id = (int) ($_GET['partner_id'] ?? (isset($partner_id) && ctype_digit((string) $partner_id) ? $partner_id : 0));
+$hasPartnerRapidTests = $view->partnerHasRapidTestOn($partner_id, $date_sql);
 
-// Check for ultrasound order
-$ultrasoundSql = "SELECT orders.item, acts.act FROM orders JOIN acts ON orders.item = acts.act_id WHERE orders.client_id = ? AND orders.type = 'soins'";
-$ultrasoundStmt = $pdo->prepare($ultrasoundSql);
-$ultrasoundStmt->execute([$patient_id]);
-$ultrasoundOrder = $ultrasoundStmt->fetch(PDO::FETCH_ASSOC);
-$hasUltrasoundOrder = $ultrasoundOrder && stripos($ultrasoundOrder['act'], 'Obstetric ultrasound by midwife') !== false;
-
-// Check ANC general info for risk status first, then consultation
-$riskSql = "SELECT 
-    COALESCE(g.is_risky, c.is_risky) as is_risky,
-    c.anc_consultation_id,
-    g.surgical_cervical_trauma, g.kidney_history, g.diabetes_history, 
-    g.lung_disease_history, g.medical_allergies, g.hypertension_history,
-    g.mental_illness, g.heart_disease_history, g.hiv_test, g.sti_screening
-    FROM anc_consultation c
-    LEFT JOIN anc_general_info g ON c.anc_consultation_id = g.consultation_id
-    WHERE c.patient_id = ? 
-    ORDER BY c.anc_consultation_id DESC LIMIT 1";
-$riskStmt = $pdo->prepare($riskSql);
-$riskStmt->execute([$patient_id]);
-$riskData = $riskStmt->fetch(PDO::FETCH_ASSOC);
-$isRiskyFromConsultation = $riskData && $riskData['is_risky'] !== null ? ($riskData['is_risky'] == 1 ? 'Yes' : 'No') : '';
-
-// Build risk factors list
-$riskFactors = [];
-if ($riskData) {
-    $riskMap = [
-        'surgical_cervical_trauma' => 'Surgical history or cervical trauma',
-        'kidney_history' => 'History of kidney problems',
-        'diabetes_history' => 'History of Diabetes',
-        'lung_disease_history' => 'Lung disease history',
-        'medical_allergies' => 'Medical allergies',
-        'hypertension_history' => 'History/current hypertension',
-        'mental_illness' => 'Mental illness',
-        'heart_disease_history' => 'History of heart disease'
-    ];
-
-    foreach ($riskMap as $field => $label) {
-        if (isset($riskData[$field]) && $riskData[$field] === 'Yes') {
-            $riskFactors[] = $label;
-        }
-    }
-
-    if (isset($riskData['hiv_test']) && $riskData['hiv_test'] === 'Positive') {
-        $riskFactors[] = 'HIV Test is Positive';
-    }
-
-    if (isset($riskData['sti_screening']) && $riskData['sti_screening'] === 'Positive') {
-        $riskFactors[] = 'STI Screening is Positive';
-    }
-}
+$risk = $view->riskFromRecord((int) $patient_id);                   // from her latest ANC consultation / general info
+$isRiskyFromConsultation = $risk['is_risky'];
+$riskFactors = $risk['factors'];
 $riskFactorsJson = json_encode($riskFactors);
-
 ?>
 
 
@@ -447,12 +318,12 @@ $riskFactorsJson = json_encode($riskFactors);
 
                 <div class="col-md-4">
                     <label class="form-label">Respiratory Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="vt_rr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> value="<?= $heart_rate ?>" required>
+                    <input type="number" name="vt_rr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> value="<?= $resp_rate ?? '' ?>" required>
                 </div>
 
                 <div class="col-md-4">
                     <label class="form-label">Heart Rate&nbsp;<font color=red>*</font></label>
-                    <input type="number" name="vt_hr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> required>
+                    <input type="number" name="vt_hr" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?> value="<?= $heart_rate ?? '' ?>" required>
                 </div>
 
                 <div class="col-md-4">
@@ -604,48 +475,10 @@ $riskFactorsJson = json_encode($riskFactors);
 
             <div class="form-section-title mt-3">Preventive Measures & Health Education</div>
             <?php
-            // Check for mosquito net
-            $mosquitoNetSql = "SELECT orders.item, orders.date, c.name_consommable 
-                             FROM orders 
-                             JOIN consommables c ON orders.item = c.id 
-                             WHERE orders.client_id = :client_id 
-                             AND orders.type = 'consommable' 
-                             AND DATE(orders.date) = :visit_date";
-            $mosquitoNetStmt = $pdo->prepare($mosquitoNetSql);
-            $mosquitoNetStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
-            $mosquitoNet = $mosquitoNetStmt->fetch(PDO::FETCH_ASSOC);
-
-            // Check for medical supplies (iron, folic, mebendazole, etc.)
-            $medicalSuppliesSql = "SELECT orders.item, p.description 
-                                 FROM orders 
-                                 JOIN products p ON orders.item = p.prod_id 
-                                 WHERE orders.client_id = :client_id 
-                                 AND orders.type = 'medical'
-                                 AND DATE(orders.date) = :visit_date";
-            $medicalSuppliesStmt = $pdo->prepare($medicalSuppliesSql);
-            $medicalSuppliesStmt->execute([':client_id' => $patient_id, ':visit_date' => $date_sql]);
-            $medicalSupplies = $medicalSuppliesStmt->fetchAll(PDO::FETCH_ASSOC);
-
-            // Initialize flags for each item
-            $hasMosquitoNet = !empty($mosquitoNet);
-            $hasIronFolic = false;
-            $hasMebendazole = false;
-            $hasMMS = false;
-            $hasCalcium = false;
-
-            // Check medical supplies
-            foreach ($medicalSupplies as $supply) {
-                $desc = strtolower($supply['description'] ?? '');
-                if (strpos($desc, 'iron') !== false && strpos($desc, 'folic') !== false) {
-                    $hasIronFolic = true;
-                } elseif (strpos($desc, 'mebendazole') !== false) {
-                    $hasMebendazole = true;
-                } elseif (strpos($desc, 'mms') !== false || strpos($desc, 'multiple micronutrient') !== false) {
-                    $hasMMS = true;
-                } elseif (strpos($desc, 'calcium') !== false) {
-                    $hasCalcium = true;
-                }
-            }
+            // what was dispensed today (orders of the day): mosquito net, iron+folic, mebendazole, MMS, calcium
+            $given = $view->preventiveSuppliesOn((int) $patient_id, $date_sql);
+            $hasMosquitoNet = $given['mosquito_net']; $hasIronFolic = $given['iron_folic']; $hasMebendazole = $given['mebendazole'];
+            $hasMMS = $given['mms']; $hasCalcium = $given['calcium'];
             ?>
             <div class="anc-grid">
                 <?php
@@ -1060,150 +893,12 @@ $riskFactorsJson = json_encode($riskFactors);
         </form>
     </div>
 </div>
-<script>
-// Make functions global so they can be called from other scripts
-window.calculateBMI = function() {
-    const heightInput = document.getElementById("height_cm");
-    const weightInput = document.getElementById("weight_kg");
-    const bmiInput = document.getElementById("anc_bmi");
-    const bmiStatusInput = document.getElementById("bmi_status");
-
-    if (!heightInput || !weightInput || !bmiInput || !bmiStatusInput) return;
-
-    const height = parseFloat(heightInput.value);
-    const weight = parseFloat(weightInput.value);
-
-    if (!isNaN(height) && height > 0 && !isNaN(weight) && weight > 0) {
-        const bmi = weight / Math.pow(height / 100, 2);
-        bmiInput.value = bmi.toFixed(1);
-
-        bmiStatusInput.value =
-            bmi < 18.5 ? "Underweight" :
-            bmi < 25 ? "Normal" :
-            bmi < 30 ? "Overweight" :
-            "Obese";
-    }
-};
-
-window.calculateBPStatus = function() {
-    const bpInput = document.getElementById("bp");
-    const bpStatusInput = document.getElementById("bp_status");
-
-    if (!bpInput || !bpStatusInput) return;
-
-    const [sys, dia] = bpInput.value.split("/").map(v => parseInt(v));
-
-    if (!isNaN(sys) && !isNaN(dia)) {
-        bpStatusInput.value =
-            sys < 90 || dia < 60 ? "Low Blood Pressure" :
-            sys < 120 && dia < 80 ? "Normal" :
-            sys < 140 && dia < 90 ? "Pre-hypertension" :
-            "High Blood Pressure";
-    }
-};
-
-document.addEventListener("DOMContentLoaded", function() {
-    const heightInput = document.getElementById("height_cm");
-    const weightInput = document.getElementById("weight_kg");
-    const bpInput = document.getElementById("bp");
-
-    // Listeners
-    if (heightInput) heightInput.addEventListener("input", calculateBMI);
-    if (weightInput) weightInput.addEventListener("input", calculateBMI);
-    if (bpInput) bpInput.addEventListener("input", calculateBPStatus);
-
-    // FORCE calculation after prefilled values load
-    setTimeout(() => {
-        calculateBMI();
-        calculateBPStatus();
-    }, 50);
-
-    // Also recalculate when form becomes visible
-    const observer = new MutationObserver(function(mutations) {
-        mutations.forEach(function(mutation) {
-            if (mutation.target.id === 'form-followup-package' &&
-                mutation.target.style.display !== 'none') {
-                setTimeout(() => {
-                    calculateBMI();
-                    calculateBPStatus();
-                }, 100);
-            }
-        });
-    });
-
-    const formElement = document.getElementById('form-followup-package');
-    if (formElement) {
-        observer.observe(formElement, {
-            attributes: true,
-            attributeFilter: ['style']
-        });
-    }
-});
-</script>
-<script>
-window.calculatePregnancyWeeks = function() {
-    const lmpInput = document.getElementById('lmp');
-    const weeksInput = document.getElementById('pregnancy_weeks_day');
-
-    if (!lmpInput || !weeksInput) return;
-    if (!lmpInput.value) {
-        weeksInput.value = "";
-        return;
-    }
-
-    const lmpDate = new Date(lmpInput.value);
-    const today = new Date();
-
-    const diffTime = today - lmpDate; // difference in ms
-    if (diffTime < 0) {
-        weeksInput.value = "0.0";
-        return;
-    }
-
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-    const weeks = Math.floor(diffDays / 7);
-    const days = diffDays % 7;
-
-    weeksInput.value = `${weeks}.${days}`; // e.g., 12.3
-};
-
-// Calculate on page load
-window.addEventListener('DOMContentLoaded', function() {
-    calculatePregnancyWeeks();
-    const lmpInput = document.getElementById('lmp');
-    if (lmpInput) {
-        lmpInput.addEventListener('change', calculatePregnancyWeeks);
-    }
-});
-</script>
 
 
 
-<script>
-function toggleUltrasoundSection() {
-    const ultrasoundSelect = document.getElementById('ultrasound');
-    const ultrasoundSection = document.getElementById('ultrasound-section');
 
-    if (ultrasoundSelect.value === 'Yes') {
-        ultrasoundSection.style.display = 'block';
-    } else {
-        ultrasoundSection.style.display = 'none';
-    }
-}
-</script>
-<script>
-// Risk factors from consultation
-window.consultationRiskFactors = <?= $riskFactorsJson ?>;
-window.isRiskyFromConsultation = '<?= $isRiskyFromConsultation ?>';
 
-// Auto-select risk status when form loads
-document.addEventListener('DOMContentLoaded', function() {
-    const riskySelect = document.getElementById('is_risky_auto');
-    if (riskySelect && window.isRiskyFromConsultation) {
-        riskySelect.value = window.isRiskyFromConsultation;
-        // Trigger change event to update any dependent fields
-        riskySelect.dispatchEvent(new Event('change'));
-    }
-});
-</script>
-<script src="../anc/js/followup.js?v=2"></script>
+
+<script>window.ANC_CTX = Object.assign(window.ANC_CTX || {}, { riskFactors: <?= $riskFactorsJson ?>, isRisky: <?= json_encode($isRiskyFromConsultation) ?> });</script>
+<script src="../anc/assets/js/sections/followup.js?v=1"></script>
+<script src="../anc/js/followup.js?v=5"></script>

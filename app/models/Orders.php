@@ -12,11 +12,70 @@ class Orders
   }
 
 
+  /**
+   * Makes the order values safe for a strict MySQL server (Ubuntu's default sql_mode, unlike XAMPP's, rejects
+   * '' for a number: "Incorrect integer value: '' for column 'insured'" -> "Failed to submit drug order").
+   *  - quantity: a whole number, at least 1.
+   *  - medicines / consumables: when the browser did not send the price or the insured flag, they are read from
+   *    the product itself (products / consommables), the same row the search filled them from.
+   *  - insured still blank: 0, which is what a lenient server stored for ''.
+   */
+  private function normalizeOrderData(array $d): array
+  {
+    $d['quantity'] = (isset($d['quantity']) && is_numeric($d['quantity']) && (int) $d['quantity'] > 0) ? (int) $d['quantity'] : 1;
+
+    $type = $d['type'] ?? null;
+    $blankPrice   = !isset($d['unityp']) || !is_numeric($d['unityp']);
+    $blankInsured = !isset($d['insured']) || !is_numeric($d['insured']);
+
+    if (($type === 'med' || $type === 'consommable') && ($blankPrice || $blankInsured) && !empty($d['item'])) {
+      $table   = ($type === 'med') ? 'products' : 'consommables';
+      $idField = ($type === 'med') ? 'prod_id' : 'id';
+      $st = $this->db->prepare("SELECT unit_price, insured FROM $table WHERE $idField = :id");
+      $st->execute([':id' => $d['item']]);
+      if ($row = $st->fetch(PDO::FETCH_ASSOC)) {
+        if ($blankPrice)   $d['unityp']  = (float) $row['unit_price'];
+        if ($blankInsured) $d['insured'] = (int) $row['insured'];
+      }
+    }
+    $d['insured'] = (isset($d['insured']) && is_numeric($d['insured'])) ? (int) $d['insured'] : 0;
+    if (!isset($d['unityp']) || !is_numeric($d['unityp'])) {
+      /* acts / exams / consultations whose price the browser could not read: a lenient server stored 0 and a strict
+         one refused the whole order, so the result depended on the computer. Same 0 everywhere, and a trace in the log. */
+      error_log('Orders: no usable price for item ' . ($d['item'] ?? '?') . ' (type ' . ($type ?? '?') . ', client ' . ($d['client_id'] ?? '?') . '), saved as 0');
+      $d['unityp'] = 0;
+    }
+    return $d;
+  }
+
+  /** Undo a medicine order whose follow-up inserts failed: give the stock back and soft-delete the line. */
+  public function cancelFailedMedOrder($order_id)
+  {
+    try {
+      $this->db->beginTransaction();
+      $st = $this->db->prepare("SELECT item, quantity FROM orders WHERE order_id = :id AND type = 'med' AND deleted = 0");
+      $st->execute([':id' => $order_id]);
+      if ($o = $st->fetch(PDO::FETCH_ASSOC)) {
+        $this->db->prepare("UPDATE products SET qtty = qtty + :q WHERE prod_id = :item")
+          ->execute([':q' => (int) $o['quantity'], ':item' => $o['item']]);
+        $this->db->prepare("UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :id")
+          ->execute([':id' => $order_id]);
+      }
+      $this->db->commit();
+      return true;
+    } catch (Exception $e) {
+      if ($this->db->inTransaction()) $this->db->rollBack();
+      error_log('Orders::cancelFailedMedOrder: ' . $e->getMessage());
+      return false;
+    }
+  }
+
   public function insertOrder($data)
   {
     $this->db->beginTransaction();
 
     try {
+      $data = $this->normalizeOrderData($data);
 
       // =======================================================
       // 1. Prevent duplicate "ambulance" per client/day
@@ -219,10 +278,29 @@ class Orders
       ];
     } catch (Exception $e) {
       $this->db->rollBack();
+      error_log('Orders::insertOrder: ' . $e->getMessage());
       return ["status" => "error", "message" => $e->getMessage()];
     }
   }
 
+
+  /** How encounters.encount_id is defined on THIS database: integer or not, auto-numbered, nullable. */
+  private function encounterIdColumn(): array
+  {
+    $info = ['int' => false, 'auto' => false, 'nullable' => false];
+    try {
+      $st = $this->db->query("SELECT DATA_TYPE AS dt, EXTRA AS ex, IS_NULLABLE AS nl FROM information_schema.COLUMNS
+                              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'encounters' AND COLUMN_NAME = 'encount_id'");
+      if ($st && ($r = $st->fetch(PDO::FETCH_ASSOC))) {
+        $info['int']      = in_array(strtolower((string) $r['dt']), ['tinyint', 'smallint', 'mediumint', 'int', 'integer', 'bigint'], true);
+        $info['auto']     = stripos((string) $r['ex'], 'auto_increment') !== false;
+        $info['nullable'] = strtoupper((string) $r['nl']) === 'YES';
+      }
+    } catch (Exception $e) {
+      error_log('Orders::encounterIdColumn: ' . $e->getMessage());
+    }
+    return $info;
+  }
 
   //create insertEncounter method encount_id,type,upid,order_id,date,rhie_status
   public function insertEncounter($data)
@@ -231,17 +309,45 @@ class Orders
 
     try {
       // Insert into encounter
-      $sql = "INSERT INTO encounters (encount_id,type,upid,item_id,client_id,date,rhie_status) VALUES (:encount_id,:type,:upid,:order_id,:client_id,:date,:rhie_status)";
+      /* encounters.encount_id is text (a UUID filled later by encounters/create_encounters.php) on most databases but a
+         NUMBER on some older ones, where the blank value this page sends is refused by a strict MySQL (Ubuntu):
+         "Incorrect integer value: '' for column 'encount_id'". Follow the column's real type. */
+      $col = $this->encounterIdColumn();
+      $encId = $data['encount_id'] ?? null;
+      $blank = $encId === null || $encId === '' || strpos((string) $encId, '<') !== false;   // PHP warning text once got stored here
+      $withId = true;
+      if ($col['int']) {
+        if (!$blank && is_numeric($encId)) {
+          $encId = (int) $encId;
+        } elseif ($col['auto']) {
+          $withId = false;               // an auto-numbered column numbers itself
+        } elseif ($col['nullable']) {
+          $encId = null;
+        } else {
+          $encId = 0;
+        }
+      } elseif ($blank) {
+        $encId = '';                     // a text column: empty, as before
+      }
+      $type = (string) ($data['type'] ?? 'medication');
+      $upid = (string) ($data['upid'] ?? '');
+      $rhie = is_numeric($data['rhie_status'] ?? null) ? (int) $data['rhie_status'] : 0;
+
+      $sql = $withId
+        ? "INSERT INTO encounters (encount_id,type,upid,item_id,client_id,date,rhie_status) VALUES (:encount_id,:type,:upid,:order_id,:client_id,:date,:rhie_status)"
+        : "INSERT INTO encounters (type,upid,item_id,client_id,date,rhie_status) VALUES (:type,:upid,:order_id,:client_id,:date,:rhie_status)";
 
       $stmt = $this->db->prepare($sql);
       // Bind parameters using PDO's named parameters
-      $stmt->bindParam(':encount_id', $data['encount_id'], PDO::PARAM_STR); //1
-      $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR); //2
-      $stmt->bindParam(':upid', $data['upid'], PDO::PARAM_STR); //3
-      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT); //4
-      $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //4
-      $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //5
-      $stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //6
+      if ($withId) {
+        $stmt->bindValue(':encount_id', $encId, $encId === null ? PDO::PARAM_NULL : ($col['int'] ? PDO::PARAM_INT : PDO::PARAM_STR)); //1
+      }
+      $stmt->bindValue(':type', $type, PDO::PARAM_STR); //2
+      $stmt->bindValue(':upid', $upid, PDO::PARAM_STR); //3
+      $stmt->bindValue(':order_id', $data['order_id'], PDO::PARAM_INT); //4
+      $stmt->bindValue(':client_id', $data['client_id'], PDO::PARAM_INT); //4
+      $stmt->bindValue(':date', $data['date'], PDO::PARAM_STR); //5
+      $stmt->bindValue(':rhie_status', $rhie, PDO::PARAM_INT); //6
 
       // Execute the query
       $stmt->execute();
@@ -254,6 +360,7 @@ class Orders
     } catch (Exception $e) {
       // Rollback the transaction in case of error
       $this->db->rollBack();
+      error_log('Orders::insertEncounter: ' . $e->getMessage());
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
@@ -288,6 +395,7 @@ class Orders
     } catch (Exception $e) {
       // Rollback the transaction in case of error
       $this->db->rollBack();
+      error_log('Orders::insertPosologie: ' . $e->getMessage());
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
@@ -329,50 +437,57 @@ class Orders
   }
 
   // update drugs
-  /**
-   * Soft-delete a drug order and put its quantity back in stock.
-   * Returns an array (status / message / code); the API decides the HTTP
-   * response. It used to echo JSON itself and return nothing, so the API
-   * always answered 500 -- even when the delete had worked.
-   */
   public function updateMed($data)
   {
     if (empty($data['order_id'])) {
-      return ['status' => 'error', 'code' => 400, 'message' => 'order_id is required'];
+      http_response_code(400);
+      echo json_encode(["message" => "order_id is required"]);
+      return;
     }
 
-    try {
-      $this->db->beginTransaction();
+    $this->db->beginTransaction();
 
-      $fetchStmt = $this->db->prepare("SELECT item, quantity FROM orders WHERE order_id = :order_id AND type = 'med' AND deleted = 0 LIMIT 1");
+    try {
+      $fetchSql = "SELECT item, quantity FROM orders WHERE order_id = :order_id AND type = 'med' AND deleted = 0 LIMIT 15";
+      $fetchStmt = $this->db->prepare($fetchSql);
       $fetchStmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $fetchStmt->execute();
       $order = $fetchStmt->fetch(PDO::FETCH_ASSOC);
 
       if (!$order) {
-        $this->db->rollBack();
-        return ['status' => 'error', 'code' => 404, 'message' => 'Order not found or already deleted'];
+        http_response_code(404);
+        echo json_encode(["message" => "Order not found or already updated"]);
+        return;
       }
 
       $itemId = $order['item'];
       $quantity = (int) $order['quantity'];
 
-      $updateStockStmt = $this->db->prepare("UPDATE products SET qtty = qtty + :qty WHERE prod_id = :item");
+      $updateStockSql = "UPDATE products SET qtty = qtty + :qty WHERE prod_id = :item";
+      $updateStockStmt = $this->db->prepare($updateStockSql);
       $updateStockStmt->bindParam(':qty', $quantity, PDO::PARAM_INT);
       $updateStockStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
       $updateStockStmt->execute();
 
-      $deleteStmt = $this->db->prepare("UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'med'");
+      $deleteSql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'med'";
+      $deleteStmt = $this->db->prepare($deleteSql);
       $deleteStmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $deleteStmt->execute();
 
       $this->db->commit();
-      return ['status' => 'success', 'code' => 200, 'message' => 'Medicine deleted and stock updated.'];
+      http_response_code(200);
+      echo json_encode([
+        'status' => 'success',
+        'message' => 'Medicine deleted and stock updated.'
+      ]);
+      return;
+
+      // return ['status' => 'success', 'message' => 'Medicine deleted and stock updated.'];
     } catch (Exception $e) {
-      if ($this->db->inTransaction()) {
-        $this->db->rollBack();
-      }
-      return ['status' => 'error', 'code' => 500, 'message' => 'Error: ' . $e->getMessage()];
+      $this->db->rollBack();
+      http_response_code(500);
+      echo json_encode(["message" => "Error: " . $e->getMessage()]);
+      return;
     }
   }
 
@@ -829,36 +944,66 @@ class Orders
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-  // update hosp -- soft delete; returns an array, the API sends the response
+  // update hosp
   public function updateHosp($data)
   {
     if (empty($data['order_id'])) {
-      return ['status' => 'error', 'code' => 400, 'message' => 'order_id is required'];
+      http_response_code(400);
+      echo json_encode(["message" => "order_id is required"]);
+      return;
     }
 
     try {
       $this->db->beginTransaction();
 
-      $stmtCheck = $this->db->prepare("SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'hospitalisation' AND deleted = 0 LIMIT 1");
+      $sqlCheck = "SELECT order_id FROM orders 
+                     WHERE order_id = :order_id 
+                     AND type = 'hospitalisation' 
+                     AND deleted = 0 
+                     LIMIT 1";
+
+      $stmtCheck = $this->db->prepare($sqlCheck);
       $stmtCheck->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $stmtCheck->execute();
 
       if ($stmtCheck->rowCount() == 0) {
         $this->db->rollBack();
-        return ['status' => 'error', 'code' => 404, 'message' => 'Order not found or already deleted'];
+        http_response_code(404);
+        echo json_encode(["message" => "Order not found or already deleted"]);
+        return;
       }
 
-      $stmt = $this->db->prepare("UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'hospitalisation'");
+      $sql = "UPDATE orders 
+                SET deleted = 1, deleted_at = NOW() 
+                WHERE order_id = :order_id 
+                AND type = 'hospitalisation'";
+
+      $stmt = $this->db->prepare($sql);
       $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
-      $stmt->execute();
+      $result = $stmt->execute();
+
+      if (!$result) {
+        $error = $stmt->errorInfo();
+        $this->db->rollBack();
+        http_response_code(500);
+        echo json_encode([
+          "message" => "Failed to update order",
+          "sql_error" => $error
+        ]);
+        return;
+      }
+
 
       $this->db->commit();
-      return ['status' => 'success', 'code' => 200, 'message' => 'Hosp updated successfully'];
+      echo json_encode(["status" => "success", "message" => "Hosp updated successfully"]);
+      return;
     } catch (Exception $e) {
       if ($this->db->inTransaction()) {
         $this->db->rollBack();
       }
-      return ['status' => 'error', 'code' => 500, 'message' => 'Error: ' . $e->getMessage()];
+      http_response_code(500);
+      echo json_encode(["message" => "Error: " . $e->getMessage()]);
+      return;
     }
   }
 

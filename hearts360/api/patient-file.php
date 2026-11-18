@@ -8,7 +8,8 @@
  *
  * Usage: <app>/api/patient-file.php?client_id=4237[&date=YYYY-MM-DD]
  */
-require __DIR__ . '/../link.php';
+/* 16 Nov 2026: includes/bootstrap.php, not just link.php: medisoft_web_root() lives there (the page died with "Call to undefined function medisoft_web_root()") */
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 $clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : 0;
 $date     = isset($_GET['date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['date'])

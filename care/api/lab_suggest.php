@@ -31,23 +31,10 @@
  * Nothing here is cached: the laboratory posts results during the visit.
  */
 
-header('Content-Type: application/json; charset=utf-8');
+require_once __DIR__ . '/lib/bootstrap.php';   // guard, $dbh, hz_clinical, hz_fail() (lib/respond.php)
 header('Cache-Control: no-store');
-session_start();
-if (empty($_SESSION['valid_user'])) {
-    http_response_code(401);
-    echo json_encode(['status' => 'error', 'code' => 'auth', 'message' => 'Not logged in']);
-    exit;
-}
-require_once __DIR__ . '/../../link.php';   // supplies $dbh (PDO); never hardcode the database
-require_once __DIR__ . '/hz_clinical.php';
 
 function hz_out($a) { echo json_encode($a); exit; }
-function hz_fail($msg, $code = 400)
-{
-    http_response_code($code);
-    hz_out(['status' => 'error', 'message' => $msg]);
-}
 
 $clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : 0;
 $date     = (string) ($_GET['date'] ?? '');

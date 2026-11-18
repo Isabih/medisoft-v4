@@ -19,22 +19,8 @@
  *   GET date_to    Y-m-d (inclusive; at most 92 days)
  */
 
-header('Content-Type: application/json; charset=utf-8');
-session_start();
-if (empty($_SESSION['valid_user'])) {
-    http_response_code(401);
-    echo json_encode(['status' => 'error', 'code' => 'auth', 'message' => 'Not logged in']);
-    exit;
-}
-require_once __DIR__ . '/../../link.php';   // supplies $dbh (PDO); never hardcode the database
-require_once __DIR__ . '/hz_clinical.php';
+require_once __DIR__ . '/lib/bootstrap.php';   // guard, $dbh, hz_clinical, hz_fail() (lib/respond.php)
 
-function hz_fail($msg, $code = 400)
-{
-    http_response_code($code);
-    echo json_encode(['status' => 'error', 'message' => $msg]);
-    exit;
-}
 
 $service = isset($_GET['service']) ? (int) $_GET['service'] : 1;
 $from = (string) ($_GET['date_from'] ?? '');

@@ -1,6 +1,8 @@
 // Simple ANC front-end helper functions (Bootstrap + jQuery assumed)
 // Dynamic API base to work with remote IP access
-const ANC_API_BASE = (function() {
+// 7 Oct 2026: every ANC section includes this file, so it runs several times on cpn.php — `const` threw
+// "Identifier 'ANC_API_BASE' has already been declared" on each repeat. `var` tolerates re-declaration.
+var ANC_API_BASE = (function() {
   const path = window.location.pathname;
   const segments = path.split('/');
   const ancIndex = segments.lastIndexOf('anc');
@@ -12,6 +14,13 @@ const ANC_API_BASE = (function() {
 })();
 
 // Global helpers
+/* A non-blocking message to the midwife (save results, validation). anc-ui.js provides the toast
+   (window.ancToastShow); until it has loaded, the browser's alert is the fallback. */
+function ancToast(msg){
+  if (typeof window.ancToastShow === 'function') return window.ancToastShow(msg);
+  window.alert(msg);
+}
+
 function ancFmtDT(val){
   if(!val) return null;
   const s = String(val);
@@ -175,13 +184,13 @@ function ancDelete(resource, id, cb){
 
 function ancBindForm(formId, resource, extraProvider, successCallback) {
   const $form = $('#' + formId);
-  // alert(resource + ' form binding initialized.' + (extraProvider ? ' with extraProvider.' : ''));
+  // ancToast(resource + ' form binding initialized.' + (extraProvider ? ' with extraProvider.' : ''));
   $form.on('submit', function(e){
     e.preventDefault();
     // Block submit when no patient is selected
     const pid = ancGetPatientId();
     if (!pid) {
-      alert('No patient selected. Please select a patient to start ANC.');
+      ancToast('No patient selected. Please select a patient to start ANC.');
       return;
     }
     
@@ -203,7 +212,7 @@ function ancBindForm(formId, resource, extraProvider, successCallback) {
       for (const field of requiredFields) {
         const value = $form.find(`[name="${field.name}"]`).val();
         if (!value || value === '... Select ...') {
-          alert(`Please fill the required field: ${field.label}`);
+          ancToast(`Please fill the required field: ${field.label}`);
           $form.find(`[name="${field.name}"]`).focus();
           return;
         }
@@ -212,7 +221,7 @@ function ancBindForm(formId, resource, extraProvider, successCallback) {
       // Check conditional required fields
       if ($form.find('[name="taking_medicines"]').val() === 'Yes') {
         if (!$form.find('[name="specify_medicines"]').val()) {
-          alert('Please specify the medicines');
+          ancToast('Please specify the medicines');
           $form.find('[name="specify_medicines"]').focus();
           return;
         }
@@ -220,26 +229,26 @@ function ancBindForm(formId, resource, extraProvider, successCallback) {
       
       if ($form.find('[name="diabetes_history"]').val() === 'Yes') {
         if (!$form.find('[name="diabetes_medication"]').val() || $form.find('[name="diabetes_medication"]').val() === '... Select ...') {
-          alert('Please select if currently on diabetes medication');
+          ancToast('Please select if currently on diabetes medication');
           $form.find('[name="diabetes_medication"]').focus();
           return;
         }
         if ($form.find('[name="diabetes_medication"]').val() === 'Yes' && !$form.find('[name="diabetes_medication_specify"]').val()) {
-          alert('Please specify diabetes medication');
+          ancToast('Please specify diabetes medication');
           $form.find('[name="diabetes_medication_specify"]').focus();
           return;
         }
       }
       
       if ($form.find('[name="medical_allergies"]').val() === 'Yes' && !$form.find('[name="allergy_spec"]').val()) {
-        alert('Please specify allergies');
+        ancToast('Please specify allergies');
         $form.find('[name="allergy_spec"]').focus();
         return;
       }
       
       if ($form.find('[name="hypertension_history"]').val() === 'Yes') {
         if (!$form.find('[name="hypertension_medication"]').val() || $form.find('[name="hypertension_medication"]').val() === '... Select ...') {
-          alert('Please select if currently on hypertension medication');
+          ancToast('Please select if currently on hypertension medication');
           $form.find('[name="hypertension_medication"]').focus();
           return;
         }
@@ -264,10 +273,10 @@ function ancBindForm(formId, resource, extraProvider, successCallback) {
     }
     ancSave(resource, formData, function(err, data){
       if(err){ 
-        alert(err); 
+        ancToast(err); 
         return; 
       }
-      alert('Data saved successfully!');
+      ancToast('Data saved successfully!');
       $form[0].reset();
       $('.anc-refresh').click(); // convention: any list refresh button
       
@@ -333,10 +342,10 @@ function ancRenderRows($tbody, rows, cols, pk, resource, formId){
     if(!confirm('Are you sure you want to delete this record? This action cannot be undone.')) return;
     ancDelete(resource, id, function(err){
       if(err){ 
-        alert('Delete failed: ' + err); 
+        ancToast('Delete failed: ' + err); 
         return; 
       }
-      alert('Record deleted successfully!');
+      ancToast('Record deleted successfully!');
       $('.anc-refresh').click();
     });
   });
