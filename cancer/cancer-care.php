@@ -96,7 +96,7 @@ try {
     <link rel="stylesheet" href="../opd/css/style.css">
     <link rel="stylesheet" href="../css/consultation.css">
     <link rel="stylesheet" href="../care/css/hearts.css?v=135">
-    <link rel="stylesheet" href="css/cancer.css?v=1">
+    <link rel="stylesheet" href="css/cancer.css?v=6a045eaf4437">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <title>Cancer Screening — Medisoft</title>
@@ -193,5 +193,7 @@ window.CANCER = {
 };
 </script>
 <script src="js/cancer-care.js?v=1"></script>
+
+<script src="../app/views/js/manage_orders.js?v=9e3cb520af66"></script>
 </body>
 </html>

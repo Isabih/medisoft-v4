@@ -91,6 +91,19 @@ try {
     $hz_ss = $dbh->query("SELECT id, service FROM services WHERE id NOT IN (12,16,17) ORDER BY service ASC");
     $hz_services = $hz_ss->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) { /* the row menu simply omits the option */ }
+
+/* MEDISOFT_MAIN_CLINICAL_ROUTING
+ * Use the dedicated consultation targets from Main.
+ * Preserve Shyaka's insurance eligibility workflow.
+ */
+if (hz_is_cancer_service($service, $dbh)) {
+    $hz_wl['care'] = '../cancer/cancer-care.php';
+} elseif (hz_is_maternity_service($service)) {
+    $hz_wl['care'] = '../maternity/maternity.php';
+} elseif (hz_is_surgery_service($service)) {
+    $hz_wl['care'] = '../opd/surgery.php';
+}
+
 ?>
 
 <head>

@@ -1,15 +1,16 @@
 // Lives in care/js/ since 13 Sep 2026 (was pcmi/js/). Shared care modal for pcmi.php, pcmi-red.php, pcmi-yellow.php and, since 11 Sep
 // 2026, opd/opd-adult.php. Config comes from window.HZ_CARE.
 //
-// Two profiles, chosen by HZ.profile:
-//   'imci'  (default) the three PCIME pages: IMCI assessment, IMCI vital limits,
-//                     band pill, growth trends.
-//   'adult' the OPD Adults page: the screening form in place of the IMCI
-//           assessment, WHO IITT vital limits (mirrored from
-//           api/hz_clinical.php hz_flags_iitt -- change both together), no
-//           band pill, fever history and outcome as the required answers.
-// Everything that differs between the two is looked up through the P object
-// below; nothing else in the file tests the profile.
+// Profiles, chosen by HZ.profile — 'imci' (default, the three PCIME pages), 'adult' (opd-adult.php),
+// 'anc' (cpn.php), 'maternity' (maternity.php), 'dental', 'nutrition', 'mental', 'inpatient', and 'eye'
+// (opd-adult.php for service 3). Eye assessment is kept in the step bar only when that button exists.
+// Optional profile hooks, all absent on the first four (so they behave exactly as before):
+// P.extend(ctx) adds steps after the shared ones exist · P.stepIcons · P.gateRange(total) ·
+// P.invoiceNote(line) · P.overviewRows(dl, none) · P.bpOptionalUnder5 · P.referToNutrition (false hides the
+// Overview's "Refer to nutrition" action; 'nutrition' profile, 16 Oct 2026). Since 7 Oct 2026 (code quality pass) the profiles live in
+// js/care-profiles.js and the clinical limits in js/care-rules.js; both load before this file. Everything
+// that differs between the profiles is looked up through the P object; nothing else in this file tests
+// the profile.
 
 (function () {
     var HZ = window.HZ_CARE || {};
@@ -29,210 +30,24 @@
     if (HZ.band === undefined) HZ.band = '';
     if (HZ.ageDays === undefined) HZ.ageDays = null;
 
-    /* The three IMCI forms, by the colour the register and the paper form use.
-       The day boundaries must match api/hz_clinical.php (hz_group) exactly --
-       they previously did not, and a child of exactly 60 days was shown as Red
-       here and White on the worklist. */
-    var HZ_BANDS = {
-        yellow: { label: 'Yellow form', range: 'birth to 7 days',      lo: 0,  hi: 7 },
-        red:    { label: 'Red form',    range: '8 days to 2 months',   lo: 8,  hi: 59 },
-        white:  { label: 'White form',  range: '2 months to 5 years',  lo: 60, hi: 1824 }
-    };
-    function hzBandForDays(d) {
-        if (d === null || d < 0) return '';
-        if (d <= 7) return 'yellow';
-        if (d <= 59) return 'red';
-        if (d <= 1824) return 'white';
-        return 'over5';
-    }
 
-    /* IMCI/PCIME chart-booklet thresholds, defined once. They are mirrored in
-       api/hz_clinical.php (hz_flags) for the worklist's triage flags; change
-       both together. A missing reading must never produce a reassuring result --
-       every caller checks for null before consulting these. */
-    var HZ_VITAL_LIMITS = {
-        feverC:        37.5,   // priority
-        highFeverC:    39,     // emergency
-        spo2LowPct:    90,     // below this is severe hypoxaemia
-        muacSevereCm:  11.5,   // severe acute malnutrition
-        muacModerateCm: 12.5,  // moderate acute malnutrition
-        /* fast breathing, IMCI's three age bands (breaths/min) */
-        fastRR: function (ageMonths) {
-            if (ageMonths === null || ageMonths === undefined) return null;
-            if (ageMonths < 2)  return 60;
-            if (ageMonths < 12) return 50;
-            return 40;
-        }
-    };
-    /* WHO IITT limits for everyone aged 5 and over, as confirmed by Festus on
-       11 Sep 2026 (project doc adults-triage-thresholds.md). Mirrored from
-       api/hz_clinical.php hz_flags_iitt(); change both together. Returns the
-       same shape as the IMCI checks: [label, detail] or null. */
-    var HZ_IITT = {
-        flags: function (v, years) {
-            var out = [], adult = years !== null && years >= 12;
-            var n = function (x) { return x === null || x === undefined || x === '' ? null : parseFloat(x); };
-            var spo2 = n(v.oxygen), temp = n(v.temp), pain = n(v.pain), hr = n(v.heart), rr = n(v.resp), sbp = n(v.systolic), dbp = n(v.diastolic);
-            if (spo2 !== null && spo2 < 90) out.push(['Low SpO\u2082', spo2 + '% (< 90): see now']);
-            else if (spo2 !== null && spo2 < 92) out.push(['Low SpO\u2082', spo2 + '% (< 92)']);
-            if (temp !== null && temp > 39) out.push(['Fever', temp + ' \u00b0C (> 39)']);
-            else if (temp !== null && temp < 36) out.push(['Low temperature', temp + ' \u00b0C (< 36)']);
-            if (pain !== null && pain >= 7) out.push(['Severe pain', pain + '/10']);
-            if (years === null) {
-                if (hr !== null || rr !== null || sbp !== null || dbp !== null) out.push(['Age unknown', 'heart rate, breathing rate and blood pressure not graded']);
-                return out;
-            }
-            if (hr !== null) {
-                if (adult && (hr < 50 || hr > 150)) out.push(['Heart rate', hr + '/min (< 50 or > 150): see now']);
-                else if (adult && (hr < 60 || hr > 130)) out.push(['Heart rate', hr + '/min (< 60 or > 130)']);
-                else if (!adult && (hr < 70 || hr > 140)) out.push(['Heart rate', hr + '/min (< 70 or > 140 at 5\u201311)']);
-            }
-            if (rr !== null && (rr < 10 || rr > 30)) out.push(['Breathing rate', rr + '/min (< 10 or > 30)']);
-            if (adult) {
-                var bp = (sbp === null ? '\u2013' : sbp) + '/' + (dbp === null ? '\u2013' : dbp);
-                if (sbp !== null && sbp < 90) out.push(['Low blood pressure', bp + ' (systolic < 90): see now']);
-                else if ((sbp !== null && sbp >= 180) || (dbp !== null && dbp >= 110)) out.push(['High blood pressure', bp + ' (\u2265 180/110): check danger signs']);
-            }
-            return out;
-        }
-    };
+    /* The clinical limits (care-rules.js) and this page's profile (care-profiles.js) are loaded
+       before this file; refuse to run half-configured rather than fall back silently. */
+    var HZ_RULES = window.HZ_RULES, HZ_CARE_PROFILES = window.HZ_CARE_PROFILES;
+    if (!HZ_RULES || !HZ_CARE_PROFILES) throw new Error('care-modal.js: load js/care-rules.js and js/care-profiles.js first.');
+    if (!HZ_CARE_PROFILES[HZ.profile]) throw new Error('care-modal.js: no care profile "' + HZ.profile + '".');
+    var HZ_BANDS = HZ_RULES.bands, hzBandForDays = HZ_RULES.bandForDays, HZ_VITAL_LIMITS = HZ_RULES.limits;
+    var P = HZ_CARE_PROFILES[HZ.profile]({ HZ: HZ, rules: HZ_RULES, esc: hzEsc, assessFromCounters: hzAssessFromCounters });
 
-    /* Antenatal (CPN): the IITT limits with the blood-pressure rule replaced by
-       the ANC ones confirmed by Festus on 13 Sep 2026 -- 140/90 or more is abnormal
-       in pregnancy (systolic >= 140 OR diastolic >= 90), 160/110 or more is severe
-       (ISSHP 2021, Rwanda Obs/Gyn protocol). Mirrored from
-       api/hz_clinical.php hz_flags_anc(); change both together. */
-    var HZ_ANC = {
-        flags: function (v, years) {
-            var out = HZ_IITT.flags(v, years).filter(function (f) { return !/blood pressure/i.test(f[0]); });
-            var n = function (x) { return x === null || x === undefined || x === '' ? null : parseFloat(x); };
-            var sbp = n(v.systolic), dbp = n(v.diastolic);
-            if (sbp === null && dbp === null) return out;
-            var bp = (sbp === null ? '\u2013' : sbp) + '/' + (dbp === null ? '\u2013' : dbp);
-            if (sbp !== null && sbp < 90) out.push(['Low blood pressure', bp + ' (systolic < 90): see now']);
-            else if ((sbp !== null && sbp >= 160) || (dbp !== null && dbp >= 110)) out.push(['Severe hypertension', bp + ' (\u2265 160/110): repeat in 15 min, treat within 60 min']);
-            else if ((sbp !== null && sbp >= 140) || (dbp !== null && dbp >= 90)) out.push(['Raised blood pressure', bp + ' (\u2265 140/90 in pregnancy)']);
-            return out;
-        }
-    };
-
-    /* What differs between the two profiles. */
-    var P = HZ.profile === 'adult' ? {
-        assessRow:   'Screening',
-        assessHint:  'nothing answered yet',
-        checkedHint: 'Temp, SpO\u2082, heart rate, breathing rate, blood pressure and pain are checked (WHO IITT).',
-        ranges: function () {
-            var y = HZ.ageYears, adult = y === null || y >= 12;
-            return { 1: '18.5\u201324.9', 27: adult ? '\u2265 23' : '\u2013', 28: '0\u201310', 29: '36.1\u201337.2', 20: '95\u2013100',
-                     5: adult ? '12\u201320' : '18\u201325', 30: adult ? '60\u2013100' : '70\u2013120', 11: adult ? '90\u2013139' : '\u2013', 12: adult ? '60\u201389' : '\u2013' };
-        },
-        flags: function (v) { return HZ_IITT.flags(v, HZ.ageYears); },
-        vitalWarn: function (id, v) {
-            var m = { 29: 'temp', 20: 'oxygen', 28: 'pain', 30: 'heart', 5: 'resp', 11: 'systolic', 12: 'diastolic' };
-            if (!m[id]) return null;
-            var one = {}; one[m[id]] = v;
-            if (id == 11 || id == 12) {   // grade the pair, not a lone half, so the message reads 150/95
-                var s = document.getElementById('vital-systolic'), d = document.getElementById('vital-diastolic');
-                one.systolic = s && s.value !== '' ? s.value : null; one.diastolic = d && d.value !== '' ? d.value : null;
-                if (id == 12 && one.systolic !== null) return null;   // reported once, on the systolic card
-            }
-            var f = HZ_IITT.flags(one, HZ.ageYears);
-            return f.length ? f[0][0] + ': ' + f[0][1] : null;
-        },
-        growth: false,
-        todo: function (todo) {
-            var fever = document.querySelector('input[name="fever_history"]:checked');
-            if (!fever) todo.push(['History of fever in the last 48 h not answered', 'nav-imci-tab']);
-        },
-        doneText: 'Vitals, complaint, fever history, diagnosis and outcome are all recorded.'
-    } : {
-        assessRow:   'IMCI',
-        assessHint:  'nothing ticked yet',
-        checkedHint: 'Temp, SpO2, MUAC and respiratory rate are checked.',
-        ranges: null,
-        flags: null,
-        vitalWarn: null,
-        growth: true,
-        todo: function () {},
-        doneText: 'Vitals, complaint, diagnosis and outcome are all recorded.'
-    };
-
-    /* CPN / antenatal (added 13 Sep 2026). Host consultation half only: the ANC
-       forms are folded in as the assessment step's sub-pills, their internals
-       untouched. Vitals are SHOWN with plain reference ranges but NOT graded --
-       ANC danger thresholds (pre-eclampsia = BP + proteinuria, bleeding, reduced
-       fetal movement) are a clinical decision still to be confirmed by Festus and
-       must not be invented here, so flags and per-tile warnings are off. The
-       vitals-history table's own age-based grading is unaffected (it is not read
-       from this profile). */
-    if (HZ.profile === 'anc') {
-        P = {
-            assessRow:   'ANC record',
-            assessHint:  'nothing captured yet',
-            checkedHint: 'Temp, SpO₂, heart rate, breathing rate and pain are checked (WHO IITT); blood pressure against the ANC limit of 140/90.',
-            ranges: function () {
-                return { 1: '18.5–24.9', 27: '≥ 23', 28: '0–10', 29: '36.1–37.2', 20: '95–100',
-                         5: '12–20', 30: '60–100', 11: '90–139', 12: '60–89' };
-            },
-            flags: function (v) { return HZ_ANC.flags(v, HZ.ageYears); },
-            vitalWarn: function (id, v) {
-                var m = { 29: 'temp', 20: 'oxygen', 28: 'pain', 30: 'heart', 5: 'resp', 11: 'systolic', 12: 'diastolic' };
-                if (!m[id]) return null;
-                var one = {}; one[m[id]] = v;
-                if (id == 11 || id == 12) {
-                    var s = document.getElementById('vital-systolic'), d = document.getElementById('vital-diastolic');
-                    one.systolic = s && s.value !== '' ? s.value : null; one.diastolic = d && d.value !== '' ? d.value : null;
-                    if (id == 12 && one.systolic !== null) return null;
-                }
-                var f = HZ_ANC.flags(one, HZ.ageYears);
-                return f.length ? f[0][0] + ': ' + f[0][1] : null;
-            },
-            growth: false,
-            todo: function () {},
-            doneText: 'Vitals, complaint, diagnosis and outcome are recorded.'
-        };
-    }
-
-    /* Maternity (service 5, added 13 Sep 2026). Host consultation half only; the
-       labour-guide forms are folded in as the assessment step's sub-pills, their
-       internals untouched. Vitals are SHOWN with plain reference ranges. Graded
-       are the general adult limits for temp/SpO2/HR/RR/pain; blood pressure is
-       deliberately NOT graded (the adult rule under-flags pre-eclampsia and the
-       pregnancy rule is not confirmed for the maternity/postpartum population),
-       and obstetric danger signs are not configured -- both await Festus's
-       thresholds (maternity-start-here.md §9). Mirrors api/hz_clinical.php
-       hz_flags_maternity(); change both together. */
-    var HZ_MAT = {
-        flags: function (v, years) {
-            return HZ_IITT.flags(v, years).filter(function (f) { return !/blood pressure/i.test(f[0]); });
-        }
-    };
-    if (HZ.profile === 'maternity') {
-        P = {
-            assessRow:   'Maternity record',
-            assessHint:  'nothing captured yet',
-            checkedHint: 'Temp, SpO₂, heart rate, breathing rate and pain are checked (WHO IITT). Blood pressure is shown but not graded, and obstetric danger signs are not configured — maternity thresholds pending.',
-            ranges: function () {
-                return { 1: '18.5–24.9', 27: '≥ 23', 28: '0–10', 29: '36.1–37.2', 20: '95–100',
-                         5: '12–20', 30: '60–100', 11: '90–139', 12: '60–89' };
-            },
-            flags: function (v) { return HZ_MAT.flags(v, HZ.ageYears); },
-            vitalWarn: function (id, v) {
-                var m = { 29: 'temp', 20: 'oxygen', 28: 'pain', 30: 'heart', 5: 'resp', 11: 'systolic', 12: 'diastolic' };
-                if (!m[id]) return null;
-                var one = {}; one[m[id]] = v;
-                if (id == 11 || id == 12) {   // BP is not graded for maternity; the flags filter drops it, so this returns null
-                    var s = document.getElementById('vital-systolic'), d = document.getElementById('vital-diastolic');
-                    one.systolic = s && s.value !== '' ? s.value : null; one.diastolic = d && d.value !== '' ? d.value : null;
-                    if (id == 12 && one.systolic !== null) return null;
-                }
-                var f = HZ_MAT.flags(one, HZ.ageYears);
-                return f.length ? f[0][0] + ': ' + f[0][1] : null;
-            },
-            growth: false,
-            todo: function () {},
-            doneText: 'Vitals, complaint, diagnosis and outcome are recorded.'
-        };
+    /* the assessment step summarised from its sub-pill counters (anc / maternity forms) */
+    function hzAssessFromCounters() {
+        var out = [];
+        document.querySelectorAll('#v-pills-tab .hz-imci-n.is-on, .hz-imci-nav .hz-imci-n.is-on').forEach(function (b) {
+            var btn = b.closest('.nav-link'); if (!btn) return;
+            var t = btn.querySelector('.hz-imci-t'); var label = t ? t.textContent.trim() : btn.textContent.replace(/^\s*\d+\s*/, '').trim();
+            if (label) out.push(label + ' ' + b.textContent.trim());
+        });
+        return out;
     }
 
     function hzBandMark(head) {
@@ -295,11 +110,11 @@
         'nav-consum-tab':     'Consumables',
         'nav-act-med-tab':    'Acts',
         'nav-hospital-tab':   'Hospitalisation',
+        'nav-internal-tab':   'Internal transfer',   // 6 Nov 2026: opens the Internal Orientation dialog (like Referral)
         'nav-sec-diag-tab':   '2nd diagnosis',
         'nav-notes-tab':      'Clinical notes',
-        'nav-invoice-tab':    'Invoice'   /* nav-outcome-tab removed 2026-09-23: the separate top-level
-           "Outcome" step (step 12) is gone - Outcome result now lives inside the
-           Screening stepper (see opd-adult.php's v-GroupNameOutcomeDiv / imciSections). */
+        'nav-outcome-tab':    'Outcome',
+        'nav-invoice-tab':    'Invoice'
     };
     
     var stepPaths = {
@@ -313,17 +128,76 @@
         'Treatment':       '<path d="M10.6 20.4a5 5 0 0 1-7-7l6.8-6.8a5 5 0 0 1 7 7z"/><path d="M6.9 10.2l6.9 6.9"/>',
         'Hospitalisation': '<path d="M2.5 20.5V10"/><path d="M2.5 14.5h15a3.5 3.5 0 0 1 3.5 3.5v2.5"/><path d="M2.5 20.5h18.5"/><circle cx="7.6" cy="9.6" r="2.1"/>',
         'Referral':        '<path d="M20 12.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6.5"/><path d="M15 3h6v6"/><path d="M11 13L20.4 3.6"/>',
+        'Internal transfer': '<path d="M3.5 8h14l-3.4-3.4"/><path d="M20.5 16h-14l3.4 3.4"/>',
         'Clinical notes':  '<path d="M4 20.2h4L18.4 9.8a2.7 2.7 0 0 0-3.8-3.8L4 16.4z"/><path d="M13.6 6.6l3.8 3.8"/>',
+        'Outcome':         '<path d="M5 21V4"/><path d="M5 5.2h12.6l-2.3 3.7 2.3 3.7H5"/>',
         'Invoice':         '<path d="M5.5 21V4.2a1 1 0 0 1 1.5-.9l2 1.2 2.5-1.3a1 1 0 0 1 1 0l2.5 1.3 2-1.2a1 1 0 0 1 1.5.9V21l-2.4-1.3a1 1 0 0 0-1 0L13 21l-2.6-1.3a1 1 0 0 0-1 0z"/><path d="M9.5 9.5h5M9.5 13.5h5"/>',
         'Medication':      '<path d="M10.6 20.4a5 5 0 0 1-7-7l6.8-6.8a5 5 0 0 1 7 7z"/><path d="M6.9 10.2l6.9 6.9"/>',
         'Acts':            '<path d="M14 6l4 4"/><path d="M20.5 7.5l-4-4"/><path d="M18.5 5.5L8 16v3.5H4.5"/><path d="M11.5 8.5l2 2M9 11l2 2"/>',
         'Consumables':     '<path d="M3 8.2L12 3.5l9 4.7v7.6L12 20.5 3 15.8z"/><path d="M3 8.2l9 4.7 9-4.7"/><path d="M12 12.9v7.6"/>'
     };
     var stepIcon = function (label) {
-        var d = stepPaths[label] || (label === HZ.assessTitle ? stepPaths['IMCI assessment'] : null); if (!d) return '';
+        var d = stepPaths[label] || (P.stepIcons && P.stepIcons[label]) || (label === HZ.assessTitle ? stepPaths['IMCI assessment'] : null); if (!d) return '';
         return '<svg class="hz-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
                'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
     };
+    /* "make vital sign mandatory and tab 3 to 10 can't be open before entering
+       vital sign on a selected date" (added 2026-09-27). Same field ids and
+       same any-one-counts threshold as hzOverviewStep's own "Vital signs not
+       recorded" todo-item check further down - kept as its own small function
+       rather than shared, so a future change to one doesn't silently change
+       the other; if that list ever changes, mirror it here too. */
+    function hzVitalsRecorded() {
+        return ['height', 'weight', 'bmi', 'muac', 'pain', 'temp', 'oxygen', 'systolic', 'diastolic', 'heart', 'resp']
+            .some(function (k) { var el = document.getElementById('vital-' + k); return el && String(el.value).trim() !== ''; });
+    }
+    /* Disables every nav-link marked .hz-tab-gate (steps 3-10, see the
+       renumbering loop in build() below) until hzVitalsRecorded() is true,
+       then enables them. Looks up #nav-tab itself rather than taking it as a
+       parameter, so it can be called both from build()'s own scope and from
+       hzVitalsPanel()'s save-success handler, which has no `nav` in scope. A
+       disabled button never fires a click at all (native browser behaviour),
+       so this alone stops both a data-bs-toggle="tab" step and the Referral
+       button, which opens its own modal instead of a tab pane - no separate
+       click-interception needed for either case. */
+    var HZ_VITALS_GATE = true;   /* true = steps 3-11 stay locked until vitals exist for the selected date */
+    function applyVitalsGate() {
+        var nav = document.getElementById('nav-tab'); if (!nav) return;
+        /* Vital signs are mandatory again (2026-10-27, requested): steps 3-11 are locked until
+           vitals are on record for the visit date on screen. Between 2026-10-13 and 2026-10-27
+           this was off; set HZ_VITALS_GATE = false to open every step regardless. */
+        var unlocked = !HZ_VITALS_GATE || hzVitalsRecorded();
+        var caseOk = hzCaseChosen();
+        nav.querySelectorAll('.nav-link.hz-tab-gate').forEach(function (b) {
+            var needCase = b.classList.contains('hz-tab-case') && !caseOk;   /* 7 Nov 2026: tab 4 onward also wait for NC / AC */
+            b.disabled = !unlocked || needCase;
+            b.title = !unlocked ? 'Record vital signs for this visit first' : (needCase ? 'Choose the case type (NC or AC) in Triage first' : '');
+        });
+        var need = document.getElementById('hzCaseNeed');
+        if (need) need.hidden = caseOk;
+        /* 7 Nov 2026 (OPD adults): Diagnosis (tab 7) stays shut until every Screening section has an entry
+           and the patient has a complaint on the selected date. Only that one tab; it never opens a tab the other rules keep shut. */
+        var dxb = document.getElementById('nav-diag-tab');
+        if (dxb && HZ.profile === 'adult') {
+            var why = hzDxWhy();
+            if (why) { dxb.disabled = true; dxb.title = why; }
+        }
+    }
+    function hzDxWhy() {
+        var zr = document.querySelectorAll('input[name="zone"]');   /* 7 Nov 2026: the zone (Z / HZ / HD) is mandatory too */
+        if (zr.length && ![].some.call(zr, function (r) { return r.checked; })) return 'Choose the zone (Z, HZ or HD) in the patient header first';
+        var s = window.hzScreen;
+        if (s && s.done < s.req) return 'Complete all ' + s.req + ' Screening sections first (' + s.done + ' of ' + s.req + ' done)';
+        var lbl = document.getElementById('plaintes-label');
+        if (lbl && !lbl.querySelector('.remove-item')) return 'No complaint for this date: add one in Complaints first';
+        return '';
+    }
+    /* Case type (NC / AC) is mandatory before Screening (tab 4) and every step after it. Pages without the triage radios are not gated. */
+    function hzCaseChosen() {
+        var nc = document.getElementById('pcm2'), ac = document.getElementById('pcm3');
+        if (!nc || !ac) return true;
+        return !!(nc.checked || ac.checked);
+    }
     var orderMap = {   /* order-list cell  ->  step pane */
         'ordersConsultTable':    'nav-consult',
         'ordersExamTable':       'nav-exam',
@@ -334,6 +208,41 @@
         'ordersHospTable':       'nav-hospital',
         'ordersSecDiagTable':    'nav-sec-diag'
     };
+    /* The care-modal bar is the same 12 steps on every service (13 where the page has the Internal transfer tab, 6 Nov 2026). Tab 4 keeps the profile's own
+       assessment label (Screening, Dental Records, IMCI assessment, ANC record, Maternity record).
+       Medication, consumables and acts stay inside Treatment; a second diagnosis stays inside
+       Diagnosis. Any other top-level link (a service-specific step) is not shown. */
+    function enforceSharedTabs(nav) {
+        var order = [
+            'nav-overview-tab', 'nav-vital-sign-tab', 'nav-triage-tab'
+        ];
+        /* Eye assessment exists only when the eye profile added it. Other services have no such button. */
+        if (document.getElementById('nav-eye-assess-tab')) order.push('nav-eye-assess-tab');
+        order.push('nav-imci-tab', 'nav-consult-tab', 'nav-exam-tab', 'nav-diag-tab', 'nav-treat-tab', 'nav-hospital-tab');
+        var keep = {};
+        order.forEach(function (id) { keep[id] = 1; });
+        keep['nav-notes-tab'] = 1;
+        keep['nav-invoice-tab'] = 1;
+        if (!document.getElementById('v-GroupNameOutcomeDiv') && !document.getElementById('v-pills-outcome') && document.getElementById('nav-outcome-tab')) {
+            keep['nav-outcome-tab'] = 1;
+        }
+        function take(el) { if (el && el.parentNode === nav) nav.appendChild(el); }
+        order.forEach(function (id) { take(document.getElementById(id)); });
+        var ref = null, xfer = null;
+        nav.querySelectorAll('.nav-link').forEach(function (b) {
+            if (b.getAttribute('data-bs-target') === '#referralModal') ref = b;
+            if (b.getAttribute('data-bs-target') === '#internalOrientationModal') xfer = b;   // 6 Nov 2026: Internal transfer, right after Referral
+        });
+        take(ref);
+        take(xfer);
+        take(document.getElementById('nav-notes-tab'));
+        take(document.getElementById('nav-invoice-tab'));
+        if (keep['nav-outcome-tab']) take(document.getElementById('nav-outcome-tab'));
+        nav.querySelectorAll('.nav-link').forEach(function (b) {
+            var isRef = b.getAttribute('data-bs-target') === '#referralModal' || b.getAttribute('data-bs-target') === '#internalOrientationModal';
+            if (!isRef && !keep[b.id || '']) b.hidden = true;
+        });
+    }
     function build() {
         var nav = document.getElementById('nav-tab');
         var content = document.getElementById('nav-tabContent');
@@ -342,6 +251,11 @@
         var ph = document.querySelector('.hz-content > .hz-patient');
         var head = document.getElementById('hzCareHead');
         if (ph && head) head.insertBefore(ph, head.firstChild);
+        /* 7 Nov 2026 (OPD adults): the photo takes the top-right corner, so the close button joins Patient History on the left */
+        if (ph && head && ph.classList.contains('hz-has-photo')) {
+            var pSide = ph.querySelector('.hz-patient-side'), pClose = head.querySelector('.hz-care-close');
+            if (pSide && pClose) pSide.appendChild(pClose);
+        }
         hzBandMark(head);
         var navWrap = nav.parentElement;           // <nav>
         document.getElementById('hzCareStepper').appendChild(navWrap);
@@ -372,7 +286,7 @@
             main.appendChild(plaintes);
             var side = document.createElement('div'); side.className = 'hz-cmp-card hz-cmp-side';
             side.innerHTML = '<div class="hz-cmp-title">Visit details</div>' +
-                '<div class="hz-cmp-field"><div class="hz-cmp-k">Case type</div><div class="hz-seg" id="hzSegCase"></div></div>' +
+                '<div class="hz-cmp-field"><div class="hz-cmp-k">Case type <span style="color:#c62828">*</span></div><div class="hz-seg" id="hzSegCase"></div><div id="hzCaseNeed" style="margin-top:6px;font-size:12px;color:#c62828">Required: choose NC or AC to open Screening (tab 4).</div></div>' +
                 '<div class="hz-cmp-field"><div class="hz-cmp-k">Transf\u00e9r\u00e9e par CHW</div><label class="hz-switch" id="hzSwChw"><span class="hz-switch-track"><span class="hz-switch-thumb"></span></span><span class="hz-switch-text">Oui - referred by a community health worker</span></label></div>';
             var seg = side.querySelector('#hzSegCase');
             [[nc, 'NC', 'Nouveau cas'], [ac, 'AC', 'Ancien cas']].forEach(function (x) {
@@ -436,6 +350,40 @@
             });
             var k = 0;
             pillsWrap.querySelectorAll('.nav-link:not([hidden]) .hz-step').forEach(function (st) { st.textContent = ++k; });
+            /* Pages without the OPD "Outcome result" screening pane (PCIME, ANC, maternity) used to get a
+               13th top-level Outcome tab, so Invoice was no longer step 12. The outcome block stays, as one
+               more section of the assessment step, and the care-modal bar stays the shared 12. */
+            if (!document.getElementById('v-GroupNameOutcomeDiv')) {
+                var pillNav = document.getElementById('v-pills-tab');
+                if (pillNav) {
+                var oSub = document.createElement('button');
+                oSub.type = 'button'; oSub.id = 'v-pills-outcome-tab'; oSub.className = 'nav-link mb-1';
+                oSub.setAttribute('data-bs-toggle', 'pill'); oSub.setAttribute('data-bs-target', '#v-pills-outcome');
+                oSub.setAttribute('role', 'tab');
+                oSub.innerHTML = '<span class="hz-step"></span> Outcome';
+                pillNav.appendChild(oSub);
+                var oSubPane = document.createElement('div');
+                oSubPane.id = 'v-pills-outcome'; oSubPane.className = 'tab-pane fade'; oSubPane.setAttribute('role', 'tabpanel');
+                var outcomeNode = document.querySelector('.hz-outcome');
+                if (outcomeNode) oSubPane.appendChild(outcomeNode);
+                else if (P.outcomePane) P.outcomePane(oSubPane);
+                var referEarly = document.getElementById('ordersreferTable');
+                if (referEarly) {
+                    var rcEarly = document.createElement('div');
+                    rcEarly.className = 'hz-orders hz-orders-refer';
+                    rcEarly.innerHTML = '<div class="hz-orders-title">Referrals this visit</div>';
+                    rcEarly.appendChild(referEarly);
+                    oSubPane.appendChild(rcEarly);
+                }
+                pillsContent.appendChild(oSubPane);
+                if (HZ.imciSections) HZ.imciSections['v-pills-outcome-tab'] = ['Outcome', 'Result of this visit'];
+                oSub.addEventListener('click', function () {
+                    var step = document.getElementById('nav-imci-tab');
+                    if (step && !step.classList.contains('active')) step.click();
+                });
+                var stO = oSub.querySelector('.hz-step'); if (stO) stO.textContent = String(++k);
+                }
+            }
             hzImciPolish(pillsWrap, pillsContent);
         }
         // move each order list under its step
@@ -450,24 +398,41 @@
             pane.appendChild(card);
         });
         hzNotesStep(nav, content);
-        // Outcome (A/H/R/C/D) - 2026-09-23: this used to be a standalone top-level
-        // "Outcome" step (step 12) built here by grabbing whatever single element had
-        // the .hz-outcome class and moving it into a new nav-outcome pane. That step is
-        // now removed per request: the outcome field already lives inside the Screening
-        // stepper's "Outcome result" pane (opd-adult.php places the .hz-outcome markup
-        // there directly, so there's nothing left to relocate). All that's left to move
-        // here is the "Referrals this visit" order list, which used to sit alongside the
-        // outcome radios in that same removed step - it now joins them in the Screening
-        // pane instead, so nothing is lost. On pages that don't have that Screening pane
-        // (only opd-adult.php does today), the referral list is simply left where it is.
-        var refer = document.getElementById('ordersreferTable');
-        var outcomePane = document.getElementById('v-GroupNameOutcomeDiv');
-        if (refer && outcomePane) {
-            var rc = document.createElement('div');
-            rc.className = 'hz-orders hz-orders-refer';
-            rc.innerHTML = '<div class="hz-orders-title">Referrals this visit</div>';
-            rc.appendChild(refer);
-            outcomePane.appendChild(rc);
+        // Outcome (A/H/R/C/D). On opd-adult.php it already lives in the Screening pane
+        // (v-GroupNameOutcomeDiv). On PCIME, ANC and maternity it was folded into the assessment
+        // sub-navigation above (v-pills-outcome) so it is not a 13th care-modal tab. A page with
+        // neither still gets the original top-level Outcome step.
+        var outcomeHome = document.getElementById('v-GroupNameOutcomeDiv');
+        if (outcomeHome) {
+            var referHome = document.getElementById('ordersreferTable');
+            if (referHome) {
+                var rcHome = document.createElement('div');
+                rcHome.className = 'hz-orders hz-orders-refer';
+                rcHome.innerHTML = '<div class="hz-orders-title">Referrals this visit</div>';
+                rcHome.appendChild(referHome);
+                outcomeHome.appendChild(rcHome);
+            }
+        } else if (!document.getElementById('v-pills-outcome')) {
+        // last step: outcome (A/H/R/C/D) moved from the page + referral list
+            var outcome = document.querySelector('.hz-outcome');
+            var oBtn = document.createElement('button');
+            oBtn.type = 'button'; oBtn.id = 'nav-outcome-tab'; oBtn.className = 'nav-link border border-info mr-1';
+            oBtn.setAttribute('data-bs-toggle', 'tab'); oBtn.setAttribute('data-bs-target', '#nav-outcome');
+            oBtn.setAttribute('role', 'tab');
+            nav.appendChild(oBtn);
+            var oPane = document.createElement('div');
+            oPane.id = 'nav-outcome'; oPane.className = 'tab-pane fade'; oPane.setAttribute('role', 'tabpanel');
+            if (outcome) oPane.appendChild(outcome);
+            else if (P.outcomePane) P.outcomePane(oPane);     // pages without the host A/H/R/C/D block (maternity)
+            var refer = document.getElementById('ordersreferTable');
+            if (refer) {
+                var rc = document.createElement('div');
+                rc.className = 'hz-orders hz-orders-refer';
+                rc.innerHTML = '<div class="hz-orders-title">Referrals this visit</div>';
+                rc.appendChild(refer);
+                oPane.appendChild(rc);
+            }
+            content.appendChild(oPane);
         }
         // Diagnosis + 2nd diagnosis merged into one step (two columns)
         var diagPane = document.getElementById('nav-diag'), secPane = document.getElementById('nav-sec-diag');
@@ -500,13 +465,73 @@
         hzVitalsPanel();
         hzInvoiceStep(nav, content);
         hzOverviewStep(nav, content);
+        if (P.extend) P.extend({ nav: nav, content: content, esc: hzEsc });   // profile content inside the shared steps (dental records)
+        enforceSharedTabs(nav);
+        /* 7 Nov 2026: Internal transfer leaves the stepper and takes the free space in the patient header, left of
+           Patient History. It is the same button (same id, same dialog), so the steps after it renumber by themselves. */
+        (function () {
+            var side = document.querySelector('#hzCareHead .hz-patient-side'), xb = document.getElementById('nav-internal-tab');
+            if (!side || !xb || xb.parentNode === side) return;
+            xb.className = 'hz-btn hz-btn-ghost hz-xfer-btn';
+            xb.innerHTML = stepIcon('Internal transfer') + '<span>Internal transfer</span>';
+            xb.setAttribute('title', 'Send this patient to another service in the facility');
+            side.insertBefore(xb, side.firstChild);
+        })();
+        /* 9 Nov 2026: the patient's name in the header is a link to the patient's profile (care/patient-profile.php),
+           everything on file and editable, shown in an overlay over the care modal. */
+        (function () {
+            var nm = document.querySelector('#hzCareHead .hz-patient-name'), cid = parseInt(HZ.clientId, 10);
+            if (!nm || !cid || nm.querySelector('.hz-name-link')) return;
+            var tn = null;
+            for (var i = 0; i < nm.childNodes.length; i++) { if (nm.childNodes[i].nodeType === 3 && nm.childNodes[i].nodeValue.trim()) { tn = nm.childNodes[i]; break; } }
+            if (!tn) return;
+            var a = document.createElement('a');
+            a.href = '#'; a.className = 'hz-name-link'; a.title = 'Open the patient profile (editable)';
+            a.textContent = tn.nodeValue.trim();
+            nm.replaceChild(a, tn);
+            nm.insertBefore(document.createTextNode(' '), a.nextSibling);
+            var close = function () { var o = document.getElementById('hzProfileOv'); if (o) o.remove(); };
+            a.addEventListener('click', function (e) {
+                e.preventDefault(); close();
+                var o = document.createElement('div'); o.id = 'hzProfileOv'; o.className = 'hz-profile-ov';
+                o.innerHTML = '<div class="hz-profile-box"><iframe title="Patient profile" src="../care/patient-profile.php?client_id=' + cid + '"></iframe></div>';
+                o.addEventListener('click', function (ev) { if (ev.target === o) close(); });
+                document.body.appendChild(o);
+            });
+            window.addEventListener('message', function (ev) {
+                if (ev.origin !== location.origin || !ev.data || !ev.data.hzProfile) return;
+                if (ev.data.hzProfile === 'close') close();
+                if (ev.data.hzProfile === 'saved') { setTimeout(function () { close(); location.reload(); }, 600); }
+            });
+        })();
         // relabel + number the steps (text only) - after every step exists
-        var n = 0;
+        var n = 0, g = 0;   /* g = position without the Internal transfer tab (6 Nov 2026): that tab shows a number but is never gated, and the vitals gate counts the steps exactly as before */
+        var gateTotal = nav.querySelectorAll('.nav-link:not([hidden]):not(#nav-internal-tab)').length;
+        var gate = P.gateRange ? P.gateRange(gateTotal) : ((HZ.profile === 'adult' || HZ.profile === 'imci') ? [3, 11] : null);
         nav.querySelectorAll('.nav-link:not([hidden])').forEach(function (b) {
             n++;
+            var isXfer = b.id === 'nav-internal-tab';
+            if (!isXfer) g++;
             var label = stepLabels[b.id] || (b.getAttribute('data-bs-target') === '#referralModal' ? 'Referral' : b.textContent.trim());
             b.innerHTML = '<span class="hz-step">' + n + '</span>' + stepIcon(label) + '<span class="hz-step-l">' + label + '</span>';
+            /* "tab 3 to 10 can't be open before entering vital sign" (2026-09-27):
+               gate by on-screen position, not by id - the exact set of steps and
+               their order already varies per service/profile (P.growth,
+               imciFirst, etc.), and "3 to 10" is what the user sees on screen,
+               so this stays correct automatically if the step count ever
+               changes. Steps 1-2 (Overview, Vital signs) and the last one
+               (Invoice) are left open; Clinical notes (11) is gated since 2026-10-27. */
+            if (gate && !isXfer && g >= gate[0] && g <= gate[1]) b.classList.add('hz-tab-gate');
+            if (gate && !isXfer && g === 4 && g <= gate[1]) b.classList.add('hz-tab-gate', 'hz-tab-case');   /* NC / AC required for tab 4 (Screening) only */   // 2026-10-11: gated only on the OPD Adults + PCIME pages in this tree (the maternity/ANC steppers here differ - not verified)
         });
+        applyVitalsGate();
+        ['pcm2', 'pcm3'].forEach(function (id) { var r = document.getElementById(id); if (r) r.addEventListener('change', applyVitalsGate); });
+        document.querySelectorAll('input[name="zone"]').forEach(function (r) { r.addEventListener('change', applyVitalsGate); });
+        var zk = document.querySelector('.hz-kv-zone .hz-k');
+        if (zk && HZ.profile === 'adult' && !zk.querySelector('b')) zk.insertAdjacentHTML('beforeend', ' <b style="color:#ff8a80" title="Required to open Diagnosis">*</b>');
+        var plb = document.getElementById('plaintes-label');
+        if (plb && window.MutationObserver) new MutationObserver(applyVitalsGate).observe(plb, { childList: true, subtree: true });   /* complaint added / removed */
+        [800, 2500, 6000].forEach(function (ms) { setTimeout(applyVitalsGate, ms); });   /* the saved case type can be ticked a moment after the modal is built */
         nav.querySelectorAll('.nav-link').forEach(function (b) { if (b.__hzCount) b.__hzCount(); });
         document.querySelectorAll('#hzCare .modal').forEach(function (m) { document.body.appendChild(m); });
         var vf = document.getElementById('vitals-filter-date');
@@ -616,30 +641,20 @@
         acts.appendChild(saveBtn);
         wrap.appendChild(left); wrap.appendChild(right);
         if (!P.growth) wrap.classList.add('hz-vitals-nogrowth');
-        /* clinical-trends: adult/general patients used to see a plain "Readings
-           this visit" table here. Replaced with a "Clinical trends" card - a
-           Blood pressure mini-chart (systolic/diastolic dots against a dashed
-           140/90 target line, last 12 months) plus a Blood sugar card - so the
-           trend is visible without leaving the tab. Blood pressure reuses the
-           systolic/diastolic already returned by growth.php (the same feed
-           "Previous Vital Signs" reads), so every patient with BP taken at
-           triage gets a real chart. Blood sugar has no source in the regular
-           triage vitals - it only exists in the NCD module's own `ncds` table
-           (see ncds/line-chart-bg.php, vitael_id 13), entered during NCD
-           follow-up - so it always shows the empty state below rather than a
-           chart wired to data most patients won't have. The raw per-vital
-           "Readings this visit" table is kept, just tucked into the same
-           collapsible <details> the Growth trends side already uses, so
-           nothing is lost. */
+        /* 2026-09-26: "Comment Clinical trends and move Previous Vital Signs in
+           place of clinical trends" - the Clinical trends card above (the BP
+           and blood sugar mini-charts) is disabled for the adult/general
+           (!P.growth) side: its markup is left out of right.innerHTML below
+           and hzClinicalTrends()/hzBPTrend() are no longer called for this
+           path (neither was ported into this tree - only the replacement below). In its
+           place, #hzVsumInline - the inline "Previous Vital Signs" history,
+           static markup from manage_consult.php that normally sits in `left`
+           under the Edit/View Vitals buttons (see the inline-history comment
+           above hzVitalsSummary()) - is moved into `right` instead, so it now
+           occupies the space Clinical trends used to. The pediatric Growth
+           trends side (P.growth) is unchanged; only the !P.growth branch is
+           affected. */
         right.innerHTML = !P.growth ?
-            '<div class="hz-vitals-side-head"><div class="hz-vitals-title">Clinical trends</div>' +
-            '<div class="hz-vitals-sub">BP: 12 months · Sugar: 6 months</div></div>' +
-            '<div class="hz-chart" id="hzChartBP"><div class="hz-chart-head"><b>Blood pressure</b><span class="hz-muted">Last 12 months · systolic/diastolic</span><span class="hz-chart-last" id="hzBPLast"></span></div>' +
-            '<div class="hz-ctrends-legend"><i class="hz-ctrends-dot hz-ctd-sys"></i>Systolic<i class="hz-ctrends-dot hz-ctd-dia"></i>Diastolic<i class="hz-ctrends-dot hz-ctd-target"></i>Target</div>' +
-            '<div class="hz-chart-body hz-muted" id="hzBPChart">Loading&hellip;</div></div>' +
-            '<div class="hz-chart" id="hzChartBG"><div class="hz-chart-head"><b>Blood sugar</b><span class="hz-muted">Last 6 months · fasting glucose</span></div>' +
-            '<div class="hz-ctrends-legend"><i class="hz-ctrends-dot hz-ctd-glucose"></i>Glucose</div>' +
-            '<div class="hz-chart-body hz-chart-empty">No records in the last 6 months</div></div>' +
             '<details class="hz-readings"><summary>Readings this visit</summary>' +
             '<table class="hz-vtable"><thead><tr><th>Vital</th><th>Value</th><th>Time</th></tr></thead>' +
             '<tbody id="hzVitRows"><tr><td colspan="3" class="hz-muted">Loading&hellip;</td></tr></tbody></table></details>' :
@@ -650,7 +665,18 @@
             '<details class="hz-readings"><summary>Readings this visit</summary>' +
             '<table class="hz-vtable"><thead><tr><th>Vital</th><th>Value</th><th>Time</th></tr></thead>' +
             '<tbody id="hzVitRows"><tr><td colspan="3" class="hz-muted">Loading&hellip;</td></tr></tbody></table></details>';
-        if (P.growth) hzGrowthCharts(); else hzClinicalTrends();
+        if (P.growth) {
+            hzGrowthCharts();
+        } else {
+            /* Clinical trends disabled (see comment above) - move the inline
+               Previous Vital Signs box from `left` into `right`, ahead of the
+               "Readings this visit" details, so it fills the space Clinical
+               trends used to occupy. hzVitalsSummary() (called later in
+               hzVitalsPanel()) still finds #hzVsumInline wherever it now sits
+               and fills it exactly as before - only its position moved. */
+            var vsumInline = left.querySelector('#hzVsumInline');
+            if (vsumInline) right.insertBefore(vsumInline, right.firstChild);
+        }
         var names = {1:'BMI',2:'Height (cm)',3:'Weight (kg)',27:'MUAC (cm)',28:'Pain',29:'Temp (\u00b0C)',20:'SpO2 (%)',11:'Systolic',12:'Diastolic',30:'Heart rate',5:'Resp. rate'};
         
         var limits = { 1:[5,80], 2:[30,300], 3:[1,500], 27:[5,60], 28:[0,10], 29:[25,45],
@@ -703,7 +729,7 @@
             if (!recheck()) { setState('Fix the values in red', 'is-bad'); return; }
             var need = [2, 3, 27, 28, 29, 20, 30];
             var under5 = (ageYears !== null && ageYears < 5);
-            if (!(HZ.service === 7 && under5)) need = need.concat([11, 12]);
+            if (!((HZ.service === 7 || P.bpOptionalUnder5) && under5)) need = need.concat([11, 12]);   // nutrition profile: as PCIME (16 Oct 2026)
             var vals = [], missing = [];
             need.forEach(function (id) {
                 var inp = grid.querySelector('[data-vital-id="' + id + '"]');
@@ -737,12 +763,22 @@
                     vitalInputs().forEach(function (i) { if (String(i.value).trim() !== '') i.readOnly = true; });
                     var lc = document.getElementById('hzVitLast'); if (lc) lc.textContent = 'Last: just now';
                     recheck();
+                    applyVitalsGate();   /* unlock steps 3-10 now that vitals are recorded (2026-09-27) */
                     /* the "Readings this visit" table was filled at load, when there was
                        nothing to show; list what was just saved rather than leaving a dash */
                     var tb = document.getElementById('hzVitRows');
                     if (tb) tb.innerHTML = vals.map(function (x) {
                         return '<tr><td>' + (names[x.vital_id] || ('Vital ' + x.vital_id)) + '</td><td><b>' + x.value + '</b></td><td class="hz-muted">just now</td></tr>';
                     }).join('');
+                    /* 2026-09-26: "Display on the list immediately after saving" -
+                       Previous Vital Signs (#hzVsumInline / #hzVsum) was filled once
+                       at panel load and cached (hzHistCache), so a nurse who just
+                       saved today's vitals would not see today's row there until the
+                       tab was left and reopened. Clear the cache and re-run
+                       hzVitalsSummary(): growth.php reads `vital_sign` live, so the
+                       fresh fetch already reflects the save that just succeeded. */
+                    hzHistCache = null;
+                    hzVitalsSummary();
                 } else {
                     setState('Not saved', 'is-bad');
                     paintPanel([(res && res.message) ? res.message : 'The server did not confirm the save.'], []);
@@ -795,12 +831,23 @@
                     input.readOnly = true;
                 }
             });
+            /* 2026-09-27 (later): vitals recorded BEFORE this page load (at triage,
+               or on an earlier visit to this same encounter) only reach the
+               vital-<name> fields here, asynchronously, well after build() already
+               ran applyVitalsGate() once against fields that were still empty --
+               so a patient who plainly has vitals on file (this "Recorded at
+               triage" state) still had steps 3-10 locked, with nothing to unlock
+               them short of re-saving vitals. applyVitalsGate() re-reads the DOM
+               live and is cheap, so call it here too, and again from restore()
+               below in case the retry loop is what actually lands the values. */
+            applyVitalsGate();
             var restore = function () {
                 Object.keys(latest).forEach(function (id) {
                     var input = form.querySelector('[data-vital-id="' + id + '"]');
                     if (input && input.value === '') { input.value = latest[id].value; input.readOnly = true; }
                 });
                 if (typeof jQuery !== 'undefined') jQuery('#vital-height, #vital-weight').trigger('input');
+                applyVitalsGate();
             };
             var ticks = 0, tm = setInterval(function () { restore(); if (++ticks > 16) clearInterval(tm); }, 500);
             var bmiI = form.querySelector('#vital-bmi');
@@ -1127,9 +1174,10 @@
             var comps = cw ? [].slice.call(cw.querySelectorAll('.badge')).map(function (b) { return b.textContent.trim(); })
                                .filter(function (t) { return t && t !== '×' && t !== 'No plaintes'; }) : null;
             // IMCI findings: every ticked box in the assessment, by its own label
-            var imci = [], imciPane = document.getElementById('v-pills-tabContent');
+            var imci = [], imciPane = document.getElementById('nav-imci') || document.getElementById('v-pills-tabContent');
             if (imciPane) {
                 imciPane.querySelectorAll('input[type=checkbox]:checked, input[type=radio]:checked').forEach(function (el) {
+                    if (el.hasAttribute('data-dn-field')) return;   /* dental fields have their own overview rows */
                     var lab = el.id ? imciPane.querySelector('label[for="' + el.id + '"]') : null;
                     /* data-hz names the finding with its group ("TB: presumptive") where the
                        label alone ("Positif") would be meaningless in a summary line */
@@ -1156,11 +1204,9 @@
             var grand = known.length ? known.reduce(function (a, b) { return a + b; }, 0) : null;
             var dx = listOf('diag-data', 'ordersDiagTable'), dx2 = listOf('secdiag-data', 'ordersSecDiagTable');
             var notes = document.querySelectorAll('#nav-notes tbody tr').length;
-            // nav-outcome no longer exists (step 12 removed 2026-09-23); the outcome
-            // radios now live under the Screening tab, so check by field name instead of
-            // by the old container id - works regardless of where the field sits.
-            var outcome = [].slice.call(document.querySelectorAll('input[name="outcome_selection"]:checked'))
+            var outcome = P.outcomeOf ? P.outcomeOf() : [].slice.call(document.querySelectorAll('#nav-outcome input[type=checkbox]:checked, #nav-outcome input[type=radio]:checked, #v-GroupNameOutcomeDiv input[name="outcome_selection"]:checked, #v-pills-outcome input[type=checkbox]:checked, #v-pills-outcome input[type=radio]:checked'))
                 .map(function (c) { var l = c.closest('label'); return l ? l.textContent.replace(/\s+/g, ' ').trim() : ''; });
+            if (!imci.length && P.assessSummary) imci = P.assessSummary();
 
             var flags = [];
             var age = ageMonthsGlobal, L = HZ_VITAL_LIMITS;
@@ -1182,7 +1228,7 @@
             if (!anyVital) todo.push(['Vital signs not recorded', 'nav-vital-sign-tab']);
             if (comps !== null && !comps.length) todo.push(['No complaint recorded', 'nav-triage-tab']);
             if (dx.n === 0) todo.push(['No principal diagnosis, so medication cannot be prescribed', 'nav-diag-tab']);
-            if (!outcome.length) todo.push(['No outcome chosen', 'nav-imci-tab']);   // jumps to Screening (nav-outcome-tab removed 2026-09-23)
+            if (!outcome.length) todo.push(['No outcome chosen', document.getElementById('nav-outcome-tab') ? 'nav-outcome-tab' : (document.getElementById('v-pills-outcome-tab') ? 'v-pills-outcome-tab' : 'nav-imci-tab')]);
             P.todo(todo);
 
             var esc2 = esc;
@@ -1213,7 +1259,14 @@
                       flags.map(function (f) { return '<span><em>' + esc2(f[0]) + '</em> ' + esc2(f[1]) + '</span>'; }).join('') + '</div>'
                   : '') +
                 '<div class="hz-ov-now">' +
-                  '<div class="hz-ov-nh"><span>This visit</span><i>' + esc(HZ.date) + '</i></div>' +
+                  '<div class="hz-ov-nh"><span>This visit</span><i>' + esc(HZ.date) + '</i>' +
+                    /* "Refer to nutrition" (PLANS/09-nutrition §2.7, D7, 16 Oct 2026): every profile but nutrition's own. Opens the
+                       referral form in a new tab (this consultation stays open); it writes a referral, never an enrolment. */
+                    (HZ.clientId && P.referToNutrition !== false
+                      ? '<a class="hz-btn hz-btn-sm hz-ov-refer" style="margin-left:auto" target="_blank" rel="noopener" title="Write a referral to the nutrition programme (opens in a new tab)" href="' +
+                        esc(String(HZ.api).replace(/api\/?$/, '') + 'nut-patient.php?patient_id=' + encodeURIComponent(HZ.clientId) + '&tab=referral&from=' + encodeURIComponent(HZ.service)) +
+                        '">Refer to nutrition</a>'
+                      : '') + '</div>' +
                   '<dl class="hz-ov-dl">' +
                     dl('Vitals', vitalsLine, 'hz-ov-vit') +
                     dl('Complaint', comps === null ? none('\u2013') : (comps.length ? comps.map(esc2).join(dot) : none('none recorded'))) +
@@ -1223,6 +1276,7 @@
                     dl(P.assessRow, imci.length ? imci.slice(0, 8).map(esc2).join(dot) + (imci.length > 8 ? ' <span class="hz-ov-none">+' + (imci.length - 8) + ' more</span>' : '')
                                            : none(P.assessHint)) +
                     dl('Orders', anyOrder ? ordersLine + '<span class="hz-ov-sum">' + fr(grand) + '</span>' : none('nothing billed')) +
+                    (P.overviewRows ? P.overviewRows(dl, none) : '') +
                     dl('Outcome', outcome.length ? '<b>' + esc2(outcome.join(', ')) + '</b>' : none('not chosen')) +
                     dl('Notes', notes ? notes + ' clinical note' + (notes > 1 ? 's' : '') : none('none')) +
                   '</dl>' +
@@ -1336,7 +1390,29 @@
         pane.querySelectorAll('p.text-danger').forEach(function (el) { if (el.textContent.trim() === 'Choose Client First') el.remove(); });
         var cards = src.querySelectorAll(':scope > .card');
         var addCard = cards[0], listCard = cards[1];
-        if (addCard) { addCard.classList.add('hz-note-add'); var h = addCard.querySelector('.card-title'); if (h) { h.outerHTML = '<div class="hz-cs-title">Add a clinical note</div><div class="hz-cs-sub">Free-text clinical note for this patient. Saved against today\u2019s consultation and signed with your name.</div>'; } }
+        if (addCard) {
+            addCard.classList.add('hz-note-add');
+            var h = addCard.querySelector('.card-title');
+            if (h) { h.outerHTML = '<div class="hz-cs-title">Add a clinical note</div><div class="hz-cs-sub">Free-text clinical note for this patient. Saved against today\u2019s consultation and signed with your name.</div>'; }
+            /* opd/sections/doctor-notes.php (this module's own copy of a file
+               several other modules also have their own copy of) prints "Client
+               ID:" and "Doctor:" as two full-width stacked rows. Put them on one
+               line instead - same two fields, same values, just laid out side by
+               side rather than one under the other. Found by label text rather
+               than position so this survives if the form ever gains a field
+               between them. */
+            var idRow = null, drRow = null;
+            addCard.querySelectorAll('form > .mb-3').forEach(function (row) {
+                var lab = row.querySelector('label'); if (!lab) return;
+                var t = lab.textContent.trim();
+                if (t === 'Client ID:') idRow = row; else if (t === 'Doctor:') drRow = row;
+            });
+            if (idRow && drRow) {
+                var line = document.createElement('div'); line.className = 'hz-note-meta mb-3';
+                idRow.parentNode.insertBefore(line, idRow);
+                line.appendChild(idRow); line.appendChild(drRow);
+            }
+        }
         if (listCard) { listCard.classList.add('hz-note-list'); var h2 = listCard.querySelector('.card-title'); if (h2) { h2.outerHTML = '<div class="hz-cs-title">Previous clinical notes</div>'; } }
         var ta = pane.querySelector('textarea[name="note"]');
         if (ta) { ta.rows = 5; ta.placeholder = 'Write the note\u2026'; }
@@ -1488,7 +1564,7 @@
     var LAB_NEG = /^(negative|négatif|negatif|non reactive|non réactif)$/i;
     function hzLabChip(part) {
         var esc = hzEsc;
-        part = part.trim(); if (!part) return '';
+        part = part.trim().replace(/^Note\s+/i, ''); if (!part) return '';   // 17 Nov 2026: the lab stores a remark as "Note ..."; the word is not shown
         var m = part.match(/^(.*?)\s*\((H|L|HH|LL)\)\s*$/i);
         if (m) {
             var lvl = m[2].toUpperCase(), high = lvl.charAt(0) === 'H';
@@ -1543,6 +1619,12 @@
             /* how many the lab flagged, on the exam line itself */
             var out = (sp.innerHTML.match(/is-high|is-low/g) || []).length;
             var row = sp.closest('.border-bottom') || sp.parentNode;
+            /* 28 Sep: a test the laboratory has already resulted cannot be deleted from here */
+            if (row) [].forEach.call(row.querySelectorAll('a, button, span, i'), function (el) {
+                if (el !== sp && !sp.contains(el) && /^\s*[xX×]\s*$/.test(el.textContent) && !el.closest('.hz-lab-res')) {
+                    el.style.display = 'none'; el.setAttribute('title', 'Resulted by the laboratory — cannot be removed');
+                }
+            });
             var old = row && row.querySelector('.hz-lab-count'); if (old) old.remove();
             if (out && row) {
                 var name = row.querySelector('b');
@@ -1599,16 +1681,36 @@
         hzOpenCare();
         var b = document.getElementById(r.s); if (b) b.click();
     }
-    function hzDxBlocked(al) {
+    function hzDxBlocked(al, onReady) {
         al.classList.remove('alert-danger');
         /* The complaints list arrives by fetch, so the count is not final when this
            runs. Repaint on every change to it, and again when the step is opened --
            saying "no complaint has been saved" while one is on file would be worse
            than the host's own message. */
+        var unlock = function () {
+            al.innerHTML = '<b>Complaint saved \u2014 opening the diagnosis form\u2026</b><span>No reload needed, this takes a moment.</span>';
+            fetch(location.href, { credentials: 'same-origin', cache: 'no-store' })
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+                .then(function (html) {
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    var fresh = doc.getElementById('orderDiagForm'), form = document.getElementById('orderDiagForm');
+                    if (!fresh || !form || fresh.querySelector('.alert-danger') || !fresh.querySelector('#searchDiag')) throw new Error('still locked');
+                    form.innerHTML = fresh.innerHTML;   /* the <form> itself stays, so manage_orders.js's submit handler is still bound to it */
+                    onReady();
+                    document.dispatchEvent(new CustomEvent('hz:dx-unlocked'));
+                })
+                .catch(function () { al.dataset.hzN = ''; paint(); });
+        };
         var paint = function () {
             var n = document.querySelectorAll('#plaintes-label .remove-item').length;
             if (al.dataset.hzN === String(n)) return;
             al.dataset.hzN = String(n);
+            /* 2026-10-11: no reload needed. The first time a complaint is on file, fetch the
+               page again in the background, lift the real diagnosis form out of it and put it
+               in place of this alert. The reload button below stays only as the fallback if
+               that fetch fails or the fresh page is still locked. Tried once per alert, so a
+               page that really stays locked cannot loop. */
+            if (n && onReady && !al.dataset.hzAuto) { al.dataset.hzAuto = '1'; unlock(); return; }
             al.innerHTML = n
                 ? '<b>This form was built when the page opened, before the complaint' + (n > 1 ? 's were' : ' was') + ' saved.</b>'
                   + '<span>The complaint' + (n > 1 ? 's are' : ' is') + ' on file. Load the page again and the diagnosis form opens — and with it the treatment step, which Medisoft keeps shut until a principal diagnosis exists.</span>'
@@ -1633,10 +1735,24 @@
         var pane = document.getElementById('nav-diag'); if (!pane || pane.querySelector('.hz-dx-done')) return;
         pane.classList.add('hz-dx-done');
         var cols = pane.querySelectorAll('.hz-diag-col'); if (cols.length < 2) return;
-        var setup = function (col, sub, formId, searchId, pickId, boxId, fnName, nameOf, btnLabel) {
+        var setup = function (col, sub, formId, searchId, pickId, boxId, fnName, nameOf, btnLabel, again) {
             var t = col.querySelector('.hz-diag-title');
-            if (t) t.insertAdjacentHTML('afterend', '<div class="hz-cs-sub">' + sub + '</div>');
+            if (t && !again) t.insertAdjacentHTML('afterend', '<div class="hz-cs-sub">' + sub + '</div>');
             var form = document.getElementById(formId);
+            // manage_consult.php prints <form id="orderDiagForm"> (and the secondary
+            // diagnosis form) UNCONDITIONALLY -- only what is INSIDE it depends on
+            // getClientPlaint(): the real form, or this alert. So `form` above is
+            // truthy either way, and the old `if (form) {...} else { blocked }`
+            // below never reached the blocked branch on this host page (it only
+            // worked on a page whose form tag itself is conditional). Check for the
+            // alert directly, before anything else, so a blocked column is caught
+            // regardless of whether its <form> tag exists.
+            var blocked = col.querySelector('.alert-danger');
+            if (blocked) {
+                blocked.classList.add('hz-dx-blocked');
+                hzDxBlocked(blocked, function () { setup(col, sub, formId, searchId, pickId, boxId, fnName, nameOf, btnLabel, true); });   /* once the real form has been swapped in */
+                return;
+            }
             var pk = document.createElement('div'); pk.className = 'hz-cs-pick'; pk.id = pickId; pk.hidden = true;
             pk.innerHTML = '<span class="hz-cs-pick-l">Selected</span><b></b><span class="hz-cs-pick-p"></span>';
             if (form) {
@@ -1647,8 +1763,6 @@
                 // itself, so it is hidden here rather than removed.
                 var ok = form.querySelector('button[type=submit], button[type=" submit"]'); if (ok) { ok.innerHTML = '<i class="fas fa-plus"></i> ' + btnLabel; ok.hidden = true; }
                 form.addEventListener('submit', function () { setTimeout(function () { pk.hidden = true; }, 300); });
-            } else {
-                var al = col.querySelector('.alert'); if (al) { al.classList.add('hz-dx-blocked'); hzDxBlocked(al); }
             }
             if (typeof window[fnName] === 'function') {
                 var orig = window[fnName];
@@ -1979,7 +2093,7 @@
         if (!pane || !form || pane.querySelector('.hz-rx')) return;
         var card = document.createElement('div'); card.className = 'hz-rx';
         card.innerHTML = '<div class="hz-cs-head"><div><div class="hz-cs-title">Prescription</div>' +
-            '<div class="hz-cs-sub">Search the medicine, choose the posology and duration - quantity is filled in automatically (you can still type your own) - then <b>Prescribe &amp; bill</b>. Stock is decremented and the line is billed at once. A principal diagnosis must exist first.</div></div>' +
+            '<div class="hz-cs-sub">Search the medicine, enter quantity, posology and duration, then <b>Prescribe &amp; bill</b>. Stock is decremented and the line is billed at once. A principal diagnosis must exist first.</div></div>' +
             '<span class="hz-badge hz-badge-info">Prices are flat (not insurance-dependent)</span></div>' +
             '<div class="hz-cs-pick" id="hzRxPick" hidden><span class="hz-cs-pick-l">Selected</span><b></b><span class="hz-cs-pick-p"></span><span class="hz-rx-stock" id="hzRxStock"></span></div>';
         pane.insertBefore(card, form); card.appendChild(form);
@@ -1989,25 +2103,16 @@
             ok = form.querySelector('button[type=submit]');
         var grid = document.createElement('div'); grid.className = 'hz-rx-grid';
         var field = function (label, el, cls) { var d = document.createElement('div'); d.className = 'hz-rx-f ' + (cls || ''); d.innerHTML = '<label>' + label + '</label>'; d.appendChild(el); return d; };
-        // 2026-09-23: reordered per request - posology, then duration, then quantity
-        // (quantity is auto-calculated from posology+duration in recompute() below, but
-        // stays freely typeable; see the .hz-rx-grid column-width comment in hearts.css,
-        // which was reordered to match).
         grid.appendChild(field('Medicine', search, 'hz-rx-search'));
+        grid.appendChild(field('Quantity', qty, ''));
         grid.appendChild(field('Posology <small>e.g. 1-0-1</small>', poso, ''));
         grid.appendChild(field('Duration <small>days</small>', dur, ''));
-        grid.appendChild(field('Quantity', qty, ''));
         var tot = document.createElement('div'); tot.className = 'hz-rx-total'; tot.innerHTML = '<label>Line total</label><b id="hzRxTotal">\u2013</b>';
         grid.appendChild(tot);
         var act = document.createElement('div'); act.className = 'hz-rx-f hz-rx-act'; act.innerHTML = '<label>&nbsp;</label>'; act.appendChild(ok); grid.appendChild(act);
         flex.parentNode.insertBefore(grid, flex); flex.remove();
         // suggestions box follows the search field
-        // 2026-09-23: the raw markup's #searchResultsDrugs carries Bootstrap 4's
-        // "col-5 ml-1" (max-width: 41.666667%, confirmed against bootstrap/css/bootstrap.css)
-        // - stripped here the same way [search, qty, poso, dur] below already strip their own
-        // stray col-N classes, so the dropdown uses the Medicine field's full width instead of
-        // being capped to ~42% of it (also backed up by max-width: none !important in hearts.css).
-        var box = form.querySelector('#searchResultsDrugs'); if (box) { grid.querySelector('.hz-rx-search').appendChild(box); box.classList.add('suggestions-box'); box.className = box.className.replace(/\bcol-\d+\b|\bml-\d+\b/g, '').trim(); }
+        var box = form.querySelector('#searchResultsDrugs'); if (box) { grid.querySelector('.hz-rx-search').appendChild(box); box.classList.add('suggestions-box'); box.className = box.className.replace(/\bcol-\d+\b|\bml-\d+\b/g, '').trim(); }   /* 2026-10-11: drop the stray Bootstrap grid classes so the list can use the field's full width */
         search.placeholder = 'Search medicine\u2026'; qty.placeholder = '0'; poso.placeholder = '1-0-1'; dur.placeholder = '5';
         ok.innerHTML = '<i class="fas fa-notes-medical"></i> Prescribe &amp; bill';
         var total = function () { var q = parseFloat(qty.value), p = parseFloat(form.querySelector('#pricedrug').value); var el = document.getElementById('hzRxTotal'); el.textContent = (q > 0 && p >= 0) ? hzFr(q * p) + ' Frw' : '\u2013'; };
@@ -2021,7 +2126,7 @@
                 pk.querySelector('.hz-cs-pick-p').textContent = hzFr(d.unit_price) + ' Frw / unit';
                 var st = document.getElementById('hzRxStock'); var q = parseInt(d.qtty || 0, 10);
                 st.textContent = q > 0 ? 'Stock: ' + q : 'Stock out'; st.className = 'hz-rx-stock ' + (q > 0 ? (q < 20 ? 'is-low' : 'is-ok') : 'is-out');
-                pk.hidden = false; total(); sel.focus();   /* posology is now first; sel is defined below but already exists by the time a pick happens */
+                pk.hidden = false; total(); qty.focus();
             };
         }
         form.addEventListener('submit', function () { setTimeout(function () { document.getElementById('hzRxPick').hidden = true; document.getElementById('hzRxTotal').textContent = '\u2013'; }, 300); });
@@ -2050,57 +2155,38 @@
                        ['2-2-2', '2-2-2 \u00b7 two, three times a day'], ['0.5-0-0.5', '\u00bd-0-\u00bd \u00b7 half, twice a day'], ['0.5-0.5-0.5', '\u00bd-\u00bd-\u00bd \u00b7 half, three times'],
                        ['__custom', 'Custom\u2026']];
         schemes.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+        /* 2026-10-11: what is SAVED (and so shown in "Prescribed this visit", on prescriptions and in reports) is the
+           whole line the nurse picked -- "2-0-2 \u00b7 two, twice a day" -- not just "2-0-2". Wording is kept free of
+           extra digits (perDay() below adds up every number in this field) and within the 30 characters
+           posologies.posologie allows (db/migrations/2026_10_11_posologie_text.sql widens it to 100 as well). */
+        var posoText = { '1-0-0': 'once, morning', '0-0-1': 'once, evening', '1-0-1': 'twice a day', '1-1-1': 'three times a day',
+                         '1-1-1-1': 'four times a day', '2-0-2': 'two, twice a day', '2-2-2': 'two, three times a day',
+                         '0.5-0-0.5': 'half, twice a day', '0.5-0.5-0.5': 'half, thrice' };
+        var posoFull = function (v) { return posoText[v] ? v + ' \u00b7 ' + posoText[v] : v; };
         poso.parentNode.insertBefore(sel, poso); poso.hidden = true; poso.placeholder = 'e.g. 5ml-0-5ml';
         sel.addEventListener('change', function () {
             if (sel.value === '__custom') { poso.hidden = false; poso.value = ''; poso.focus(); }
-            // 2026-09-23: focus Duration next (not Quantity) - Duration is now the field
-            // that drives Quantity's auto-calculation, so it's the natural next stop
-            // after picking a posology preset, regardless of whether Quantity already
-            // holds a value from an earlier auto-calc or manual edit.
-            else { poso.hidden = true; poso.value = sel.value; poso.dispatchEvent(new Event('input', { bubbles: true })); if (sel.value) dur.focus(); }
+            else { poso.hidden = true; poso.value = posoFull(sel.value); poso.dispatchEvent(new Event('input', { bubbles: true })); if (sel.value) (qty.value ? dur : qty).focus(); }
             recompute('poso');
         });
         var perDay = function () { return (poso.value.match(/\d+(?:\.\d+)?/g) || []).reduce(function (a, b) { return a + parseFloat(b); }, 0); };
+        var typed = { qty: false, dur: false };
         var hint = document.createElement('div'); hint.className = 'hz-rx-auto'; hint.id = 'hzRxAuto';
         grid.parentNode.insertBefore(hint, grid.nextSibling);
-        // 2026-09-23: Duration now always drives Quantity (Quantity = per-day dose x
-        // duration), never the other way around - typing into Quantity only overrides
-        // that computed value for this one prescription, it never writes back into
-        // Duration. This replaced the earlier bidirectional "whichever field was
-        // typed last wins" scheme per the user's explicit "enter duration, quantity
-        // calculates automatically, but let me still change the quantity" request.
         function recompute(src) {
-            var per = perDay(), d = parseFloat(dur.value);
+            var per = perDay(), q = parseFloat(qty.value), d = parseFloat(dur.value);
             if (!(per > 0)) { hint.textContent = ''; return; }
-            if (src === 'qty') {
-                hint.textContent = per + ' unit' + (per > 1 ? 's' : '') + ' per day' + (d > 0 ? ' x ' + d + ' day' + (d > 1 ? 's' : '') : '') + ' - quantity set manually';
-                return;
-            }
-            if (d > 0) {
-                qty.value = Math.ceil(per * d);
-                silent = true; qty.dispatchEvent(new Event('input', { bubbles: true })); silent = false;
-                hint.innerHTML = 'Quantity <b>' + qty.value + '</b> = ' + per + ' per day x ' + d + ' day' + (d > 1 ? 's' : '');
-            } else {
-                hint.textContent = per + ' unit' + (per > 1 ? 's' : '') + ' per day. Enter the duration.';
-            }
+            if (src === 'qty' || (src !== 'dur' && typed.qty && !typed.dur)) {
+                if (q > 0) { dur.value = Math.ceil(q / per); hint.innerHTML = 'Duration <b>' + dur.value + ' day' + (dur.value > 1 ? 's' : '') + '</b> = ' + q + ' \u00f7 ' + per + ' per day'; }
+            } else if (src === 'dur' || typed.dur) {
+                if (d > 0) { qty.value = Math.ceil(per * d); silent = true; qty.dispatchEvent(new Event('input', { bubbles: true })); silent = false; hint.innerHTML = 'Quantity <b>' + qty.value + '</b> = ' + per + ' per day \u00d7 ' + d + ' days'; }
+            } else if (q > 0) { dur.value = Math.ceil(q / per); hint.innerHTML = 'Duration <b>' + dur.value + '</b> = ' + q + ' \u00f7 ' + per + ' per day'; }
+            else if (d > 0) { qty.value = Math.ceil(per * d); silent = true; qty.dispatchEvent(new Event('input', { bubbles: true })); silent = false; hint.innerHTML = 'Quantity <b>' + qty.value + '</b> = ' + per + ' \u00d7 ' + d; }
+            else hint.textContent = per + ' unit' + (per > 1 ? 's' : '') + ' per day. Enter quantity or duration';
         }
         var silent = false;   /* set while this code writes into the fields itself */
-        // 2026-09-23: Duration is always a whole number of days - only digits should end
-        // up in this field, since a plain type="number" input still lets the browser
-        // accept "e"/"+"/"-"/"." keystrokes (valid exponential-number syntax) even though
-        // nothing in this card ever wants those.
-        // 2026-09-23 (revised): this used to also block non-digit keys on 'keydown' by
-        // checking e.key against /^[0-9]$/, but that check is keyboard-layout-dependent -
-        // on an AZERTY (French) layout the unshifted number-row keys report e.key as
-        // symbols ('&', 'e' with accent, '"', "'", etc.), not digits, so the filter was
-        // silently blocking normal digit entry for those users ("duration blocked after
-        // entering posology"). Removed the keydown blocker; the 'input' sanitizer below
-        // is layout-agnostic (it reads the browser's already-resolved value) and is now
-        // the sole digits-only enforcement for this field.
-        dur.min = '0'; dur.step = '1';
-        dur.addEventListener('input', function () { var clean = dur.value.replace(/[^0-9]/g, ''); if (clean !== dur.value) dur.value = clean; });
-        qty.addEventListener('input', function () { if (silent) return; recompute('qty'); });
-        dur.addEventListener('input', function () { if (silent) return; recompute('dur'); });
+        qty.addEventListener('input', function () { if (silent) return; typed.qty = true; typed.dur = false; recompute('qty'); });
+        dur.addEventListener('input', function () { if (silent) return; typed.dur = true; typed.qty = false; recompute('dur'); });
         poso.addEventListener('input', function () { recompute('poso'); });
         search.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var f = box && box.querySelector('.list-group-item'); if (f && box.style.display !== 'none') { e.preventDefault(); f.click(); } } });
         var gate = document.createElement('div'); gate.className = 'hz-rx-gate'; gate.hidden = true;
@@ -2119,7 +2205,15 @@
         var checkGate = function () { gate.hidden = !!(dxList && dxList.children.length); };
         if (dxList) { new MutationObserver(checkGate).observe(dxList, { childList: true }); }
         checkGate(); setTimeout(checkGate, 1500); setTimeout(checkGate, 4000);
-        form.addEventListener('submit', function () { setTimeout(function () { sel.value = ''; poso.hidden = true; document.getElementById('hzRxAuto').textContent = ''; search.focus(); }, 600); });
+        /* 2026-10-11: the diagnosis form was just opened in place (see hzDxBlocked), so this
+           step is no longer "locked until reload" -- it only needs a principal diagnosis. */
+        document.addEventListener('hz:dx-unlocked', function () {
+            gate.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <b>No principal diagnosis recorded yet.</b> Medisoft will refuse the prescription until one is added. <button type="button" class="hz-btn hz-btn-sm" id="hzRxGoDx2">Go to Diagnosis</button>';
+            var go = document.getElementById('hzRxGoDx2');
+            if (go) go.addEventListener('click', function () { var b = document.getElementById('nav-diag-tab'); if (b) b.click(); });
+            checkGate();
+        });
+        form.addEventListener('submit', function () { setTimeout(function () { typed.qty = typed.dur = false; sel.value = ''; poso.hidden = true; document.getElementById('hzRxAuto').textContent = ''; search.focus(); }, 600); });
     }
     
     function hzConsumPolish() {
@@ -2353,15 +2447,24 @@
         head.innerHTML = '<div class="hz-imci-head-t">' + hzEsc(HZ.assessTitle) + '</div><div class="hz-imci-head-s" id="hzImciDone"></div>';
         navWrap.insertBefore(head, navWrap.firstChild);
         function countPane(pane) {
+            if (P.countPane) return P.countPane(pane);               // profile-specific (ANC: saved rows only)
             var n = 0;
             pane.querySelectorAll('input, select, textarea').forEach(function (el) {
+                if (el.closest('.modal')) return;                         // sub-modal forms are not the section's own fields
                 if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) n++; }
                 else if (el.type !== 'hidden' && el.value && el.value.trim() !== '') n++;
+            });
+            /* 28 Sep: list sections (labour observations, newborns, checks) hold their entries as
+               table rows, not fields — count those rows too, so "Hospitalization" with two
+               observations no longer reads as empty */
+            /* 6 Oct: the counselling chips live on a helper row under each check (.mat-chips-row) — not an entry */
+            pane.querySelectorAll('.mat-table tbody tr:not(.mat-chips-row), .hz-list tbody tr').forEach(function (tr) {
+                if (tr.querySelector('td') && !/no .*yet|nothing/i.test(tr.textContent)) n++;
             });
             return n;
         }
         function refresh() {
-            var done = 0;
+            var done = 0, req = 0, reqDone = 0;
             btns.forEach(function (b) {
                 var pane = document.querySelector(b.getAttribute('data-bs-target')); var badge = b.querySelector('.hz-imci-n');
                 if (!pane || !badge) return;
@@ -2369,12 +2472,17 @@
                 badge.textContent = n ? n : '';
                 badge.classList.toggle('is-on', n > 0);
                 if (n) done++;
+                /* a section with no field of its own cannot be filled in, so it is not required */
+                var hasField = n > 0 || [].some.call(pane.querySelectorAll('input:not([type=hidden]), select, textarea'), function (el) { return !el.closest('.modal'); });
+                if (hasField) { req++; if (n) reqDone++; }
             });
-            var d = document.getElementById('hzImciDone'); if (d) d.textContent = done + ' of ' + btns.length + ' sections have entries';
+            var d = document.getElementById('hzImciDone'); if (d) d.textContent = done + ' of ' + btns.length + ' sections have entries' + (HZ.profile === 'adult' ? ' · all required for Diagnosis' : '');
+            if (HZ.profile === 'adult') { window.hzScreen = { done: reqDone, req: req }; applyVitalsGate(); }
         }
         content.addEventListener('change', refresh);
         content.addEventListener('input', refresh);
         var ticks = 0, tm = setInterval(function () { refresh(); if (++ticks > 12) clearInterval(tm); }, 700);
+        if (HZ.profile === 'adult') setInterval(refresh, 3000);   /* saved entries can arrive late: keep the Diagnosis lock in step with them */
         content.querySelectorAll('.tab-pane').forEach(function (pane) {
             if (pane.id !== 'v-pills-home' && pane.textContent.trim() === '...') {
                 pane.innerHTML = '<div class="hz-imci-empty"><b>Nothing to capture here yet.</b><br>This section has no fields in the current Medisoft form.</div>';
@@ -2504,66 +2612,26 @@
             ['hzChartWeight', 'hzChartHeight'].forEach(function (id) { var b = document.getElementById(id).querySelector('.hz-chart-body'); b.className = 'hz-chart-body hz-chart-empty'; b.textContent = 'Could not load trend'; });
         });
     }
-    /* clinical-trends: the adult-side counterpart to hzGrowthCharts() above -
-       fetches the same growth.php history (systolic/diastolic are already in
-       that payload) and draws the Blood pressure mini-chart. Blood sugar has
-       no data source wired up here (see the comment on the !P.growth branch
-       in hzVitalsPanel), so there is nothing to fetch or draw for it. */
-    function hzClinicalTrends() {
-        fetch(HZ.api + 'growth.php?patient_id=' + encodeURIComponent(HZ.clientId)).then(function (r) { return r.json(); }).then(function (res) {
-            var data = (res && res.status === 'success' && Array.isArray(res.data)) ? res.data : [];
-            hzHistCache = data;
-            hzBPTrend(data);
-        }).catch(function () {
-            var box = document.getElementById('hzChartBP');
-            if (box) { var b = box.querySelector('.hz-chart-body'); b.className = 'hz-chart-body hz-chart-empty'; b.textContent = 'Could not load trend'; }
-        });
-    }
-    /* Draws the Blood pressure card: colored systolic/diastolic dots (inline
-       SVG, same technique as hzLine()) plus a dashed reference line at the
-       standard 140/90 hypertension threshold (the same threshold
-       hzVitalsSummary()'s BP badge already grades against), restricted to
-       readings from the last 12 months as the card's subtitle promises. */
-    function hzBPTrend(data) {
-        var box = document.getElementById('hzBPChart'); if (!box) return;
-        var cutoff = new Date(); cutoff.setMonth(cutoff.getMonth() - 12);
-        var pts = data.filter(function (p) {
-            return p.systolic !== null && p.diastolic !== null && new Date(p.date) >= cutoff;
-        });
-        if (!pts.length) { box.className = 'hz-chart-body hz-chart-empty'; box.textContent = 'No BP readings in the last 12 months'; return; }
-        var TARGET_SYS = 140, TARGET_DIA = 90;
-        var last = pts[pts.length - 1];
-        var lastEl = document.getElementById('hzBPLast');
-        if (lastEl) lastEl.innerHTML = '<b>' + last.systolic + '/' + last.diastolic + '</b> mmHg';
-        var W = 420, H = 150, padL = 40, padR = 14, padT = 16, padB = 24;
-        var vals = [TARGET_SYS];
-        pts.forEach(function (p) { vals.push(p.systolic, p.diastolic); });
-        var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
-        if (max === min) { max += 10; min = Math.max(0, min - 10); }
-        var span = max - min; min -= span * .15; max += span * .15;
-        var xs = function (i) { return pts.length === 1 ? W / 2 : padL + (W - padL - padR) * i / (pts.length - 1); };
-        var ys = function (v) { return padT + (H - padT - padB) * (1 - (v - min) / (max - min)); };
-        var targetY = ys(TARGET_SYS);
-        var today = '' + HZ.date + '';
-        var dots = pts.map(function (p, i) {
-            var x = xs(i), isNow = p.date === today;
-            var lbl = (i === 0 || i === pts.length - 1 || isNow)
-                ? '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#6B7280">' +
-                  new Date(p.date + 'T00:00:00').toLocaleDateString('en', { month: 'short' }) + '</text>' : '';
-            return '<circle cx="' + x.toFixed(1) + '" cy="' + ys(p.systolic).toFixed(1) + '" r="' + (isNow ? 5 : 4) + '" fill="#E63946" stroke="#fff" stroke-width="1.5"><title>' + p.date + ': systolic ' + p.systolic + ' mmHg</title></circle>' +
-                   '<circle cx="' + x.toFixed(1) + '" cy="' + ys(p.diastolic).toFixed(1) + '" r="' + (isNow ? 5 : 4) + '" fill="#2C7BE5" stroke="#fff" stroke-width="1.5"><title>' + p.date + ': diastolic ' + p.diastolic + ' mmHg</title></circle>' + lbl;
-        }).join('');
-        box.className = 'hz-chart-body';
-        box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="Blood pressure trend, last 12 months">' +
-            '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + targetY.toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="#28A745" stroke-width="1.5" stroke-dasharray="4 4"/>' +
-            '<text x="' + padL + '" y="' + (targetY - 5).toFixed(1) + '" font-size="10" fill="#28A745">Target ' + TARGET_SYS + '/' + TARGET_DIA + '</text>' +
-            dots + '</svg>';
-    }
     window.hzOpenCare = function () {
         var m = document.getElementById('hzCare');
         m.hidden = false;
         document.body.classList.add('hz-care-open');
+        hzDeepLink();
     };
+    /* 6 Oct 2026: a deep link from the maternity dashboard (…/maternity.php?client_id=N#v-delivery)
+       opens the assessment step on that section, so "Transfer out" lands on the Discharge tab etc.
+       Same day, ANC dashboard: the CPN record's sub-pills are #tab-followup, #tab-patient … */
+    var hzDeepLinked = false;
+    function hzDeepLink() {
+        var h = window.location.hash;
+        if (hzDeepLinked || !/^#(v|tab)-[a-z0-9-]+$/.test(h)) return;
+        var tries = 0, t = setInterval(function () {
+            tries++;
+            var step = document.getElementById('nav-imci-tab'), pill = document.getElementById(h.slice(1) + '-tab');
+            if (step && pill) { hzDeepLinked = true; clearInterval(t); step.click(); setTimeout(function () { pill.click(); }, 200); }
+            else if (tries > 40) clearInterval(t);
+        }, 250);
+    }
     
     window.hzCloseCare = function () {
         var m = document.getElementById('hzCare');
