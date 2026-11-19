@@ -34,7 +34,7 @@ try {
     $conn = $db->connect();
 
     // FAST INITIAL PATIENT LIST
-    // Avoid wildcard searches when opening the page.
+    // Pick newest patient_ids first, then join — avoids full-table ORDER BY + JOIN stalls.
     if ($any === '') {
         $stmt = $conn->prepare("
             SELECT
@@ -52,6 +52,12 @@ try {
                 i.insurance,
                 u.upid
             FROM patients p
+            INNER JOIN (
+                SELECT patient_id
+                FROM patients
+                ORDER BY patient_id DESC
+                LIMIT :limit OFFSET :offset
+            ) ids ON p.patient_id = ids.patient_id
             LEFT JOIN insurance_patients ip
                 ON p.insurance_id = ip.id
             LEFT JOIN insurances i
@@ -59,7 +65,6 @@ try {
             LEFT JOIN upid_patients u
                 ON p.patient_id = u.patient_id
             ORDER BY p.patient_id DESC
-            LIMIT :limit OFFSET :offset
         ");
 
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
