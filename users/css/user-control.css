@@ -33,8 +33,9 @@ body.uc-standalone {
   right: 0;
   z-index: 1030;
   height: var(--uc-topbar-h);
-  background: linear-gradient(90deg, var(--uc-primary-dark), var(--uc-primary));
-  box-shadow: 0 4px 16px rgba(8, 66, 152, 0.25);
+  background: #1B3B6F;
+  border-bottom: 1px solid #122C56;
+  box-shadow: 0 4px 16px rgba(18, 44, 86, 0.30);
 }
 
 .uc-logo {
@@ -309,3 +310,25 @@ body.uc-standalone {
     margin-right: 1rem;
   }
 }
+n
+/* ---- staff signature (2026-10-14) ---- */
+.uc-sig-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }
+.uc-sig-yes { color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; }
+.uc-sig-no { color:#b45309; background:#fffbeb; border:1px solid #fde68a; }
+.uc-sig-canvas { width:100%; height:180px; border:2px dashed #94a3b8; border-radius:10px; background:#fff; touch-action:none; cursor:crosshair; display:block; }
+.uc-sig-current { border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; padding:6px; text-align:center; }
+.uc-sig-current img { max-width:100%; max-height:120px; }
+
+.uc-sig-badge.btn-sign-user { cursor:pointer; font-family:inherit; line-height:1.6; transition:filter .12s, box-shadow .12s; }
+.uc-sig-badge.btn-sign-user:hover { filter:brightness(.96); box-shadow:0 0 0 2px rgba(13,110,253,.15); }
+
+/* 19 Nov 2026: smaller header and summary cards, plus the Deactivated card */
+.uc-header { padding-top: 0.7rem; padding-bottom: 0.55rem; }
+.uc-title { font-size: 1.15rem; }
+.uc-subtitle { font-size: 0.8rem; margin-bottom: 0; }
+.uc-cards { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.6rem; padding: 0.7rem 1.5rem 0; }
+.uc-card { padding: 0.5rem 0.8rem 0.55rem; border-radius: 10px; }
+.uc-card::before { height: 3px; }
+.uc-card-label { font-size: 0.64rem; }
+.uc-card-value { font-size: 1.25rem; margin-top: 0.15rem; }
+.uc-tabs { margin-top: 0.6rem; }

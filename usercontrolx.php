@@ -11,7 +11,7 @@ if (empty($_SESSION['name'])) {
 }
 
 $post = $_SESSION['post'] ?? '';
-if (!in_array($post, ['accountant', 'titulaire', 'admin'], true)) {
+if (!in_array($post, ['accountant', 'titulaire', 'admin', 'manager'], true)) {
     header('Location: no.php');
     exit;
 }
@@ -28,7 +28,7 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="users/css/user-control.css">
+  <link rel="stylesheet" href="users/css/user-control.css?v=20261119a">
 <?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 <body class="uc-standalone">
@@ -42,7 +42,8 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
         <div class="uc-topbar-user"><?= $userDisplayName ?></div>
       </div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <span data-ms-lang-slot></span>
       <a href="applicationsx.php" class="btn btn-outline-light btn-sm"><i class="bi bi-grid"></i> Applications</a>
       <a href="homex.php" class="btn btn-outline-light btn-sm"><i class="bi bi-house"></i> Home</a>
       <a href="logout.php" class="btn btn-light btn-sm text-danger"><i class="bi bi-power"></i> Logout</a>
@@ -85,6 +86,10 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
           <div class="uc-card-label">With Email</div>
           <div class="uc-card-value" id="ucEmail">0</div>
         </div>
+        <div class="uc-card uc-card-off" style="--card-accent:#dc3545" title="Accounts that cannot sign in">
+          <div class="uc-card-label">Deactivated</div>
+          <div class="uc-card-value" id="ucInactive">0</div>
+        </div>
       </div>
 
       <ul class="nav nav-tabs uc-tabs" id="userControlTabs" role="tablist">
@@ -95,8 +100,13 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
           <button class="nav-link" id="tab-existing-btn" data-bs-toggle="tab" data-bs-target="#tabExisting" type="button" role="tab">Existing Users</button>
         </li>
         <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-inactive-btn" data-bs-toggle="tab" data-bs-target="#tabInactive" type="button" role="tab">Deactivated Users <span class="badge text-bg-secondary ms-1" id="inactiveCount">0</span></button>
+        </li>
+        <?php /* 19 Nov 2026: Verification Access tab hidden (kept for later)
+        <li class="nav-item" role="presentation">
           <button class="nav-link" id="tab-verify-btn" data-bs-toggle="tab" data-bs-target="#tabVerification" type="button" role="tab">Verification Access</button>
         </li>
+        */ ?>
       </ul>
 
       <div class="tab-content uc-body" id="userControlTabContent">
@@ -176,6 +186,7 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
         </div>
 
         <div class="tab-pane fade" id="tabExisting" role="tabpanel">
+          <div id="existingAlert" class="alert d-none"></div>
           <div class="uc-search-bar">
             <input type="search" id="userSearch" class="form-control" placeholder="Search by name, username or role...">
             <button type="button" id="userSearchBtn" class="btn btn-primary"><i class="bi bi-search me-1"></i> Search</button>
@@ -194,19 +205,37 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
                   <th>Qualification</th>
                   <th>Gender</th>
                   <th>RHIE</th>
+                  <th>Signature</th>
                   <th>Action</th>
                 </tr>
               </thead>
               <tbody id="usersTableBody">
-                <tr><td colspan="11" class="text-center text-muted py-4">Loading users...</td></tr>
+                <tr><td colspan="12" class="text-center text-muted py-4">Loading users...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
+        <div class="tab-pane fade" id="tabInactive" role="tabpanel">
+          <div id="inactiveAlert" class="alert d-none"></div>
+          <p class="text-muted small mb-2">Deactivated accounts cannot sign in. Reactivate one to let the person work again.</p>
+          <div class="uc-table-wrap">
+            <table class="table table-striped table-hover uc-table mb-0">
+              <thead>
+                <tr><th>#</th><th>Name</th><th>Role</th><th>Username</th><th>Phone</th><th>Deactivated on</th><th>Action</th></tr>
+              </thead>
+              <tbody id="inactiveTableBody">
+                <tr><td colspan="7" class="text-center text-muted py-4">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <?php /* 19 Nov 2026: Verification Access hidden
         <div class="tab-pane fade" id="tabVerification" role="tabpanel">
           <iframe src="veraccess.php" title="Verification Access" class="uc-verify-frame"></iframe>
         </div>
+        */ ?>
       </div>
     </div>
   </div>
@@ -264,7 +293,33 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
 </div>
 
 <script>window.USER_CONTROL_BASE = "users/api/";</script>
+<!-- Staff signature: draw / view / remove (2026-10-14) -->
+<div class="modal fade" id="signatureModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="bi bi-pen me-2"></i>Signature — <span id="sigFullname"></span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="sigAlert" class="alert d-none"></div>
+        <div id="sigCurrentWrap" class="mb-3 d-none">
+          <div class="small text-muted mb-1">Signature on file</div>
+          <div class="uc-sig-current"><img id="sigCurrent" alt="Current signature"></div>
+        </div>
+        <div class="small text-muted mb-1" id="sigDrawLabel">Sign in the box below (mouse, finger or pen)</div>
+        <canvas id="sigCanvas" class="uc-sig-canvas" width="460" height="180"></canvas>
+        <input type="hidden" id="sigUserId">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-danger me-auto d-none" id="sigRemoveBtn">Remove signature</button>
+        <button type="button" class="btn btn-outline-secondary" id="sigClearBtn">Clear</button>
+        <button type="button" class="btn btn-primary" id="sigSaveBtn">Save signature</button>
+      </div>
+    </div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="users/js/user-control.js"></script>
+<script src="users/js/user-control.js?v=20261119e"></script>
 </body>
 </html>

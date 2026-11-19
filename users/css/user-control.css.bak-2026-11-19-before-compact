@@ -1,0 +1,323 @@
+:root {
+  --uc-primary: #0b5ed7;
+  --uc-primary-dark: #084298;
+  --uc-border: #dbe7f5;
+  --uc-text: #10243e;
+  --uc-muted: #5c708a;
+  --uc-bg: #eef5fc;
+  --uc-topbar-h: 64px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body.uc-standalone {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  color: var(--uc-text);
+  background: var(--uc-bg);
+}
+
+/* Top navigation */
+.uc-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  height: var(--uc-topbar-h);
+  background: #1B3B6F;
+  border-bottom: 1px solid #122C56;
+  box-shadow: 0 4px 16px rgba(18, 44, 86, 0.30);
+}
+
+.uc-logo {
+  height: 40px;
+  width: auto;
+  border-radius: 6px;
+  background: #fff;
+  padding: 2px 6px;
+}
+
+.uc-topbar-title {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.uc-topbar-user {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.82rem;
+}
+
+/* Main content — below fixed topbar */
+.uc-page {
+  padding: calc(var(--uc-topbar-h) + 1.25rem) 0 2rem;
+  min-height: 100vh;
+}
+
+.uc-shell {
+  border: 1px solid var(--uc-border);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(16, 36, 62, 0.08);
+}
+
+.uc-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--uc-border);
+  background: linear-gradient(95deg, #fff, #f4f9ff);
+}
+
+.uc-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--uc-text);
+}
+
+.uc-subtitle {
+  margin: 0.35rem 0 0;
+  color: var(--uc-muted);
+  font-size: 0.92rem;
+  max-width: 720px;
+}
+
+/* Summary cards */
+.uc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 0;
+}
+
+.uc-card {
+  border: 1px solid var(--uc-border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  background: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.uc-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--card-accent, var(--uc-primary));
+}
+
+.uc-card-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--uc-muted);
+  font-weight: 700;
+}
+
+.uc-card-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--uc-text);
+  margin-top: 0.35rem;
+  line-height: 1.1;
+}
+
+/* Tabs */
+.uc-tabs {
+  margin: 1rem 1.5rem 0;
+  padding: 0;
+  border-bottom: 2px solid var(--uc-border);
+  background: transparent;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.uc-tabs .nav-link {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--uc-muted);
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 0.85rem 1.25rem;
+  white-space: nowrap;
+  background: transparent;
+}
+
+.uc-tabs .nav-link:hover {
+  color: var(--uc-primary);
+  background: #f4f9ff;
+}
+
+.uc-tabs .nav-link.active {
+  color: var(--uc-primary);
+  background: #fff;
+  border-bottom-color: var(--uc-primary);
+}
+
+/* Tab panels — force visibility when active */
+.uc-body {
+  padding: 1.5rem;
+  min-height: 420px;
+}
+
+.uc-body .tab-pane {
+  display: none;
+}
+
+.uc-body .tab-pane.active {
+  display: block;
+}
+
+/* Form */
+.uc-form .form-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--uc-muted);
+  margin-bottom: 0.35rem;
+}
+
+.uc-form .form-control,
+.uc-form .form-select,
+.uc-body .form-control,
+.uc-body .form-select,
+.modal-body .form-control,
+.modal-body .form-select {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.95rem;
+  color: var(--uc-text);
+  background-color: #fff;
+  border: 1px solid #b8cce0;
+  border-radius: 8px;
+}
+
+.uc-form .form-control:focus,
+.uc-form .form-select:focus,
+.uc-body .form-control:focus {
+  border-color: var(--uc-primary);
+  box-shadow: 0 0 0 0.2rem rgba(11, 94, 215, 0.15);
+}
+
+/* Table */
+.uc-search-bar {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.uc-search-bar .form-control {
+  flex: 1;
+  min-width: 220px;
+  max-width: 420px;
+  min-height: 42px;
+}
+
+.uc-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--uc-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.uc-table {
+  width: 100%;
+  min-width: 960px;
+  margin-bottom: 0;
+  border-collapse: collapse;
+}
+
+.uc-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #e8f2ff;
+  color: var(--uc-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 2px solid var(--uc-border);
+}
+
+.uc-table tbody td {
+  vertical-align: middle;
+  font-size: 0.9rem;
+  padding: 0.65rem 0.85rem;
+  color: var(--uc-text);
+  border-bottom: 1px solid #edf2f8;
+  background: #fff;
+}
+
+.uc-table tbody tr:hover td {
+  background: #f8fbff;
+}
+
+.uc-rhie-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #e7f1ff;
+  color: #0b5ed7;
+}
+
+.uc-verify-frame {
+  width: 100%;
+  height: 560px;
+  border: 1px solid var(--uc-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+@media (max-width: 768px) {
+  .uc-topbar .btn span,
+  .uc-topbar .btn .bi + span {
+    display: none;
+  }
+
+  .uc-cards,
+  .uc-body,
+  .uc-tabs,
+  .uc-header {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .uc-tabs {
+    margin-left: 1rem;
+    margin-right: 1rem;
+  }
+}
+n
+/* ---- staff signature (2026-10-14) ---- */
+.uc-sig-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }
+.uc-sig-yes { color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; }
+.uc-sig-no { color:#b45309; background:#fffbeb; border:1px solid #fde68a; }
+.uc-sig-canvas { width:100%; height:180px; border:2px dashed #94a3b8; border-radius:10px; background:#fff; touch-action:none; cursor:crosshair; display:block; }
+.uc-sig-current { border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; padding:6px; text-align:center; }
+.uc-sig-current img { max-width:100%; max-height:120px; }
+
+.uc-sig-badge.btn-sign-user { cursor:pointer; font-family:inherit; line-height:1.6; transition:filter .12s, box-shadow .12s; }
+.uc-sig-badge.btn-sign-user:hover { filter:brightness(.96); box-shadow:0 0 0 2px rgba(13,110,253,.15); }

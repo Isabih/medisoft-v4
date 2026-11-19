@@ -38,6 +38,12 @@ if ($username != NULL && $password != NULL) {
                 $result = false;
             }
         }
+
+	// 19 Nov 2026: a deactivated account cannot sign in
+	if ($result && isset($result['is_active']) && (int) $result['is_active'] === 0) {
+		header("Location: login.php?disabled=1");
+		exit;
+	}
 	
 	if ($result) {
 		$user_id = $result['id'];
@@ -71,7 +77,7 @@ if ($username != NULL && $password != NULL) {
 
 		if ($_SESSION['post'] == 'Verification') {
 			$_SESSION['veri'] = 'Verification';
-			header("Location: applications-fichex.php"); // Modify to go to the page you would like
+			header("Location: cbhi/cbhi_dash.php"); // Verification users land on the CBHI dashboard (old landing page: applications-fichex.php)
 			exit;
 		}
 
@@ -83,11 +89,13 @@ if ($username != NULL && $password != NULL) {
 
 		if ($_SESSION['post'] == 'accountant') {
 			$_SESSION['acc'] = 'accountant';
+			header("Location: reception/index.php"); // accountants and titulaires start at reception (11 Nov 2026)
+			exit;
 		}
 
 		if ($_SESSION['post'] == 'titulaire') {
 			$_SESSION['titu'] = 'titulaire';
-			header("Location: reception/index.php");
+			header("Location: reception/index.php"); // titulaires start at reception (11 Nov 2026); old landing page: dashboard.php
 			exit;
 		}
 		if ($_SESSION['post'] == 'pharmacist') {

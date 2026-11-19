@@ -8,6 +8,7 @@
     license: document.getElementById("ucLicense"),
     phone: document.getElementById("ucPhone"),
     email: document.getElementById("ucEmail"),
+    inactive: document.getElementById("ucInactive"),
   };
 
   function esc(s) {
@@ -28,6 +29,7 @@
         if (summaryEls.license) summaryEls.license.textContent = s.with_license;
         if (summaryEls.phone) summaryEls.phone.textContent = s.with_phone;
         if (summaryEls.email) summaryEls.email.textContent = s.with_email;
+        if (summaryEls.inactive) summaryEls.inactive.textContent = s.deactivated || 0;
       })
       .catch(console.error);
   }
@@ -39,7 +41,7 @@
 
     if (!items.length) {
       tbody.innerHTML =
-        '<tr><td colspan="11" class="text-center text-muted py-4">No users found.</td></tr>';
+        '<tr><td colspan="12" class="text-center text-muted py-4">No users found.</td></tr>';
       return;
     }
 
@@ -57,9 +59,27 @@
         "<td>" + esc(u.qualification_code || "—") + "</td>" +
         "<td>" + esc(u.gender || "—") + "</td>" +
         "<td>" + (hasRhie ? "<span class='uc-rhie-badge'>RHIE</span>" : "—") + "</td>" +
-        "<td><button type='button' class='btn btn-sm btn-outline-primary btn-edit-user' data-user='" +
-          encodeURIComponent(JSON.stringify(u)) + "'>Edit RHIE</button></td>";
+        // one column: the status IS the button (view / replace, or sign)
+        "<td><button type='button' class='uc-sig-badge btn-sign-user " + (u.has_signature ? "uc-sig-yes" : "uc-sig-no") +
+          "' title='" + (u.has_signature ? "View or replace the signature" : "Add a signature") +
+          "' data-user='" + encodeURIComponent(JSON.stringify(u)) + "'>" +
+          (u.has_signature ? "✔ Signed" : "✍ Sign") + "</button></td>" +
+        "<td class='text-nowrap'><button type='button' class='btn btn-sm btn-outline-primary btn-edit-user' data-user='" +
+          encodeURIComponent(JSON.stringify(u)) + "'>Edit RHIE</button> " +
+          "<button type='button' class='btn btn-sm btn-outline-danger btn-deactivate-user' title='Deactivate this account: the person can no longer sign in' data-id='" + u.id +
+          "' data-name='" + esc(u.fullname) + "'><i class='bi bi-person-slash'></i> Deactivate</button></td>";
       tbody.appendChild(tr);
+    });
+
+    document.querySelectorAll(".btn-deactivate-user").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!window.confirm("Deactivate " + btn.dataset.name + "?\n\nThis account will no longer be able to sign in and will move to Deactivated Users.")) return;
+        setActive(btn.dataset.id, 0, "existingAlert");
+      });
+    });
+
+    document.querySelectorAll(".btn-sign-user").forEach((btn) => {
+      btn.addEventListener("click", () => openSignatureModal(JSON.parse(decodeURIComponent(btn.dataset.user))));
     });
 
     document.querySelectorAll(".btn-edit-user").forEach((btn) => {
@@ -81,6 +101,70 @@
       .catch(console.error);
   }
 
+  /* 19 Nov 2026: deactivate / reactivate an account (users/api/set_active.php) and the Deactivated Users tab */
+  function showMsg(alertId, ok, text) {
+    const a = document.getElementById(alertId);
+    if (!a) return;
+    a.classList.remove("d-none", "alert-success", "alert-danger");
+    a.classList.add(ok ? "alert-success" : "alert-danger");
+    a.textContent = text || "";
+  }
+
+  function setActive(id, active, alertId) {
+    const body = new FormData();
+    body.append("user_id", id);
+    body.append("active", active ? "1" : "0");
+    fetch(BASE + "set_active.php", { method: "POST", body })
+      .then((r) => r.json())
+      .then((res) => {
+        showMsg(alertId, res.status === "success", res.message || (res.status === "success" ? "Done." : "Not saved."));
+        if (res.status === "success") {
+          loadUsers();
+          loadInactive();
+          loadSummary();
+        }
+      })
+      .catch(() => showMsg(alertId, false, "The server could not be reached."));
+  }
+
+  function renderInactive(items) {
+    const tbody = document.getElementById("inactiveTableBody");
+    const badge = document.getElementById("inactiveCount");
+    if (badge) badge.textContent = items.length;
+    if (!tbody) return;
+    if (!items.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No deactivated users.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = "";
+    items.forEach((u, index) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + (index + 1) + "</td>" +
+        "<td><strong>" + esc(u.fullname) + "</strong></td>" +
+        "<td><span class='badge text-bg-light border'>" + esc(u.post) + "</span></td>" +
+        "<td>" + esc(u.username) + "</td>" +
+        "<td>" + esc(u.contact || "—") + "</td>" +
+        "<td>" + esc(u.deactivated_at || "—") + "</td>" +
+        "<td><button type='button' class='btn btn-sm btn-outline-success btn-reactivate-user' data-id='" + u.id + "' data-name='" + esc(u.fullname) +
+          "'><i class='bi bi-person-check'></i> Reactivate</button></td>";
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll(".btn-reactivate-user").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!window.confirm("Reactivate " + btn.dataset.name + "? The person will be able to sign in again.")) return;
+        setActive(btn.dataset.id, 1, "inactiveAlert");
+      });
+    });
+  }
+
+  function loadInactive() {
+    fetch(BASE + "list.php?status=inactive")
+      .then((r) => r.json())
+      .then((res) => { if (res.status === "success") renderInactive(res.items || []); })
+      .catch(console.error);
+  }
+
   function openEditModal(u) {
     document.getElementById("editUserId").value = u.id;
     document.getElementById("editFullname").textContent = u.fullname;
@@ -91,6 +175,114 @@
     document.getElementById("editQualification").value = u.qualification_code || "";
     document.getElementById("editSpecialty").value = u.specialty_code || "";
     bootstrap.Modal.getOrCreateInstance(document.getElementById("editUserModal")).show();
+  }
+
+  /* ---------------- staff signature (2026-10-14) ---------------- */
+  const sig = { canvas: null, ctx: null, drawing: false, drawn: false };
+
+  function sigAlert(type, text) {
+    const a = document.getElementById("sigAlert");
+    if (!a) return;
+    a.classList.remove("d-none", "alert-success", "alert-danger", "alert-info");
+    if (!text) { a.classList.add("d-none"); return; }
+    a.classList.add("alert-" + type);
+    a.textContent = text;
+  }
+
+  function sigClear() {
+    if (!sig.ctx) return;
+    sig.ctx.clearRect(0, 0, sig.canvas.width, sig.canvas.height);
+    sig.drawn = false;
+  }
+
+  function sigPoint(e) {
+    const r = sig.canvas.getBoundingClientRect();
+    const p = e.touches && e.touches.length ? e.touches[0] : e;
+    return { x: (p.clientX - r.left) * (sig.canvas.width / r.width), y: (p.clientY - r.top) * (sig.canvas.height / r.height) };
+  }
+
+  function sigInit() {
+    if (sig.canvas) return;
+    sig.canvas = document.getElementById("sigCanvas");
+    if (!sig.canvas) return;
+    sig.ctx = sig.canvas.getContext("2d");
+    const start = (e) => {
+      e.preventDefault();
+      sig.drawing = true;
+      const p = sigPoint(e);
+      sig.ctx.lineWidth = 2.2; sig.ctx.lineCap = "round"; sig.ctx.lineJoin = "round"; sig.ctx.strokeStyle = "#0b1f4b";
+      sig.ctx.beginPath(); sig.ctx.moveTo(p.x, p.y);
+    };
+    const move = (e) => {
+      if (!sig.drawing) return;
+      e.preventDefault();
+      const p = sigPoint(e);
+      sig.ctx.lineTo(p.x, p.y); sig.ctx.stroke();
+      sig.drawn = true;
+    };
+    const end = () => { sig.drawing = false; };
+    sig.canvas.addEventListener("mousedown", start);
+    sig.canvas.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+    sig.canvas.addEventListener("touchstart", start, { passive: false });
+    sig.canvas.addEventListener("touchmove", move, { passive: false });
+    sig.canvas.addEventListener("touchend", end);
+    document.getElementById("sigClearBtn")?.addEventListener("click", () => { sigClear(); sigAlert(); });
+    document.getElementById("sigSaveBtn")?.addEventListener("click", sigSave);
+    document.getElementById("sigRemoveBtn")?.addEventListener("click", sigRemove);
+  }
+
+  function sigShowCurrent(img) {
+    const wrap = document.getElementById("sigCurrentWrap");
+    const el = document.getElementById("sigCurrent");
+    const rm = document.getElementById("sigRemoveBtn");
+    const label = document.getElementById("sigDrawLabel");
+    if (img) { el.src = img; wrap.classList.remove("d-none"); rm.classList.remove("d-none"); label.textContent = "To replace it, sign again in the box below"; }
+    else { el.removeAttribute("src"); wrap.classList.add("d-none"); rm.classList.add("d-none"); label.textContent = "Sign in the box below (mouse, finger or pen)"; }
+  }
+
+  function openSignatureModal(u) {
+    sigInit();
+    sigClear();
+    sigAlert();
+    document.getElementById("sigUserId").value = u.id;
+    document.getElementById("sigFullname").textContent = u.fullname;
+    sigShowCurrent(null);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("signatureModal")).show();
+    if (u.has_signature) {
+      fetch(BASE + "signature.php?user_id=" + encodeURIComponent(u.id))
+        .then((r) => r.json())
+        .then((res) => { if (res.status === "success" && String(document.getElementById("sigUserId").value) === String(u.id)) sigShowCurrent(res.image); })
+        .catch(console.error);
+    }
+  }
+
+  function sigPost(body, okText) {
+    return fetch(BASE + "signature.php", { method: "POST", body })
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.status !== "success") { sigAlert("danger", res.message || "Could not save the signature"); return false; }
+        sigAlert("success", res.message || okText);
+        loadUsers();
+        return true;
+      })
+      .catch(() => { sigAlert("danger", "Could not reach the server - the signature was NOT saved."); return false; });
+  }
+
+  function sigSave() {
+    if (!sig.drawn) { sigAlert("danger", "Draw the signature in the box first."); return; }
+    const body = new FormData();
+    body.append("user_id", document.getElementById("sigUserId").value);
+    body.append("image", sig.canvas.toDataURL("image/png"));
+    sigPost(body, "Signature saved").then((ok) => { if (ok) { sigShowCurrent(sig.canvas.toDataURL("image/png")); sigClear(); } });
+  }
+
+  function sigRemove() {
+    if (!confirm("Remove this user's signature?")) return;
+    const body = new FormData();
+    body.append("user_id", document.getElementById("sigUserId").value);
+    body.append("action", "remove");
+    sigPost(body, "Signature removed").then((ok) => { if (ok) sigShowCurrent(null); });
   }
 
   function saveEdit() {
@@ -131,6 +323,12 @@
   }
 
   document.getElementById("userSearchBtn")?.addEventListener("click", loadUsers);
+  /* 19 Nov 2026: search as you type (a short pause after the last key, so one request per pause) */
+  let searchTimer = null;
+  document.getElementById("userSearch")?.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadUsers, 250);
+  });
   document.getElementById("userSearch")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -142,9 +340,11 @@
 
   const existingTabBtn = document.getElementById("tab-existing-btn");
   existingTabBtn?.addEventListener("shown.bs.tab", loadUsers);
+  document.getElementById("tab-inactive-btn")?.addEventListener("shown.bs.tab", loadInactive);
 
   document.addEventListener("DOMContentLoaded", () => {
     loadSummary();
     loadUsers();
+    loadInactive();
   });
 })();
