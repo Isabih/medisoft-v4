@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approve Bill - CBHI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+            --bg: #f0f2f9;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Outfit", "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        button, input, textarea { font: inherit; }
+        a { color: inherit; text-decoration: none; }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            min-height: 72px;
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title i { color: var(--primary); }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .progress-strip {
+            display: flex;
+            gap: 20px;
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .progress-strip span:first-child {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .progress-strip strong {
+            margin-left: 4px;
+            font-size: 13px;
+        }
+
+        .progress-strip .submitted-value { color: var(--primary); }
+        .progress-strip .verified-value { color: var(--success); }
+        .progress-strip .rate-value { color: var(--warning); }
+
+        .search-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-form input {
+            width: 250px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .btn {
+            min-height: 38px;
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text-main);
+            background: #f1f5f9;
+            font-size: 14px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+        }
+
+        .btn:hover { transform: translateY(-1px); background: #e2e8f0; }
+        .btn-primary { color: #ffffff; background: var(--primary); }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-success { color: #ffffff; background: var(--success); }
+        .btn-success:hover { background: #15803d; }
+        .btn-secondary { background: #f1f5f9; }
+
+        .voucher-box {
+            padding: 12px 30px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #f8fafc;
+            margin-bottom: 24px;
+            font-size: 13px;
+        }
+
+        .voucher-box span:first-child {
+            color: var(--text-muted);
+            font-weight: 650;
+        }
+
+        .voucher-box strong {
+            margin-left: 8px;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--card);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .card-body { padding: 30px; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .input, .textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            background: #ffffff;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input:focus, .textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .input[readonly] { background: #f8fafc; font-weight: 650; }
+
+        .info-box {
+            margin-top: 12px;
+        }
+
+        .info-box label {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .info-list {
+            margin-top: 4px;
+            border-radius: 8px;
+            background: #f8fafc;
+            padding: 12px;
+        }
+
+        .info-list div {
+            padding: 4px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .info-list div:last-child { border-bottom: 0; }
+
+        .feedback-box {
+            margin-top: 4px;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            background: #f0fdf4;
+            padding: 12px;
+        }
+
+        .clinical-toolbar {
+            margin: 4px 0 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .role-lock {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #991b1b;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .clinical-editor {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .clinical-editor .info-box {
+            margin-top: 0;
+        }
+
+        .clinical-editor textarea {
+            min-height: 116px;
+            resize: vertical;
+        }
+
+        .diagnostic-select {
+            min-height: 180px;
+        }
+
+        .vital-edit-row {
+            display: grid;
+            grid-template-columns: minmax(130px, 1fr) 130px;
+            gap: 10px;
+            align-items: center;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .vital-edit-row:last-child { border-bottom: 0; }
+
+        .tabs-container {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            border: 0;
+            border-bottom: 2px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            margin-bottom: -2px;
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .table-wrap { width: 100%; overflow: auto; }
+        table {
+            width: 100%;
+            min-width: 980px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            padding: 12px;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-muted);
+            text-align: left;
+            font-weight: 700;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .amount { text-align: right; }
+        .type-pill {
+            border-radius: 4px;
+            padding: 4px 8px;
+            background: #f1f5f9;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .compact-input {
+            width: 86px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 4px;
+            text-align: right;
+            font-size: 13px;
+        }
+
+        .status-input {
+            width: 130px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 4px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        tfoot tr { background: #f8fafc; }
+        .total-cell { color: var(--success); font-weight: 800; }
+
+        .actions-row {
+            margin-top: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .empty {
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            background: #fbfdff;
+            color: var(--text-muted);
+            padding: 18px;
+            text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 20;
+            display: grid;
+            gap: 8px;
+            max-width: min(420px, calc(100vw - 36px));
+        }
+
+        .toast-item {
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: #ffffff;
+            background: #111827;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal.open { display: flex; }
+        .modal-card {
+            width: min(1200px, 95vw);
+            max-height: 95vh;
+            border-radius: 8px;
+            background: #ffffff;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr);
+        }
+
+        .modal-head {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-head button {
+            border: 0;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .modal-body { height: calc(95vh - 50px); }
+        .modal-body iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        @media (max-width: 900px) {
+            .page-header,
+            .header-actions,
+            .search-form {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .grid-2 { grid-template-columns: 1fr; }
+            .search-form input { width: 100%; }
+            .progress-strip { justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="page-header">
+            <div class="page-title"><i class="fas fa-clipboard-check"></i>Approve Bill</div>
+            <div class="header-actions">
+                <div class="progress-strip">
+                    <div><span>Submitted:</span><strong class="submitted-value" id="submittedCount">--</strong></div>
+                    <div><span>Verified:</span><strong class="verified-value" id="verifiedCount">--</strong></div>
+                    <div><span>Rate:</span><strong class="rate-value" id="verifyRate">--</strong></div>
+                </div>
+                <form class="search-form" id="searchForm">
+                    <input id="searchInput" type="search" placeholder="Search by Voucher, Name, or Code...">
+                    <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i>Search</button>
+                </form>
+                <a class="btn btn-secondary" id="backLink" href="cbhiclaims.html#verification"><i class="fas fa-arrow-left"></i>Back</a>
+            </div>
+        </header>
+
+        <div class="voucher-box">
+            <span>Voucher Number:</span><strong id="voucherValue">Loading...</strong>
+        </div>
+
+        <section class="card">
+            <div class="card-body" id="patientCard">
+                <div class="empty">Loading patient details...</div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-body">
+                <div class="tabs-container">
+                    <button class="tab-btn active" type="button"><i class="fas fa-list"></i> Items</button>
+                </div>
+                <div id="itemsPanel">
+                    <div class="empty">Loading bill items...</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="modal" id="musaModal" aria-hidden="true">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 style="margin:0;font-size:16px;">Fiche MUSA</h3>
+                <button type="button" id="closeMusa">&times;</button>
+            </div>
+            <div class="modal-body" id="musaModalContent"></div>
+        </div>
+    </div>
+
+    <datalist id="actionOptions"></datalist>
+
+    <script>
+        const API_URL = "../api/cbhi_claims.php";
+        const DEFAULT_STATUSES = ["Allowed", "Not Allowed", "Duplicate", "Over Billed"];
+        const query = new URLSearchParams(window.location.search);
+
+        const state = {
+            clientId: query.get("client_id") || "",
+            visitDate: query.get("visit_date") || "",
+            start: query.get("start_date") || "",
+            end: query.get("end_date") || "",
+            readOnly: query.get("readonly") === "1",
+            canEditClinicalDetails: false,
+            clinicalEditing: false,
+            claim: null,
+            diagnosticOptions: [],
+            statuses: [...DEFAULT_STATUSES]
+        };
+
+        const els = {
+            submittedCount: document.getElementById("submittedCount"),
+            verifiedCount: document.getElementById("verifiedCount"),
+            verifyRate: document.getElementById("verifyRate"),
+            voucherValue: document.getElementById("voucherValue"),
+            patientCard: document.getElementById("patientCard"),
+            itemsPanel: document.getElementById("itemsPanel"),
+            backLink: document.getElementById("backLink"),
+            toast: document.getElementById("toast"),
+            musaModal: document.getElementById("musaModal"),
+            musaModalContent: document.getElementById("musaModalContent")
+        };
+
+        function pad(value) {
+            return String(value).padStart(2, "0");
+        }
+
+        function toDateInput(date) {
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+        }
+
+        function setDefaultDates() {
+            const today = new Date();
+            if (!state.start) state.start = toDateInput(new Date(today.getFullYear(), today.getMonth(), 1));
+            if (!state.end) state.end = toDateInput(today);
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
+
+        function formatMoney(value) {
+            return Number(value || 0).toLocaleString();
+        }
+
+        function formatDate(value) {
+            if (!value) return "-";
+            const parts = String(value).slice(0, 10).split("-").map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) return value;
+            return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+        }
+
+        function toast(message, type = "default") {
+            const item = document.createElement("div");
+            item.className = "toast-item";
+            if (type === "success") item.style.background = "var(--success)";
+            if (type === "danger") item.style.background = "var(--danger)";
+            if (type === "warning") item.style.background = "var(--warning)";
+            item.textContent = message;
+            els.toast.appendChild(item);
+            setTimeout(() => item.remove(), 3800);
+        }
+
+        function params(extra = {}) {
+            return new URLSearchParams({
+                start_date: state.start,
+                end_date: state.end,
+                ...extra
+            });
+        }
+
+        async function api(action, extra = {}, options = {}) {
+            const method = options.method || "GET";
+            const queryParams = params({ action, ...(method === "GET" ? extra : {}) });
+            const fetchOptions = { method, credentials: "same-origin", headers: {} };
+            if (method !== "GET") {
+                fetchOptions.headers["Content-Type"] = "application/json";
+                fetchOptions.body = JSON.stringify({ action, ...extra });
+            }
+            const response = await fetch(`${API_URL}?${queryParams.toString()}`, fetchOptions);
+            const text = await response.text();
+            let data = {};
+            try {
+                data = JSON.parse(text);
+            } catch (error) {
+                const objectStart = text.indexOf("{");
+                const arrayStart = text.indexOf("[");
+                const starts = [objectStart, arrayStart].filter((index) => index >= 0);
+                const jsonStart = starts.length ? Math.min(...starts) : -1;
+                const jsonEnd = Math.max(text.lastIndexOf("}"), text.lastIndexOf("]"));
+                if (jsonStart >= 0 && jsonEnd > jsonStart) {
+                    data = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
+                }
+            }
+            if (!response.ok || data.success === false) {
+                throw new Error(data.error || `Request failed (${response.status})`);
+            }
+            return data;
+        }
+
+        function claimUrl(clientId, visitDate) {
+            const url = new URLSearchParams({
+                client_id: clientId,
+                visit_date: visitDate,
+                start_date: state.start,
+                end_date: state.end
+            });
+            return `approvebill.html?${url.toString()}`;
+        }
+
+        function backToVerification() {
+            localStorage.setItem("cbhiClaimsStart", state.start);
+            localStorage.setItem("cbhiClaimsEnd", state.end);
+            localStorage.setItem("cbhiClaimsMonth", state.start.slice(0, 7));
+            window.location.href = "cbhiclaims.html#verification";
+        }
+
+        function renderProgress(summary) {
+            const s = summary.summary || {};
+            const submitted = Number(s.submitted_claims || 0);
+            const verified = Number(s.verified_claims || 0);
+            els.submittedCount.textContent = submitted.toLocaleString();
+            els.verifiedCount.textContent = verified.toLocaleString();
+            els.verifyRate.textContent = submitted ? `${Math.round((verified / submitted) * 10000) / 100}%` : "0%";
+        }
+
+        function renderInfoList(rows, firstKey, secondKey = "") {
+            if (!rows || rows.length === 0) return "";
+            return `<div class="info-list">${rows.map((row) => {
+                const first = typeof row === "string" ? row : row[firstKey];
+                const second = typeof row === "string" ? "" : row[secondKey];
+                return `<div><strong>${escapeHtml(first || "-")}</strong>${secondKey ? ` <span style="color:var(--text-muted);">${escapeHtml(second || "-")}</span>` : ""}</div>`;
+            }).join("")}</div>`;
+        }
+
+        function renderInfoListOrEmpty(rows, firstKey, secondKey = "", emptyText = "No records saved") {
+            return rows && rows.length
+                ? renderInfoList(rows, firstKey, secondKey)
+                : `<div class="info-list"><div style="color:var(--text-muted);">${escapeHtml(emptyText)}</div></div>`;
+        }
+
+        function fieldValues(rows, key) {
+            return (rows || [])
+                .map((row) => typeof row === "string" ? row : row[key])
+                .map((value) => String(value || "").trim())
+                .filter(Boolean);
+        }
+
+        function clinicalTextValue(rows, key) {
+            return fieldValues(rows, key).join("\n");
+        }
+
+        const vitalLabels = {
+            height: "Height",
+            poids: "Poids",
+            bmi: "BMI",
+            temperature: "Temperature",
+            systolic: "Systolic",
+            diastolic: "Diastolic"
+        };
+        const vitalOrder = ["height", "poids", "bmi", "temperature", "systolic", "diastolic"];
+
+        function vitalKey(name) {
+            const normalized = String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+            if (!normalized || /\b(status|statut)\b/.test(normalized)) return "";
+            if (/\b(height|taille)\b/.test(normalized)) return "height";
+            if (/\b(weight|poids|poid)\b/.test(normalized)) return "poids";
+            if (/\b(bmi|imc)\b/.test(normalized)) return "bmi";
+            if (/\b(temp|temperature)\b/.test(normalized)) return "temperature";
+            if (/\b(systolic|systolique)\b/.test(normalized)) return "systolic";
+            if (/\b(diastolic|diastolique)\b/.test(normalized)) return "diastolic";
+            if (/\b(bp|tension)\b|blood pressure/.test(normalized)) return "bp";
+            return "";
+        }
+
+        function splitBloodPressure(value) {
+            const values = String(value || "").match(/\d+(?:\.\d+)?/g) || [];
+            return values.length >= 2 ? { systolic: values[0], diastolic: values[1] } : {};
+        }
+
+        function addVitalRow(rowsByKey, key, row, valueOverride, allowEmpty = false) {
+            if (!vitalLabels[key]) return;
+            const value = String(valueOverride ?? row?.value ?? "").trim();
+            if (rowsByKey[key]) {
+                if (!String(rowsByKey[key].value || "").trim() && value) {
+                    rowsByKey[key].value = value;
+                }
+                return;
+            }
+            if (!value && !row?.vital_id && !allowEmpty) return;
+            rowsByKey[key] = {
+                ...row,
+                vital_name: vitalLabels[key],
+                value
+            };
+        }
+
+        function displayVitalRows(rows) {
+            const rowsByKey = {};
+            const bpRows = [];
+            (rows || []).forEach((row) => {
+                const key = vitalKey(row?.vital_name || row?.name || "");
+                if (key === "bp") {
+                    bpRows.push(row);
+                    return;
+                }
+                addVitalRow(rowsByKey, key, row);
+            });
+            bpRows.forEach((row) => {
+                Object.entries(splitBloodPressure(row?.value)).forEach(([key, value]) => {
+                    addVitalRow(rowsByKey, key, { ...row, vital_id: "", vital_sign_id: "" }, value);
+                });
+            });
+            vitalOrder.forEach((key) => {
+                addVitalRow(rowsByKey, key, { vital_id: "", vital_name: vitalLabels[key], value: "" }, "", true);
+            });
+            return vitalOrder.map((key) => rowsByKey[key]).filter(Boolean);
+        }
+
+        function textareaLines(id) {
+            return (document.getElementById(id)?.value || "")
+                .split(/\r?\n/)
+                .map((value) => value.trim())
+                .filter(Boolean);
+        }
+
+        function uniqueValues(values) {
+            const seen = new Set();
+            return values.filter((value) => {
+                const lookup = String(value || "").trim().toLowerCase();
+                if (!lookup || seen.has(lookup)) return false;
+                seen.add(lookup);
+                return true;
+            });
+        }
+
+        function appendTextareaLines(id, values) {
+            const textarea = document.getElementById(id);
+            if (!textarea) return;
+
+            textarea.value = uniqueValues([...textareaLines(id), ...values]).join("\n");
+        }
+
+        function diagnosticOptionList(existingValues = []) {
+            const existing = new Set(existingValues.map((value) => String(value).trim().toLowerCase()));
+            return [...state.diagnosticOptions].filter((option) => {
+                const value = String(option || "").trim();
+                return value && !existing.has(value.toLowerCase());
+            }).map((option) => {
+                const value = String(option || "").trim();
+                return `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`;
+            }).join("");
+        }
+
+        function clinicalToolbar() {
+            if (!state.canEditClinicalDetails) {
+                return "";
+            }
+            if (state.clinicalEditing) {
+                return `<div class="clinical-toolbar">
+                    <button class="btn btn-primary" type="button" id="saveClinicalDetails"><i class="fas fa-save"></i>Save Clinical Details</button>
+                    <button class="btn btn-secondary" type="button" id="cancelClinicalEdit"><i class="fas fa-times"></i>Cancel</button>
+                </div>`;
+            }
+            return `<div class="clinical-toolbar">
+                <button class="btn btn-secondary" type="button" id="toggleClinicalEdit"><i class="fas fa-edit"></i>Edit Clinical Details</button>
+            </div>`;
+        }
+
+        function clinicalView(data, errors, explanations) {
+            const vitals = displayVitalRows(data.vitals || []);
+            return `<div class="grid-2">
+                <div>
+                    ${(data.diagnostics || []).length ? `<div class="info-box"><label>Diagnostics</label>${renderInfoList(data.diagnostics, "french")}</div>` : ""}
+                    ${(data.plaints || []).length ? `<div class="info-box"><label>Patient Complaints</label>${renderInfoList(data.plaints, "plainte")}</div>` : ""}
+                    ${errors.length ? `<div class="info-box"><label>Detected Errors</label><div class="info-list">${errors.map((error) => `<div style="color:var(--danger);font-weight:700;">${escapeHtml(error)}</div>`).join("")}</div></div>` : ""}
+                </div>
+                <div>
+                    ${vitals.length ? `<div class="info-box" style="margin-top:0;"><label>Vital Signs</label>${renderInfoList(vitals, "vital_name", "value")}</div>` : ""}
+                    ${explanations.length ? `<div class="info-box"><label>Verification Explanation Feedback</label><div class="feedback-box">${explanations.map((exp) => `
+                        <div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #bbf7d0;">
+                            <div style="font-size:12px;color:var(--text-muted);"><i class="fas fa-user"></i> ${escapeHtml(exp.submitted_by || "-")} <span style="margin-left:8px;"><i class="fas fa-clock"></i> ${escapeHtml(exp.submitted_at || "")}</span></div>
+                            <div style="font-size:13px;">${escapeHtml(exp.explanation || "")}</div>
+                        </div>`).join("")}</div></div>` : ""}
+                </div>
+            </div>`;
+        }
+
+        function clinicalEditor(data) {
+            const vitals = displayVitalRows(data.vitals || []);
+            const editableVitals = vitals.filter((row) => row && row.vital_id);
+            const readonlyVitals = vitals.filter((row) => !row || !row.vital_id);
+            const savedDiagnostics = fieldValues(data.diagnostics, "french");
+            return `<div class="clinical-editor">
+                <div class="info-box">
+                    <label>Saved Diagnostics</label>
+                    ${renderInfoListOrEmpty(data.diagnostics, "french", "", "No diagnostics recorded")}
+                    <label for="diagnosticsEditor" style="margin-top:12px;">Add Diagnostics</label>
+                    <select class="input diagnostic-select" id="diagnosticsEditor" multiple size="6">
+                        ${diagnosticOptionList(savedDiagnostics)}
+                    </select>
+                    <label for="diagnosticsTextEditor" style="margin-top:12px;">Other Diagnostics</label>
+                    <textarea class="textarea" id="diagnosticsTextEditor"></textarea>
+                </div>
+                <div class="info-box">
+                    <label>Saved Patient Complaints</label>
+                    ${renderInfoListOrEmpty(data.plaints, "plainte", "", "No complaints recorded")}
+                    <label for="plaintsEditor" style="margin-top:12px;">Add Patient Complaints</label>
+                    <textarea class="textarea" id="plaintsEditor"></textarea>
+                </div>
+                <div class="info-box" style="grid-column:1 / -1;">
+                    <label>Vital Signs</label>
+                    <div class="info-list">
+                        ${editableVitals.length ? editableVitals.map((row) => `<div class="vital-edit-row">
+                            <span>${escapeHtml(row.vital_name || "-")}</span>
+                            <input class="input" type="number" step="any" data-clinical-vital-id="${escapeHtml(row.vital_id)}" value="${escapeHtml(row.value || "")}">
+                        </div>`).join("") : `<div>No vital sign definitions available.</div>`}
+                        ${readonlyVitals.map((row) => `<div><strong>${escapeHtml((row && row.vital_name) || "-")}</strong> <span style="color:var(--text-muted);">${escapeHtml((row && row.value) || "-")}</span></div>`).join("")}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function bindClinicalActions() {
+            const editButton = document.getElementById("toggleClinicalEdit");
+            if (editButton) {
+                editButton.addEventListener("click", () => {
+                    state.clinicalEditing = true;
+                    renderPatient(state.claim || {});
+                });
+            }
+
+            const cancelButton = document.getElementById("cancelClinicalEdit");
+            if (cancelButton) {
+                cancelButton.addEventListener("click", () => {
+                    state.clinicalEditing = false;
+                    renderPatient(state.claim || {});
+                });
+            }
+
+            const saveButton = document.getElementById("saveClinicalDetails");
+            if (saveButton) {
+                saveButton.addEventListener("click", saveClinicalDetails);
+            }
+
+            const diagnosticsField = document.getElementById("diagnosticsEditor");
+            if (diagnosticsField) {
+                diagnosticsField.addEventListener("change", () => {
+                    const values = [...diagnosticsField.selectedOptions]
+                        .map((option) => option.value.trim())
+                        .filter(Boolean);
+                    appendTextareaLines("diagnosticsTextEditor", values);
+                    [...diagnosticsField.options].forEach((option) => {
+                        option.selected = false;
+                    });
+                });
+            }
+        }
+
+        function renderPatient(data) {
+            state.canEditClinicalDetails = data.can_edit_clinical_details === true;
+            const patient = data.patient || {};
+            const errors = data.errors || [];
+            const explanations = data.explanations || [];
+            els.patientCard.innerHTML = `
+                <div class="form-group">
+                    <label>Beneficiary</label>
+                    <input class="input" type="text" value="${escapeHtml(patient.beneficiary || "")}" readonly>
+                </div>
+                ${clinicalToolbar()}
+                ${state.clinicalEditing && state.canEditClinicalDetails ? clinicalEditor(data) : clinicalView(data, errors, explanations)}`;
+            bindClinicalActions();
+        }
+
+        function existingStatuses(data) {
+            const itemDetails = data.item_details || {};
+            Object.values(itemDetails).forEach((item) => {
+                const status = item.status || item.action || "";
+                if (status && !state.statuses.includes(status)) {
+                    state.statuses.push(status);
+                }
+            });
+            const datalist = document.getElementById("actionOptions");
+            datalist.innerHTML = state.statuses.map((status) => `<option value="${escapeHtml(status)}"></option>`).join("");
+        }
+
+        function renderItems(data) {
+            const orders = data.orders || [];
+            const itemDetails = data.item_details || {};
+            const verification = data.verification || {};
+            const errors = data.errors || [];
+            const note = verification.notes || (errors.length ? `Errors Detected: ${errors.join(", ")}` : "");
+            if (!orders.length) {
+                els.itemsPanel.innerHTML = '<div class="empty">No bill items found for this visit.</div>';
+                return;
+            }
+            els.itemsPanel.innerHTML = `
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:30%;">Item</th>
+                                <th style="width:10%;">Type</th>
+                                <th style="width:10%;" class="amount">Unit Price</th>
+                                <th style="width:12%;" class="amount">Billed Amount</th>
+                                <th style="width:10%;" class="amount">Quantity</th>
+                                <th style="width:12%;" class="amount">Approved Amount</th>
+                                <th style="width:16%;text-align:center;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${orders.map((order, index) => {
+                                const saved = itemDetails[String(order.order_id)] || {};
+                                const billed = Number(order.billed_amount || 0);
+                                const unitPrice = saved.unit_price ?? order.unityp ?? 0;
+                                const quantity = saved.quantity ?? order.quantity ?? 0;
+                                const approved = saved.approved_amount ?? (Number(unitPrice || 0) * Number(quantity || 0));
+                                const status = saved.status || saved.action || "Allowed";
+                                const itemLabel = `${order.item_name || order.item || "-"}${order.type !== "laboratoire" ? ` (${order.quantity || 0})` : ""}`;
+                                return `<tr data-item-row data-order-id="${escapeHtml(order.order_id)}">
+                                    <td>${escapeHtml(itemLabel)}</td>
+                                    <td><span class="type-pill">${escapeHtml(order.type || "-")}</span></td>
+                                    <td class="amount"><input class="compact-input item-unit-price" type="number" min="0" value="${escapeHtml(unitPrice)}"></td>
+                                    <td class="amount" data-billed="${billed}">${formatMoney(billed)} RWF</td>
+                                    <td class="amount"><input class="compact-input item-quantity" type="number" min="0" value="${escapeHtml(quantity)}"></td>
+                                    <td class="amount total-cell item-approved">${formatMoney(approved)} RWF</td>
+                                    <td style="text-align:center;"><input class="status-input item-status" type="text" list="actionOptions" value="${escapeHtml(status)}" placeholder="Select..."></td>
+                                </tr>`;
+                            }).join("")}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" class="amount" style="font-weight:800;">Total Approved Amount:</td>
+                                <td class="amount total-cell" id="totalApproved">0 RWF</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="7">
+                                    <label style="font-weight:700;font-size:13px;margin-bottom:6px;display:block;">Verification Notes:</label>
+                                    <textarea id="verificationNotes" class="textarea" rows="2" style="padding:6px;border-radius:4px;font-size:13px;resize:vertical;">${escapeHtml(note)}</textarea>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="actions-row">
+                    <button class="btn btn-primary" type="button" id="approveBill" ${state.readOnly ? 'disabled title="Approval is disabled in this view"' : ""}><i class="fas fa-check"></i>Approve Bill</button>
+                    <button class="btn btn-secondary" type="button" id="saveDetails"><i class="fas fa-save"></i>Save Details</button>
+                    <button class="btn btn-secondary" type="button" id="openMusa"><i class="fas fa-file-medical"></i>Fiche MUSA</button>
+                </div>`;
+
+            els.itemsPanel.querySelectorAll("[data-item-row]").forEach((row) => {
+                row.querySelector(".item-unit-price").addEventListener("input", () => recalculateRow(row));
+                row.querySelector(".item-quantity").addEventListener("input", () => recalculateRow(row));
+                row.querySelector(".item-status").addEventListener("input", (event) => addStatusOption(event.target.value));
+                recalculateRow(row);
+            });
+            if (!state.readOnly) {
+                document.getElementById("approveBill").addEventListener("click", approveBill);
+            }
+            document.getElementById("saveDetails").addEventListener("click", () => saveItemDetails().then(() => toast("Item details saved.", "success")));
+            document.getElementById("openMusa").addEventListener("click", openFicheMUSA);
+        }
+
+        function addStatusOption(status) {
+            status = String(status || "").trim();
+            if (!status || state.statuses.includes(status)) return;
+            state.statuses.push(status);
+            document.getElementById("actionOptions").insertAdjacentHTML("beforeend", `<option value="${escapeHtml(status)}"></option>`);
+        }
+
+        function recalculateRow(row) {
+            const unitPrice = Number(row.querySelector(".item-unit-price").value || 0);
+            const quantity = Number(row.querySelector(".item-quantity").value || 0);
+            row.querySelector(".item-approved").textContent = `${formatMoney(unitPrice * quantity)} RWF`;
+            updateTotalApproved();
+        }
+
+        function updateTotalApproved() {
+            let total = 0;
+            document.querySelectorAll(".item-approved").forEach((cell) => {
+                total += Number(cell.textContent.replace(" RWF", "").replace(/,/g, "")) || 0;
+            });
+            const totalEl = document.getElementById("totalApproved");
+            if (totalEl) totalEl.textContent = `${formatMoney(total)} RWF`;
+        }
+
+        function collectItems() {
+            return [...document.querySelectorAll("[data-item-row]")].map((row) => {
+                const order = (state.claim.orders || []).find((item) => String(item.order_id) === String(row.dataset.orderId)) || {};
+                const unitPrice = Number(row.querySelector(".item-unit-price").value || 0);
+                const quantity = Number(row.querySelector(".item-quantity").value || 0);
+                return {
+                    order_id: row.dataset.orderId,
+                    item_name: order.item_name || order.item || row.cells[0].textContent.trim(),
+                    unit_price: unitPrice,
+                    quantity,
+                    approved_amount: unitPrice * quantity,
+                    status: row.querySelector(".item-status").value || "Allowed",
+                    action: row.querySelector(".item-status").value || "Allowed"
+                };
+            });
+        }
+
+        async function saveClinicalDetails() {
+            if (!state.canEditClinicalDetails) {
+                toast("Clinical edit mode is not allowed for CBHI Officer.", "warning");
+                return;
+            }
+
+            const diagnosticsField = document.getElementById("diagnosticsEditor");
+            const selectedDiagnostics = diagnosticsField
+                ? [...diagnosticsField.selectedOptions].map((option) => option.value.trim()).filter(Boolean)
+                : [];
+            const diagnostics = uniqueValues([...selectedDiagnostics, ...textareaLines("diagnosticsTextEditor")]);
+            const plaints = textareaLines("plaintsEditor");
+            const vitals = [...document.querySelectorAll("[data-clinical-vital-id]")].map((input) => ({
+                vital_id: input.dataset.clinicalVitalId,
+                value: input.value.trim()
+            }));
+
+            try {
+                await api("save_clinical_details", {
+                    client_id: state.clientId,
+                    visit_date: state.visitDate,
+                    diagnostics,
+                    plaints,
+                    vitals
+                }, { method: "POST" });
+                const claim = await api("claim_details", { client_id: state.clientId, visit_date: state.visitDate });
+                state.claim = claim;
+                state.clinicalEditing = false;
+                existingStatuses(claim);
+                const voucher = claim.verification?.voucher_rssb || (claim.orders || []).find((row) => row.voucher_rssb)?.voucher_rssb || "";
+                els.voucherValue.textContent = voucher || "N/A";
+                renderPatient(claim);
+                renderItems(claim);
+                toast("Clinical details saved.", "success");
+            } catch (error) {
+                toast(error.message, "danger");
+            }
+        }
+
+        async function saveItemDetails() {
+            const result = await api("save_item_details", {
+                client_id: state.clientId,
+                visit_date: state.visitDate,
+                items: collectItems()
+            }, { method: "POST" });
+            return result;
+        }
+
+        async function approveBill() {
+            if (state.readOnly) {
+                toast("Approval is disabled in this view.", "warning");
+                return;
+            }
+            try {
+                await saveItemDetails();
+                await api("verify_claim", {
+                    client_id: state.clientId,
+                    visit_date: state.visitDate,
+                    status: 1,
+                    note: document.getElementById("verificationNotes")?.value || "",
+                    voucher_rssb: els.voucherValue.textContent === "N/A" ? "" : els.voucherValue.textContent
+                }, { method: "POST" });
+                toast("Bill approved.", "success");
+                await goToNextPending();
+            } catch (error) {
+                toast(error.message, "danger");
+            }
+        }
+
+        async function goToNextPending() {
+            const data = await api("claims", {
+                status: 0,
+                page: 1,
+                per_page: 500,
+                submitted_only: 1
+            });
+            const next = (data.claims || []).find((row) => row.client_id !== state.clientId || row.date !== state.visitDate);
+            if (next) {
+                window.location.href = claimUrl(next.client_id, next.date);
+                return;
+            }
+            backToVerification();
+        }
+
+        function openFicheMUSA() {
+            els.musaModal.classList.add("open");
+            els.musaModal.setAttribute("aria-hidden", "false");
+            els.musaModalContent.innerHTML = `<iframe src="../app/views/forms/form_copy_nurse.php?client_id=${encodeURIComponent(state.clientId)}&date=${encodeURIComponent(state.visitDate)}&service=1"></iframe>`;
+        }
+
+        function closeFicheMUSA() {
+            els.musaModal.classList.remove("open");
+            els.musaModal.setAttribute("aria-hidden", "true");
+            els.musaModalContent.innerHTML = "";
+        }
+
+        async function loadPage() {
+            setDefaultDates();
+            if (!state.clientId || !state.visitDate) {
+                els.patientCard.innerHTML = '<div class="empty">Client ID and visit date are required.</div>';
+                els.itemsPanel.innerHTML = "";
+                return;
+            }
+            els.backLink.addEventListener("click", (event) => {
+                event.preventDefault();
+                backToVerification();
+            });
+            document.getElementById("searchForm").addEventListener("submit", (event) => {
+                event.preventDefault();
+                const search = document.getElementById("searchInput").value.trim();
+                localStorage.setItem("cbhiClaimsSearch", search);
+                backToVerification();
+            });
+            document.getElementById("closeMusa").addEventListener("click", closeFicheMUSA);
+            els.musaModal.addEventListener("click", (event) => {
+                if (event.target === els.musaModal) closeFicheMUSA();
+            });
+
+            try {
+                const [summary, claim, diagnosticOptions] = await Promise.all([
+                    api("summary"),
+                    api("claim_details", { client_id: state.clientId, visit_date: state.visitDate }),
+                    api("diagnostics_options")
+                ]);
+                state.diagnosticOptions = diagnosticOptions.diagnostics || [];
+                state.claim = claim;
+                existingStatuses(claim);
+                renderProgress(summary);
+                const voucher = claim.verification?.voucher_rssb || (claim.orders || []).find((row) => row.voucher_rssb)?.voucher_rssb || "";
+                els.voucherValue.textContent = voucher || "N/A";
+                renderPatient(claim);
+                renderItems(claim);
+            } catch (error) {
+                els.patientCard.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+                els.itemsPanel.innerHTML = "";
+            }
+        }
+
+        loadPage();
+    </script>
+</body>
+</html>

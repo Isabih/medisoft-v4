@@ -1,0 +1,18 @@
+{
+  "name": "scrape_login",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node init && pm2 start index.js --name scrape_login --watch ./run.js",
+    "stop": "pm2 stop scrape_login",
+    "restart": "pm2 restart scrape_login"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.0.3",
+    "puppeteer": "^19.8.0"
+  }
+}

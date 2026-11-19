@@ -1,0 +1,52 @@
+/* =============================================================================
+   module.css — Reception (homex) staging overrides
+   Loaded LAST, after the template CSS layers. Reception-specific tweaks only.
+   Never hard-code a colour that a token already covers.
+   ============================================================================= */
+
+/* ---- Per-module accent: Reception uses the canonical Medisoft blue ---- */
+:root {
+  --primary:       #2C7BE5;
+  --primary-dark:  #1B5DB8;
+  --primary-light: #E1ECF9;
+}
+
+/* ---- Small Bootstrap-compat utilities still referenced by ported JS ---- */
+.d-none { display: none !important; }
+.text-danger  { color: var(--danger)  !important; }
+.text-success { color: var(--success) !important; }
+.text-muted   { color: var(--muted)   !important; }
+
+/* ---- Reception tab shell ---- */
+.nav-count.hot { background: var(--warning); color: #fff; }
+
+/* ---- Triage layout: queue + entry form side by side ---- */
+.triage-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .triage-layout { grid-template-columns: 1fr; } }
+
+/* Triage queue toolbar tweaks */
+.triage-layout .toolbar .date-wrap + .date-wrap { margin-left: -2px; }
+
+/* Vitals entry: a category badge sits under each field label */
+.vital-cat { display: inline-flex; margin-top: 4px; }
+.vital-cat.is-empty { display: none; }
+
+/* Validation on a vital-field wrapper (kept distinct from the clinical
+   flag-high/flag-warn colouring so a "required" error can't be misread as a
+   clinical HIGH reading) */
+.vital-field.invalid { border-color: var(--danger); background: #fff1f2; }
+.vital-field .vital-err { display: block; font-size: 10px; color: var(--danger); font-weight: 600; margin-top: 3px; }
+
+/* Clinical-flags summary box */
+.clinical-flags { margin-top: 12px; }
+.clinical-flags .flag-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 12px; }
+
+/* Placeholder panels for tabs not yet redesigned */
+.stage-todo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 48px 16px; text-align: center; color: var(--muted); }
+.stage-todo .h-icon { width: 34px; height: 34px; color: var(--muted-2); }
+.stage-todo h4 { color: var(--text); font-size: var(--fs-lg); }
+.stage-todo p { font-size: 12px; max-width: 460px; line-height: 1.5; }
+.stage-todo .badge { margin-top: 4px; }
+
+/* Staging ribbon so nobody mistakes this for the live page */
+.stage-ribbon { background: #fffbeb; border-bottom: 1px solid #fde68a; color: #92400e; font-size: 12px; font-weight: 600; padding: 6px 16px; text-align: center; }

@@ -1,0 +1,66 @@
+.header-title {
+  padding: 2px 4px;
+  align-items: center;
+  border-bottom: 2px solid #09f;
+}
+
+.header-title img {
+  max-height: 70px;
+  object-fit: contain;
+}
+
+.header-title p {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-buttons button {
+  font-size: 0.9rem;
+  min-width: 130px;
+  white-space: nowrap;
+}
+
+.header-links a i,
+.header-links a span {
+  transition: transform 0.2s ease-in-out;
+}
+
+.header-links a:hover i,
+.header-links a:hover span {
+  transform: scale(1.1);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    font-size: 11px;
+    max-width: 58mm;
+    margin: auto;
+    padding: 10px;
+    font-family: 'Courier New', monospace;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .header {
+    display: block !important;
+  }
+}
+
+.header {
+  display: none; /* hide header normally */
+}

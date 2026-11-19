@@ -1,0 +1,149 @@
+/*
+ * settings/css/settings.css
+ *
+ * Design-system styling for the Admin-only Settings module. Loaded AFTER
+ * care/css/hearts.css, which provides the tokens and the .hz-app /
+ * .hz-sidebar / .hz-topbar / .hz-btn / .hz-badge / .hz-rp-head /
+ * .hz-rp-state vocabulary used by settings/*.php.
+ *
+ * Like billing/css/billing.css and reception/css/reception.css, this file
+ * only adds what hearts.css has no opinion on: the configuration-area cards
+ * (the canonical card recipe from docs/MEDISOFT_DESIGN_SYSTEM.md §3.8), an
+ * inline notice and result banners (§3.16), the configuration form (§3.10:
+ * Bootstrap .form-control + the two documented overrides) and a narrow-screen
+ * topbar fit. No new colors,
+ * radii, shadows or spacing values - tokens only.
+ */
+
+/* ---------- page header sub-text (under .hz-rp-h1) ---------- */
+.hz-set-head-text { min-width: 0; }
+.hz-set-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--hz-muted); }
+
+/* ---------- section label ("System Configuration") ---------- */
+.hz-set-label {
+  margin: 18px 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--hz-border);
+  font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--hz-muted);
+}
+
+/* ---------- configuration-area cards ---------- */
+.hz-set-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.hz-set-card {
+  background: var(--hz-surface);
+  border: 1px solid var(--hz-border);
+  border-radius: var(--hz-radius);
+  box-shadow: var(--hz-shadow);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.hz-set-card-head { display: flex; align-items: center; gap: 10px; }
+.hz-set-icon {
+  width: 34px; height: 34px; border-radius: 50%; flex: 0 0 34px;
+  background: var(--hz-primary-light); color: var(--hz-primary-dark);
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.hz-set-card-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--hz-text); min-width: 0; }
+.hz-set-card-head .hz-badge { margin-left: auto; }
+.hz-set-card-desc { margin: 0; font-size: 13px; color: var(--hz-muted); line-height: 1.5; }
+.hz-set-card-foot { margin-top: auto; padding-top: 4px; }
+
+/* ---------- inline contextual notice (left accent bar, §3.16) ---------- */
+.hz-set-notice {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--hz-info-bg); color: var(--hz-text);
+  border-left: 4px solid var(--hz-info); border-radius: 6px;
+  padding: 10px 14px; margin-bottom: 14px; font-size: 13px;
+}
+.hz-set-notice i { color: var(--hz-primary); margin-top: 2px; }
+.hz-set-notice p { margin: 0; }
+
+/* ---------- page-level result banner (full-width icon banner, §3.16) ---------- */
+.hz-set-banner {
+  display: flex; gap: 10px; align-items: flex-start;
+  border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px;
+}
+.hz-set-banner i { margin-top: 2px; }
+.hz-set-banner p { margin: 0; }
+.hz-set-banner.is-ok { background: var(--hz-success-bg); color: #1e7d38; }
+.hz-set-banner.is-err { background: var(--hz-danger-bg); color: var(--hz-danger); }
+
+/* ---------- configuration form (Insurance Billing) ---------- */
+.hz-set-form { max-width: 760px; gap: 14px; }
+.hz-set-form .hz-set-notice { margin-bottom: 0; }
+.hz-set-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.hz-set-fieldset legend { float: none; width: auto; margin-bottom: 4px; }
+.hz-set-form code { font-size: 12px; color: var(--hz-navy); background: var(--hz-gray-bg); border-radius: 4px; padding: 0 4px; }
+
+.hz-set-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.hz-set-option {
+  display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer;
+  border: 1px solid var(--hz-border); border-radius: var(--hz-radius); padding: 12px 14px; background: var(--hz-surface);
+  transition: border-color .12s, background .12s, box-shadow .12s;
+}
+.hz-set-option:hover { border-color: var(--hz-primary); }
+.hz-set-option input { margin-top: 3px; accent-color: var(--hz-primary); flex: 0 0 auto; }
+.hz-set-option b { display: block; font-size: 14px; font-weight: 700; color: var(--hz-text); }
+.hz-set-option small { display: block; font-size: 12px; color: var(--hz-muted); line-height: 1.45; margin-top: 2px; }
+.hz-set-option:has(input:checked) { border-color: var(--hz-primary); background: var(--hz-primary-light); }
+.hz-set-option:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--hz-primary-light); }
+
+.hz-set-panel { border-top: 1px solid var(--hz-border); padding-top: 14px; }
+.hz-set-panel[hidden] { display: none; }
+.hz-set-field-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--hz-text); }
+.hz-set-pct { display: flex; align-items: center; gap: 8px; max-width: 180px; }
+.hz-set-pct .form-control { border-radius: 8px; border-color: var(--hz-border); font-variant-numeric: tabular-nums; }
+.hz-set-pct .form-control:focus { border-color: var(--hz-primary); box-shadow: 0 0 0 3px var(--hz-primary-light); }
+.hz-set-pct .form-control.is-invalid { border-color: var(--hz-danger); }
+.hz-set-pct-suffix { font-size: 14px; font-weight: 700; color: var(--hz-muted); }
+.hz-set-help { margin: 6px 0 0; font-size: 12px; color: var(--hz-muted); line-height: 1.5; }
+.hz-set-help b { color: var(--hz-text); font-variant-numeric: tabular-nums; }
+.hz-set-field-err { margin: 4px 0 0; font-size: 12px; color: var(--hz-danger); }
+.hz-set-field-err[hidden] { display: none; }
+
+.hz-set-rules { list-style: none; margin: 0; padding: 0; border: 1px solid var(--hz-border); border-radius: 8px; }
+.hz-set-rules li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 12px; font-size: 13px; font-weight: 600;
+}
+.hz-set-rules li + li { border-top: 1px solid var(--hz-border); }
+.hz-set-rule-name small { display: block; font-size: 11.5px; font-weight: 500; color: var(--hz-muted); }
+
+/* ---------- narrow screens ----------
+   Below 992px hearts.css hides the sidebar; every Settings page therefore
+   keeps its own in-page way back (the cards on the overview, the "Back to
+   Settings" button on sub-pages, the Reception icon in the topbar). At phone
+   width the topbar drops the user's name/role text (the initials avatar
+   stays) so it fits without horizontal scrolling. */
+/* ---------- Database Migrations ---------- */
+.hz-mig-list { display: flex; flex-direction: column; gap: 14px; }
+.hz-mig-card { gap: 10px; }
+.hz-mig-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; }
+.hz-mig-meta div { min-width: 0; }
+.hz-mig-meta dt { font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--hz-muted); }
+.hz-mig-meta dd { margin: 0; font-size: 13px; color: var(--hz-text); overflow-wrap: anywhere; }
+.hz-mig-form { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.hz-mig-confirm { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13px; color: var(--hz-text); }
+.hz-mig-confirm input { margin-top: 3px; accent-color: var(--hz-primary); }
+.hz-mig-details { font-size: 13px; }
+.hz-mig-details summary { cursor: pointer; font-weight: 700; color: var(--hz-primary-dark); }
+.hz-mig-h { margin: 12px 0 6px; font-size: 13px; font-weight: 700; }
+.hz-mig-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.hz-mig-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.hz-mig-table th, .hz-mig-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--hz-border); vertical-align: top; white-space: nowrap; }
+.hz-mig-table td:last-child { white-space: normal; }
+.hz-mig-log { margin: 6px 0 0; padding-left: 18px; }
+
+@media (max-width: 640px) {
+  .hz-set-page .hz-topbar { padding: 0 14px; gap: 8px; }
+  .hz-set-page .hz-set-user-text { display: none; }
+  .hz-set-grid { grid-template-columns: 1fr; }
+  .hz-set-options { grid-template-columns: 1fr; }
+  .hz-set-page .hz-rp-head-a { margin-left: 0; }
+  .hz-mig-form .hz-btn { width: 100%; justify-content: center; }
+}

@@ -1,0 +1,187 @@
+/* Maternity record — form styling shared by the labour-guide sub-tabs (25 Sep 2026).
+   Loaded after anc.css and scoped to .anc-card like it; presentation only.
+   anc.css already gives the grid/group/question-row/segmented helpers; this file adds
+   the read-only "strip" (facts that come from reception or triage, nothing to type)
+   and a few maternity-only touches. */
+
+/* read-only facts strip: a row of small key/value tiles */
+.anc-card .mat-kv-strip { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.anc-card .mat-kv {
+  flex: 0 1 auto; min-width: 118px; max-width: 100%;
+  background: var(--anc-bg); border: 1px solid var(--anc-border); border-radius: 8px;
+  padding: 5px 10px 6px;
+}
+.anc-card .mat-kv .mat-k { font-size: 10.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--anc-muted); line-height: 1.2; }
+.anc-card .mat-kv .mat-v { font-size: 13.5px; font-weight: 600; color: var(--anc-navy); line-height: 1.3; word-break: break-word; }
+.anc-card .mat-kv .mat-v small { font-size: 11px; font-weight: 500; color: var(--anc-muted); }
+.anc-card .mat-kv .mat-v.is-empty { color: var(--anc-muted); font-weight: 500; }
+.anc-card .mat-kv.is-danger .mat-v { color: var(--anc-danger); }
+
+/* header save state ("Not saved" / "Saved") + hint */
+.anc-card .mat-save-state { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; opacity: .95; }
+.anc-card .mat-save-state .badge { font-size: 11px; }
+
+/* a small action (Refresh) sitting at the right of a group heading */
+.anc-card .anc-grp-h .mat-refresh {
+  margin-left: auto; text-transform: none; letter-spacing: 0;
+  font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 8px;
+  background: #fff; border: 1px solid var(--anc-border); color: var(--anc-primary);
+}
+.anc-card .anc-grp-h .mat-refresh:hover { background: var(--hz-primary-light, #E1ECF9); }
+
+/* labels: one clear line, navy, no shouting */
+.anc-card .mat-form .form-label { font-size: 12.5px; font-weight: 600; color: var(--anc-navy); margin-bottom: 4px; }
+.anc-card .mat-form .form-label .anc-grp-hint { font-weight: 500; color: var(--anc-muted); font-size: 11.5px; }
+.anc-card .mat-form .form-control { min-height: 36px; }
+.anc-card .mat-form textarea.form-control { min-height: 56px; }
+
+/* the per-field "Saved" badge the autosave floats next to a field */
+.anc-card .saved-badge { font-size: 10.5px; z-index: 3; pointer-events: none; }
+
+/* the transient success/error alert lives inside the card body, compact */
+.anc-card .mat-form #confirmationMessage { margin: 0 0 8px; }
+
+/* long-label choices: wrapping chips instead of one joined bar, so a 5-6 option select
+   with sentence-length options still reads as one click each */
+.anc-card .anc-yn.anc-yn--wrap { border: 0; background: transparent; border-radius: 0; overflow: visible; gap: 6px; }
+.anc-card .anc-yn.anc-yn--wrap .anc-yn-b {
+  height: auto; min-height: 30px; line-height: 1.25; padding: 5px 11px; white-space: normal; text-align: left;
+  border: 1px solid var(--anc-border); border-radius: 8px; background: #fff; max-width: 100%;
+}
+.anc-card .anc-yn.anc-yn--wrap .anc-yn-b.is-on { border-color: var(--anc-primary); background: var(--anc-primary); color: #fff; }   /* v11: was white-on-white */
+.anc-card .anc-yn.anc-yn--wrap .anc-yn-b.is-on + .anc-yn-b { border-left: 1px solid var(--anc-border); }
+/* such a question needs the full row: label on top, chips below */
+.anc-card .anc-q:has(.anc-yn--wrap) { grid-column: 1 / -1; }
+.anc-card .row > .anc-q:has(.anc-yn--wrap) { flex: 0 0 100% !important; max-width: 100% !important; margin-right: 0 !important; }
+.anc-card .anc-q:has(.anc-yn--wrap) .anc-q-in { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; min-height: 0; }
+.anc-card .anc-q:has(.anc-yn--wrap) .anc-q-in > label,
+.anc-card .anc-q:has(.anc-yn--wrap) .anc-q-in > .form-label { flex: 0 0 auto; }
+
+/* ---- lists inside a tab (gyne exams, surveillance) ---- */
+.anc-card .anc-grp-h .mat-add { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 8px; }
+.anc-card table.mat-table { margin: 0 0 4px; }
+.anc-card table.mat-table th { font-size: 11px; }
+.anc-card table.mat-table td { font-size: 13px; }
+.anc-card .mat-row-actions { white-space: nowrap; }
+.anc-card .mat-row-actions .btn { padding: 2px 7px; margin: 0 1px; border: 1px solid var(--anc-border); background: #fff; }
+.anc-card .mat-row-actions .btn:hover { background: var(--hz-primary-light, #E1ECF9); }
+
+/* ---- sub-modals (Bootstrap modal inside the tab): same language as the card ---- */
+.mat-modal .modal-dialog.modal-lg { max-width: 960px; }
+.mat-modal .modal-content { border: 0; border-radius: 12px; overflow: hidden; }
+.mat-modal .modal-header { background: var(--hz-navy, #1B3B6F) !important; color: #fff; padding: 10px 16px; border: 0; }
+.mat-modal .modal-header .modal-title { font-size: 15px; font-weight: 600; color: #fff !important; }
+.mat-modal .modal-header .btn-close { background: rgba(255,255,255,.18) !important; color: #fff; filter: none; }
+.mat-modal .modal-body { padding: 8px 16px 12px; background: #fff; }
+.mat-modal .modal-footer { border-top: 1px solid var(--hz-border, #E4E7EC); padding: 8px 16px; background: #fff; }
+.mat-modal .modal-footer .btn-primary { min-width: 130px; }
+.mat-modal .anc-grp-h { margin-top: 12px; }
+.mat-modal .anc-grp:first-child .anc-grp-h { margin-top: 4px; }
+.mat-modal .form-label { font-size: 12.5px; font-weight: 600; color: var(--hz-navy, #1B3B6F); margin-bottom: 4px; }
+.mat-modal .form-control { min-height: 36px; }
+.mat-modal .anc-branch { margin-top: 8px; }
+
+/* ---- inline-editable lists (delivery team, postpartum / postnatal checks) ---- */
+.anc-card .mat-scroll { overflow-x: auto; }
+.anc-card table.mat-inline td { padding: 3px 4px; vertical-align: middle; }
+.anc-card table.mat-inline .form-control { min-height: 32px; height: 32px; padding: 3px 8px; font-size: 13px; min-width: 70px; }
+.anc-card table.mat-inline select.form-control { padding-right: 22px; }
+.anc-card table.mat-inline tr.is-saved td { background: #E9F7EF !important; transition: background .3s; }
+.anc-card table.mat-inline .mat-row-actions .btn-primary { background: var(--anc-primary); color: #fff; border-color: var(--anc-primary); }
+.anc-card .anc-branch > .anc-grp-h.full { margin-top: 0; }
+.mat-modal .anc-field-note.text-success { color: var(--hz-success, #28A745); }
+
+/* ---- Postnatal (CPoN): one visit at a time ---- */
+.anc-card .pn-top { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.anc-card .pn-visits { display: flex; gap: 8px; flex-wrap: wrap; flex: 1 1 auto; }
+.anc-card .pn-visit {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 132px;
+  padding: 7px 12px; border: 1px solid var(--anc-border); border-radius: 10px; background: #fff; cursor: pointer; text-align: left;
+  transition: background .12s, border-color .12s;
+}
+.anc-card .pn-visit:hover { background: var(--hz-primary-light, #E1ECF9); }
+.anc-card .pn-visit.is-active { border-color: var(--anc-primary); background: var(--anc-primary); color: #fff; }
+.anc-card .pn-visit-n { font-size: 13px; font-weight: 700; }
+.anc-card .pn-visit-d { font-size: 11.5px; opacity: .8; }
+.anc-card .pn-visit-c { font-size: 11px; font-weight: 600; opacity: .9; }
+.anc-card .pn-visit.has-data:not(.is-active) { border-color: #9DBBE8; }
+.anc-card .pn-next { flex: 0 0 200px; }
+.anc-card .pn-hint { font-size: 12.5px; color: var(--anc-muted); margin: 2px 0 6px; }
+.anc-card .pn-unit { font-weight: 500; color: var(--anc-muted); font-size: 11.5px; }
+/* only the picked visit's controls are visible (inputs/textareas, and the one-click
+   buttons that anc-ui.js inserts right after each hidden select) */
+.pn-wrap input.pn-v, .pn-wrap textarea.pn-v, .pn-wrap select.pn-v + .anc-yn { display: none !important; }
+.pn-wrap[data-visit="1"] input.pn-v1, .pn-wrap[data-visit="1"] textarea.pn-v1,
+.pn-wrap[data-visit="2"] input.pn-v2, .pn-wrap[data-visit="2"] textarea.pn-v2,
+.pn-wrap[data-visit="3"] input.pn-v3, .pn-wrap[data-visit="3"] textarea.pn-v3,
+.pn-wrap[data-visit="4"] input.pn-v4, .pn-wrap[data-visit="4"] textarea.pn-v4 { display: block !important; }
+.pn-wrap[data-visit="1"] .anc-q-in > input.pn-v1, .pn-wrap[data-visit="2"] .anc-q-in > input.pn-v2,
+.pn-wrap[data-visit="3"] .anc-q-in > input.pn-v3, .pn-wrap[data-visit="4"] .anc-q-in > input.pn-v4 { display: inline-block !important; }
+.pn-wrap[data-visit="1"] select.pn-v1 + .anc-yn, .pn-wrap[data-visit="2"] select.pn-v2 + .anc-yn,
+.pn-wrap[data-visit="3"] select.pn-v3 + .anc-yn, .pn-wrap[data-visit="4"] select.pn-v4 + .anc-yn { display: inline-flex !important; }
+.anc-card .pn-row--in .anc-q-in > input.form-control { flex: 0 1 150px; min-width: 110px; height: 32px; min-height: 32px; }
+.anc-card .pn-row--in .anc-q-in > input[type="date"] { flex-basis: 165px; }
+.anc-card .pn-comment textarea { min-height: 34px; }
+.anc-card .form-control.is-saved { box-shadow: 0 0 0 2px rgba(40,167,69,.35); transition: box-shadow .3s; }
+.anc-card .pn-row:has(.anc-yn--wrap) { grid-column: auto; }
+.anc-card .pn-row:has(.anc-yn--wrap) .anc-q-in { flex-direction: row; align-items: center; }
+
+/* ---- Phase 1 (28 Sep 2026): labour surveillance in WHO LCG order ---- */
+.anc-card .mat-hint { font-size: 11.5px; font-weight: 500; color: #6B7280; margin-left: 8px; text-transform: none; letter-spacing: 0; }
+.anc-card .anc-f.mat-alert .form-control,
+.anc-card .anc-f.mat-alert .anc-yn .anc-yn-b.is-on { border-color: #E63946 !important; background: #FDECEC !important; color: #B42318; }
+.anc-card .anc-f.mat-alert > label::after { content: " ▲ alert"; color: #E63946; font-weight: 700; font-size: 10.5px; }
+.anc-card .mat-table td.mat-bad { background: #FDECEC; color: #B42318; font-weight: 700; }
+.mat-modal .modal-header .mat-copy-prev { margin-left: auto; margin-right: 10px; font-size: 12px; }
+.mat-modal .modal-header .mat-copy-prev i { margin-right: 4px; }
+
+/* ---- Phase 2 (28 Sep 2026): Delivery tab ---- */
+.anc-card .mat-multi .anc-yn--wrap .anc-yn-b { cursor: pointer; }
+.anc-card .mat-required.is-missing .form-control { border-color: #E9A23B; background: #FFF8EC; }
+.anc-card .mat-required.is-missing > label::after { content: " · required"; color: #B45309; font-weight: 700; font-size: 10.5px; }
+.anc-card #delivery .anc-branch { margin-top: 0; }
+
+/* ---- 28 Sep: Outcome step on maternity (no host A/H/R/C/D block; the Discharge sheet is the outcome) ---- */
+.hz-outcome-mat { margin-bottom: 14px; }
+.hz-outcome-mat-body { font-size: 13px; color: #374151; line-height: 1.5; max-width: 720px; }
+.hz-outcome-mat-now { margin: 10px 0; font-size: 13.5px; }
+.hz-outcome-mat .hz-btn { margin-top: 2px; }
+
+/* ---- 6 Oct: Labour tab jump bar (sections the nurse returns to during labour) ---- */
+.mat-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; padding: 8px 10px; background: #F3F6FA; border: 1px solid #E2E8F0; border-radius: 8px; }
+.mat-jump-l { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #6B7280; margin-right: 2px; }
+.mat-jump a { font-size: 12.5px; color: #1D6FB8; background: #fff; border: 1px solid #CBD5E1; border-radius: 999px; padding: 4px 11px; text-decoration: none; line-height: 1.2; }
+.mat-jump a:hover { border-color: #1D6FB8; background: #EAF2FB; }
+.anc-grp.mat-jump-hit { box-shadow: 0 0 0 3px rgba(29, 111, 184, .28); border-radius: 8px; transition: box-shadow .4s; }
+
+/* 18 Nov 2026: modals whose header, body and footer sit inside a <form> (New newborn, Disability screen, progress note,
+   transfer note). Bootstrap's "scrollable" modal only scrolls when .modal-body is a direct child of .modal-content, so with
+   the form in between the body grew past the window and the lower fields (measurements, vaccines...) were cut off.
+   The form now carries the flex column itself: header and footer stay in view, the body scrolls. */
+.modal-dialog-scrollable .modal-content > form {
+    display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; max-height: 100%; overflow: hidden;
+}
+.modal-dialog-scrollable .modal-content > form > .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.modal-dialog-scrollable .modal-content > form > .modal-header,
+.modal-dialog-scrollable .modal-content > form > .modal-footer { flex: 0 0 auto; }
+
+/* 18 Nov 2026: New newborn form - wider window and a tidier grid. The groups sit in two columns of the window
+   (Apgar | Measurements side by side, the rest across), and the questions run in three columns instead of one long list. */
+#newbornModal .modal-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 26px; align-content: start; }
+#newbornModal .modal-body > .anc-grp { grid-column: 1 / -1; margin: 0 0 6px; min-width: 0; }
+#newbornModal .modal-body > .anc-grp:nth-of-type(2),
+#newbornModal .modal-body > .anc-grp:nth-of-type(4) { grid-column: auto; }          /* Apgar and Measurements share a row */
+#newbornModal .modal-body > input[type="hidden"] { display: none; }
+#newbornModal .anc-grid.anc-grid--q { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; }
+#newbornModal .anc-grid.cols-narrow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
+#newbornModal .anc-grid--q > .anc-f { min-width: 0; }
+#newbornModal .anc-grp-h { margin-top: 8px; }
+@media (max-width: 991px) {
+    #newbornModal .modal-body { grid-template-columns: 1fr; }
+    #newbornModal .modal-body > .anc-grp:nth-of-type(2), #newbornModal .modal-body > .anc-grp:nth-of-type(4) { grid-column: 1 / -1; }
+    #newbornModal .anc-grid.anc-grid--q { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#newbornModal .modal-body > .anc-grp:nth-of-type(4) { order: 3; }                    /* Measurements next to Apgar ... */
+#newbornModal .modal-body > .anc-grp:nth-of-type(3) { order: 4; }                    /* ... then "At birth" across */
+#newbornModal .modal-body > .anc-grp:nth-of-type(5) { order: 5; }
+#newbornModal .modal-body > .anc-grp:nth-of-type(6) { order: 6; }

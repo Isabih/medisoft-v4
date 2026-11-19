@@ -1,0 +1,428 @@
+/* ANC forms — shared styling for the CPN "ANC record" sub-forms.
+   Everything is scoped to .anc-card so it only touches the ANC sections and
+   never the host consultation widgets or other pages. No id, name or handler
+   is affected — this is presentation only.
+   Colours come from the HEARTS design tokens (pcmi/css/hearts.css :root) with
+   plain fallbacks so the forms still look right if that file is not present.
+   Upgraded 13 Sep 2026. */
+
+/* ---- tokens (fallbacks; overridden by hearts.css :root when loaded) ---- */
+.anc-card {
+  --anc-navy:   var(--hz-navy, #1B3B6F);
+  --anc-primary:var(--hz-primary, #2C7BE5);
+  --anc-border: var(--hz-border, #E4E7EC);
+  --anc-text:   var(--hz-text, #1F2A37);
+  --anc-muted:  var(--hz-muted, #6B7280);
+  --anc-bg:     var(--hz-gray-bg, #F1F3F6);
+  --anc-danger: var(--hz-danger, #E63946);
+  --anc-radius: 12px;
+}
+
+/* ---- card shell ---- */
+.anc-card {
+  border: 1px solid var(--anc-border);
+  border-radius: var(--anc-radius);
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  overflow: hidden;
+  background: #fff;
+  color: var(--anc-text);
+}
+.anc-card .card-header {
+  background: var(--anc-navy);
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: .2px;
+  padding: 9px 14px;
+  border: 0;
+}
+.anc-card .card-header .anc-refresh,
+.anc-card .card-header .btn-light {
+  background: rgba(255,255,255,.16);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 12px;
+}
+.anc-card .card-header .anc-refresh:hover,
+.anc-card .card-header .btn-light:hover { background: rgba(255,255,255,.28); color:#fff; }
+.anc-card .card-body { padding: 12px 14px 14px; }
+
+/* ---- section titles ---- */
+.anc-card .form-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--anc-navy);
+  margin: 12px 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--anc-border);
+}
+.anc-card .form-section-title:first-child { margin-top: 2px; }
+
+/* ---- fields ---- */
+.anc-card .two-col .row > [class*='col-'] { margin-bottom: 10px; }
+.anc-card .form-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--anc-muted);
+  margin-bottom: 4px;
+}
+.anc-card .form-control,
+.anc-card .form-select,
+.anc-card select.form-control,
+.anc-card input.form-control,
+.anc-card textarea.form-control {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid var(--anc-border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13.5px;
+  color: var(--anc-text);
+  background-color: #fff;
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+.anc-card .form-control:focus,
+.anc-card .form-select:focus,
+.anc-card select.form-control:focus {
+  outline: 0;
+  border-color: var(--anc-primary);
+  box-shadow: 0 0 0 3px rgba(44,123,229,.15);
+}
+.anc-card .form-control[readonly],
+.anc-card .form-control:disabled {
+  background-color: var(--anc-bg);
+  color: var(--anc-muted);
+  border-color: var(--anc-border);
+  box-shadow: none;
+  cursor: default;
+}
+/* required marker: the forms use <font color=red>*</font> */
+.anc-card font[color="red"] { color: var(--anc-danger) !important; font-weight: 700; }
+
+/* ---- conditional sub-groups (partner, previous pregnancy) stand out ---- */
+.anc-card #partnerSection,
+.anc-card #partnerPositiveSection,
+.anc-card #previousPregnancySection {
+  background: var(--anc-bg);
+  border: 1px solid var(--anc-border);
+  border-radius: 10px;
+  padding: 14px 14px 2px;
+  margin: 4px 2px 10px;
+}
+.anc-card #partnerPositiveSection { background: #fff; }
+
+/* ---- buttons ---- */
+.anc-card .btn {
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.anc-card .btn-primary {
+  background: var(--anc-primary);
+  border-color: var(--anc-primary);
+  color: #fff;
+}
+.anc-card .btn-primary:hover { background: var(--hz-primary-dark, #1B5DB8); border-color: var(--hz-primary-dark, #1B5DB8); }
+.anc-card .btn-outline-primary {
+  color: var(--anc-primary);
+  border: 1px solid var(--anc-primary);
+  background: #fff;
+}
+.anc-card .btn-outline-primary:hover { background: var(--anc-primary); color: #fff; }
+.anc-card .btn-outline-secondary {
+  color: var(--anc-muted);
+  border: 1px solid var(--anc-border);
+  background: #fff;
+}
+.anc-card .btn-outline-secondary:hover { background: var(--anc-bg); color: var(--anc-text); }
+.anc-card .btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 7px; }
+.anc-card hr { border: 0; border-top: 1px solid var(--anc-border); margin: 10px 0; opacity: 1; }
+
+/* ---- existing-entries table ---- */
+.anc-card .table { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.anc-card .table thead th {
+  background: var(--anc-bg);
+  color: var(--anc-navy);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border-bottom: 1px solid var(--anc-border);
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.anc-card .table tbody td { padding: 6px 10px; border-top: 1px solid var(--anc-border); vertical-align: middle; }
+.anc-card .table.table-striped tbody tr:nth-child(odd) td { background: #fff; }
+.anc-card .table.table-striped tbody tr:nth-child(even) td { background: #FAFBFC; }
+.anc-card .table tbody tr:hover td { background: var(--hz-primary-light, #E1ECF9); }
+
+/* ---- alerts ---- */
+.anc-card .alert { border-radius: 8px; border: 1px solid var(--anc-border); font-size: 12.5px; padding: 7px 10px; margin-bottom: 8px; }
+.anc-card .alert-warning { background: var(--hz-warning-bg, #FEF3E2); border-color: #F6D9A8; color: var(--hz-warning, #B45309); }
+.anc-card .alert-danger  { background: var(--hz-danger-bg, #FDECEC); border-color: #F5C2C2; color: var(--anc-danger); }
+
+/* ---- compact logical groups & grid (used by the restructured forms) ---- */
+.anc-card .anc-grp { margin: 0 0 4px; }
+.anc-card .anc-grp-h {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px;
+  color: var(--anc-navy); margin: 10px 0 8px; padding-bottom: 5px;
+  border-bottom: 1px solid var(--anc-border);
+}
+.anc-card .anc-grp:first-of-type .anc-grp-h { margin-top: 2px; }
+.anc-card .anc-grp-h .anc-grp-hint {
+  font-weight: 500; text-transform: none; letter-spacing: 0;
+  color: var(--anc-muted); font-size: 11.5px;
+}
+.anc-card .anc-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 8px 12px; align-items: start;
+}
+.anc-card .anc-grid.cols-narrow { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.anc-card .anc-f { display: flex; flex-direction: column; margin: 0; min-width: 0; }
+.anc-card .anc-f.span2 { grid-column: span 2; }
+.anc-card .anc-f > .form-label { margin-bottom: 5px; }
+/* auto-calculated (read-only) fields read as derived, not inputs to fill */
+.anc-card .anc-auto .form-control,
+.anc-card .anc-auto input.form-control { background: var(--anc-bg); color: var(--anc-navy); font-weight: 600; }
+.anc-card .anc-auto .form-label::after { content: " (auto)"; color: var(--anc-muted); font-weight: 500; }
+/* a slim card for a conditional group so it's clearly a branch of a question */
+.anc-card .anc-branch {
+  background: var(--anc-bg); border: 1px solid var(--anc-border);
+  border-radius: 9px; padding: 9px 11px 1px; margin: 2px 0 8px;
+}
+.anc-card .anc-branch .form-section-title,
+.anc-card .anc-branch .anc-grp-h { margin-top: 2px; border-bottom-color: #dfe3e8; }
+/* headings that live inside a toggled row span the whole width */
+.anc-card .anc-grp-h.full { flex-basis: 100%; width: 100%; }
+/* a field/branch that should span every column of its grid */
+.anc-card .anc-span-all { grid-column: 1 / -1; }
+
+/* ---- one-click choices (anc-ui.js): the <select> stays, visually hidden but
+        focusable so a "required" bubble still anchors next to the buttons ---- */
+.anc-card select.anc-yn-src {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  min-height: 0 !important; padding: 0 !important; margin: 0 !important;
+  border: 0 !important; opacity: 0 !important; pointer-events: none !important;
+}
+.anc-card .anc-f, .anc-card [class*='col-'] { position: relative; }
+
+/* joined segmented control — compact, hugs its content, never stretches */
+.anc-card .anc-yn {
+  display: inline-flex; flex-wrap: wrap; align-items: stretch;
+  border: 1px solid var(--anc-border); border-radius: 8px; background: #fff; overflow: hidden;
+  flex: 0 0 auto; max-width: 100%;
+}
+.anc-card .anc-yn-b {
+  flex: 0 0 auto; min-width: 56px; height: 30px;
+  padding: 0 12px; border: 0; border-right: 1px solid var(--anc-border);
+  background: transparent; color: var(--anc-text);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; line-height: 30px; white-space: nowrap;
+  transition: background .1s ease, color .1s ease;
+}
+.anc-card .anc-yn-b:last-child { border-right: 0; }
+.anc-card .anc-yn-b:hover { background: var(--hz-primary-light, #E1ECF9); }
+.anc-card .anc-yn-b.is-on { background: var(--anc-primary); color: #fff; }
+.anc-card .anc-yn-b.is-on + .anc-yn-b { border-left: 0; }
+.anc-card .anc-yn-b:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px rgba(44,123,229,.45); }
+.anc-card .anc-yn.is-disabled .anc-yn-b { opacity: .55; cursor: default; }
+.anc-card .anc-yn.is-disabled .anc-yn-b:hover { background: transparent; }
+.anc-card .anc-yn.is-disabled .anc-yn-b.is-on { background: var(--anc-muted); }
+/* unanswered required choice, only after a submit was attempted */
+.anc-card .anc-yn.is-invalid { border-color: var(--anc-danger); box-shadow: 0 0 0 2px rgba(230,57,70,.15); }
+.anc-card .anc-q.anc-invalid-note::after { content: "Choose one"; font-size: 11.5px; font-weight: 600; color: var(--anc-danger); }
+
+/* a question row: label left, control right — the checklist look.
+   The cell (.anc-q) keeps whatever display the form's JS gives it; the flex row
+   is the inner wrapper, so conditional questions still hide/show correctly. */
+.anc-card .anc-q {
+  padding: 0; border: 1px solid var(--anc-border); border-radius: 9px; background: #fff;
+}
+.anc-card .anc-q-in {
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; padding: 5px 10px; min-height: 40px;
+}
+.anc-card .anc-q-in > label,
+.anc-card .anc-q-in > .form-label {
+  flex: 1 1 160px; margin: 0 !important;
+  font-size: 13px !important; font-weight: 500 !important; text-transform: none !important;
+  letter-spacing: 0 !important; color: var(--anc-text) !important; line-height: 1.3;
+}
+.anc-card .anc-q-in > .anc-yn { margin: 0; }
+.anc-card .anc-q:has(.anc-yn-b.is-on) { border-color: #cfe0f7; background: #FAFCFF; }
+/* grids that hold question rows: two comfortable columns, not five squeezed ones */
+.anc-card .anc-grid.anc-grid--q { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 6px 10px; }
+/* keep ordinary inputs in those grids aligned with the rows */
+.anc-card .anc-grid--q > .anc-f:not(.anc-q) { padding: 4px 0; }
+/* Bootstrap-column rows inside folded/branch sections behave the same */
+.anc-card .row > .anc-q { flex: 0 0 100%; max-width: 100%; margin-bottom: 8px; }
+@media (min-width: 900px) { .anc-card .row > .anc-q { flex: 0 0 calc(50% - 8px); max-width: calc(50% - 8px); margin-right: 8px; } }
+
+/* select-all-that-apply chips (replaces the scrolling listbox) */
+.anc-card .anc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.anc-card .anc-chip {
+  height: 28px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--anc-border); background: #fff; color: var(--anc-text);
+  font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: background .1s ease, border-color .1s ease, color .1s ease;
+}
+.anc-card .anc-chip:hover { border-color: var(--anc-primary); background: var(--hz-primary-light, #E1ECF9); }
+.anc-card .anc-chip.is-on { background: var(--anc-primary); border-color: var(--anc-primary); color: #fff; }
+.anc-card .anc-chip:disabled { opacity: .55; cursor: default; }
+
+/* ---- empty-state tables collapse to one quiet line ---- */
+.anc-card table.anc-empty thead { display: none; }
+.anc-card table.anc-empty tbody td {
+  border: 1px dashed var(--anc-border); border-radius: 8px;
+  background: var(--anc-bg); color: var(--anc-muted); font-style: italic; padding: 9px 12px;
+}
+
+/* ---- folding sections: Consultation cards + Follow-up package blocks ---- */
+.anc-card .card-header.anc-acc-h { cursor: pointer; user-select: none; }
+.anc-card .card-header.anc-acc-h:hover { background: var(--hz-navy-dark, #122C56); }
+.anc-card .card-header.anc-acc-h { justify-content: flex-start !important; gap: 10px; }
+.anc-card .card-header.anc-acc-h > :last-child { margin-left: auto; }
+.anc-card .anc-acc-n {
+  font-size: 11px; font-weight: 700; letter-spacing: .3px;
+  padding: 2px 9px; border-radius: 999px;
+  background: rgba(255,255,255,.18); color: #fff;
+}
+.anc-card .anc-acc-n:empty { display: none; }
+.anc-card .card-header.anc-acc-h > span:first-child { flex: 0 1 auto; }
+.anc-card .form-section-title.anc-sec-h {
+  cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; margin: 8px 0 6px; border-radius: 8px;
+  background: var(--anc-bg); border: 1px solid var(--anc-border); border-bottom: 1px solid var(--anc-border);
+}
+.anc-card .form-section-title.anc-sec-h:hover { background: var(--hz-primary-light, #E1ECF9); }
+.anc-card .form-section-title.anc-sec-h.is-open { background: #fff; border-color: var(--anc-primary); }
+.anc-card .anc-sec-h .anc-acc-n { background: var(--anc-primary); color: #fff; margin-right: 0; }
+.anc-card .anc-sec-h .anc-sec-chev { margin-left: 6px; color: var(--anc-muted); font-size: 11px; }
+.anc-card .anc-sec-body { padding: 2px 4px 6px; }
+.anc-card .anc-fold-ctl { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--anc-muted); margin: 2px 0 6px; }
+.anc-card .anc-fold-all { background: none; border: 0; padding: 2px 4px; color: var(--anc-primary); font-weight: 600; font-size: 12px; cursor: pointer; }
+.anc-card .anc-fold-all:hover { text-decoration: underline; }
+
+/* ---- checkboxes as tap chips (health education etc.) ---- */
+.anc-card .form-check {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 8px; margin: 0 6px 6px 0;
+  border: 1px solid var(--anc-border); border-radius: 999px; background: #fff;
+  cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--anc-text);
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+  min-height: 32px;
+}
+.anc-card .form-check:hover { border-color: var(--anc-primary); background: var(--hz-primary-light, #E1ECF9); }
+.anc-card .form-check.is-on { background: var(--anc-primary); border-color: var(--anc-primary); color: #fff; }
+.anc-card .form-check .form-check-input { margin: 0; width: 16px; height: 16px; cursor: pointer; flex: 0 0 auto; }
+.anc-card .form-check .form-check-label { cursor: pointer; margin: 0; }
+.anc-card .anc-grid > .form-check { justify-self: start; }
+
+/* ---- non-blocking toasts (replace native alert on the CPN page) ---- */
+.anc-toasts { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20000; display: flex; flex-direction: column; gap: 8px; max-width: min(560px, 92vw); }
+.anc-toast {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 12px 11px 14px; border-radius: 10px;
+  background: #1F2A37; color: #fff; font-size: 13.5px; line-height: 1.35;
+  box-shadow: 0 10px 30px rgba(16,24,40,.25); border-left: 4px solid var(--hz-success, #28A745);
+  animation: ancToastIn .18s ease-out;
+}
+.anc-toast.is-bad { border-left-color: var(--hz-danger, #E63946); }
+.anc-toast.is-out { opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
+.anc-toast-t { flex: 1 1 auto; white-space: pre-wrap; }
+.anc-toast-x { background: none; border: 0; color: #fff; opacity: .7; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.anc-toast-x:hover { opacity: 1; }
+@keyframes ancToastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* a select-all-that-apply cell spans the whole row so it never makes a tall row */
+.anc-card .anc-grid > .anc-multi { grid-column: 1 / -1; }
+.anc-card .anc-multi .anc-chips { margin-top: 2px; }
+
+/* each form's Save row sticks to the bottom of the scroll area while its form is in view */
+.anc-card .anc-actions {
+  position: sticky; bottom: 0; z-index: 5;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 10px 0 0; padding: 8px 0 4px;
+  background: rgba(255,255,255,.96); border-top: 1px solid var(--anc-border);
+  backdrop-filter: blur(4px);
+}
+.anc-card .anc-actions .btn { margin: 0 !important; }
+.anc-card .anc-actions .btn-primary { min-width: 120px; }
+
+/* ---- misc ---- */
+.small-note { font-size: .85rem; color: var(--anc-muted); }
+
+/* empty-table note (a table with zero rows renders nothing on its own) */
+.anc-card .anc-empty-note { border: 1px dashed var(--anc-border); border-radius: 8px; background: var(--anc-bg); color: var(--anc-muted); font-style: italic; font-size: 12.5px; padding: 7px 10px; margin: 2px 0 8px; }
+.anc-card table.anc-empty + .anc-empty-note { margin-top: -2px; }
+.anc-card .card-header .anc-sec-chev { color: rgba(255,255,255,.75); font-size: 11px; }
+
+/* ---- 13 Sep 2026, live-test fixes ---- */
+.anc-card .anc-field-note { font-size: 11.5px; color: var(--hz-muted, #6b7280); margin-top: 3px; line-height: 1.35; }
+.anc-card .anc-field-note:empty { display: none; }
+.anc-locked-note { display:flex; align-items:center; gap:8px; margin: 0 0 10px; padding: 8px 12px; border-radius: 8px;
+  background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 12.5px; font-weight: 600; }
+.anc-card form.is-locked .anc-actions { display: none; }
+
+/* ---- from anc/sections/consultation.php (moved 7 Oct 2026, code quality pass phase 4) ---- */
+    .green-input {
+        /* background-color: green; */
+        border: 2px solid green;
+    }
+
+/* ---- from anc/sections/consultation.php (moved 7 Oct 2026, code quality pass phase 4) ---- */
+    .is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+
+    .is-invalid:focus {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+
+    .validation-error {
+        color: #dc3545;
+        font-size: 0.875em;
+        margin-top: 0.25rem;
+    }
+
+/* ---- from anc/sections/consultation.php (moved 7 Oct 2026, code quality pass phase 4) ---- */
+    .is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+
+    .is-invalid:focus {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+
+    .validation-error {
+        color: #dc3545;
+        font-size: 0.875em;
+        margin-top: 0.25rem;
+    }
+
+/* ---- from anc/sections/patient_details.php (moved 7 Oct 2026, code quality pass phase 4) ---- */
+.anc-partner { position: relative; }
+.anc-partner-results { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; background: #fff; border: 1px solid #d9dee5; border-radius: 8px; box-shadow: 0 8px 24px rgba(16,24,40,.12); max-height: 260px; overflow: auto; }
+.anc-partner-results button { display: flex; width: 100%; gap: 10px; align-items: center; text-align: left; border: 0; background: none; padding: 8px 12px; font-size: 13px; cursor: pointer; }
+.anc-partner-results button:hover, .anc-partner-results button.is-hot { background: #eef4ff; }
+.anc-partner-results .pr-name { font-weight: 600; flex: 1; }
+.anc-partner-results .pr-meta { color: #6b7280; font-size: 12px; white-space: nowrap; }
+.anc-partner-results .pr-tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #e9f7ef; color: #1e7f4d; font-weight: 600; }
+.anc-partner-results .pr-tag.is-f { background: #fff4e5; color: #b45309; }
+.anc-partner-results .pr-empty { padding: 10px 12px; font-size: 12.5px; color: #6b7280; }
+.anc-partner-card { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 8px 12px; border: 1px solid #cfe1ff; background: #f3f7ff; border-radius: 8px; font-size: 13px; }
+.anc-partner-card .pc-name { font-weight: 700; }
+.anc-partner-card .pc-meta { color: #4b5563; font-size: 12px; flex: 1; }
+.anc-partner-card button { border: 1px solid #d9dee5; background: #fff; border-radius: 6px; font-size: 12px; padding: 2px 8px; cursor: pointer; }

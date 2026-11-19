@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medisoft.rw/schemas/lab-suggestions-1.json",
+  "title": "Medisoft laboratory suggestion rules",
+  "description": "Rules that turn a posted laboratory result into a READ-ONLY aide-mémoire for the clinician: what to consider, what to check, what to avoid, when to refer. Nothing here is an input. A rule never records a diagnosis, never prescribes, and never fills, pre-selects or alters any field on any form: the panel shows text and reference links, the clinician reads it, then types their own decision into the host's own controls. Every rule names the guideline it comes from and the clinician who approved it; api/lab_suggest.php serves only rules whose status is 'approved'.",
+  "type": "object",
+  "required": ["version", "generated_at", "facility", "sources", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Bumped on every change. The audit row for an accepted suggestion stores this, so what the clinician saw can be reconstructed later."
+    },
+    "generated_at": { "type": "string", "format": "date" },
+    "facility": {
+      "type": "string",
+      "description": "Which facility's formulary and reference ranges this file was written against. Products and ranges differ between sites; a file from another site must not be used unchanged."
+    },
+    "review_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "true = the panel also shows rules that are still draft, each stamped as unapproved, so a reviewer can see them in place on real visits. Deliberately a field in THIS file rather than a browser setting or a query string: those get lost between one patient and the next. Must be false before the installation carries real clinics — the validator says so on every run while it is true."
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The documents the rules are drawn from. A rule cites one of these by key.",
+      "items": {
+        "type": "object",
+        "required": ["key", "title", "publisher", "year"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "title": { "type": "string" },
+          "publisher": { "type": "string" },
+          "year": { "type": "integer", "minimum": 2000, "maximum": 2100 },
+          "edition": { "type": "string" },
+          "url": { "type": "string" },
+          "held_as": {
+            "type": "string",
+            "description": "Where the copy used to write the rules lives (a PDF in the facility's folder, a printed edition on the shelf). A rule written from memory is not a rule."
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "$defs_note": {
+      "type": "string",
+      "description": "Free text; ignored by the reader."
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": ["id", "status", "kind", "when", "title", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Stable for the life of the rule. The audit row stores it."
+        },
+        "status": {
+          "enum": ["draft", "review", "approved", "retired"],
+          "description": "Only 'approved' is ever shown to a clinician. 'draft' is what this file ships with."
+        },
+        "kind": {
+          "enum": ["consider", "check", "avoid", "refer", "note"],
+          "description": "consider = a diagnosis worth thinking about; check = another test, vital or question to complete first; avoid = a safety interlock against something already on this visit (the highest-value kind); refer = send onward; note = context, no action."
+        },
+        "severity": {
+          "enum": ["info", "warn", "urgent"],
+          "default": "info",
+          "description": "urgent is for the few results that need action during this visit, not at the next one."
+        },
+        "title": { "type": "string", "maxLength": 120, "description": "What the clinician reads first. Written as a prompt, never as a verdict." },
+        "detail": { "type": "string", "maxLength": 600, "description": "Why, in one or two sentences, in the clinician's words." },
+        "when": { "$ref": "#/$defs/when" },
+        "suggests": {
+          "type": "array",
+          "description": "Diagnoses worth thinking about, DISPLAYED AS TEXT ONLY. There is no accept, no click-to-fill and no pre-selection: the clinician reads the name and then enters whatever they judge, in the host's own diagnosis control. diag_id exists so a displayed line can be traced back to this site's catalogue and audited later — it is not an action.",
+          "items": {
+            "type": "object",
+            "required": ["diag_id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "diag_id": { "type": "integer", "description": "diags.id at this site, for traceability only — never written anywhere by this module. The validator refuses an id that does not exist, because a label that does not match this site's catalogue would send the clinician looking for a diagnosis that isn't there." },
+              "label": { "type": "string", "description": "What is shown. The clinician reads this and types their own." },
+              "confidence": { "enum": ["possible", "likely", "confirmatory"], "default": "possible",
+                "description": "confirmatory is reserved for a result that IS the diagnostic criterion (a positive malaria film). Everything else is 'possible'." }
+            }
+          }
+        },
+        "treatment": {
+          "type": "array",
+          "description": "Informational only, DISPLAYED AS TEXT. Nothing here reaches the prescription form: the clinician reads it and writes their own order. Only products this facility actually stocks, and only with a dose taken from the cited guideline. A rule with a product but no dose_text is incomplete and the validator rejects it at approval time — printing a drug name without a dose invites a guess.",
+          "items": {
+            "type": "object",
+            "required": ["prod_id", "label", "dose_text", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "prod_id": { "type": "integer", "description": "products.prod_id at this site, for traceability only — never written anywhere by this module. Checked so the panel cannot name a medicine the pharmacy does not hold." },
+              "label": { "type": "string", "description": "What is shown. The clinician reads this and writes their own order." },
+              "dose_text": { "type": "string", "description": "Exactly as the guideline prints it, including the weight or age band." },
+              "weight_band_kg": { "$ref": "#/$defs/range" },
+              "age_band": { "$ref": "#/$defs/age" },
+              "source": { "type": "string", "description": "sources[].key for THIS dose, which may differ from the rule's own source." },
+              "not_if": {
+                "type": "array",
+                "items": { "enum": ["pregnant", "breastfeeding", "under5", "under12", "renal_impairment", "hepatic_impairment", "allergy_penicillin", "allergy_sulfa"] },
+                "description": "Printed as a caution beside the line; never used to hide it silently."
+              }
+            }
+          }
+        },
+        "source": { "type": "string", "description": "sources[].key. Required — a rule with no source cannot be approved." },
+        "source_detail": { "type": "string", "description": "Page, table or section, so a reviewer can find it in one minute." },
+        "references": {
+          "type": "array",
+          "maxItems": 4,
+          "description": "What the clinician can open to read for themselves, shown under the suggestion as links. The link opens in a modal inside the consultation page, so the visit is never navigated away from and nothing in progress is lost. This is the whole point of the panel: it is an aide-mémoire that hands over the document, not a recommendation.",
+          "items": { "$ref": "#/$defs/reference" }
+        },
+        "review": {
+          "type": "object",
+          "description": "Who checked this rule against the source, and when. Written by a person, never generated.",
+          "required": ["by", "role", "date"],
+          "additionalProperties": false,
+          "properties": {
+            "by": { "type": "string" },
+            "role": { "type": "string", "description": "e.g. Medical Officer, Head Nurse — the sign-off has to belong to someone qualified to give it." },
+            "date": { "type": "string", "format": "date" },
+            "note": { "type": "string" }
+          }
+        },
+        "retired_reason": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "approved" } }, "required": ["status"] },
+          "then": {
+            "required": ["review", "references"],
+            "properties": { "references": { "minItems": 1 } },
+            "description": "No sign-off, no display — and nothing is shown to a clinician without at least one thing they can open and read for themselves."
+          }
+        }
+      ]
+    },
+    "reference": {
+      "type": "object",
+      "description": "One thing to read, opened in a modal over the consultation page. Exactly one of doc or url. A local document is preferred: the health centre's connection is not guaranteed, and a dead link in front of a clinician is worse than no link.",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "maxLength": 120, "description": "What the link says on screen, e.g. 'National malaria guideline — treatment by weight'." },
+        "source_key": { "type": "string", "description": "sources[].key this reference belongs to, when it is one of the documents the rule was written from." },
+        "doc": {
+          "type": "string",
+          "description": "Path under pcmi/data/refs/, relative, no leading slash and no '..'. The file is served by the reference endpoint, not linked to directly, so the path can never escape that folder. PDFs open in the modal's viewer; images and HTML are shown inline."
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://",
+          "description": "HTTPS only, and only for a stable publisher's page (WHO, Rwanda MoH). Opened in the modal in a sandboxed frame, and offered as a normal new-tab link as well, because many publishers refuse to be framed. If it cannot be reached the modal says so instead of showing an empty box."
+        },
+        "page": { "type": "string", "description": "Page, table or section to open at, e.g. 'p. 42, Table 6'. Shown beside the title so the clinician is not made to search a 200-page PDF." },
+        "opens": {
+          "enum": ["modal", "tab"],
+          "default": "modal",
+          "description": "modal keeps the clinician on the visit. tab is only for a document that refuses to be framed and has no local copy."
+        }
+      },
+      "oneOf": [
+        { "required": ["doc"], "not": { "required": ["url"] } },
+        { "required": ["url"], "not": { "required": ["doc"] } }
+      ]
+    },
+    "when": {
+      "type": "object",
+      "description": "Every condition present must hold. An absent condition is not a condition: a rule that needs a weight and has none simply does not fire, and says so rather than assuming.",
+      "required": ["result"],
+      "additionalProperties": false,
+      "properties": {
+        "result": { "$ref": "#/$defs/result_match" },
+        "age": { "$ref": "#/$defs/age" },
+        "sex": { "enum": ["M", "F"] },
+        "weight_kg": { "$ref": "#/$defs/range" },
+        "pregnant": { "type": "boolean", "description": "From the visit's pregnancy radio (evaluations_old 10/11/12). Unknown is not false: the rule does not fire." },
+        "vitals": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Triage vitals for the same visit, by the ids in api/hz_clinical.php.",
+          "properties": {
+            "temp": { "$ref": "#/$defs/range" },
+            "spo2": { "$ref": "#/$defs/range" },
+            "hr": { "$ref": "#/$defs/range" },
+            "resp": { "$ref": "#/$defs/range" },
+            "sbp": { "$ref": "#/$defs/range" },
+            "dbp": { "$ref": "#/$defs/range" },
+            "muac": { "$ref": "#/$defs/range" },
+            "pain": { "$ref": "#/$defs/range" }
+          }
+        },
+        "already_on_visit": {
+          "type": "object",
+          "description": "What is already recorded for this visit — the basis of every 'avoid' rule.",
+          "additionalProperties": false,
+          "properties": {
+            "prod_id_any": { "type": "array", "items": { "type": "integer" } },
+            "diag_id_any": { "type": "array", "items": { "type": "integer" } }
+          }
+        }
+      }
+    },
+    "result_match": {
+      "type": "object",
+      "description": "What in the laboratory result makes this rule fire.",
+      "required": ["test"],
+      "additionalProperties": false,
+      "properties": {
+        "test": {
+          "type": "object",
+          "description": "Which examination. act_id is exact and preferred; panel matches the laboratory module's own panel key (laboratory/php/lab_panels.php) so a rule survives a renamed act.",
+          "additionalProperties": false,
+          "properties": {
+            "act_id_any": { "type": "array", "items": { "type": "integer" } },
+            "panel": { "type": "string", "description": "fbc | hb | urine | stool | film | lft | renal | lipid | glucose | lytes | widal | esr | vl | rbc | wbc" }
+          },
+          "minProperties": 1
+        },
+        "overall": {
+          "enum": ["positive", "negative"],
+          "description": "For a test the host stores as pos_neg_result rather than free text."
+        },
+        "analyte": {
+          "type": "object",
+          "description": "One value inside a panel, by the key the laboratory writes into the result string.",
+          "required": ["key"],
+          "additionalProperties": false,
+          "properties": {
+            "key": { "type": "string", "description": "e.g. Hb, Plt, Nit, Pus — lab_panels.php field keys." },
+            "numeric": { "$ref": "#/$defs/range" },
+            "in": { "type": "array", "items": { "type": "string" }, "description": "For a select field: any of these values, e.g. ['+','++','+++']." },
+            "flagged": { "enum": ["H", "L", "any"], "description": "Fires on the laboratory's OWN flag rather than a threshold repeated here. Preferred: it keeps one definition of normal, in the lab module, where the biomedical staff maintain it." }
+          }
+        },
+        "text_contains_any": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Case-insensitive, for free-text results such as a stool exam naming a parasite. Matched on whole words to keep 'ascaris' from matching inside another word."
+        }
+      }
+    },
+    "range": {
+      "type": "object",
+      "description": "At least one bound. min is inclusive, max is exclusive, so bands can be written back to back without overlapping.",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" }
+      }
+    },
+    "age": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "min_years": { "type": "number" },
+        "max_years": { "type": "number" },
+        "min_months": { "type": "number" },
+        "max_months": { "type": "number" }
+      }
+    }
+  }
+}

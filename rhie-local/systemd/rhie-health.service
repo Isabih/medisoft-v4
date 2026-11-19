@@ -1,0 +1,26 @@
+[Unit]
+Description=RHIE Health Service — database, HIE, disk, and worker probes
+Documentation=file:///opt/lampp/htdocs/medisoft/rhie-local/docs/SYSTEMD_SERVICES.md
+After=network-online.target medisoft-lampp.service mysql.service mariadb.service rhie-sync.service
+Wants=network-online.target medisoft-lampp.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/lampp/htdocs/medisoft
+EnvironmentFile=-/etc/rhie/rhie.env
+ExecStart=/usr/bin/php /opt/lampp/htdocs/medisoft/rhie-local/workers/health_daemon.php
+ExecStop=/bin/kill -TERM $MAINPID
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=10
+TimeoutStopSec=20
+
+StandardOutput=append:/opt/lampp/htdocs/medisoft/rhie-local/logs/health.log
+StandardError=append:/opt/lampp/htdocs/medisoft/rhie-local/logs/errors.log
+
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

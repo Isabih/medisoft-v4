@@ -1,0 +1,262 @@
+:root {
+  --td-primary: #0b5ed7;
+  --td-primary-dark: #084298;
+  --td-success: #198754;
+  --td-warning: #fd7e14;
+  --td-info: #0dcaf0;
+  --td-purple: #6f42c1;
+  --td-border: #dbe7f5;
+  --td-text: #10243e;
+  --td-muted: #5c708a;
+  --td-bg: linear-gradient(135deg, #f7fbff 0%, #eaf4ff 100%);
+}
+
+.td-page {
+  min-height: calc(100vh - 80px);
+  background: var(--td-bg);
+  padding: 1.25rem 0 2rem;
+}
+
+.td-shell {
+  border: 1px solid var(--td-border);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(16, 36, 62, 0.1);
+  overflow: hidden;
+}
+
+.td-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--td-border);
+  background: linear-gradient(95deg, #fff, #f4f9ff);
+}
+
+.td-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--td-text);
+}
+
+.td-subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--td-muted);
+  font-size: 0.92rem;
+}
+
+.td-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.td-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 0;
+}
+
+.td-card {
+  border: 1px solid var(--td-border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  background: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.td-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--card-accent, var(--td-primary));
+}
+
+.td-card-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--td-muted);
+  font-weight: 600;
+}
+
+.td-card-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--td-text);
+  line-height: 1.2;
+  margin-top: 0.35rem;
+}
+
+.td-duration {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.td-duration.uploaded { color: #0f5132; }
+.td-duration.waiting { color: #856404; }
+.td-duration.unknown { color: var(--td-muted); }
+
+.td-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--td-border);
+  background: #fbfdff;
+}
+
+.td-filters label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--td-muted);
+  margin-bottom: 0.25rem;
+}
+
+.td-table-wrap {
+  padding: 0 1.5rem 1.5rem;
+  overflow-x: auto;
+}
+
+.td-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem 1.25rem;
+}
+
+.td-pager-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--td-muted);
+}
+
+.td-table {
+  width: 100%;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.td-table thead th {
+  background: #f2f7ff;
+  color: var(--td-text);
+  font-weight: 700;
+  border-bottom: 2px solid var(--td-border);
+  white-space: nowrap;
+}
+
+.td-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+.td-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.td-badge-referral { background: #e7f1ff; color: #0b5ed7; }
+.td-badge-normal { background: #e8f5e9; color: #2e7d32; }
+.td-badge-counter { background: #f3e8ff; color: #6f42c1; }
+.td-badge-queued { background: #e2e3e5; color: #41464b; }
+.td-badge-completed { background: #d1e7dd; color: #0f5132; }
+.td-badge-pending { background: #fff3cd; color: #664d03; }
+.td-badge-cancelled { background: #f8d7da; color: #842029; }
+
+.td-cause {
+  display: block;
+  max-width: 240px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.td-cause-ok { color: #0f5132; }
+.td-cause-info { color: #084298; }
+.td-cause-warn { color: #9a3412; }
+
+.td-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--td-muted);
+}
+
+.td-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.td-detail-item label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--td-muted);
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.td-detail-item span,
+.td-detail-item p {
+  margin: 0;
+  color: var(--td-text);
+  font-weight: 500;
+}
+
+.td-section-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--td-primary);
+  margin: 1rem 0 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--td-border);
+}
+
+@media print {
+  .no-print { display: none !important; }
+  .td-page { background: #fff; padding: 0; }
+  .td-shell { box-shadow: none; border: none; }
+}
+
+@media (max-width: 768px) {
+  .td-header { padding: 1rem; }
+  .td-cards, .td-filters, .td-table-wrap { padding-left: 1rem; padding-right: 1rem; }
+}
+
+/* 13 Nov 2026: the Transfers Dashboard in the look of the other pages (navy top bar from hearts-launcher.css, flat
+   light page, compact tiles, navy buttons). Scoped to body.td-dash so the Metrics page keeps its own style. */
+body.td-dash { background: #f4f6f9; padding: 0 0 1.5rem; min-height: 100vh; }
+body.td-dash .hzl-topbar { margin-bottom: 14px; }
+body.td-dash .hzl-btn i { margin-right: 4px; }
+body.td-dash .td-shell { border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 2px 10px rgba(15, 23, 42, .06); }
+body.td-dash .td-cards { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: .55rem; padding: .8rem 1rem 0; }
+body.td-dash .td-card { border-radius: 10px; padding: .5rem .8rem .55rem; }
+body.td-dash .td-card::before { height: 3px; }
+body.td-dash .td-card-label { font-size: .66rem; letter-spacing: .03em; }
+body.td-dash .td-card-value { font-size: 1.3rem; margin-top: .15rem; }
+body.td-dash .td-filters { padding: .75rem 1rem; gap: .6rem; }
+body.td-dash .td-filters label { font-size: .7rem; margin-bottom: 2px; }
+body.td-dash .btn-primary { background: #1B3B6F; border-color: #1B3B6F; }
+body.td-dash .btn-primary:hover { background: #122C56; border-color: #122C56; }
+body.td-dash .td-table thead th { background: #E4EAF4; color: #1B3B6F; font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; }
+body.td-dash .td-table td { font-size: .85rem; padding-top: .4rem; padding-bottom: .4rem; }
+body.td-dash .td-empty { padding: 1.5rem 0; }
+body.td-dash .td-empty .bi-inbox { font-size: 2rem !important; }
+
+/* 13 Nov 2026: the auto-refresh note under the filters */
+body.td-dash .td-updated { padding: .25rem 1rem; font-size: .72rem; color: #64748b; text-align: right; background: #fbfdff; border-bottom: 1px solid #e2e8f0; }

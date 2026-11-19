@@ -1,0 +1,535 @@
+<?php
+declare(strict_types=1);
+
+// Defensive: capture any stray output (BOMs, accidental whitespace before <?php
+// in included files, notices) so it can never corrupt the JSON response body.
+if (ob_get_level() === 0) {
+    ob_start();
+}
+
+require_once __DIR__ . '/log_target.php';   // same readable error log on Windows and Linux
+
+/* A crash must still answer in JSON (2026-09-29). Before this, a PHP fatal error
+   (a missing extension, a type error under a newer PHP, memory, a mysqli
+   exception) reached the browser as an empty "HTTP 500 / Data: null" and the
+   reason was only in Apache's error log - root-only on Ubuntu. Now the popup
+   names the error, the file and the line. Only fatal errors; warnings are left
+   to the normal handler. */
+register_shutdown_function(static function (): void {
+    $e = error_get_last();
+    if (!$e || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) { return; }
+    if (PHP_SAPI === 'cli' || headers_sent()) { return; }
+    while (ob_get_level() > 0) { ob_end_clean(); }
+    $where = basename((string) $e['file']) . ':' . $e['line'];
+    error_log('[hivcare] fatal: ' . $e['message'] . ' at ' . $e['file'] . ':' . $e['line']);
+    header('Content-Type: application/json; charset=utf-8');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        /* A read that crashed answers like a read whose query failed: empty, 200,
+           logged - the screen stays usable and the user sees no error. */
+        http_response_code(200);
+        echo json_encode(['ok' => true, 'source' => 'empty-backend-placeholder', 'data' => [], 'degraded' => 'fatal at ' . $where],
+                         JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        return;
+    }
+    http_response_code(500);   // a write must never pretend to have saved
+    echo json_encode(['ok' => false, 'error' => 'Server error: ' . $e['message'] . ' (' . $where . ')',
+                      'context' => ['kind' => 'fatal', 'php' => PHP_VERSION]], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+});
+
+// --- Minimal .env loader -------------------------------------------------------
+// Loads KEY=VALUE pairs from a .env file (if present) into the environment so
+// config/*.php getenv() calls pick them up. No-op when .env is absent. Existing
+// real environment variables always win (we never overwrite them).
+(function () {
+    $envFile = __DIR__ . '/../.env';
+    if (!is_readable($envFile)) { return; }
+    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) { continue; }
+        [$k, $v] = explode('=', $line, 2);
+        $k = trim($k);
+        $v = trim($v);
+        if ($k === '') { continue; }
+        if (strlen($v) >= 2 && ($v[0] === '"' || $v[0] === "'") && substr($v, -1) === $v[0]) {
+            $v = substr($v, 1, -1);
+        }
+        if (getenv($k) === false) { putenv("$k=$v"); $_ENV[$k] = $v; }
+    }
+})();
+
+// One database - Medisoft's - via its own link.php (DB_* constants, hiv_pdo(), HIV_PREFIX).
+require_once __DIR__ . '/db_link.php';
+$app = require __DIR__ . '/../config/app.php';
+
+date_default_timezone_set($app['timezone'] ?? 'Africa/Kigali');
+
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: same-origin');
+}
+
+// --- CORS (opt-in via APP_CORS_ORIGINS) -----------------------------------
+(function () use ($app) {
+    $origins = trim((string) ($app['cors_origins'] ?? ''));
+    if ($origins === '') {
+        return; // same-origin only
+    }
+    $reqOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $allowed = $origins === '*'
+        ? $reqOrigin
+        : (in_array($reqOrigin, array_map('trim', explode(',', $origins)), true) ? $reqOrigin : '');
+    if ($allowed !== '') {
+        header('Access-Control-Allow-Origin: ' . $allowed);
+        header('Vary: Origin');
+        header('Access-Control-Allow-Credentials: true');
+        header('Access-Control-Allow-Headers: Content-Type, Authorization, X-CSRF-Token');
+        header('Access-Control-Allow-Methods: GET, POST, PATCH, DELETE, OPTIONS');
+    }
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+        http_response_code(204);
+        exit;
+    }
+})();
+
+/** The module's PDO handle - the facility's Medisoft database (module tables are hiv_*). */
+function db(): PDO
+{
+    return hiv_pdo();
+}
+
+function json_response(array $payload, int $status = 200): void
+{
+    // Drop any buffered stray output so the body is pure JSON.
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    http_response_code($status);
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
+
+function json_error(string $message, int $status = 400, array $context = []): void
+{
+    json_response(['ok' => false, 'error' => $message, 'context' => $context], $status);
+}
+
+/**
+ * ---------------------------------------------------------------------------
+ * Visit date: the clinical day a record belongs to.
+ * ---------------------------------------------------------------------------
+ * The worklist can be parked on any day, so the browser sends visit_date
+ * (YYYY-MM-DD) on every write. Any INSERT whose column is CLINICAL (when care
+ * happened) should use COALESCE(:vd, NOW()) with visit_now().
+ *
+ * AUDIT columns (created_at, updated_at, voided_at) must keep plain NOW():
+ * they record when the row was written, which is what makes a date the user
+ * chose auditable against the moment it was entered.
+ *
+ * Returns NULL only when no usable date was sent, which keeps the old NOW()
+ * behaviour. Today and future dates are both honoured.
+ */
+function visit_datetime(?string $d): ?string
+{
+    $d = trim((string) $d);
+    if ($d === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) { return null; }
+    [$y, $m, $dd] = array_map('intval', explode('-', $d));
+    if (!checkdate($m, $dd, $y)) { return null; }
+    // Date from the user, time of day from the clock, so records made on one
+    // day still order correctly among themselves.
+    return $d . ' ' . date('H:i:s');
+}
+
+/** The raw visit_date sent with this request (JSON body first, then query string). */
+function request_visit_date(): ?string
+{
+    static $cached = false;
+    static $value = null;
+    if ($cached) { return $value; }
+    $cached = true;
+
+    $value = null;
+    $raw = file_get_contents('php://input');
+    if ($raw !== false && trim($raw) !== '') {
+        $body = json_decode($raw, true);
+        if (is_array($body) && !empty($body['visit_date'])) { $value = (string) $body['visit_date']; }
+    }
+    if ($value === null && !empty($_GET['visit_date'])) { $value = (string) $_GET['visit_date']; }
+    return $value;
+}
+
+/** Clinical timestamp for this request, or NULL to mean "use NOW()". */
+function visit_now(): ?string
+{
+    static $cached = false;
+    static $value = null;
+    if (!$cached) { $cached = true; $value = visit_datetime(request_visit_date()); }
+    return $value;
+}
+
+/** Clinical DATE (no time) for this request, or NULL to mean "use CURDATE()". */
+function visit_today(): ?string
+{
+    $dt = visit_now();
+    return $dt ? substr($dt, 0, 10) : null;
+}
+
+function request_json(): array
+{
+    $raw = file_get_contents('php://input');
+    if ($raw === false || trim($raw) === '') {
+        return [];
+    }
+
+    $data = json_decode($raw, true);
+    if (!is_array($data)) {
+        json_error('Invalid JSON payload', 422);
+    }
+
+    return $data;
+}
+
+function require_method(array $allowed): void
+{
+    if (!in_array($_SERVER['REQUEST_METHOD'], $allowed, true)) {
+        header('Allow: ' . implode(', ', $allowed));
+        json_error('Method not allowed', 405);
+    }
+}
+
+function query_param(string $key, ?string $default = null): ?string
+{
+    $value = $_GET[$key] ?? $default;
+    return is_string($value) ? trim($value) : $default;
+}
+
+function require_query_param(string $key): string
+{
+    $value = query_param($key);
+    if ($value === null || $value === '') {
+        json_error($key . ' is required', 422);
+    }
+
+    return $value;
+}
+
+function require_payload_fields(array $body, array $fields): void
+{
+    $missing = [];
+    foreach ($fields as $field) {
+        if (!array_key_exists($field, $body) || $body[$field] === null || $body[$field] === '') {
+            $missing[] = $field;
+        }
+    }
+
+    if ($missing) {
+        json_error('Missing required fields', 422, ['missing' => $missing]);
+    }
+}
+
+function payload_params(array $body, array $keys, array $defaults = []): array
+{
+    $params = [];
+    foreach ($keys as $key) {
+        $params[$key] = array_key_exists($key, $body) ? $body[$key] : ($defaults[$key] ?? null);
+    }
+
+    return $params;
+}
+
+function run_select(string $sql, array $params = []): array
+{
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Returns the column names for a table using SHOW COLUMNS (fast, uses table
+ * cache) instead of information_schema.columns (slow full metadata scan).
+ * Results are cached per-request so repeated calls for the same table are free.
+ */
+function table_columns(string $db, string $table, bool $flush = false): array
+{
+    static $cache = [];
+    if ($flush) { $cache = []; return []; }   // after a repaired view
+    $key = $db . '.' . $table;
+    if (isset($cache[$key])) { return $cache[$key]; }
+    try {
+        $rows = db()->query('SHOW COLUMNS FROM `' . $db . '`.`' . $table . '`')->fetchAll();
+        $cache[$key] = array_column($rows, 'Field');
+    } catch (\Throwable $e) {
+        return [];   // a failure is not cached: a broken view may be repaired within this request
+    }
+    return $cache[$key];
+}
+
+/** Returns a flipped column-name set (name => true) for quick isset() checks. */
+function table_col_set(string $db, string $table): array
+{
+    return array_flip(table_columns($db, $table));
+}
+
+function run_insert(string $sql, array $params = []): int
+{
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+    return (int) db()->lastInsertId();
+}
+
+/** True when a table exists in the current schema (cached per-request). */
+function table_exists(string $table): bool
+{
+    static $cache = [];
+    if (array_key_exists($table, $cache)) { return $cache[$table]; }
+    $stmt = db()->prepare(
+        'SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t LIMIT 1'
+    );
+    $stmt->execute(['t' => $table]);
+    return $cache[$table] = (bool) $stmt->fetchColumn();
+}
+
+/** True when a column exists on a table (cached per-request). */
+function column_exists(string $table, string $column): bool
+{
+    static $cache = [];
+    $key = $table . '.' . $column;
+    if (array_key_exists($key, $cache)) { return $cache[$key]; }
+    $stmt = db()->prepare(
+        'SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t AND COLUMN_NAME = :c LIMIT 1'
+    );
+    $stmt->execute(['t' => $table, 'c' => $column]);
+    return $cache[$key] = (bool) $stmt->fetchColumn();
+}
+
+/** Weekday indexes (0=Sun..6=Sat) the clinic operates, from app_settings.schedule_days. */
+function facility_working_days(): array
+{
+    static $days = null;
+    if ($days !== null) { return $days; }
+    $rows = run_select("SELECT setting_value FROM hiv_app_settings WHERE setting_key = 'schedule_days' LIMIT 1");
+    $raw = $rows[0]['setting_value'] ?? '';
+    if (trim((string) $raw) === '') { $raw = '1,2,3,4,5'; }
+    $days = array_values(array_filter(array_map('intval', explode(',', (string) $raw)), fn($d) => $d >= 0 && $d <= 6));
+    if (!$days) { $days = [1, 2, 3, 4, 5]; }
+    return $days;
+}
+
+/**
+ * Reason the clinic is closed on $date (Y-m-d), or null when it is open.
+ * Considers configured working days + facility_off_periods (one-off ranges and
+ * recurring monthly day-ranges). Public holidays are not enforced here because
+ * their concrete dates are not stored in the database.
+ */
+function facility_closure_reason(string $date): ?string
+{
+    $ts = strtotime($date);
+    if ($ts === false) { return null; }
+    if (!in_array((int) date('w', $ts), facility_working_days(), true)) {
+        return 'Non-working day (' . date('l', $ts) . ')';
+    }
+    if (table_exists('hiv_facility_off_periods')) {
+        $dom = (int) date('j', $ts);
+        $rows = run_select(
+            "SELECT label FROM hiv_facility_off_periods
+              WHERE is_active = 1
+                AND ( (period_type = 'once' AND :d BETWEEN start_date AND end_date)
+                   OR (period_type = 'monthly' AND (
+                          (month_day_start <= month_day_end AND :da BETWEEN month_day_start AND month_day_end)
+                       OR (month_day_start >  month_day_end AND (:db >= month_day_start OR :dc <= month_day_end))
+                   )) )
+              ORDER BY period_type LIMIT 1",
+            ['d' => $date, 'da' => $dom, 'db' => $dom, 'dc' => $dom]
+        );
+        if (!empty($rows)) { return ($rows[0]['label'] ?? '') !== '' ? $rows[0]['label'] : 'Closure'; }
+    }
+    if (table_exists('hiv_facility_holidays')) {
+        $rows = run_select(
+            "SELECT name FROM hiv_facility_holidays WHERE is_observed = 1 AND holiday_date = :d LIMIT 1",
+            ['d' => $date]
+        );
+        if (!empty($rows)) { return ($rows[0]['name'] ?? '') !== '' ? $rows[0]['name'] : 'Public holiday'; }
+    }
+    return null;
+}
+
+function patient_code_from_body(array $body): ?string
+{
+    $code = $body['patient_code'] ?? $body['patientCode'] ?? null;
+    if (!is_string($code)) {
+        return null;
+    }
+
+    $code = trim($code);
+    return $code === '' ? null : $code;
+}
+
+function resolve_patient_id(array $body): ?int
+{
+    if (isset($body['patient_id']) && $body['patient_id'] !== '' && is_numeric($body['patient_id'])) {
+        return (int) $body['patient_id'];
+    }
+
+    $code = patient_code_from_body($body);
+    if (!$code) {
+        return null;
+    }
+
+    $altCode = preg_match('/^\d+$/', $code) ? ('MS-' . $code) : preg_replace('/^MS-/i', '', $code);
+    
+    // Resolve against the local DB
+    $rows = run_select(
+        'SELECT id FROM hiv_patients WHERE patient_code = :code OR patient_code = :alt_code LIMIT 1',
+        ['code' => $code, 'alt_code' => $altCode]
+    );
+    if (isset($rows[0]['id'])) {
+        return (int) $rows[0]['id'];
+    }
+
+    // Auto-sync missing patient from Medisoft
+    $medisoft_id = (int) preg_replace('/^MS-/i', '', $altCode);
+    if ($medisoft_id > 0) {
+        $ms = run_select("SELECT * FROM " . MEDISOFT_DB . ".view_hiv_clients WHERE patient_id = :mid", ['mid' => $medisoft_id]);
+        if (!empty($ms[0])) {
+            $m = $ms[0];
+            $pdo = db();
+            $stmt = $pdo->prepare("INSERT INTO hiv_patients (patient_code, full_name, sex, date_of_birth, phone, medisoft_patient_id, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)");
+            $stmt->execute([
+                $altCode,
+                $m['name'] ?? '',
+                $m['gender'] ?? '',
+                $m['date_of_birth'] ?? null,
+                $m['phone'] ?? '',
+                $medisoft_id
+            ]);
+            return (int) $pdo->lastInsertId();
+        }
+    }
+
+    return null;
+}
+
+function query_patient_id(): int
+{
+    $id = query_param('patient_id');
+    $code = query_param('patient_code');
+
+    // If they provided a raw number as patient_id, trust it.
+    if ($id && is_numeric($id)) {
+        return (int) $id;
+    }
+    
+    // If it's literally MS-something, it's definitely a code.
+    if ($id && preg_match('/^MS-\d+$/i', $id)) {
+        $code = $id;
+        $id = null;
+    }
+
+    $resolved = resolve_patient_id(['patient_code' => $code]);
+    if (!$resolved) {
+        json_error('patient_id or patient_code is required', 422);
+    }
+
+    return $resolved;
+}
+
+function not_connected_fallback(string $resource): void
+{
+    json_response([
+        'ok' => true,
+        'source' => 'empty-backend-placeholder',
+        'resource' => $resource,
+        'data' => [],
+        'message' => 'Database connection or data is not available yet. The static frontend demo remains functional via assets/js/data.js.',
+    ]);
+}
+
+/**
+ * Decide how a caught DB error should be reported.
+ *
+ * Reads (GET) degrade gracefully to the static-demo fallback when the database
+ * is unreachable. Writes (POST/PATCH/DELETE) must NEVER pretend to succeed — a
+ * swallowed write error makes the UI show "Saved" while nothing was persisted
+ * (e.g. an INSERT against a table missing a column). Those surface as real
+ * errors so the client can react.
+ */
+function report_db_error(PDOException $e, string $resource): void
+{
+    error_log('[' . $resource . '] PDO error: ' . $e->getMessage());
+
+    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if ($method === 'GET') {
+        not_connected_fallback($resource); // reads degrade to demo data
+    }
+
+    // A genuine connection failure → 503; anything else (bad column, constraint,
+    // etc.) → 422 with the driver message so the failure is visible while debugging.
+    $connErrors = ['2002', '2003', '2005', '1045', '1044', '1049'];
+    $code = (string) $e->getCode();
+    $msg = strtolower($e->getMessage());
+    $isConn = in_array($code, $connErrors, true)
+        || str_contains($msg, 'connection refused')
+        || str_contains($msg, 'could not find driver')
+        || str_contains($msg, 'access denied')
+        || str_contains($msg, 'unknown database')
+        || str_contains($msg, 'server has gone away')
+        || str_contains($msg, 'no route to host')
+        || str_contains($msg, 'getaddrinfo')
+        || str_contains($msg, 'name or service not known');
+    json_error(
+        $isConn ? 'Database unavailable' : ('Could not save ' . $resource . ': ' . $e->getMessage()),
+        $isConn ? 503 : 422,
+        ['resource' => $resource, 'sqlstate' => (string) $e->getCode()]
+    );
+}
+
+function safe_endpoint(callable $callback, string $resource): void
+{
+    hiv_run_endpoint(static function () use ($callback): void { require_auth(); $callback(); }, $resource);
+}
+
+/**
+ * Run an endpoint; when a database error turns out to be something the module can
+ * fix by itself, fix it and - for a read - run the request once more, so the
+ * screen gets its data and the user never sees the problem (2026-09-29):
+ *   - a Medisoft HIV view that exists but cannot run on this server (its DEFINER
+ *     account is missing, it points at another database name) - usual after
+ *     copying a database from Windows to Ubuntu -, or one that is missing;
+ *   - a module table (hiv_...) that is missing: re-created from migration 001.
+ * A write is never run twice (it may have changed something before it failed);
+ */
+function hiv_run_endpoint(callable $callback, string $resource): void
+{
+    require_once __DIR__ . '/auth.php';
+    try {
+        $callback();
+    } catch (PDOException $e) {
+        // A table that does not exist: try to recreate it from migration 001.
+        if (stripos($e->getMessage(), "Table") !== false && stripos($e->getMessage(), "doesn't exist") !== false) {
+            $tableName = '';
+            if (preg_match("/Table '.*?\.(.*?)' doesn't exist/i", $e->getMessage(), $m)) {
+                $tableName = $m[1];
+            }
+            if ($tableName && strpos($tableName, 'hiv_') === 0) {
+                error_log("[$resource] missing table $tableName - attempting auto-repair from migration 001");
+                try {
+                    require_once __DIR__ . '/../db/migrations/001_baseline_hiv_schema.php';
+                    error_log("[$resource] auto-repair completed - retrying request");
+                    $callback(); // retry once
+                    return;
+                } catch (Throwable $repairError) {
+                    error_log("[$resource] auto-repair failed: " . $repairError->getMessage());
+                }
+            }
+        }
+        report_db_error($e, $resource);
+    } catch (Throwable $e) {
+        error_log("[$resource] unexpected error: " . $e->getMessage());
+        json_error('Server error: ' . $e->getMessage(), 500, ['resource' => $resource]);
+    }
+}

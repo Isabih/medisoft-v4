@@ -1,0 +1,876 @@
+/* =============================================================================
+   components.css — Reusable building blocks
+   -----------------------------------------------------------------------------
+   Disease tabs, stats grid, worklist panel, table, pagination, right rail,
+   and the shared form/control styles used across multiple pages.
+   ----------------------------------------------------------------------------- */
+
+  /* ===== Disease tabs ===== */
+  .disease-tabs { display: flex; gap: 6px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px; width: fit-content; }
+  .disease-tab {
+    padding: 8px 14px; border-radius: 7px; cursor: pointer; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 8px; color: var(--muted);
+    font-size: 13px;
+  }
+  .disease-tab .count { background: var(--gray-bg); padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .disease-tab.active { background: var(--primary); color: white; }
+  .disease-tab.active .count { background: rgba(255,255,255,0.25); color: white; }
+
+  /* ===== Care modal: visit-date badge =====
+     Sits beside the patient name on the dark modal header. Neutral white for
+     today, amber when the worklist is parked on another day. */
+  .pat-name-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .care-visit-date {
+    display:inline-block; padding:2px 10px; border-radius:11px;
+    font-size:11px; font-weight:700; letter-spacing:.2px; white-space:nowrap;
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.38); color:#fff;
+  }
+  .care-visit-date.care-visit-date-other {
+    background:#fbbf24; border-color:#f59e0b; color:#3f2d05;
+  }
+  .care-visit-date[hidden] { display:none; }
+
+  /* ===== Patients page: last-visit period picker =====
+     Sits directly right of the search box. Turns amber while a period is set so
+     it is obvious the list below is a subset, not the whole register. */
+  .pt-range { display:inline-flex; align-items:center; gap:6px; padding:4px 6px 4px 9px;
+    border:1.5px solid var(--border,#dbe3ec); background:var(--surface,#fff); border-radius:9px; }
+  /* The label is a calendar icon: the native title tooltip ("Last visit
+     period") carries the meaning, and .pt-range-sr keeps it for screen readers. */
+  .pt-range .pt-range-icon { display:inline-flex; align-items:center; color:var(--muted,#64748b); }
+  .pt-range .pt-range-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  .pt-range .pt-range-sep { font-size:12px; color:var(--muted,#64748b); }
+  .pt-range input[type="date"] { border:1px solid var(--border,#dbe3ec); background:#fff; color:#0f172a;
+    font-size:12px; font-weight:600; padding:5px 7px; border-radius:6px; outline:none; }
+  .pt-range input[type="date"]:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.16); }
+  .pt-range button { font-size:11px; font-weight:700; padding:5px 9px; border-radius:6px;
+    border:1px solid var(--border,#dbe3ec); background:#fff; color:var(--muted,#64748b); cursor:pointer; }
+  .pt-range button:disabled { opacity:.45; cursor:default; }
+  .pt-range.pt-range-on { border-color:#d97706; background:#fff7ed; }
+  .pt-range.pt-range-on .pt-range-icon { color:#b45309; }
+  .pt-range.pt-range-on input[type="date"] { border-color:#fdba74; }
+  .pt-range.pt-range-on button { border-color:#d97706; background:#d97706; color:#fff; }
+
+  /* ===== Patients page: colour-coded diagnosis tabs =====
+     Each NCD carries its own colour so the register reads at a glance, and the
+     count badge stays legible whether the tab is active or not. Colours are set
+     per-tab through --dx so one rule set drives every state. */
+  #page-patients .disease-tab {
+    --dx: #475569; --dx-bg: #f1f5f9; --dx-border: #e2e8f0;
+    border: 1px solid var(--dx-border); background: #fff; color: var(--dx); font-weight: 600;
+    transition: background .12s ease, border-color .12s ease;
+  }
+  #page-patients .disease-tab .count {
+    background: var(--dx-bg); color: var(--dx); min-width: 24px; text-align: center;
+    font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  #page-patients .disease-tab:hover { background: var(--dx-bg); border-color: var(--dx); }
+  #page-patients .disease-tab.active { background: var(--dx); border-color: var(--dx); color: #fff; }
+  #page-patients .disease-tab.active .count { background: rgba(255,255,255,.28); color: #fff; }
+  #page-patients .disease-tab[data-dx="all"]    { --dx:#475569; --dx-bg:#f1f5f9; --dx-border:#cbd5e1; }
+  #page-patients .disease-tab[data-dx="htn"]    { --dx:#dc2626; --dx-bg:#fef2f2; --dx-border:#fecaca; }
+  #page-patients .disease-tab[data-dx="dm"]     { --dx:#b45309; --dx-bg:#fffbeb; --dx-border:#fde68a; }
+  #page-patients .disease-tab[data-dx="asthma"] { --dx:#7c3aed; --dx-bg:#f5f3ff; --dx-border:#ddd6fe; }
+  #page-patients .disease-tab[data-dx="hf"]     { --dx:#2563eb; --dx-bg:#eff6ff; --dx-border:#bfdbfe; }
+
+  /* ===== Stats grid ===== */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px;
+    position: relative; overflow: hidden;
+  }
+  .stat .label { color: var(--muted); font-size: 12px; font-weight: 500; }
+  .stat .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  /* Second line on a KPI card: the denominator the value is read against
+     (e.g. results back out of patients with a lab order that day). */
+  .stat .stat-sub { font-size: 11px; color: var(--muted,#64748b); margin-top: 2px; line-height: 1.35; }
+  .stat .delta { font-size: 11px; margin-top: 4px; }
+  .stat .delta.up { color: var(--success); }
+  .stat .delta.down { color: var(--danger); }
+  .stat .icon-pill {
+    position: absolute; top: 12px; right: 12px;
+    width: 32px; height: 32px; border-radius: 8px;
+    display: grid; place-items: center; font-size: 16px;
+  }
+  .stat.s1 .icon-pill { background: var(--info-bg); color: var(--info); }
+  .stat.s1 .value { color: var(--info); }
+  .stat.s2 .icon-pill { background: var(--success-bg); color: var(--success); }
+  .stat.s2 .value { color: var(--success); }
+  .stat.s3 .icon-pill { background: var(--warning-bg); color: var(--warning); }
+  .stat.s3 .value { color: var(--warning); }
+  .stat.s4 .icon-pill { background: #EFE9FE; color: #7C3AED; }
+  .stat.s4 .value { color: #7C3AED; }
+  .stat.s5 .icon-pill { background: var(--info-bg); color: var(--info); }
+  .stat.s5 .value { color: var(--info); }
+  .stat.s6 .icon-pill { background: var(--danger-bg); color: var(--danger); }
+  .stat.s6 .value { color: var(--danger); }
+  .stat.s7 .icon-pill { background: var(--gray-bg); color: var(--muted); }
+  .stat.s7 .value { color: var(--muted); }
+
+  /* ===== Patients page: smarter stat-card fit ===== */
+  #page-patients #patientsStats {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    align-items: stretch;
+  }
+  #page-patients #patientsStats .stat {
+    min-height: 106px;
+    padding: 14px 16px 16px;
+  }
+  #page-patients #patientsStats .stat .value {
+    font-size: 22px;
+    line-height: 1.15;
+  }
+  #page-patients #patientsStats .stat .delta {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.35;
+    max-width: calc(100% - 42px);
+  }
+
+  /* ===== Worklist panel ===== */
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .panel-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .panel-header h2 { font-size: 15px; font-weight: 600; }
+
+  .status-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .status-tab {
+    padding: 6px 12px; border-radius: 16px; cursor: pointer;
+    font-size: 12px; color: var(--muted); border: 1px solid transparent;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .status-tab .pill-count { background: var(--gray-bg); padding: 0 7px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+  .status-tab:hover { background: var(--gray-bg); }
+  .status-tab.active { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary-light); font-weight: 600; }
+  .status-tab.active .pill-count { background: var(--primary); color: white; }
+  .status-tab.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-bg); font-weight: 600; }
+  .status-tab.danger .pill-count { background: var(--danger); color: white; }
+  .status-tab.danger:hover { background: var(--danger-bg); }
+  .status-tab.success { background: var(--success-bg); color: var(--success); border-color: var(--success-bg); font-weight: 600; }
+  .status-tab.success .pill-count { background: var(--success); color: white; }
+  .status-tab.success:hover { background: var(--success-bg); }
+  .status-tab.warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-bg); font-weight: 600; }
+  .status-tab.warning .pill-count { background: var(--warning); color: white; }
+  .status-tab.warning:hover { background: var(--warning-bg); }
+
+  .toolbar { padding: 12px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+  .search {
+    flex: 1; min-width: 220px; max-width: 360px;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--gray-bg); padding: 8px 12px; border-radius: 8px;
+  }
+  .search input { flex: 1; border: none; background: transparent; outline: none; font-size: 13px; }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); cursor: pointer; font-size: 12px; color: var(--text);
+  }
+  .filter-chip:hover { border-color: var(--primary); color: var(--primary); }
+  .filter-wrap { position: relative; display: inline-block; }
+  .dropdown {
+    position: absolute; top: calc(100% + 6px); right: 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+    min-width: 240px; padding: 6px; z-index: 30;
+    display: none;
+  }
+  .dropdown.open { display: block; }
+  .dropdown-header {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--muted); padding: 8px 10px 4px;
+  }
+  .dropdown-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; gap: 10px;
+  }
+  .dropdown-item:hover { background: var(--gray-bg); }
+  .dropdown-item.selected { background: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
+  .dropdown-item .ddot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dropdown-item .ddcount {
+    background: var(--gray-bg); padding: 1px 7px; border-radius: 8px;
+    font-size: 11px; font-weight: 600; color: var(--muted);
+  }
+  .dropdown-item.selected .ddcount { background: var(--primary); color: white; }
+  .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+  /* ===== Table ===== */
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--muted); font-weight: 600;
+    padding: 12px 16px; background: #FAFBFC; border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--primary-light); }
+  .pat { display: flex; align-items: center; gap: 10px; }
+  .pat .ava { width: 32px; height: 32px; border-radius: 50%; background: var(--gray-bg); display: grid; place-items: center; font-weight: 600; color: var(--muted); font-size: 12px; }
+  .pat .info .name { font-weight: 600; }
+  .pat .info .id { font-size: 11px; color: var(--muted); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 600;
+  }
+  .b-waiting { background: var(--warning-bg); color: var(--warning); }
+  .b-arrived { background: var(--info-bg); color: var(--info); }
+  .b-lab { background: #EFE9FE; color: #7C3AED; }
+  .b-results { background: #E0F2FE; color: #0369A1; }
+  .b-done { background: var(--success-bg); color: var(--success); }
+  .b-controlled { background: var(--success-bg); color: var(--success); }
+  .b-uncontrolled { background: var(--danger-bg); color: var(--danger); }
+  .b-missed { background: var(--warning-bg); color: var(--warning); }
+
+  .vital { font-weight: 600; }
+  .vital.high { color: var(--danger); }
+  .vital.ok { color: var(--success); }
+
+  .condition-pill {
+    display: inline-flex;
+    align-items: center;
+    max-width: 160px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #EEF6F3;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .row-actions { display: flex; gap: 6px; }
+  .row-actions button {
+    border: 1px solid var(--border); background: var(--surface);
+    width: 28px; height: 28px; border-radius: 6px; cursor: pointer;
+    display: grid; place-items: center; color: var(--muted);
+  }
+  .row-actions button:hover { color: var(--primary); border-color: var(--primary); }
+  .row-actions .care-btn {
+    width: auto; padding: 0 12px; gap: 6px; display: inline-flex; align-items: center;
+    background: var(--primary); color: white; border-color: var(--primary); font-size: 12px; font-weight: 600;
+  }
+  .row-actions .care-btn:hover { background: var(--primary-dark); border-color: var(--primary-dark); color: white; }
+
+  /* ===== Footer / pagination ===== */
+  .pagination { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .pager { display: flex; gap: 4px; }
+  .pager button { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+  .pager button.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  /* ===== Right rail (mini insights) ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+  .insight {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 12px;
+  }
+  .insight h3 { font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .alert-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 12px; }
+  .alert-row:last-child { border-bottom: none; }
+  .alert-row .ico { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; font-size: 12px; }
+  .alert-row strong { display: block; }
+  .alert-row .meta { color: var(--muted); font-size: 11px; }
+
+  .progress-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .progress-bar { height: 6px; background: var(--gray-bg); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+  .progress-bar .fill { height: 100%; background: var(--primary); border-radius: 4px; }
+
+  @media (max-width: 1180px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    #page-patients #patientsStats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 780px) {
+    #page-patients #patientsStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 520px) {
+    #page-patients #patientsStats { grid-template-columns: 1fr; }
+  }
+
+
+/* =============================================================================
+   ICD-11 search typeahead — used inside the care-modal Diagnosis pane
+   ----------------------------------------------------------------------------- */
+.icd11-search { position: relative; }
+.icd11-search input[type="text"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+}
+.icd11-search input[type="text"]:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-light);
+}
+.icd11-results {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  max-height: 280px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  z-index: 60;
+}
+.icd11-results li {
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.icd11-results li:hover,
+.icd11-results li[aria-selected="true"] {
+  background: var(--primary-light);
+}
+.icd11-results .icd11-code {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-weight: 600;
+  color: var(--primary);
+  min-width: 70px;
+}
+.icd11-results .icd11-title { color: var(--text); }
+.icd11-results .icd11-empty,
+.icd11-results .icd11-error {
+  padding: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  cursor: default;
+}
+.icd11-status {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+  min-height: 14px;
+}
+.icd11-search.has-selection input[type="text"] {
+  background: var(--success-bg);
+  border-color: var(--success);
+}
+
+/* Auto-flagged patients interactive rows + compact nurse modal */
+.auto-flag-row {
+  cursor: pointer;
+  border-radius: 10px;
+  margin: 1px -4px;
+  padding: 8px 4px !important;
+  transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.auto-flag-row:hover,
+.auto-flag-row:focus {
+  background: #F8FAFC;
+  box-shadow: inset 3px 0 0 var(--primary, #2563EB);
+  outline: none;
+  transform: translateX(1px);
+}
+.af-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 56px 16px 20px;
+  background: rgba(15, 23, 42, .38);
+  backdrop-filter: blur(2px);
+}
+.af-modal-overlay.open { display: flex; }
+.af-modal {
+  width: min(1040px, 96vw);
+  max-height: 86vh;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .22);
+  display: flex;
+  flex-direction: column;
+}
+.af-modal-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #EEF2F7;
+}
+.af-modal-header h3 { margin: 0 0 4px; font-size: 18px; color: #111827; }
+.af-modal-header p { margin: 0; font-size: 12px; color: #6B7280; line-height: 1.45; }
+.af-close {
+  border: 1px solid #E5E7EB;
+  background: #fff;
+  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  color: #374151;
+}
+.af-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 18px;
+  border-bottom: 1px solid #F3F4F6;
+}
+#afSearch {
+  min-width: 240px;
+  flex: 1;
+  border: 1px solid #D1D5DB;
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-size: 13px;
+}
+.af-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.af-filter,
+.af-bulk button,
+.af-actions button {
+  border: 1px solid #DDE3EA;
+  background: #fff;
+  color: #374151;
+  border-radius: 999px;
+  padding: 6px 9px;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.af-filter.active { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; font-weight: 700; }
+.af-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 10px 18px;
+  background: #F9FAFB;
+  border-bottom: 1px solid #EEF2F7;
+  font-size: 12px;
+  color: #6B7280;
+}
+.af-bulk button { background: #fff; }
+.af-list { overflow: auto; padding: 0 18px 16px; }
+.af-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.af-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+  text-align: left;
+  padding: 10px 8px;
+  color: #6B7280;
+  border-bottom: 1px solid #E5E7EB;
+  font-weight: 700;
+}
+.af-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #F1F5F9;
+  vertical-align: top;
+  color: #111827;
+}
+.af-table tr:hover td { background: #FAFBFC; }
+.af-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.af-red { background: #FEE2E2; color: #B91C1C; }
+.af-orange { background: #FEF3C7; color: #B45309; }
+.af-blue { background: #DBEAFE; color: #1D4ED8; }
+.af-green { background: #DCFCE7; color: #15803D; }
+.af-actions { display: flex; flex-wrap: wrap; gap: 5px; min-width: 170px; }
+.af-actions button { border-radius: 8px; padding: 5px 7px; }
+.af-empty { text-align: center; color: #6B7280; padding: 24px !important; }
+@media (max-width: 720px) {
+  .af-modal-overlay { padding: 12px; align-items: stretch; }
+  .af-modal { width: 100%; max-height: 94vh; }
+  .af-toolbar { display: block; }
+  #afSearch { width: 100%; min-width: 0; margin-bottom: 8px; }
+  .af-table, .af-table thead, .af-table tbody, .af-table tr, .af-table th, .af-table td { display: block; }
+  .af-table thead { display: none; }
+  .af-table tr { border: 1px solid #E5E7EB; border-radius: 14px; margin: 10px 0; padding: 6px; }
+  .af-table td { border-bottom: none; display: flex; justify-content: space-between; gap: 10px; padding: 7px 8px; }
+  .af-table td::before { content: attr(data-label); color: #6B7280; font-weight: 700; min-width: 110px; }
+  .af-actions { justify-content: flex-end; }
+}
+
+/* Removed per FormFit correction */
+.vitals-trend-summary{display:none!important;height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;}
+.vitals-trend-metric{display:none!important;}
+
+/* =============================================================================
+   Global loading UI (created by AppLoader in api.js)
+   - #appProgressBar: slim animated bar fixed to the top of the viewport,
+     visible while any foreground API request is in flight.
+   - #pageLoadOverlay: translucent overlay with a spinner, shown on page
+     switches until the page's data lands. pointer-events:none so it never
+     blocks clicks.
+   ============================================================================= */
+#appProgressBar {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px;
+  background: transparent; z-index: 12000; pointer-events: none;
+  opacity: 0; transition: opacity .15s ease;
+}
+#appProgressBar.on { opacity: 1; }
+#appProgressBar .app-progress-inner {
+  height: 100%; width: 40%;
+  background: linear-gradient(90deg, var(--primary), var(--accent, #F39200), var(--primary));
+  border-radius: 0 2px 2px 0;
+  animation: appProgressSlide 1.1s ease-in-out infinite;
+}
+@keyframes appProgressSlide {
+  0%   { margin-left: -40%; width: 40%; }
+  50%  { margin-left: 30%;  width: 50%; }
+  100% { margin-left: 100%; width: 40%; }
+}
+
+#pageLoadOverlay {
+  position: fixed; inset: 0; z-index: 11500;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: rgba(245, 247, 250, .55);
+  backdrop-filter: blur(1px);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .18s ease, visibility .18s ease;
+}
+#pageLoadOverlay.on { opacity: 1; visibility: visible; }
+#pageLoadOverlay .page-load-spinner {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 4px solid rgba(44, 123, 229, .18);
+  border-top-color: var(--primary);
+  animation: pageLoadSpin .8s linear infinite;
+}
+#pageLoadOverlay .page-load-text {
+  font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  color: var(--muted, #64748b); text-transform: uppercase;
+}
+@keyframes pageLoadSpin { to { transform: rotate(360deg); } }
+
+/* =============================================================================
+   Care modal — consultation tabs locked until today's vitals are recorded
+   (toggled by applyCareTabsGate() in modals.js; clicks blocked in tabs.js).
+   ============================================================================= */
+.care-tab.is-locked {
+  opacity: .45;
+  cursor: not-allowed;
+  pointer-events: auto;         /* keep the tooltip; the click is blocked in JS */
+  position: relative;
+}
+.care-tab.is-locked:hover { background: transparent; color: inherit; }
+.care-tab.is-locked .num {
+  background: #e2e8f0 !important;
+  color: #94a3b8 !important;
+  border-color: #e2e8f0 !important;
+}
+.care-tab.is-locked::after {
+  content: '🔒';
+  font-size: 9px;
+  margin-left: 5px;
+  opacity: .75;
+}
+
+/* Gated consultation panes: block all interaction while vitals are missing.
+   `inert` does this natively; these rules cover browsers without it and make
+   the state visible if a pane is ever revealed by other code. */
+#careModal .tab-pane.is-gated,
+#careModal .tab-pane[inert] {
+  pointer-events: none;
+  user-select: none;
+  opacity: .55;
+}
+
+/* ---------------------------------------------------------------------------
+   Posologie assist (medication tab)
+   Posologie is required before a prescription reaches the pharmacy, so it is
+   suggested from the frequency and offered as one-tap chips rather than left
+   as an empty free-text box.
+   ------------------------------------------------------------------------- */
+.posologie-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.posologie-chips .pos-chip {
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.posologie-chips .pos-chip:hover {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+  color: #3730a3;
+}
+.posologie-chips .pos-chip.active {
+  background: #4f46e5;
+  border-color: #4f46e5;
+  color: #fff;
+  font-weight: 600;
+}
+.posologie-chips .pos-chip:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 1px;
+}
+#medInstruction.is-missing {
+  border-color: #ef4444;
+  background: #fff1f2;
+}
+.field-required {
+  color: #dc2626;
+  font-weight: 700;
+}
+.med-field-instruction .field-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------------------
+   Patients register — per-row actions
+   Clicking a row opens Care directly, so the row-level record actions live in
+   their own cell. "Mark deceased" is deliberately quieter than the primary
+   action and is not rendered at all for an already-deceased patient.
+   ------------------------------------------------------------------------- */
+#patientsBody td.pt-row-actions {
+  white-space: nowrap;
+}
+#patientsBody td.pt-row-actions .btn {
+  vertical-align: middle;
+}
+#patientsBody td.pt-row-actions .pt-deceased-btn {
+  margin-left: 6px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--danger);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  opacity: .72;
+  transition: opacity .12s ease, background .12s ease, border-color .12s ease;
+}
+#patientsBody tr:hover td.pt-row-actions .pt-deceased-btn { opacity: 1; }
+#patientsBody td.pt-row-actions .pt-deceased-btn:hover {
+  background: #fef2f2;
+  border-color: var(--danger);
+}
+@media (max-width: 1100px) {
+  #patientsBody td.pt-row-actions { white-space: normal; }
+  #patientsBody td.pt-row-actions .pt-deceased-btn { margin: 4px 0 0; display: inline-block; }
+}
+
+/* ---------------------------------------------------------------------------
+   Medication tab — current-regimen strip + previous-prescriptions modal
+   The regimen the patient came in on is safety context while prescribing, so
+   it stays on screen as one line; the full list and re-ordering live in the
+   modal behind the button.
+   ------------------------------------------------------------------------- */
+#pane-c-medication .previous-prescription-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(203, 213, 225, .85);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+#pane-c-medication .prev-rx-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+#pane-c-medication .prev-rx-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #64748b;
+  white-space: nowrap;
+}
+#pane-c-medication .prev-rx-meds {
+  font-size: 11.6px;
+  font-weight: 600;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+#pane-c-medication .prev-rx-meds.is-empty {
+  font-weight: 500;
+  font-style: italic;
+  color: #94a3b8;
+}
+#pane-c-medication .prev-rx-open-btn {
+  flex: 0 0 auto;
+  font-size: 11px;
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+}
+#pane-c-medication .prev-rx-open-btn:hover:not(:disabled) { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
+#pane-c-medication .prev-rx-open-btn:disabled { opacity: .5; cursor: default; }
+
+#prevRxModal .modal-footer { justify-content: space-between; align-items: center; }
+#prevRxModal .prev-rx-foot-note { font-size: 11.5px; color: #166534; }
+#prevRxModal .prev-rx-foot-note.is-override { color: #b45309; font-weight: 600; }
+#prevRxModal .current-med-list { max-height: 56vh; overflow-y: auto; }
+
+/* A re-order the clinician pushed through against the protocol is marked on the
+   plan itself, so a reviewer sees it without having seen the prompt. */
+#pane-c-medication .protocol-override-row { border-color: #fcd34d !important; background: #fffbeb; }
+#pane-c-medication .med-source-badge.off-protocol {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font-weight: 700;
+}
+
+/* =============================================================================
+   Icons
+   -----------------------------------------------------------------------------
+   One set, defined in assets/js/icons.js. Static markup inlines the same SVGs
+   directly so close buttons and carets still render if that script fails; the
+   helper is what JS-rendered markup draws from.
+
+   Every icon is stroked with `currentColor`, so it takes the colour of the
+   button, chip or cell it sits in and needs no per-context rule.
+   ----------------------------------------------------------------------------- */
+
+  .h-icon { width: 16px; height: 16px; flex: 0 0 auto; display: block; }
+
+  /* .btn and .filter-chip are already inline-flex with a gap, so an icon just
+     drops in. Slightly smaller than the label's cap height reads better. */
+  .btn .h-icon { width: 15px; height: 15px; }
+  .filter-chip .h-icon { width: 14px; height: 14px; opacity: 0.65; }
+  .filter-chip:hover .h-icon { opacity: 1; }
+
+  th .h-icon { display: inline-block; vertical-align: -2px; margin-left: 4px; opacity: 0.5; }
+
+  /* Icon-only affordances: close, remove, step. */
+  .icon-btn {
+    display: inline-grid; place-items: center;
+    width: 30px; height: 30px; padding: 0;
+    border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted);
+    cursor: pointer; line-height: 1;
+  }
+  .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+  .icon-btn.ghost { border-color: transparent; background: transparent; }
+  .icon-btn.ghost:hover { background: var(--gray-bg); color: var(--primary); }
+
+  .cal-arrow { display: inline-grid; place-items: center; }
+  .cal-arrow .h-icon { width: 18px; height: 18px; }
+
+  .next-lab-remove {
+    display: inline-grid; place-items: center;
+    width: 20px; height: 20px; padding: 0; line-height: 1;
+    border: none; background: transparent; color: var(--muted);
+    cursor: pointer; border-radius: 4px;
+  }
+  .next-lab-remove:hover { color: var(--danger); background: var(--danger-bg); }
+
+  /* Empty states: the icon carries the "nothing here" signal, the sentence
+     explains why. Muted so it never competes with real content. */
+  .empty-state-small {
+    display: flex; align-items: center; gap: 7px;
+  }
+  .empty-state-small .h-icon { color: #9AA4B2; }
+
+  .stock-empty { text-align: center; color: var(--muted); }
+  .stock-empty .h-icon { width: 30px; height: 30px; color: #9AA4B2; margin: 0 auto 8px; }
+
+  .empty-state-icon { color: #9AA4B2; margin: 0 auto 8px; }
+
+  /* An empty table: the icon carries the "nothing here" signal. Wrapped in its
+     own element so centring does not depend on each table's <td> attributes,
+     which vary across the pages. */
+  .table-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 22px 12px; color: var(--muted); text-align: center;
+  }
+  .table-empty .h-icon { width: 28px; height: 28px; color: #9AA4B2; }
+
+  /* Visible name on each date-range filter, so "Last visit" and "Registered"
+     are tellable apart at a glance (the icon was retired; a title tooltip
+     alone cannot distinguish two identical-looking ranges side by side). */
+  .pt-range .pt-range-label { font-size: 11px; font-weight: 700; color: var(--muted, #64748b); white-space: nowrap; }
+
+  /* ===== New lab result toast =====
+     Bottom-right, clear of the queue. Green so it reads as an arrival rather
+     than an alert, with a bar draining over the minute it stays up so the
+     countdown is visible instead of it vanishing unexplained. */
+  .lab-toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 4000;
+    display: none; align-items: flex-start; gap: 10px;
+    min-width: 260px; max-width: 380px; padding: 12px 14px 14px;
+    background: #fff; border: 1px solid #a7f3d0; border-left: 4px solid #059669;
+    border-radius: 10px; box-shadow: 0 10px 30px rgba(15,23,42,.16);
+    overflow: hidden;
+  }
+  .lab-toast.show { display: flex; animation: labToastIn .18s ease-out; }
+  @keyframes labToastIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+  .lab-toast .lab-toast-dot { width:9px; height:9px; margin-top:5px; border-radius:50%;
+    background:#059669; flex-shrink:0; }
+  .lab-toast .lab-toast-body { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+  .lab-toast .lab-toast-body b { font-size:13px; color:#065f46; }
+  .lab-toast .lab-toast-body span { font-size:12px; color:var(--muted,#64748b);
+    overflow:hidden; text-overflow:ellipsis; }
+  .lab-toast .lab-toast-close { background:none; border:none; cursor:pointer;
+    font-size:17px; line-height:1; color:var(--muted,#94a3b8); padding:0 2px; flex-shrink:0; }
+  .lab-toast .lab-toast-close:hover { color:#0f172a; }
+  .lab-toast .lab-toast-bar { position:absolute; left:0; bottom:0; height:3px;
+    width:100%; background:#059669; transform-origin:left center; }
+  .lab-toast.show .lab-toast-bar { animation: labToastDrain 60s linear forwards; }
+  @keyframes labToastDrain { from { transform:scaleX(1); } to { transform:scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .lab-toast.show, .lab-toast.show .lab-toast-bar { animation: none; }
+  }
+
+/* =============================================================================
+   Reports page: loading state while the month or dates change (reports.js setReportLoading)
+   ============================================================================= */
+.report-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.report-status.is-loading { color: var(--primary); font-weight: 600; }
+.report-status.is-error { color: var(--danger, #dc2626); font-weight: 600; }
+.report-status-spin { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 14px; border: 2px solid rgba(44, 123, 229, .2); border-top-color: var(--primary); animation: pageLoadSpin .8s linear infinite; }
+.report-status-spin[hidden] { display: none; }
+#page-reports.report-loading .kpi-grid,
+#page-reports.report-loading table { opacity: .45; transition: opacity .15s ease; pointer-events: none; }
+#page-reports [data-action="export-report-pdf"]:disabled,
+#page-reports [data-action="submit-hmis"]:disabled { opacity: .55; cursor: progress; }

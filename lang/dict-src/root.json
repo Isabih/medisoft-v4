@@ -1,0 +1,5732 @@
+[
+[
+"Applications",
+"Applications",
+"Porogaramu"
+],
+[
+"Clinical Services",
+"Services cliniques",
+"Serivisi z'ubuvuzi"
+],
+[
+"Medisoft · Clinical Services",
+"Medisoft · Services cliniques",
+"Medisoft · Serivisi z'ubuvuzi"
+],
+[
+"Your profile is missing: {0}",
+"Il manque à votre profil : {0}",
+"Umwirondoro wawe ntuzuye: {0}"
+],
+[
+"Email",
+"E-mail",
+"Imeri"
+],
+[
+"License number",
+"Numéro de licence",
+"Nomero y'uruhushya"
+],
+[
+"Qualification",
+"Qualification",
+"Impamyabushobozi"
+],
+[
+"stock not checked",
+"stock non vérifié",
+"sitoki ntiyagenzuwe"
+],
+[
+"The stock list could not be read, so nothing is shown. Do not take this as “nothing is low”.",
+"La liste du stock n'a pas pu être lue, donc rien n'est affiché. Ne pas en conclure que « rien n'est bas ».",
+"Urutonde rwa sitoki ntirwashoboye gusomwa, ni yo mpamvu nta kigaragara. Ntibivuze ko «nta cyashize»."
+],
+[
+"product at 3 or fewer",
+"produit à 3 unités ou moins",
+"igicuruzwa gisigaye 3 cyangwa munsi"
+],
+[
+"products at 3 or fewer",
+"produits à 3 unités ou moins",
+"ibicuruzwa bisigaye 3 cyangwa munsi"
+],
+[
+"Nothing is low on stock right now.",
+"Aucun article n'est en rupture pour le moment.",
+"Nta kintu cyashize muri sitoki ubu."
+],
+[
+"and {0} more →",
+"et {0} autres →",
+"n'ibindi {0} →"
+],
+[
+"applications available to you",
+"applications disponibles pour vous",
+"porogaramu ziboneka kuri wowe"
+],
+[
+"What you can open depends on your role.",
+"Ce que vous pouvez ouvrir dépend de votre rôle.",
+"Ibyo ushobora gufungura biterwa n'inshingano yawe."
+],
+[
+"No application matches that.",
+"Aucune application ne correspond.",
+"Nta porogaramu ihuye n'icyo ushaka."
+],
+[
+"My Account",
+"Mon compte",
+"Konti yanjye"
+],
+[
+"Click to view your account",
+"Cliquez pour voir votre compte",
+"Kanda urebe konti yawe"
+],
+[
+"Profile, password and security questions.",
+"Profil, mot de passe et questions de sécurité.",
+"Umwirondoro, ijambobanga n'ibibazo by'umutekano."
+],
+[
+"Loading your account…",
+"Chargement de votre compte…",
+"Konti yawe irimo gutegurwa…"
+],
+[
+"Reception",
+"Réception",
+"Kwakira abarwayi"
+],
+[
+"All applications",
+"Toutes les applications",
+"Porogaramu zose"
+],
+[
+"Find an application",
+"Trouver une application",
+"Shaka porogaramu"
+],
+[
+"Find a service",
+"Trouver un service",
+"Shaka serivisi"
+],
+[
+"Opens by direct link — no queue count here",
+"S'ouvre par lien direct — pas de compteur de file ici",
+"Ifungurwa unyuze ku murongo — nta mubare w'abategereje hano"
+],
+[
+"waiting now",
+"en attente maintenant",
+"bategereje ubu"
+],
+[
+"waiting now across {0} services",
+"en attente maintenant dans {0} services",
+"bategereje ubu muri serivisi {0}"
+],
+[
+"waiting now across {0} service",
+"en attente maintenant dans {0} service",
+"bategereje ubu muri serivisi {0}"
+],
+[
+"{0} waiting",
+"{0} en attente",
+"{0} bategereje"
+],
+[
+"No one is waiting in any service at the moment.",
+"Personne n'attend dans aucun service pour le moment.",
+"Nta muntu utegereje muri serivisi iyo ari yo yose ubu."
+],
+[
+"No service matches that.",
+"Aucun service ne correspond.",
+"Nta serivisi ihuye n'icyo ushaka."
+],
+[
+"services",
+"services",
+"serivisi"
+],
+[
+"{0} open by direct link — no live queue count.",
+"{0} s'ouvre par lien direct — pas de compteur de file en direct.",
+"{0} ifungurwa unyuze ku murongo — nta mubare w'abategereje ugaragara."
+],
+[
+"Reception and triage lead here",
+"La réception et le triage commencent ici",
+"Kwakira no gutonda umurongo bitangirira hano"
+],
+[
+"Diagnostics, therapy and transfers",
+"Diagnostic, thérapie et transferts",
+"Gusuzuma, kuvura no kohereza"
+],
+[
+"Care and pharmacy",
+"Soins et pharmacie",
+"Ubuvuzi na farumasi"
+],
+[
+"Billing and pricing",
+"Facturation et tarification",
+"Kwishyuza n'ibiciro"
+],
+[
+"Reports and administration",
+"Rapports et administration",
+"Raporo n'ubuyobozi"
+],
+[
+"Pricing",
+"Tarification",
+"Ibiciro"
+],
+[
+"Pharmacy",
+"Pharmacie",
+"Farumasi"
+],
+[
+"Pointage",
+"Pointage",
+"Pointage"
+],
+[
+"Consultation",
+"Consultation",
+"Isuzuma"
+],
+[
+"Cashier",
+"Caisse",
+"Kasi"
+],
+[
+"Invoices",
+"Factures",
+"Fagitire"
+],
+[
+"Data Manager",
+"Gestionnaire de données",
+"Ubuyobozi bw'amakuru"
+],
+[
+"Laboratory",
+"Laboratoire",
+"Laboratwari"
+],
+[
+"Client Directory",
+"Répertoire des clients",
+"Urutonde rw'abakiriya"
+],
+[
+"Verification",
+"Vérification",
+"Igenzura"
+],
+[
+"Users",
+"Utilisateurs",
+"Abakoresha"
+],
+[
+"Medisoft Admin",
+"Administration Medisoft",
+"Ubuyobozi bwa Medisoft"
+],
+[
+"NCD Clinic",
+"Clinique des MNT",
+"Ivuriro ry'indwara zitandura"
+],
+[
+"Distribution",
+"Distribution",
+"Gutanga imiti"
+],
+[
+"Stock",
+"Stock",
+"Sitoki"
+],
+[
+"Medicaments",
+"Médicaments",
+"Imiti"
+],
+[
+"Generate and view system reports",
+"Générer et consulter les rapports du système",
+"Gukora no kureba raporo za sisitemu"
+],
+[
+"Manage pricing and tariffs",
+"Gérer les prix et les tarifs",
+"Gucunga ibiciro"
+],
+[
+"Pharmacy management system",
+"Système de gestion de la pharmacie",
+"Sisitemu yo gucunga farumasi"
+],
+[
+"Time tracking and attendance",
+"Suivi du temps et des présences",
+"Gukurikirana igihe n'ukwitaba"
+],
+[
+"Clinical services and worklists",
+"Services cliniques et listes de travail",
+"Serivisi z'ubuvuzi n'urutonde rw'akazi"
+],
+[
+"Payment and billing management",
+"Gestion des paiements et de la facturation",
+"Gucunga kwishyura na fagitire"
+],
+[
+"Invoice generation and tracking",
+"Génération et suivi des factures",
+"Gukora no gukurikirana fagitire"
+],
+[
+"Data management dashboard",
+"Tableau de bord de gestion des données",
+"Imbonerahamwe yo gucunga amakuru"
+],
+[
+"Lab tests and results",
+"Examens de laboratoire et résultats",
+"Ibizamini bya laboratwari n'ibisubizo"
+],
+[
+"Find any client, see what was billed",
+"Trouver un client et voir ce qui a été facturé",
+"Shaka umukiriya ukureba ibyo yishyuriwe"
+],
+[
+"System verification tools",
+"Outils de vérification du système",
+"Ibikoresho byo kugenzura sisitemu"
+],
+[
+"User management system",
+"Système de gestion des utilisateurs",
+"Sisitemu yo gucunga abakoresha"
+],
+[
+"Inventory and consumables",
+"Inventaire et consommables",
+"Ibarura n'ibikoresho bikoreshwa"
+],
+[
+"System administration",
+"Administration du système",
+"Ubuyobozi bwa sisitemu"
+],
+[
+"Healthcare management tool",
+"Outil de gestion des soins de santé",
+"Igikoresho cyo gucunga ubuvuzi"
+],
+[
+"Dispense medicines to patients",
+"Dispenser les médicaments aux patients",
+"Guha abarwayi imiti"
+],
+[
+"The store and consumables",
+"Le magasin et les consommables",
+"Ububiko n'ibikoresho bikoreshwa"
+],
+[
+"OPD Adults",
+"CE adultes",
+"OPD Abakuru"
+],
+[
+"Ophthalmology",
+"Ophtalmologie",
+"Ubuvuzi bw'amaso"
+],
+[
+"CPN",
+"CPN",
+"CPN"
+],
+[
+"Maternity",
+"Maternité",
+"Kubyaza"
+],
+[
+"PCIME Kids",
+"PCIME enfants",
+"PCIME Abana"
+],
+[
+"ARV",
+"ARV",
+"ARV"
+],
+[
+"PF",
+"PF",
+"PF"
+],
+[
+"Surgery",
+"Chirurgie",
+"Kubaga"
+],
+[
+"Dentistry",
+"Dentisterie",
+"Ubuvuzi bw'amenyo"
+],
+[
+"NCDs",
+"MNT",
+"Indwara zitandura"
+],
+[
+"Mental Health",
+"Santé mentale",
+"Ubuzima bwo mu mutwe"
+],
+[
+"Emergency",
+"Urgences",
+"Ubutabazi bwihutirwa"
+],
+[
+"Ultra-Sound",
+"Échographie",
+"Ecografi"
+],
+[
+"Physiotherapy",
+"Kinésithérapie",
+"Ubuvuzi bw'imyitozo ngororamubiri"
+],
+[
+"Inter-Transfer",
+"Transfert interne",
+"Kwohereza imbere mu bitaro"
+],
+[
+"Transfers",
+"Transferts",
+"Kohereza"
+],
+[
+"Outpatient services for adults",
+"Services de consultation externe pour adultes",
+"Serivisi z'abarwayi batarwariye mu bitaro ku bantu bakuru"
+],
+[
+"Eye care and vision services",
+"Soins des yeux et de la vue",
+"Serivisi z'ubuvuzi bw'amaso n'ubushobozi bwo kubona"
+],
+[
+"Prenatal care services",
+"Services de soins prénataux",
+"Serivisi zo kwita ku nda mbere yo kubyara"
+],
+[
+"Maternity and delivery care",
+"Maternité et soins d'accouchement",
+"Kubyaza no kwita ku babyeyi"
+],
+[
+"Paediatric care for children",
+"Soins pédiatriques pour les enfants",
+"Ubuvuzi bw'abana"
+],
+[
+"Antiretroviral therapy",
+"Traitement antirétroviral",
+"Imiti igabanya ubukana bwa virusi itera SIDA"
+],
+[
+"Family planning services",
+"Services de planification familiale",
+"Serivisi zo kuboneza urubyaro"
+],
+[
+"FP consultations, worklists and stock",
+"Consultations PF, listes de travail et stock",
+"Isuzuma rya PF, urutonde rw'akazi na sitoki"
+],
+[
+"Surgical procedures",
+"Interventions chirurgicales",
+"Ibikorwa byo kubaga"
+],
+[
+"Dental care services",
+"Services de soins dentaires",
+"Serivisi z'ubuvuzi bw'amenyo"
+],
+[
+"Hypertension & diabetes - HEARTS360",
+"Hypertension et diabète - HEARTS360",
+"Umuvuduko w'amaraso na diyabete - HEARTS360"
+],
+[
+"Mental health services",
+"Services de santé mentale",
+"Serivisi z'ubuzima bwo mu mutwe"
+],
+[
+"Emergency medical care",
+"Soins médicaux d'urgence",
+"Ubuvuzi bwihutirwa"
+],
+[
+"Ultrasound imaging",
+"Imagerie par échographie",
+"Gufata amashusho ya ecografi"
+],
+[
+"Physical therapy services",
+"Services de physiothérapie",
+"Serivisi z'imyitozo ngororamubiri y'ubuvuzi"
+],
+[
+"Internal patient transfers",
+"Transferts internes de patients",
+"Kohereza abarwayi imbere mu bitaro"
+],
+[
+"View and analyse RHIE transfers",
+"Voir et analyser les transferts RHIE",
+"Kureba no gusesengura koherezwa kwa RHIE"
+],
+[
+"Medical service",
+"Service médical",
+"Serivisi y'ubuvuzi"
+],
+[
+"Reports & Analytics",
+"Rapports et analyses",
+"Raporo n'isesengura"
+],
+[
+"Generate reports and export data",
+"Générer des rapports et exporter des données",
+"Gukora raporo no kohereza amakuru"
+],
+[
+"Quick Info",
+"Infos rapides",
+"Amakuru ahinduka vuba"
+],
+[
+"Reports Center",
+"Centre de rapports",
+"Ikigo cya raporo"
+],
+[
+"Data Analytics & Exports",
+"Analyse et exportation de données",
+"Isesengura n'ikoherezwa ry'amakuru"
+],
+[
+"Generate JSON",
+"Générer le JSON",
+"Kora JSON"
+],
+[
+"PDF Downloads",
+"Téléchargements PDF",
+"Gukuramo PDF"
+],
+[
+"Patients Services",
+"Services des patients",
+"Serivisi z'abarwayi"
+],
+[
+"Export data in JSON format",
+"Exporter les données au format JSON",
+"Kohereza amakuru muri JSON"
+],
+[
+"Access patient forms and documents",
+"Accéder aux fiches et documents des patients",
+"Kugera ku mpapuro n'inyandiko z'abarwayi"
+],
+[
+"Download reports as PDF files",
+"Télécharger les rapports en fichiers PDF",
+"Gukuramo raporo nka PDF"
+],
+[
+"View comprehensive system reports",
+"Consulter les rapports détaillés du système",
+"Kureba raporo zirambuye za sisitemu"
+],
+[
+"Patient service utilization data",
+"Données d'utilisation des services par les patients",
+"Amakuru y'imikoreshereze ya serivisi z'abarwayi"
+],
+[
+"Report generation tool",
+"Outil de génération de rapports",
+"Igikoresho cyo gukora raporo"
+],
+[
+"Reports Dashboard",
+"Tableau de bord des rapports",
+"Imbonerahamwe ya raporo"
+],
+[
+"Comprehensive reporting and analytics",
+"Rapports et analyses détaillés",
+"Raporo n'isesengura birambuye"
+],
+[
+"Good Morning {0} !",
+"Bonjour {0} !",
+"Mwaramutse {0} !"
+],
+[
+"Good Afternoon {0} !",
+"Bon après-midi {0} !",
+"Mwiriwe {0} !"
+],
+[
+"Good Evening {0} !",
+"Bonsoir {0} !",
+"Mwiriwe neza {0} !"
+],
+[
+"CBHI Claims",
+"Réclamations CBHI",
+"Gusaba kwishyurirwa muri CBHI"
+],
+[
+"Login Into RMS",
+"Se connecter à RMS",
+"Injira muri RMS"
+],
+[
+"Insurance, Code, Name...",
+"Assurance, code, nom...",
+"Ubwishingizi, kode, izina..."
+],
+[
+"Insurance Code,Name,..",
+"Assurance, code, nom,..",
+"Ubwishingizi, kode, izina,.."
+],
+[
+"Reports & Requisition",
+"Rapports et réquisitions",
+"Raporo n'ibyo gusaba"
+],
+[
+"Pointage de Distrubition",
+"Pointage de distribution",
+"Pointage yo gutanga imiti"
+],
+[
+"Code, Name...",
+"Code, nom...",
+"Kode, izina..."
+],
+[
+"login again please.",
+"veuillez vous reconnecter.",
+"ongera winjire nyamuneka."
+],
+[
+"Medisoft Logo",
+"Logo Medisoft",
+"Ikirango cya Medisoft"
+],
+[
+"Search Patient",
+"Rechercher un patient",
+"Shakisha umurwayi"
+],
+[
+"Search Patients",
+"Rechercher des patients",
+"Shakisha abarwayi"
+],
+[
+"Not Completed",
+"Non terminés",
+"Ntibyuzuye"
+],
+[
+"Lab Results",
+"Résultats de laboratoire",
+"Ibisubizo bya laboratwari"
+],
+[
+"Patients Not Completed",
+"Patients non terminés",
+"Abarwayi batarangije"
+],
+[
+"Patients From Laboratory",
+"Patients venant du laboratoire",
+"Abarwayi baturutse muri laboratwari"
+],
+[
+"Start typing to search...",
+"Commencez à saisir pour rechercher...",
+"Tangira wandike ushakishe..."
+],
+[
+"Search by Beneficiary Name or Client ID...",
+"Rechercher par nom du bénéficiaire ou identifiant du client...",
+"Shakisha ukoresheje izina ry'ugenerwabikorwa cyangwa nomero y'umukiriya..."
+],
+[
+"Search by Name, Code, or NIDA",
+"Rechercher par nom, code ou NIDA",
+"Shakisha ukoresheje izina, kode cyangwa NIDA"
+],
+[
+"Code",
+"Code",
+"Kode"
+],
+[
+"Name",
+"Nom",
+"Izina"
+],
+[
+"Names",
+"Noms",
+"Amazina"
+],
+[
+"NIDA",
+"NIDA",
+"NIDA"
+],
+[
+"Sex",
+"Sexe",
+"Igitsina"
+],
+[
+"Date",
+"Date",
+"Itariki"
+],
+[
+"ID",
+"ID",
+"ID"
+],
+[
+"Loading...",
+"Chargement...",
+"Birimo gutegurwa..."
+],
+[
+"Select",
+"Sélectionner",
+"Hitamo"
+],
+[
+"Ok",
+"OK",
+"Yego"
+],
+[
+"Client Code",
+"Code client",
+"Kode y'umukiriya"
+],
+[
+"Waiting List",
+"Liste d'attente",
+"Urutonde rw'abategereje"
+],
+[
+"{0} Patient(s) not completed",
+"{0} patient(s) non terminé(s)",
+"{0} abarwayi batarangije"
+],
+[
+"{0} Patient(s) got lab results",
+"{0} patient(s) ont reçu des résultats de laboratoire",
+"{0} abarwayi babonye ibisubizo bya laboratwari"
+],
+[
+"Patient(s) not completed",
+"Patient(s) non terminé(s)",
+"Abarwayi batarangije"
+],
+[
+"Patient(s) got lab results",
+"Patient(s) ayant des résultats de laboratoire",
+"Abarwayi babonye ibisubizo bya laboratwari"
+],
+[
+"Exams & Results",
+"Examens et résultats",
+"Ibizamini n'ibisubizo"
+],
+[
+"Waiting Results",
+"Résultats en attente",
+"Ibisubizo bitegerejwe"
+],
+[
+"Waiting Results {0}",
+"Résultats en attente {0}",
+"Ibisubizo bitegerejwe {0}"
+],
+[
+"Negatif",
+"Négatif",
+"Nta bwandu"
+],
+[
+"Positif",
+"Positif",
+"Hari ubwandu"
+],
+[
+"Okee",
+"OK",
+"Byagenze neza"
+],
+[
+"Uncompleted",
+"Non terminé",
+"Ntibyuzuye"
+],
+[
+"Under modification",
+"En cours de modification",
+"Biri guhindurwa"
+],
+[
+"Error: Age must be a valid date string or DateTime object.",
+"Erreur : l'âge doit être une date valide.",
+"Ikosa: imyaka igomba kuba itariki yemewe."
+],
+[
+"Days",
+"Jours",
+"Iminsi"
+],
+[
+"Months",
+"Mois",
+"Amezi"
+],
+[
+"Years",
+"Ans",
+"Imyaka"
+],
+[
+"Logout",
+"Déconnexion",
+"Sohoka"
+],
+[
+"Home",
+"Accueil",
+"Ahabanza"
+],
+[
+".::PHARMACY::.",
+".::PHARMACIE::.",
+".::FARUMASI::."
+],
+[
+".::APPLICATIONS::.",
+".::APPLICATIONS::.",
+".::PORUGARAMU::."
+],
+[
+".::DETAILS::.",
+".::DÉTAILS::.",
+".::AMAKURU ARAMBUYE::."
+],
+[
+".::JOURNAL::.",
+".::JOURNAL::.",
+".::IBITABO BY'IBYAKOZWE::."
+],
+[
+"Could not load the record",
+"Impossible de charger le dossier",
+"Ntibyashobotse gufungura dosiye"
+],
+[
+"No client with ID #{0}",
+"Aucun client avec l'ID n°{0}",
+"Nta mukiriya ufite ID #{0}"
+],
+[
+"Check the number and try again.",
+"Vérifiez le numéro et réessayez.",
+"Suzuma nomero wongere ugerageze."
+],
+[
+"Client record · {0} · #{1} · {2}",
+"Dossier client · {0} · n°{1} · {2}",
+"Dosiye y'umukiriya · {0} · #{1} · {2}"
+],
+[
+"Client record",
+"Dossier client",
+"Dosiye y'umukiriya"
+],
+[
+"Printed by {0} · {1}",
+"Imprimé par {0} · {1}",
+"Byacapwe na {0} · {1}"
+],
+[
+"Insurance no.",
+"N° d'assurance",
+"Nomero y'ubwishingizi"
+],
+[
+"Total billed",
+"Total facturé",
+"Igiteranyo cyishyuzwe"
+],
+[
+"RWF",
+"RWF",
+"RWF"
+],
+[
+"Items",
+"Articles",
+"Ibintu"
+],
+[
+"Last activity",
+"Dernière activité",
+"Igikorwa giheruka"
+],
+[
+"Patient profile",
+"Profil du patient",
+"Umwirondoro w'umurwayi"
+],
+[
+"Print list",
+"Imprimer la liste",
+"Priyinta urutonde"
+],
+[
+"Print patient fiche",
+"Imprimer la fiche du patient",
+"Priyinta fishi y'umurwayi"
+],
+[
+"Consumption history",
+"Historique de consommation",
+"Amateka y'ibyakoreshejwe"
+],
+[
+"Nothing billed yet",
+"Rien n'a encore été facturé",
+"Nta kintu cyishyuzwa"
+],
+[
+"This client has no medicines, consumables or acts recorded.",
+"Aucun médicament, consommable ni acte n'est enregistré pour ce client.",
+"Uyu mukiriya nta miti, ibikoresho cyangwa serivisi byanditswe."
+],
+[
+"{0} items",
+"{0} articles",
+"ibintu {0}"
+],
+[
+"{0} item",
+"{0} article",
+"ikintu {0}"
+],
+[
+"Expand all",
+"Tout développer",
+"Fungura byose"
+],
+[
+"All",
+"Tous",
+"Byose"
+],
+[
+"Item",
+"Article",
+"Ikintu"
+],
+[
+"Category",
+"Catégorie",
+"Icyiciro"
+],
+[
+"Entered",
+"Saisi le",
+"Byanditswe"
+],
+[
+"User",
+"Utilisateur",
+"Ukoresha"
+],
+[
+"No item matches this filter.",
+"Aucun article ne correspond à ce filtre.",
+"Nta kintu gihuye n'iyi nzira yo gushungura."
+],
+[
+"Records",
+"Dossiers",
+"Dosiye"
+],
+[
+"· Records",
+"· Dossiers",
+"· Dosiye"
+],
+[
+"Every registered client. Search, filter by insurance, open a card to see what was billed.",
+"Tous les clients enregistrés. Recherchez, filtrez par assurance, ouvrez une fiche pour voir ce qui a été facturé.",
+"Abakiriya bose biyandikishije. Shakisha, ushungure ukurikije ubwishingizi, ufungure ikarita urebe ibyishyuzwe."
+],
+[
+"Per page",
+"Par page",
+"Kuri buri paji"
+],
+[
+"Esc to close",
+"Échap pour fermer",
+"Kanda Esc ufunge"
+],
+[
+"Open record",
+"Ouvrir le dossier",
+"Fungura dosiye"
+],
+[
+"Edit profile",
+"Modifier le profil",
+"Hindura umwirondoro"
+],
+[
+"No changes yet",
+"Aucune modification",
+"Nta mpinduka ziragaragara"
+],
+[
+"Ctrl+S to save",
+"Ctrl+S pour enregistrer",
+"Kanda Ctrl+S ubike"
+],
+[
+"Cancel",
+"Annuler",
+"Hagarika"
+],
+[
+"Save changes",
+"Enregistrer les modifications",
+"Bika impinduka"
+],
+[
+"Filter by item or user",
+"Filtrer par article ou utilisateur",
+"Shungura ukurikije ikintu cyangwa ukoresha"
+],
+[
+"Filter items",
+"Filtrer les articles",
+"Shungura ibintu"
+],
+[
+"Clear",
+"Effacer",
+"Siba"
+],
+[
+"Filter by category",
+"Filtrer par catégorie",
+"Shungura ukurikije icyiciro"
+],
+[
+"Toggle menu",
+"Afficher/masquer le menu",
+"Fungura/funga menu"
+],
+[
+"Search name, insurance no., client ID, phone or NID",
+"Rechercher par nom, n° d'assurance, ID client, téléphone ou NID",
+"Shakisha izina, nomero y'ubwishingizi, ID y'umukiriya, telefoni cyangwa NID"
+],
+[
+"Press / to search",
+"Appuyez sur / pour rechercher",
+"Kanda / ushakishe"
+],
+[
+"Filter by insurance",
+"Filtrer par assurance",
+"Shungura ukurikije ubwishingizi"
+],
+[
+"Cards per page",
+"Fiches par page",
+"Amakarita kuri buri paji"
+],
+[
+"Today · {0}",
+"Aujourd'hui · {0}",
+"Uyu munsi · {0}"
+],
+[
+"Yesterday · {0}",
+"Hier · {0}",
+"Ejo hashize · {0}"
+],
+[
+"Medicines",
+"Médicaments",
+"Imiti"
+],
+[
+"Nursing care",
+"Soins infirmiers",
+"Ubuvuzi bw'abaforomo"
+],
+[
+"Hospitalisation",
+"Hospitalisation",
+"Kuba mu bitaro"
+],
+[
+"Ambulance",
+"Ambulance",
+"Imbangukiragutabara"
+],
+[
+"Other",
+"Autre",
+"Ibindi"
+],
+[
+"Cashier Reports · Medisoft",
+"Rapports de caisse · Medisoft",
+"Raporo za kasi · Medisoft"
+],
+[
+"Advanced EMR",
+"Dossier médical électronique avancé",
+"Dosiye y'ubuvuzi ya mudasobwa igezweho"
+],
+[
+"· Cashier reports",
+"· Rapports de caisse",
+"· Raporo za kasi"
+],
+[
+"Cashier reports",
+"Rapports de caisse",
+"Raporo za kasi"
+],
+[
+"Overview",
+"Aperçu",
+"Incamake"
+],
+[
+"Review dashboard",
+"Tableau de bord de contrôle",
+"Imbonerahamwe y'igenzura"
+],
+[
+"Collections, invoices and trends at a glance",
+"Encaissements, factures et tendances en un coup d'œil",
+"Amafaranga yakusanyijwe, fagitire n'icyerekezo ku jisho"
+],
+[
+"Refresh",
+"Actualiser",
+"Vugurura"
+],
+[
+"New tab",
+"Nouvel onglet",
+"Igice gishya"
+],
+[
+"Loading…",
+"Chargement…",
+"Birimo gutegurwa…"
+],
+[
+"Your session has ended",
+"Votre session a expiré",
+"Igihe cyawe cyo gukoresha sisitemu cyarangiye"
+],
+[
+"Sign in again to keep working. Reports you open afterwards will load normally.",
+"Reconnectez-vous pour continuer à travailler. Les rapports ouverts ensuite se chargeront normalement.",
+"Ongera winjire kugira ngo ukomeze akazi. Raporo ufungura nyuma zizaza nk'uko bisanzwe."
+],
+[
+"Sign in",
+"Se connecter",
+"Injira"
+],
+[
+"Sign in again to keep working.",
+"Reconnectez-vous pour continuer à travailler.",
+"Ongera winjire kugira ngo ukomeze akazi."
+],
+[
+"Menu",
+"Menu",
+"Menu"
+],
+[
+"Medisoft home",
+"Accueil Medisoft",
+"Ahabanza ha Medisoft"
+],
+[
+"Kwivuza (opens in a new tab)",
+"Kwivuza (s'ouvre dans un nouvel onglet)",
+"Kwivuza (ifungurwa mu gice gishya)"
+],
+[
+"Sign out",
+"Se déconnecter",
+"Sohoka"
+],
+[
+"Report categories",
+"Catégories de rapports",
+"Ibyiciro bya raporo"
+],
+[
+"Reload this report",
+"Recharger ce rapport",
+"Ongera ufungure iyi raporo"
+],
+[
+"Open this report in a new tab",
+"Ouvrir ce rapport dans un nouvel onglet",
+"Fungura iyi raporo mu gice gishya"
+],
+[
+"Print this report",
+"Imprimer ce rapport",
+"Priyinta iyi raporo"
+],
+[
+"Report",
+"Rapport",
+"Raporo"
+],
+[
+"Paid items",
+"Articles payés",
+"Ibintu byishyuwe"
+],
+[
+"Items paid over the selected period",
+"Articles payés sur la période sélectionnée",
+"Ibintu byishyuwe mu gihe cyatoranyijwe"
+],
+[
+"Irembo",
+"Irembo",
+"Irembo"
+],
+[
+"Invoices settled through Irembo",
+"Factures réglées via Irembo",
+"Fagitire zishyuwe binyuze ku Irembo"
+],
+[
+"Invoices & cash",
+"Factures et espèces",
+"Fagitire n'amafaranga"
+],
+[
+"Invoice finder",
+"Recherche de facture",
+"Gushaka fagitire"
+],
+[
+"Look up an invoice by patient or number",
+"Rechercher une facture par patient ou numéro",
+"Shakisha fagitire ukoresheje umurwayi cyangwa nomero"
+],
+[
+"Souches",
+"Souches",
+"Souches"
+],
+[
+"Receipt stubs issued by cashier",
+"Souches de reçus délivrées par la caisse",
+"Ibitabo by'inyemezabwishyu byatanzwe na kasi"
+],
+[
+"Debts",
+"Dettes",
+"Imyenda"
+],
+[
+"Patients with outstanding balances",
+"Patients avec des soldes impayés",
+"Abarwayi bafite amafaranga basigaje"
+],
+[
+"Audit",
+"Audit",
+"Igenzura"
+],
+[
+"Analysis",
+"Analyse",
+"Isesengura"
+],
+[
+"Items not yet paid on a day — the manquant (loss)",
+"Articles non encore payés sur une journée — le manquant (perte)",
+"Ibintu bitaishyurwa mu munsi — manquant (igihombo)"
+],
+[
+"Deleted items",
+"Articles supprimés",
+"Ibintu byasibwe"
+],
+[
+"Invoice lines removed, with who and when",
+"Lignes de facture supprimées, avec qui et quand",
+"Imirongo ya fagitire yakuweho, hamwe n'uwayikuyeho n'igihe"
+],
+[
+"Received clients",
+"Clients reçus",
+"Abakiriya bakiriwe"
+],
+[
+"Clients received per user",
+"Clients reçus par utilisateur",
+"Abakiriya bakiriwe na buri ukoresha"
+],
+[
+"Pricing · Medisoft",
+"Tarification · Medisoft",
+"Ibiciro · Medisoft"
+],
+[
+"Price lists",
+"Listes de prix",
+"Urutonde rw'ibiciro"
+],
+[
+"Medical acts",
+"Actes médicaux",
+"Serivisi z'ubuvuzi"
+],
+[
+"Admin tools",
+"Outils d'administration",
+"Ibikoresho by'ubuyobozi"
+],
+[
+"Reset medicines",
+"Réinitialiser les médicaments",
+"Subiza imiti uko yari imeze"
+],
+[
+"Reset consumables",
+"Réinitialiser les consommables",
+"Subiza ibikoresho uko byari bimeze"
+],
+[
+"· Global tarification",
+"· Tarification globale",
+"· Ibiciro rusange"
+],
+[
+"Selling = buying + 20%",
+"Vente = achat + 20 %",
+"Igiciro cyo kugurisha = igiciro cyo kugura + 20%"
+],
+[
+"Selling = buying + 20% · you enter the buying price",
+"Vente = achat + 20 % · vous saisissez le prix d'achat",
+"Igiciro cyo kugurisha = igiciro cyo kugura + 20% · wandika igiciro cyo kugura"
+],
+[
+"Insured",
+"Assuré",
+"Ufite ubwishingizi"
+],
+[
+"Not insured",
+"Non assuré",
+"Nta bwishingizi"
+],
+[
+"Today",
+"Aujourd'hui",
+"Uyu munsi"
+],
+[
+"CSV",
+"CSV",
+"CSV"
+],
+[
+"Add",
+"Ajouter",
+"Ongeraho"
+],
+[
+"Click a price to change it, or the small pencil beside a name or Insured to change it ·",
+"Cliquez sur un prix pour le modifier, ou sur le petit crayon à côté d'un nom ou d'Assuré pour le modifier ·",
+"Kanda ku giciro ugihindure, cyangwa ku ikaramu nto iri iruhande rw'izina cyangwa Ufite ubwishingizi ubihindure ·"
+],
+[
+"Enter",
+"Entrée",
+"Enter"
+],
+[
+"save ·",
+"enregistrer ·",
+"bika ·"
+],
+[
+"Esc",
+"Échap",
+"Esc"
+],
+[
+"Reset",
+"Réinitialiser",
+"Subiza uko byari bimeze"
+],
+[
+"Admin only · rewrites the whole price table",
+"Administrateur uniquement · réécrit toute la table des prix",
+"Umuyobozi gusa · yandika bundi bushya imbonerahamwe y'ibiciro"
+],
+[
+"Add medicine",
+"Ajouter un médicament",
+"Ongeraho umuti"
+],
+[
+"Delete this item?",
+"Supprimer cet article ?",
+"Gusiba iki kintu?"
+],
+[
+"Delete",
+"Supprimer",
+"Siba"
+],
+[
+"Search…",
+"Rechercher…",
+"Shakisha…"
+],
+[
+"Search",
+"Rechercher",
+"Shakisha"
+],
+[
+"Clear search",
+"Effacer la recherche",
+"Siba ibyashakishijwe"
+],
+[
+"Filter",
+"Filtrer",
+"Shungura"
+],
+[
+"Added or re-priced today",
+"Ajouté ou re-tarifé aujourd'hui",
+"Byongewe cyangwa igiciro cyahinduwe uyu munsi"
+],
+[
+"Download as CSV (current filters)",
+"Télécharger en CSV (filtres actuels)",
+"Kuramo nka CSV (ibishunguro biriho)"
+],
+[
+"Print (current filters)",
+"Imprimer (filtres actuels)",
+"Priyinta (ibishunguro biriho)"
+],
+[
+"Admin tool",
+"Outil d'administration",
+"Igikoresho cy'ubuyobozi"
+],
+[
+"Buying",
+"Achat",
+"Kugura"
+],
+[
+"Selling",
+"Vente",
+"Kugurisha"
+],
+[
+"Designation",
+"Désignation",
+"Izina ry'ikintu"
+],
+[
+"Buying price",
+"Prix d'achat",
+"Igiciro cyo kugura"
+],
+[
+"Selling price",
+"Prix de vente",
+"Igiciro cyo kugurisha"
+],
+[
+"Last change",
+"Dernière modification",
+"Impinduka ya nyuma"
+],
+[
+"Unit price per item",
+"Prix unitaire par article",
+"Igiciro kuri buri kintu"
+],
+[
+"Non-medical",
+"Non médical",
+"Atari ay'ubuvuzi"
+],
+[
+"Medical",
+"Médical",
+"Ay'ubuvuzi"
+],
+[
+"Type",
+"Type",
+"Ubwoko"
+],
+[
+"One tariff per payer",
+"Un tarif par payeur",
+"Igiciro kimwe kuri buri wishyura"
+],
+[
+"P. Insur.",
+"Ass. privée",
+"Ubw. bwigenga"
+],
+[
+"P. Insurance",
+"Assurance privée",
+"Ubwishingizi bwigenga"
+],
+[
+"Private",
+"Privé",
+"Bwigenga"
+],
+[
+"Could not load {0}",
+"Impossible de charger {0}",
+"Ntibyashobotse gufungura {0}"
+],
+[
+"Check the connection and reload.",
+"Vérifiez la connexion et rechargez.",
+"Suzuma interineti wongere ufungure."
+],
+[
+"Use Add to create the first one.",
+"Utilisez Ajouter pour créer le premier.",
+"Koresha Ongeraho kugira ngo ushyireho icya mbere."
+],
+[
+"Nothing matches",
+"Aucune correspondance",
+"Nta kihuye"
+],
+[
+"Try another spelling, or clear the filters.",
+"Essayez une autre orthographe, ou effacez les filtres.",
+"Gerageza irindi nyandiko, cyangwa usibe ibishunguro."
+],
+[
+"0 items",
+"0 article",
+"nta kintu"
+],
+[
+"All types",
+"Tous les types",
+"Ubwoko bwose"
+],
+[
+"All categories",
+"Toutes les catégories",
+"Ibyiciro byose"
+],
+[
+"Name is required",
+"Le nom est obligatoire",
+"Izina rirakenewe"
+],
+[
+"Type a name, or press Esc to cancel.",
+"Saisissez un nom, ou appuyez sur Échap pour annuler.",
+"Andika izina, cyangwa ukande Esc uhagarike."
+],
+[
+"Check the price",
+"Vérifiez le prix",
+"Suzuma igiciro"
+],
+[
+"Enter 0 or more.",
+"Saisissez 0 ou plus.",
+"Andika 0 cyangwa irenze."
+],
+[
+"Already in the list",
+"Déjà dans la liste",
+"Bimaze kuba ku rutonde"
+],
+[
+"“{0}” exists. Press Enter again to use the name anyway.",
+"« {0} » existe déjà. Appuyez de nouveau sur Entrée pour utiliser ce nom quand même.",
+"«{0}» irahari. Kanda Enter wongere kugira ngo ukoreshe iryo zina ukundi."
+],
+[
+"“{0}” exists. Press Add again to add it anyway.",
+"« {0} » existe déjà. Appuyez de nouveau sur Ajouter pour l'ajouter quand même.",
+"«{0}» irahari. Kanda Ongeraho wongere kugira ngo uyongereho ukundi."
+],
+[
+"Not saved",
+"Non enregistré",
+"Ntibibitswe"
+],
+[
+"{0} — the server refused the change.",
+"{0} — le serveur a refusé la modification.",
+"{0} — seriveri yanze impinduka."
+],
+[
+"The server refused the change. Check the values and try again.",
+"Le serveur a refusé la modification. Vérifiez les valeurs et réessayez.",
+"Seriveri yanze impinduka. Suzuma ibyo wanditse wongere ugerageze."
+],
+[
+"Required",
+"Obligatoire",
+"Birakenewe"
+],
+[
+"Medicine name",
+"Nom du médicament",
+"Izina ry'umuti"
+],
+[
+"Consumable name",
+"Nom du consommable",
+"Izina ry'igikoresho"
+],
+[
+"Non-med.",
+"Non méd.",
+"Atari ubuvuzi"
+],
+[
+"Act name",
+"Nom de l'acte",
+"Izina rya serivisi"
+],
+[
+"Choose…",
+"Choisir…",
+"Hitamo…"
+],
+[
+"Choose a category",
+"Choisissez une catégorie",
+"Hitamo icyiciro"
+],
+[
+"Added",
+"Ajouté",
+"Byongewe"
+],
+[
+"{0} will be removed from the price list. This cannot be undone.",
+"{0} sera retiré de la liste de prix. Cette action est irréversible.",
+"{0} izakurwa ku rutonde rw'ibiciro. Ntibishobora gusubirwamo."
+],
+[
+"Deleted",
+"Supprimé",
+"Byasibwe"
+],
+[
+"Not allowed",
+"Non autorisé",
+"Ntibyemewe"
+],
+[
+"Only admin, accountant or titulaire can delete.",
+"Seuls l'administrateur, le comptable ou le titulaire peuvent supprimer.",
+"Umuyobozi, umucungamari cyangwa titulaire gusa ni bo bashobora gusiba."
+],
+[
+"Not deleted",
+"Non supprimé",
+"Ntibyasibwe"
+],
+[
+"The server refused the request.",
+"Le serveur a refusé la requête.",
+"Seriveri yanze icyifuzo."
+],
+[
+"Price saved",
+"Prix enregistré",
+"Igiciro cyabitswe"
+],
+[
+"Name saved",
+"Nom enregistré",
+"Izina ryabitswe"
+],
+[
+"Insured saved",
+"Assurance enregistrée",
+"Ubwishingizi bwabitswe"
+],
+[
+"Name + price saved",
+"Nom + prix enregistrés",
+"Izina + igiciro byabitswe"
+],
+[
+"User Control — Medisoft",
+"Contrôle des utilisateurs — Medisoft",
+"Ubugenzuzi bw'abakoresha — Medisoft"
+],
+[
+"User Control Panel",
+"Panneau de contrôle des utilisateurs",
+"Imbonerahamwe y'ubugenzuzi bw'abakoresha"
+],
+[
+"Staff & RHIE Profiles",
+"Personnel et profils RHIE",
+"Abakozi n'imyirondoro ya RHIE"
+],
+[
+"Manage nurse/doctor details used on transfers — name, phone, email, license, qualification, gender",
+"Gérer les informations des infirmiers/médecins utilisées pour les transferts — nom, téléphone, e-mail, licence, qualification, sexe",
+"Gucunga amakuru y'abaforomo/abaganga akoreshwa mu kohereza — izina, telefoni, imeri, uruhushya, impamyabushobozi, igitsina"
+],
+[
+"Total Users",
+"Total des utilisateurs",
+"Abakoresha bose"
+],
+[
+"Nurses / Midwives",
+"Infirmiers / Sages-femmes",
+"Abaforomo / Ababyaza"
+],
+[
+"Doctors",
+"Médecins",
+"Abaganga"
+],
+[
+"With License",
+"Avec licence",
+"Bafite uruhushya"
+],
+[
+"With Phone",
+"Avec téléphone",
+"Bafite telefoni"
+],
+[
+"With Email",
+"Avec e-mail",
+"Bafite imeri"
+],
+[
+"New User",
+"Nouvel utilisateur",
+"Ukoresha mushya"
+],
+[
+"Existing Users",
+"Utilisateurs existants",
+"Abakoresha basanzwe"
+],
+[
+"Verification Access",
+"Accès à la vérification",
+"Uburenganzira bwo kugenzura"
+],
+[
+"Full Name *",
+"Nom complet *",
+"Amazina yombi *"
+],
+[
+"Role *",
+"Rôle *",
+"Inshingano *"
+],
+[
+"Director",
+"Directeur",
+"Umuyobozi"
+],
+[
+"Accountant",
+"Comptable",
+"Umucungamari"
+],
+[
+"Caissière",
+"Caissière",
+"Kasiye"
+],
+[
+"Laboratin",
+"Laborantin",
+"Umuhanga muri laboratwari"
+],
+[
+"Pharmacist",
+"Pharmacien",
+"Umufarumasiye"
+],
+[
+"Doctor",
+"Médecin",
+"Muganga"
+],
+[
+"Dentist",
+"Dentiste",
+"Muganga w'amenyo"
+],
+[
+"Midwife",
+"Sage-femme",
+"Umubyaza"
+],
+[
+"Nurse",
+"Infirmier(ère)",
+"Umuforomo"
+],
+[
+"Username *",
+"Nom d'utilisateur *",
+"Izina ry'ukoresha *"
+],
+[
+"Password *",
+"Mot de passe *",
+"Ijambobanga *"
+],
+[
+"Confirm Password *",
+"Confirmer le mot de passe *",
+"Emeza ijambobanga *"
+],
+[
+"Nurse / Staff Phone",
+"Téléphone de l'infirmier / du personnel",
+"Telefoni y'umuforomo / y'umukozi"
+],
+[
+"Male",
+"Masculin",
+"Gabo"
+],
+[
+"Female",
+"Féminin",
+"Gore"
+],
+[
+"Specialty",
+"Spécialité",
+"Ubuhanga bwihariye"
+],
+[
+"Create User",
+"Créer l'utilisateur",
+"Kora ukoresha"
+],
+[
+"Role",
+"Rôle",
+"Inshingano"
+],
+[
+"Username",
+"Nom d'utilisateur",
+"Izina ry'ukoresha"
+],
+[
+"License",
+"Licence",
+"Uruhushya"
+],
+[
+"RHIE",
+"RHIE",
+"RHIE"
+],
+[
+"Loading users...",
+"Chargement des utilisateurs...",
+"Abakoresha barimo gutegurwa..."
+],
+[
+"Edit RHIE Profile —",
+"Modifier le profil RHIE —",
+"Hindura umwirondoro wa RHIE —"
+],
+[
+"Save Profile",
+"Enregistrer le profil",
+"Bika umwirondoro"
+],
+[
+"Search by name, username or role...",
+"Rechercher par nom, nom d'utilisateur ou rôle...",
+"Shakisha ukoresheje izina, izina ry'ukoresha cyangwa inshingano..."
+],
+[
+"Login - Medisoft",
+"Connexion - Medisoft",
+"Kwinjira - Medisoft"
+],
+[
+"Welcome to Medisoft",
+"Bienvenue sur Medisoft",
+"Ikaze kuri Medisoft"
+],
+[
+"Connected to RHIE",
+"Connecté à RHIE",
+"Ihujwe na RHIE"
+],
+[
+"Available RHIE Services:",
+"Services RHIE disponibles :",
+"Serivisi za RHIE ziboneka:"
+],
+[
+"✅ Patient Registration",
+"✅ Enregistrement des patients",
+"✅ Kwandika abarwayi"
+],
+[
+"✅ Medical History Access",
+"✅ Accès à l'historique médical",
+"✅ Kubona amateka y'ubuvuzi"
+],
+[
+"✅ Prescription Tracking",
+"✅ Suivi des ordonnances",
+"✅ Gukurikirana ibyandikiwe imiti"
+],
+[
+"✅ Encounter and Observation Retrieval",
+"✅ Récupération des consultations et observations",
+"✅ Kubona amateka y'ibisuzumwa n'ibyitegererezo"
+],
+[
+"Login to Your Account",
+"Connectez-vous à votre compte",
+"Injira muri konti yawe"
+],
+[
+"Login",
+"Connexion",
+"Injira"
+],
+[
+"Forgot Password?",
+"Mot de passe oublié ?",
+"Wibagiwe ijambobanga?"
+],
+[
+"For support, call",
+"Pour obtenir de l'aide, appelez le",
+"Kugira ngo ubone ubufasha, hamagara"
+],
+[
+"Enter your username",
+"Saisissez votre nom d'utilisateur",
+"Andika izina ry'ukoresha"
+],
+[
+"Enter your password",
+"Saisissez votre mot de passe",
+"Andika ijambobanga ryawe"
+],
+[
+"Ministry of Health Logo",
+"Logo du Ministère de la Santé",
+"Ikirango cya Minisiteri y'Ubuzima"
+],
+[
+"Medisoft is an advanced medical software designed for **efficient patient management, insurance processing, and secure data handling**.",
+"Medisoft est un logiciel médical avancé conçu pour une **gestion efficace des patients, le traitement des assurances et la gestion sécurisée des données**.",
+"Medisoft ni porogaramu igezweho y'ubuvuzi yakozwe kugira ngo ifashe **gucunga abarwayi neza, gukurikirana ubwishingizi no kurinda amakuru**."
+],
+[
+"This system is securely connected to the **Rwanda Health Information Exchange (RHIE)**, enabling seamless **data exchange and patient history retrieval**.",
+"Ce système est connecté de manière sécurisée à l'**Échange d'informations de santé du Rwanda (RHIE)**, ce qui permet un **échange de données et une consultation de l'historique du patient** sans interruption.",
+"Iyi sisitemu ihujwe mu buryo bwizewe na **Rwanda Health Information Exchange (RHIE)**, bigatuma **guhererekanya amakuru no kubona amateka y'umurwayi** bikorwa nta nkomyi."
+],
+[
+"Update Service",
+"Mettre à jour le service",
+"Vugurura serivisi"
+],
+[
+"Service Name",
+"Nom du service",
+"Izina rya serivisi"
+],
+[
+"Modifier",
+"Modifier",
+"Hindura"
+],
+[
+"Date:",
+"Date :",
+"Itariki:"
+],
+[
+"Age:",
+"Âge :",
+"Imyaka:"
+],
+[
+"Sex:",
+"Sexe :",
+"Igitsina:"
+],
+[
+"Code:",
+"Code :",
+"Kode:"
+],
+[
+"Tel:",
+"Tél. :",
+"Tel:"
+],
+[
+"SUIVANT/NEXT",
+"SUIVANT/SUIVANT",
+"KOMEZA/NEXT"
+],
+[
+"Click To Upload Clients Signature",
+"Cliquez pour téléverser la signature du client",
+"Kanda ushyiremo umukono w'umukiriya"
+],
+[
+"Click To Update Clients Signature",
+"Cliquez pour mettre à jour la signature du client",
+"Kanda uvugurure umukono w'umukiriya"
+],
+[
+"NB: NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI MUNTU",
+"NB : SIGNER À LA PLACE D'UNE AUTRE PERSONNE EST UNE INFRACTION PUNIE PAR LA LOI",
+"NB: NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI MUNTU"
+],
+[
+"Beneficiary",
+"Bénéficiaire",
+"Ugenerwabikorwa"
+],
+[
+"Insurance",
+"Assurance",
+"Ubwishingizi"
+],
+[
+"Client's debt: {0}Rwf",
+"Dette du client : {0}Rwf",
+"Umwenda w'umukiriya: {0}Rwf"
+],
+[
+"This client has a debt of {0}Rwf",
+"Ce client a une dette de {0}Rwf",
+"Uyu mukiriya afite umwenda wa {0}Rwf"
+],
+[
+"This Patient has no UPID",
+"Ce patient n'a pas d'UPID",
+"Uyu murwayi nta UPID afite"
+],
+[
+"Update",
+"Mettre à jour",
+"Vugurura"
+],
+[
+"Today's not paid items",
+"Articles non payés aujourd'hui",
+"Ibintu bitishyuwe uyu munsi"
+],
+[
+"First time",
+"Première fois",
+"Ni ubwa mbere"
+],
+[
+"was here Yesterday",
+"était ici hier",
+"yaje ejo hashize"
+],
+[
+"was here Last month",
+"était ici le mois dernier",
+"yaje ukwezi gushize"
+],
+[
+"More than Year",
+"Plus d'un an",
+"Hejuru y'umwaka"
+],
+[
+"was here {0} days ago",
+"était ici il y a {0} jours",
+"yaje hashize iminsi {0}"
+],
+[
+"was here {0} months ago",
+"était ici il y a {0} mois",
+"yaje hashize amezi {0}"
+],
+[
+"was here {0} years, {1} months, and {2} days.",
+"était ici il y a {0} ans, {1} mois et {2} jours.",
+"yaje hashize imyaka {0}, amezi {1} n'iminsi {2}."
+],
+[
+"Client already exist! His id is: {0}",
+"Le client existe déjà ! Son ID est : {0}",
+"Umukiriya asanzwe ahari! ID ye ni: {0}"
+],
+[
+"Client already exist! Her id is: {0}",
+"La cliente existe déjà ! Son ID est : {0}",
+"Umukiriya asanzwe ahari! ID ye ni: {0}"
+],
+[
+"Insurance & UPID generate",
+"Assurance et génération d'UPID",
+"Ubwishingizi no gukora UPID"
+],
+[
+"Add New Patient",
+"Ajouter un nouveau patient",
+"Ongeraho umurwayi mushya"
+],
+[
+"Fetch Existing Patient",
+"Récupérer un patient existant",
+"Shaka umurwayi usanzwe"
+],
+[
+"Fetch",
+"Récupérer",
+"Shaka"
+],
+[
+"National ID & Passport Number",
+"Pièce d'identité nationale et numéro de passeport",
+"Indangamuntu n'inomero ya pasiporo"
+],
+[
+"Fetch from NIDA",
+"Récupérer depuis NIDA",
+"Shaka muri NIDA"
+],
+[
+"Full Name & Health Facility",
+"Nom complet et formation sanitaire",
+"Amazina yombi n'ikigo nderabuzima"
+],
+[
+"Select health facility",
+"Sélectionner la formation sanitaire",
+"Hitamo ikigo nderabuzima"
+],
+[
+"Date of Birth & Gender",
+"Date de naissance et sexe",
+"Itariki y'amavuko n'igitsina"
+],
+[
+"Select gender",
+"Sélectionner le sexe",
+"Hitamo igitsina"
+],
+[
+"Address, City & Village",
+"Adresse, ville et village",
+"Aderesi, umujyi n'umudugudu"
+],
+[
+"Phone Number & Email Address",
+"Numéro de téléphone et adresse e-mail",
+"Nomero ya telefoni n'aderesi ya imeri"
+],
+[
+"Insurances & Family Head NID",
+"Assurances et NID du chef de ménage",
+"Ubwishingizi na NID y'umukuru w'umuryango"
+],
+[
+"Add Patient",
+"Ajouter le patient",
+"Ongeraho umurwayi"
+],
+[
+"Enter National ID",
+"Saisissez la pièce d'identité nationale",
+"Andika indangamuntu"
+],
+[
+"Enter national ID number",
+"Saisissez le numéro de la pièce d'identité nationale",
+"Andika nomero y'indangamuntu"
+],
+[
+"Enter passport number",
+"Saisissez le numéro de passeport",
+"Andika nomero ya pasiporo"
+],
+[
+"Enter full name",
+"Saisissez le nom complet",
+"Andika amazina yombi"
+],
+[
+"Enter address",
+"Saisissez l'adresse",
+"Andika aderesi"
+],
+[
+"Enter city",
+"Saisissez la ville",
+"Andika umujyi"
+],
+[
+"Enter village",
+"Saisissez le village",
+"Andika umudugudu"
+],
+[
+"Enter phone number",
+"Saisissez le numéro de téléphone",
+"Andika nomero ya telefoni"
+],
+[
+"Enter email",
+"Saisissez l'e-mail",
+"Andika imeri"
+],
+[
+"Enter Family Head NID",
+"Saisissez le NID du chef de ménage",
+"Andika NID y'umukuru w'umuryango"
+],
+[
+"Please enter a National ID",
+"Veuillez saisir une pièce d'identité nationale",
+"Nyamuneka andika indangamuntu"
+],
+[
+"Patient not found",
+"Patient introuvable",
+"Umurwayi ntabonetse"
+],
+[
+"Data not found in NIDA",
+"Données introuvables dans NIDA",
+"Amakuru ntabonetse muri NIDA"
+],
+[
+"Dashboard - Home",
+"Tableau de bord - Accueil",
+"Imbonerahamwe - Ahabanza"
+],
+[
+"From",
+"Du",
+"Kuva"
+],
+[
+"To",
+"Au",
+"Kugeza"
+],
+[
+"Data From {0} To {1}",
+"Données du {0} au {1}",
+"Amakuru kuva {0} kugeza {1}"
+],
+[
+"Patients",
+"Patients",
+"Abarwayi"
+],
+[
+"Total Amount Paid",
+"Montant total payé",
+"Igiteranyo cy'amafaranga yishyuwe"
+],
+[
+"Total Amount Expected",
+"Montant total attendu",
+"Igiteranyo cy'amafaranga ategerejwe"
+],
+[
+"Total Remain to Pay",
+"Total restant à payer",
+"Igiteranyo gisigaye kwishyurwa"
+],
+[
+"Todays Report",
+"Rapport du jour",
+"Raporo y'uyu munsi"
+],
+[
+"Frw.",
+"Frw.",
+"Frw."
+],
+[
+"Out of Stock (DISTRBUTION)",
+"Rupture de stock (DISTRIBUTION)",
+"Byashize muri sitoki (GUTANGA)"
+],
+[
+"Out of Stock",
+"Rupture de stock",
+"Byashize muri sitoki"
+],
+[
+"Total Patients",
+"Total des patients",
+"Abarwayi bose"
+],
+[
+"Total Medicine",
+"Total des médicaments",
+"Imiti yose"
+],
+[
+"Total Consummables",
+"Total des consommables",
+"Ibikoresho byose bikoreshwa"
+],
+[
+"Total Exams",
+"Total des examens",
+"Ibizamini byose"
+],
+[
+"Total Act Medical",
+"Total des actes médicaux",
+"Serivisi z'ubuvuzi zose"
+],
+[
+"Expired",
+"Périmés",
+"Byarengeje igihe"
+],
+[
+"Medisoft OPD",
+"Medisoft CE",
+"Medisoft OPD"
+],
+[
+"Patient History (RHIE)",
+"Historique du patient (RHIE)",
+"Amateka y'umurwayi (RHIE)"
+],
+[
+"NCDs Follow Up",
+"Suivi des MNT",
+"Gukurikirana indwara zitandura"
+],
+[
+"Fiche du Patient",
+"Fiche du patient",
+"Fishi y'umurwayi"
+],
+[
+"Dr's Note",
+"Note du médecin",
+"Inyandiko ya muganga"
+],
+[
+"Edit",
+"Modifier",
+"Hindura"
+],
+[
+"Complete",
+"Terminer",
+"Rangiza"
+],
+[
+"Consultation (drugs,acts,diag,..)",
+"Consultation (médicaments, actes, diagnostics,..)",
+"Isuzuma (imiti, serivisi, uburwayi,..)"
+],
+[
+"Doctor Section",
+"Section du médecin",
+"Igice cya muganga"
+],
+[
+"Insurance:",
+"Assurance :",
+"Ubwishingizi:"
+],
+[
+"Prisoner:",
+"Détenu :",
+"Imfungwa:"
+],
+[
+"Disability:",
+"Handicap :",
+"Ubumuga:"
+],
+[
+"Client not found! Please check the patient come from reception.",
+"Client introuvable ! Vérifiez que le patient vient de la réception.",
+"Umukiriya ntabonetse! Suzuma ko umurwayi avuye kwakirwa."
+],
+[
+"No UPID",
+"Pas d'UPID",
+"Nta UPID"
+],
+[
+"Select Patient Please ..!!",
+"Veuillez sélectionner un patient ..!!",
+"Hitamo umurwayi nyamuneka ..!!"
+],
+[
+"Client not found",
+"Client introuvable",
+"Umukiriya ntabonetse"
+],
+[
+"Doctor's Note",
+"Note du médecin",
+"Inyandiko ya muganga"
+],
+[
+"Client ID:",
+"ID client :",
+"ID y'umukiriya:"
+],
+[
+"Doctor:",
+"Médecin :",
+"Muganga:"
+],
+[
+"Note:",
+"Note :",
+"Inyandiko:"
+],
+[
+"Submit",
+"Soumettre",
+"Ohereza"
+],
+[
+"Client's Notes",
+"Notes du client",
+"Inyandiko z'umukiriya"
+],
+[
+"Enter doctor's note here...",
+"Saisissez la note du médecin ici...",
+"Andika hano inyandiko ya muganga..."
+],
+[
+"Choose Client First",
+"Choisissez d'abord un client",
+"Banza uhitemo umukiriya"
+],
+[
+"Note",
+"Note",
+"Inyandiko"
+],
+[
+"No notes found for this client.",
+"Aucune note trouvée pour ce client.",
+"Nta nyandiko zabonetse kuri uyu mukiriya."
+],
+[
+"Chef de Famille",
+"Chef de famille",
+"Umukuru w'umuryango"
+],
+[
+"Date d'admission",
+"Date d'admission",
+"Itariki yakiriweho"
+],
+[
+"Mode d'admission",
+"Mode d'admission",
+"Uko yakiriwe"
+],
+[
+"TA (Pressure/Rate)",
+"TA (pression/fréquence)",
+"TA (umuvuduko/umuvuduko w'umutima)"
+],
+[
+"{0} bpm",
+"{0} bpm",
+"{0} bpm"
+],
+[
+"Creatinine",
+"Créatinine",
+"Kreyatinini"
+],
+[
+"Proteinuries",
+"Protéinuries",
+"Poroteyine mu nkari"
+],
+[
+"HIV status",
+"Statut VIH",
+"Uko ahagaze kuri VIH"
+],
+[
+"Treatment",
+"Traitement",
+"Imiti/ubuvuzi"
+],
+[
+"Date de debut du 1er Treatment",
+"Date de début du 1er traitement",
+"Itariki yatangiriyeho imiti ya mbere"
+],
+[
+"Substitution",
+"Substitution",
+"Gusimbuza"
+],
+[
+"1ere: Raison",
+"1ère : raison",
+"Iya 1: impamvu"
+],
+[
+"2ere: Raison",
+"2ème : raison",
+"Iya 2: impamvu"
+],
+[
+"3ere: Raison",
+"3ème : raison",
+"Iya 3: impamvu"
+],
+[
+"4ere: Raison",
+"4ème : raison",
+"Iya 4: impamvu"
+],
+[
+"Asthma",
+"Asthme",
+"Asima"
+],
+[
+"Mois 0",
+"Mois 0",
+"Ukwezi 0"
+],
+[
+"Mois 1",
+"Mois 1",
+"Ukwezi 1"
+],
+[
+"Mois 2",
+"Mois 2",
+"Ukwezi 2"
+],
+[
+"Mois 3",
+"Mois 3",
+"Ukwezi 3"
+],
+[
+"Mois 4",
+"Mois 4",
+"Ukwezi 4"
+],
+[
+"Mois 5",
+"Mois 5",
+"Ukwezi 5"
+],
+[
+"Mois 6",
+"Mois 6",
+"Ukwezi 6"
+],
+[
+"Mois 7",
+"Mois 7",
+"Ukwezi 7"
+],
+[
+"Mois 8",
+"Mois 8",
+"Ukwezi 8"
+],
+[
+"Mois 9",
+"Mois 9",
+"Ukwezi 9"
+],
+[
+"Mois 10",
+"Mois 10",
+"Ukwezi 10"
+],
+[
+"Mois 11",
+"Mois 11",
+"Ukwezi 11"
+],
+[
+"Mois 12",
+"Mois 12",
+"Ukwezi 12"
+],
+[
+"Month 0",
+"Mois 0",
+"Ukwezi 0"
+],
+[
+"Month 1",
+"Mois 1",
+"Ukwezi 1"
+],
+[
+"Month 2",
+"Mois 2",
+"Ukwezi 2"
+],
+[
+"Month 3",
+"Mois 3",
+"Ukwezi 3"
+],
+[
+"Month 4",
+"Mois 4",
+"Ukwezi 4"
+],
+[
+"Month 5",
+"Mois 5",
+"Ukwezi 5"
+],
+[
+"Month 6",
+"Mois 6",
+"Ukwezi 6"
+],
+[
+"Month 7",
+"Mois 7",
+"Ukwezi 7"
+],
+[
+"Month 8",
+"Mois 8",
+"Ukwezi 8"
+],
+[
+"Month 9",
+"Mois 9",
+"Ukwezi 9"
+],
+[
+"Month 10",
+"Mois 10",
+"Ukwezi 10"
+],
+[
+"Month 11",
+"Mois 11",
+"Ukwezi 11"
+],
+[
+"Month 12",
+"Mois 12",
+"Ukwezi 12"
+],
+[
+"Asthma classification",
+"Classification de l'asthme",
+"Ibyiciro bya asima"
+],
+[
+"Heart failure",
+"Insuffisance cardiaque",
+"Kunanirwa k'umutima"
+],
+[
+"Proteinurie",
+"Protéinurie",
+"Poroteyine mu nkari"
+],
+[
+"Hypertansion",
+"Hypertension",
+"Umuvuduko ukabije w'amaraso"
+],
+[
+"Fond d'Oeil",
+"Fond d'œil",
+"Isuzuma ry'imbere mu jisho"
+],
+[
+"Not Done",
+"Non réalisé",
+"Ntibyakozwe"
+],
+[
+"Raison",
+"Raison",
+"Impamvu"
+],
+[
+"Pressure",
+"Pression",
+"Umuvuduko"
+],
+[
+"Systolic",
+"Systolique",
+"Sistolike"
+],
+[
+"Diastolic",
+"Diastolique",
+"Diyastolike"
+],
+[
+"Mode",
+"Mode",
+"Uburyo"
+],
+[
+"Rate",
+"Fréquence",
+"Umuvuduko w'umutima"
+],
+[
+"CPNS Data Entry",
+"Saisie des données CPNS",
+"Kwinjiza amakuru ya CPNS"
+],
+[
+"Success!",
+"Succès !",
+"Byagenze neza!"
+],
+[
+"Data has been successfully saved.",
+"Les données ont été enregistrées avec succès.",
+"Amakuru yabitswe neza."
+],
+[
+"Error!",
+"Erreur !",
+"Ikosa!"
+],
+[
+"Please check the form and try again.",
+"Veuillez vérifier le formulaire et réessayer.",
+"Nyamuneka suzuma ifishi wongere ugerageze."
+],
+[
+"Marital Status",
+"Situation matrimoniale",
+"Uko ahagaze mu rushako"
+],
+[
+"Select...",
+"Sélectionner...",
+"Hitamo..."
+],
+[
+"Single",
+"Célibataire",
+"Ingaragu"
+],
+[
+"Married",
+"Marié(e)",
+"Yashatse"
+],
+[
+"Widowed",
+"Veuf(ve)",
+"Umupfakazi"
+],
+[
+"Divorced",
+"Divorcé(e)",
+"Yatandukanye n'uwo bashakanye"
+],
+[
+"Please select a marital status.",
+"Veuillez sélectionner une situation matrimoniale.",
+"Nyamuneka hitamo uko ahagaze mu rushako."
+],
+[
+"Parity",
+"Parité",
+"Inshuro yabyaye"
+],
+[
+"Please enter a valid parity value.",
+"Veuillez saisir une valeur de parité valide.",
+"Nyamuneka andika agaciro kemewe k'inshuro yabyaye."
+],
+[
+"# Children Alive",
+"Nb d'enfants vivants",
+"Umubare w'abana bakiriho"
+],
+[
+"Please enter number of children alive.",
+"Veuillez saisir le nombre d'enfants vivants.",
+"Nyamuneka andika umubare w'abana bakiriho."
+],
+[
+"# Stillbirths",
+"Nb de mort-nés",
+"Umubare w'abana bavutse bapfuye"
+],
+[
+"Please enter number of stillbirths.",
+"Veuillez saisir le nombre de mort-nés.",
+"Nyamuneka andika umubare w'abana bavutse bapfuye."
+],
+[
+"# Abortions",
+"Nb d'avortements",
+"Umubare w'inda zivuyemo"
+],
+[
+"Please enter number of abortions.",
+"Veuillez saisir le nombre d'avortements.",
+"Nyamuneka andika umubare w'inda zivuyemo."
+],
+[
+"# Caesarians",
+"Nb de césariennes",
+"Umubare w'inshuro yabazwe"
+],
+[
+"Please enter number of caesarians.",
+"Veuillez saisir le nombre de césariennes.",
+"Nyamuneka andika umubare w'inshuro yabazwe."
+],
+[
+"Last Born Birthdate",
+"Date de naissance du dernier-né",
+"Itariki y'amavuko y'umwana wa nyuma"
+],
+[
+"Last Born Alive/Dead",
+"Dernier-né vivant/décédé",
+"Umwana wa nyuma ari muzima/yapfuye"
+],
+[
+"Alive",
+"Vivant",
+"Muzima"
+],
+[
+"Dead",
+"Décédé",
+"Yapfuye"
+],
+[
+"Please select alive or dead.",
+"Veuillez sélectionner vivant ou décédé.",
+"Nyamuneka hitamo muzima cyangwa yapfuye."
+],
+[
+"Last Menstrual Period (LMP)",
+"Dernières règles (DDR)",
+"Imihango ya nyuma (LMP)"
+],
+[
+"Please enter LMP date.",
+"Veuillez saisir la date des dernières règles.",
+"Nyamuneka andika itariki y'imihango ya nyuma."
+],
+[
+"Estimated Due Date (EDD)",
+"Date prévue d'accouchement (DPA)",
+"Itariki iteganyijwe yo kubyara (EDD)"
+],
+[
+"EDD will be calculated automatically.",
+"La DPA sera calculée automatiquement.",
+"EDD izabarwa yonyine."
+],
+[
+"Gestational Age (weeks)",
+"Âge gestationnel (semaines)",
+"Imyaka y'inda (ibyumweru)"
+],
+[
+"Gestational age will be calculated automatically.",
+"L'âge gestationnel sera calculé automatiquement.",
+"Imyaka y'inda izabarwa yonyine."
+],
+[
+"Accompanying Person",
+"Personne accompagnante",
+"Umuherekeza"
+],
+[
+"Please select if accompanied.",
+"Veuillez indiquer si la patiente est accompagnée.",
+"Nyamuneka hitamo niba ahekejwe."
+],
+[
+"If Yes, Specify",
+"Si oui, préciser",
+"Niba ari yego, sobanura"
+],
+[
+"MUAC",
+"PB",
+"MUAC"
+],
+[
+"Please enter MUAC measurement.",
+"Veuillez saisir la mesure du PB.",
+"Nyamuneka andika igipimo cya MUAC."
+],
+[
+"Ultrasound",
+"Échographie",
+"Ecografi"
+],
+[
+"Please enter ultrasound result.",
+"Veuillez saisir le résultat de l'échographie.",
+"Nyamuneka andika igisubizo cya ecografi."
+],
+[
+"Please enter POFA information.",
+"Veuillez saisir les informations POFA.",
+"Nyamuneka andika amakuru ya POFA."
+],
+[
+"Please enter ALV value.",
+"Veuillez saisir la valeur ALV.",
+"Nyamuneka andika agaciro ka ALV."
+],
+[
+"PPFP Counselling",
+"Conseil en PF du post-partum",
+"Inama ku kuboneza urubyaro nyuma yo kubyara"
+],
+[
+"Select method...",
+"Sélectionner la méthode...",
+"Hitamo uburyo..."
+],
+[
+"Condoms",
+"Préservatifs",
+"Udukingirizo"
+],
+[
+"Pill",
+"Pilule",
+"Ibinini"
+],
+[
+"IUD",
+"DIU",
+"IUD"
+],
+[
+"Injection",
+"Injection",
+"Urushinge"
+],
+[
+"Implant",
+"Implant",
+"Akuma"
+],
+[
+"Vaccination Date",
+"Date de vaccination",
+"Itariki y'urukingo"
+],
+[
+"ITBN Given",
+"MILDA donnée",
+"Inzitiramibu yatanzwe"
+],
+[
+"Observation",
+"Observation",
+"Icyitonderwa"
+],
+[
+"Please enter observation notes.",
+"Veuillez saisir les notes d'observation.",
+"Nyamuneka andika inyandiko z'icyitonderwa."
+],
+[
+"Save CPNS Data",
+"Enregistrer les données CPNS",
+"Bika amakuru ya CPNS"
+],
+[
+"e.g., 23 cm",
+"p. ex. 23 cm",
+"urugero: 23 cm"
+],
+[
+"e.g., Normal",
+"p. ex. Normal",
+"urugero: Bisanzwe"
+],
+[
+"e.g., Given",
+"p. ex. Donné",
+"urugero: Byatanzwe"
+],
+[
+"Any notes…",
+"Notes éventuelles…",
+"Inyandiko zose…"
+],
+[
+"Saving...",
+"Enregistrement...",
+"Birimo kubikwa..."
+],
+[
+"Please fill in all required fields.",
+"Veuillez remplir tous les champs obligatoires.",
+"Nyamuneka uzuza imyanya yose ikenewe."
+],
+[
+"CPNS data saved successfully!",
+"Données CPNS enregistrées avec succès !",
+"Amakuru ya CPNS yabitswe neza!"
+],
+[
+"Failed to save data. Please try again.",
+"Échec de l'enregistrement des données. Veuillez réessayer.",
+"Kubika amakuru ntibyashobotse. Nyamuneka ongera ugerageze."
+],
+[
+"Network error. Please check your connection and try again.",
+"Erreur réseau. Vérifiez votre connexion et réessayez.",
+"Ikibazo cy'umuyoboro. Suzuma interineti wongere ugerageze."
+],
+[
+"Tapez ou sélectionnez…",
+"Tapez ou sélectionnez…",
+"Andika cyangwa uhitemo…"
+],
+[
+"Plaintes.....",
+"Plaintes.....",
+"Ibibazo byatanzwe....."
+],
+[
+"First visit",
+"Première visite",
+"Ni ubwa mbere asuye"
+],
+[
+".::CONSUMABLES::.",
+".::CONSOMMABLES::.",
+".::IBIKORESHO BIKORESHWA::."
+],
+[
+".::DISTRIBUTION::.",
+".::DISTRIBUTION::.",
+".::GUTANGA::."
+],
+[
+".::KWIVUZA RECEPTION::.",
+".::RÉCEPTION KWIVUZA::.",
+".::KWAKIRA KWIVUZA::."
+],
+[
+".::DISTRIBUTION PHARMACY::.",
+".::DISTRIBUTION PHARMACIE::.",
+".::GUTANGA IMITI MURI FARUMASI::."
+],
+[
+".::KWIVUZA MUTUEL::.",
+".::MUTUELLE KWIVUZA::.",
+".::MITIWELI KWIVUZA::."
+],
+[
+".::STOCK::.",
+".::STOCK::.",
+".::SITOKI::."
+],
+[
+".::CLIENTS FOR SELECTED SERVICE::.",
+".::CLIENTS DU SERVICE SÉLECTIONNÉ::.",
+".::ABAKIRIYA BA SERIVISI YATORANYIJWE::."
+],
+[
+".::SERVICE::.",
+".::SERVICE::.",
+".::SERIVISI::."
+],
+[
+".::USER PROFILE::.",
+".::PROFIL UTILISATEUR::.",
+".::UMWIRONDORO W'UKORESHA::."
+],
+[
+".::MUSA::.",
+".::MUSA::.",
+".::MUSA::."
+],
+[
+"Consumables Management",
+"Gestion des consommables",
+"Gucunga ibikoresho bikoreshwa"
+],
+[
+"Distribution Management (Consumables)",
+"Gestion de la distribution (consommables)",
+"Gucunga itangwa ry'ibikoresho (ibikoresho bikoreshwa)"
+],
+[
+"Distribution Management (Medicines)",
+"Gestion de la distribution (médicaments)",
+"Gucunga itangwa ry'imiti"
+],
+[
+"Stock Management (Consumables)",
+"Gestion du stock (consommables)",
+"Gucunga sitoki (ibikoresho bikoreshwa)"
+],
+[
+"Stock Management (Medicines)",
+"Gestion du stock (médicaments)",
+"Gucunga sitoki (imiti)"
+],
+[
+"Pointage de Distribution",
+"Pointage de distribution",
+"Pointage yo gutanga imiti"
+],
+[
+"Prescription",
+"Ordonnance",
+"Ibyandikiwe imiti"
+],
+[
+"CONSUMMATION",
+"CONSOMMATION",
+"IBYAKORESHEJWE"
+],
+[
+"HISTORIQUE",
+"HISTORIQUE",
+"AMATEKA"
+],
+[
+"Confirm",
+"Confirmer",
+"Emeza"
+],
+[
+"Print MUSA-Fiche",
+"Imprimer la fiche MUSA",
+"Priyinta fishi ya MUSA"
+],
+[
+"No Diagnostics !",
+"Aucun diagnostic !",
+"Nta isuzuma ryerekana uburwayi !"
+],
+[
+"Mutuelle de Sante",
+"Mutuelle de santé",
+"Mitiweli de santé"
+],
+[
+"ID number/ Application Number(if no ID)",
+"N° de pièce d'identité / N° de demande (si pas de pièce)",
+"Nomero y'indangamuntu / Nomero y'ubusabe (niba nta ndangamuntu)"
+],
+[
+"District(MUSA)",
+"District (MUSA)",
+"Akarere (MUSA)"
+],
+[
+"Section(MUSA)",
+"Secteur (MUSA)",
+"Umurenge (MUSA)"
+],
+[
+"Location",
+"Localisation",
+"Aho giherereye"
+],
+[
+"Zone",
+"Zone",
+"Agace"
+],
+[
+"Hors Zone",
+"Hors zone",
+"Hanze y'agace"
+],
+[
+"Hors District",
+"Hors district",
+"Hanze y'akarere"
+],
+[
+"District(Patient)",
+"District (patient)",
+"Akarere (umurwayi)"
+],
+[
+"Sector(Patient)",
+"Secteur (patient)",
+"Umurenge (umurwayi)"
+],
+[
+"Cell",
+"Cellule",
+"Akagari"
+],
+[
+"Village",
+"Village",
+"Umudugudu"
+],
+[
+"Nom du Chef de Menage",
+"Nom du chef de ménage",
+"Izina ry'umukuru w'urugo"
+],
+[
+"ID number if exists",
+"N° de pièce d'identité s'il existe",
+"Nomero y'indangamuntu niba ihari"
+],
+[
+"Telephone",
+"Téléphone",
+"Telefoni"
+],
+[
+"Tel",
+"Tél.",
+"Tel"
+],
+[
+"Prisoner",
+"Détenu",
+"Imfungwa"
+],
+[
+"Disability",
+"Handicap",
+"Ubumuga"
+],
+[
+"Save",
+"Enregistrer",
+"Bika"
+],
+[
+"Enter password",
+"Saisissez le mot de passe",
+"Andika ijambobanga"
+],
+[
+"Select a Name",
+"Sélectionnez un nom",
+"Hitamo izina"
+],
+[
+"Beneficiary ID",
+"ID du bénéficiaire",
+"ID y'ugenerwabikorwa"
+],
+[
+"Please Enter a valid date !",
+"Veuillez saisir une date valide !",
+"Nyamuneka andika itariki yemewe !"
+],
+[
+"Data failed",
+"Échec de l'opération sur les données",
+"Amakuru ntiyabitswe"
+],
+[
+"Data Updated",
+"Données mises à jour",
+"Amakuru yavuguruwe"
+],
+[
+"Clients for Service: {0} on {1}",
+"Clients du service : {0} le {1}",
+"Abakiriya ba serivisi: {0} kuri {1}"
+],
+[
+"Clients for Service:",
+"Clients du service :",
+"Abakiriya ba serivisi:"
+],
+[
+"on",
+"le",
+"kuri"
+],
+[
+"Service",
+"Service",
+"Serivisi"
+],
+[
+"Search by Client ID",
+"Rechercher par ID client",
+"Shakisha ukoresheje ID y'umukiriya"
+],
+[
+"Select Service",
+"Sélectionner un service",
+"Hitamo serivisi"
+],
+[
+"Unknown Service",
+"Service inconnu",
+"Serivisi itazwi"
+],
+[
+"OPD Kids",
+"CE enfants",
+"OPD Abana"
+],
+[
+"Service updated successfully!",
+"Service mis à jour avec succès !",
+"Serivisi yavuguruwe neza!"
+],
+[
+"Error updating service",
+"Erreur lors de la mise à jour du service",
+"Ikosa mu kuvugurura serivisi"
+],
+[
+"Clients per Services from {0} to {1}",
+"Clients par service du {0} au {1}",
+"Abakiriya kuri serivisi kuva {0} kugeza {1}"
+],
+[
+"Clients per Services from",
+"Clients par service du",
+"Abakiriya kuri serivisi kuva"
+],
+[
+"User Profile",
+"Profil utilisateur",
+"Umwirondoro w'ukoresha"
+],
+[
+"Name:",
+"Nom :",
+"Izina:"
+],
+[
+"Role:",
+"Rôle :",
+"Inshingano:"
+],
+[
+"Username:",
+"Nom d'utilisateur :",
+"Izina ry'ukoresha:"
+],
+[
+"Change Secret Questions",
+"Modifier les questions secrètes",
+"Hindura ibibazo by'ibanga"
+],
+[
+"Secret Question:",
+"Question secrète :",
+"Ikibazo cy'ibanga:"
+],
+[
+"Answer:",
+"Réponse :",
+"Igisubizo:"
+],
+[
+"Change Password",
+"Changer le mot de passe",
+"Hindura ijambobanga"
+],
+[
+"Current Password:",
+"Mot de passe actuel :",
+"Ijambobanga rya none:"
+],
+[
+"New Password:",
+"Nouveau mot de passe :",
+"Ijambobanga rishya:"
+],
+[
+"Confirm:",
+"Confirmer :",
+"Emeza:"
+],
+[
+"Enter Your Password...",
+"Saisissez votre mot de passe...",
+"Andika ijambobanga ryawe..."
+],
+[
+"Enter New Password...",
+"Saisissez le nouveau mot de passe...",
+"Andika ijambobanga rishya..."
+],
+[
+"Confirm New Password...",
+"Confirmez le nouveau mot de passe...",
+"Emeza ijambobanga rishya..."
+],
+[
+"Toggle Sidebar",
+"Afficher/masquer la barre latérale",
+"Fungura/funga uruhande"
+],
+[
+"Toggle Mobile Menu",
+"Afficher/masquer le menu mobile",
+"Fungura/funga menu ya telefoni"
+],
+[
+"Toggle User Menu",
+"Afficher/masquer le menu utilisateur",
+"Fungura/funga menu y'ukoresha"
+],
+[
+"Unknown User",
+"Utilisateur inconnu",
+"Ukoresha utazwi"
+],
+[
+"Logout failed. Please try again.",
+"Échec de la déconnexion. Veuillez réessayer.",
+"Gusohoka ntibyashobotse. Nyamuneka ongera ugerageze."
+],
+[
+"An error occurred while logging out.",
+"Une erreur s'est produite lors de la déconnexion.",
+"Habaye ikosa mu gusohoka."
+],
+[
+"Logging in, please wait...",
+"Connexion en cours, veuillez patienter...",
+"Birimo kwinjira, tegereza..."
+],
+[
+"Password",
+"Mot de passe",
+"Ijambobanga"
+],
+[
+"Medisoft is an advanced medical software designed for",
+"Medisoft est un logiciel médical avancé conçu pour",
+"Medisoft ni porogaramu igezweho y'ubuvuzi yakozwe kugira ngo ifashe"
+],
+[
+"efficient patient management, insurance processing, and secure data handling",
+"une gestion efficace des patients, le traitement des assurances et la gestion sécurisée des données",
+"gucunga abarwayi neza, gukurikirana ubwishingizi no kurinda amakuru"
+],
+[
+"This system is securely connected to the",
+"Ce système est connecté de manière sécurisée à l'",
+"Iyi sisitemu ihujwe mu buryo bwizewe na"
+],
+[
+"Rwanda Health Information Exchange (RHIE)",
+"Échange d'informations de santé du Rwanda (RHIE)",
+"Rwanda Health Information Exchange (RHIE)"
+],
+[
+", enabling seamless",
+", permettant un",
+", bigatuma"
+],
+[
+"data exchange and patient history retrieval",
+"échange de données et une consultation de l'historique du patient sans interruption",
+"guhererekanya amakuru no kubona amateka y'umurwayi bikorwa nta nkomyi"
+],
+[
+"✅ Encounter and",
+"✅ Récupération des consultations et",
+"✅ Kubona amateka y'ibisuzumwa na"
+],
+[
+"Observation Retrieval",
+"observations",
+"ibyitegererezo"
+],
+[
+"Both username and password are required.",
+"Le nom d'utilisateur et le mot de passe sont obligatoires.",
+"Izina ry'ukoresha n'ijambobanga biraseswa."
+],
+[
+"An error occurred during login. Please try again.",
+"Une erreur s'est produite lors de la connexion. Veuillez réessayer.",
+"Habaye ikosa mu kwinjira. Nyamuneka ongera ugerageze."
+],
+[
+"Success",
+"Succès",
+"Byagenze neza"
+],
+[
+"Error",
+"Erreur",
+"Ikosa"
+],
+[
+"You are not authorized to access this page because of your role.",
+"Vous n'êtes pas autorisé à accéder à cette page en raison de votre rôle.",
+"Ntiwemerewe kugera kuri uru rupapuro bitewe n'inshingano yawe."
+],
+[
+"Back to Login Page",
+"Retour à la page de connexion",
+"Subira ku rupapuro rwo kwinjira"
+],
+[
+"Missing period parameter.",
+"Paramètre de période manquant.",
+"Igihe ntikigaragajwe."
+],
+[
+"Forms",
+"Formulaires",
+"Impapuro"
+],
+[
+"Generate JSON here,...",
+"Générer le JSON ici,...",
+"Kora JSON hano,..."
+],
+[
+"Forms here,...",
+"Formulaires ici,...",
+"Impapuro hano,..."
+],
+[
+"PDF Downloads here,..",
+"Téléchargements PDF ici,..",
+"Gukuramo PDF hano,.."
+],
+[
+"Reports here,...",
+"Rapports ici,...",
+"Raporo hano,..."
+],
+[
+"Revenues",
+"Recettes",
+"Amafaranga yinjiye"
+],
+[
+"Add New User",
+"Ajouter un nouvel utilisateur",
+"Ongeraho ukoresha mushya"
+],
+[
+"Relevé de Caisse",
+"Relevé de caisse",
+"Raporo ya kasi"
+],
+[
+"Receipt ID",
+"N° de reçu",
+"Nomero y'inyemezabwishyu"
+],
+[
+"Total Amount",
+"Montant total",
+"Amafaranga yose"
+],
+[
+"GLOBAL TOTAL",
+"TOTAL GÉNÉRAL",
+"IGITERANYO RUSANGE"
+],
+[
+"{0} item(s)",
+"{0} article(s)",
+"ibintu {0}"
+],
+[
+"REPUBLIC OF RWANDA",
+"RÉPUBLIQUE DU RWANDA",
+"REPUBULIKA Y'U RWANDA"
+],
+[
+"MINISTRY OF HEALTH",
+"MINISTÈRE DE LA SANTÉ",
+"MINISITERI Y'UBUZIMA"
+],
+[
+"MOIS DE:",
+"MOIS DE :",
+"UKWEZI KWA:"
+],
+[
+"Loading report...",
+"Chargement du rapport...",
+"Raporo irimo gutegurwa..."
+],
+[
+"INDICATION",
+"INDICATION",
+"IBIKORWA"
+],
+[
+"Grand Total",
+"Total général",
+"Igiteranyo rusange"
+],
+[
+"Failed to load report.",
+"Échec du chargement du rapport.",
+"Gufungura raporo ntibyashobotse."
+],
+[
+"Request failed. Please try again.",
+"La requête a échoué. Veuillez réessayer.",
+"Icyifuzo ntikibashije. Nyamuneka ongera ugerageze."
+],
+[
+"Income Report (Full)",
+"Rapport des recettes (complet)",
+"Raporo y'amafaranga yinjiye (yuzuye)"
+],
+[
+"Period:",
+"Période :",
+"Igihe:"
+],
+[
+"Health Center:",
+"Centre de santé :",
+"Ikigo nderabuzima:"
+],
+[
+"| District:",
+"| District :",
+"| Akarere:"
+],
+[
+"Back to Reports",
+"Retour aux rapports",
+"Subira kuri raporo"
+],
+[
+"Loading full report...",
+"Chargement du rapport complet...",
+"Raporo yuzuye irimo gutegurwa..."
+],
+[
+"Quantity",
+"Quantité",
+"Ingano"
+],
+[
+"Total (FRW)",
+"Total (FRW)",
+"Igiteranyo (FRW)"
+],
+[
+"Failed to load income report.",
+"Échec du chargement du rapport des recettes.",
+"Gufungura raporo y'amafaranga yinjiye ntibyashobotse."
+],
+[
+"Filter Cashier Report by Date",
+"Filtrer le rapport de caisse par date",
+"Shungura raporo ya kasi ukurikije itariki"
+],
+[
+"Total in caisse",
+"Total en caisse",
+"Igiteranyo cyo muri kasi"
+],
+[
+"Income Report Summary",
+"Résumé du rapport des recettes",
+"Incamake ya raporo y'amafaranga yinjiye"
+],
+[
+"Loading income summary...",
+"Chargement du résumé des recettes...",
+"Incamake y'amafaranga yinjiye irimo gutegurwa..."
+],
+[
+"Total Income:",
+"Total des recettes :",
+"Igiteranyo cy'amafaranga yinjiye:"
+],
+[
+"View Full Report",
+"Voir le rapport complet",
+"Reba raporo yuzuye"
+],
+[
+"Monthly Data Collection Summary",
+"Résumé mensuel de la collecte de données",
+"Incamake y'ikusanyamakuru ry'ukwezi"
+],
+[
+"Select Month",
+"Sélectionner le mois",
+"Hitamo ukwezi"
+],
+[
+"Loading summary...",
+"Chargement du résumé...",
+"Incamake irimo gutegurwa..."
+],
+[
+"Health:",
+"Santé :",
+"Ubuzima:"
+],
+[
+"Month:",
+"Mois :",
+"Ukwezi:"
+],
+[
+"Days in Month:",
+"Jours du mois :",
+"Iminsi y'ukwezi:"
+],
+[
+"Please select both from and to dates.",
+"Veuillez sélectionner les dates de début et de fin.",
+"Nyamuneka hitamo amatariki yombi, atangira n'arangira."
+],
+[
+"Income report request failed.",
+"La requête du rapport des recettes a échoué.",
+"Gusaba raporo y'amafaranga yinjiye ntibyashobotse."
+],
+[
+"Failed to load periods.",
+"Échec du chargement des périodes.",
+"Gufungura ibihe ntibyashobotse."
+],
+[
+"Please select a month.",
+"Veuillez sélectionner un mois.",
+"Nyamuneka hitamo ukwezi."
+],
+[
+"Failed to load data.",
+"Échec du chargement des données.",
+"Gufungura amakuru ntibyashobotse."
+],
+[
+"No unpaid items found for this date.",
+"Aucun article impayé trouvé pour cette date.",
+"Nta bintu bitishyuwe byabonetse kuri iyi tariki."
+],
+[
+"Due",
+"Dû",
+"Ibigomba kwishyurwa"
+],
+[
+"Total Général",
+"Total général",
+"Igiteranyo rusange"
+],
+[
+"« Prev",
+"« Préc.",
+"« Ibibanza"
+],
+[
+"Page",
+"Page",
+"Paji"
+],
+[
+"Next »",
+"Suiv. »",
+"Ibikurikira »"
+],
+[
+"Failed to load.",
+"Échec du chargement.",
+"Gufungura ntibyashobotse."
+],
+[
+"Request failed.",
+"La requête a échoué.",
+"Icyifuzo ntikibashije."
+],
+[
+"Outstanding Debts",
+"Dettes en cours",
+"Imyenda isigaye"
+],
+[
+"Per page:",
+"Par page :",
+"Kuri buri paji:"
+],
+[
+"Loading debts...",
+"Chargement des dettes...",
+"Imyenda irimo gutegurwa..."
+],
+[
+"NID",
+"NID",
+"NID"
+],
+[
+"District",
+"District",
+"Akarere"
+],
+[
+"Sector",
+"Secteur",
+"Umurenge"
+],
+[
+"Paid",
+"Payé",
+"Yishyuwe"
+],
+[
+"Reste",
+"Reste",
+"Asigaye"
+],
+[
+"No outstanding debts found.",
+"Aucune dette en cours trouvée.",
+"Nta myenda isigaye yabonetse."
+],
+[
+"Previous",
+"Précédent",
+"Ibibanza"
+],
+[
+"Next",
+"Suivant",
+"Ibikurikira"
+],
+[
+"Failed to load debts.",
+"Échec du chargement des dettes.",
+"Gufungura imyenda ntibyashobotse."
+],
+[
+"Les copies des factures par jour",
+"Les copies des factures par jour",
+"Kopi za fagitire ku munsi"
+],
+[
+"Aucune facture trouvée pour cette date.",
+"Aucune facture trouvée pour cette date.",
+"Nta fagitire zabonetse kuri iyi tariki."
+],
+[
+"Receipt #",
+"N° de reçu",
+"Nomero y'inyemezabwishyu"
+],
+[
+"No items",
+"Aucun article",
+"Nta bintu"
+],
+[
+"Dettes",
+"Dettes",
+"Imyenda"
+],
+[
+"Imprimer",
+"Imprimer",
+"Priyinta"
+],
+[
+"Exporter CSV",
+"Exporter en CSV",
+"Kohereza muri CSV"
+],
+[
+"Échec du chargement des données.",
+"Échec du chargement des données.",
+"Gufungura amakuru ntibyashobotse."
+],
+[
+"Rapport des Factures",
+"Rapport des factures",
+"Raporo ya fagitire"
+],
+[
+"User Caisse Summary",
+"Résumé de caisse par utilisateur",
+"Incamake ya kasi ya buri ukoresha"
+],
+[
+"Select User",
+"Sélectionner l'utilisateur",
+"Hitamo ukoresha"
+],
+[
+"User:",
+"Utilisateur :",
+"Ukoresha:"
+],
+[
+"Cash Total",
+"Total espèces",
+"Igiteranyo cy'amafaranga"
+],
+[
+"Please select a user.",
+"Veuillez sélectionner un utilisateur.",
+"Nyamuneka hitamo ukoresha."
+],
+[
+"Failed to load summary.",
+"Échec du chargement du résumé.",
+"Gufungura incamake ntibyashobotse."
+],
+[
+"Reason for cancellation",
+"Motif d'annulation",
+"Impamvu yo guhagarika"
+],
+[
+"Client:",
+"Client :",
+"Umukiriya:"
+],
+[
+"Receipt ID:",
+"N° de reçu :",
+"Nomero y'inyemezabwishyu:"
+],
+[
+"Handled by:",
+"Traité par :",
+"Yakozwe na:"
+],
+[
+"Enter reason for cancellation...",
+"Saisissez le motif d'annulation...",
+"Andika impamvu yo guhagarika..."
+],
+[
+"Request failed, please try again.",
+"La requête a échoué, veuillez réessayer.",
+"Icyifuzo ntikibashije, ongera ugerageze."
+],
+[
+"Register Dette",
+"Enregistrer une dette",
+"Andika umwenda"
+],
+[
+"Total:",
+"Total :",
+"Igiteranyo:"
+],
+[
+"ID Number",
+"N° de pièce d'identité",
+"Nomero y'indangamuntu"
+],
+[
+"Amount Available",
+"Montant disponible",
+"Amafaranga ahari"
+],
+[
+"Enter ID Number",
+"Saisissez le n° de pièce d'identité",
+"Andika nomero y'indangamuntu"
+],
+[
+"Enter District",
+"Saisissez le district",
+"Andika akarere"
+],
+[
+"Enter Sector",
+"Saisissez le secteur",
+"Andika umurenge"
+],
+[
+"Enter Cell",
+"Saisissez la cellule",
+"Andika akagari"
+],
+[
+"Enter Amount Available",
+"Saisissez le montant disponible",
+"Andika amafaranga ahari"
+],
+[
+"Network error. Please try again.",
+"Erreur réseau. Veuillez réessayer.",
+"Ikibazo cy'umuyoboro. Nyamuneka ongera ugerageze."
+],
+[
+"Enter the receipt number to view invoice details.",
+"Saisissez le numéro de reçu pour voir les détails de la facture.",
+"Andika nomero y'inyemezabwishyu urebe amakuru ya fagitire."
+],
+[
+"Loading invoice...",
+"Chargement de la facture...",
+"Fagitire irimo gutegurwa..."
+],
+[
+"Canceled:",
+"Annulé :",
+"Yahagaritswe:"
+],
+[
+"Item Description",
+"Description de l'article",
+"Ibisobanuro by'ikintu"
+],
+[
+"U. Price",
+"P. unit.",
+"Igiciro kimwe"
+],
+[
+"Dette",
+"Dette",
+"Umwenda"
+],
+[
+"Printed Receipts",
+"Reçus imprimés",
+"Inyemezabwishyu zacapwe"
+],
+[
+"Loading report…",
+"Chargement du rapport…",
+"Raporo irimo gutegurwa…"
+],
+[
+"No receipts found for",
+"Aucun reçu trouvé pour",
+"Nta nyemezabwishyu zabonetse kuri"
+],
+[
+"Rec#",
+"N° reçu",
+"Nomero y'inyemezabwishyu"
+],
+[
+"Tot",
+"Tot.",
+"Igiteranyo"
+],
+[
+"Enter Receipt ID",
+"Saisissez le n° de reçu",
+"Andika nomero y'inyemezabwishyu"
+],
+[
+"Please enter a receipt number.",
+"Veuillez saisir un numéro de reçu.",
+"Nyamuneka andika nomero y'inyemezabwishyu."
+],
+[
+"Failed to retrieve invoice.",
+"Impossible de récupérer la facture.",
+"Kubona fagitire ntibyashobotse."
+],
+[
+"Failed to load receipts.",
+"Échec du chargement des reçus.",
+"Gufungura inyemezabwishyu ntibyashobotse."
+],
+[
+"Select role",
+"Sélectionner le rôle",
+"Hitamo inshingano"
+],
+[
+"Babyl",
+"Babyl",
+"Babyl"
+],
+[
+"Confirm Password",
+"Confirmer le mot de passe",
+"Emeza ijambobanga"
+],
+[
+"Enter name",
+"Saisissez le nom",
+"Andika izina"
+],
+[
+"Enter username",
+"Saisissez le nom d'utilisateur",
+"Andika izina ry'ukoresha"
+],
+[
+"Adding...",
+"Ajout en cours...",
+"Birimo kongerwaho..."
+],
+[
+"All fields are required.",
+"Tous les champs sont obligatoires.",
+"Imyanya yose irakenewe."
+],
+[
+"Passwords do not match.",
+"Les mots de passe ne correspondent pas.",
+"Amagambobanga ntahura."
+],
+[
+"Network error, please try again.",
+"Erreur réseau, veuillez réessayer.",
+"Ikibazo cy'umuyoboro, ongera ugerageze."
+],
+[
+"Delete User!",
+"Supprimer l'utilisateur !",
+"Siba ukoresha!"
+],
+[
+"Delete User",
+"Supprimer l'utilisateur",
+"Siba ukoresha"
+],
+[
+"Edit User",
+"Modifier l'utilisateur",
+"Hindura ukoresha"
+],
+[
+"Update User",
+"Mettre à jour l'utilisateur",
+"Vugurura ukoresha"
+],
+[
+"Show",
+"Afficher",
+"Erekana"
+],
+[
+"entries",
+"entrées",
+"ibyinjijwe"
+],
+[
+"Roles",
+"Rôles",
+"Inshingano"
+],
+[
+"Signature",
+"Signature",
+"Umukono"
+],
+[
+"Levels",
+"Niveaux",
+"Urwego"
+],
+[
+"Showing",
+"Affichage de",
+"Hari kwerekanwa"
+],
+[
+"of",
+"sur",
+"muri"
+],
+[
+"Search...",
+"Rechercher...",
+"Shakisha..."
+],
+[
+"Signed",
+"Signé",
+"Yasinye"
+],
+[
+"No Signature",
+"Pas de signature",
+"Nta mukono"
+],
+[
+"Recent Orders",
+"Commandes récentes",
+"Ibyo baguze vuba"
+],
+[
+"Période",
+"Période",
+"Igihe"
+],
+[
+"Échec de chargement.",
+"Échec de chargement.",
+"Gufungura ntibyashobotse."
+],
+[
+"Details",
+"Détails",
+"Amakuru arambuye"
+],
+[
+"Paid Item Report",
+"Rapport des articles payés",
+"Raporo y'ibintu byishyuwe"
+],
+[
+"Total en Caisse",
+"Total en caisse",
+"Igiteranyo cyo muri kasi"
+],
+[
+"0 RWF",
+"0 RWF",
+"0 RWF"
+],
+[
+"Total Debt",
+"Dette totale",
+"Umwenda wose"
+],
+[
+"No data found",
+"Aucune donnée trouvée",
+"Nta makuru yabonetse"
+],
+[
+"Please select date range",
+"Veuillez sélectionner la période",
+"Nyamuneka hitamo igihe"
+],
+[
+"Error loading data",
+"Erreur lors du chargement des données",
+"Ikosa mu gufungura amakuru"
+],
+[
+"Error loading report",
+"Erreur lors du chargement du rapport",
+"Ikosa mu gufungura raporo"
+],
+[
+"Review Dashboard · Medisoft",
+"Tableau de bord de contrôle · Medisoft",
+"Imbonerahamwe y'igenzura · Medisoft"
+],
+[
+"This week",
+"Cette semaine",
+"Iki cyumweru"
+],
+[
+"This month",
+"Ce mois-ci",
+"Uku kwezi"
+],
+[
+"Last month",
+"Le mois dernier",
+"Ukwezi gushize"
+],
+[
+"Yesterday",
+"Hier",
+"Ejo hashize"
+],
+[
+"Cash",
+"Espèces",
+"Amafaranga mu ntoki"
+],
+[
+"Items paid",
+"Articles payés",
+"Ibintu byishyuwe"
+],
+[
+"Unpaid debts",
+"Dettes impayées",
+"Imyenda itishyuwe"
+],
+[
+"Top paid items",
+"Articles les plus payés",
+"Ibintu byishyuwe cyane"
+],
+[
+"by amount",
+"par montant",
+"ukurikije amafaranga"
+],
+[
+"Patients by receptionist",
+"Patients par réceptionniste",
+"Abarwayi bakiriwe na buri ukira abarwayi"
+],
+[
+"distinct, paid receipt",
+"distincts, reçu payé",
+"batandukanye, inyemezabwishyu yishyuwe"
+],
+[
+"Daily collection",
+"Encaissement quotidien",
+"Amafaranga yakusanyijwe buri munsi"
+],
+[
+"last 3 months by day of month",
+"3 derniers mois par jour du mois",
+"amezi 3 ashize ukurikije umunsi w'ukwezi"
+],
+[
+"Period",
+"Période",
+"Igihe"
+],
+[
+"Server error",
+"Erreur du serveur",
+"Ikosa rya seriveri"
+],
+[
+"Unexpected response from the server",
+"Réponse inattendue du serveur",
+"Seriveri yasubije ibitari byitezwe"
+],
+[
+"The server took too long to answer",
+"Le serveur a mis trop de temps à répondre",
+"Seriveri yatinze gusubiza"
+],
+[
+"Report unavailable",
+"Rapport indisponible",
+"Raporo ntiboneka"
+],
+[
+"Unavailable",
+"Indisponible",
+"Ntiboneka"
+],
+[
+"Unnamed",
+"Sans nom",
+"Nta zina"
+],
+[
+"Same total as the Paid items report",
+"Même total que le rapport des articles payés",
+"Igiteranyo kimwe na raporo y'ibintu byishyuwe"
+],
+[
+"Balance left on debts in the period",
+"Solde restant sur les dettes de la période",
+"Asigaye ku myenda mu gihe cyatoranyijwe"
+],
+[
+"Not loaded",
+"Non chargé",
+"Ntibyafunguwe"
+],
+[
+"Could not load paid items.",
+"Impossible de charger les articles payés.",
+"Ntibyashobotse gufungura ibintu byishyuwe."
+],
+[
+"Totals not loaded.",
+"Totaux non chargés.",
+"Ibiteranyo ntibyafunguwe."
+],
+[
+"Figures shown as – are unknown, not zero.",
+"Les chiffres affichés « – » sont inconnus, pas nuls.",
+"Imibare yerekanwa nka – ntizwi, si zeru."
+],
+[
+"Figures shown as – are unknown, not zero. Do not print.",
+"Les chiffres affichés « – » sont inconnus, pas nuls. Ne pas imprimer.",
+"Imibare yerekanwa nka – ntizwi, si zeru. Ntugacape."
+],
+[
+"% of collections",
+"% des encaissements",
+"% by'amafaranga yakusanyijwe"
+],
+[
+"Could not load.",
+"Chargement impossible.",
+"Ntibyashobotse gufungura."
+],
+[
+"No paid items in this period",
+"Aucun article payé sur cette période",
+"Nta bintu byishyuwe muri iki gihe"
+],
+[
+"Top 3 bring",
+"Les 3 premiers apportent",
+"Ibya mbere 3 bizana"
+],
+[
+"of the money",
+"de l'argent",
+"by'amafaranga"
+],
+[
+"Top 8",
+"Top 8",
+"Ibya mbere 8"
+],
+[
+"No receipts in this period",
+"Aucun reçu sur cette période",
+"Nta nyemezabwishyu muri iki gihe"
+],
+[
+"Top 8 shown",
+"Top 8 affiché",
+"Ibya mbere 8 byerekanywe"
+],
+[
+"by day",
+"par jour",
+"ku munsi"
+],
+[
+"so far",
+"jusqu'ici",
+"kugeza ubu"
+],
+[
+"No collections recorded in the last 3 months",
+"Aucun encaissement enregistré ces 3 derniers mois",
+"Nta mafaranga yakusanyijwe mu mezi 3 ashize"
+],
+[
+"Daily collection, last 3 months",
+"Encaissement quotidien, 3 derniers mois",
+"Amafaranga yakusanyijwe buri munsi, amezi 3 ashize"
+],
+[
+"Could not load the daily trend.",
+"Impossible de charger la tendance quotidienne.",
+"Ntibyashobotse gufungura icyerekezo cya buri munsi."
+],
+[
+"Printed",
+"Imprimé",
+"Byacapwe"
+],
+[
+"Analysis · Medisoft",
+"Analyse · Medisoft",
+"Isesengura · Medisoft"
+],
+[
+"Cashier analysis",
+"Analyse de la caisse",
+"Isesengura rya kasi"
+],
+[
+"NOT PAID ITEMS OF",
+"ARTICLES NON PAYÉS DU",
+"IBINTU BITISHYUWE KUWA"
+],
+[
+"Manquant (loss)",
+"Manquant (perte)",
+"Manquant (igihombo)"
+],
+[
+"Patients owing",
+"Patients redevables",
+"Abarwayi bafite imyenda"
+],
+[
+"Fully covered",
+"Entièrement couverts",
+"Bishyurirwa byose"
+],
+[
+"Users involved",
+"Utilisateurs concernés",
+"Abakoresha bireba"
+],
+[
+"Not paid items",
+"Articles non payés",
+"Ibintu bitishyuwe"
+],
+[
+"Owing",
+"Redevable",
+"Afite umwenda"
+],
+[
+"Covered",
+"Couvert",
+"Bishyurirwa"
+],
+[
+"Patient",
+"Patient",
+"Umurwayi"
+],
+[
+"Items not paid",
+"Articles non payés",
+"Ibintu bitishyuwe"
+],
+[
+"To be paid (RWF)",
+"À payer (RWF)",
+"Ibigomba kwishyurwa (RWF)"
+],
+[
+"Clearing a loss is done by the accountant, the titulaire or an administrator.",
+"L'apurement d'une perte est fait par le comptable, le titulaire ou un administrateur.",
+"Gukuraho igihombo bikorwa n'umucungamari, titulaire cyangwa umuyobozi."
+],
+[
+"Day",
+"Jour",
+"Umunsi"
+],
+[
+"Sum of what patients still have to pay (TM + items not covered by insurance)",
+"Somme de ce que les patients doivent encore payer (TM + articles non couverts par l'assurance)",
+"Igiteranyo cy'ibyo abarwayi bagisabwa kwishyura (TM + ibintu bitishyurwa n'ubwishingizi)"
+],
+[
+"Patients with an amount still to pay",
+"Patients ayant encore un montant à payer",
+"Abarwayi bagifite amafaranga yo kwishyura"
+],
+[
+"Patients whose items are all covered by insurance",
+"Patients dont tous les articles sont couverts par l'assurance",
+"Abarwayi ibintu byabo byose bishyurwa n'ubwishingizi"
+],
+[
+"Staff who recorded the unpaid items",
+"Personnel ayant enregistré les articles impayés",
+"Abakozi banditse ibintu bitishyuwe"
+],
+[
+"Patient, code, user…",
+"Patient, code, utilisateur…",
+"Umurwayi, kode, ukoresha…"
+],
+[
+"Find patient",
+"Trouver un patient",
+"Shaka umurwayi"
+],
+[
+"Download as CSV (Excel)",
+"Télécharger en CSV (Excel)",
+"Kuramo nka CSV (Excel)"
+],
+[
+"with unpaid orders",
+"avec des commandes impayées",
+"bafite ibyo basabye bitishyuwe"
+],
+[
+"nothing unpaid",
+"rien d'impayé",
+"nta kitishyuwe"
+],
+[
+"Could not load the analysis.",
+"Impossible de charger l'analyse.",
+"Ntibyashobotse gufungura isesengura."
+],
+[
+"Analysis not loaded.",
+"Analyse non chargée.",
+"Isesengura ntiryafunguwe."
+],
+[
+"Nothing unpaid on",
+"Rien d'impayé le",
+"Nta kitishyuwe kuwa"
+],
+[
+"cat.",
+"cat.",
+"icyiciro"
+],
+[
+"All patients",
+"Tous les patients",
+"Abarwayi bose"
+],
+[
+"Show less",
+"Afficher moins",
+"Erekana bike"
+],
+[
+"Debts · Medisoft",
+"Dettes · Medisoft",
+"Imyenda · Medisoft"
+],
+[
+"Patients with debts",
+"Patients endettés",
+"Abarwayi bafite imyenda"
+],
+[
+"Outstanding",
+"En cours",
+"Isigaye"
+],
+[
+"Debts · patients",
+"Dettes · patients",
+"Imyenda · abarwayi"
+],
+[
+"Overdue",
+"En retard",
+"Yarenze igihe"
+],
+[
+"Repaid so far",
+"Remboursé jusqu'ici",
+"Yishyuwe kugeza ubu"
+],
+[
+"Due in 7 days",
+"Échéance dans 7 jours",
+"Igomba kwishyurwa mu minsi 7"
+],
+[
+"Not yet due",
+"Pas encore échu",
+"Igihe cyayo ntikiragera"
+],
+[
+"Debt date",
+"Date de la dette",
+"Itariki y'umwenda"
+],
+[
+"Debt (RWF)",
+"Dette (RWF)",
+"Umwenda (RWF)"
+],
+[
+"Promised",
+"Promis",
+"Yasezeranijwe"
+],
+[
+"Record a repayment",
+"Enregistrer un remboursement",
+"Andika kwishyura umwenda"
+],
+[
+"Remaining debt",
+"Dette restante",
+"Umwenda usigaye"
+],
+[
+"Already paid",
+"Déjà payé",
+"Wamaze kwishyurwa"
+],
+[
+"Receipt",
+"Reçu",
+"Inyemezabwishyu"
+],
+[
+"Promised date",
+"Date promise",
+"Itariki yasezeranijwe"
+],
+[
+"Amount received now (RWF)",
+"Montant reçu maintenant (RWF)",
+"Amafaranga yakiriwe ubu (RWF)"
+],
+[
+"Debt after this payment",
+"Dette après ce paiement",
+"Umwenda nyuma yo kwishyura"
+],
+[
+"Record payment",
+"Enregistrer le paiement",
+"Andika kwishyura"
+],
+[
+"Sum of all remaining balances",
+"Somme de tous les soldes restants",
+"Igiteranyo cy'ibisigaye byose"
+],
+[
+"Promised payment date has passed",
+"La date de paiement promise est dépassée",
+"Itariki yo kwishyura yasezeranijwe yarenze"
+],
+[
+"Already repaid on these debts",
+"Déjà remboursé sur ces dettes",
+"Ibimaze kwishyurwa kuri iyi myenda"
+],
+[
+"Name, code, phone, NID, receipt…",
+"Nom, code, téléphone, NID, reçu…",
+"Izina, kode, telefoni, NID, inyemezabwishyu…"
+],
+[
+"Find debtor",
+"Trouver un débiteur",
+"Shaka ufite umwenda"
+],
+[
+"open debt",
+"dette ouverte",
+"umwenda utarishyurwa"
+],
+[
+"no open debts",
+"aucune dette ouverte",
+"nta myenda itarishyurwa"
+],
+[
+"Could not load the debts.",
+"Impossible de charger les dettes.",
+"Ntibyashobotse gufungura imyenda."
+],
+[
+"Debts not loaded.",
+"Dettes non chargées.",
+"Imyenda ntiyafunguwe."
+],
+[
+"1 day late",
+"1 jour de retard",
+"Uruhurirane umunsi 1"
+],
+[
+"days late",
+"jours de retard",
+"iminsi yo gutinda"
+],
+[
+"no phone",
+"pas de téléphone",
+"nta telefoni"
+],
+[
+"no NID",
+"pas de NID",
+"nta NID"
+],
+[
+"Due within 7 days",
+"Échéance sous 7 jours",
+"Igomba kwishyurwa mu minsi 7"
+],
+[
+"Debt fully repaid",
+"Dette entièrement remboursée",
+"Umwenda wishyuwe wose"
+],
+[
+"The server did not confirm the payment",
+"Le serveur n'a pas confirmé le paiement",
+"Seriveri ntiyemeje kwishyura"
+],
+[
+"Payment recorded",
+"Paiement enregistré",
+"Kwishyura byanditswe"
+],
+[
+"RWF still owed",
+"RWF encore dus",
+"RWF zisigaye"
+],
+[
+"· debt cleared",
+"· dette soldée",
+"· umwenda wishyuwe"
+],
+[
+"Payment not saved",
+"Paiement non enregistré",
+"Kwishyura ntibyabitswe"
+],
+[
+"due soon",
+"échéance proche",
+"igihe cyo kwishyura kiregereje"
+],
+[
+"not due",
+"non échu",
+"igihe nticyagera"
+],
+[
+"Deleted Items · Medisoft",
+"Articles supprimés · Medisoft",
+"Ibintu byasibwe · Medisoft"
+],
+[
+"DELETED ITEMS AND CANCELLED RECEIPTS ·",
+"ARTICLES SUPPRIMÉS ET REÇUS ANNULÉS ·",
+"IBINTU BYASIBWE N'INYEMEZABWISHYU ZAHAGARITSWE ·"
+],
+[
+"Lines",
+"Lignes",
+"Imirongo"
+],
+[
+"Cancelled receipts",
+"Reçus annulés",
+"Inyemezabwishyu zahagaritswe"
+],
+[
+"Deleted before receipt",
+"Supprimés avant reçu",
+"Byasibwe mbere y'inyemezabwishyu"
+],
+[
+"Amount to be paid",
+"Montant à payer",
+"Amafaranga agomba kwishyurwa"
+],
+[
+"Cancelled receipt",
+"Reçu annulé",
+"Inyemezabwishyu yahagaritswe"
+],
+[
+"Time",
+"Heure",
+"Isaha"
+],
+[
+"To pay",
+"À payer",
+"Kwishyura"
+],
+[
+"Reason",
+"Motif",
+"Impamvu"
+],
+[
+"Receipts cancelled by the cashier, with a reason",
+"Reçus annulés par le caissier, avec un motif",
+"Inyemezabwishyu zahagaritswe na kasiye, hamwe n'impamvu"
+],
+[
+"Items removed before a receipt was printed",
+"Articles retirés avant l'impression d'un reçu",
+"Ibintu byakuweho mbere y'uko inyemezabwishyu icapwa"
+],
+[
+"TM + items not covered by insurance, on the lines listed",
+"TM + articles non couverts par l'assurance, sur les lignes listées",
+"TM + ibintu bitishyurwa n'ubwishingizi, ku mirongo yanditse"
+],
+[
+"Patient, code, item, user, reason…",
+"Patient, code, article, utilisateur, motif…",
+"Umurwayi, kode, ikintu, ukoresha, impamvu…"
+],
+[
+"Find",
+"Trouver",
+"Shaka"
+],
+[
+"nothing deleted",
+"rien de supprimé",
+"nta kintu cyasibwe"
+],
+[
+"Could not load the report.",
+"Impossible de charger le rapport.",
+"Ntibyashobotse gufungura raporo."
+],
+[
+"Report not loaded.",
+"Rapport non chargé.",
+"Raporo ntiyafunguwe."
+],
+[
+"Nothing deleted or cancelled on",
+"Rien de supprimé ni d'annulé le",
+"Nta kintu cyasibwe cyangwa cyahagaritswe kuwa"
+],
+[
+"more",
+"de plus",
+"ibindi"
+],
+[
+"TOTAL TO BE PAID ·",
+"TOTAL À PAYER ·",
+"IGITERANYO CYO KWISHYURWA ·"
+],
+[
+"Invoice Finder · Medisoft",
+"Recherche de facture · Medisoft",
+"Gushaka fagitire · Medisoft"
+],
+[
+"Find a receipt",
+"Trouver un reçu",
+"Shaka inyemezabwishyu"
+],
+[
+"by receipt number",
+"par numéro de reçu",
+"ukoresheje nomero y'inyemezabwishyu"
+],
+[
+"Type a receipt number, or click a receipt in the list",
+"Saisissez un numéro de reçu, ou cliquez sur un reçu dans la liste",
+"Andika nomero y'inyemezabwishyu, cyangwa ukande kuri imwe iri ku rutonde"
+],
+[
+"You can then print a copy, register a debt, or cancel the receipt.",
+"Vous pourrez ensuite imprimer une copie, enregistrer une dette ou annuler le reçu.",
+"Nyuma ushobora gucapa kopi, kwandika umwenda cyangwa guhagarika inyemezabwishyu."
+],
+[
+"Receipts printed",
+"Reçus imprimés",
+"Inyemezabwishyu zacapwe"
+],
+[
+"Total (RWF)",
+"Total (RWF)",
+"Igiteranyo (RWF)"
+],
+[
+"Register a debt",
+"Enregistrer une dette",
+"Andika umwenda"
+],
+[
+"National ID",
+"Pièce d'identité nationale",
+"Indangamuntu"
+],
+[
+"Total to pay (RWF)",
+"Total à payer (RWF)",
+"Igiteranyo cyo kwishyura (RWF)"
+],
+[
+"Amount available now (RWF)",
+"Montant disponible maintenant (RWF)",
+"Amafaranga ahari ubu (RWF)"
+],
+[
+"Promised payment date",
+"Date de paiement promise",
+"Itariki yasezeranijwe yo kwishyura"
+],
+[
+"Register debt",
+"Enregistrer la dette",
+"Andika umwenda"
+],
+[
+"Cancel this receipt?",
+"Annuler ce reçu ?",
+"Guhagarika iyi nyemezabwishyu?"
+],
+[
+"The receipt is marked as cancelled and its lines are moved to the recycle bin. This cannot be undone from here.",
+"Le reçu est marqué comme annulé et ses lignes sont déplacées dans la corbeille. Cette action ne peut pas être annulée d'ici.",
+"Inyemezabwishyu izashyirwaho ikimenyetso ko yahagaritswe kandi imirongo yayo ijyanwe mu bubiko bw'ibisibwe. Ntibishobora gusubirwamo hano."
+],
+[
+"Keep receipt",
+"Conserver le reçu",
+"Bika inyemezabwishyu"
+],
+[
+"Cancel receipt",
+"Annuler le reçu",
+"Hagarika inyemezabwishyu"
+],
+[
+"Receipt number, e.g. 8999",
+"Numéro de reçu, p. ex. 8999",
+"Nomero y'inyemezabwishyu, urugero 8999"
+],
+[
+"Receipt number",
+"Numéro de reçu",
+"Nomero y'inyemezabwishyu"
+],
+[
+"Filter this page…",
+"Filtrer cette page…",
+"Shungura iyi paji…"
+],
+[
+"Filter receipts on this page",
+"Filtrer les reçus de cette page",
+"Shungura inyemezabwishyu zo kuri iyi paji"
+],
+[
+"Why is this receipt being cancelled?",
+"Pourquoi ce reçu est-il annulé ?",
+"Kuki iyi nyemezabwishyu iri guhagarikwa?"
+],
+[
+"Unexpected response",
+"Réponse inattendue",
+"Igisubizo kitari cyitezwe"
+],
+[
+"Could not load the receipts.",
+"Impossible de charger les reçus.",
+"Ntibyashobotse gufungura inyemezabwishyu."
+],
+[
+"Recent:",
+"Récents :",
+"Izo vuba:"
+],
+[
+"Receipt not found",
+"Reçu introuvable",
+"Inyemezabwishyu ntibonetse"
+],
+[
+"Could not load receipt",
+"Impossible de charger le reçu",
+"Ntibyashobotse gufungura inyemezabwishyu"
+],
+[
+"Check the number on the printed receipt. Receipts printed on a given day are listed on the right.",
+"Vérifiez le numéro sur le reçu imprimé. Les reçus imprimés un jour donné sont listés à droite.",
+"Suzuma nomero iri ku nyemezabwishyu yacapwe. Inyemezabwishyu zacapwe ku munsi runaka ziri iburyo."
+],
+[
+"Patient ID",
+"ID du patient",
+"ID y'umurwayi"
+],
+[
+"Unit",
+"Unité",
+"Igiciro kimwe"
+],
+[
+"Print copy",
+"Imprimer une copie",
+"Priyinta kopi"
+],
+[
+"No ID or telephone is on file for this patient. Ask for them: the debt record will be hard to follow up without them.",
+"Aucune pièce d'identité ni aucun téléphone n'est enregistré pour ce patient. Demandez-les : le suivi de la dette sera difficile sans eux.",
+"Nta ndangamuntu cyangwa telefoni byanditse kuri uyu murwayi. Wibisabe: gukurikirana umwenda bizagorana hatabaye ibyo."
+],
+[
+"Could not load the patient details",
+"Impossible de charger les détails du patient",
+"Ntibyashobotse gufungura amakuru y'umurwayi"
+],
+[
+"Nothing left to pay",
+"Plus rien à payer",
+"Nta kindi gisigaye kwishyurwa"
+],
+[
+"Both dates are required",
+"Les deux dates sont obligatoires",
+"Amatariki yombi arakenewe"
+],
+[
+"The server did not confirm the debt",
+"Le serveur n'a pas confirmé la dette",
+"Seriveri ntiyemeje umwenda"
+],
+[
+"Debt registered",
+"Dette enregistrée",
+"Umwenda wanditswe"
+],
+[
+"Debt not saved",
+"Dette non enregistrée",
+"Umwenda ntiwabitswe"
+],
+[
+"Give a reason — it is kept with the cancelled receipt.",
+"Indiquez un motif — il est conservé avec le reçu annulé.",
+"Tanga impamvu — ibikwa hamwe n'inyemezabwishyu yahagaritswe."
+],
+[
+"The server did not confirm the cancellation",
+"Le serveur n'a pas confirmé l'annulation",
+"Seriveri ntiyemeje guhagarika"
+],
+[
+"Receipt not cancelled",
+"Reçu non annulé",
+"Inyemezabwishyu ntiyahagaritswe"
+],
+[
+"Irembo Invoices · Medisoft",
+"Factures Irembo · Medisoft",
+"Fagitire za Irembo · Medisoft"
+],
+[
+"Irembo invoices",
+"Factures Irembo",
+"Fagitire za Irembo"
+],
+[
+"Gross revenue",
+"Recettes brutes",
+"Amafaranga yose yinjiye"
+],
+[
+"Health centre share",
+"Part du centre de santé",
+"Umugabane w'ikigo nderabuzima"
+],
+[
+"Irembo commission",
+"Commission Irembo",
+"Komisiyo ya Irembo"
+],
+[
+"Average invoice",
+"Facture moyenne",
+"Fagitire ya rusange"
+],
+[
+"Irembo invoice",
+"Facture Irembo",
+"Fagitire ya Irembo"
+],
+[
+"Receipt copy",
+"Copie du reçu",
+"Kopi y'inyemezabwishyu"
+],
+[
+"Amount (RWF)",
+"Montant (RWF)",
+"Amafaranga (RWF)"
+],
+[
+"At a glance",
+"En un coup d'œil",
+"Ku jisho"
+],
+[
+"gross RWF",
+"RWF bruts",
+"RWF zose"
+],
+[
+"Gross revenue ÷ number of invoices",
+"Recettes brutes ÷ nombre de factures",
+"Amafaranga yose ÷ umubare wa fagitire"
+],
+[
+"Previous invoice",
+"Facture précédente",
+"Fagitire ibanza"
+],
+[
+"Next invoice",
+"Facture suivante",
+"Fagitire ikurikira"
+],
+[
+"Invoice, receipt or patient…",
+"Facture, reçu ou patient…",
+"Fagitire, inyemezabwishyu cyangwa umurwayi…"
+],
+[
+"Find invoice",
+"Trouver une facture",
+"Shaka fagitire"
+],
+[
+"Invoices:",
+"Factures :",
+"Fagitire:"
+],
+[
+"Gross:",
+"Brut :",
+"Yose:"
+],
+[
+"Irembo invoice number",
+"Numéro de facture Irembo",
+"Nomero ya fagitire ya Irembo"
+],
+[
+"They are marked in the list — check they are not the same payment counted twice.",
+"Elles sont signalées dans la liste — vérifiez qu'il ne s'agit pas du même paiement compté deux fois.",
+"Zashyizweho ikimenyetso ku rutonde — suzuma ko atari kwishyura kumwe kubaruwe kabiri."
+],
+[
+"Could not load Irembo invoices.",
+"Impossible de charger les factures Irembo.",
+"Ntibyashobotse gufungura fagitire za Irembo."
+],
+[
+"Printing always gives the full list, newest first.",
+"L'impression donne toujours la liste complète, la plus récente en premier.",
+"Gucapa buri gihe bitanga urutonde rwuzuye, urushya rubanza."
+],
+[
+"Largest invoice",
+"Plus grosse facture",
+"Fagitire nini"
+],
+[
+"Invoices per day",
+"Factures par jour",
+"Fagitire ku munsi"
+],
+[
+"Gross per day",
+"Brut par jour",
+"Yose ku munsi"
+],
+[
+"Latest 31 days shown",
+"31 derniers jours affichés",
+"Iminsi 31 ya nyuma yerekanywe"
+],
+[
+"Receipt lines",
+"Lignes du reçu",
+"Imirongo y'inyemezabwishyu"
+],
+[
+"Receipt lines total",
+"Total des lignes du reçu",
+"Igiteranyo cy'imirongo y'inyemezabwishyu"
+],
+[
+"Could not load the receipt lines.",
+"Impossible de charger les lignes du reçu.",
+"Ntibyashobotse gufungura imirongo y'inyemezabwishyu."
+],
+[
+"Paid Items · Medisoft",
+"Articles payés · Medisoft",
+"Ibintu byishyuwe · Medisoft"
+],
+[
+"INCOME DETAILS",
+"DÉTAIL DES RECETTES",
+"AMAKURU Y'AMAFARANGA YINJIYE"
+],
+[
+"Share",
+"Part",
+"Umugabane"
+],
+[
+"Monthly data collection",
+"Collecte mensuelle des données",
+"Ikusanyamakuru ry'ukwezi"
+],
+[
+"Month",
+"Mois",
+"Ukwezi"
+],
+[
+"Loading months…",
+"Chargement des mois…",
+"Amezi arimo gutegurwa…"
+],
+[
+"Open data collection tool",
+"Ouvrir l'outil de collecte de données",
+"Fungura igikoresho cy'ikusanyamakuru"
+],
+[
+"Sum of the paid items below",
+"Somme des articles payés ci-dessous",
+"Igiteranyo cy'ibintu byishyuwe biri hepfo"
+],
+[
+"Balance left on debts recorded in the period",
+"Solde restant sur les dettes enregistrées sur la période",
+"Asigaye ku myenda yanditswe muri iki gihe"
+],
+[
+"Total en caisse + Total debt",
+"Total en caisse + Dette totale",
+"Igiteranyo cyo muri kasi + Umwenda wose"
+],
+[
+"Find item…",
+"Trouver un article…",
+"Shaka ikintu…"
+],
+[
+"Find item",
+"Trouver un article",
+"Shaka ikintu"
+],
+[
+"Print the official Income Details",
+"Imprimer le détail officiel des recettes",
+"Priyinta amakuru y'amafaranga yinjiye yemewe"
+],
+[
+"Largest item",
+"Plus gros article",
+"Ikintu kinini"
+],
+[
+"Debts repaid",
+"Dettes remboursées",
+"Imyenda yishyuwe"
+],
+[
+"Debt vs collections",
+"Dette vs encaissements",
+"Umwenda ugereranyije n'amafaranga yakusanyijwe"
+],
+[
+"Average per day",
+"Moyenne par jour",
+"Impuzandengo ku munsi"
+],
+[
+"Select a month",
+"Sélectionner un mois",
+"Hitamo ukwezi"
+],
+[
+"Could not load months",
+"Impossible de charger les mois",
+"Ntibyashobotse gufungura amezi"
+],
+[
+"Received Clients · Medisoft",
+"Clients reçus · Medisoft",
+"Abakiriya bakiriwe · Medisoft"
+],
+[
+"PATIENTS RECEIVED BY",
+"PATIENTS REÇUS PAR",
+"ABARWAYI BAKIRIWE NA"
+],
+[
+"Loading users…",
+"Chargement des utilisateurs…",
+"Abakoresha barimo gutegurwa…"
+],
+[
+"All dates",
+"Toutes les dates",
+"Amatariki yose"
+],
+[
+"Patients received",
+"Patients reçus",
+"Abarwayi bakiriwe"
+],
+[
+"Caisse",
+"Caisse",
+"Kasi"
+],
+[
+"Average per patient",
+"Moyenne par patient",
+"Impuzandengo kuri buri murwayi"
+],
+[
+"Amount paid (RWF)",
+"Montant payé (RWF)",
+"Amafaranga yishyuwe (RWF)"
+],
+[
+"User and day",
+"Utilisateur et jour",
+"Ukoresha n'umunsi"
+],
+[
+"Distinct patients handled by this user",
+"Patients distincts traités par cet utilisateur",
+"Abarwayi batandukanye bakiriwe n'uyu ukoresha"
+],
+[
+"Cash paid by those patients (items not covered by insurance)",
+"Espèces payées par ces patients (articles non couverts par l'assurance)",
+"Amafaranga yishyuwe n'abo barwayi (ibintu bitishyurwa n'ubwishingizi)"
+],
+[
+"Caisse ÷ patients",
+"Caisse ÷ patients",
+"Kasi ÷ abarwayi"
+],
+[
+"Name, ID, service…",
+"Nom, ID, service…",
+"Izina, ID, serivisi…"
+],
+[
+"Choose a user…",
+"Choisir un utilisateur…",
+"Hitamo ukoresha…"
+],
+[
+"Could not load users",
+"Impossible de charger les utilisateurs",
+"Ntibyashobotse gufungura abakoresha"
+],
+[
+"Users not loaded.",
+"Utilisateurs non chargés.",
+"Abakoresha ntibafunguwe."
+],
+[
+"Unknown",
+"Inconnu",
+"Ntizwi"
+],
+[
+"Choose a user above to see the patients they received",
+"Choisissez un utilisateur ci-dessus pour voir les patients qu'il a reçus",
+"Hitamo ukoresha haruguru urebe abarwayi yakiriye"
+],
+[
+"Souches · Medisoft",
+"Souches · Medisoft",
+"Souches · Medisoft"
+],
+[
+"Copies des factures",
+"Copies des factures",
+"Kopi za fagitire"
+],
+[
+"Print relevé",
+"Imprimer le relevé",
+"Priyinta raporo"
+],
+[
+"Factures payées",
+"Factures payées",
+"Fagitire zishyuwe"
+],
+[
+"Dettes payées",
+"Dettes payées",
+"Imyenda yishyuwe"
+],
+[
+"Dettes restantes",
+"Dettes restantes",
+"Imyenda isigaye"
+],
+[
+"RELEVE DE CAISSE DU",
+"RELEVÉ DE CAISSE DU",
+"RAPORO YA KASI KUWA"
+],
+[
+"Payment",
+"Paiement",
+"Kwishyura"
+],
+[
+"Receptionist",
+"Réceptionniste",
+"Ukira abarwayi"
+],
+[
+"Nom, Prénom et Signature du Caissier",
+"Nom, prénom et signature du caissier",
+"Amazina n'umukono wa kasiye"
+],
+[
+"Nom, Prénom et Signature du Comptable",
+"Nom, prénom et signature du comptable",
+"Amazina n'umukono w'umucungamari"
+],
+[
+"Nom, Prénom et Signature du Titulaire",
+"Nom, prénom et signature du titulaire",
+"Amazina n'umukono wa titulaire"
+],
+[
+"Each stub is a copy of the receipt as printed at the till.",
+"Chaque souche est une copie du reçu tel qu'imprimé à la caisse.",
+"Buri gitabo ni kopi y'inyemezabwishyu nk'uko yacapiwe kuri kasi."
+],
+[
+"Day and view",
+"Jour et vue",
+"Umunsi n'uko bigaragara"
+],
+[
+"Receipts paid in full on the day (cash + Irembo)",
+"Reçus payés en totalité dans la journée (espèces + Irembo)",
+"Inyemezabwishyu zishyuwe zose ku munsi (amafaranga + Irembo)"
+],
+[
+"Debt repayments received on the day",
+"Remboursements de dettes reçus dans la journée",
+"Kwishyura imyenda kwakiriwe ku munsi"
+],
+[
+"New debt balances left on the day",
+"Nouveaux soldes de dettes laissés dans la journée",
+"Imyenda mishya yasigaye ku munsi"
+],
+[
+"Factures payées + dettes payées",
+"Factures payées + dettes payées",
+"Fagitire zishyuwe + imyenda yishyuwe"
+],
+[
+"Total en caisse + dettes restantes",
+"Total en caisse + dettes restantes",
+"Igiteranyo cyo muri kasi + imyenda isigaye"
+],
+[
+"Patient, receipt, receptionist…",
+"Patient, reçu, réceptionniste…",
+"Umurwayi, inyemezabwishyu, ukira abarwayi…"
+],
+[
+"Find in relevé",
+"Rechercher dans le relevé",
+"Shakisha muri raporo"
+],
+[
+"Receipt or patient ID…",
+"Reçu ou ID patient…",
+"Inyemezabwishyu cyangwa ID y'umurwayi…"
+],
+[
+"Find a receipt copy",
+"Trouver une copie de reçu",
+"Shaka kopi y'inyemezabwishyu"
+],
+[
+"Print copies",
+"Imprimer les copies",
+"Priyinta kopi"
+],
+[
+"Relevé unavailable",
+"Relevé indisponible",
+"Raporo ntiboneka"
+],
+[
+"Total factures payées",
+"Total des factures payées",
+"Igiteranyo cya fagitire zishyuwe"
+],
+[
+"Total dettes payées",
+"Total des dettes payées",
+"Igiteranyo cy'imyenda yishyuwe"
+],
+[
+"Total dettes restantes",
+"Total des dettes restantes",
+"Igiteranyo cy'imyenda isigaye"
+],
+[
+"Could not load the relevé.",
+"Impossible de charger le relevé.",
+"Ntibyashobotse gufungura raporo."
+],
+[
+"Relevé not loaded.",
+"Relevé non chargé.",
+"Raporo ntiyafunguwe."
+],
+[
+"No receipts on",
+"Aucun reçu le",
+"Nta nyemezabwishyu kuwa"
+],
+[
+"Copies unavailable",
+"Copies indisponibles",
+"Kopi ntizibonetse"
+],
+[
+"Could not load the copies.",
+"Impossible de charger les copies.",
+"Ntibyashobotse gufungura kopi."
+],
+[
+"*****COPY*****",
+"*****COPIE*****",
+"*****KOPI*****"
+],
+[
+"No items found",
+"Aucun article trouvé",
+"Nta bintu byabonetse"
+]
+]

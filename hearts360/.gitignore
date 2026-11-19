@@ -1,0 +1,15 @@
+# Nothing in this module holds credentials any more: the database binding is
+# Medisoft's link.php (includes/db_link.php). link.php and config/database.php
+# here are committed compatibility shims.
+!/link.php
+.env
+db/local-override.php
+db/backups/
+_bundle/
+_src_bundle_*.json
+*.log
+db/_verify_expected.txt
+db/_cards_audit.php
+
+# merge backups (2026-09-30) - local only
+_merge_backup_*/

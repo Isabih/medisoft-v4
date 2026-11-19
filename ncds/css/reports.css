@@ -1,0 +1,33 @@
+    .card-hover {
+      transition: transform .3s, box-shadow .3s;
+      cursor: pointer;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .15);
+    }
+
+    .gradient-1 {
+      background: linear-gradient(135deg, #4e73df, #224abe);
+      color: #fff;
+    }
+
+    .gradient-2 {
+      background: linear-gradient(135deg, #1cc88a, #17a673);
+      color: #fff;
+    }
+
+    .gradient-3 {
+      background: linear-gradient(135deg, #36b9cc, #2c9faf);
+      color: #fff;
+    }
+
+    .gradient-4 {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: #fff;
+    }
+
+    .icon-xl {
+      font-size: 2.25rem;
+    }

@@ -1,0 +1,95 @@
+﻿"Test Case","Expected Results","Actual Results","Status (Pass/Fail)"
+"API Authentication","Authenticate with valid username and password
+Return JWT token on success
+Return error on invalid credentials","Authenticated
+JWT token returned on success
+Returned error (401 status) on invalid credentials",Pass
+"Fetch Product Master","Retrieve complete product master list from API with valid token
+Return product details including NPC codes and descriptions
+Return 401 if no token provided","Retrieved complete product master list from API with valid token
+Product details returned including NPC codes and descriptions
+Returned 401 Unauthorized error",Pass
+"Fetch Prices","Fetch prices for specified products and programs
+Return pricing data with applicable discounts
+Validate facility ID and program parameters","Prices fetched for specified products and programs
+Pricing data returned with applicable discounts
+Facility ID and program parameters validated",Pass
+"Load Prices from API","Successfully load price data from external RMS API
+Store prices in local database
+Update timestamps for price records","Price data loaded successfully from external RMS API
+Prices stored in local database
+Timestamps updated for price records",Pass
+"Create New Order","Accept order with valid order number, facility ID, and order details
+Validate all required fields
+Store order in pending status","Order accepted with valid order number, facility ID, and order details
+All required fields validated
+Order stored in pending status",Pass
+"Save Pending Products","Save products pending approval to database
+Mark products with pending status
+Prevent duplicate product entries","Products pending approval saved to database
+Products marked with pending status
+Duplicate product entries prevented",Pass
+"Get Pending Products","Retrieve list of unapproved products
+Filter by program
+Return count of pending products by program","List of unapproved products retrieved
+Filtered by program
+Count of pending products returned by program",Pass
+"Submit Order to API","Send validated order to external RMS API with valid token
+Return order confirmation number
+Handle pending approval orders correctly","Validated order sent to external RMS API with valid token
+Order confirmation number returned
+Pending approval orders handled correctly",Pass
+"Update Product Master","Update product details in system
+Maintain data integrity
+Log update transactions","Product details updated in system
+Data integrity maintained
+Update transactions logged",Pass
+"Fetch Delivery Details","Retrieve delivery information from API
+Include delivery status and dates
+Return delivery line items","Delivery information retrieved from API
+Delivery status and dates included
+Delivery line items returned",Pass
+"Delivery Confirmation","Record delivery confirmation in system
+Update order status to delivered
+Validate received quantities
+Update stock levels","Delivery confirmation recorded in system
+Order status updated to delivered
+Received quantities validated
+Stock levels updated",Pass
+"Update Stock","Update inventory upon delivery receipt
+Deduct pending stock
+Maintain stock history
+Validate stock calculations","Inventory updated upon delivery receipt
+Pending stock deducted
+Stock history maintained
+Stock calculations validated",Pass
+"API Token Validation","Validate token presence in Authorization header
+Check token expiry
+Reject requests with missing/invalid tokens","Token presence in Authorization header validated
+Token expiry checked
+Requests with missing/invalid tokens rejected",Pass
+"Error Handling - Invalid Input","Return 400 error for missing required fields
+Return appropriate error messages
+Validate data types","Returned 400 error for missing required fields
+Appropriate error messages returned
+Data types validated",Pass
+"Error Handling - API Connection","Handle connection timeout errors gracefully
+Return 500 error on server unavailability
+Retry failed requests if applicable","Connection timeout errors handled gracefully
+Returned 500 error on server unavailability
+Failed requests retried if applicable",Pass
+"Search Products","Search products by NPC code
+Search by material description
+Return filtered results matching search criteria","Products searched by NPC code
+Searched by material description
+Filtered results returned matching search criteria",Pass
+"Save Order Materials","Save order line items/materials
+Maintain product quantity and pricing
+Link materials to parent order","Order line items/materials saved
+Product quantity and pricing maintained
+Materials linked to parent order",Pass
+"Dashboard Access","Display authenticated user dashboard
+Show order status
+Display integration status and latest sync information","Authenticated user dashboard displayed
+Order status shown
+Integration status and latest sync information displayed",Pass
