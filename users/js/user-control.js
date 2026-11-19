@@ -8,6 +8,7 @@
     license: document.getElementById("ucLicense"),
     phone: document.getElementById("ucPhone"),
     email: document.getElementById("ucEmail"),
+    inactive: document.getElementById("ucInactive"),
   };
 
   function esc(s) {
@@ -28,6 +29,7 @@
         if (summaryEls.license) summaryEls.license.textContent = s.with_license;
         if (summaryEls.phone) summaryEls.phone.textContent = s.with_phone;
         if (summaryEls.email) summaryEls.email.textContent = s.with_email;
+        if (summaryEls.inactive) summaryEls.inactive.textContent = s.deactivated || 0;
       })
       .catch(console.error);
   }
@@ -62,9 +64,18 @@
           "' title='" + (u.has_signature ? "View or replace the signature" : "Add a signature") +
           "' data-user='" + encodeURIComponent(JSON.stringify(u)) + "'>" +
           (u.has_signature ? "✔ Signed" : "✍ Sign") + "</button></td>" +
-        "<td><button type='button' class='btn btn-sm btn-outline-primary btn-edit-user' data-user='" +
-          encodeURIComponent(JSON.stringify(u)) + "'>Edit RHIE</button></td>";
+        "<td class='text-nowrap'><button type='button' class='btn btn-sm btn-outline-primary btn-edit-user' data-user='" +
+          encodeURIComponent(JSON.stringify(u)) + "'>Edit RHIE</button> " +
+          "<button type='button' class='btn btn-sm btn-outline-danger btn-deactivate-user' title='Deactivate this account: the person can no longer sign in' data-id='" + u.id +
+          "' data-name='" + esc(u.fullname) + "'><i class='bi bi-person-slash'></i> Deactivate</button></td>";
       tbody.appendChild(tr);
+    });
+
+    document.querySelectorAll(".btn-deactivate-user").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!window.confirm("Deactivate " + btn.dataset.name + "?\n\nThis account will no longer be able to sign in and will move to Deactivated Users.")) return;
+        setActive(btn.dataset.id, 0, "existingAlert");
+      });
     });
 
     document.querySelectorAll(".btn-sign-user").forEach((btn) => {
@@ -87,6 +98,70 @@
       .then((res) => {
         if (res.status === "success") renderUsers(res.items || []);
       })
+      .catch(console.error);
+  }
+
+  /* 19 Nov 2026: deactivate / reactivate an account (users/api/set_active.php) and the Deactivated Users tab */
+  function showMsg(alertId, ok, text) {
+    const a = document.getElementById(alertId);
+    if (!a) return;
+    a.classList.remove("d-none", "alert-success", "alert-danger");
+    a.classList.add(ok ? "alert-success" : "alert-danger");
+    a.textContent = text || "";
+  }
+
+  function setActive(id, active, alertId) {
+    const body = new FormData();
+    body.append("user_id", id);
+    body.append("active", active ? "1" : "0");
+    fetch(BASE + "set_active.php", { method: "POST", body })
+      .then((r) => r.json())
+      .then((res) => {
+        showMsg(alertId, res.status === "success", res.message || (res.status === "success" ? "Done." : "Not saved."));
+        if (res.status === "success") {
+          loadUsers();
+          loadInactive();
+          loadSummary();
+        }
+      })
+      .catch(() => showMsg(alertId, false, "The server could not be reached."));
+  }
+
+  function renderInactive(items) {
+    const tbody = document.getElementById("inactiveTableBody");
+    const badge = document.getElementById("inactiveCount");
+    if (badge) badge.textContent = items.length;
+    if (!tbody) return;
+    if (!items.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No deactivated users.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = "";
+    items.forEach((u, index) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + (index + 1) + "</td>" +
+        "<td><strong>" + esc(u.fullname) + "</strong></td>" +
+        "<td><span class='badge text-bg-light border'>" + esc(u.post) + "</span></td>" +
+        "<td>" + esc(u.username) + "</td>" +
+        "<td>" + esc(u.contact || "—") + "</td>" +
+        "<td>" + esc(u.deactivated_at || "—") + "</td>" +
+        "<td><button type='button' class='btn btn-sm btn-outline-success btn-reactivate-user' data-id='" + u.id + "' data-name='" + esc(u.fullname) +
+          "'><i class='bi bi-person-check'></i> Reactivate</button></td>";
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll(".btn-reactivate-user").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!window.confirm("Reactivate " + btn.dataset.name + "? The person will be able to sign in again.")) return;
+        setActive(btn.dataset.id, 1, "inactiveAlert");
+      });
+    });
+  }
+
+  function loadInactive() {
+    fetch(BASE + "list.php?status=inactive")
+      .then((r) => r.json())
+      .then((res) => { if (res.status === "success") renderInactive(res.items || []); })
       .catch(console.error);
   }
 
@@ -248,6 +323,12 @@
   }
 
   document.getElementById("userSearchBtn")?.addEventListener("click", loadUsers);
+  /* 19 Nov 2026: search as you type (a short pause after the last key, so one request per pause) */
+  let searchTimer = null;
+  document.getElementById("userSearch")?.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadUsers, 250);
+  });
   document.getElementById("userSearch")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -259,9 +340,11 @@
 
   const existingTabBtn = document.getElementById("tab-existing-btn");
   existingTabBtn?.addEventListener("shown.bs.tab", loadUsers);
+  document.getElementById("tab-inactive-btn")?.addEventListener("shown.bs.tab", loadInactive);
 
   document.addEventListener("DOMContentLoaded", () => {
     loadSummary();
     loadUsers();
+    loadInactive();
   });
 })();

@@ -22,6 +22,12 @@ if ($username != NULL && $password != NULL) {
 	$stmt->execute([$username, $hash]);
 	$result = $stmt->fetch(PDO::FETCH_ASSOC);
 	
+	// 19 Nov 2026: a deactivated account cannot sign in
+	if ($result && isset($result['is_active']) && (int) $result['is_active'] === 0) {
+		header("Location: login.php?disabled=1");
+		exit;
+	}
+
 	if ($result) {
 		$user_id = $result['id'];
 		$name = $result['fullname'];

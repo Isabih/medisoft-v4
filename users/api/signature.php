@@ -17,7 +17,7 @@ if (empty($_SESSION['name'])) {
     exit;
 }
 $post = $_SESSION['post'] ?? '';
-if (!in_array($post, ['accountant', 'titulaire', 'admin'], true)) {
+if (!in_array($post, ['accountant', 'titulaire', 'admin', 'manager'], true)) {
     http_response_code(403);
     echo json_encode(['status' => 'error', 'message' => 'Access denied']);
     exit;

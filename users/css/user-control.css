@@ -321,3 +321,14 @@ n
 
 .uc-sig-badge.btn-sign-user { cursor:pointer; font-family:inherit; line-height:1.6; transition:filter .12s, box-shadow .12s; }
 .uc-sig-badge.btn-sign-user:hover { filter:brightness(.96); box-shadow:0 0 0 2px rgba(13,110,253,.15); }
+
+/* 19 Nov 2026: smaller header and summary cards, plus the Deactivated card */
+.uc-header { padding-top: 0.7rem; padding-bottom: 0.55rem; }
+.uc-title { font-size: 1.15rem; }
+.uc-subtitle { font-size: 0.8rem; margin-bottom: 0; }
+.uc-cards { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.6rem; padding: 0.7rem 1.5rem 0; }
+.uc-card { padding: 0.5rem 0.8rem 0.55rem; border-radius: 10px; }
+.uc-card::before { height: 3px; }
+.uc-card-label { font-size: 0.64rem; }
+.uc-card-value { font-size: 1.25rem; margin-top: 0.15rem; }
+.uc-tabs { margin-top: 0.6rem; }
