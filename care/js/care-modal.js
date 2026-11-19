@@ -39,6 +39,200 @@
     var HZ_BANDS = HZ_RULES.bands, hzBandForDays = HZ_RULES.bandForDays, HZ_VITAL_LIMITS = HZ_RULES.limits;
     var P = HZ_CARE_PROFILES[HZ.profile]({ HZ: HZ, rules: HZ_RULES, esc: hzEsc, assessFromCounters: hzAssessFromCounters });
 
+    /* MEDISOFT_SHARED_VITALS_ONLY */
+    if (HZ.vitalsOnly) {
+
+        // MEDISOFT_SHARED_VITALS_EARLY_INIT
+        hzHistCache = null;
+        ageMonthsGlobal = HZ.ageMonths;
+
+        function sharedVitalsError(message) {
+            var status = document.getElementById('vital-status');
+
+            if (!status) {
+                status = document.createElement('p');
+                status.setAttribute('role', 'alert');
+                var host = document.getElementById('tab-consult');
+                if (host) host.prepend(status);
+            }
+
+            status.textContent = message;
+            status.style.color = '#b91c1c';
+            status.style.fontWeight = '600';
+        }
+
+
+        function bootSharedVitals() {
+
+            if (!HZ.clientId) return;
+
+
+            /* MEDISOFT_VITALS_SCOPED_FORM */
+
+            var pane = document.querySelector(
+                '#tab-consult #nav-vital-sign'
+            );
+
+            if (!pane) {
+                sharedVitalsError('Consultation vital signs pane not found.');
+                return;
+            }
+
+            var forms = pane.querySelectorAll('#vitalSignsForm');
+
+            if (forms.length !== 1) {
+                sharedVitalsError(
+                    'Consultation vital signs forms found: ' +
+                    forms.length
+                );
+                return;
+            }
+
+            var form = forms[0];
+
+            var opener = form.querySelector('#view-vitals-btn');
+
+            // Select the modal belonging to this consultation.
+            var vm = pane.nextElementSibling;
+
+            if (!vm || vm.id !== 'vitalsModal') {
+
+                var candidates = document.querySelectorAll(
+                    '#tab-consult #nav-tabContent > #vitalsModal'
+                );
+
+                if (candidates.length === 1) {
+                    vm = candidates[0];
+                } else {
+                    var all = document.querySelectorAll('#vitalsModal');
+                    vm = all.length === 1 ? all[0] : null;
+                }
+            }
+
+            if (!vm || !opener ||
+                !vm.querySelector('#all-vitals-body')) {
+
+                sharedVitalsError(
+                    'Shared history modal or its controls not found.'
+                );
+                return;
+            }
+
+            // Preserve the original component's global field lookups.
+            var fields = [pane, form].concat(
+                Array.prototype.slice.call(form.querySelectorAll('[id]'))
+            );
+
+            var conflict = fields.find(function (field) {
+                return document.getElementById(field.id) !== field;
+            });
+
+            if (conflict) {
+                sharedVitalsError(
+                    'Conflicting consultation field: ' + conflict.id
+                );
+                return;
+            }
+
+            var patient = form.querySelector('[name="patient_id"]');
+            var service = form.querySelector('[name="service"]');
+            var date = form.querySelector('[name="date"]');
+
+            if (!patient || !service || !date ||
+                Number(patient.value) !== Number(HZ.clientId) ||
+                Number(service.value) !== Number(HZ.service) ||
+                date.value !== HZ.date) {
+
+                var status = document.getElementById('vital-status');
+
+                if (status) {
+                    status.textContent =
+                        'Vital signs unavailable: visit context mismatch.';
+                }
+
+                sharedVitalsError(
+                    'Cannot initialize shared vitals: patient, service or date mismatch.'
+                );
+                return;
+            }
+
+            // Keep the original Bootstrap modal.
+            document.body.prepend(vm);
+
+            // Open the selected existing modal directly.
+            opener.removeAttribute('data-bs-toggle');
+            opener.removeAttribute('data-bs-target');
+
+            opener.addEventListener('click', function (event) {
+                event.preventDefault();
+
+                if (window.bootstrap && bootstrap.Modal) {
+                    bootstrap.Modal.getOrCreateInstance(vm).show();
+                } else {
+                    sharedVitalsError('Bootstrap modal is unavailable.');
+                }
+            });
+
+            var body = vm.querySelector('#all-vitals-body');
+            if (body) {
+                hzPrepareVitalsHistory(vm, body.closest('table'));
+            }
+
+            // Reuse the existing medical history renderer.
+            vm.addEventListener('show.bs.modal', function () {
+                hzVitalsSummary();
+            });
+
+            // Ensure the original modal is above its backdrop.
+            vm.addEventListener('shown.bs.modal', function () {
+                var top = 0;
+
+                document.querySelectorAll('.modal-backdrop.show')
+                    .forEach(function (b) {
+                        var z = parseInt(getComputedStyle(b).zIndex, 10);
+                        if (Number.isFinite(z)) top = Math.max(top, z);
+                    });
+
+                var current = parseInt(getComputedStyle(vm).zIndex, 10);
+
+                if (!Number.isFinite(current) || current <= top) {
+                    vm.style.setProperty('z-index',
+                        String(top + 10), 'important');
+                }
+            });
+
+            // This is the exact component used by OPD.
+            hzVitalsPanel();
+
+            console.info('Existing shared vital signs initialized.');
+        }
+
+        function runSharedVitals() {
+            try {
+                bootSharedVitals();
+            } catch (error) {
+                sharedVitalsError(
+                    'Shared vitals initialization failed: ' +
+                    (error.name || 'JavaScript error')
+                );
+                console.error('Shared vitals initialization failed.');
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener(
+                'DOMContentLoaded', runSharedVitals
+            );
+        } else {
+            runSharedVitals();
+        }
+
+        // Do not initialize the entire OPD encounter modal.
+        return;
+    }
+
+
+
     /* the assessment step summarised from its sub-pill counters (anc / maternity forms) */
     function hzAssessFromCounters() {
         var out = [];
@@ -162,6 +356,7 @@
        click-interception needed for either case. */
     var HZ_VITALS_GATE = true;   /* true = steps 3-11 stay locked until vitals exist for the selected date */
     function applyVitalsGate() {
+        if (HZ.vitalsOnly) return;
         var nav = document.getElementById('nav-tab'); if (!nav) return;
         /* Vital signs are mandatory again (2026-10-27, requested): steps 3-11 are locked until
            vitals are on record for the visit date on screen. Between 2026-10-13 and 2026-10-27
@@ -546,18 +741,22 @@
             });
             // the raw table becomes a collapsible detail under the summary
             var tbl = vm.querySelector('table');
-            if (tbl && !vm.querySelector('.hz-vsum')) {
-                var sum = document.createElement('div'); sum.className = 'hz-vsum'; sum.id = 'hzVsum';
-                tbl.parentNode.insertBefore(sum, tbl);
-                var hid = document.createElement('div'); hid.hidden = true; hid.className = 'hz-vhidden';
-                tbl.parentNode.insertBefore(hid, tbl); hid.appendChild(tbl);
-                var filt = vm.querySelector('.modal-body.border-bottom'); if (filt) hid.appendChild(filt);
-            }
+            hzPrepareVitalsHistory(vm, tbl);
         }
         // what is left of the invoice table is empty shells - hide them
         var inv = document.querySelector('.hz-invoice');
         if (inv) inv.hidden = true;
     }
+    function hzPrepareVitalsHistory(vm, tbl) {
+        if (tbl && !vm.querySelector('.hz-vsum')) {
+            var sum = document.createElement('div'); sum.className = 'hz-vsum'; sum.id = 'hzVsum';
+            tbl.parentNode.insertBefore(sum, tbl);
+            var hid = document.createElement('div'); hid.hidden = true; hid.className = 'hz-vhidden';
+            tbl.parentNode.insertBefore(hid, tbl); hid.appendChild(tbl);
+            var filt = vm.querySelector('.modal-body.border-bottom'); if (filt) hid.appendChild(filt);
+        }
+    }
+
     function hzVitalsPanel() {
         var pane = document.getElementById('nav-vital-sign');
         var form = document.getElementById('vitalSignsForm');
@@ -2612,6 +2811,7 @@
             ['hzChartWeight', 'hzChartHeight'].forEach(function (id) { var b = document.getElementById(id).querySelector('.hz-chart-body'); b.className = 'hz-chart-body hz-chart-empty'; b.textContent = 'Could not load trend'; });
         });
     }
+
     window.hzOpenCare = function () {
         var m = document.getElementById('hzCare');
         m.hidden = false;
