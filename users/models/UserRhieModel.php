@@ -248,20 +248,10 @@ final class UserRhieModel
         return (int) $chk->fetchColumn() > 0;
     }
 
-    /** users.is_active exists (added by db/migrations/2026_11_19_users_is_active.sql; created here too if the migration has not run yet). */
+    /** users.is_active exists. The column is added by db/migrations/2026_11_19_users_is_active.sql (auto migration, runs by itself on the first request). */
     public function ensureActiveColumn(): bool
     {
-        if ($this->columnExists('is_active')) {
-            return true;
-        }
-        try {
-            $this->conn->exec('ALTER TABLE users ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1, ADD COLUMN deactivated_at DATETIME NULL, ADD COLUMN deactivated_by INT NULL');
-        } catch (Throwable $e) {
-            // another request may have added it a moment ago
-        }
-        $stmt = $this->conn->prepare("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'is_active'");
-        $stmt->execute();
-        return (int) $stmt->fetchColumn() > 0;
+        return $this->columnExists('is_active');
     }
 
     /**
