@@ -120,6 +120,7 @@ if (hz_is_cancer_service($service, $dbh)) {
     <script>
     const base_url = "<?= BASE_URL ?>";
     </script>
+<link rel="stylesheet" href="css/worklist-history.css?v=90f8bc0a3f8d">
 </head>
 
 <body class="hz-body">
@@ -659,6 +660,36 @@ if (hz_is_cancer_service($service, $dbh)) {
                 '</select></label>';
         }
 
+
+        /* Open the selected patient's read-only history modal. */
+        body.addEventListener('click', function (event) {
+
+            var trigger = event.target.closest(
+                '[data-hz-history-id]'
+            );
+
+            if (!trigger || !body.contains(trigger)) return;
+
+            var id = trigger.dataset.hzHistoryId;
+
+            var patient = state.rows.find(function (row) {
+                return String(row.client_id) === id;
+            });
+
+            if (!patient || !window.HzWorklistHistory) return;
+
+            window.HzWorklistHistory.open({
+                client_id: patient.client_id,
+                name: patient.name,
+                insurance: patient.insurance,
+                date: dateEl.value,
+                service: WL.label,
+                triaged: patient.triaged,
+                completed: patient.completed
+            }, trigger);
+
+        });
+
         function draw() {
             drawBar();
             var all = ordered(state.rows.filter(match));
@@ -708,9 +739,9 @@ if (hz_is_cancer_service($service, $dbh)) {
                     }
                     return band + '<tr class="hz-wl-r' + (r.severity ? ' is-' + r.severity : '') + (r.completed ? ' is-done' : '') + '">' +
                         '<td class="hz-wl-tok">' + queueCell(r) + '</td>' +
-                        '<td class="hz-wl-p"><b>' + esc(r.name) + '</b>' +
+                        '<td class="hz-wl-p"><button type="button" class="hz-history-trigger" data-hz-history-id="' + esc(r.client_id) + '"><b>' + esc(r.name) + '</b>' +
                             '<em>' + codeLine(r) + (r.sex ? ' · ' + esc(r.sex) : '') +
-                            (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em></td>' +
+                            (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em></button></td>' +
                         '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                             '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
                         '<td>' + vitalsCell(r) + '</td>' +
@@ -737,7 +768,8 @@ if (hz_is_cancer_service($service, $dbh)) {
         var poll = { ms: 30000, timer: null, sig: null, fails: 0, lastOk: null, pending: false };
 
         function busy() {
-            return !menu.hidden
+            return !!document.getElementById('hzWorklistHistory')?.open
+                || !menu.hidden
                 || !xfer.hidden || !done.hidden
                 || document.activeElement === search
                 || (regBox && regBox.innerHTML !== '' && search.value.trim() !== '');
@@ -1140,6 +1172,7 @@ if (hz_is_cancer_service($service, $dbh)) {
     </script>
     <?php endif; ?>
 
+<script src="js/worklist-history.js?v=afc3944b3980"></script>
 </body>
 
 </html>

@@ -86,6 +86,9 @@ try {
 } catch (Throwable $e) { /* forms still load; API will report missing tables */ }
 ?>
 <head>
+
+
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
@@ -96,11 +99,14 @@ try {
     <link rel="stylesheet" href="../opd/css/style.css">
     <link rel="stylesheet" href="../css/consultation.css">
     <link rel="stylesheet" href="../care/css/hearts.css?v=135">
-    <link rel="stylesheet" href="css/cancer.css?v=6a045eaf4437">
+    <link rel="stylesheet" href="css/cancer.css?v=dfe9044633f5">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <title>Cancer Screening — Medisoft</title>
     <script>const base_url = "<?= BASE_URL ?>";</script>
+
+
+
 </head>
 <body class="hz-body">
 <div class="hz-app">
@@ -194,6 +200,39 @@ window.CANCER = {
 </script>
 <script src="js/cancer-care.js?v=1"></script>
 
-<script src="../app/views/js/manage_orders.js?v=9e3cb520af66"></script>
+
+
+
+<?php if ($code !== ''): ?>
+<script>
+window.HZ_CARE = <?= json_encode([
+    'profile'     => 'adult',
+    'vitalsOnly'  => true,
+    'clientId'    => (int) $code,
+    'service'     => (int) $service,
+    'serviceName' => 'Cancer Screening',
+    'date'        => $date,
+    'insurance'   => $insu ?? '',
+    'ageYears'    => $hz_years,
+    'ageMonths'   => isset($years, $mons)
+        ? (int) $years * 12 + (int) $mons : null,
+    'ageDays'     => isset($diff) && $diff instanceof DateInterval
+        ? (int) $diff->days : null,
+    'patientName' => $hz_name ?? '',
+    'autoOpen'    => false,
+    'api'         => '../care/api/',
+    'worklist'    => '../care/worklist.php',
+], JSON_HEX_TAG | JSON_HEX_AMP |
+   JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+</script>
+<script src="../care/js/care-rules.js?v=3"></script>
+<script src="../care/js/care-profiles.js?v=7"></script>
+<script src="../care/js/care-modal.js?v=50a7d7e0d9c4"></script>
+<?php endif; ?>
+
+<script src="../app/views/js/manage_orders.js?v=b266a4f04f6e"></script>
+
+
+
 </body>
 </html>

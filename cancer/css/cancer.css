@@ -222,3 +222,11 @@
 }
 
 /* END MEDISOFT MODERN CANCER BUTTONS */
+
+
+/* MEDISOFT_SHARED_VITALS_LAYOUT */
+#tab-consult #nav-tabContent:has(#nav-vital-sign.active .hz-vitals) {
+    height: auto !important;
+    min-height: 320px;
+    overflow: visible;
+}
