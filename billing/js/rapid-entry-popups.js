@@ -53,6 +53,85 @@
     frame.setAttribute('title', tab.textContent.trim());
     slot.appendChild(frame);
 
+    // Keep the legacy Irembo iframe for existing Billing scripts.
+    // Display cashier payment review in a separate iframe.
+    if (p.frame === 'nav-irembo') {
+      var reviewFrame = document.createElement('iframe');
+      reviewFrame.id = 'hzBlCashierReviewFrame';
+      reviewFrame.title = 'Patient payment options and receipt history';
+      reviewFrame.style.cssText =
+        'display:none;width:100%;height:72vh;min-height:540px;' +
+        'border:0;background:#f3f6fa;border-radius:10px;';
+
+      slot.appendChild(reviewFrame);
+
+      tab.addEventListener('click', function () {
+        // Run after existing Billing click listeners update their iframe.
+        window.setTimeout(function () {
+          var original = new URL(frame.src, window.location.href);
+          var current = new URL(window.location.href);
+
+          var frameClient = original.searchParams.get('code') ||
+                            original.searchParams.get('client_id');
+
+          var pageClient = current.searchParams.get('client_id');
+          var clientId = frameClient || pageClient;
+
+          var visitDate = original.searchParams.get('date') ||
+                          current.searchParams.get('date');
+
+          var validClient = /^[1-9][0-9]*$/.test(clientId || '');
+          var validDate = /^\d{4}-\d{2}-\d{2}$/.test(visitDate || '');
+
+          if (
+            !validClient ||
+            !validDate ||
+            (frameClient && pageClient && frameClient !== pageClient)
+          ) {
+            reviewFrame.style.display = 'none';
+            frame.style.display = 'none';
+
+            var message = slot.querySelector('.cashier-modal-error');
+
+            if (!message) {
+              message = document.createElement('p');
+              message.className = 'cashier-modal-error';
+              message.style.cssText =
+                'padding:24px;color:#b42318;background:#fff;';
+              slot.appendChild(message);
+            }
+
+            message.textContent =
+              'Cannot identify the selected patient or visit. ' +
+              'Close this window and reopen the patient Billing page.';
+            message.style.display = 'block';
+            return;
+          }
+
+          var oldMessage = slot.querySelector('.cashier-modal-error');
+          if (oldMessage) oldMessage.style.display = 'none';
+
+          var target = new URL(
+            '../cashiers/payment-review.php',
+            window.location.href
+          );
+
+          target.searchParams.set('client_id', clientId);
+          target.searchParams.set('date', visitDate);
+          target.searchParams.set('embed', '1');
+
+          frame.style.display = 'none';
+          reviewFrame.style.display = 'block';
+
+          // Avoid unnecessary reloads when reopening the same visit.
+          if (reviewFrame.src !== target.href) {
+            reviewFrame.src = target.href;
+          }
+        }, 0);
+      });
+    }
+
+
     // the button now opens the popup (reception-modals.js handles the rest)
     tab.removeAttribute('data-bs-toggle');
     tab.removeAttribute('data-bs-target');

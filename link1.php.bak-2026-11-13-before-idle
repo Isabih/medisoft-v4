@@ -1,7 +1,0 @@
-<?php
-$con = mysqli_connect('localhost', 'root', 'raymond1')
-    or die('Unable to connect to the Database' . mysqli_error($link));
-mysqli_select_db($con, 'zaza_445')
-    or die('Unable to select database' . mysqli_error($link));
-date_default_timezone_set('Africa/Kigali');
-?>

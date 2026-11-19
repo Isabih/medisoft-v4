@@ -139,6 +139,11 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
         <i class="fas fa-database"></i> Table Resets
       </a>
     </li>
+    <li>
+      <a class="<?= $hz_settings_page === 'auto-increment' ? 'active' : '' ?>" href="settings/auto_increment.php">
+        <i class="fas fa-key"></i> Auto Increment / PKs
+      </a>
+    </li>
   </ul>
 
   <div class="hz-menu-label">Medisoft</div>

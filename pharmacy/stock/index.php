@@ -34,6 +34,7 @@ $v = '20261008-poslip1';
 <link rel="stylesheet" href="../assets/css/print.css?v=<?= $v ?>" media="print">
 <link rel="stylesheet" href="module.css?v=<?= $v ?>">
 <link rel="stylesheet" href="receive-rms.css?v=<?= $v ?>">
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 <body<?= $canManage ? ' data-can-manage="1"' : '' ?>>
 

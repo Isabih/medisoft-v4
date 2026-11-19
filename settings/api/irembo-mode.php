@@ -35,7 +35,6 @@ require_once __DIR__ . '/../../app/logics/IremboPaymentMode.php';
 try {
     $pdo = (new Database())->connect();
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    IremboPaymentMode::ensureConfigured($pdo);
     $pdo->beginTransaction();
 
     // Serialize mode changes with invoice reservations
@@ -56,15 +55,18 @@ try {
 
     $stmt = $pdo->prepare(
         "UPDATE irembo_payment_mode
-         SET active_mode = :mode
+         SET active_mode = :mode,
+             changed_by = :actor,
+             changed_at = NOW()
          WHERE id = 1"
     );
 
     $stmt->execute([
         ':mode' => $mode,
+        ':actor' => (string) ($_SESSION['valid_user'] ?? 'admin'),
     ]);
 
-    // Verify the selected mode before committing.
+    // An unchanged mode is valid; rowCount may be zero.
     $savedMode = $pdo->query(
         "SELECT active_mode
          FROM irembo_payment_mode
@@ -76,13 +78,12 @@ try {
             'Payment mode was not saved correctly.'
         );
     }
-
     $pdo->commit();
 
     $_SESSION['irembo_settings_notice'] = [
         'type' => 'success',
         'message' => $mode === 'local'
-            ? 'Local IremboPay selected. Configure this Health Center\'s merchant credentials before creating payments.'
+            ? 'LOCAL TEST MODE selected. Live Local payments are BLOCKED until merchant ownership and payment verification are completed.'
             : 'Central IremboPay selected successfully.',
     ];
 

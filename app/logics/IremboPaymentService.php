@@ -7,14 +7,12 @@ require_once __DIR__ . '/ReceiptNumberAllocator.php';
 require_once __DIR__ . '/MedisoftCentralPaymentClient.php';
 require_once __DIR__ . '/IremboPaymentMode.php';
 require_once __DIR__ . '/LocalIremboGateway.php';
-require_once __DIR__ . '/MedisoftPaymentSchemaInstaller.php';
 
 final class IremboPaymentService
 {
     public function __construct(private PDO $pdo)
     {
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        MedisoftPaymentSchemaInstaller::ensure($this->pdo);
     }
 
     private static function amount(string|int|float $amount): string

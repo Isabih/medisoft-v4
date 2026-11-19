@@ -112,3 +112,48 @@ backup_before_transfer_v2.sql
 config.bat
 # --- node_modules ---
 node_modules
+
+# =====================================
+# Medisoft local development files
+# =====================================
+
+# Composer dependencies
+/vendor/
+
+# Local configuration
+!.env.example
+
+# Temporary backups
+*.bak
+*.bak.*
+*.backup
+
+# Local database exports
+*.sql.gz
+*.sql.zip
+
+# Development tools
+/.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+/app/config/irembo.local.php
+
+/app/config/irembo.local.php
+/app/config/irembo.local.php.backup
+
+# Medisoft private configuration
+!.env.example
+app/config/irembo.local.php
+app/config/private/
+app/config/irembo.central.php
+
+# Local backup files
+*.bak
+*.backup
+*.before-*
+
+# Facility-specific IremboPay JavaScript
+/detail/js/irembo.js

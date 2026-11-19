@@ -10,7 +10,7 @@ final class MedisoftInstallationIdentity
             return 'C:/xampp/medisoft-private/irembopay';
         }
 
-        return '/home/medisoft/irembopay-private';
+        return '/opt/lampp/medisoft-private/irembopay';
     }
 
     private static function localFosa(): string

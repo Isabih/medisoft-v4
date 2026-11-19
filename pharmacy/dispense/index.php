@@ -48,6 +48,7 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
 <link rel="stylesheet" href="../assets/css/pages.css?v=<?= $v ?>">
 <link rel="stylesheet" href="../assets/css/print.css?v=<?= $v ?>" media="print">
 <link rel="stylesheet" href="module.css?v=<?= $v ?>">
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 <body>
 

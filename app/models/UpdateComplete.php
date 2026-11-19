@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../logics/ReceiptSequenceLock.php';
+
 require_once __DIR__ . '/../../link2.php';
 
 class Complete
@@ -41,7 +43,20 @@ class Complete
 
 	public function insertTmAndReceipt()
 	{
-		$this->db->beginTransaction();
+		$receiptLockAcquired = false;
+
+            try {
+                ReceiptSequenceLock::acquire($this->db);
+                $receiptLockAcquired = true;
+
+                $this->db->beginTransaction();
+            } catch (Throwable $e) {
+                if ($receiptLockAcquired) {
+                    ReceiptSequenceLock::release($this->db);
+                }
+
+                throw $e;
+            }
 
 		try {
 			$client_id = $_POST['client_id'] ?? null;
@@ -113,19 +128,72 @@ class Complete
 			}
 
 			// Generate new receipt ID
-			$stmt = $this->db->query("SELECT MAX(receipt_id) AS last_id FROM receipts");
-			$last = $stmt->fetch(PDO::FETCH_ASSOC);
-			$new_receipt_id = $last['last_id'] ? $last['last_id'] + 1 : 1;
+			$new_receipt_id = ReceiptSequenceLock::nextId($this->db);
 
-			$orders = $this->db->prepare("SELECT order_id FROM orders WHERE client_id = :client_id AND date = :date AND status = 'finished' AND deleted = 0");
-			$orders->execute([':client_id' => $client_id, ':date' => $date]);
-			$orderList = $orders->fetchAll(PDO::FETCH_COLUMN);
+			$orders = $this->db->prepare("
+                            SELECT order_id
+                            FROM orders
+                            WHERE client_id = :client_id
+                              AND date = :date
+                              AND status = 'finished'
+                              AND deleted = 0
+                            ORDER BY order_id
+                            FOR UPDATE
+                        ");
+
+                        $orders->execute([
+                            ':client_id' => $client_id,
+                            ':date' => $date
+                        ]);
+
+                        $orderList = $orders->fetchAll(PDO::FETCH_COLUMN);
 
 			if (empty($orderList)) {
 				throw new Exception("No finished orders found for receipt.");
 			}
 
-			// Insert into receipts
+
+                        // Check receipts and active payment reservations.
+                        $placeholders = implode(
+                            ',',
+                            array_fill(0, count($orderList), '?')
+                        );
+
+                        $receiptCheck = $this->db->prepare("
+                            SELECT order_id
+                            FROM receipts
+                            WHERE order_id IN ($placeholders)
+                              AND deleted = 0
+                            LIMIT 1
+                        ");
+
+                        $receiptCheck->execute($orderList);
+
+                        if ($receiptCheck->fetchColumn() !== false) {
+                            throw new RuntimeException(
+                                'One or more orders already have a receipt.'
+                            );
+                        }
+
+                        $paymentCheck = $this->db->prepare("
+                            SELECT pti.order_id
+                            FROM payment_transaction_items pti
+                            JOIN payment_transactions pt
+                              ON pt.id = pti.payment_transaction_id
+                            WHERE pti.order_id IN ($placeholders)
+                              AND pt.status IN ('PENDING', 'PAID')
+                            LIMIT 1
+                        ");
+
+                        $paymentCheck->execute($orderList);
+
+                        if ($paymentCheck->fetchColumn() !== false) {
+                            throw new RuntimeException(
+                                'One or more orders have a pending or paid payment.'
+                            );
+                        }
+
+                        // Insert into receipts
 			$insert = $this->db->prepare("INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date)
                                       VALUES (:receipt_id, :client_id, :order_id, :receipt_date)");
 			foreach ($orderList as $order_id) {
@@ -149,10 +217,25 @@ class Complete
 				"receipt_id" => $new_receipt_id,
 				"total_items" => count($orderList)
 			];
-		} catch (Exception $e) {
-			$this->db->rollBack();
-			return ['status' => 'error', 'message' => $e->getMessage()];
-		}
+		} catch (Throwable $e) {
+                    if ($this->db->inTransaction()) {
+                        $this->db->rollBack();
+                    }
+
+                    error_log(
+                        'TM receipt settlement failed: ' . $e->getMessage()
+                    );
+
+                    return [
+                        'status' => 'error',
+                        'message' => 'Unable to complete the receipt. Please contact support.'
+                    ];
+                }
+ finally {
+                if ($receiptLockAcquired) {
+                    ReceiptSequenceLock::release($this->db);
+                }
+            }
 	}
 
 	public function insertTm()

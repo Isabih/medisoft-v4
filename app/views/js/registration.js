@@ -1192,7 +1192,11 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   /* ================= AJAX SUBMIT ============================= */
-  saveBtn.addEventListener("click", function () {
+  let registrationSubmitting = false;
+
+  saveBtn.addEventListener("click", async function () {
+    if (registrationSubmitting) return;
+
     form.classList.remove("was-validated");
 
     if (!form.checkValidity()) {
@@ -1236,30 +1240,180 @@ document.addEventListener("DOMContentLoaded", function () {
       zone: document.getElementById("zone")?.value || null,
     };
 
-    fetch(base_url + "app/controllers/PatientController.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.status === "success") {
-          // alert("Patient saved successfully");
-          form.reset();
-          beneficiary.value = "";
-          saveBtn.disabled = true;
-          window.location.href =
-            base_url +
-            `detail/details.php?client_id=${data.patient_id}&date=${data.date}&service=${data.service_id}`;
-        } else {
-          alert(data.message || "Failed to save patient");
+    const isEdenCare =
+      String(payload.insurance || "").trim().toLowerCase() === "eden care";
+
+    const cause = document.getElementById("edenCauseOfVisit")?.value || "";
+    const gender = String(payload.sex || "").trim();
+
+    if (isEdenCare) {
+      if (!["Illness", "Injury", "Accident"].includes(cause)) {
+        alert("Please select the Cause of Visit.");
+        return;
+      }
+
+      if (!["Male", "Female"].includes(gender)) {
+        alert("Please select the patient's gender.");
+        return;
+      }
+
+      if (typeof window.medisoftEdenStartVisit !== "function") {
+        alert("Eden Care Start Visit is not available.");
+        return;
+      }
+    }
+
+    registrationSubmitting = true;
+    saveBtn.disabled = true;
+
+    /*
+     * Eden Care recovery check happens before patient registration.
+     * Never start another patient save while an earlier visit is unresolved.
+     */
+    let allowNewEdenRegistration = false;
+
+    if (isEdenCare) {
+      try {
+        const current = await window.medisoftEdenVisitStatus();
+        const status = String(current?.status || "");
+
+        if (["sending", "uncertain", "rejected", "integrity_error"].includes(status)) {
+          alert(
+            "An existing Eden Care registration requires investigation. " +
+            "Status: " + status + ". Do not register the patient again."
+          );
+          return;
         }
-      })
-      .catch((err) => {
-        console.error(err);
-        alert("Server error occurred" + err.message);
-      });
+
+        if (status === "confirmed") {
+          const patientId = Number(current.patient_id);
+          const serviceId = Number(current.service_id);
+          const serviceDate = String(current.service_date || "");
+
+          if (
+            !Number.isInteger(patientId) || patientId <= 0 ||
+            !Number.isInteger(serviceId) || serviceId <= 0 ||
+            !serviceDate
+          ) {
+            throw new Error("Confirmed visit has incomplete registration details.");
+          }
+
+          window.location.href =
+            base_url + "detail/details.php?" +
+            new URLSearchParams({
+              client_id: String(patientId),
+              date: serviceDate,
+              service: String(serviceId)
+            }).toString();
+          return;
+        }
+
+        if (status === "reserved" || status === "not_submitted") {
+          alert(
+            "A patient has already been saved for this Eden Care authorization. " +
+            "Do not register the patient again. Resume the existing visit after " +
+            "the integration is enabled and validated."
+          );
+          return;
+        }
+
+        if (status !== "no_registration") {
+          throw new Error("Unexpected Eden Care registration status: " + status);
+        }
+
+        allowNewEdenRegistration = true;
+      } catch (error) {
+        console.error("Eden Care recovery check:", error);
+        alert(
+          "Unable to verify the existing Eden Care registration. " +
+          "No new patient registration was submitted."
+        );
+        return;
+      } finally {
+        /*
+         * Never unlock a blocked Eden Care registration
+         * merely because the status check has completed.
+         */
+        if (!allowNewEdenRegistration) {
+          registrationSubmitting = false;
+          saveBtn.disabled = true;
+        }
+      }
+    }
+
+    let patientSaved = false;
+
+    try {
+      const res = await fetch(
+        base_url + "app/controllers/PatientController.php",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok || data.status !== "success") {
+        throw new Error(data.message || "Failed to save patient.");
+      }
+
+      patientSaved = true;
+
+      const patientId = Number(data.patient_id);
+      const serviceId = data.service_id ?? payload.service_id;
+      const serviceDate = data.date ?? payload.date;
+
+      if (!Number.isInteger(patientId) || patientId <= 0) {
+        throw new Error("Invalid registered patient ID.");
+      }
+
+      if (isEdenCare && data.eden_start_visit_pending === true) {
+        alert(
+          "Patient saved in Medisoft. Eden Care visit reserved.\\n\\n" +
+          "Ginja Start Visit is still pending. " +
+          "Do not register this patient again. " +
+          "Use Check Existing Visit to see the status."
+        );
+        return;
+      }
+
+      if (isEdenCare) {
+        await window.medisoftEdenStartVisit({ cause, gender });
+      }
+
+      form.reset();
+      beneficiary.value = "";
+
+      window.location.href =
+        base_url +
+        "detail/details.php?" +
+        new URLSearchParams({
+          client_id: String(patientId),
+          date: String(serviceDate || ""),
+          service: String(serviceId || "")
+        }).toString();
+
+    } catch (err) {
+      console.error("Registration / Start Visit:", err);
+
+      if (patientSaved && isEdenCare) {
+        alert(
+          "Patient registration succeeded in Medisoft, but Eden Care " +
+          "Start Visit was not confirmed.\n\n" +
+          "Do not register the patient again or retry Start Visit " +
+          "until its status is checked.\n\n" +
+          (err.message || "")
+        );
+
+        // Do not permit another registration submission.
+        return;
+      }
+
+      alert(err.message || "Unable to save patient.");
+      registrationSubmitting = false;
+      saveBtn.disabled = false;
+    }
   });
 });

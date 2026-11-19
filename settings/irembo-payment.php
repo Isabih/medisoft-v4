@@ -514,7 +514,7 @@ try {
         if (!selected) return;
 
         warning.textContent = selected.value === "local"
-            ? "Local payments use this Health Center\'s saved merchant credentials. Complete the merchant configuration before accepting payments."
+            ? "Local payment activation requires merchant ownership verification and safe payment routing. It is currently blocked."
             : "Central payment uses the approved installation and existing payment gateway.";
     }
 

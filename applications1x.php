@@ -358,10 +358,6 @@ session_start();
     $hzl_cancer_id = null;
     try {
         $hzl_cancer_id = CancerService::id($pdo);
-        if ($hzl_cancer_id === null) {
-            CancerService::register($pdo);
-            $hzl_cancer_id = CancerService::id($pdo);
-        }
     } catch (Throwable $e) { /* tile still shown when id known; register may fail if 27 taken */
     }
     if ($hzl_cancer_id) {
@@ -394,7 +390,7 @@ session_start();
     // own id, 20 (db/migrations/2026_11_06_service_inter_transfer.sql): the queue of patients another service sent
     // here through the "Internal transfer" tab. It opens the same OPD-style worklist as OPD ADULTS. (Not the TRANSFERS
     // tile below, which is the RHIE e-transfer / referral module.)
-    hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=20',          'other', '', 'DOCTORS&SPECIALIST');   // 7 Nov 2026: shown as DOCTORS&SPECIALIST
+    hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=18',          'other', '', 'DOCTORS&SPECIALIST');   // 7 Nov 2026: shown as DOCTORS&SPECIALIST
     hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers', 'E-TRANSFERS');   // 7 Nov 2026: shown as E-TRANSFERS
 
     /* 13 Nov 2026: the E-TRANSFERS tile shows how many e-transfers (RHIE referrals) were made TODAY, whatever their status

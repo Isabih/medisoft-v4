@@ -7,15 +7,25 @@ function fetchAPIOPDNew($url)
   curl_setopt($ch, CURLOPT_URL, $url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
   curl_setopt($ch, CURLOPT_TIMEOUT, 5); // Set timeout to 5 seconds
+  curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
+  // Demo/prod hosts often cannot hairpin their public HTTPS name; allow self-signed/local TLS.
+  curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
+  curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
   $response = curl_exec($ch);
   curl_close($ch);
   return $response;
 }
 
 if ($code):
-  $response = fetchAPIOPDNew(BASE_URL . "../app/api/all_patients.php?code=" . $code);
-  $data = json_decode($response, true);
-  if (isset($data['error']) && $data['error'] === "Client not found"):
+  $hz_code_keep = $code; // never lose the URL client_id if the patient API fails
+  // Prefer app-root URL (not /cancer/...) so nested care pages resolve APIs correctly.
+  $hz_app_base = preg_replace('#/[^/]+/$#', '/', rtrim(BASE_URL, '/') . '/');
+  if (!is_string($hz_app_base) || $hz_app_base === '') {
+    $hz_app_base = BASE_URL;
+  }
+  $response = fetchAPIOPDNew($hz_app_base . "app/api/all_patients.php?code=" . urlencode($code));
+  $data = json_decode((string) $response, true);
+  if (!is_array($data) || (isset($data['error']) && $data['error'] === "Client not found") || empty($data['beneficiary'])):
     echo '<div class="hz-patient-name">Client not found</div><div class="hz-patient-meta">Please check the patient came from reception.</div>';
     // exit; // Stop further execution
     $district = 'none';
@@ -23,6 +33,7 @@ if ($code):
     $cell = 'none';
     $vill = 'none';
     $service_name = 'none';
+    $code = $hz_code_keep;
   else:
 
     $dobDateTime = new DateTime(htmlspecialchars($data['age']));
@@ -48,7 +59,7 @@ if ($code):
     $service_name = $data['service'];
     $service_id = $data['service_id'];
     $date = $_GET['date'] ?? date('Y-m-d');
-    $code = htmlspecialchars($data['client_id']);
+    $code = htmlspecialchars((string) ($data['client_id'] !== '' && $data['client_id'] !== null ? $data['client_id'] : $hz_code_keep));
     $period = date('F-Y', strtotime($date));
     $use_id = htmlspecialchars($data['user_id']);
     $categorie = 0;

@@ -106,6 +106,22 @@ $hz_settings_crumb = 'Overview';
               </a>
             </div>
           </section>
+          <section class="hz-st-card">
+            <div class="hz-st-card-head">
+              <span class="hz-st-card-icon">
+                <i class="fas fa-credit-card"></i>
+              </span>
+              <h3 class="hz-st-card-title">IremboPay</h3>
+            </div>
+            <p class="hz-st-card-text">
+              Manage automatic and local backup payment configuration.
+            </p>
+            <div class="hz-st-card-foot">
+              <span class="hz-badge hz-badge-info">Payment Settings</span>
+              <a href="irembo-payment.php"
+                 class="hz-btn hz-btn-primary hz-btn-sm">Open</a>
+            </div>
+          </section>
         </div>
 
         <h2 class="hz-set-label">Deployments</h2>
@@ -284,7 +300,7 @@ $hz_settings_crumb = 'Overview';
               <span class="hz-set-icon"><i class="fas fa-ribbon"></i></span>
               <h3 class="hz-set-card-title" id="hzSetDep_cancer">Cancer Screening</h3>
             </div>
-            <p class="hz-set-card-desc">Check and keep up to date Breast &amp; Cervical Cancer Screening: files, cancer_ tables, service 27, consult acts and the selftest.</p>
+            <p class="hz-set-card-desc">Check and keep up to date Breast &amp; Cervical Cancer Screening: files, cancer_ tables, service 21, consult acts and the selftest.</p>
             <div class="hz-set-card-foot">
               <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/cancer_deployment.php">
                 <i class="fas fa-arrow-right"></i> Open
@@ -340,6 +356,18 @@ $hz_settings_crumb = 'Overview';
             <p class="hz-set-card-desc">Empties the chosen table (patients, orders, queue&hellip;) and restarts its numbering, or sets the HIE status back. Cannot be undone: take a backup first.</p>
             <div class="hz-set-card-foot">
               <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/tables.php">
+                <i class="fas fa-arrow-right"></i> Open
+              </a>
+            </div>
+          </section>
+          <section class="hz-set-card" aria-labelledby="hzSetDep_ai">
+            <div class="hz-set-card-head">
+              <span class="hz-set-icon"><i class="fas fa-key"></i></span>
+              <h3 class="hz-set-card-title" id="hzSetDep_ai">Auto Increment / Primary Keys</h3>
+            </div>
+            <p class="hz-set-card-desc">Preview tables missing a primary key, then restore <code>AUTO_INCREMENT</code> + <code>PRIMARY KEY</code> on the first integer column with one click (uses the facility DB from link2.php).</p>
+            <div class="hz-set-card-foot">
+              <a class="hz-btn hz-btn-primary hz-btn-sm" href="settings/auto_increment.php">
                 <i class="fas fa-arrow-right"></i> Open
               </a>
             </div>

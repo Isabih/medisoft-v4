@@ -402,11 +402,19 @@ try {
                 <h2>Choose payment method</h2>
 
                 <div class="notice">
-                    IremboPay payments remain PENDING until confirmed by IremboPay.
+                    CASH requires confirmed receipt of money. IremboPay remains PENDING until verified by IremboPay.
                 </div>
 
                 <div class="methods">
-<div class="method">
+                    <div class="method">
+                        <strong>💵 CASH</strong>
+                        <div class="muted">Cashier confirms money received.</div>
+                        <button type="button" id="confirmCashBtn" disabled>
+                            Confirm CASH payment
+                        </button>
+                    </div>
+
+                    <div class="method">
                         <strong>📱 IremboPay</strong>
                         <div class="muted">
                             Payment must be verified by IremboPay.
@@ -475,9 +483,11 @@ try {
 
 <script>
 (function () {
+    const cashBtn = document.getElementById('confirmCashBtn');
     const iremboBtn = document.getElementById('initiateIremboBtn');
 
-    if (!iremboBtn) return;
+    if (!cashBtn) return;
+    cashBtn.disabled = true;
 
     const params = new URLSearchParams(location.search);
     const clientId = params.get('client_id');
@@ -485,9 +495,11 @@ try {
 
     let verifiedInvoice = null;
     let processing = false;
+    let requestKey = crypto.randomUUID();
 
     async function loadInvoice() {
         verifiedInvoice = null;
+        cashBtn.disabled = true;
 
         const url = '../app/api/payments/cash_validate.php'
             + '?client_id=' + encodeURIComponent(clientId || '')
@@ -505,7 +517,80 @@ try {
         }
 
         verifiedInvoice = data;
+
+        cashBtn.disabled = false;
     }
+
+    cashBtn.addEventListener('click', async function () {
+        if (processing || !verifiedInvoice) return;
+
+        const amount = verifiedInvoice.payable_amount;
+
+        if (!confirm(
+            'Have you received ' + amount +
+            ' RWF in CASH from the patient?'
+        )) return;
+
+        processing = true;
+        cashBtn.disabled = true;
+
+        try {
+            const csrfResponse = await fetch(
+                '../app/api/payments/csrf.php',
+                { credentials: 'same-origin', cache: 'no-store' }
+            );
+
+            if (!csrfResponse.ok) {
+                throw new Error('Could not verify cashier session.');
+            }
+
+            const csrfData = await csrfResponse.json();
+            const token = csrfData.csrf_token || csrfData.token;
+
+            if (!token) throw new Error('Missing security token.');
+
+            const response = await fetch(
+                '../app/api/payments/cash_confirm.php',
+                {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': token
+                    },
+                    body: JSON.stringify({
+                        client_id: Number(clientId),
+                        date: date,
+                        snapshot_hash: verifiedInvoice.snapshot_hash,
+                        amount_received: String(amount),
+                        idempotency_key: requestKey
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || result.status !== 'success') {
+                throw new Error(
+                    result.message || 'Payment confirmation failed.'
+                );
+            }
+
+            alert(
+                'CASH payment recorded successfully.\\n' +
+                'Receipt #' + result.receipt_id + '\\n' +
+                'Amount: ' + result.amount_paid + ' RWF'
+            );
+
+            location.reload();
+        } catch (error) {
+            alert(error.message);
+            cashBtn.disabled = true;
+        } finally {
+            processing = false;
+        }
+    });
+
 
     async function openIremboInside(invoiceNumber, checkoutUrl = '') {
         const invoice = String(invoiceNumber || '').trim();

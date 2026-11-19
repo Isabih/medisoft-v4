@@ -1,5 +1,4 @@
 <?php
-require_once __DIR__ . '/../config/idle_timeout.php';   // 13 Nov 2026: sign out after 15 minutes without activity (all pages)
 /**
  * lang/i18n_tag.php - prints the two tags that put the EN / FR / RW switch on a page.
  *

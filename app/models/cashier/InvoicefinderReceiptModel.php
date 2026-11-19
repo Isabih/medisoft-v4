@@ -68,6 +68,18 @@ public function fetchRowsForReceiptIds(array $receiptIds): array
             r.receipt_id,
             r.client_id,
             r.receipt_date,
+            pt.irembo_invoice AS irembo_invoice,
+            pt.payer_phone_source AS payer_phone_source,
+            CASE
+                WHEN pt.payer_phone_source = 'webhook_customer_phone'
+                     AND pt.payer_phone IS NOT NULL
+                THEN CONCAT(
+                    LEFT(pt.payer_phone, 3),
+                    '****',
+                    RIGHT(pt.payer_phone, 2)
+                )
+                ELSE NULL
+            END AS payer_phone_masked,
 
             p.beneficiary AS names,
             ins.insurance AS insurance,
@@ -90,6 +102,13 @@ public function fetchRowsForReceiptIds(array $receiptIds): array
 
         FROM receipts r
         INNER JOIN orders o ON o.order_id = r.order_id
+
+        LEFT JOIN payment_transactions pt
+            ON pt.receipt_id = r.receipt_id
+           AND pt.client_id = r.client_id
+           AND pt.irembo_invoice = r.irembo_invoice
+           AND pt.payment_method = 'IREMBO'
+           AND pt.status = 'PAID'
 
         LEFT JOIN patients p ON p.patient_id = r.client_id
         LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
@@ -155,6 +174,9 @@ public function fetchRowsForReceiptIds(array $receiptIds): array
                 'names' => (string)($r['names'] ?? ''),
                 'insurance' => (string)($r['insurance'] ?? ''),
                 'user' => (string)($r['users_fullnames'] ?? ''), // "User1, User19"
+                'irembo_invoice' => $r['irembo_invoice'] ?? null,
+                'payer_phone_masked' => $r['payer_phone_masked'] ?? null,
+                'payer_phone_source' => $r['payer_phone_source'] ?? null,
                 'items_lines' => [],
                 'tot' => 0.0,
             ];

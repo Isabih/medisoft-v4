@@ -99,7 +99,7 @@ try {
     <link rel="stylesheet" href="../opd/css/style.css">
     <link rel="stylesheet" href="../css/consultation.css">
     <link rel="stylesheet" href="../care/css/hearts.css?v=135">
-    <link rel="stylesheet" href="css/cancer.css?v=dfe9044633f5">
+    <link rel="stylesheet" href="css/cancer.css?v=lab-us-split">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <title>Cancer Screening — Medisoft</title>
@@ -154,7 +154,10 @@ try {
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-breast" type="button" role="tab">Breast CBE</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-labus" type="button" role="tab">Lab / Ultrasound</button>
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-lab" type="button" role="tab">Lab</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-us" type="button" role="tab">Ultrasound</button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-disp" type="button" role="tab">Disposition</button>
@@ -180,8 +183,11 @@ try {
                 <div class="tab-pane fade" id="tab-breast" role="tabpanel">
                     <?php require __DIR__ . '/sections/breast-form.php'; ?>
                 </div>
-                <div class="tab-pane fade" id="tab-labus" role="tabpanel">
-                    <?php require __DIR__ . '/sections/lab-us-form.php'; ?>
+                <div class="tab-pane fade" id="tab-lab" role="tabpanel">
+                    <?php require __DIR__ . '/sections/hpv-lab-form.php'; ?>
+                </div>
+                <div class="tab-pane fade" id="tab-us" role="tabpanel">
+                    <?php require __DIR__ . '/sections/ultrasound-form.php'; ?>
                 </div>
                 <div class="tab-pane fade" id="tab-disp" role="tabpanel">
                     <?php require __DIR__ . '/sections/disposition-form.php'; ?>
@@ -227,10 +233,10 @@ window.HZ_CARE = <?= json_encode([
 </script>
 <script src="../care/js/care-rules.js?v=3"></script>
 <script src="../care/js/care-profiles.js?v=7"></script>
-<script src="../care/js/care-modal.js?v=c6e018c6af93"></script>
+<script src="../care/js/care-modal.js?v=50a7d7e0d9c4"></script>
 <?php endif; ?>
 
-<script src="../app/views/js/manage_orders.js?v=c3fdcd4709d7"></script>
+<script src="../app/views/js/manage_orders.js?v=b266a4f04f6e"></script>
 
 
 
