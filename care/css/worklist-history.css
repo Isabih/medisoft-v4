@@ -1,0 +1,286 @@
+
+.hz-wl-p .hz-history-trigger {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.hz-history-trigger:hover b {
+    color: #2878df;
+    text-decoration: underline;
+}
+
+.hz-history-trigger:focus-visible {
+    outline: 2px solid #2878df;
+    outline-offset: 4px;
+    border-radius: 5px;
+}
+
+#hzWorklistHistory {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(1200px, 96vw);
+    max-width: 96vw;
+    max-height: 94vh;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: #f3f5f9;
+    color: #172b4d;
+    box-shadow: 0 24px 80px rgba(15, 35, 65, .24);
+    font-family: inherit;
+    overflow: auto;
+}
+
+#hzWorklistHistory::backdrop {
+    background: rgba(15, 30, 55, .55);
+}
+
+.hz-history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 22px 26px;
+    background: #193760;
+    color: white;
+}
+
+.hz-history-header h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 5px;
+    color: white;
+}
+
+.hz-history-header p {
+    margin: 0;
+    font-size: 13px;
+    color: #cbd9eb;
+}
+
+.hz-history-close {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 9px;
+    background: rgba(255,255,255,.14);
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.hz-history-close:hover {
+    background: rgba(255,255,255,.28);
+}
+
+.hz-history-content {
+    padding: 24px;
+    min-height: 420px;
+}
+
+.hz-history-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.hz-history-card {
+    background: white;
+    border: 1px solid #dce3ed;
+    border-radius: 12px;
+    padding: 18px;
+    overflow-wrap: anywhere;
+}
+
+.hz-history-card small {
+    display: block;
+    color: #78869a;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 8px;
+}
+
+.hz-history-card strong {
+    font-size: 16px;
+    color: #193760;
+}
+
+.hz-history-panel {
+    padding: 22px;
+    background: white;
+    border: 1px solid #dce3ed;
+    border-radius: 12px;
+}
+
+.hz-history-panel h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.hz-history-panel p {
+    color: #66758a;
+    line-height: 1.6;
+}
+
+.hz-history-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 24px;
+    border-top: 1px solid #dce3ed;
+    background: white;
+}
+
+.hz-history-btn {
+    min-height: 40px;
+    padding: 9px 20px;
+    border: 1px solid #2878df;
+    border-radius: 9px;
+    background: #2878df;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.hz-history-btn:hover {
+    background: #2167bf;
+}
+
+#hzWorklistHistory button:focus-visible {
+    outline: 3px solid #8cb8ff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+    .hz-history-summary {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+
+    .hz-history-content {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hz-history-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+/* MEDISOFT_HISTORY_RECORD_DESIGN */
+
+#hzHistoryRecords {
+    display: grid;
+    gap: 14px;
+}
+
+.hz-history-visit {
+    border: 1px solid #dce3ed;
+    border-radius: 12px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.hz-history-visit-title {
+    padding: 17px 20px;
+    background: #eef3fa;
+    color: #193760;
+    cursor: pointer;
+}
+
+.hz-history-visit-title strong {
+    margin-right: 12px;
+}
+
+.hz-history-current {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #dceaff;
+    color: #2167c7;
+    font-size: 12px;
+    margin-right: 12px;
+}
+
+.hz-history-visit-service {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.hz-history-visit-content {
+    padding: 20px;
+}
+
+.hz-history-visit-content h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #193760;
+    margin: 0 0 12px;
+}
+
+.hz-history-vital-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+}
+
+.hz-history-reading {
+    padding: 14px;
+    border: 1px solid #e0e6ed;
+    border-radius: 10px;
+    background: #f6f8fc;
+}
+
+.hz-history-reading small {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.hz-history-reading strong {
+    color: #193760;
+    font-size: 15px;
+}
+
+.hz-history-record-section {
+    padding: 16px 0;
+    border-bottom: 1px solid #e5eaf1;
+}
+
+.hz-history-record-section ul {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.hz-history-record-section li {
+    padding: 5px 0;
+    color: #344054;
+    overflow-wrap: anywhere;
+}
+
+#hzWorklistHistory .hz-history-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+#hzWorklistHistory .hz-history-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+}

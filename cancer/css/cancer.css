@@ -15,3 +15,218 @@
 .hz-cancer-mass { border: 1px dashed #c5d0de; border-radius: .3rem; padding: .6rem; margin-bottom: .5rem; background: #f8fafc; }
 .hz-cancer-status { font-size: .85rem; color: #2d6a4f; }
 .hz-cancer-status.err { color: #9b2226; }
+
+/* BEGIN MEDISOFT MODERN CANCER INPUTS */
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(
+    select:not(.select2-hidden-accessible):not(.selectpicker),
+    input:not([type]),
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="search"],
+    input[type="email"],
+    input[type="tel"],
+    textarea
+) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 13px;
+    border: 1px solid #dce2ea;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #344054;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    box-shadow: none;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) select:not([multiple]):not([size]):not(.select2-hidden-accessible):not(.selectpicker) {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364758b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    cursor: pointer;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(
+    select:not(.select2-hidden-accessible):not(.selectpicker),
+    input:not([type]),
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="search"],
+    input[type="email"],
+    input[type="tel"],
+    textarea
+):focus {
+    outline: none;
+    border-color: #2d7de2;
+    box-shadow: 0 0 0 3px rgba(45, 125, 226, 0.12);
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(
+    select:not(.select2-hidden-accessible):not(.selectpicker),
+    input:not([type]),
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="search"],
+    input[type="email"],
+    input[type="tel"],
+    textarea
+)::placeholder {
+    color: #98a2b3;
+    opacity: 1;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(
+    select:not(.select2-hidden-accessible):not(.selectpicker),
+    input:not([type]),
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="search"],
+    input[type="email"],
+    input[type="tel"],
+    textarea
+):disabled {
+    background-color: #f1f3f6;
+    color: #667085;
+    cursor: not-allowed;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) input[readonly],
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) textarea[readonly] {
+    background-color: #f1f3f6;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) textarea {
+    min-height: 92px;
+    resize: vertical;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) label {
+    max-width: 100%;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #344054;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(.row, [class*="col-"]) {
+    min-width: 0;
+}
+
+@media (max-width: 767px) {
+    :is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(
+    select:not(.select2-hidden-accessible):not(.selectpicker),
+    input:not([type]),
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="search"],
+    input[type="email"],
+    input[type="tel"],
+    textarea
+) {
+        min-height: 44px;
+        font-size: 16px;
+    }
+}
+
+/* END MEDISOFT MODERN CANCER INPUTS */
+
+/* BEGIN MEDISOFT MODERN CANCER BUTTONS */
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(.btn, button[type="submit"], input[type="submit"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    max-width: 100%;
+    white-space: normal;
+    cursor: pointer;
+    transition: background-color .18s ease,
+                border-color .18s ease,
+                box-shadow .18s ease;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) .btn-primary {
+    background-color: #2878df;
+    border-color: #2878df;
+    color: #ffffff;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) .btn-primary:hover:not(:disabled):not(.disabled) {
+    background-color: #1d64c4;
+    border-color: #1d64c4;
+    box-shadow: 0 3px 8px rgba(40,120,223,.18);
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(.btn-outline-secondary, .btn-outline-primary) {
+    background-color: #ffffff;
+    border: 1px solid #dce2ea;
+    color: #475569;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(.btn-outline-secondary, .btn-outline-primary):hover:not(:disabled):not(.disabled) {
+    background-color: #eff6ff;
+    border-color: #2878df;
+    color: #2878df;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(.btn, button):focus-visible {
+    outline: 3px solid rgba(40,120,223,.24);
+    outline-offset: 2px;
+}
+
+:is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(.btn, button, input[type="submit"]):is(:disabled, .disabled) {
+    opacity: .55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+@media (max-width: 767px) {
+    :is(#tab-cervical, #tab-breast, #tab-labus, #tab-disp) :is(.btn, button[type="submit"]) {
+        min-height: 44px;
+        margin-bottom: 8px;
+    }
+}
+
+/* END MEDISOFT MODERN CANCER BUTTONS */
+
+
+/* MEDISOFT_SHARED_VITALS_LAYOUT */
+#tab-consult #nav-tabContent:has(#nav-vital-sign.active .hz-vitals) {
+    height: auto !important;
+    min-height: 320px;
+    overflow: visible;
+}

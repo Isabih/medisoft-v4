@@ -268,6 +268,38 @@
             '</select></label>';
     }
 
+
+    /* Open the selected patient's medical history. */
+    document.getElementById('hzWlBody').addEventListener(
+        'click', function (event) {
+            var trigger = event.target.closest(
+                '[data-hz-history-id]'
+            );
+
+            if (!trigger || !this.contains(trigger)) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            var patient = state.rows.find(function (row) {
+                return String(row.client_id) ===
+                    trigger.dataset.hzHistoryId;
+            });
+
+            if (!patient || !window.HzWorklistHistory) return;
+
+            window.HzWorklistHistory.open({
+                client_id: patient.client_id,
+                name: patient.name,
+                insurance: patient.insurance,
+                date: document.getElementById('hzWlDate').value,
+                service: window.HZ_WL.profile.label,
+                triaged: patient.triaged,
+                completed: patient.completed
+            }, trigger);
+        }, true
+    );
+
     function draw() {
         drawBar();
         var all = ordered(state.rows.filter(match));
@@ -317,7 +349,7 @@
                 }
                 return band + '<tr class="hz-wl-r' + (r.severity ? ' is-' + r.severity : '') + (r.completed ? ' is-done' : '') + '">' +
                     '<td class="hz-wl-tok">' + queueCell(r) + '</td>' +
-                    '<td class="hz-wl-p"><div class="hz-wl-nm"><b>' + esc(r.name) + '</b><span class="hz-wl-id" title="Patient code">Code ' + esc(r.client_id) + '</span></div>' +
+                    '<td class="hz-wl-p"><div class="hz-wl-nm"><button type="button" class="hz-history-trigger" data-hz-history-id="' + esc(r.client_id) + '"><b>' + esc(r.name) + '</b></button><span class="hz-wl-id" title="Patient code">Code ' + esc(r.client_id) + '</span></div>' +
                         '<em>' + [r.upid, r.sex, r.insurance].filter(Boolean).map(esc).join(' · ') + '</em>' + extraCell(r) + ipdCell(r) + '</td>' +
                     '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                         '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
@@ -343,6 +375,8 @@
     var poll = { ms: 30000, timer: null, sig: null, fails: 0, lastOk: null, pending: false };
 
     function busy() {
+        if (document.getElementById('hzWorklistHistory')?.open)
+            return true;
         return !menu.hidden
             || !xfer.hidden || !done.hidden
             || document.activeElement === search

@@ -79,6 +79,7 @@ try {
     <script>
     const base_url = "<?= BASE_URL ?>";
     </script>
+    <link rel="stylesheet" href="css/worklist-history.css?v=0724fe19e099">
 </head>
 
 <body class="hz-body">
@@ -188,7 +189,8 @@ try {
     </div>
 
     <script>window.HZ_WL = { service: <?= (int) $service ?>, profile: <?= json_encode($hz_wl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, hasServices: <?= count($hz_services) ? 'true' : 'false' ?> };</script>
-    <script src="js/worklist.js?v=8"></script>
+    <script src="js/worklist-history.js?v=bd605d17adc1"></script>
+    <script src="js/worklist.js?v=516c0bb4524d"></script>
     <?php endif; ?>
 
 </body>

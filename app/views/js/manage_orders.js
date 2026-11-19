@@ -34,7 +34,13 @@ $(document).ready(function () {
   loadDiagOrders(code, date, service);
   loadSecDiagOrders(code, date, service);
   loadReferOrders(code, date, service);
-  loadVitals(code, date, service);
+  var hzSharedVitalsOnly = !!(
+    window.HZ_CARE && window.HZ_CARE.vitalsOnly
+  );
+
+  if (!hzSharedVitalsOnly) {
+    loadVitals(code, date, service);
+  }
   // ✅ Try to fetch orders on page load
   try {
     fetchOrders(code, date, insu);
@@ -1900,6 +1906,7 @@ $(document).ready(function () {
   //   if (vitalId === 2 || vitalId === 3) calculateBMI();
   // });
   $("#save-vitals-btn").on("click", function () {
+    if (hzSharedVitalsOnly) return;
     const patientId = $("#vital-patient-id").val();
     if (!patientId) return;
 
@@ -2047,14 +2054,21 @@ $(document).ready(function () {
     if (!patientId) return;
 
     // 1. Set date picker to today
-    const today = new Date().toISOString().split("T")[0];
-    $("#vitals-filter-date").val(today);
+    const vitalForm = $("#vital-patient-id").closest("form");
+    const visitDate = vitalForm.find("input[name='date']").val();
+    const now = new Date();
+    const localToday = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0")
+    ].join("-");
+    $("#vitals-filter-date").val(visitDate || localToday);
 
     // 2. Load vitals function using the working endpoint
     function loadVitals(patientId, date) {
       if (!patientId || !date) return;
 
-      const service = $("input[name='service']").val();
+      const service = vitalForm.find("input[name='service']").val();
 
       console.log("Loading vitals with:");
       console.log("Patient:", patientId);
@@ -2198,23 +2212,29 @@ $(document).ready(function () {
       });
     }
 
-    // 3. Load vitals on page load
-    loadVitals(patientId, $("#vitals-filter-date").val());
+    if (!hzSharedVitalsOnly) {
+      // 3. Load vitals on page load
+      loadVitals(patientId, $("#vitals-filter-date").val());
 
-    // 4. Filter button
-    $("#filter-vitals-btn").click(function () {
-      const date = $("#vitals-filter-date").val();
-      loadVitals(patientId, date);
-      $("#vitalsModalLabel").text(`All Vitals for ${date}`);
-    });
+      // 4. Filter button
+      $("#filter-vitals-btn").click(function () {
+        const date = $("#vitals-filter-date").val();
+        loadVitals(patientId, date);
+        $("#vitalsModalLabel").text(`All Vitals for ${date}`);
+      });
 
-    // 5. Modal open button
-    $("#view-vitals-btn").click(function () {
-      const date = $("#vitals-filter-date").val();
-      loadVitals(patientId, date);
-      $("#vitalsModalLabel").text(`All Vitals for ${date}`);
-      new bootstrap.Modal(document.getElementById("vitalsModal")).show();
-    });
+      // 5. Modal open button
+      $("#view-vitals-btn").click(function () {
+        const date = $("#vitals-filter-date").val();
+        loadVitals(patientId, date);
+        $("#vitalsModalLabel").text(`All Vitals for ${date}`);
+        if ($(this).attr("data-bs-toggle") !== "modal") {
+          bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("vitalsModal")
+          ).show();
+        }
+      });
+    }
     $(document).on("click", "#edit-vitals-btn", function () {
       const patientId = $("#vital-patient-id").val();
       const service = $("input[name='service']").val();
