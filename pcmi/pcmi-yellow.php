@@ -1562,7 +1562,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
                 <script src="../care/js/care-rules.js?v=1"></script>
                 <script src="../care/js/care-profiles.js?v=7"></script>
-                <script src="../care/js/care-modal.js?v=56"></script>
+                <script src="../care/js/care-modal.js?v=57"></script>
 
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->

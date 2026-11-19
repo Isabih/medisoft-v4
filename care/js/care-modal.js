@@ -2164,8 +2164,20 @@
         bar.innerHTML = hzSgBar({ count: rules.length, urgent: urgent });
         panel.innerHTML = h;
         box.hidden = false;
-        hzSgToggle(urgent);
+        /* 19 Nov 2026: the panel is never opened by itself, not even for an urgent rule: the red button and its count stay
+           as the reminder, and the diagnosis search below is what the user lands on (it was pushed off screen). */
+        hzSgToggle(false);
     }
+
+    /* 19 Nov 2026: opening the Diagnosis step puts the cursor in the principal-diagnosis search (#searchDiag) so the user can
+       type at once; the protocol suggestion above stays closed until asked for. */
+    document.addEventListener('shown.bs.tab', function (e) {
+        if (!e.target || e.target.id !== 'nav-diag-tab') return;
+        setTimeout(function () {
+            var q = document.getElementById('searchDiag');
+            if (q && !q.disabled && !q.readOnly && q.offsetParent) { try { q.focus({ preventScroll: false }); } catch (err) { q.focus(); } }
+        }, 150);
+    });
 
     /* The reference modal: opens the document over the consultation so the
        visit is never navigated away from. Its own Escape handler runs in the
