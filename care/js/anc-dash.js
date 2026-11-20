@@ -99,6 +99,7 @@
     hmMonth: null,
     page: 'worklist',
     tri: 'all', cohort: 'all', search: '', status: 'all', risk: 'all',
+    wlDate: (document.getElementById('hzWlDate') || {}).value || TODAY, wlSort: 'triage',
     pageNo: 1, perPage: 5,
     month: null, delView: 'timeline', delMonth: null,
     wlScope: 'today', actFilter: 'all', actSearch: '', actPage: 1,
@@ -144,20 +145,22 @@
 
   /* ================= derived data ================= */
 
-  // Today's queue: one row per woman with a visit dated today
+  // The selected-date queue: one row per woman with a visit or appointment that day.
   function todayRows() {
     const rows = [];
     ANCData.patients.filter((p) => p.pregnancy.active !== false).forEach((p) => {   /* MEDISOFT: active register */
-      const v = p.visits.find((x) => x.date === TODAY);
-      if (v) { rows.push({ patient: p, visit: v, assess: L.assessVisit(p, v, TODAY) }); return; }
-      // Booked for today (appointment) but no contact recorded yet - she is
+      const visitsThroughDate = sortedVisits(p).filter((visit) => visit.date <= state.wlDate);
+      const v = visitsThroughDate.find((x) => x.date === state.wlDate);
+      if (v) { rows.push({ patient: p, visit: v, assess: L.assessVisit(p, v, state.wlDate) }); return; }
+      // Booked for the selected date but no contact recorded yet - she is
       // EXPECTED: shown in the queue under Awaited until reception opens a visit.
-      const last = lastVisitOf(p);
-      if (last.nextVisit === TODAY && !(p.pregnancy.delivery && p.pregnancy.delivery.date)) {
+      const last = visitsThroughDate.pop();
+      if (!last) return;
+      if (last.nextVisit === state.wlDate && !(p.pregnancy.delivery && p.pregnancy.delivery.date)) {
         rows.push({
           patient: p,
-          visit: { ...last, date: TODAY, contactNo: (last.contactNo || 0) + 1, status: 'booked', nextVisit: null },
-          assess: L.assessVisit(p, last, TODAY),   // risk from her last recorded measurements
+          visit: { ...last, date: state.wlDate, contactNo: (last.contactNo || 0) + 1, status: 'booked', nextVisit: null },
+          assess: L.assessVisit(p, last, state.wlDate),   // risk from her last recorded measurements
           expected: true,
         });
       }
@@ -242,7 +245,15 @@
         r.patient.id.toLowerCase().includes(q) ||
         (r.patient.phone || '').replace(/\s/g, '').includes(q.replace(/\s/g, '')));
     }
-    rows.sort((a, b) => b.assess.riskLevel - a.assess.riskLevel || a.patient.name.localeCompare(b.patient.name));
+    if (state.wlSort === 'queue') {
+      rows.sort((a, b) => {
+        const ap = Number(a.patient.queuePosition) || Number.MAX_SAFE_INTEGER;
+        const bp = Number(b.patient.queuePosition) || Number.MAX_SAFE_INTEGER;
+        return ap - bp || a.patient.name.localeCompare(b.patient.name);
+      });
+    } else {
+      rows.sort((a, b) => b.assess.riskLevel - a.assess.riskLevel || a.patient.name.localeCompare(b.patient.name));
+    }
     return rows;
   }
 
@@ -499,7 +510,15 @@
   }
 
   function renderWorklist() {
-    $('#wl-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const worklistDay = new Date(state.wlDate + 'T00:00:00');
+    $('#wl-date').textContent = state.wlDate === TODAY ? 'Today · ' : '';
+    $('#wl-date').textContent += worklistDay.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const queueLabel = state.wlDate === TODAY
+      ? "Today's queue"
+      : 'Queue · ' + worklistDay.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    $('#wl-queue-label').textContent = queueLabel;
+    $('#wl-queue-title').textContent = queueLabel;
+    $$('#hzWlSort button').forEach((button) => button.classList.toggle('is-on', button.dataset.s === state.wlSort));
     const all = todayRows();
     const inFac = all;
 
@@ -546,7 +565,7 @@
         <td>${flagBadges(a)}</td>
         <td><span class="badge ${st.cls}">${st.label}</span></td>
         <td>${fmtDate(r.visit.nextVisit)}
-          <a class="btn primary hz-open" href="${ANCApi.careUrl(p.id)}" title="Open her consultation (Medisoft)">${r.visit.status === 'completed' ? 'Review' : 'Open care'} →</a></td>
+          <a class="btn primary hz-open" href="${ANCApi.careUrl(p.id, r.visit.date)}" title="Open her consultation (Medisoft)">${r.visit.status === 'completed' ? 'Review' : 'Open care'} →</a></td>
       </tr>`;   /* MEDISOFT: Open care */
     }).join('') : '<tr class="empty-row"><td colspan="7">No patients match the selected filters.</td></tr>';
 
@@ -2713,6 +2732,47 @@
   $('#wl-status').addEventListener('change', (e) => { state.status = e.target.value; state.pageNo = 1; renderWorklist(); });
   $('#wl-risk').addEventListener('change', (e) => { state.risk = e.target.value; state.pageNo = 1; renderWorklist(); });
   $('#hmis-month') && $('#hmis-month').addEventListener('change', (e) => { state.month = e.target.value; renderHMIS(); });
+  const wlDateInput = $('#hzWlDate');
+  if (wlDateInput) {
+    let worklistRequest = 0;
+    const reloadSelectedWorklist = async () => {
+      const request = ++worklistRequest;
+      const refreshButton = $('#hzWlRefresh');
+      if (refreshButton) refreshButton.disabled = true;
+      try {
+        const data = await ANCApi.bootstrap(state.wlDate);
+        if (request !== worklistRequest) return;
+        ANCData.patients = data.patients || [];
+        ANCData.facility = data.facility || '';
+        ANCData.facilities = data.facilities || [];
+        FACILITY = ANCData.facility || ANCData.facilities[0] || '';
+        hydrateFollowups(data);
+        renderWorklist();
+      } catch (err) {
+        if (request === worklistRequest) notify(err.message || 'Unable to refresh the ANC worklist.');
+      } finally {
+        if (request === worklistRequest && refreshButton) refreshButton.disabled = false;
+      }
+    };
+    const chooseWorklistDate = (date) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      state.wlDate = date;
+      wlDateInput.value = date;
+      const url = new URL(window.location.href);
+      if (date === TODAY) url.searchParams.delete('date');
+      else url.searchParams.set('date', date);
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      reloadSelectedWorklist();
+    };
+    wlDateInput.addEventListener('change', () => chooseWorklistDate(wlDateInput.value));
+    $('#hzWlToday').addEventListener('click', () => chooseWorklistDate(TODAY));
+    $('#hzWlRefresh').addEventListener('click', reloadSelectedWorklist);
+    $$('#hzWlSort button').forEach((button) => button.addEventListener('click', () => {
+      state.wlSort = button.dataset.s;
+      state.pageNo = 1;
+      renderWorklist();
+    }));
+  }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#modal').classList.remove('open'); });
 
   // modal SMS composer: template fill + live counter (delegated - modal DOM is rebuilt per open)
@@ -2767,7 +2827,7 @@
   async function boot() {
     injectIcons();
     try {
-      const data = await ANCApi.bootstrap();
+      const data = await ANCApi.bootstrap(VIEW === 'worklist' ? state.wlDate : null);
 
       ANCData.patients   = data.patients || [];
       ANCData.facility   = data.facility || '';

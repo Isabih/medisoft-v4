@@ -97,11 +97,25 @@ $hz_anc_tabs = [
           <h1>ANC Worklist</h1>
           <p><span id="wl-date">Today</span></p>
         </div>
+        <?php if ($hz_anc_view === 'worklist'): ?>
+        <div class="hz-wl-tools anc-worklist-tools" aria-label="Worklist controls">
+          <label class="hz-wl-date">
+            <span>Date</span>
+            <input type="date" id="hzWlDate" value="<?= htmlspecialchars($date ?? date('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>">
+          </label>
+          <div class="hz-wl-seg" id="hzWlSort" role="group" aria-label="Order">
+            <button type="button" data-s="triage" class="is-on"><svg class="hz-wl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M5.6 10h8.8M8 15h4"/></svg><span>Sickest first</span></button>
+            <button type="button" data-s="queue"><svg class="hz-wl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.4h9.4M7 10h9.4M7 14.6h9.4M3.6 5.4h.01M3.6 10h.01M3.6 14.6h.01"/></svg><span>Queue order</span></button>
+          </div>
+          <button type="button" class="hz-btn" id="hzWlToday">Today</button>
+          <button type="button" class="hz-btn hz-btn-primary" id="hzWlRefresh"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+        <?php endif; ?>
       </div>
 
       <!-- Scope: today vs whole register -->
       <div class="disease-tabs" id="wl-scope-tabs">
-        <div class="disease-tab active" data-wlscope="today"><span data-ic="clipboard"></span> Today's queue <span class="count" id="wls-today">0</span></div>
+        <div class="disease-tab active" data-wlscope="today"><span data-ic="clipboard"></span> <span id="wl-queue-label">Today's queue</span> <span class="count" id="wls-today">0</span></div>
         <div class="disease-tab risk" data-wlscope="actions"><span data-ic="alert"></span> Needs attention <span class="count" id="wls-actions">0</span></div>
       </div>
 
@@ -119,7 +133,7 @@ $hz_anc_tabs = [
         <!-- Worklist panel -->
         <div class="panel">
           <div class="panel-header">
-            <h2>Today's queue</h2>
+            <h2 id="wl-queue-title">Today's queue</h2>
             <div class="status-tabs" style="margin-left:auto;" id="wl-cohorts">
               <div class="status-tab active" data-cohort="all">All <span class="pill-count">0</span></div>
               <div class="status-tab danger" data-cohort="anemia">Anemia <span class="pill-count">0</span></div>
