@@ -31,9 +31,10 @@ const ANCApi = (() => {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload || {}),
   });
 
-  async function bootstrap() {
+  async function bootstrap(date) {
     // the reference's /bootstrap carried the follow-up log too; here it is a second, non-fatal call
-    const [body, fu] = await Promise.all([call(REGISTER + '?x=' + Date.now()), fuBootstrap().catch(() => ({ followups: {}, chwAssignments: {}, missing: true }))]);
+    const dateParam = date ? '&date=' + encodeURIComponent(date) : '';
+    const [body, fu] = await Promise.all([call(REGISTER + '?x=' + Date.now() + dateParam), fuBootstrap().catch(() => ({ followups: {}, chwAssignments: {}, missing: true }))]);
     return { facility: body.facility || '', facilities: body.facility ? [body.facility] : [], patients: body.patients || [],
              user: { name: (window.HZ_USER || ''), role: '' }, counts: body.counts, window: body.window, asOf: body.asOf,
              followups: fu.followups || {}, chwAssignments: fu.chwAssignments || {}, missing: !!fu.missing };
@@ -48,7 +49,7 @@ const ANCApi = (() => {
   }
 
   /** Today's consultation for a woman in the queue (the care modal on cpn.php). */
-  const careUrl = (patientId) => RECORD + '?service=2&client_id=' + encodeURIComponent(patientId) + '&date=' + today();
+  const careUrl = (patientId, date) => RECORD + '?service=2&client_id=' + encodeURIComponent(patientId) + '&date=' + encodeURIComponent(date || today());
 
   return {
     bootstrap, careUrl,
