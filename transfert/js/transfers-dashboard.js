@@ -43,6 +43,7 @@
     editModal: document.getElementById("transferEditModal"),
     editForm: document.getElementById("transferEditForm"),
     editAlert: document.getElementById("editFormAlert"),
+    clinicalChecks: document.getElementById("editClinicalChecks"),
     editSaveBtn: document.getElementById("editSaveBtn"),
     previewModal: document.getElementById("transferPreviewModal"),
     previewMeta: document.getElementById("transferPreviewMeta"),
@@ -55,6 +56,7 @@
   const FETCH_CITIZEN = window.FETCH_CITIZEN_URL || "../app/views/forms/fetch_citizen.php";
   const MOH_SEAL = window.MOH_SEAL_URL || "../rhie-local/assets/img/moh.png";
   let lastDetail = null;
+  let clinicalCheckRequest = 0;
 
   function badgeClass(typeId) {
     if (typeId === 1) return "td-badge-normal";
@@ -432,10 +434,69 @@
     return document.getElementById(id)?.value || "";
   }
 
+  function setClinicalChecks(checks, date) {
+    if (!els.clinicalChecks) return;
+    const available =
+      checks &&
+      typeof checks.complaint === "boolean" &&
+      typeof checks.diagnostic === "boolean" &&
+      typeof checks.vital_signs === "boolean";
+    if (!available) {
+      els.clinicalChecks.className = "alert alert-danger py-2";
+      els.clinicalChecks.textContent = "Could not verify same-day clinical records.";
+      return;
+    }
+
+    const entries = [
+      ["Complaint", checks.complaint],
+      ["Diagnosis", checks.diagnostic],
+      ["Vital signs", checks.vital_signs],
+    ];
+    const allPresent = entries.every((entry) => entry[1]);
+    els.clinicalChecks.className = "alert alert-" + (allPresent ? "success" : "warning") + " py-2";
+    els.clinicalChecks.textContent =
+      "Clinical records for " + (date || "this visit") + ": " +
+      entries.map((entry) => entry[0] + ": " + (entry[1] ? "Yes" : "No")).join(" · ");
+  }
+
+  function refreshClinicalChecks(referralId, date) {
+    const requestId = ++clinicalCheckRequest;
+    if (!els.clinicalChecks) return;
+    if (!referralId || !date) {
+      setClinicalChecks(null, "");
+      return;
+    }
+    els.clinicalChecks.className = "alert alert-secondary py-2";
+    els.clinicalChecks.textContent = "Checking same-day clinical records…";
+    const params = new URLSearchParams({
+      referral_id: referralId,
+      clinical_date: date,
+      clinical_only: "1",
+    });
+    fetch(BASE + "get_transfer_edit.php?" + params.toString())
+      .then((response) => response.json())
+      .then((response) => {
+        if (requestId !== clinicalCheckRequest) return;
+        if (response.status !== "success" || !response.data) {
+          setClinicalChecks(null, date);
+          return;
+        }
+        setClinicalChecks(response.data.clinical_checks, response.data.clinical_date || date);
+      })
+      .catch(() => {
+        if (requestId === clinicalCheckRequest) setClinicalChecks(null, date);
+      });
+  }
+
   function openTransferEditor(referralId) {
     if (!els.editModal || !els.editForm || !referralId) return;
+    const clinicalRequestAtOpen = ++clinicalCheckRequest;
     setEditAlert("", "");
     els.editForm.reset();
+    if (els.clinicalChecks) {
+      els.clinicalChecks.className = "alert alert-secondary py-2";
+      els.clinicalChecks.textContent = "Checking same-day clinical records…";
+    }
     setEditValue("editReferralId", referralId);
     const resync = document.getElementById("editResync");
     if (resync) resync.checked = true;
@@ -455,10 +516,14 @@
         }
         if (response.status !== "success" || !response.data) {
           setEditAlert("danger", response.message || "Could not load transfer");
+          if (clinicalRequestAtOpen === clinicalCheckRequest) setClinicalChecks(null, "");
           return;
         }
         const data = response.data;
         const lookups = data.lookups || {};
+        if (clinicalRequestAtOpen === clinicalCheckRequest) {
+          setClinicalChecks(data.clinical_checks, data.clinical_date || data.visit_date || "");
+        }
         setEditValue("editReferralId", data.referral_id || "");
         setEditValue("editPatientName", data.patient_name || "");
         setEditValue("editUpid", data.upid || "");
@@ -554,6 +619,7 @@
           els.editSaveBtn.innerHTML = '<i class="bi bi-save me-1"></i>Save transfer';
         }
         setEditAlert("danger", "Network error while loading transfer");
+        if (clinicalRequestAtOpen === clinicalCheckRequest) setClinicalChecks(null, "");
       });
   }
 
@@ -1009,6 +1075,11 @@
     bootstrap.Modal.getOrCreateInstance(els.detailModal).hide();
   });
   els.editForm?.addEventListener("submit", saveTransferEdit);
+  document.getElementById("editReferralDate")?.addEventListener("change", (event) => {
+    const referralId = getEditValue("editReferralId");
+    const dateTime = event.currentTarget.value || "";
+    refreshClinicalChecks(referralId, dateTime.slice(0, 10));
+  });
   document.getElementById("editCaregiverId")?.addEventListener("change", (event) => {
     const select = event.currentTarget;
     const contacts = select._clinicianContacts || {};

@@ -244,6 +244,9 @@ if (preg_match('/\s([A-Za-z])/', trim($hzlUser), $hzlM)) $hzlInitials .= strtoup
             <div class="modal-body">
                 <input type="hidden" id="editReferralId">
                 <div id="editFormAlert" class="alert d-none py-2" role="status"></div>
+                <div id="editClinicalChecks" class="alert alert-secondary py-2" role="status" aria-live="polite">
+                    Checking same-day clinical records…
+                </div>
 
                 <div class="row g-3 mb-2">
                     <div class="col-md-4">

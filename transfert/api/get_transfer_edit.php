@@ -47,9 +47,37 @@ function et_table_has(PDO $db, string $table, string $column): bool
     return $cache[$key];
 }
 
+function et_transfer_clinical_checks(
+    PDO $db,
+    int $clientId,
+    string $date,
+    PlainteModel $complaintModel,
+    ReferralDiagnosticModel $diagnosticModel
+): array
+{
+    $vitals = $db->prepare(
+        'SELECT 1
+         FROM vital_sign
+         WHERE patient_id = :client_id
+          AND DATE(`date`) = :date
+           AND vital_id IN (2, 3, 5, 8, 11, 12, 20, 27, 29, 30)
+         LIMIT 1'
+    );
+    $vitals->execute([':client_id' => $clientId, ':date' => $date]);
+
+    return [
+        'complaint' => $complaintModel->hasComplaintVitalSign($clientId, $date),
+        'diagnostic' => $diagnosticModel->hasActiveDiagnostic($clientId, $date),
+        'vital_signs' => (bool) $vitals->fetchColumn(),
+    ];
+}
+
 try {
     $db = (new Database())->connect();
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    require_once __DIR__ . '/../../app/models/plaintes/PlainteModel.php';
+    require_once __DIR__ . '/../models/ReferralDiagnosticModel.php';
+    ini_set('display_errors', '0');
 
     $receivingServiceColumn = et_table_has($db, 'referral', 'receiving_service')
         ? 'r.receiving_service'
@@ -120,6 +148,36 @@ try {
         exit;
     }
 
+    $clinicalDate = trim((string) ($_GET['clinical_date'] ?? ''));
+    if ($clinicalDate === '') {
+        $clinicalDate = (string) $row['visit_date'];
+    }
+    $diagnosticModel = new ReferralDiagnosticModel($db);
+    if (!$diagnosticModel->isValidVisitDate($clinicalDate)) {
+        http_response_code(422);
+        echo json_encode(['status' => 'error', 'message' => 'clinical_date must be a valid date']);
+        exit;
+    }
+    $complaintModel = new PlainteModel($db);
+    $clinicalChecks = et_transfer_clinical_checks(
+        $db,
+        (int) $row['client_id'],
+        $clinicalDate,
+        $complaintModel,
+        $diagnosticModel
+    );
+
+    if (($_GET['clinical_only'] ?? '') === '1') {
+        echo json_encode([
+            'status' => 'success',
+            'data' => [
+                'clinical_date' => $clinicalDate,
+                'clinical_checks' => $clinicalChecks,
+            ],
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     $facilities = $db->query(
         'SELECT id, name, ref_fosaid FROM reference_hospital ORDER BY name ASC'
     )->fetchAll(PDO::FETCH_ASSOC);
@@ -145,6 +203,8 @@ try {
             'referral_id' => (int) $row['referral_id'],
             'client_id' => (int) $row['client_id'],
             'visit_date' => (string) $row['visit_date'],
+            'clinical_date' => $clinicalDate,
+            'clinical_checks' => $clinicalChecks,
             'transfer_id' => (string) ($row['transfer_id'] ?? ''),
             'patient_name' => (string) ($row['patient_name'] ?? ''),
             'upid' => (string) ($row['upid'] ?? ''),
