@@ -83,6 +83,8 @@ class ReferralController
       'recorded_by'                 => (int) ($_SESSION['user_id'] ?? 0) ?: null,
 
     ];
+    $isExplicitEdit = (int) $data['referral_id'] > 0;
+    $resyncToHie = !$isExplicitEdit || (isset($_POST['resync_to_hie']) && $_POST['resync_to_hie'] === '1');
 
     if (($data['caregiver_id'] === null || $data['caregiver_id'] === '')
         && !empty($_SESSION['user_id'])) {
@@ -237,7 +239,15 @@ class ReferralController
 
       $facilityId = (int) ($_POST['facility_id'] ?? resolveFacilityIdFromDbName() ?? 0);
 
-      if ($facilityId > 0) {
+      if ($isExplicitEdit && !$resyncToHie) {
+        $response['message'] = 'Referral updated locally. HIE was not resynced.';
+      } elseif ($isExplicitEdit && $resyncToHie && $facilityId <= 0) {
+        $response['hie_upload'] = [
+          'success' => false,
+          'message' => 'Facility ID could not be resolved for HIE resync.',
+        ];
+        $response['message'] = 'Referral updated locally. HIE resync could not start because the facility ID is missing.';
+      } elseif ($facilityId > 0 && $resyncToHie) {
         try {
           require_once __DIR__ . '/../../rhie-local/services/RealtimeTransferService.php';
           $db = $this->model->getConnection();
