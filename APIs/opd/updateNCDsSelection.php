@@ -50,9 +50,10 @@ if (isset($_GET['action']) && $_GET['action'] === 'get') {
     $query = "SELECT indicator_id, comment FROM evaluations_old 
                   WHERE client_id = $client 
                     AND date = '$date' 
-                    AND user_id = $user_id 
+                    AND service = $service
                     AND indicator_id IN (31,32,33,34)
-                  LIMIT 1";
+                  ORDER BY id DESC
+              LIMIT 1";
     $qry = mysqli_query($link, $query);
     if (!$qry) {
         echo json_encode(['status' => 'error', 'message' => 'Database query error: ' . mysqli_error($link)]);
@@ -85,7 +86,7 @@ $comment = isset($_GET['comment']) ? $_GET['comment'] : '';
 $query = "SELECT * FROM evaluations_old 
               WHERE client_id = $client 
                 AND date = '$date' 
-                AND user_id = $user_id 
+                AND service = $service
                 AND indicator_id IN (31,32,33,34)";
 $qry = mysqli_query($link, $query);
 if (!$qry) {
@@ -101,7 +102,7 @@ if (mysqli_num_rows($qry) > 0) {
                             SET indicator_id = $selectedValue, comment = '" . mysqli_real_escape_string($link, $comment) . "'
                             WHERE client_id = $client 
                               AND date = '$date' 
-                              AND user_id = $user_id 
+                              AND service = $service
                               AND indicator_id IN (31,32,33,34)";
     } else {
         // For other options, update the indicator_id and clear comment.
@@ -109,7 +110,7 @@ if (mysqli_num_rows($qry) > 0) {
                             SET indicator_id = $selectedValue, comment = ''
                             WHERE client_id = $client 
                               AND date = '$date' 
-                              AND user_id = $user_id 
+                              AND service = $service
                               AND indicator_id IN (31,32,33,34)";
     }
     $update = mysqli_query($link, $updateQuery);
