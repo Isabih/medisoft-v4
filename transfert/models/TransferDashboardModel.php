@@ -831,6 +831,15 @@ final class TransferDashboardModel
 
         return $base + [
             'qr_code'                  => $row['qr_code'] ?? null,
+            'referral_type'            => $row['referral_type'] ?? null,
+            'referral_reason_id'       => $row['referral_reason_id'] ?? null,
+            'receiving_facility_id'    => $row['reference_hospital_id'] ?? null,
+            'caregiver_id'             => $row['caregiver_id'] ?? null,
+            'caregiver_contact'        => $row['caregiver_contact'] ?? null,
+            'receiving_clinician_name' => $row['receiving_clinician_name'] ?? null,
+            'receiving_clinician_title'=> $row['receiving_clinician_title'] ?? null,
+            'receiving_service'        => $row['receiving_service'] ?? null,
+            'provider_facility_id'     => $row['provider_facility_id'] ?? null,
             'parent_referral_id'       => $row['parent_referral_id'] ?? null,
             'ambulance_call_time'      => $row['ambulance_call_time'] ?? null,
             'departure_time'           => $row['departure_time'] ?? null,

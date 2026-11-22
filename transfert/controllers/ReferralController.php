@@ -51,6 +51,7 @@ class ReferralController
 
     $data = [
 
+      'referral_id'                => (int) ($_POST['referral_id'] ?? 0),
       'client_id'                   => trim($_POST['client_id'] ?? ''),
       'referral_type'               => trim($_POST['referral_type'] ?? ''),
       'referral_date'               => trim($_POST['referral_date'] ?? ''),

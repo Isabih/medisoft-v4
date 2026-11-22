@@ -1,14 +1,14 @@
 <?php
 /**
- * transfert/referral_embed.php?client_id=&date=&service=  - the OPD e-transfer (referral) form, as a page of its own.
+ * transfert/referral_embed.php?client_id=&date=&service= or ?edit_id= - the OPD e-transfer form.
  *
  * The form is transfert/referral.php with transfert/js/referral.js, exactly what the OPD / consultation pages include
  * (complaint and diagnostic requirement, the dated fields, the facility, reason and transport lists, the save to
  * transfert/api/insert_referral.php). HEARTS360 (NCDs) had a trimmed copy of it that showed "Patient: Unknown" and lacked
  * the complaint / diagnostic step; it now shows this page in a frame instead, so both modules use one form.
  *
- * The page only hosts the form: it opens it at once and tells the window around it when it is closed or the referral is
- * saved (postMessage {hzReferral: 'closed' | 'saved'}). Needs a signed-in user. Writes nothing itself.
+ * The page hosts the form, opens it at once, and posts closed/saved events to its parent. In edit mode it loads the
+ * selected active transfer and submits its referral_id so the existing row is updated. Needs a signed-in user.
  */
 session_start();
 if (empty($_SESSION['valid_user'])) {
@@ -18,10 +18,30 @@ if (empty($_SESSION['valid_user'])) {
 require_once __DIR__ . '/../link.php';
 require_once __DIR__ . '/../link_base_url.php';
 
-$client_id = isset($_GET['client_id']) ? (int) $_GET['client_id'] : 0;
+$editTransfer = null;
+$referralEditId = isset($_GET['edit_id']) ? (int) $_GET['edit_id'] : 0;
+if ($referralEditId > 0) {
+    require_once __DIR__ . '/models/TransferDashboardModel.php';
+    try {
+        $editTransfer = (new TransferDashboardModel())->getTransferDetail($referralEditId);
+    } catch (Throwable $e) {
+        http_response_code(500);
+        exit('Could not load this transfer for editing.');
+    }
+    if ($editTransfer === null) {
+        http_response_code(404);
+        exit('Transfer not found or no longer active.');
+    }
+}
+
+$client_id = $editTransfer !== null
+    ? (int) $editTransfer['client_id']
+    : (isset($_GET['client_id']) ? (int) $_GET['client_id'] : 0);
 $code = $client_id;
 $service = isset($_GET['service']) ? (int) $_GET['service'] : 10;
-$date = (isset($_GET['date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $_GET['date'])) ? (string) $_GET['date'] : date('Y-m-d');
+$date = $editTransfer !== null
+    ? date('Y-m-d', strtotime((string) $editTransfer['referral_date']))
+    : ((isset($_GET['date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $_GET['date'])) ? (string) $_GET['date'] : date('Y-m-d'));
 $_GET['client_id'] = (string) $client_id; $_GET['service'] = (string) $service; $_GET['date'] = $date;   // what referral.php reads
 
 $name = '';
@@ -57,6 +77,9 @@ if ($client_id > 0 && isset($dbh) && $dbh instanceof PDO) {
     <div class="alert alert-danger m-3">The patient is not known (no client_id), so the e-transfer cannot be opened.</div>
 <?php else: ?>
     <?php include __DIR__ . '/referral.php'; ?>
+    <script>
+        window.REFERRAL_EDIT_DATA = <?= json_encode($editTransfer, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    </script>
     <script src="js/referral.js"></script>
     <script>
     (function () {
@@ -92,7 +115,7 @@ if ($client_id > 0 && isset($dbh) && $dbh instanceof PDO) {
             });
             var lg = form.querySelector('.referral-form-legend'); if (lg) form.appendChild(lg);
             ['referralPlainteGate', 'referralDiagnosticGate', 'referralSavedComplaintsWrap', 'referralSavedDiagnosticsWrap'].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add('hz-ref-gate'); });
-            var save = m.querySelector('#saveReferralBtn'); if (save) save.innerHTML = '<i class="fas fa-paper-plane"></i> Save referral';
+            var save = m.querySelector('#saveReferralBtn'); if (save) save.innerHTML = '<i class="fas fa-paper-plane"></i> ' + (window.REFERRAL_EDIT_DATA ? 'Update referral' : 'Save referral');
             var cancel = m.querySelector('#referralModalCancelBtn'); if (cancel) cancel.textContent = 'Close';
         }
         document.addEventListener('DOMContentLoaded', function () { setTimeout(polish, 0); });   // after referral.js has moved the modal into <body>

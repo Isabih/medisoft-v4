@@ -39,6 +39,8 @@
     detailModal: document.getElementById("transferDetailModal"),
     detailBody: document.getElementById("transferDetailBody"),
     detailPreviewBtn: document.getElementById("detailPreviewBtn"),
+    editModal: document.getElementById("transferEditModal"),
+    editFrame: document.getElementById("transferEditFrame"),
     previewModal: document.getElementById("transferPreviewModal"),
     previewMeta: document.getElementById("transferPreviewMeta"),
     previewForm: document.getElementById("transferPreviewForm"),
@@ -183,12 +185,18 @@
         "<td>" + esc(row.destination_facility) + "</td>" +
         "<td>" + esc(row.caregiver_name) + "</td>" +
         "<td class='text-nowrap'><button type='button' class='" + actionClass + "' data-id='" +
-          row.id + "'>" + actionLabel + "</button>" + previewBtn + "</td>";
+          row.id + "'>" + actionLabel + "</button> " +
+          "<button type='button' class='btn btn-sm btn-outline-info btn-edit-transfer' data-id='" +
+          row.id + "'><i class='bi bi-pencil-square'></i> Edit</button>" +
+          previewBtn + "</td>";
       els.tableBody.appendChild(tr);
     });
 
     document.querySelectorAll(".btn-view-detail").forEach((btn) => {
       btn.addEventListener("click", () => openDetail(btn.dataset.id));
+    });
+    document.querySelectorAll(".btn-edit-transfer").forEach((btn) => {
+      btn.addEventListener("click", () => openEditTransfer(btn.dataset.id));
     });
     document.querySelectorAll(".btn-preview-transfer").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -359,6 +367,12 @@
       .catch(() => {
         els.detailBody.innerHTML = '<div class="alert alert-danger">Network error.</div>';
       });
+  }
+
+  function openEditTransfer(id) {
+    if (!els.editModal || !els.editFrame || !id) return;
+    els.editFrame.src = "referral_embed.php?edit_id=" + encodeURIComponent(id);
+    bootstrap.Modal.getOrCreateInstance(els.editModal).show();
   }
 
   let loadSeq = 0;
@@ -706,6 +720,19 @@
   els.detailPreviewBtn?.addEventListener("click", () => {
     const btn = els.detailPreviewBtn;
     openTransferPreview(btn.dataset.encount, btn.dataset.nida || "", btn.dataset.upid || "");
+  });
+
+  els.editModal?.addEventListener("hidden.bs.modal", () => {
+    if (els.editFrame) els.editFrame.src = "about:blank";
+  });
+  window.addEventListener("message", (event) => {
+    if (!els.editModal || event.origin !== window.location.origin || !event.data?.hzReferral) return;
+    if (event.data.hzReferral === "saved") {
+      bootstrap.Modal.getOrCreateInstance(els.editModal).hide();
+      loadTransfers(true);
+    } else if (event.data.hzReferral === "closed") {
+      bootstrap.Modal.getOrCreateInstance(els.editModal).hide();
+    }
   });
 
   els.apply?.addEventListener("click", () => loadTransfers(true));
