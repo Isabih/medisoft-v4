@@ -68,6 +68,22 @@ session_start();
             background: #E2E8F0;
             border: 1px solid #CBD5E1;
         }
+
+        /* 23 Nov 2026: "completed today" - green, so it never reads as a queue (amber = waiting) */
+        .hzl-pills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+        .hzl-done {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 700;
+            color: #166534;
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+        }
+        .hzl-sum-figure .hzl-sum-done { margin-left: 14px; color: #166534; }
     </style>
     <?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
@@ -121,6 +137,29 @@ session_start();
         $stmt->execute([
             ':service_id' => $serviceId
         ]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /* 23 Nov 2026: patients already seen today. The exact complement of the waiting count above:
+       same table, service and day, but the consultation has ended (token_end set). A zero date in
+       token_end is not a real end time, so it is not counted (same rule as care/api/worklist.php). */
+    function get_completed_patients_count(?int $serviceId): int
+    {
+        if (!$serviceId) {
+            return 0;
+        }
+
+        global $pdo;
+
+        $stmt = $pdo->prepare("SELECT COUNT(*)
+        FROM clientts
+        WHERE service_id = :service_id
+        AND `date` = CURDATE()
+        AND token_end IS NOT NULL
+        AND CAST(token_end AS CHAR) NOT LIKE '0000%'
+    ");
+        $stmt->execute([':service_id' => $serviceId]);
 
         return (int) $stmt->fetchColumn();
     }
@@ -296,6 +335,7 @@ session_start();
             'group'   => $group,
             'desc'    => $description ?: hzl_service_description($title),
             'waiting' => get_waiting_patients_count($sid),
+            'completed' => get_completed_patients_count($sid),   // 23 Nov 2026: seen today
             'counted' => $sid !== null,   // a link with no service id has nothing to count
             'color'   => $color,
             'tint'    => hzl_tint($color, 0.06),               // faint card wash on hover
@@ -425,9 +465,11 @@ session_start();
     /* Summary across the whole board, so the first thing on screen answers
    "where are people waiting right now?" without reading 16 tiles. */
     $hzl_waiting_total = 0;
+    $hzl_completed_total = 0;   // 23 Nov 2026
     $hzl_busy = [];
     foreach ($hzl_cards as $c) {
         $hzl_waiting_total += $c['waiting'];
+        $hzl_completed_total += $c['completed'];
         if ($c['waiting'] > 0) $hzl_busy[] = $c;
     }
     usort($hzl_busy, function ($a, $b) {
@@ -567,6 +609,9 @@ session_start();
             <div class="hzl-sum-figure">
                 <b><?= $hzl_waiting_total ?></b>
                 <span>waiting now<?= $hzl_waiting_total ? ' across ' . count($hzl_busy) . ' service' . (count($hzl_busy) === 1 ? '' : 's') : '' ?></span>
+                <?php /* 23 Nov 2026: how many have already been seen today, beside the waiting figure */ ?>
+                <b class="hzl-sum-done"><?= $hzl_completed_total ?></b>
+                <span>completed today</span>
             </div>
             <div class="hzl-sum-list">
                 <?php if ($hzl_busy): ?>
@@ -621,12 +666,17 @@ session_start();
                                      Showing nothing says the same thing for both, which
                                      is the only statement that holds. The footer names
                                      which services those are. */ ?>
+                                    <span class="hzl-pills"><?php /* 23 Nov 2026: groups the pills on the right of the tile */ ?>
                                     <?php if ($c['waiting'] > 0): ?>
                                         <span class="hzl-wait"><i></i><?= $c['waiting'] ?> waiting</span>
                                     <?php elseif (!empty($c['badge'])): ?>
                                         <?php if (isset($c['etr_up']) && $c['etr_up'] !== null): ?><span class="hzl-count hzl-etr-up" title="Uploaded to RHIE today: <?= (int) $c['etr_up'] ?>">&#10003; <?= (int) $c['etr_up'] ?></span><span class="hzl-count hzl-etr-not" title="Not uploaded to RHIE today: <?= (int) $c['etr_not'] ?>">&#10007; <?= (int) $c['etr_not'] ?></span><?php endif; ?>
                                         <span class="hzl-count" title="E-transfers made today"><?= htmlspecialchars($c['badge']) ?></span>
                                     <?php endif; ?>
+                                    <?php if ($c['completed'] > 0): ?>
+                                        <span class="hzl-done" title="Seen and completed today: <?= (int) $c['completed'] ?>">&#10003; <?= (int) $c['completed'] ?> done</span>
+                                    <?php endif; ?>
+                                    </span>
                                 </span>
                                 <span class="hzl-name"><?= htmlspecialchars($c['label']) ?></span>
                                 <span class="hzl-desc" title="<?= htmlspecialchars($c['desc']) ?>"><?= htmlspecialchars($c['desc']) ?></span>
