@@ -5,12 +5,13 @@
  * Maternity Follow-up (care/maternity-followup.php, tabs "Expected deliveries" #expected and "Postnatal checks" #pnc)
  * lists the women whose delivery is expected and the postnatal checks that are due. It is READ ONLY: it reads the
  * ANC register and the ward's tables (maternity, newborn_details, maternity_cpon, postpartum, postnatal, referral)
- * through care/api/maternity_register.php and writes nothing. So there is NO table to create and NO migration:
- * this page only shows whether the files, the wiring, the tables and the register answer are all in place.
+ * through care/api/maternity_register.php and writes nothing.
+ * 23 Nov 2026: this page also checks EVERY table and column the maternity module needs (the ward forms write them)
+ * and, when even one is missing, runs the automatic migration on the spot (app/models/maternity/SchemaHealModel.php).
  *
  * Same shell as settings/internal_transfer_deployment.php and settings/eye_deployment.php: Settings sidebar + topbar,
- * admin only, every relative URL resolves against <base> = the Medisoft root. Opening the page changes nothing and it
- * has no write button. The only request it makes is the read-only register API, as the signed-in admin.
+ * admin only, every relative URL resolves against <base> = the Medisoft root. Opening the page changes the database
+ * only when something is missing (create table / add column / pending migration, after a backup); otherwise nothing. The only request it makes is the read-only register API, as the signed-in admin.
  *   1. PHP below reads FILES only (module files, wiring, the Maternity tile, the PDF libraries) and the table list.
  *   2. The script asks care/api/maternity_register.php what it finds (women, expected deliveries, postnatal due).
  */
@@ -118,6 +119,60 @@ if ($dbErr !== '') {
         : mt_row('warn', 'Service 5', 'services id 5 is ' . ($svcRow === false ? 'missing' : '&quot;' . $e($svcRow) . '&quot;') . '. The pages route Maternity by id 5.', 'The catalogue sync (db/migrations/2026_11_07_services_catalogue_sync.sql) sets id 5 = MATERNITY on its own.');
 }
 
+/* ---------- 23 Nov 2026: every table AND column of the module, with automatic migration ----------
+   app/models/maternity/SchemaHealModel.php compares the live database with what the module needs: the base layout of
+   the 17 tables it writes or reads (MaternitySchemaReference), the versioned migrations of db/migrations/maternity/,
+   and every field the code saves (MaternityRecordModel + the child-table models). When even one table or column is
+   missing it repairs it right away on this page load: creates the table / adds the column (after a backup of that
+   table in db/), adopts the ledger if needed, applies pending migrations and re-applies any whose changes are gone.
+   It only CREATEs and ADDs - nothing is modified, renamed or dropped and no row is touched. Then it checks again. */
+$SCHEMA = null; $HEAL = null; $schemaErr = '';
+if ($dbErr === '') {
+    try {
+        require_once __DIR__ . '/../app/models/maternity/SchemaHealModel.php';
+        $healer = new SchemaHealModel($pdo);
+        $SCHEMA = $healer->check();
+        if (!$SCHEMA['ok']) {
+            $HEAL = $healer->heal((string) ($_SESSION['name'] ?? $_SESSION['valid_user'] ?? 'maternity_deployment'));
+            $SCHEMA = $healer->check();
+            /* the table list above was read before the repair: refresh it */
+            $have = array_map('strtolower', $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN));
+            $tableMiss = array_values(array_filter($TABLES, fn($t) => !in_array($t, $have, true)));
+            foreach ($CHECKS as $i => $r) {
+                if ($r['label'] === 'Tables') {
+                    $CHECKS[$i] = $tableMiss
+                        ? mt_row('todo', 'Tables', 'Still missing after the automatic repair: ' . $e(implode(', ', $tableMiss)))
+                        : mt_row('done', 'Tables', 'All ' . count($TABLES) . ' tables the follow-up reads exist in ' . $e($dbName) . ' (MySQL ' . $e(explode('-', $mysql)[0]) . ')');
+                }
+            }
+        }
+    } catch (Throwable $ex) {
+        $schemaErr = $ex->getMessage();
+    }
+}
+if ($schemaErr !== '') {
+    $CHECKS[] = mt_row('todo', 'Columns', 'The column check could not run: ' . $e($schemaErr), 'Check that app/models/maternity/ is complete (git pull).');
+} elseif ($SCHEMA) {
+    $colMiss = []; $nTables = 0; $nCols = 0;
+    foreach ($SCHEMA['tables'] as $t => $r) {
+        $nTables++; $nCols += $r['expected'];
+        if (!$r['exists']) $colMiss[] = "$t (table)";
+        else foreach ($r['missing'] as $c) $colMiss[] = "$t.$c";
+    }
+    $healed = $HEAL ? count($HEAL['log']) : 0;
+    $CHECKS[] = $colMiss
+        ? mt_row('todo', 'Columns', 'Still missing after the automatic repair: ' . $e(implode(', ', array_slice($colMiss, 0, 12))) . (count($colMiss) > 12 ? ' +' . (count($colMiss) - 12) . ' more' : ''), 'See the Database schema card below for the repair log.')
+        : mt_row('done', 'Columns', "All $nCols columns of the $nTables module tables are in place" . ($healed ? " ($healed change(s) made automatically on this load)" : ''));
+    $mg = $SCHEMA['migrations'];
+    if ($mg['error']) $CHECKS[] = mt_row('todo', 'Migrations', 'Could not read the migration status: ' . $e($mg['error']));
+    else $CHECKS[] = (!$mg['ledger'] || $mg['pending'] || $mg['broken'])
+        ? mt_row('todo', 'Migrations', ($mg['ledger'] ? '' : 'no ledger; ') . ($mg['pending'] ? 'pending: ' . $e(implode(', ', $mg['pending'])) . '; ' : '') . ($mg['broken'] ? 'not in place: ' . $e(implode(', ', $mg['broken'])) : ''), 'See the Database schema card below for the repair log.')
+        : mt_row('done', 'Migrations', 'All ' . (int) ($mg['total'] ?? 0) . ' maternity migrations applied and in place');
+    $coreMiss = array_keys(array_filter($SCHEMA['core'], fn($x) => !$x));
+    if ($coreMiss) $CHECKS[] = mt_row('todo', 'Core tables', 'Missing: ' . $e(implode(', ', $coreMiss)), 'These are core Medisoft tables; restore them from a working Medisoft database (never created automatically).');
+    if ($HEAL && $HEAL['errors']) $CHECKS[] = mt_row('todo', 'Automatic repair', $e(implode(' · ', $HEAL['errors'])), 'The backup of each table is in db/ (backup_*_heal_* / *_before_*). Fix the cause and reload this page.');
+}
+
 $ICON  = ['done' => 'fa-check-circle text-success', 'warn' => 'fa-exclamation-triangle text-warning', 'todo' => 'fa-times-circle text-danger', 'info' => 'fa-info-circle text-secondary'];
 $FIXES = array_values(array_filter($CHECKS, fn($r) => $r['state'] === 'todo' || $r['state'] === 'warn'));
 ?>
@@ -146,7 +201,7 @@ $FIXES = array_values(array_filter($CHECKS, fn($r) => $r['state'] === 'todo' || 
         <div class="hz-rp-head">
           <div class="hz-set-head-text">
             <h1 class="hz-rp-h1">Maternity Deployment</h1>
-            <p class="hz-set-sub">Health of Maternity Follow-up: expected deliveries and postnatal checks due. The module only reads the ANC register and the ward tables, so there is nothing to create: this page checks the files, the wiring, the tables and the register answer.</p>
+            <p class="hz-set-sub">Health of Maternity Follow-up: expected deliveries and postnatal checks due. This page checks the files, the wiring, every table and column of the module, and the register answer. A missing table or column is migrated automatically.</p>
           </div>
           <div class="hz-rp-head-a">
             <a class="hz-btn hz-btn-sm" href="settings/"><i class="fas fa-arrow-left"></i> Back to Settings</a>
@@ -185,7 +240,7 @@ $FIXES = array_values(array_filter($CHECKS, fn($r) => $r['state'] === 'todo' || 
           <?php endforeach; ?>
         </div>
 
-        <p class="small text-muted mb-0">Opening this page changes nothing and it has no write button. The module creates no table and needs no migration: it reads tables that belong to the ANC and Maternity ward modules.</p>
+        <p class="small text-muted mb-0">Opening this page changes the database only when a table or column is missing: it is then created automatically (after a backup in db/). Nothing is ever modified, renamed or dropped.</p>
       </div>
     </div>
 
@@ -222,6 +277,45 @@ $FIXES = array_values(array_filter($CHECKS, fn($r) => $r['state'] === 'todo' || 
       </div>
     </div>
 
+    <!-- ============ database schema (23 Nov 2026) ============ -->
+    <?php if ($SCHEMA): ?>
+    <div class="card shadow mb-3">
+      <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-database"></i> Database schema &mdash; every table and column</h5></div>
+      <div class="card-body">
+        <?php if ($HEAL): ?>
+          <div class="alert <?= $HEAL['errors'] ? 'alert-warning' : 'alert-success' ?> py-2 small mb-3">
+            <strong><i class="fas fa-magic"></i> Automatic migration ran on this load.</strong>
+            <?php if ($HEAL['log']): ?>
+              <ul class="mb-0 mt-1 pl-3"><?php foreach ($HEAL['log'] as $l): ?><li><?= $e($l) ?></li><?php endforeach; ?></ul>
+            <?php endif; ?>
+            <?php if ($HEAL['errors']): ?>
+              <ul class="mb-0 mt-1 pl-3 text-danger"><?php foreach ($HEAL['errors'] as $l): ?><li><?= $e($l) ?></li><?php endforeach; ?></ul>
+            <?php endif; ?>
+          </div>
+        <?php else: ?>
+          <p class="small text-success mb-3"><i class="fas fa-check-circle"></i> Nothing was missing: no migration was needed on this load.</p>
+        <?php endif; ?>
+        <table class="table table-sm checks mb-0">
+          <thead><tr><th>Table</th><th>Owner</th><th>Columns</th><th>Missing</th></tr></thead>
+          <tbody>
+            <?php foreach ($SCHEMA['tables'] as $t => $r): ?>
+              <tr>
+                <td><i class="fas <?= (!$r['exists'] || $r['missing']) ? $ICON['todo'] : $ICON['done'] ?>"></i> <code><?= $e($t) ?></code></td>
+                <td class="small text-muted"><?= $r['owner'] === 'shared' ? 'read (ANC / transfers)' : 'maternity' ?></td>
+                <td><?= $r['exists'] ? (int) $r['present'] . ' / ' . (int) $r['expected'] : 'table missing' ?></td>
+                <td class="small"><?= $r['missing'] && $r['exists'] ? $e(implode(', ', $r['missing'])) : '&mdash;' ?></td>
+              </tr>
+            <?php endforeach; ?>
+            <?php foreach ($SCHEMA['core'] as $t => $ok): ?>
+              <tr><td><i class="fas <?= $ok ? $ICON['done'] : $ICON['todo'] ?>"></i> <code><?= $e($t) ?></code></td><td class="small text-muted">core Medisoft</td><td><?= $ok ? 'present' : 'table missing' ?></td><td>&mdash;</td></tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+        <p class="small text-muted mt-2 mb-0">Checked on every load against the base layout, the maternity migrations (<code>db/migrations/maternity/</code>) and every field the forms save. Anything missing is created or added at once, after a backup of the table in <code>db/</code>; nothing is ever modified, renamed or dropped.</p>
+      </div>
+    </div>
+    <?php endif; ?>
+
     <!-- ============ who may do what ============ -->
     <div class="card shadow mb-3">
       <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-user-lock"></i> Who may do what</h5></div>
@@ -250,7 +344,7 @@ $FIXES = array_values(array_filter($CHECKS, fn($r) => $r['state'] === 'todo' || 
   <script>
   (function () {
     var API = '<?= $API ?>';
-    var FILE_OK = <?= json_encode(!$missing && !$unwired) ?>, TABLE_OK = <?= json_encode($dbErr === '' && !$tableMiss) ?>;
+    var FILE_OK = <?= json_encode(!$missing && !$unwired) ?>, TABLE_OK = <?= json_encode($dbErr === '' && !$tableMiss && $schemaErr === '' && (!$SCHEMA || $SCHEMA['ok'])) ?>;
     var root = document.getElementById('mt');
     var banner = document.getElementById('mt-banner');
     var fixesEl = document.getElementById('mt-fixes');
@@ -274,7 +368,7 @@ $FIXES = array_values(array_filter($CHECKS, fn($r) => $r['state'] === 'todo' || 
     function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
     tile('files', FILE_OK ? 'ok' : 'bad', FILE_OK ? 'in place' : 'incomplete', FILE_OK ? 'files and wiring' : 'see What to fix');
-    tile('tables', TABLE_OK ? 'ok' : 'bad', TABLE_OK ? 'all there' : 'missing', TABLE_OK ? 'read by the follow-up' : 'see What to fix');
+    tile('tables', TABLE_OK ? 'ok' : 'bad', TABLE_OK ? 'all there' : 'missing', TABLE_OK ? 'every table and column' : 'see What to fix');
 
     function load() {
       setBanner('secondary', '<i class="fas fa-spinner fa-spin"></i> Asking the register&hellip;');
