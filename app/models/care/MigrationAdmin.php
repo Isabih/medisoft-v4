@@ -83,7 +83,7 @@ class MigrationAdmin
         require_once __DIR__ . '/ModuleSchemaHealer.php';
         $healer = new ModuleSchemaHealer($this->db, $this->backupDir);
         $out = [];
-        foreach (array_merge($this->order(), ['maternity']) as $id) {
+        foreach (array_merge($this->order(), ['maternity'], array_keys(ModuleSchemaHealer::EXTERNAL)) as $id) {
             try {
                 $c = $healer->check($id);
             } catch (Throwable $e) {
@@ -94,7 +94,7 @@ class MigrationAdmin
             if (!$c['ok']) {
                 $wait = array_values(array_filter(ModuleMigrationModel::MODULES[$id]['requires'] ?? [], fn($r) => empty($out[$r]['after']['ok'])));
                 if ($wait) {
-                    $heal = ['log' => [], 'errors' => ['waiting for ' . implode(', ', array_map(fn($r) => ModuleMigrationModel::MODULES[$r]['label'] ?? $r, $wait)) . ' to be complete first']];
+                    $heal = ['log' => [], 'errors' => ['waiting for ' . implode(', ', array_map(fn($r) => ModuleSchemaHealer::label($r), $wait)) . ' to be complete first']];
                 } else {
                     $started = date('Y-m-d H:i:s');
                     try {

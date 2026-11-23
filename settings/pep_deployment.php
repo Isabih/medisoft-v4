@@ -24,6 +24,8 @@
  */
 require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
+$hz_schema_modules = ['pep'];   // 23 Nov 2026: every table and column of this module, checked and auto-migrated on each load
+require __DIR__ . '/sections/schema-autoheal-run.php';
 
 $hz_settings_page  = 'pep';
 $hz_settings_crumb = 'PEP Deployment';
@@ -288,6 +290,7 @@ $pep_ready = !$pep_err && !$pep_missing_files && !$pep_missing_tables && !$pep_m
         </div>
 
         <div class="hz-dep">
+<?php require __DIR__ . '/sections/schema-autoheal-card.php'; ?>
 
           <!-- ============ status ============ -->
           <div class="card shadow mb-3">

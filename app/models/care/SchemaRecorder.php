@@ -12,7 +12,7 @@ require_once __DIR__ . '/../maternity/MigrationModel.php';
  * earlier migrations would have built. Statements that are not DDL (INSERT seeds, UPDATE ...) are recorded but
  * never replayed by the healer.
  *
- * Result of SchemaReplay::run(): ['tables' => [table => ['columns' => [col => definition], 'create' => SQL]],
+ * Result of SchemaReplay::run(): ['tables' => [lower-case table => ['name' => exact name, 'columns' => [col => definition], 'create' => SQL]],
  *                                  'errors' => [version => message]]
  */
 trait SchemaSimulation
@@ -77,7 +77,7 @@ class SchemaReplay
                 if ($part === '' || preg_match('/^(PRIMARY|KEY|INDEX|UNIQUE|CONSTRAINT|FOREIGN|FULLTEXT|SPATIAL|CHECK)\b/i', $part)) continue;
                 if (preg_match('/^`?(\w+)`?\s+(.+)$/s', $part, $c)) $cols[$c[1]] = self::clean($c[2]);
             }
-            $sim[$t] = ['columns' => $cols, 'create' => $s];
+            $sim[$t] = ['name' => $m[2], 'columns' => $cols, 'create' => $s];   // key lower-case for lookups; 'name' = exact case (Linux MySQL is case-sensitive)
             return;
         }
         if (preg_match('/^ALTER\s+TABLE\s+`?(\w+)`?\s+(.*)$/is', $s, $m)) {
@@ -100,7 +100,7 @@ class SchemaReplay
                     self::unsetCol($sim[$t]['columns'], $c[1]);
                     $sim[$t]['columns'][$c[1]] = self::clean($c[2]);
                 } elseif (preg_match('/^RENAME\s+(?:TO|AS)?\s*`?(\w+)`?\s*$/i', $cl, $c)) {
-                    $sim[strtolower($c[1])] = $sim[$t]; unset($sim[$t]); $t = strtolower($c[1]);
+                    $sim[strtolower($c[1])] = $sim[$t]; $sim[strtolower($c[1])]['name'] = $c[1]; unset($sim[$t]); $t = strtolower($c[1]);
                 }
             }
             return;
@@ -108,7 +108,7 @@ class SchemaReplay
         if (preg_match('/^RENAME\s+TABLE\s+(.+)$/is', $s, $m)) {
             foreach (self::splitTop($m[1]) as $pair) {
                 if (preg_match('/`?(\w+)`?\s+TO\s+`?(\w+)`?/i', $pair, $c) && isset($sim[strtolower($c[1])])) {
-                    $sim[strtolower($c[2])] = $sim[strtolower($c[1])]; unset($sim[strtolower($c[1])]);
+                    $sim[strtolower($c[2])] = $sim[strtolower($c[1])]; $sim[strtolower($c[2])]['name'] = $c[2]; unset($sim[strtolower($c[1])]);
                 }
             }
             return;

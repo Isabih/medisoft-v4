@@ -18,6 +18,8 @@
  */
 require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
+$hz_schema_modules = ['nutrition'];   // 23 Nov 2026: every table and column of this module, checked and auto-migrated on each load
+require __DIR__ . '/sections/schema-autoheal-run.php';
 
 $hz_settings_page  = 'nutrition';
 $hz_settings_crumb = 'Nutrition Deployment';
@@ -55,6 +57,7 @@ $hz_settings_crumb = 'Nutrition Deployment';
         </div>
 
         <div class="hz-dep">
+<?php require __DIR__ . '/sections/schema-autoheal-card.php'; ?>
 
   <div id="nu" class="pb-4">
 

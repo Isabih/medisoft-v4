@@ -24,6 +24,8 @@
  */
 require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
+$hz_schema_modules = ['hts'];   // 23 Nov 2026: every table and column of this module, checked and auto-migrated on each load
+require __DIR__ . '/sections/schema-autoheal-run.php';
 
 $hz_settings_page  = 'hts';
 $hz_settings_crumb = 'HTS Deployment';
@@ -288,6 +290,7 @@ $hts_ready = !$hts_err && !$hts_missing_files && !$hts_missing_tables && !$hts_m
         </div>
 
         <div class="hz-dep">
+<?php require __DIR__ . '/sections/schema-autoheal-card.php'; ?>
 
           <!-- ============ status ============ -->
           <div class="card shadow mb-3">

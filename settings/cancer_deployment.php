@@ -6,6 +6,8 @@
  */
 require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
+$hz_schema_modules = ['cancer'];   // 23 Nov 2026: every table and column of this module, checked and auto-migrated on each load
+require __DIR__ . '/sections/schema-autoheal-run.php';
 
 $hz_settings_page  = 'cancer';
 $hz_settings_crumb = 'Cancer Screening Deployment';
@@ -43,6 +45,7 @@ $hz_settings_crumb = 'Cancer Screening Deployment';
         </div>
 
         <div class="hz-dep">
+<?php require __DIR__ . '/sections/schema-autoheal-card.php'; ?>
   <div id="cs" class="pb-4">
 
     <div class="card shadow mb-3">

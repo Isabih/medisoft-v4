@@ -10,6 +10,8 @@
  */
 require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
+$hz_schema_modules = ['eye'];   // 23 Nov 2026: every table and column of this module, checked and auto-migrated on each load
+require __DIR__ . '/sections/schema-autoheal-run.php';
 
 $hz_settings_page  = 'eye';
 $hz_settings_crumb = 'Eye-care Deployment';
@@ -152,6 +154,7 @@ $EYE_CHECKS = [
         </div>
 
         <div class="hz-dep">
+<?php require __DIR__ . '/sections/schema-autoheal-card.php'; ?>
 
   <div id="eye" class="pb-4">
 

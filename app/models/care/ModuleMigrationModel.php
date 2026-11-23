@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/MedisoftPortable.php';   // 23 Nov 2026: same behaviour on Windows, Linux and macOS, MySQL 5.7 / 8 and MariaDB
 /**
  * ModuleMigrationModel — one schema-migration runner for prefix-bounded care modules (14 Oct 2026).
  *
@@ -100,7 +101,7 @@ class ModuleMigrationModel
     public function exec(string $sql): void
     {
         $this->guard($sql);
-        $this->db->exec($sql);
+        $this->db->exec(MedisoftPortable::portableSql($this->db, $sql));   // RENAME COLUMN -> CHANGE on MySQL 5.7 / MariaDB < 10.5
     }
 
     public function guard(string $sql): void
@@ -152,7 +153,7 @@ class ModuleMigrationModel
             $version = substr(basename($file), 0, 3);
             $def = require $file;
             if (!is_array($def) || !isset($def['name'], $def['up'], $def['verify'])) throw new RuntimeException("Bad migration file " . basename($file));
-            $out[$version] = ['file' => basename($file), 'name' => $def['name'], 'checksum' => sha1_file($file), 'def' => $def];
+            $out[$version] = ['file' => basename($file), 'name' => $def['name'], 'checksum' => MedisoftPortable::checksum($file), 'checksum_raw' => sha1_file($file), 'def' => $def];
         }
         ksort($out);
         return $out;
@@ -164,7 +165,7 @@ class ModuleMigrationModel
         $rows = [];
         foreach ($this->available() as $v => $mig) {
             $a = $applied[$v] ?? null;
-            $state = $a ? ($a['checksum'] === $mig['checksum'] ? ($a['adopted'] ? 'adopted' : 'applied') : 'applied (file edited!)') : 'pending';
+            $state = $a ? (MedisoftPortable::sameChecksum($a['checksum'], $mig) ? ($a['adopted'] ? 'adopted' : 'applied') : 'applied (file edited!)') : 'pending';
             $rows[] = ['version' => $v, 'name' => $mig['name'], 'file' => $mig['file'], 'state' => $state,
                 'tables' => array_values($mig['def']['tables'] ?? []),
                 'in_db' => (bool) ($mig['def']['verify'])($this->db, $this),
@@ -208,7 +209,7 @@ class ModuleMigrationModel
         $applied = $this->applied(); $log = [];
         foreach ($available as $v => $mig) {
             if (isset($applied[$v])) {
-                if ($applied[$v]['checksum'] !== $mig['checksum']) $log[] = "$v: WARNING file edited after it was applied (checksum differs)";
+                if (!MedisoftPortable::sameChecksum($applied[$v]['checksum'], $mig)) $log[] = "$v: WARNING file edited after it was applied (checksum differs)";
                 continue;
             }
             $t0 = microtime(true);
@@ -283,9 +284,7 @@ class ModuleMigrationModel
     {
         $tables = array_filter($tables, fn($t) => stripos($t, $this->prefix) === 0 && $this->tableExists($t));
         if (!$tables) return null;
-        $file = $this->backupDir . '/backup_' . date('Ymd_His') . "_{$this->module}_before_" . $tag . '.sql';
-        $fh = fopen($file, 'wb');
-        if (!$fh) throw new RuntimeException("Cannot write backup $file");
+        [$fh, $file] = $this->openBackupFile('backup_' . date('Ymd_His') . "_{$this->module}_before_" . $tag . '.sql');
         fwrite($fh, "-- backup before {$this->module} migration $tag, " . $this->databaseName() . ', ' . date('c') . "\n");
         foreach ($tables as $t) {
             $create = $this->db->query("SHOW CREATE TABLE `$t`")->fetch(PDO::FETCH_ASSOC);
@@ -296,6 +295,14 @@ class ModuleMigrationModel
             }
         }
         fclose($fh);
-        return basename($file);
+        return $file;
+    }
+
+    /** 23 Nov 2026: opens the backup file in the first folder PHP may write to (MedisoftPortable::backupDirs: db/,
+     *  db/backups/, PHP upload temp, XAMPP temp, then the system temp folder). (db/ refused new files on some machines, which stopped every migration with
+     *  "fwrite(): Argument #1 must be of type resource, bool given".) Returns [handle, full path]. */
+    private function openBackupFile(string $name): array
+    {
+        return MedisoftPortable::openInFirstWritable(MedisoftPortable::backupDirs($this->backupDir), $name);
     }
 }

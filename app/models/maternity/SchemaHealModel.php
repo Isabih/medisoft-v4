@@ -112,7 +112,7 @@ class SchemaHealModel
                         $this->db->exec("ALTER TABLE `$t` ADD COLUMN `$c` " . $this->addDef($c, $d, $def['pk']));
                         $log[] = "added $t.$c";
                     }
-                    if ($bk) $log[] = "  (backup of $t before the change: db/$bk)";
+                    if ($bk) $log[] = "  (backup of $t before the change: $bk)";
                 } catch (Throwable $e) {
                     $errors[] = "$t: " . $e->getMessage();
                 }

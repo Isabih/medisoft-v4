@@ -17,6 +17,8 @@
  */
 require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
+$hz_schema_modules = ['core'];   // 23 Nov 2026: every table and column of this module, checked and auto-migrated on each load
+require __DIR__ . '/sections/schema-autoheal-run.php';
 
 $hz_settings_page  = 'internal-transfer';
 $hz_settings_crumb = 'Internal Transfer';
@@ -121,6 +123,7 @@ $FIXES = array_values(array_filter($CHECKS, fn($r) => $r['state'] === 'todo' || 
         </div>
 
         <div class="hz-dep">
+<?php require __DIR__ . '/sections/schema-autoheal-card.php'; ?>
 
   <div id="xf" class="pb-4">
 

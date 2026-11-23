@@ -9,6 +9,7 @@ require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
 require_once __DIR__ . '/../link2.php';
 require_once __DIR__ . '/../app/models/care/MigrationAdmin.php';
+require_once __DIR__ . '/../app/models/care/ModuleSchemaHealer.php';
 
 if (empty($_SESSION['hz_settings_csrf'])) {
     $_SESSION['hz_settings_csrf'] = bin2hex(random_bytes(16));
@@ -304,11 +305,56 @@ $hz_settings_crumb = 'Database Migrations';
           <?php endforeach; ?>
         </div>
 
-        <?php if (!empty($hz_report['others'])): ?>
-        <h2 class="hz-set-label">Other migration folders</h2>
-        <p class="hz-set-card-desc">These folders are not in the shared registry. Their status is unavailable here, which is not the same as up to date. Use the deployment page that already owns each one.</p>
+        <?php /* 23 Nov 2026: the modules with their own runner (FP, NCDs, HIV) and the shared tables of db/migrations/*.sql,
+                 checked column by column and repaired like the others (ModuleSchemaHealer::EXTERNAL). */
+        $hz_ext = array_intersect_key($hz_auto, ModuleSchemaHealer::EXTERNAL); ?>
+        <?php if ($hz_ext): ?>
+        <h2 class="hz-set-label">Modules with their own runner, and shared tables</h2>
+        <p class="hz-set-card-desc">Their tables and columns are read from their migration files and checked here on every load. A missing column is added at once (after a backup). Their pending migrations are applied by their own deployment page, which does it automatically.</p>
         <div class="hz-mig-list">
-          <?php foreach ($hz_report['others'] as $hz_o): ?>
+          <?php foreach ($hz_ext as $hz_id => $hz_a):
+              $hz_ac = $hz_a['after']; $hz_meta = ModuleSchemaHealer::EXTERNAL[$hz_id];
+              $hz_miss = []; $hz_present = 0;
+              foreach ($hz_ac['tables'] ?? [] as $hz_t => $hz_r) {
+                  $hz_present += (int) $hz_r['present'];
+                  if (empty($hz_r['exists'])) $hz_miss[] = $hz_t . ' (table)';
+                  else foreach ($hz_r['missing'] as $hz_c) $hz_miss[] = $hz_t . '.' . $hz_c;
+              } ?>
+          <section class="hz-set-card hz-mig-card">
+            <div class="hz-set-card-head">
+              <h2 class="hz-set-card-title"><?= htmlspecialchars($hz_meta['label']) ?></h2>
+              <span class="hz-badge hz-badge-<?= !empty($hz_ac['ok']) ? 'success' : ($hz_miss ? 'danger' : 'warning') ?>"><?= !empty($hz_ac['ok']) ? 'Up to date' : ($hz_miss ? 'Columns missing' : 'Pending migration') ?></span>
+            </div>
+            <dl class="hz-mig-meta">
+              <div><dt>Schema</dt><dd style="color:<?= !$hz_miss ? '#166534' : '#991b1b' ?>">
+                <?= !$hz_miss ? '&#10003;' : '&#10007;' ?> <?= count($hz_ac['tables'] ?? []) ?> tables, <?= $hz_present ?> / <?= (int) ($hz_ac['columns'] ?? 0) ?> columns in place
+                <?php if ($hz_miss): ?>&middot; missing: <?= htmlspecialchars(implode(', ', array_slice($hz_miss, 0, 10)) . (count($hz_miss) > 10 ? ' +' . (count($hz_miss) - 10) . ' more' : '')) ?><?php endif; ?>
+                <?php foreach ($hz_ac['errors'] ?? [] as $hz_er): ?><br><?= htmlspecialchars($hz_er) ?><?php endforeach; ?>
+              </dd></div>
+              <div><dt>Pending</dt><dd><?= $hz_ac['pending'] ? htmlspecialchars(implode(', ', array_slice($hz_ac['pending'], 0, 8)) . (count($hz_ac['pending']) > 8 ? ' +' . (count($hz_ac['pending']) - 8) . ' more' : '')) : 'none' ?></dd></div>
+              <?php if (!empty($hz_a['heal']['log']) || !empty($hz_a['heal']['errors'])): ?>
+              <div><dt>Auto-migrated now</dt><dd>
+                <ul class="hz-mig-log" style="margin:0">
+                  <?php foreach ($hz_a['heal']['log'] ?? [] as $hz_l): ?><li><?= htmlspecialchars($hz_l) ?></li><?php endforeach; ?>
+                  <?php foreach ($hz_a['heal']['errors'] ?? [] as $hz_l): ?><li style="color:#991b1b"><?= htmlspecialchars($hz_l) ?></li><?php endforeach; ?>
+                </ul>
+              </dd></div>
+              <?php endif; ?>
+            </dl>
+            <?php if ($hz_meta['page'] !== 'settings/migrations.php'): ?>
+              <div class="hz-set-card-foot"><a class="hz-btn hz-btn-sm" href="<?= htmlspecialchars($hz_meta['page']) ?>">Open its deployment page</a></div>
+            <?php endif; ?>
+          </section>
+          <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+
+        <?php $hz_rest = array_values(array_filter($hz_report['others'] ?? [], fn($o) => !isset(ModuleSchemaHealer::EXTERNAL[$o['id']]))); ?>
+        <?php if ($hz_rest): ?>
+        <h2 class="hz-set-label">Other migration folders</h2>
+        <p class="hz-set-card-desc">These folders are not in any registry yet. Their status is unavailable here, which is not the same as up to date. Use the deployment page that already owns each one.</p>
+        <div class="hz-mig-list">
+          <?php foreach ($hz_rest as $hz_o): ?>
           <section class="hz-set-card">
             <div class="hz-set-card-head">
               <h2 class="hz-set-card-title"><?= htmlspecialchars($hz_o['label']) ?></h2>
