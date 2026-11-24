@@ -2281,7 +2281,11 @@
         form.addEventListener('submit', function (e) {
             if (form.__hzBusy) { e.preventDefault(); e.stopImmediatePropagation(); return; }
             var idEl = document.getElementById(cfg.idField), id = idEl ? idEl.value : '';
-            var noPick = !id || !form.__hzPicked || cfg.search.value.trim() !== form.__hzPicked;
+            // 24 Nov 2026: compare names ignoring extra spaces and letter case. Tariff names stored with a
+            // trailing / double space ("Post partum care to the mother ") never equalled the trimmed box text,
+            // so a correctly picked act was refused with "Pick the act from the list first".
+            var hzNorm = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase(); };
+            var noPick = !id || !form.__hzPicked || hzNorm(cfg.search.value) !== hzNorm(form.__hzPicked);
             var q = parseFloat(cfg.qty.value);
             var problem = noPick ? 'Pick the ' + cfg.noun + ' from the list first.' : !(q > 0) ? 'Enter the quantity.' : (cfg.extra ? cfg.extra() : null);
             if (problem) { e.preventDefault(); e.stopImmediatePropagation(); say(problem); (noPick ? cfg.search : cfg.qty).focus(); return; }

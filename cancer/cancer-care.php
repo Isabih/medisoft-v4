@@ -233,7 +233,7 @@ window.HZ_CARE = <?= json_encode([
 </script>
 <script src="../care/js/care-rules.js?v=3"></script>
 <script src="../care/js/care-profiles.js?v=7"></script>
-<script src="../care/js/care-modal.js?v=50a7d7e0d9c4"></script>
+<script src="../care/js/care-modal.js?v=58"></script>
 <?php endif; ?>
 
 <script src="../app/views/js/manage_orders.js?v=b266a4f04f6e"></script>
