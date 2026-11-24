@@ -149,7 +149,15 @@ safe_endpoint(function (): void {
     $district = query_param('district', null);
 
     // ---- JIT Sync: Medisoft Reception (Service 10) to Hearts360 Walk-ins ----
-    if ($date === date('Y-m-d')) {
+    // 2026-11-24 (perf): the page re-polls every 15 s and every open tab used to re-run this whole
+    // per-client sync (a new MySQL connection + 2-4 queries + a log write per walk-in) on every
+    // load. Run it at most once per 20 s per day, shared by all users; the stamp is written first so
+    // concurrent requests skip it. ?fresh=1 forces it.
+    $jitStamp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'h360_jitsync_' . date('Y-m-d') . '.stamp';
+    $jitDue = query_param('fresh') === '1'
+        || !is_file($jitStamp) || (time() - (int) @filemtime($jitStamp)) >= 20;
+    if ($date === date('Y-m-d') && $jitDue) {
+        @touch($jitStamp);
         try {
             // Ensure any brand new NCD clients mapped in Medisoft today are pulled down FIRST
             if (function_exists('sync_new_ncd_clients')) {
@@ -161,7 +169,8 @@ safe_endpoint(function (): void {
                 @mysqli_select_db($mConn, MEDISOFT_DB);
                 $today = date('Y-m-d');
                 $jitSql = "SELECT DISTINCT client_id FROM " . MEDISOFT_DB . ".clientts"
-                    . " WHERE DATE(" . $ctDateCol . ") = '" . mysqli_real_escape_string($mConn, $today) . "'"
+                    . " WHERE " . $ctDateCol . " >= '" . mysqli_real_escape_string($mConn, $today) . "'"
+                    . " AND " . $ctDateCol . " < '" . date('Y-m-d', strtotime($today . ' +1 day')) . "'"
                     . " AND " . $ctServiceCol . " = 10"
                     . ($ctDeletedCol ? (" AND (" . $ctDeletedCol . " IS NULL OR " . $ctDeletedCol . " = 0)") : "");
                 $q = mysqli_query($mConn, $jitSql);
@@ -170,7 +179,6 @@ safe_endpoint(function (): void {
                     while ($row = mysqli_fetch_assoc($q)) {
                         $clientId = (int)$row['client_id'];
                         if ($clientId > 0) {
-                            file_put_contents(__DIR__ . '/sync.log', "Found clientId in clientts: $clientId\n", FILE_APPEND);
                             $stmt = $pdo->query("SELECT id FROM ncd_patients WHERE medisoft_patient_id = $clientId LIMIT 1");
                             $pId = $stmt ? $stmt->fetchColumn() : null;
                             
@@ -215,18 +223,17 @@ safe_endpoint(function (): void {
                                     }
                                     try {
                                         $pdo->exec("INSERT INTO ncd_appointments (patient_id, facility_id, appointment_date, appointment_time, visit_type, status, source_key) VALUES ($pId, $fac, '$today', '08:00:00', 'ncd_followup', 'arrived', 'medisoft_walkin:{$clientId}:{$today}')");
-                                        file_put_contents(__DIR__ . '/sync.log', "Inserted appt for $pId\n", FILE_APPEND);
                                     } catch (Exception $e) {
                                         file_put_contents(__DIR__ . '/sync.log', "Error inserting appt for $pId: " . $e->getMessage() . "\n", FILE_APPEND);
                                     }
                                 } else {
                                     $pdo->exec("UPDATE ncd_appointments SET status = 'arrived' WHERE patient_id = $pId AND appointment_date = '$today' AND status = 'booked'");
-                                    file_put_contents(__DIR__ . '/sync.log', "Updated appt for $pId\n", FILE_APPEND);
                                 }
                             }
                         }
                     }
                 }
+                mysqli_close($mConn);
             }
         } catch (Throwable $e) {
             error_log("Hearts360 JIT Sync Error: " . $e->getMessage());
@@ -235,7 +242,8 @@ safe_endpoint(function (): void {
     }
     // -------------------------------------------------------------------------
 
-    $params = ['visit_date_bk' => $date, 'visit_date' => $date, 'visit_date2' => $date, 'd_c' => $date, 'd_c2' => $date, 'd_v' => $date, 'd_r' => $date, 'd_l' => $date];
+    $dateEnd = date('Y-m-d', strtotime($date . ' +1 day'));
+    $params = ['visit_date2_end' => $dateEnd, 'visit_date_bk' => $date, 'visit_date' => $date, 'visit_date2' => $date, 'd_c' => $date, 'd_c2' => $date, 'd_v' => $date, 'd_r' => $date, 'd_l' => $date];
     $scope = '';
     if ($facilityId !== null && $facilityId !== '' && ctype_digit((string) $facilityId)) {
         // Keep Medisoft-only/new clients visible even when local appointment is missing.
@@ -252,13 +260,13 @@ safe_endpoint(function (): void {
         $newClientFallbackUnion = '';
         if ($date === date('Y-m-d')) {
                 $params['visit_from'] = date('Y-m-d', strtotime($date . ' -30 days'));
-            $params['visit_to_new'] = $date;
+            $params['visit_to_new'] = date('Y-m-d', strtotime($date . ' +1 day'));   // exclusive upper bound
                 $newClientFallbackUnion = "
                         UNION
                         SELECT DISTINCT c1.client_id, DATE(c1." . $ctDateCol . ") AS visit_date
                         FROM " . MEDISOFT_DB . ".clientts c1
                         LEFT JOIN ncd_patients p1 ON p1.medisoft_patient_id = c1.client_id
-                WHERE DATE(c1." . $ctDateCol . ") BETWEEN :visit_from AND :visit_to_new
+                WHERE c1." . $ctDateCol . " >= :visit_from AND c1." . $ctDateCol . " < :visit_to_new
                             AND c1." . $ctServiceCol . " = 10
                             " . ($ctDeletedCol ? (" AND (c1." . $ctDeletedCol . " IS NULL OR c1." . $ctDeletedCol . " = 0)") : "") . "
                             AND (
@@ -272,6 +280,40 @@ safe_endpoint(function (): void {
                                         )
                             )";
         }
+
+    /* 2026-11-24 (perf): with 2 patients in the queue the page still took seconds, because three
+       derived tables below were built over EVERY patient before being joined to the queue:
+         - a GROUP BY over Medisoft's whole view_ncd_clients (cross-database view),
+         - the "latest vitals" aggregate over all of ncd_vitals,
+         - the active-conditions GROUP_CONCAT over all patients.
+       Resolve the queue's Medisoft ids (and local ids) first - a cheap, indexed query - and
+       restrict those derived tables to them. The rows returned are unchanged. */
+    $baseIdSql = "SELECT p0.medisoft_patient_id AS client_id
+                    FROM ncd_appointments a0 JOIN ncd_patients p0 ON p0.id = a0.patient_id
+                   WHERE a0.appointment_date = :visit_date AND a0.status <> 'cancelled' AND p0.medisoft_patient_id IS NOT NULL
+                  UNION
+                  SELECT c0.client_id FROM " . MEDISOFT_DB . ".clientts c0
+                   WHERE c0." . $ctDateCol . " >= :visit_date2 AND c0." . $ctDateCol . " < :visit_date2_end
+                     AND c0." . $ctServiceCol . " = 10 " . str_replace('c.', 'c0.', $ctDeletedClause)
+        . ($newClientFallbackUnion !== ''
+            ? " UNION SELECT c1.client_id FROM " . MEDISOFT_DB . ".clientts c1
+                 WHERE c1." . $ctDateCol . " >= :visit_from AND c1." . $ctDateCol . " < :visit_to_new
+                   AND c1." . $ctServiceCol . " = 10"
+                . ($ctDeletedCol ? (" AND (c1." . $ctDeletedCol . " IS NULL OR c1." . $ctDeletedCol . " = 0)") : '')
+            : '');
+    $idParams = ['visit_date' => $date, 'visit_date2' => $date, 'visit_date2_end' => $dateEnd];
+    if ($newClientFallbackUnion !== '') { $idParams['visit_from'] = $params['visit_from']; $idParams['visit_to_new'] = $params['visit_to_new']; }
+    $clientIds = array_values(array_unique(array_filter(array_map('intval',
+        array_column(run_select($baseIdSql, $idParams), 'client_id')))));
+    $clientIdList = $clientIds ? implode(',', $clientIds) : '0';
+    $localIds = $clientIds
+        ? array_map('intval', array_column(run_select("SELECT id FROM ncd_patients WHERE medisoft_patient_id IN ($clientIdList)"), 'id'))
+        : [];
+    $localIdList = $localIds ? implode(',', $localIds) : '0';
+    $vncView = "(SELECT patient_id, MAX(" . $vncNameCol . ") AS " . $vncNameCol . ", MAX(" . $vncGenderCol . ") AS " . $vncGenderCol
+        . ($vncDobCol ? (", MAX(" . $vncDobCol . ") AS " . $vncDobCol) : '')
+        . ", MAX(" . $vncPhoneCol . ") AS " . $vncPhoneCol . " FROM " . MEDISOFT_DB . ".view_ncd_clients"
+        . " WHERE patient_id IN (" . $clientIdList . ") GROUP BY patient_id)";
 
     $rows = run_select(
         "SELECT
@@ -374,29 +416,30 @@ safe_endpoint(function (): void {
             UNION
                         SELECT c0.client_id, DATE(c0." . $ctDateCol . ") AS visit_date
                             FROM " . MEDISOFT_DB . ".clientts c0
-                         WHERE DATE(c0." . $ctDateCol . ") = :visit_date2
+                         WHERE c0." . $ctDateCol . " >= :visit_date2 AND c0." . $ctDateCol . " < :visit_date2_end
                              AND c0." . $ctServiceCol . " = 10
                              " . str_replace('c.', 'c0.', $ctDeletedClause) . "
                         $newClientFallbackUnion
         ) base
         LEFT JOIN " . $vncView . " v ON base.client_id = v.patient_id
         LEFT JOIN " . MEDISOFT_DB . ".patients mp ON mp.patient_id = base.client_id
-                LEFT JOIN " . MEDISOFT_DB . ".clientts c ON c.client_id = base.client_id AND DATE(c." . $ctDateCol . ") = base.visit_date AND c." . $ctServiceCol . " = 10 $ctJoinDeletedClause
+                LEFT JOIN " . MEDISOFT_DB . ".clientts c ON c.client_id = base.client_id AND c." . $ctDateCol . " >= base.visit_date AND c." . $ctDateCol . " < base.visit_date + INTERVAL 1 DAY AND c." . $ctServiceCol . " = 10 $ctJoinDeletedClause
         LEFT JOIN ncd_patients p ON p.medisoft_patient_id = base.client_id
         LEFT JOIN ncd_appointments a ON a.patient_id = p.id AND a.appointment_date = base.visit_date AND a.status <> 'cancelled'
         LEFT JOIN (
             SELECT vit.patient_id, vit.systolic_bp, vit.diastolic_bp, COALESCE(vit.fbs_mg_dl, vit.rbs_mg_dl) AS blood_glucose
             FROM ncd_vitals vit
             INNER JOIN (
-                SELECT patient_id, MAX(measured_at) AS max_ts FROM ncd_vitals WHERE voided_at IS NULL GROUP BY patient_id
+                SELECT patient_id, MAX(measured_at) AS max_ts FROM ncd_vitals
+                 WHERE voided_at IS NULL AND patient_id IN (" . $localIdList . ") GROUP BY patient_id
             ) lv_latest ON lv_latest.patient_id = vit.patient_id AND lv_latest.max_ts = vit.measured_at
-            WHERE vit.voided_at IS NULL
+            WHERE vit.voided_at IS NULL AND vit.patient_id IN (" . $localIdList . ")
         ) lv ON lv.patient_id = p.id
         LEFT JOIN (
             SELECT pc.patient_id, GROUP_CONCAT(DISTINCT cc.name ORDER BY cc.name SEPARATOR ', ') AS condition_text
             FROM ncd_patient_conditions pc
             JOIN ncd_condition_catalog cc ON cc.id = pc.condition_id
-            WHERE pc.status = 'active'
+            WHERE pc.status = 'active' AND pc.patient_id IN (" . $localIdList . ")
             GROUP BY pc.patient_id
         ) cond ON cond.patient_id = p.id
         " . ($hasMedisoftDx ? ("LEFT JOIN " . MEDISOFT_DB . ".ncd_diagnoses nd ON nd.patient_id = base.client_id") : "") . "
@@ -480,7 +523,7 @@ safe_endpoint(function (): void {
                 UNION
                 SELECT c0.client_id, DATE(c0." . $ctDateCol . ") AS visit_date
                   FROM " . MEDISOFT_DB . ".clientts c0
-                 WHERE DATE(c0." . $ctDateCol . ") = :visit_date2
+                 WHERE c0." . $ctDateCol . " >= :visit_date2 AND c0." . $ctDateCol . " < :visit_date2_end
                    AND c0." . $ctServiceCol . " = 10
                    " . str_replace('c.', 'c0.', $ctDeletedClause) . "
              ) base
@@ -491,12 +534,12 @@ safe_endpoint(function (): void {
                 SELECT pc.patient_id, GROUP_CONCAT(DISTINCT cc.name ORDER BY cc.name SEPARATOR ', ') AS condition_text
                 FROM ncd_patient_conditions pc
                 JOIN ncd_condition_catalog cc ON cc.id = pc.condition_id
-                WHERE pc.status = 'active'
+                WHERE pc.status = 'active' AND pc.patient_id IN (" . $localIdList . ")
                 GROUP BY pc.patient_id
              ) cond ON cond.patient_id = p.id
              " . ($hasMedisoftDx ? ("LEFT JOIN " . MEDISOFT_DB . ".ncd_diagnoses nd ON nd.patient_id = base.client_id") : "") . "
              ORDER BY full_name",
-            ['visit_date' => $date, 'visit_date2' => $date]
+            ['visit_date' => $date, 'visit_date2' => $date, 'visit_date2_end' => $dateEnd]
         );
     }
 

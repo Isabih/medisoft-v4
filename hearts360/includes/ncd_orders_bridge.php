@@ -695,6 +695,119 @@ function ncd_resolve_rx_product(PDO $pdo, $m, array $rx): array
     return ['ok' => true, 'prod_id' => (int) $prod];
 }
 
+/* ===================== POSOLOGY LINE FOR MEDISOFT (24 Nov 2026) =====================
+ * posologies.posologie used to receive only the bare posology code ("1x2"): the dose, form, route and frequency the
+ * nurse chose never reached the pharmacy fiche or the printed forms. It now receives the code and its meaning, always
+ * STARTING with the code so every reader that looks for "NxM" (rhie-local RhiePosologyParser, quantity maths) still
+ * finds it:   "1x2 · 1 tablet, twice a day"
+ * When that does not fit the column (30 characters on centres that did not run
+ * db/migrations/2026_10_11_posologie_text.sql) only the code is saved, so the insert can never fail on length.
+ */
+function ncd_poso_amount(string $t): float
+{
+    $t = trim($t);
+    $map = ['¼' => 0.25, '½' => 0.5, '¾' => 0.75];
+    if (isset($map[$t])) return $map[$t];
+    if (preg_match('~^(\d+)\s*/\s*(\d+)$~', $t, $m) && (int) $m[2]) return (int) $m[1] / (int) $m[2];
+    return is_numeric($t) ? (float) $t : 1.0;
+}
+
+/** "1x2", "1/2x1", "5ml x3", "1x1 nocte", "1-0-1" -> plain words for the given form, or null when not readable. */
+function ncd_posology_meaning(string $code, string $form = ''): ?array
+{
+    $v = strtolower(trim(str_replace(',', '.', $code)));
+    if ($v === '') return null;
+    $f = strtolower($form);
+    [$one, $many] = str_contains($f, 'capsule') ? ['capsule', 'capsules']
+        : (str_contains($f, 'inhal') ? ['puff', 'puffs']
+        : ((str_contains($f, 'syrup') || str_contains($f, 'suspension') || str_contains($f, 'inject')) ? ['dose', 'doses'] : ['tablet', 'tablets']));
+    $amount = function (float $n) use ($one, $many): string {
+        if (abs($n - 0.25) < 1e-9) return 'a quarter of a ' . $one;
+        if (abs($n - 0.5) < 1e-9)  return 'half a ' . $one;
+        if (abs($n - 0.75) < 1e-9) return 'three quarters of a ' . $one;
+        if ($n > 1 && abs(fmod($n, 1.0) - 0.5) < 1e-9) return floor($n) . '½ ' . $many;
+        $k = rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
+        return $k . ' ' . ($n > 1 ? $many : $one);
+    };
+    if (preg_match('~^(\d+(?:\.\d+)?|\d+\s*/\s*\d+|[¼½¾])\s*(ml)?\s*[x×*]\s*(\d+)\s*(nocte|night|at night|morning|mane)?$~u', $v, $m)) {
+        $per = ncd_poso_amount(preg_replace('~\s+~', '', $m[1]));
+        $times = (int) $m[3];
+        $dose = !empty($m[2]) ? rtrim(rtrim(number_format($per, 2, '.', ''), '0'), '.') . ' ml' : $amount($per);
+        $when = !empty($m[4]) ? (preg_match('~morning|mane~', $m[4]) ? 'in the morning' : 'at night')
+            : ($times === 1 ? 'once a day' : ($times === 2 ? 'twice a day' : $times . ' times a day'));
+        return ['text' => $dose . ', ' . $when, 'per_day' => $times];
+    }
+    if (preg_match('~^(\d+(?:/\d+)?|[¼½¾])\s*-\s*(\d+(?:/\d+)?|[¼½¾])\s*-\s*(\d+(?:/\d+)?|[¼½¾])(?:\s*-\s*(\d+(?:/\d+)?|[¼½¾]))?$~u', $v, $m)) {
+        $at = ['in the morning', 'at midday', 'in the evening', 'at night'];
+        $parts = [];
+        foreach ([1, 2, 3, 4] as $i => $g) {
+            if (!isset($m[$g]) || $m[$g] === '') continue;
+            $n = ncd_poso_amount($m[$g]);
+            if ($n > 0) $parts[] = $amount($n) . ' ' . $at[$i];
+        }
+        return $parts ? ['text' => implode(', ', $parts), 'per_day' => count($parts)] : null;
+    }
+    return null;
+}
+
+/** Times a day a frequency name means (Once daily -> 1 ...), or null. */
+function ncd_freq_per_day(string $freq): ?int
+{
+    $f = strtolower($freq);
+    if (preg_match('~twice|\bbd\b|\bbid\b|every\s*12~', $f)) return 2;
+    if (preg_match('~three|thrice|\btds\b|\btid\b|every\s*8~', $f)) return 3;
+    if (preg_match('~four|\bqds\b|\bqid\b|every\s*6~', $f)) return 4;
+    if (preg_match('~once|\bod\b|daily|night|nocte|morning|evening~', $f)) return 1;
+    return null;
+}
+
+/** Catalogue name of a prescription's form / route / frequency (ids on ncd_prescriptions). */
+function ncd_rx_catalog_name(PDO $pdo, string $table, $id): string
+{
+    if (empty($id)) return '';
+    try {
+        $st = $pdo->prepare("SELECT name FROM `$table` WHERE id = ? LIMIT 1");
+        $st->execute([(int) $id]);
+        return trim((string) ($st->fetchColumn() ?: ''));
+    } catch (\Throwable $e) { return ''; }
+}
+
+/** Real size of MEDISOFT_DB.posologies.posologie (30 on centres that did not run the 2026-10-11 widening). */
+function ncd_posologie_max_len($m): int
+{
+    static $len = null;
+    if ($len !== null) return $len;
+    $len = 30;
+    $q = @mysqli_query($m, "SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.columns WHERE table_schema = '" . mysqli_real_escape_string($m, MEDISOFT_DB) . "' AND table_name = 'posologies' AND column_name = 'posologie'");
+    if ($q && ($r = mysqli_fetch_row($q)) && (int) $r[0] > 0) $len = (int) $r[0];
+    return $len;
+}
+
+/** The full posology line of a prescription, fitted to $max characters. '' when nothing at all is known. */
+function ncd_posology_line(PDO $pdo, array $rx, int $max): string
+{
+    $code  = trim((string) ($rx['instructions'] ?? ''));
+    $dose  = trim((string) ($rx['dose'] ?? ''));
+    $form  = ncd_rx_catalog_name($pdo, 'ncd_dosage_form_catalog', $rx['form_id'] ?? null);
+    $route = ncd_rx_catalog_name($pdo, 'ncd_route_catalog', $rx['route_id'] ?? null);
+    $freq  = ncd_rx_catalog_name($pdo, 'ncd_frequency_catalog', $rx['frequency_id'] ?? null);
+    $mean  = $code !== '' ? ncd_posology_meaning($code, $form) : null;
+
+    // 24 Nov 2026: only the code and its short meaning are saved, e.g. "1x2 · 1 tablet, twice a day".
+    $head = $code !== '' ? $code : trim($dose . ' ' . $freq);
+    if ($head === '') return '';
+    $line = $mean ? $head . ' · ' . $mean['text'] : $head;
+    if (mb_strlen($line) <= $max) return $line;
+    return mb_substr($head, 0, $max);
+}
+
+/** Duration for posologies.duration: the days prescribed, or '0' (not recorded). Never the quantity. */
+function ncd_posology_duration(array $rx): string
+{
+    $d = (int) ($rx['duration_days'] ?? 0);
+    return $d > 0 ? (string) $d : '0';
+}
+
 function push_rx_to_medisoft(PDO $pdo, int $rxId): array
 {
     try {
@@ -702,7 +815,25 @@ function push_rx_to_medisoft(PDO $pdo, int $rxId): array
         $rx = $pdo->query("SELECT * FROM ncd_prescriptions WHERE id=" . (int)$rxId)->fetch(PDO::FETCH_ASSOC);
         if (!$rx) return ['status' => 'error', 'message' => 'prescription not found'];
         if (in_array($rx['status'], ['draft', 'cancelled'], true)) return ['status' => 'skip', 'reason' => 'status ' . $rx['status']];
-        if (!empty($rx['medisoft_order_id'])) return ['status' => 'exists', 'order_id' => (int)$rx['medisoft_order_id']];
+        if (!empty($rx['medisoft_order_id'])) {
+            // 24 Nov 2026: sending again after changing the posology now updates the pharmacy's posologies line
+            // (only this prescription's own order; nothing else is touched). It used to keep the old instruction.
+            $out = ['status' => 'exists', 'order_id' => (int)$rx['medisoft_order_id']];
+            try {
+                $m0 = ncd_medisoft_conn();
+                if ($m0) {
+                    $line = ncd_posology_line($pdo, $rx, ncd_posologie_max_len($m0));
+                    if ($line !== '') {
+                        $st = mysqli_prepare($m0, "UPDATE " . MEDISOFT_DB . ".posologies SET posologie = ?, duration = ? WHERE order_id = ? AND (deleted IS NULL OR deleted = 0)");
+                        $dur0 = ncd_posology_duration($rx); $oid0 = (int) $rx['medisoft_order_id'];
+                        mysqli_stmt_bind_param($st, 'ssi', $line, $dur0, $oid0);
+                        mysqli_stmt_execute($st);
+                        if (mysqli_stmt_affected_rows($st) > 0) { $out['posology_updated'] = $line; }
+                    }
+                }
+            } catch (\Throwable $e) { error_log('[medications] posology update failed: ' . $e->getMessage()); }
+            return $out;
+        }
 
         // patient must be linked to a Medisoft patient
         $mpid = $pdo->query("SELECT medisoft_patient_id FROM ncd_patients WHERE id=" . (int)$rx['patient_id'])->fetchColumn();
@@ -734,10 +865,8 @@ function push_rx_to_medisoft(PDO $pdo, int $rxId): array
         $ins    = (int)$prow['insured'];
         $freqName = '';
         if (!empty($rx['frequency_id'])) { $fn = $pdo->query("SELECT name FROM ncd_frequency_catalog WHERE id=" . (int)$rx['frequency_id'])->fetchColumn(); $freqName = $fn ?: ''; }
-        $posText = trim((string)($rx['instructions'] ?? ''));
-        if ($posText === '') {
-            $posText = trim(((string)($rx['dose'] ?? '')) . ' ' . $freqName);
-        }
+        // 24 Nov 2026: the whole instruction (code · meaning · dose form · route [· frequency]), fitted to the column.
+        $posText = ncd_posology_line($pdo, $rx, ncd_posologie_max_len($m));
 
         // Required fields are NOT invented any more. Posology used to fall back to
         // "1x1" and quantity to 30 days, so an incomplete prescription reached the
@@ -756,7 +885,8 @@ function push_rx_to_medisoft(PDO $pdo, int $rxId): array
         }
 
         $pos    = mysqli_real_escape_string($m, $posText);
-        $dur    = mysqli_real_escape_string($m, (string) ($rx['duration_days'] ?: $qty));
+        // 24 Nov 2026: the prescribed days; '0' = not recorded. It used to fall back to the QUANTITY (60 tablets -> "60" days).
+        $dur    = mysqli_real_escape_string($m, ncd_posology_duration($rx));
         // the prescription's own clinical day (ordered_at follows the worklist's
         // selected date), so a back-dated visit's medicines reach that day's fiche
         $rxDay = (!empty($rx['ordered_at']) && preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $rx['ordered_at'])) ? substr((string) $rx['ordered_at'], 0, 10)
@@ -793,6 +923,24 @@ function push_rx_to_medisoft(PDO $pdo, int $rxId): array
         }
 
         mysqli_begin_transaction($m);
+
+        // 24 Nov 2026: never send a medicine the pharmacy cannot give. Out of stock, zero, or a quantity
+        // that would take products.qtty below 0 is refused and nothing is written. The row is locked
+        // (FOR UPDATE) so two nurses sending at the same moment cannot both take the last units.
+        $stkQ = mysqli_query($m, "SELECT qtty FROM " . MEDISOFT_DB . ".products WHERE prod_id = $prod FOR UPDATE");
+        $stkRow = $stkQ ? mysqli_fetch_assoc($stkQ) : null;
+        $onHand = ($stkRow && $stkRow['qtty'] !== null && $stkRow['qtty'] !== '') ? (float) $stkRow['qtty'] : 0.0;
+        if ($onHand <= 0 || $onHand - $qty < 0) {
+            mysqli_rollback($m);
+            $have = rtrim(rtrim(number_format($onHand, 2, '.', ''), '0'), '.');
+            $msg = $onHand <= 0
+                ? ('"' . $prow['description'] . '" is out of stock (' . $have . ' in stock). Not sent to pharmacy.')
+                : ('Not enough "' . $prow['description'] . '" in stock: ' . $have . ' available, ' . $qty . ' prescribed. Not sent to pharmacy - lower the quantity or choose another medicine.');
+            ncd_rx_note($pdo, $rxId, substr('stock: ' . $have . ' on hand, ' . $qty . ' needed', 0, 150));
+            return ['status' => 'out_of_stock', 'reason' => $onHand <= 0 ? 'out of stock' : 'insufficient stock',
+                    'on_hand' => $onHand, 'quantity' => $qty, 'item_name' => $prow['description'], 'message' => $msg];
+        }
+
         if (!mysqli_query($m, "INSERT INTO " . MEDISOFT_DB . ".orders (client_id,item,type,quantity,unityp,service,period,time,date,status,insured,user)
             VALUES ('$client','$prod','med',$qty,$unit,10,'$period','$now','$today','finished',$ins,'$user_id')")) {
             $e = mysqli_error($m); mysqli_rollback($m);
@@ -807,10 +955,16 @@ function push_rx_to_medisoft(PDO $pdo, int $rxId): array
             return ['status' => 'error', 'message' => 'posologies: ' . $e];
         }
 
-        if (!mysqli_query($m, "UPDATE " . MEDISOFT_DB . ".products SET qtty = qtty - $qty WHERE prod_id = $prod")) {
+        if (!mysqli_query($m, "UPDATE " . MEDISOFT_DB . ".products SET qtty = qtty - $qty WHERE prod_id = $prod AND qtty >= $qty")) {
             $e = mysqli_error($m); mysqli_rollback($m);
             ncd_rx_note($pdo, $rxId, 'stock update failed: ' . substr($e, 0, 110));
             return ['status' => 'error', 'message' => 'products stock: ' . $e];
+        }
+        if (mysqli_affected_rows($m) < 1) {   // stock changed under us: still never go below 0
+            mysqli_rollback($m);
+            ncd_rx_note($pdo, $rxId, 'stock: not enough at send time');
+            return ['status' => 'out_of_stock', 'reason' => 'insufficient stock', 'quantity' => $qty, 'item_name' => $prow['description'],
+                    'message' => 'Not enough "' . $prow['description'] . '" in stock for ' . $qty . '. Not sent to pharmacy.'];
         }
 
         mysqli_commit($m);

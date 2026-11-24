@@ -1876,6 +1876,7 @@ window.cvdCholToMmol = cvdCholToMmol;
         onHand: Number(r.on_hand || 0),
         min: (r.reorder_level != null) ? Number(r.reorder_level) : null,
         status: r.status || 'unknown',
+        source: r.stock_source || null,   // 'medisoft' = pharmacy products.qtty (what sending deducts)
         batch: r.batch_no || null,
         expiry: r.expiry_date || null
       };
@@ -2032,6 +2033,14 @@ window.cvdCholToMmol = cvdCholToMmol;
       return { perDose: posoAmount(poso[1]), perDay: Number(poso[2]) };
     }
 
+    // 24 Nov 2026: Medisoft schedule form "1-0-1" (morning-midday-evening[-night]); the day's total counts.
+    const sched = f.match(/^\s*(\d+(?:\/\d+)?|[¼½¾])\s*-\s*(\d+(?:\/\d+)?|[¼½¾])\s*-\s*(\d+(?:\/\d+)?|[¼½¾])(?:\s*-\s*(\d+(?:\/\d+)?|[¼½¾]))?/);
+    if (sched) {
+      const parts = [sched[1], sched[2], sched[3], sched[4]].filter(function (x) { return x != null; }).map(posoAmount);
+      const total = parts.reduce(function (a, b) { return a + b; }, 0);
+      if (total > 0) return { perDose: total, perDay: 1 };
+    }
+
     // Hourly forms (q8h / every 8 hours).
     const qh = f.match(/q\s*(\d+)\s*h|every\s*(\d+)\s*(?:h|hour)/);
     if (qh) {
@@ -2091,7 +2100,7 @@ window.cvdCholToMmol = cvdCholToMmol;
       return;
     }
     preview.classList.remove('empty');
-    preview.textContent = (actionSelect?.value || 'Start new') + ': ' + name + ' · ' + (doseInput?.value || 'dose not set') + ' · ' + (formInput?.value || 'form not set') + ' · ' + (routeInput?.value || 'route not set') + ' · ' + (frequencyInput?.value || 'frequency not set') + ' · Posologie: ' + (instructionInput?.value || 'free text not set') + ' · ' + (durationInput?.value || 'duration not set') + ' · Qty: ' + (quantityInput?.value || 'quantity not set');
+    preview.textContent = (actionSelect?.value || 'Start new') + ': ' + name + ' · ' + (doseInput?.value || 'dose not set') + ' · ' + (formInput?.value || 'form not set') + ' · ' + (routeInput?.value || 'route not set') + ' · ' + (frequencyInput?.value || 'frequency not set') + ' · Posologie: ' + (instructionInput?.value ? instructionInput.value + ((explainPosologie(instructionInput.value) || {}).text ? ' (' + explainPosologie(instructionInput.value).text + ')' : '') : 'not set') + ' · ' + (durationInput?.value || 'duration not set') + ' · Qty: ' + (quantityInput?.value || 'quantity not set');
   }
 
   function selectMedication(med) {
@@ -2308,13 +2317,18 @@ window.cvdCholToMmol = cvdCholToMmol;
     ['2x1', '2 once a day'],
     ['2x2', '2 twice a day'],
     ['2x3', '2 three times a day'],
+    ['1x4', '1 four times a day'],
     ['1/2x1', 'Half once a day'],
     ['1/2x2', 'Half twice a day'],
     ['1x1 nocte', '1 at night'],
     ['5ml x2', '5 ml twice a day']
   ];
   // Chips are the fast path: the patterns that cover almost every NCD script.
-  var POSOLOGIE_CHIPS = ['1x1', '1x2', '1x3', '2x1', '2x2', '1/2x1', '1/2x2'];
+  var POSOLOGIE_CHIPS = ['1x1', '1x2', '1x3', '1x4', '2x1', '2x2', '1/2x1', '1/2x2', '1x1 nocte'];
+  // 24 Nov 2026: the short line under each chip (what the code means at a glance).
+  var POSOLOGIE_CHIP_HINT = { '1x1': 'once a day', '1x2': '2× a day', '1x3': '3× a day', '1x4': '4× a day',
+    '2x1': '2, once a day', '2x2': '2, 2× a day', '1/2x1': 'half, once', '1/2x2': 'half, 2× a day', '1x1 nocte': 'at night' };
+  var FREQ_FOR_COUNT = { 1: 'Once daily', 2: 'Twice daily', 3: 'Three times daily', 4: 'Four times daily' };
   var FREQUENCY_PRESETS = [
     'Once daily', 'Twice daily', 'Three times daily', 'Four times daily',
     'Every 6 hours', 'Every 8 hours', 'Every 12 hours',
@@ -2347,8 +2361,9 @@ window.cvdCholToMmol = cvdCholToMmol;
     html += '<option value=""' + (value ? '' : ' selected') + '>\u2014</option>';
     opts.forEach(function (o) {
       var label = (POSOLOGIE_PRESETS.filter(function (x) { return x[0] === o; })[0] || [o, o])[1];
+      // 24 Nov 2026: the option reads "1x2 — 1 twice a day", not the bare code
       html += '<option value="' + escapeHtml(o) + '"' + (o === value ? ' selected' : '')
-            + ' title="' + escapeHtml(label) + '">' + escapeHtml(o) + '</option>';
+            + ' title="' + escapeHtml(label) + '">' + escapeHtml(o === label ? o : o + ' \u2014 ' + label) + '</option>';
     });
     return html + '</select>';
   }
@@ -2394,6 +2409,9 @@ window.cvdCholToMmol = cvdCholToMmol;
     ensureFrequencyOptions();
     if (!instructionInput) return;
     instructionInput.setAttribute('list', 'posologieOptions');
+    // 24 Nov 2026: no browser autofill here - it offered values typed in other boxes (a BMI "28.7" appeared as the
+    // posologie). The posologie suggestions above (datalist) still show.
+    instructionInput.setAttribute('autocomplete', 'off');
     if (frequencyInput) frequencyInput.setAttribute('list', 'medFrequencyOptions');
 
     var host = pane.querySelector('#medPosologieChips');
@@ -2405,9 +2423,11 @@ window.cvdCholToMmol = cvdCholToMmol;
       (instructionInput.parentNode || pane).appendChild(host);
     }
     if (!host.dataset.built) {
+      ensurePosologieStyles();
       host.innerHTML = POSOLOGIE_CHIPS.map(function (v) {
         var label = (POSOLOGIE_PRESETS.filter(function (o) { return o[0] === v; })[0] || [v, v])[1];
-        return '<button type="button" class="pos-chip" data-pos="' + v + '" title="' + label + '">' + v + '</button>';
+        return '<button type="button" class="pos-chip" data-pos="' + v + '" title="' + label + '"><b>' + v + '</b>'
+             + (POSOLOGIE_CHIP_HINT[v] ? '<small>' + POSOLOGIE_CHIP_HINT[v] + '</small>' : '') + '</button>';
       }).join('');
       host.dataset.built = '1';
       host.addEventListener('click', function (ev) {
@@ -2444,7 +2464,135 @@ window.cvdCholToMmol = cvdCholToMmol;
       frequencyInput.addEventListener('input', applyFreqSuggestion);
       frequencyInput.addEventListener('change', applyFreqSuggestion);
     }
+    // 24 Nov 2026: the plain-language line follows every field it depends on.
+    [frequencyInput, durationInput, formInput].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', renderPosologieExplain);
+      el.addEventListener('change', renderPosologieExplain);
+    });
+    var hint = instructionInput.parentNode ? instructionInput.parentNode.querySelector('.field-hint') : null;
+    if (hint) hint.innerHTML = 'Write it as <b>amount × times a day</b>: 1x2 = 1 twice a day, 1/2x1 = half once a day, 5ml x3, or 1-0-1 (morning-midday-evening). Tap a choice or type your own.';
     syncPosologieChips();
+  }
+
+  /* ---------- 24 Nov 2026: posologie in plain words ----------
+     "1x3" is clear to the nurse who typed it, not always to the next reader, and nothing showed when the posologie and
+     the frequency disagreed (Once daily + 1x3 billed 90 tablets for 30 days). The line under the field now says what
+     the posologie means for THIS medicine (form, duration, total), warns when it contradicts the frequency (one tap
+     to align it) and when it cannot be read. What is saved does not change (still "1x3"). */
+  function parsePosologie(value) {
+    var v = String(value || '').trim().toLowerCase().replace(/,/g, '.');
+    if (!v) return null;
+    var m = v.match(/^(\d+(?:\.\d+)?|\d+\s*\/\s*\d+|[¼½¾])\s*(ml)?\s*[x×*]\s*(\d+)\s*(nocte|night|at night|morning|mane)?\s*$/);
+    if (m) {
+      return { perDose: posoAmount(m[1].replace(/\s+/g, '')), perDay: Number(m[3]), ml: !!m[2],
+               when: m[4] ? (/morning|mane/.test(m[4]) ? 'morning' : 'night') : null };
+    }
+    m = v.match(/^(\d+(?:\/\d+)?|[¼½¾])\s*-\s*(\d+(?:\/\d+)?|[¼½¾])\s*-\s*(\d+(?:\/\d+)?|[¼½¾])(?:\s*-\s*(\d+(?:\/\d+)?|[¼½¾]))?$/);
+    if (m) {
+      var names = ['morning', 'midday', 'evening', 'night'], slots = [];
+      [m[1], m[2], m[3], m[4]].forEach(function (x, i) { if (x != null && posoAmount(x) > 0) slots.push({ when: names[i], n: posoAmount(x) }); });
+      if (!slots.length) return null;
+      return { schedule: slots, perDay: slots.length, perDose: null, ml: false,
+               total: slots.reduce(function (a, b) { return a + b.n; }, 0) };
+    }
+    return null;
+  }
+  function amountWords(n, one, many) {
+    var frac = { 0.25: 'a quarter', 0.5: 'half', 0.75: 'three quarters' }[n];
+    if (frac) return frac + ' ' + (n === 0.5 ? 'a ' + one : one);
+    var whole = Math.floor(n), rest = n - whole;
+    var txt = rest === 0.5 ? whole + '\u00bd' : (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100));
+    return txt + ' ' + (n > 1 ? many : one);
+  }
+  function timesWords(k) { return k === 1 ? 'once a day' : k === 2 ? 'twice a day' : k + ' times a day'; }
+  function explainPosologie(value) {
+    var p = parsePosologie(value);
+    if (!p) return null;
+    var unit = unitForForm(formInput?.value || '');
+    var one = { tablets: 'tablet', capsules: 'capsule', doses: 'dose', bottle: 'dose', inhaler: 'puff' }[unit] || 'tablet';
+    var many = { tablets: 'tablets', capsules: 'capsules', doses: 'doses', bottle: 'doses', inhaler: 'puffs' }[unit] || 'tablets';
+    if (p.ml) { one = 'ml'; many = 'ml'; }
+    var text;
+    if (p.schedule) {
+      var AT = { morning: 'in the morning', midday: 'at midday', evening: 'in the evening', night: 'at night' };
+      text = p.schedule.map(function (s) { return amountWords(s.n, one, many) + ' ' + AT[s.when]; }).join(', ');
+    } else {
+      var dose = p.ml ? (p.perDose + ' ml') : amountWords(p.perDose, one, many);
+      var when = p.when === 'night' ? 'at night' : p.when === 'morning' ? 'in the morning'
+        : p.perDay === 2 ? 'twice a day (morning and evening)'
+        : p.perDay === 3 ? '3 times a day (morning, midday and evening)'
+        : p.perDay === 4 ? '4 times a day (about every 6 hours)'
+        : timesWords(p.perDay);
+      text = dose + ', ' + when;
+    }
+    var perDay = p.schedule ? p.total : p.perDose * p.perDay;
+    var days = durationDays(durationInput?.value);
+    var total = '';
+    if (days && perDay > 0 && (p.ml || unit === 'tablets' || unit === 'capsules' || unit === 'doses')) {
+      var t = Math.ceil(days * perDay);
+      total = ' \u00b7 for ' + days + ' day' + (days === 1 ? '' : 's') + ' = ' + t + ' ' + (t === 1 ? one : many);
+    }
+    return { p: p, text: text, total: total };
+  }
+  function renderPosologieExplain() {
+    if (!instructionInput) return;
+    var box = pane.querySelector('#medPosologieExplain');
+    if (!box) {
+      ensurePosologieStyles();
+      box = document.createElement('div');
+      box.id = 'medPosologieExplain';
+      box.className = 'pos-explain';
+      box.setAttribute('aria-live', 'polite');
+      var chips = pane.querySelector('#medPosologieChips');
+      (chips && chips.parentNode ? chips.parentNode : instructionInput.parentNode).insertBefore(box, chips ? chips.nextSibling : null);
+    }
+    var v = String(instructionInput.value || '').trim();
+    if (!v) { box.className = 'pos-explain'; box.innerHTML = ''; return; }
+    var ex = explainPosologie(v);
+    if (!ex) {
+      box.className = 'pos-explain is-warn';
+      box.innerHTML = '<b>Not a posologie the pharmacy can read.</b> Write amount \u00d7 times a day, e.g. <code>1x2</code>, <code>1/2x1</code>, <code>5ml x3</code> or <code>1-0-1</code>.';
+      return;
+    }
+    var html = '<span class="pos-ex-code">' + escapeHtml(v) + '</span> \u2192 <b>' + escapeHtml(ex.text) + '</b>' + escapeHtml(ex.total);
+    var fN = timesPerDayFromFreq(frequencyInput?.value);
+    var pN = ex.p.perDay;
+    var cls = 'pos-explain is-ok';
+    if (fN && pN && fN !== pN) {
+      var target = (ex.p.when === 'night' && pN === 1) ? 'At night' : (FREQ_FOR_COUNT[pN] || null);
+      cls = 'pos-explain is-warn';
+      html += '<div class="pos-ex-conflict">Frequency says <b>' + escapeHtml(frequencyInput.value) + '</b> but this posologie is <b>' + timesWords(pN) + '</b>. The quantity follows the posologie.'
+            + (target ? ' <button type="button" class="pos-ex-fix" data-freq="' + escapeHtml(target) + '">Set frequency to ' + escapeHtml(target) + '</button>' : '') + '</div>';
+    }
+    box.className = cls;
+    box.innerHTML = html;
+    var fix = box.querySelector('.pos-ex-fix');
+    if (fix) fix.addEventListener('click', function () {
+      frequencyInput.value = fix.dataset.freq;
+      frequencyInput.dispatchEvent(new Event('input', { bubbles: true }));
+      frequencyInput.dispatchEvent(new Event('change', { bubbles: true }));
+      calculateQuantity();
+      updatePreview();
+      renderPosologieExplain();
+    });
+  }
+  function ensurePosologieStyles() {
+    if (document.getElementById('posologieAssistStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'posologieAssistStyles';
+    st.textContent =
+      '.posologie-chips .pos-chip{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;padding:4px 10px;min-width:52px}' +
+      '.posologie-chips .pos-chip small{font-size:9.5px;font-weight:500;opacity:.75;margin-top:1px;white-space:nowrap}' +
+      '.pos-explain{margin-top:6px;font-size:12px;line-height:1.45;border-radius:8px;padding:0}' +
+      '.pos-explain.is-ok,.pos-explain.is-warn{padding:7px 10px;border:1px solid}' +
+      '.pos-explain.is-ok{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}' +
+      '.pos-explain.is-warn{background:#fffbeb;border-color:#fcd34d;color:#78350f}' +
+      '.pos-explain .pos-ex-code{font-family:ui-monospace,Consolas,monospace;font-weight:700}' +
+      '.pos-explain code{background:rgba(0,0,0,.06);padding:0 4px;border-radius:4px}' +
+      '.pos-explain .pos-ex-conflict{margin-top:4px}' +
+      '.pos-explain .pos-ex-fix{margin-left:6px;border:1px solid #d97706;background:#fff;color:#92400e;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:600;cursor:pointer}';
+    document.head.appendChild(st);
   }
   function syncPosologieChips() {
     var host = pane.querySelector('#medPosologieChips');
@@ -2457,6 +2605,7 @@ window.cvdCholToMmol = cvdCholToMmol;
     // reads as "you did something wrong" before the nurse has typed anything.
     // Only flag it once the field has actually been used.
     instructionInput.classList.toggle('is-missing', !v && instructionInput.dataset.touched === '1');
+    renderPosologieExplain();
   }
 
   // How many medicines are really in today's plan (the protocol prompt is not one).
@@ -2871,7 +3020,7 @@ window.cvdCholToMmol = cvdCholToMmol;
       return '';
     }
     function statusHint(key) {
-      if (key === 'pending_dispensing') return 'Sent to pharmacy but not yet dispensed';
+      if (key === 'pending_dispensing') return 'Not dispensed yet';
       if (key === 'partially_dispensed') return 'Only part of this order was dispensed';
       if (key === 'dispensed') return 'Fully dispensed';
       return '';
@@ -2881,7 +3030,9 @@ window.cvdCholToMmol = cvdCholToMmol;
       const form = r.form_name || '';
       const route = r.route_name || '';
       const details = [dose, form, route].filter(Boolean).join(' · ') || (r.drug_name || '—');
-      const statusLabel = ({pending_dispensing:'Pending dispensing', dispensed:'Dispensed', partially_dispensed:'Partially dispensed', cancelled:'Cancelled', draft:'Draft'})[r.status] || (r.status || '—');
+      var statusLabel = ({pending_dispensing:'Pending dispensing', dispensed:'Dispensed', partially_dispensed:'Partially dispensed', cancelled:'Cancelled', draft:'Draft'})[r.status] || (r.status || '—');
+      // 24 Nov 2026: on the pharmacy fiche already (Medisoft order) = sent, whatever the dispensing step
+      if (r.status === 'pending_dispensing' && Number(r.medisoft_order_id) > 0) statusLabel = 'Sent to pharmacy';
       return {
         id: r.id != null ? r.id : null,
         statusKey: r.status || '',
@@ -2993,10 +3144,19 @@ window.cvdCholToMmol = cvdCholToMmol;
             st.className = 'dispense-status pending';
             st.setAttribute('data-dispense-status', 'partially_dispensed');
             st.textContent = 'Partially dispensed';
+          } else if (Number(r.medisoft_order_id) > 0) {
+            // 24 Nov 2026: posted to the pharmacy fiche (it has a Medisoft order) but not dispensed yet. It used to read
+            // "Pending dispensing" after a reload, as if it had never been sent; it now reads like right after sending.
+            st.className = 'dispense-status dispensed';
+            st.setAttribute('data-dispense-status', 'sent');
+            st.textContent = 'Sent to Pharmacy';
+            st.title = 'On the pharmacy fiche (order ' + r.medisoft_order_id + '), waiting to be dispensed';
           } else {
-            st.className = 'dispense-status pending';
+            // saved here but it did not reach the pharmacy fiche: Send to pharmacy will try again
+            st.className = 'dispense-status not-sent';
             st.setAttribute('data-dispense-status', 'pending_dispensing');
-            st.textContent = 'Pending dispensing';
+            st.textContent = 'Not sent';
+            st.title = r.medisoft_note ? ('Not on the pharmacy fiche yet: ' + r.medisoft_note) : 'Not on the pharmacy fiche yet - press Send to pharmacy';
           }
           // Already at the pharmacy: its posologie is on the pharmacy fiche and is
           // not asked for again - no red "required" box on a dispensed medicine.
@@ -3264,6 +3424,20 @@ window.cvdCholToMmol = cvdCholToMmol;
   function intOrNull(v) { const n = parseInt(String(v || ''), 10); return Number.isNaN(n) ? null : n; }
 
   // Build the POST body for one today-plan row from its structured data attributes.
+  // 24 Nov 2026: a medicine refused for stock keeps its row (the nurse can change the quantity or
+  // swap the medicine) but is clearly labelled and is not sent.
+  function markOutOfStock(row, why) {
+    const st = row.querySelector('[data-dispense-status]');
+    if (st) {
+      st.className = 'dispense-status not-sent';
+      st.setAttribute('data-dispense-status', 'not-sent');
+      st.textContent = 'Out of stock';
+      st.title = '\u26a0 ' + why + '. Not sent to pharmacy.';
+    }
+    row.style.borderColor = '#fca5a5';
+    row.style.background = '#fef2f2';
+  }
+
   function rowToRxPayload(row) {
     const patient = window.currentCarePatient || {};
     return {
@@ -3363,7 +3537,14 @@ window.cvdCholToMmol = cvdCholToMmol;
     const alreadyAtPharmacy = function (row) {
       const st = row.querySelector('[data-dispense-status]');
       const key = st ? String(st.getAttribute('data-dispense-status') || '') : '';
-      return !!row.dataset.rxId && ['dispensed', 'partially_dispensed', 'sent'].indexOf(key) !== -1;
+      if (!row.dataset.rxId || ['dispensed', 'partially_dispensed', 'sent'].indexOf(key) === -1) return false;
+      // 24 Nov 2026: a sent (not yet dispensed) medicine whose posologie was changed IS sent again, so the pharmacy's
+      // posologies line is updated (ncd_orders_bridge.php updates the existing order; no second order is created).
+      if (key === 'sent') {
+        const pz = row.querySelector('.med-posologie-input');
+        if (pz && String(pz.value || '').trim() !== String(row.dataset.posologie || '').trim()) return false;
+      }
+      return true;
     };
     const rows = Array.from(visitList.querySelectorAll('.med-row')).filter(function (row) { return !alreadyAtPharmacy(row); });
     if (!rows.length) {
@@ -3407,6 +3588,36 @@ window.cvdCholToMmol = cvdCholToMmol;
       if (posInput) { posInput.focus(); posInput.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       return;
     }
+
+    // 24 Nov 2026: do not send a medicine the pharmacy cannot give - out of stock, zero, or a
+    // quantity that would take the pharmacy stock below 0. Checked here against the live stock
+    // (only where it comes from the pharmacy itself) and again on the server, which has the last word.
+    const stockBlocked = [];
+    const stockNeed = {};
+    const stockRows = rows.filter(function (row) {
+      const name = row.dataset.drugName || (row.querySelector('.med-main b') || {}).textContent || '';
+      const r = realStock(name);
+      if (!r || r.source !== 'medisoft') return true;            // stock unknown here: the server decides
+      const qty = intOrNull(row.dataset.qty) || intOrNull(row.dataset.duration) || 0;
+      const key = String(name).toLowerCase();
+      const need = (stockNeed[key] || 0) + qty;                   // same medicine twice in the plan adds up
+      const onHand = Number(r.onHand || 0);
+      if (onHand > 0 && onHand - need >= 0) { stockNeed[key] = need; return true; }
+      const why = onHand <= 0
+        ? (name + ' \u2014 out of stock (' + onHand + ' in stock)')
+        : (name + ' \u2014 only ' + onHand + ' in stock, ' + qty + ' prescribed');
+      stockBlocked.push(why);
+      markOutOfStock(row, why);
+      return false;
+    });
+    if (stockBlocked.length && !stockRows.length) {
+      const msg = 'Not sent to pharmacy \u2014 not enough stock:\n\u2022 ' + stockBlocked.join('\n\u2022 ')
+        + '\n\nLower the quantity, choose another medicine, or ask the pharmacy to restock.';
+      if (preview) { preview.classList.remove('empty'); preview.textContent = msg; }
+      window.alert(msg);
+      return;
+    }
+    rows.length = 0; Array.prototype.push.apply(rows, stockRows);
 
     // Only send rows not already persisted (prevents duplicates + lets close skip them).
     if (!canSave) {
@@ -3469,6 +3680,12 @@ window.cvdCholToMmol = cvdCholToMmol;
             statusClass = 'dispense-status not-sent';
             hint = '⚠ ' + (mMsg || 'Complete the prescription before sending.');
             incomplete.push(drugName + ' — ' + (mMsg || 'incomplete'));
+          } else if (mStatus === 'out_of_stock') {
+            statusText = 'Out of stock';
+            statusKey = 'not-sent';
+            statusClass = 'dispense-status not-sent';
+            hint = '\u26a0 ' + (mMsg || 'Not enough stock in the pharmacy.');
+            stockBlocked.push(drugName + ' \u2014 ' + (mMsg || 'not enough stock'));
           } else if (mStatus === 'error') {
             statusText = 'Send failed';
             statusKey = 'not-sent';
@@ -3504,7 +3721,16 @@ window.cvdCholToMmol = cvdCholToMmol;
       const saved = results.filter(Boolean).length;
       const failed = results.length - saved;
       var previewText = '';
-      if (incomplete.length) {
+      var stockText = stockBlocked.length
+        ? ('Not sent \u2014 not enough stock:\n\u2022 ' + stockBlocked.join('\n\u2022 ')
+           + '\nLower the quantity, choose another medicine, or ask the pharmacy to restock.')
+        : '';
+      if (stockText) {
+        previewText = stockText;
+        if (incomplete.length) previewText += '\n\nAlso please complete:\n\u2022 ' + incomplete.join('\n\u2022 ');
+        if (failures.length) previewText += '\n\nAlso not posted to Medisoft:\n\u2022 ' + failures.join('\n\u2022 ');
+        window.alert(previewText);
+      } else if (incomplete.length) {
         // Clearest, most actionable message first: what the nurse must complete.
         previewText = 'Not sent — please complete:\n• ' + incomplete.join('\n• ');
         if (failures.length) previewText += '\n\nAlso not posted to Medisoft:\n• ' + failures.join('\n• ');

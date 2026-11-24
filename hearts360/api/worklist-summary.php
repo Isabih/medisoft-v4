@@ -68,7 +68,7 @@ safe_endpoint(function (): void {
     //  - drop cancelled appointments
     //  - drop patients who are deceased / transferred / dropped out
     //  - optional facility / district narrowing
-    $p = ['d' => $date, 'd2' => $date];
+    $p = ['d' => $date, 'd2' => $date, 'd2_end' => date('Y-m-d', strtotime($date . ' +1 day'))];
 
     // The view_ncd_lab_orders column probe that used to sit here is gone with the
     // Medisoft lab read it fed: lab counts now come from the local lab_results /
@@ -119,13 +119,13 @@ safe_endpoint(function (): void {
         $newClientFallbackUnion = '';
         if ($date === date('Y-m-d')) {
             $p['vf'] = date('Y-m-d', strtotime($date . ' -30 days'));
-            $p['vt'] = $date;
+            $p['vt'] = date('Y-m-d', strtotime($date . ' +1 day'));   // exclusive upper bound (index-friendly, 2026-11-24)
             $newClientFallbackUnion = "
                         UNION
                         SELECT DISTINCT c1.client_id, DATE(c1." . $ctDateCol . ") AS visit_date
                             FROM " . MEDISOFT_DB . ".clientts c1
                             LEFT JOIN ncd_patients p1 ON p1.medisoft_patient_id = c1.client_id
-                         WHERE DATE(c1." . $ctDateCol . ") BETWEEN :vf AND :vt
+                         WHERE c1." . $ctDateCol . " >= :vf AND c1." . $ctDateCol . " < :vt
                              AND c1." . $ctServiceCol . " = 10
                              " . ($ctDeletedCol ? (" AND (c1." . $ctDeletedCol . " IS NULL OR c1." . $ctDeletedCol . " = 0)") : "") . "
                              AND (p1.id IS NULL OR NOT EXISTS(
@@ -144,7 +144,7 @@ safe_endpoint(function (): void {
                         UNION
                         SELECT client_id, DATE(" . $ctDateCol . ") AS visit_date
                             FROM " . MEDISOFT_DB . ".clientts
-                         WHERE DATE(" . $ctDateCol . ") = :d2
+                         WHERE " . $ctDateCol . " >= :d2 AND " . $ctDateCol . " < :d2_end
                              AND " . $ctServiceCol . " = 10
                              $ctDeletedClause
                         $newClientFallbackUnion
@@ -319,7 +319,7 @@ safe_endpoint(function (): void {
         "SELECT COUNT(DISTINCT base.client_id) AS n
              $dayScope
                 LEFT JOIN " . MEDISOFT_DB . ".clientts c ON c.client_id = base.client_id
-                    AND DATE(c." . $ctDateCol . ") = base.visit_date
+                    AND c." . $ctDateCol . " >= base.visit_date AND c." . $ctDateCol . " < base.visit_date + INTERVAL 1 DAY
                     AND c." . $ctServiceCol . " = 10" . ($ctDeletedCol ? (" AND (c." . $ctDeletedCol . " IS NULL OR c." . $ctDeletedCol . " = 0)") : '') . "
              WHERE " . ($ctMouvementCol ? ("c." . $ctMouvementCol . " IS NOT NULL") : '0 = 1') . "", $pDay
         )[0]['n'] ?? 0);

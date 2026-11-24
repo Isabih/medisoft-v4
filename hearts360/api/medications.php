@@ -133,6 +133,13 @@ safe_endpoint(function (): void {
                 if (column_exists('users', $roleCol)) { $roleCols[] = 'mu.' . $roleCol; }
             }
             $nurseOnly = $nurseOnly && $roleCols;   // unenforceable -> do not filter
+            /* 24 Nov 2026: never filter. ncd_prescriptions only holds prescriptions made in THIS module (other
+               departments' medicines live in Medisoft orders, not here), so the role test could only hide the module's
+               own work: anything prescribed by a user whose post is not "nurse" (an admin, a titulaire, a doctor
+               covering the NCD clinic) vanished from the Medication tab on reload - although it was saved and sent to
+               the pharmacy - and could then be prescribed and sent a second time. nurse_only is still accepted from
+               the client and simply has no effect. */
+            $nurseOnly = false;
             $roleExpr = $roleCols ? 'LOWER(COALESCE(' . implode(', ', $roleCols) . ', ""))' : '""';
             $nurseJoin = $nurseOnly ? ' LEFT JOIN users mu ON mu.id = p.prescriber_id ' : '';
             $nurseWhere = $nurseOnly ? ' AND (p.prescriber_id IS NULL OR ' . $roleExpr . ' = "nurse") ' : '';
