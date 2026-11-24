@@ -292,18 +292,10 @@ final class TransferDashboardModel
                     rf.comments AS feedback_comments,
                     rf.recommendation AS feedback_recommendation,
                     rf.follow_up_date AS feedback_follow_up,
-                    up.status AS upid_status,
-                    ft.encount_id AS ft_encount_id,
-                    ft.rhie_status AS ft_rhie_status,
-                    ft.rhie_uploaded_at AS ft_rhie_uploaded_at,
-                    et.encount_id AS et_encount_id,
-                    et.rhie_status AS et_rhie_status,
-                    ve.encount_id AS visit_encount_id,
-                    ve.rhie_status AS visit_rhie_status
+                    up.status AS upid_status
                 FROM referral r
                 LEFT JOIN patients p ON p.patient_id = r.client_id
                 LEFT JOIN upid_patients up ON up.patient_id = r.client_id
-                {$this->encounterJoinSql()}
                 LEFT JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
                 LEFT JOIN reference_hospital pf ON pf.id = r.provider_facility_id
                 LEFT JOIN users u ON u.id = r.caregiver_id
@@ -318,6 +310,10 @@ final class TransferDashboardModel
         if ($row === false) {
             return null;
         }
+        /* 24 Nov 2026: the FULL_E_TRANSFER / E_TRANSFER / visit encounters come from ONE indexed query (the same
+           helper the list uses) instead of three correlated sub-selects in the JOIN, which re-scanned
+           encounter_main and made the Transfer Details popup spin for a long time. */
+        $row = $this->attachEncounterStatuses([$row])[0];
 
         return $this->formatDetailRow($row);
     }
@@ -565,6 +561,7 @@ final class TransferDashboardModel
     private function explainMissingFullTransfer(int $clientId, string $referralDate): array
     {
         $date = date('Y-m-d', strtotime($referralDate));
+        $next = date('Y-m-d', strtotime($date . ' +1 day'));   // 24 Nov 2026: date >= day AND date < next day (index-friendly; DATE(col) = ? scanned the whole table)
         if ($clientId <= 0 || $date === '1970-01-01') {
             return [
                 'cause' => 'Transfer encounter not created yet — run generate-encounters batch',
@@ -576,17 +573,17 @@ final class TransferDashboardModel
             $visitStmt = $this->conn->prepare(
                 'SELECT COUNT(*) FROM clientts
                  WHERE client_id = ?
-                   AND DATE(date) = ?
+                   AND `date` >= ? AND `date` < ?
                    AND deleted = 0'
             );
             try {
-                $visitStmt->execute([$clientId, $date]);
+                $visitStmt->execute([$clientId, $date, $next]);
             } catch (Throwable $e) {
                 // Older schemas may lack clientts.deleted
                 $visitStmt = $this->conn->prepare(
-                    'SELECT COUNT(*) FROM clientts WHERE client_id = ? AND DATE(date) = ?'
+                    'SELECT COUNT(*) FROM clientts WHERE client_id = ? AND `date` >= ? AND `date` < ?'
                 );
-                $visitStmt->execute([$clientId, $date]);
+                $visitStmt->execute([$clientId, $date, $next]);
             }
             $hasVisit = (int) $visitStmt->fetchColumn() > 0;
             if (!$hasVisit) {
@@ -600,21 +597,21 @@ final class TransferDashboardModel
                 "SELECT COUNT(*) FROM diag_client dc
                  INNER JOIN diags d ON d.id = dc.diag_id
                  WHERE dc.client_id = ?
-                   AND DATE(dc.date) = ?
+                   AND dc.date >= ? AND dc.date < ?
                    AND dc.diag_id > 0
                    AND d.english IS NOT NULL
                    AND TRIM(d.english) != ''"
             );
-            $diagStmt->execute([$clientId, $date]);
+            $diagStmt->execute([$clientId, $date, $next]);
             $hasDiag = (int) $diagStmt->fetchColumn() > 0;
 
             $vitalStmt = $this->conn->prepare(
                 "SELECT COUNT(*) FROM vital_sign
                  WHERE patient_id = ?
-                   AND DATE(date) = ?
+                   AND `date` >= ? AND `date` < ?
                    AND vital_id IN (2, 3, 5, 8, 9, 11, 12, 20, 27, 29, 30)"
             );
-            $vitalStmt->execute([$clientId, $date]);
+            $vitalStmt->execute([$clientId, $date, $next]);
             $hasVitals = (int) $vitalStmt->fetchColumn() > 0;
 
             if (!$hasDiag && !$hasVitals) {

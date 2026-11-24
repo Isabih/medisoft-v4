@@ -9,6 +9,9 @@ if (empty($_SESSION['name'])) {
     echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
     exit;
 }
+// 24 Nov 2026: this endpoint only reads the session; release its lock now so the popup does not wait for the
+// dashboard's other requests (list, metrics, collect) that hold the same session.
+session_write_close();
 
 require_once __DIR__ . '/../../link2.php';
 

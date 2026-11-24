@@ -43,7 +43,7 @@ class StaticSchemaExtractor
     /** Like SchemaReplay::apply, but an ALTER on a table no file created records it as partial. */
     public static function apply(array &$sim, string $s): void
     {
-        if (preg_match('/^\s*ALTER\s+TABLE\s+`?(\w+)`?\s+ADD\b/i', $s, $m) && !isset($sim[strtolower($m[1])])) {
+        if (preg_match('/^\s*ALTER\s+TABLE\s+`?(\w+)`?\s+ADD\s+(?:COLUMN\s+)?(?!(?:PRIMARY|KEY|INDEX|UNIQUE|CONSTRAINT|FOREIGN|FULLTEXT|SPATIAL|CHECK)\b)`?\w+`?\s+\S/i', $s, $m) && !isset($sim[strtolower($m[1])])) {
             $sim[strtolower($m[1])] = ['name' => $m[1], 'columns' => [], 'create' => null, 'partial' => true];
         }
         SchemaReplay::apply($sim, $s);

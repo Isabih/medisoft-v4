@@ -10,6 +10,9 @@ if (empty($_SESSION['name'])) {
     echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
     exit;
 }
+// 24 Nov 2026: this endpoint only reads the session; release its lock now so the popup does not wait for the
+// dashboard's other requests (list, metrics, collect) that hold the same session.
+session_write_close();
 
 $id = (int) ($_GET['id'] ?? 0);
 if ($id <= 0) {
