@@ -131,7 +131,11 @@ function renderBillingSection($billingDetails, $key, $label)
 
       echo '<td><b>' . $i . '- ' . htmlspecialchars($item['description']) . '</b>';
       if (!empty($item['lab_result'])) echo '&nbsp;<b>(' . $item['lab_result'] .' )</b>';
-      if (!empty($item['posologie'])) echo '&nbsp;<b>(' . $item['posologie'] . ')</b>';
+      /* 24 Nov 2026: posology in brackets, then the treatment duration in red, e.g. "(1-0-1 · twice a day) 5 days" */
+      $hz_pos = trim((string) ($item['posologie'] ?? ''));
+      $hz_dur = trim((string) ($item['duration'] ?? ''));
+      if ($hz_pos !== '') echo '&nbsp;<b>(' . htmlspecialchars($hz_pos) . ')</b>';
+      if ($hz_dur !== '') echo '&nbsp;<b style="color:#d00000;">' . htmlspecialchars($hz_dur) . '</b>';
       echo '</td>';
       echo '<td><b>' . $item['quantity'] . '</b></td>';
       echo '<td><b>' . number_format($item['unit_cost'], 2) . ' Frw</b></td>';
