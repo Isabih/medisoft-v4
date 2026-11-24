@@ -424,7 +424,7 @@ session_start();
     }
     hzl_service_card('ASRH', $hzl_asrh_id ? 'care/asrh.php?service=' . $hzl_asrh_id : 'care/asrh.php', 'clinic');
     hzl_service_card('EMERGENCY',        'care/worklist.php?service=13',          'clinic');
-    hzl_service_card('ULTRA-SOUND',      'vitals/triage-consult.php?service=14',  'other');
+    hzl_service_card('ULTRA-SOUND',      'care/worklist.php?service=14',          'other');   // 24 Nov 2026: same worklist + consultation page as the other services (was vitals/triage-consult.php)
     hzl_service_card('PHYSIOTHERAPY',    'care/worklist.php?service=15',          'other');
     // INTER-TRANSFER: hidden 16 Oct 2026 because it pointed at service id 18 (now NUTRITION). Back 6 Nov 2026 with its
     // own id, 20 (db/migrations/2026_11_06_service_inter_transfer.sql): the queue of patients another service sent

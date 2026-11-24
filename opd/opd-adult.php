@@ -72,6 +72,7 @@ if ($hz_nutrition_page) {
 			case 9:
 			case 11:
 			case 13:
+			case 14:   // Ecography / Ultra-sound (24 Nov 2026)
 			case 15:
 			case 18:
 			case 19:
@@ -91,6 +92,7 @@ if ($hz_nutrition_page) {
 			case 9:
 			case 11:
 			case 13:
+			case 14:   // Ecography / Ultra-sound (24 Nov 2026)
 			case 15:
 			case 18:
 			case 19:

@@ -19,6 +19,14 @@ $hz_initials  = strtoupper(substr(trim($hz_user_name), 0, 1));
 if (preg_match('/\s([A-Za-z])/', trim($hz_user_name), $hz_m)) { $hz_initials .= strtoupper($hz_m[1]); }
 
 $services = $_GET['service'];
+/* 24 Nov 2026: Ecography / Ultra-sound now uses the same worklist and consultation page as the other
+   services. Old links and bookmarks to this page land there. */
+if ((int) $services === 14) {
+    $hzTo = '../care/worklist.php?service=14' . (isset($_GET['date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['date']) ? '&date=' . $_GET['date'] : '');
+    if (!headers_sent()) header('Location: ' . $hzTo);   // the page prints <!DOCTYPE> first: fall back to a meta/JS redirect
+    echo '<head><meta http-equiv="refresh" content="0;url=' . htmlspecialchars($hzTo) . '"><script>location.replace(' . json_encode($hzTo) . ')</script></head><body><a href="' . htmlspecialchars($hzTo) . '">Open the Ecography worklist</a></body></html>';
+    exit;
+}
 if ($services == 1)
     $consltation = "OPD";
 elseif ($services == 2) {
