@@ -6,8 +6,8 @@
  * login scripts; this file ends a session that was already open: at most every 30 seconds, on a request that has a started
  * session of a signed-in user, it reads that user's is_active and, when it is 0, ends the session. A page is sent to
  * login.php?disabled=1, any other request (fetch / XHR / API) gets 401 JSON {code:"disabled"}.
- * Called from link.php and link2.php with their mysqli connection. Never throws; when users.is_active does not exist
- * yet the query fails quietly and nothing happens.
+ * Called from link.php and link2.php with their mysqli connection. Never throws (also with PHP 8.1+ mysqli exceptions);
+ * when users.is_active does not exist yet the check is skipped and nothing happens.
  */
 function ms_account_guard($link): void
 {
@@ -26,8 +26,17 @@ function ms_account_guard($link): void
         return;
     }
     $_SESSION['_ms_active_chk'] = $now;
-    $r = @mysqli_query($link, 'SELECT is_active FROM users WHERE id = ' . $uid . ' LIMIT 1');
+    /* 25 Nov 2026: PHP 8.1+ makes mysqli throw instead of returning false, so the "@" no longer kept this quiet:
+       on a database where users.is_active is not there yet (a newly connected database: the migration
+       2026_11_19_users_is_active.sql runs just after this guard, in link.php) every page died with
+       "Unknown column 'is_active'". Any error now leaves the session alone, as documented above. */
+    try {
+        $r = mysqli_query($link, 'SELECT is_active FROM users WHERE id = ' . $uid . ' LIMIT 1');
+    } catch (Throwable $e) {
+        $r = false;
+    }
     if (!$r) {
+        unset($_SESSION['_ms_active_chk']);   // look again on the next request (the migration will have added the column)
         return;
     }
     $row = mysqli_fetch_assoc($r);
