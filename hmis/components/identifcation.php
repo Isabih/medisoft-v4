@@ -9,7 +9,7 @@
 $selectedMonth = $_POST['period'] ?? $_GET['month'] ?? null;
 
 // Sanitize
-$selectedMonth = trim($selectedMonth, "\"' ");
+$selectedMonth = trim((string) $selectedMonth, "\"' ");
 
 // Build API endpoint URL
 $apiUrl = BASE_URL . "app/api/hmis/identification.php";
@@ -18,7 +18,15 @@ if ($selectedMonth) {
 }
 
 // Request API
-$apiResponse = @file_get_contents($apiUrl);
+// 25 Nov 2026: read the data directly. The old HTTP call back to the server carried no login
+// cookie, so it failed and this section stayed blank.
+$apiResponse = false;
+try {
+    require_once __DIR__ . '/../../app/controllers/hmis/IdentificationController.php';
+    $apiResponse = json_encode(['status' => 'success'] + (new IdentificationController())->get($selectedMonth !== '' ? $selectedMonth : null));
+} catch (Throwable $e) {
+    error_log('[hmis IdentificationController] ' . $e->getMessage());
+}
 $data = null;
 
 if ($apiResponse !== false) {

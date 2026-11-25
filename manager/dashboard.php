@@ -60,7 +60,7 @@ $apiServiceMetricsUrl = $base_url . '/serviceMetrics.php';
 require __DIR__ . '/sections/shell.php';
 $userName = isset($_SESSION['name']) ? mb_substr((string) $_SESSION['name'], 0, 28, 'UTF-8') : 'Guest';
 ms_shell_open([
-    'title'    => 'Usage dashboard',
+    'title'    => 'Usage Dashboard',
     'active'   => 'dashboard.php',
     'facility' => $facilityName,
     'css'      => ['assets/css/dashboard.css'],
@@ -69,13 +69,13 @@ ms_shell_open([
             <section class="page" id="captureArea">
 
                 <div class="print-only print-header">
-                    <h1>Usage dashboard — <?= htmlspecialchars($facilityName) ?></h1>
+                    <h1>Usage Dashboard — <?= htmlspecialchars($facilityName) ?></h1>
                     <div class="meta"><span class="js-range-text"></span><br>Printed by <?= htmlspecialchars($userName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>
                 </div>
 
                 <div class="page-header no-print">
                     <div class="page-title">
-                        <h1>Usage dashboard</h1>
+                        <h1>Usage Dashboard</h1>
                         <p><?= htmlspecialchars($facilityName) ?> · <span class="js-range-text"></span></p>
                     </div>
                     <div class="page-actions no-capture">
