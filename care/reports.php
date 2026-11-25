@@ -16,11 +16,7 @@ if (isset($_SESSION['timeout']) && (time() - $_SESSION['timeout']) > $idletime) 
 $_SESSION['timeout'] = time();
 
 $date = date('Y-m-d');
-<<<<<<< HEAD
 $tab  = isset($_GET['tab']) && in_array($_GET['tab'], ['daily', 'hmis', 'diag', 'dental', 'mental', 'eye'], true) ? $_GET['tab'] : 'daily';
-=======
-$tab  = isset($_GET['tab']) && in_array($_GET['tab'], ['daily', 'hmis', 'diag', 'dental', 'eye'], true) ? $_GET['tab'] : 'daily';
->>>>>>> shema
 
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
@@ -40,11 +36,7 @@ $hz_svc_name = '';
 try {
     $hz_sn = $dbh->prepare("SELECT service FROM services WHERE id = ?");
     $hz_sn->execute([$service]);
-<<<<<<< HEAD
-    $hz_svc_name = hz_service_label($service, (string) $hz_sn->fetchColumn());
-=======
     $hz_svc_name = hz_service_label($service, (string) $hz_sn->fetchColumn());   // Eye-care for the host's OPHTALMOLOGY
->>>>>>> shema
 } catch (Throwable $e) { /* generic label below */ }
 $hz_svc_pretty = $hz_svc_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_name))) : ($hz_adult ? 'OPD' : 'PCIME');
 $hz_rp = $hz_adult ? [
@@ -76,7 +68,6 @@ if ($hz_dental) {
 } elseif ($tab === 'dental') {
     $tab = 'daily';
 }
-<<<<<<< HEAD
 /* Mental Health register only. No HMIS section until the programme defines one (decision D12). */
 $hz_mental = $hz_adult && hz_is_mental_service($service);
 if ($hz_mental) {
@@ -86,13 +77,6 @@ if ($hz_mental) {
 } elseif ($tab === 'mental') {
     $tab = 'daily';
 }
-/* Eye register only. HMIS section II.F already counts four eye diagnoses. No campaign indicator was found (decision D6). */
-$hz_eye = $hz_adult && hz_is_eye_service($service);
-if ($hz_eye) {
-    $hz_rp['eye'] = true;
-    $hz_rp['sub']['eye'] = 'Eye register';
-    $hz_rp['tabtitle']['eye'] = 'Every eye visit with complaints, vision, diagnosis, treatment and outcome';
-=======
 /* Eye-care (22 Oct 2026, PLANS/03-eye-care §6 phase 5): one more tab, the Eye register. No eye-care HMIS tab: the
    HMIS section and the campaign indicators are not established (decision D6), so nothing is invented. */
 $hz_eye = $hz_adult && hz_is_eye_service($service);
@@ -100,7 +84,6 @@ if ($hz_eye) {
     $hz_rp['eye'] = true;
     $hz_rp['sub']['eye'] = 'Eye register: complaints, vision tests and treatment';
     $hz_rp['tabtitle']['eye'] = 'Every eye-care visit with the eye complaint, the vision tests and the treatment type';
->>>>>>> shema
 } elseif ($tab === 'eye') {
     $tab = 'daily';
 }
@@ -154,19 +137,13 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                         <button type="button" data-t="dental" role="tab" aria-selected="false" title="<?= htmlspecialchars($hz_rp['tabtitle']['dental']) ?>">
                             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5c-1.7 0-3 1.4-3 3.4 0 2.5 1 4.2 1.7 6.7.4 1.7.8 3.4 1.9 3.4 1.3 0 1.2-2.8 1.9-4.2.3-.7 1.3-.7 1.7 0 .7 1.4.6 4.2 1.9 4.2 1.1 0 1.5-1.7 1.9-3.4.7-2.5 1.7-4.2 1.7-6.7 0-2-1.3-3.4-3-3.4-1.5 0-2.4.8-4.2.8S7.5 3.5 6 3.5z"/></svg><span>Dental register</span></button>
                         <?php endif; ?>
-<<<<<<< HEAD
                         <?php if ($hz_mental): ?>
                         <button type="button" data-t="mental" role="tab" aria-selected="false" title="<?= htmlspecialchars($hz_rp['tabtitle']['mental']) ?>">
                             <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="2.4"/><path d="M4.5 16.5c.6-2.4 2.6-3.8 5.5-3.8s4.9 1.4 5.5 3.8"/></svg><span>Mental health register</span></button>
                         <?php endif; ?>
                         <?php if ($hz_eye): ?>
                         <button type="button" data-t="eye" role="tab" aria-selected="false" title="<?= htmlspecialchars($hz_rp['tabtitle']['eye']) ?>">
-                            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.2"/><path d="M2 10s3-4.6 8-4.6S18 10 18 10s-3 4.6-8 4.6S2 10 2 10z"/></svg><span>Eye register</span></button>
-=======
-                        <?php if ($hz_eye): ?>
-                        <button type="button" data-t="eye" role="tab" aria-selected="false" title="<?= htmlspecialchars($hz_rp['tabtitle']['eye']) ?>">
                             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 10s3-5.5 8.5-5.5S18.5 10 18.5 10s-3 5.5-8.5 5.5S1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.6"/></svg><span>Eye register</span></button>
->>>>>>> shema
                         <?php endif; ?>
                     </nav>
                     <p class="hz-rp-h1-sub" id="hzRpSub" hidden></p>
@@ -273,7 +250,6 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                 </section>
                 <?php endif; ?>
 
-<<<<<<< HEAD
                 <?php if ($hz_mental): ?>
                 <section class="hz-rp-panel" data-p="mental" hidden>
                     <div class="hz-rp-bar">
@@ -297,8 +273,6 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                 </section>
                 <?php endif; ?>
 
-=======
->>>>>>> shema
                 <?php if ($hz_eye): ?>
                 <section class="hz-rp-panel" data-p="eye" hidden>
                     <div class="hz-rp-bar">
@@ -308,27 +282,17 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                                 <label class="hz-wl-date"><span>From</span><input type="date" id="hzEFrom" value="<?= $date ?>"></label>
                                 <span class="hz-rp-to">to</span>
                                 <label class="hz-wl-date"><span>To</span><input type="date" id="hzETo" value="<?= $date ?>"></label>
-<<<<<<< HEAD
-=======
                                 <div class="hz-rp-quick" id="hzEQuick">
                                     <button type="button" class="hz-chip" data-q="today">Today</button>
                                     <button type="button" class="hz-chip" data-q="week">This week</button>
                                     <button type="button" class="hz-chip" data-q="month">This month</button>
                                 </div>
->>>>>>> shema
                             </div>
                         </div>
                         <button type="button" class="hz-btn hz-btn-primary hz-rp-run" id="hzERun"><i class="fas fa-play"></i> Run report</button>
                     </div>
                     <div class="hz-wl-panel hz-rp-block">
                         <div class="hz-wl-listhead">
-<<<<<<< HEAD
-                            <span class="hz-rp-cap" id="hzECaption">Choose a period, then run the register</span>
-                        </div>
-                        <div class="hz-rp-scroll" id="hzEBody"></div>
-                    </div>
-                    <p class="hz-rp-note">One line per Eye-care visit. Patient, age, sex, diagnosis and outcome come from the daily register. Context, complaints, distance vision, pinhole, near vision and treatment come from the eye record. A dash means not recorded or not assessed. An eye with no result is left blank. HMIS section II.F already counts four eye diagnoses for outpatients. No campaign indicator for eye care was found, so none is shown here.</p>
-=======
                             <div class="hz-rp-kpis" id="hzEKpis"></div>
                             <span class="hz-rp-cap" id="hzECaption">Choose a period, then run the register</span>
                             <div class="hz-rp-head-r">
@@ -338,7 +302,6 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
                         <div class="hz-rp-scroll" id="hzEBody"></div>
                     </div>
                     <p class="hz-rp-note">One line per visit in the <?= htmlspecialchars($hz_rp['label']) ?> queue. Patient, age, final diagnosis, medicines and outcome are the daily register's; the eye complaint, the vision tests (WHO eye assessment) and the treatment type are what was recorded in the eye-care step. A dash means not recorded or not known, never zero: a visit with no eye-care record shows dashes, and a question that was not asked stays <b>not assessed</b>. There is no eye-care HMIS tab yet: the HMIS section and the campaign indicators have not been established.</p>
->>>>>>> shema
                 </section>
                 <?php endif; ?>
 
@@ -476,10 +439,6 @@ $hz_user = isset($_SESSION['name']) ? (string) $_SESSION['name'] : '';
     </div>
 
     <script>window.HZ_RP = { user: <?= json_encode($hz_user, JSON_UNESCAPED_UNICODE) ?>, profile: <?= json_encode($hz_rp, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, tab: <?= json_encode($tab) ?> };</script>
-<<<<<<< HEAD
-    <script src="js/reports.js?v=4"></script>
-=======
-    <script src="js/reports.js?v=3"></script>
->>>>>>> shema
+    <script src="js/reports.js?v=5"></script>
 </body>
 </html>

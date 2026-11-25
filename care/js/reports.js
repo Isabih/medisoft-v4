@@ -1494,9 +1494,6 @@
     showTab(current);
     if (current === 'daily') runDaily();
     if (current === 'dental' && RP.dental) runDental();
-<<<<<<< HEAD
     if (current === 'mental' && RP.mental) runMental();
-=======
->>>>>>> shema
     if (current === 'eye' && RP.eye) runEye();
 })();
