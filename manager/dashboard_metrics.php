@@ -50,8 +50,7 @@ $cards = [
     ['ophthalmology',         'Ophthalmology',             '#0aa2c0', 'eye',         'OPHTALMOLOGY'],
     ['transfer',              'Transfers',                 '#0b7285', 'arrow-right', 'TRANSFER'],
 ];
-/* the three e-Transfer figures share one card (total, shared to HIE, not shared) */
-$etCard = [['e_transfer', 'E-TRANSFER'], ['e_transfer_shared', 'E-TRANSFER SHARED'], ['e_transfer_not_shared', 'E-TRANSFER NOT SHARED']];
+
 
 /* Every other service of the services table (ARV, PrEP, HTS, PEP, VMMC, physiotherapy, emergency, cancer
    screening ...): patients seen = distinct clients routed to that service (clientts), the same rule the
@@ -85,12 +84,30 @@ $otherServices = function (string $from, string $to) use ($covered): array {
     }
     return $out;
 };
+/* e-Transfers: the real HIE status, read exactly as the Transfers Dashboard (transfert/transfers_dashboard.php)
+   reads it - TransferDashboardModel::getSummary(): referrals of the period and their FULL_E_TRANSFER
+   encounter (uploaded / pending / error / not queued). */
+$eTransfer = function (string $from, string $to): array {
+    $z = ['total' => 0, 'today' => 0, 'uploaded' => 0, 'pending' => 0, 'error' => 0, 'not_queued' => 0];
+    try {
+        require_once __DIR__ . '/../transfert/models/TransferDashboardModel.php';
+        $m = new TransferDashboardModel();
+        $r = $m->getSummary($from, $to);
+        $t = $m->getSummary(date('Y-m-d'), date('Y-m-d'));
+        return ['total' => (int) $r['total'], 'today' => (int) $t['total'], 'uploaded' => (int) $r['rhie_uploaded'],
+                'pending' => (int) $r['rhie_pending'], 'error' => (int) $r['rhie_error'], 'not_queued' => (int) $r['rhie_not_queued']];
+    } catch (Throwable $e) {
+        error_log('[dashboard_metrics e-transfer] ' . $e->getMessage());
+        return $z;
+    }
+};
 if (($_GET['ajax'] ?? '') === 'services') {
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['services' => $otherServices($fromDate, $toDate)]);
+    echo json_encode(['services' => $otherServices($fromDate, $toDate), 'etransfer' => $eTransfer($fromDate, $toDate)]);
     exit;
 }
 $extra = $otherServices($fromDate, $toDate);
+$et = $eTransfer($fromDate, $toDate);
 $palette = ['#0d6efd', '#6f42c1', '#d63384', '#fd7e14', '#20c997', '#0dcaf0', '#198754', '#b02a37', '#6610f2', '#0b7285', '#e67700', '#5c940d'];
 $iconFor = function (string $n): string {
     $n = strtoupper($n);
@@ -151,14 +168,16 @@ ms_shell_open([
                             <span class="mx-ico"><span class="h-icon" data-icon="<?= $h($icon) ?>"></span></span>
                         </div>
 <?php endforeach; ?>
-                        <div class="mx-card" style="--c: #495057">
-                            <div class="mx-label">E-Transfers</div>
+                        <div class="mx-card" style="--c: #495057" title="Same figures as the Transfers Dashboard">
+                            <div class="mx-label"><a class="mx-link" href="../transfert/transfers_dashboard.php" target="_blank" rel="noopener">E-Transfers</a></div>
                             <div class="mx-et-row">
-                                <div class="mx-value" id="e_transfer">–</div>
-                                <span class="mx-et is-ok" title="Shared to HIE (today in brackets)"><span class="h-icon" data-icon="check"></span> <b id="e_transfer_shared">–</b> <small>(<span id="e_transfer_shared_today">–</span>)</small></span>
-                                <span class="mx-et is-bad" title="Not shared to HIE (today in brackets)"><span class="h-icon" data-icon="close"></span> <b id="e_transfer_not_shared">–</b> <small>(<span id="e_transfer_not_shared_today">–</span>)</small></span>
+                                <div class="mx-value" id="et_total"><?= number_format($et['total']) ?></div>
+                                <span class="mx-et is-ok" title="Uploaded to HIE"><span class="h-icon" data-icon="check"></span> <b id="et_uploaded"><?= (int) $et['uploaded'] ?></b></span>
+                                <span class="mx-et is-wait" title="Pending upload to HIE"><span class="h-icon" data-icon="clock"></span> <b id="et_pending"><?= (int) $et['pending'] ?></b></span>
+                                <span class="mx-et is-bad" title="HIE upload error"><span class="h-icon" data-icon="close"></span> <b id="et_error"><?= (int) $et['error'] ?></b></span>
+                                <span class="mx-et is-none" title="Not queued for HIE"><span class="h-icon" data-icon="minus"></span> <b id="et_not_queued"><?= (int) $et['not_queued'] ?></b></span>
                             </div>
-                            <div class="mx-today"><span id="e_transfer_today">–</span> <span class="js-today"><?= $h(date('M d, Y')) ?></span></div>
+                            <div class="mx-today"><span id="et_today"><?= (int) $et['today'] ?></span> <span class="js-today"><?= $h(date('M d, Y')) ?></span></div>
                             <span class="mx-ico"><span class="h-icon" data-icon="transfer"></span></span>
                         </div>
 <?php foreach ($extra as $i => $sv): $c = $palette[$i % count($palette)]; ?>
@@ -179,7 +198,7 @@ ms_shell_open([
         'use strict';
         const API_PATIENT = <?= json_encode($apiBase . '/patientMetrics.php', JSON_UNESCAPED_SLASHES) ?>;
         const API_SERVICE = <?= json_encode($apiBase . '/serviceMetrics.php', JSON_UNESCAPED_SLASHES) ?>;
-        const CARDS = <?= json_encode(array_merge(array_map(fn($c) => ['id' => $c[0], 'api' => $c[4]], $cards), array_map(fn($c) => ['id' => $c[0], 'api' => $c[1]], $etCard))) ?>;
+        const CARDS = <?= json_encode(array_map(fn($c) => ['id' => $c[0], 'api' => $c[4]], $cards)) ?>;
         const $ = (s) => document.querySelector(s);
         const fmt = (n) => Number(n || 0).toLocaleString();
         const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -197,7 +216,13 @@ ms_shell_open([
                 const q = '?from_date=' + encodeURIComponent(f) + '&to_date=' + encodeURIComponent(t);
                 const [pr, sr, xr] = await Promise.all([fetch(API_PATIENT + q, { credentials: 'same-origin' }), fetch(API_SERVICE + q, { credentials: 'same-origin' }),
                                                         fetch('dashboard_metrics.php' + q + '&ajax=services', { credentials: 'same-origin' }).catch(() => null)]);
-                if (xr && xr.ok) { try { ((await xr.json()).services || []).forEach(x => { set(x.id, fmt(x.range)); set(x.id + '_today', fmt(x.today)); }); } catch (e) {} }
+                if (xr && xr.ok) { try {
+                    const xj = await xr.json();
+                    (xj.services || []).forEach(x => { set(x.id, fmt(x.range)); set(x.id + '_today', fmt(x.today)); });
+                    const e = xj.etransfer || {};
+                    set('et_total', fmt(e.total)); set('et_today', fmt(e.today)); set('et_uploaded', fmt(e.uploaded));
+                    set('et_pending', fmt(e.pending)); set('et_error', fmt(e.error)); set('et_not_queued', fmt(e.not_queued));
+                } catch (e) {} }
                 if (!pr.ok || !sr.ok) throw new Error('The metrics service answered ' + (pr.ok ? sr.status : pr.status) + '.');
                 const pj = await pr.json(), sj = await sr.json();
                 const m = (pj && pj.metrics) || {};
