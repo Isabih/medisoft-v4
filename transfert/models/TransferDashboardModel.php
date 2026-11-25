@@ -78,8 +78,13 @@ final class TransferDashboardModel
                     FROM encounter_main
                     WHERE type = 'FULL_E_TRANSFER'
                       AND `date` BETWEEN :enc_from AND :enc_to
+                      AND client_id IN (SELECT rr.client_id FROM referral rr
+                                         WHERE rr.deleted = 0 AND rr.referral_date >= :ref_from AND rr.referral_date < :ref_to)
                     GROUP BY client_id, `date`
                 ) ft ON ft.client_id = r.client_id AND ft.visit_date = DATE(r.referral_date)";
+        /* 25 Nov 2026: the encounters are read only for the patients referred in the period (indexed client_id + date
+           + type lookups). Before, every FULL_E_TRANSFER of the period in encounter_main was grouped first - a full
+           scan of the biggest table on every load and on every 1-minute auto-refresh, even with 0 transfers. */
 
         $durationExpr = "CASE
             WHEN ft.rhie_status = 1
@@ -119,12 +124,21 @@ final class TransferDashboardModel
             ':to_exclusive' => $toExclusive . ' 00:00:00',
             ':enc_from' => $from,
             ':enc_to' => $to,
+            ':ref_from' => $from . ' 00:00:00',
+            ':ref_to' => $toExclusive . ' 00:00:00',
         ];
         $this->applyListFilters($sql, $params, $type, $status, $rhieStatus, $upid);
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute($params);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        // no referral in the period: nothing to aggregate (answer at once)
+        $cnt = $this->conn->prepare('SELECT COUNT(*) FROM referral WHERE deleted = 0 AND referral_date >= ? AND referral_date < ?');
+        $cnt->execute([$from . ' 00:00:00', $toExclusive . ' 00:00:00']);
+        if ((int) $cnt->fetchColumn() === 0) {
+            $row = [];
+        } else {
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute($params);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        }
 
         $timing = RhieUploadDuration::summarizeStats([
             'avg' => $row['avg_upload_minutes'] ?? null,

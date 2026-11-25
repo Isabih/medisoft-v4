@@ -9,6 +9,14 @@ if (empty($_SESSION['name'])) {
     echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
     exit;
 }
+// 25 Nov 2026: "Save transfer" of the Transfers Dashboard now works as in the hie copy (C:\xampp\htdocs\hie\medisoft):
+//  - RHIE transfer type defaults to Referral (2) when the form sends none;
+//  - a missing / unreadable referral date keeps the visit day instead of refusing the save;
+//  - a counter-referral can be saved without the original referral ID (stored when given);
+//  - the FULL_E_TRANSFER encounter of the day is always marked for HIE resync after a save, and uploaded now
+//    when "resync" is ticked. The UPDATE of referral is the same statement as before.
+// The session is only read above: release it so a save that waits for the HIE does not freeze the other pages.
+session_write_close();
 
 require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../../rhie-local/lib/RhieStatus.php';
@@ -27,30 +35,30 @@ if ($referralId <= 0) {
     exit;
 }
 
-$trim = static function ($value, int $max = 255): ?string {
-    $text = trim((string) ($value ?? ''));
-    if ($text === '') {
+$trim = static function ($v, int $max = 255): ?string {
+    $s = trim((string) ($v ?? ''));
+    if ($s === '') {
         return null;
     }
 
-    return mb_substr($text, 0, $max);
+    return mb_substr($s, 0, $max);
 };
 
-$toMysqlDateTime = static function ($value): ?string {
-    $text = trim((string) ($value ?? ''));
-    if ($text === '') {
+$toMysqlDt = static function ($v): ?string {
+    $s = trim((string) ($v ?? ''));
+    if ($s === '') {
         return null;
     }
-    $text = str_replace('T', ' ', $text);
-    if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $text)) {
-        $text .= ':00';
+    $s = str_replace('T', ' ', $s);
+    if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $s)) {
+        $s .= ':00';
     }
-    $timestamp = strtotime($text);
+    $ts = strtotime($s);
 
-    return $timestamp === false ? null : date('Y-m-d H:i:s', $timestamp);
+    return $ts ? date('Y-m-d H:i:s', $ts) : null;
 };
 
-function et_edit_referral_has_column(PDO $db, string $column): bool
+function et_col(PDO $db, string $column): bool
 {
     static $cache = [];
     if (array_key_exists($column, $cache)) {
@@ -61,7 +69,7 @@ function et_edit_referral_has_column(PDO $db, string $column): bool
          WHERE table_schema = DATABASE() AND table_name = 'referral' AND column_name = ?"
     );
     $stmt->execute([$column]);
-    $cache[$column] = (int) $stmt->fetchColumn() > 0;
+    $cache[$column] = ((int) $stmt->fetchColumn()) > 0;
 
     return $cache[$column];
 }
@@ -89,15 +97,13 @@ try {
     $transferId = (string) ($referral['transfer_id'] ?? '');
 
     $referralType = (int) ($input['referral_type'] ?? 0);
-    $rhieType = (int) ($input['rhie_transfer_type'] ?? 0);
+    $rhieType = (int) ($input['rhie_transfer_type'] ?? 2);
     $reasonId = (int) ($input['referral_reason_id'] ?? 0);
     $facilityId = (int) ($input['receiving_facility_id'] ?? 0);
     $status = (int) ($input['referral_status'] ?? 0);
     $serviceType = (int) ($input['service_type'] ?? 0);
     $caregiverId = (int) ($input['caregiver_id'] ?? 0);
     $insurancePatientId = (int) ($input['insurance_patient_id'] ?? 0);
-    $rawReferralDate = trim((string) ($input['referral_date'] ?? ''));
-    $referralDate = $toMysqlDateTime($rawReferralDate);
 
     if (!in_array($referralType, [1, 2, 3], true)
         || !in_array($rhieType, [1, 2, 3], true)
@@ -107,30 +113,22 @@ try {
         || !in_array($serviceType, [1, 2, 3], true)
         || $caregiverId <= 0
         || $insurancePatientId <= 0
-        || $referralDate === null
     ) {
         http_response_code(422);
-        echo json_encode(['status' => 'error', 'message' => 'Required transfer fields are missing or invalid']);
+        echo json_encode(['status' => 'error', 'message' => 'Required transfer fields are missing']);
         exit;
     }
 
-    $parentReferralId = (int) ($input['parent_referral_id'] ?? 0);
-    if ($rhieType === 3 && $parentReferralId <= 0) {
-        http_response_code(422);
-        echo json_encode(['status' => 'error', 'message' => 'Original referral ID is required for a counter-referral']);
-        exit;
-    }
-
+    $referralDate = $toMysqlDt($input['referral_date'] ?? '') ?: ($visitDate . ' 00:00:00');
     $scheme = $db->prepare(
         'SELECT ip.id, ip.insu_id, i.insurance
          FROM insurance_patients ip
          INNER JOIN insurances i ON i.id = ip.insu_id
-         WHERE ip.id = :id
-         LIMIT 1'
+         WHERE ip.id = :id LIMIT 1'
     );
     $scheme->execute([':id' => $insurancePatientId]);
-    $insurance = $scheme->fetch(PDO::FETCH_ASSOC);
-    if ($insurance === false) {
+    $insRow = $scheme->fetch(PDO::FETCH_ASSOC);
+    if ($insRow === false) {
         http_response_code(422);
         echo json_encode(['status' => 'error', 'message' => 'Insurance option not found']);
         exit;
@@ -140,16 +138,6 @@ try {
     $transportRequired = !empty($input['transport_required']) ? 1 : 0;
     if ($transportType !== null && in_array($transportType, ['1', '3', '4'], true)) {
         $transportRequired = 1;
-    }
-
-    $rawReceivingService = trim((string) ($input['receiving_service'] ?? ''));
-    if ($rawReceivingService !== '' && !RhieReceivingServices::isAllowed($rawReceivingService)) {
-        http_response_code(422);
-        echo json_encode([
-            'status' => 'error',
-            'message' => 'Receiving service must be chosen from the list.',
-        ]);
-        exit;
     }
 
     $sets = [
@@ -174,19 +162,29 @@ try {
         ':referral_reason_id' => $reasonId,
         ':receiving_facility_id' => $facilityId,
         ':referral_status' => $status,
-        ':insurance_type' => (int) $insurance['insu_id'],
+        ':insurance_type' => (int) $insRow['insu_id'],
         ':service_type' => $serviceType,
         ':receiving_clinician_name' => $trim($input['receiving_clinician_name'] ?? '', 120),
         ':receiving_clinician_contact' => $trim($input['receiving_clinician_contact'] ?? '', 80),
         ':receiving_clinician_title' => $trim($input['receiving_clinician_title'] ?? '', 8),
         ':caregiver_id' => $caregiverId,
         ':caregiver_contact' => $trim($input['caregiver_contact'] ?? '', 80),
-        ':ambulance_call_time' => $toMysqlDateTime($input['ambulance_call_time'] ?? ''),
-        ':departure_time' => $toMysqlDateTime($input['departure_time'] ?? ''),
+        ':ambulance_call_time' => $toMysqlDt($input['ambulance_call_time'] ?? ''),
+        ':departure_time' => $toMysqlDt($input['departure_time'] ?? ''),
         ':id' => $referralId,
     ];
 
-    $optionalColumns = [
+    $rawReceivingService = trim((string) ($input['receiving_service'] ?? ''));
+    if ($rawReceivingService !== '' && !RhieReceivingServices::isAllowed($rawReceivingService)) {
+        http_response_code(422);
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'Receiving service must be chosen from the list.',
+        ]);
+        exit;
+    }
+
+    $optional = [
         'rhie_transfer_type' => $rhieType,
         'receiving_service' => RhieReceivingServices::normalize($rawReceivingService),
         'transport_type' => $transportType,
@@ -194,34 +192,28 @@ try {
         'provider_facility_id' => ((int) ($input['provider_facility_id'] ?? 0)) ?: null,
         'private_provider_name' => $trim($input['private_provider_name'] ?? '', 160),
         'provider_phone' => $trim($input['provider_phone'] ?? '', 40),
-        'parent_referral_id' => $parentReferralId ?: null,
+        'parent_referral_id' => ((int) ($input['parent_referral_id'] ?? 0)) ?: null,
         'transport_required' => $transportRequired,
         'ambulance_id' => $trim($input['ambulance_id'] ?? '', 60),
         'vehicle_registration' => $trim($input['vehicle_registration'] ?? '', 60),
         'transport_comments' => $trim($input['transport_comments'] ?? '', 500),
     ];
-    foreach ($optionalColumns as $column => $value) {
-        if (!et_edit_referral_has_column($db, $column)) {
+    foreach ($optional as $col => $val) {
+        if (!et_col($db, $col)) {
             continue;
         }
-        $sets[] = $column . ' = :' . $column;
-        $params[':' . $column] = $value;
+        $sets[] = $col . ' = :' . $col;
+        $params[':' . $col] = $val;
     }
+
+    $db->beginTransaction();
+
+    $sql = 'UPDATE referral SET ' . implode(', ', $sets) . ' WHERE id = :id AND deleted = 0';
+    $db->prepare($sql)->execute($params);
 
     $insuranceCode = $trim($input['insurance_code'] ?? '', 80);
     $nida = $trim($input['nida'] ?? '', 50) ?? '';
     $departmentAff = $trim($input['department_aff'] ?? '', 80) ?? 'Z';
-    $doResync = !isset($input['resync'])
-        || (string) $input['resync'] === '1'
-        || $input['resync'] === true;
-    $encountId = '';
-    $upload = null;
-    $db->beginTransaction();
-
-    $db->prepare(
-        'UPDATE referral SET ' . implode(', ', $sets) . ' WHERE id = :id AND deleted = 0'
-    )->execute($params);
-
     $db->prepare(
         'UPDATE patients
          SET insurance_id = :insurance_id,
@@ -249,42 +241,45 @@ try {
         ':client_id' => $clientId,
     ]);
 
-    if ($doResync) {
-        $visitDate = date('Y-m-d', strtotime($referralDate) ?: strtotime($visitDate));
-        $encounter = $db->prepare(
-            "SELECT encount_id, rhie_status
-             FROM encounter_main
-             WHERE client_id = :client_id
-               AND date = :date
-               AND type = 'FULL_E_TRANSFER'
-             ORDER BY FIELD(rhie_status, 1, 2, 3, 0), encount_id DESC
-             LIMIT 1"
-        );
-        $encounter->execute([':client_id' => $clientId, ':date' => $visitDate]);
-        $encounterRow = $encounter->fetch(PDO::FETCH_ASSOC);
-        $encountId = is_array($encounterRow) ? (string) ($encounterRow['encount_id'] ?? '') : '';
+    // Re-read visit date after possible referral_date change.
+    $visitDate = date('Y-m-d', strtotime($referralDate) ?: strtotime($visitDate));
 
-        if ($encountId !== '') {
-            $write = new FullTransferEncounterUploadModel($db);
-            if ((int) ($encounterRow['rhie_status'] ?? 0) === RhieStatus::UPLOADED) {
-                $write->rememberAcceptedForResync($encountId);
-            }
-            $write->markPendingForResync($encountId, 'transfer_updated_from_transfers_dashboard');
-            $write->logSyncAttempt(
-                $encountId,
-                'reset',
-                true,
-                null,
-                null,
-                'transfer_updated_from_transfers_dashboard',
-                $clientId,
-                $transferId !== '' ? $transferId : null
-            );
+    $encStmt = $db->prepare(
+        "SELECT encount_id, rhie_status
+         FROM encounter_main
+         WHERE client_id = :client_id
+           AND date = :date
+           AND type = 'FULL_E_TRANSFER'
+         ORDER BY FIELD(rhie_status, 1, 2, 3, 0), encount_id DESC
+         LIMIT 1"
+    );
+    $encStmt->execute([':client_id' => $clientId, ':date' => $visitDate]);
+    $enc = $encStmt->fetch(PDO::FETCH_ASSOC);
+    $encountId = is_array($enc) ? (string) ($enc['encount_id'] ?? '') : '';
+
+    if ($encountId !== '') {
+        $write = new FullTransferEncounterUploadModel($db);
+        if ((int) ($enc['rhie_status'] ?? 0) === RhieStatus::UPLOADED) {
+            $write->rememberAcceptedForResync($encountId);
         }
+        $write->markPendingForResync($encountId, 'transfer_updated_from_transfers_dashboard');
+        $write->logSyncAttempt(
+            $encountId,
+            'reset',
+            true,
+            null,
+            null,
+            'transfer_updated_from_transfers_dashboard',
+            $clientId,
+            $transferId !== '' ? $transferId : null
+        );
     }
 
     $db->commit();
 
+    $doResync = !isset($input['resync']) || (string) $input['resync'] === '1' || $input['resync'] === true;
+    $upload = null;
+    $resync = null;
     if ($doResync && $encountId !== '') {
         try {
             $hieConfig = require __DIR__ . '/../../rhie-local/config/hie_client.php';
@@ -303,12 +298,12 @@ try {
                 'encount_id' => $encountId,
             ];
         }
-    } elseif (!$doResync) {
+    } elseif ($encountId !== '') {
         $resync = [
             'attempted' => false,
             'success' => true,
-            'message' => 'Transfer saved locally. HIE was not resynced.',
-            'encount_id' => null,
+            'message' => 'Marked for HIE resync',
+            'encount_id' => $encountId,
         ];
     } else {
         $resync = [
@@ -326,7 +321,7 @@ try {
             'referral_id' => $referralId,
             'client_id' => $clientId,
             'transfer_id' => $transferId,
-            'insurance_name' => (string) $insurance['insurance'],
+            'insurance_name' => (string) $insRow['insurance'],
             'resync' => $resync,
             'upload' => $upload,
         ],

@@ -10,6 +10,9 @@ if (empty($_SESSION['name'])) {
     echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
     exit;
 }
+// 25 Nov 2026: release the session before the queries - while this request held it, every other page of the same
+// user (and logout) had to wait for it; the list only reads the session above.
+session_write_close();
 
 $from = trim((string) ($_GET['from'] ?? date('Y-m-d')));
 $to = trim((string) ($_GET['to'] ?? date('Y-m-d')));
