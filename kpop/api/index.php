@@ -4,6 +4,39 @@
 // data stays interoperable with the hivcare module; this file has no hivcare dependency.
 require_once __DIR__ . '/../includes/db.php';
 
+/* 25 Nov 2026: the module's queue service must exist in `services` before a visit is written
+   (clientts.service_id has a foreign key to services.id). A centre where the HIV-prevention services
+   migration (db/migrations/2026_11_15_services_hiv_prevention.sql) never ran had no such row, so the
+   lookup fell back to a hard-coded id that did not exist and every check-in failed with
+   "1452 Cannot add or update a child row ... fk_clientts_service". This finds the service by name and,
+   if it is missing, registers it - with the id that migration uses when that id is free, otherwise the
+   next free id (never another service's id). One lookup per request. */
+if (!function_exists('hz_prog_service_id')) {
+    function hz_prog_service_id(PDO $pdo, string $like, int $preferId, string $name): int
+    {
+        static $cache = [];
+        if (isset($cache[$like])) return $cache[$like];
+        $find = $pdo->prepare('SELECT id FROM services WHERE service LIKE ? ORDER BY id LIMIT 1');
+        $find->execute([$like]);
+        $id = (int) $find->fetchColumn();
+        if ($id <= 0) {
+            try {
+                $taken = $pdo->prepare('SELECT 1 FROM services WHERE id = ?');
+                $taken->execute([$preferId]);
+                $newId = $taken->fetchColumn() ? (int) $pdo->query('SELECT COALESCE(MAX(id), 0) + 1 FROM services')->fetchColumn() : $preferId;
+                $pdo->prepare('INSERT IGNORE INTO services (id, service) VALUES (?, ?)')->execute([$newId, $name]);
+                error_log('[services] registered "' . $name . '" as service id ' . $newId . ' (it was missing)');
+            } catch (Throwable $e) {
+                error_log('[services] could not register "' . $name . '": ' . $e->getMessage());
+            }
+            $find->execute([$like]);
+            $id = (int) $find->fetchColumn();
+            if ($id <= 0) throw new RuntimeException('The "' . $name . '" service is not registered in the services table and could not be added. Open Settings and register it, then try again.');
+        }
+        return $cache[$like] = $id;
+    }
+}
+
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
@@ -124,7 +157,7 @@ function kpop_hie_sync(PDO $pdo, int $clientId, string $date, string $finalResul
         if ($actId <= 0) { $out['reason'] = 'no HIV test in the lab catalog'; return $out; }
         $posNeg = str_starts_with($finalResult, 'P') ? '1' : (str_starts_with($finalResult, 'N') ? '3' : '2');
         $label = $posNeg === '1' ? 'Positive' : ($posNeg === '3' ? 'Negative' : 'Indeterminate');
-        $svc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%Key Population%' LIMIT 1")->fetchColumn() ?: 25);
+        $svc = hz_prog_service_id($pdo, '%Key Population%', 25, 'Key Population Services');
 
         $ord = $pdo->prepare("SELECT order_id FROM orders WHERE client_id=? AND item=? AND type='laboratoire' AND date=? AND deleted=0 LIMIT 1");
         $ord->execute([$clientId, $actId, $date]);
@@ -923,7 +956,7 @@ try {
             // Registration re-visited the file - keep its address columns populated
             prep_backfill_address($pdo, $mpidPre, $body);
             prep_set_disability($pdo, $mpidPre, $body['disability'] ?? null);
-            $svc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%Key Population%' LIMIT 1")->fetchColumn() ?: 25);
+            $svc = hz_prog_service_id($pdo, '%Key Population%', 25, 'Key Population Services');
             $dup = $pdo->prepare("SELECT mouvement_id, token FROM clientts WHERE client_id = ? AND date = CURDATE() AND discharge = 0 AND service_id = ? LIMIT 1");
             $dup->execute([$mpidPre, $svc]);
             $have = $dup->fetch();
@@ -1013,7 +1046,7 @@ try {
                     'sector' => $body['adminSectorId'] ?? $body['sector'] ?? '', 'district' => $body['adminDistrictId'] ?? $body['district'] ?? '',
                 ]);
             }
-            $svc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%Key Population%' LIMIT 1")->fetchColumn() ?: 25);
+            $svc = hz_prog_service_id($pdo, '%Key Population%', 25, 'Key Population Services');
             $dup = $pdo->prepare("SELECT mouvement_id FROM clientts WHERE client_id = ? AND date = CURDATE() AND discharge = 0 AND service_id = ? LIMIT 1");
             $dup->execute([$mpid, $svc]);
             if ($dup->fetchColumn()) {
@@ -1137,7 +1170,7 @@ try {
             $mpid = (int) ($hp['medisoft_patient_id'] ?? 0);
             if ($mpid <= 0 && preg_match('/^MS-(\d+)$/', $clientKey, $m)) { $mpid = (int) $m[1]; }
             if ($mpid > 0) {
-                $svc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%Key Population%' LIMIT 1")->fetchColumn() ?: 25);
+                $svc = hz_prog_service_id($pdo, '%Key Population%', 25, 'Key Population Services');
                 $pdo->prepare("UPDATE clientts SET discharge = 1, token_end = NOW() WHERE client_id = ? AND service_id = ? AND discharge = 0")
                     ->execute([$mpid, $svc]);
             }
@@ -1232,7 +1265,7 @@ try {
         $rows = [];
         // Walk-in / reception tickets for the selected day - PrEP service only
         try {
-            $svcId = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%Key Population%' LIMIT 1")->fetchColumn() ?: 25);
+            $svcId = hz_prog_service_id($pdo, '%Key Population%', 25, 'Key Population Services');
             $stmt = $pdo->prepare("SELECT t.mouvement_id AS ticket_id, t.client_id, t.token, t.service_id,
                     s.service, t.discharge, t.token_start,
                     COALESCE(NULLIF(c.beneficiary,''), NULLIF(pa.beneficiary,''), NULLIF(TRIM(CONCAT_WS(' ', pa.family_name, pa.given_name)), ''), p.full_name) AS client_name,
@@ -1461,7 +1494,7 @@ try {
                     VALUES (?,?,?,?,?, NOW(), NOW(), ?, 0, 0, 0, NOW())")->execute([$mpid, $toSvc, $tok, $visit, $date, $uid]);
             }
             $fromSvc = (int) ($body['fromServiceId'] ?? 0);
-            if ($fromSvc <= 0) { $fromSvc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%Key Population%' LIMIT 1")->fetchColumn() ?: 0); }
+            if ($fromSvc <= 0) { $fromSvc = hz_prog_service_id($pdo, '%Key Population%', 25, 'Key Population Services'); }
             $pdo->prepare('INSERT INTO internal_transfers (client_id, from_service_id, to_service_id, transfer_date, transfer_reason, transferred_by) VALUES (?,?,?,?,?,?)')
                 ->execute([(string) $mpid, ($fromSvc ?: null), $toSvc, $date, $reason, $uid]);
             $svcName = (string) ($pdo->query('SELECT service FROM services WHERE id = ' . $toSvc . ' LIMIT 1')->fetchColumn() ?: ('#' . $toSvc));
@@ -1500,7 +1533,7 @@ try {
                     trim((string) ($body['phone'] ?? '')) ?: trim((string) ($prow['tel'] ?? '')),
                     $upid ?: null, $mpid]);
         } catch (Throwable $e) { error_log('[prep] worklist/add registry: ' . $e->getMessage()); }
-        $svc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%Key Population%' LIMIT 1")->fetchColumn() ?: 25);
+        $svc = hz_prog_service_id($pdo, '%Key Population%', 25, 'Key Population Services');
         $dup = $pdo->prepare("SELECT mouvement_id, token FROM clientts WHERE client_id = ? AND date = CURDATE() AND discharge = 0 AND service_id = ? LIMIT 1");
         $dup->execute([$mpid, $svc]);
         $have = $dup->fetch();
@@ -1576,7 +1609,7 @@ try {
             'comment' => ($c !== '' && strcasecmp($c, $label) !== 0 && $c !== $v) ? $c : ''];
     };
     $prep_service_id = function (PDO $pdo): int {
-        return (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%Key Population%' LIMIT 1")->fetchColumn() ?: 25);
+        return hz_prog_service_id($pdo, '%Key Population%', 25, 'Key Population Services');
     };
     // Resolve (or create) the Medisoft patients.patient_id from client identifiers -
     // same chain as register-client: NIDA → patient id → name match → create.
