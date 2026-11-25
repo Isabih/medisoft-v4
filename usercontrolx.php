@@ -5,6 +5,19 @@ session_start();
 
 require_once __DIR__ . '/link2.php';
 
+// 25 Nov 2026: link2.php does not run the database auto migration (link.php does), so this screen runs it itself:
+// any pending db/migrations/*.sql - e.g. 2026_11_25_users_columns.sql (every users column this screen needs) - is applied
+// once, silently, before the users are listed. Cheap when nothing is pending (one small state-file read).
+if (!defined('MEDISOFT_NO_AUTO_MIGRATE') && is_file(__DIR__ . '/db/auto_migrate.php')) {
+    try {
+        require_once __DIR__ . '/db/auto_migrate.php';
+        $ucDb = (new Database())->connect();
+        if ($ucDb instanceof PDO) medisoft_auto_migrate($ucDb);
+    } catch (Throwable $e) {
+        error_log('[usercontrolx auto migrate] ' . $e->getMessage());
+    }
+}
+
 if (empty($_SESSION['name'])) {
     header('Location: login.php');
     exit;
