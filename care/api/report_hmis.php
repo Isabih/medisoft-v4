@@ -16,6 +16,37 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) || !preg_match('/^\d{4}-\d{2}-\d
     exit;
 }
 
+/* 28 Nov 2026 - form mode (care/hmis-pcime.php, ?form=1): the HMIS paper form with the same criteria as the OPD
+   form (care/hmis-form.php). Without form=1 the output is unchanged (HMIS tab of reports.php).
+     scope   all (default in form mode) = under-5 visits of every consultation service (ANC, FP, maternity,
+             reception left out); svc = the PCIME queue only
+     rows    a visit counts when the PCIME assessment ticked the item OR a diagnosis of the row's group was
+             recorded that day (diag_client, not deleted) - many children have diagnoses but no tick
+     cells   a cell the PCIME page has no field for, but the paper form has (white), is counted from diagnoses
+     referred  outcome 406 (PCIME), outcome R (evaluations_old 23) or a referral (RHIE type 2) that day */
+$FORM  = (($_GET['form'] ?? '') === '1');
+$SCOPE = $FORM ? ((($_GET['scope'] ?? 'all') === 'svc') ? 'svc' : 'all') : 'svc';
+$DX = [   // diags.id per row, form mode only
+    'C'   => [16, 443, 343, 342, 341, 344, 346, 345, 425, 438, 337, 338, 339, 390],
+    'D'   => [394, 12, 381, 226, 54, 80, 540, 69, 362, 40, 130, 274],
+    'E'   => [101, 416, 506, 580, 21, 183, 582],
+    'F'   => [278, 427, 122, 412, 64, 360, 447, 191, 271, 263, 11, 157],
+    'H1'  => [41, 335, 607],
+    'H2'  => [394],
+    'H3'  => [12, 381, 226, 54, 540, 69, 362, 274, 80],
+    'H4'  => [582],
+    'H6'  => [390],
+    'H7'  => [336],
+    'H8'  => [10, 220, 232],
+    'H9'  => [347, 556, 212, 638, 4, 6],
+    'H10' => [218],
+    'H11' => [142, 143, 17, 213, 530, 144, 324],
+    'H12' => [384, 551, 103, 85],
+    'H13' => [369],
+];
+$DX['I1'] = array_merge($DX['H1'], $DX['H2']);   // pneumonia / severe infection ...
+$DX['I2'] = $DX['E'];                              // ... diarrhoea, with the medicine checked below
+
 $COLS = ['y', 'r', 'w'];   // <7 days, 7 days to <2 months, 2 to 59 months
 
 function hz_col($days)
@@ -84,7 +115,7 @@ try {
         SELECT c.client_id, DATE(c.`date`) AS d, MAX(DATEDIFF(DATE(c.`date`), $dob)) AS age_days
         FROM clientts c
         INNER JOIN patients p ON p.patient_id = c.client_id
-        WHERE c.service_id = 7
+        WHERE " . ($SCOPE === 'svc' ? "c.service_id = 7" : "c.service_id NOT IN (SELECT s.id FROM services s WHERE UPPER(s.service) REGEXP '^(CPN|ANC|PF|RECEPTION)\$|ANTENAT|FAMILY PLANNING|MATERN|LABORATOR|PHARMAC|VACCIN')") . "
           AND DATE(c.`date`) BETWEEN :f AND :t
           AND (c.deleted IS NULL OR c.deleted = 0)
         GROUP BY c.client_id, DATE(c.`date`)
@@ -153,6 +184,36 @@ try {
         }
     }
 
+    /* form mode: diagnoses of the visit day, and referral from the other records */
+    $dxOf = []; $refOf = [];
+    if ($FORM && $ids) {
+        $allDx = [];
+        foreach ($DX as $l) foreach ($l as $i) $allDx[$i] = 1;
+        $allDx = array_keys($allDx);
+        $din = implode(',', array_fill(0, count($allDx), '?'));
+        $q = $dbh->prepare("SELECT client_id, DATE(`date`) AS d, diag_id FROM diag_client
+                            WHERE client_id IN ($in) AND diag_id IN ($din) AND DATE(`date`) BETWEEN ? AND ?
+                              AND (deleted IS NULL OR deleted = 0)");
+        $q->execute(array_merge($ids, $allDx, [$from, $to]));
+        while ($r = $q->fetch(PDO::FETCH_ASSOC)) $dxOf[$r['client_id'] . '|' . $r['d']][(int) $r['diag_id']] = 1;
+        try {
+            $q = $dbh->prepare("SELECT client_id, DATE(`date`) AS d FROM evaluations_old
+                                WHERE client_id IN ($in) AND indicator_id = 23 AND DATE(`date`) BETWEEN ? AND ?");
+            $q->execute($args);
+            while ($r = $q->fetch(PDO::FETCH_ASSOC)) $refOf[$r['client_id'] . '|' . $r['d']] = 1;
+            $q = $dbh->prepare("SELECT client_id, DATE(referral_date) AS d FROM referral
+                                WHERE client_id IN ($in) AND deleted = 0 AND COALESCE(rhie_transfer_type, 2) = 2
+                                  AND DATE(referral_date) BETWEEN ? AND ?");
+            $q->execute($args);
+            while ($r = $q->fetch(PDO::FETCH_ASSOC)) $refOf[$r['client_id'] . '|' . $r['d']] = 1;
+        } catch (Throwable $e) { /* no transfer module */ }
+    }
+    $hasDx = function ($key, $rowKey) use ($dxOf, $DX) {
+        if (!isset($DX[$rowKey], $dxOf[$key])) return false;
+        foreach ($DX[$rowKey] as $i) if (isset($dxOf[$key][$i])) return true;
+        return false;
+    };
+
     $medMatch = function ($key, $kind) use ($meds) {
         $list = $meds[$key] ?? [];
         if (!$list) return false;
@@ -178,6 +239,7 @@ try {
         if (!empty($row['head'])) { $out[] = $row; continue; }
         foreach ($COLS as $c) {
             $d = $row['def'][$c];
+            if ($d === null && $FORM) $d = $row['k'] === 'I1' ? ['and_med' => 'amoxi'] : ($row['k'] === 'I2' ? ['and_med' => 'orszinc'] : []);   // white on the paper form: counted from diagnoses
             if ($d === null)  { $cells[$c] = null; continue; }
             if ($d === 'na')  { $cells[$c] = 'na'; continue; }
             $n = 0;
@@ -188,9 +250,14 @@ try {
                     || (isset($d['er']) && $anyOf($er, $key, $d['er']))
                     || (isset($d['ey']) && $anyOf($ey, $key, $d['ey']))
                     || (isset($d['temp']) && isset($temp[$key]))
-                    || (isset($d['dx']) && isset($dx[$d['dx']][$key]));
+                    || (isset($d['dx']) && isset($dx[$d['dx']][$key]))
+                    || ($FORM && $hasDx($key, $row['k']));
+                if ($FORM && !$hit && $row['k'] === 'I3') $hit = true;   // any child referred and treated
                 if (!$hit) continue;
-                if (isset($d['and_ev']) && !$anyOf($ev, $key, $d['and_ev'])) continue;
+                if (isset($d['and_ev'])) {
+                    $referred = $anyOf($ev, $key, $d['and_ev']) || ($FORM && isset($refOf[$key]));
+                    if (!$referred) continue;
+                } elseif ($FORM && in_array($row['k'], ['G', 'I3'], true) && !isset($refOf[$key]) && !$anyOf($ev, $key, [406])) continue;
                 if (isset($d['and_med']) && !$medMatch($key, $d['and_med'])) continue;
                 $n++;
             }
@@ -205,10 +272,10 @@ try {
     foreach ($visits as $col) $byCol[$col]++;
 
     echo json_encode([
-        'status' => 'success', 'date_from' => $from, 'date_to' => $to,
+        'status' => 'success', 'date_from' => $from, 'date_to' => $to, 'form' => $FORM, 'scope' => $SCOPE,
         'visits' => $byCol, 'visits_no_age' => $noAge, 'rows' => $out,
     ], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     http_response_code(500);
-    echo json_encode(['status' => 'error', 'message' => 'Report failed']);
+    echo json_encode(['status' => 'error', 'message' => 'Report failed', 'detail' => (($_GET['debug'] ?? '') === '1') ? $e->getMessage() : null]);
 }
