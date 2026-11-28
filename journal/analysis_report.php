@@ -41,6 +41,13 @@ $v = '20260926a';
   .status-tab .pill-count { background: var(--gray-bg); padding: 0 6px; border-radius: 8px; font-size: 10.5px; font-weight: 600; }
   .status-tab.active .pill-count { background: var(--primary); color: #fff; }
   table.inc td .sub { display: block; font-size: 11px; color: var(--muted); }
+  /* 28 Nov 2026: unpaid debt of the patient, on one line (same message as the billing page) */
+  .debt-line { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 9px; border-left: 4px solid var(--danger, #dc2626);
+    border-radius: 5px; background: var(--danger-bg, #fde8e8); color: var(--danger, #dc2626); font-size: 13px; white-space: nowrap; }
+  .debt-line .sep { opacity: .6; }
+  .debt-sum { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 9px 12px; border-left: 5px solid var(--danger, #dc2626);
+    border-radius: 6px; background: var(--danger-bg, #fde8e8); color: var(--danger, #dc2626); font-size: 14px; }
+  .debt-sum a { color: inherit; font-weight: 600; text-decoration: underline; }
   table.inc td.items { max-width: 380px; min-width: 220px; }
   .it-list { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
   .it-more { border: 0; background: none; color: var(--primary); font-size: 11px; padding: 0; cursor: pointer; }
@@ -87,6 +94,7 @@ $v = '20260926a';
 </div>
 
 <div id="alerts"></div>
+<div id="debtSum" class="debt-sum" hidden></div>
 
 <div class="strip">
   <div class="st loss" id="s-loss" title="Sum of what patients still have to pay (TM + items not covered by insurance)"><div class="lbl">Manquant (loss)</div><div class="val">–</div></div>
@@ -201,14 +209,19 @@ $v = '20260926a';
     var my = ++seq; setAlert('');
     ['s-loss', 's-owing', 's-cov', 's-users'].forEach(function (k) { stat(k, '…', 'loading'); });
     $('body').innerHTML = '<tr><td colspan="7"><div class="skel"></div><div class="skel"></div><div class="skel"></div></td></tr>';
-    $('foot').innerHTML = ''; $('meta').textContent = '';
+    $('foot').innerHTML = ''; $('meta').textContent = ''; $('debtSum').hidden = true;
     getJSON({ d: date }).then(function (res) {
       if (my !== seq) return;
       if (!res || !res.ok || !res.data) throw new Error((res && res.message) || 'Report unavailable');
       rows = (res.data.patients || []).map(function (p) {
         var x = parseLines(p), due = +p.total_to_pay || 0;
-        return { client: String(p.patient_id || ''), name: String(p.beneficiary || ''), insurance: String(p.insurance || ''), cat: p.categorie, date: String(p.date || date), due: due, items: x.items, users: x.users, msg: x.msg, owing: due > 0 };
+        return { client: String(p.patient_id || ''), name: String(p.beneficiary || ''), insurance: String(p.insurance || ''), cat: p.categorie, date: String(p.date || date), due: due, items: x.items, users: x.users, msg: x.msg, owing: due > 0,
+                 debt: +p.debt || 0, debts: Array.isArray(p.debts) ? p.debts : [] };
       });
+      var withDebt = rows.filter(function (r) { return r.debt > 0; });
+      var debtTotal = withDebt.reduce(function (s, r) { return s + r.debt; }, 0);
+      $('debtSum').hidden = !withDebt.length;
+      $('debtSum').innerHTML = withDebt.length ? '&#9888; <b>' + withDebt.length + (withDebt.length > 1 ? ' patients' : ' patient') + ' in this list ' + (withDebt.length > 1 ? 'have' : 'has') + ' a debt not paid: ' + money(debtTotal) + ' Frw</b> <span class="sep">&middot;</span> <a href="debts.php" target="_blank" rel="noopener">Open the Debts list</a>' : '';
       var loss = rows.reduce(function (s, r) { return s + (r.owing ? r.due : 0); }, 0);
       var owing = rows.filter(function (r) { return r.owing; }).length, covered = rows.length - owing;
       var users = {}; rows.forEach(function (r) { r.users.forEach(function (u) { users[u] = (users[u] || 0) + (r.owing ? r.due : 0); }); });
@@ -239,6 +252,12 @@ $v = '20260926a';
     var i = text.toLowerCase().indexOf(q); if (i < 0) return t;
     return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
   }
+  /* one line: total still owed, then each debt with its date */
+  function debtLine(r) {
+    if (!(r.debt > 0)) return '';
+    return '<span class="debt-line" title="' + esc(r.debts.map(function (d) { return human(d.date) + ': total ' + money(d.total) + ', paid ' + money(d.paid) + ', remaining ' + money(d.reste) + ' Frw'; }).join('\n')) + '">&#9888; <b>Debt not paid: ' + money(r.debt) + ' Frw</b>' +
+      r.debts.map(function (d) { return '<span class="sep">&middot;</span>' + esc(human(d.date)) + ': <b>' + money(d.reste) + '</b> due'; }).join('') + '</span>';
+  }
   function render() {
     var q = $('find').value.trim().toLowerCase(), body = $('body');
     if (!rows.length) { body.innerHTML = '<tr><td colspan="7"><div class="state">' + ic('check') + 'Nothing unpaid on ' + esc(human(date)) + '</div></td></tr>'; $('foot').innerHTML = ''; pager.slice(0); return; }
@@ -253,7 +272,7 @@ $v = '20260926a';
         : '<div class="it-list">' + r.items.slice(0, 2).map(esc).join('<br>') + (r.items.length > 2 ? '<span class="it-rest" hidden><br>' + r.items.slice(2).map(esc).join('<br>') + '</span>' : '') + '</div>' +
           (r.items.length > 2 ? '<button class="it-more" type="button" data-more="' + (r.items.length - 2) + '">+ ' + (r.items.length - 2) + ' more</button>' : '');
       return '<tr><td class="idx">' + (pg.offset + k + 1) + '</td>' +
-        '<td>' + hl(r.name || '—', q) + '<span class="sub">Code ' + hl(r.client, q) + '</span></td>' +
+        '<td>' + hl(r.name || '—', q) + '<span class="sub">Code ' + hl(r.client, q) + '</span>' + debtLine(r) + '</td>' +
         '<td>' + insBadge(r.insurance) + (r.cat ? '<span class="sub">cat. ' + esc(r.cat) + '</span>' : '') + '</td>' +
         '<td class="items">' + it + '</td>' +
         '<td class="who">' + (r.users.length ? r.users.map(function (u) { return '<span>' + hl(u, q) + '</span>'; }).join('') : '<span class="muted">—</span>') + '</td>' +
