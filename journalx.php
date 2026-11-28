@@ -52,6 +52,7 @@ $reports = [
     'analysis' => ['Audit',           'Analysis',         'activity',  'journal/analysis_report.php',    'Items not yet paid on a day — the manquant (loss)'],
     'deleted'  => ['Audit',           'Deleted items',    'trash',     'journal/deleted_report.php',     'Invoice lines removed, with who and when'],
     'received' => ['Audit',           'Received clients', 'users',     'journal/receiveduser_report.php','Clients received per user'],
+    'hmisfin'  => ['Audit',           'HMIS Finances',    'file',      'journal/hmis_finance.php',       'HMIS form XXIV. Finances, from the billed lines of the period'],
 ];
 $v = '20261011a';
 ?>
