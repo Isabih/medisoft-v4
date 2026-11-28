@@ -104,6 +104,15 @@
     return fam[key] || key;
   };
 
+  /* "Injectables - DMPA-SC (Sayana Press)": the product the HMIS form splits by (injectables, implants, condoms) */
+  const PRODUCTS = { inj: { depo: 'Depo-Provera', dmpasc: 'DMPA-SC (Sayana Press)', nor: 'Noristerat' },
+                     imp: { implanon: 'Implanon NXT', jadelle: 'Jadelle' }, bar: { male: 'Male condoms', female: 'Female condoms' } };
+  function withProduct(label, key, product, productLabel) {
+    if (!label) return label;
+    const p = productLabel || ((PRODUCTS[key] || {})[product] || '');
+    return p && label.indexOf(p) < 0 ? label + ' - ' + p : label;
+  }
+
   /* Eligible methods recomputed from the Y/N answers (saved consultations
      that predate the eligible-methods text, or a nurse who cleared it). */
   function eligibleFromAnswers(elig) {
@@ -165,7 +174,8 @@
       elig: extra.elig || {},
       exams: extra.exams || [],
       conclusion: {
-        chosen: methodFull(chosenKey), offered: methodFull(offeredKey),
+        chosen: extra.chosenLabel || withProduct(methodFull(chosenKey), chosenKey, v('method-product'), extra.productLabel),
+        offered: extra.offeredLabel || withProduct(methodFull(offeredKey), offeredKey, offeredKey && offeredKey === chosenKey ? v('method-product') : '', offeredKey && offeredKey === chosenKey ? extra.productLabel : ''),
         eligible: eligText ? eligText.split('|').map(s => s.trim()).filter(Boolean) : ((extra.eligibleList && extra.eligibleList.length) ? extra.eligibleList : eligibleFromAnswers(extra.elig || {})),
         prescriptionDate: v('method-init-date') || extra.methodInitDate || '',
         firstAppt: v('first-appt-date') || extra.firstApptDate || '',
@@ -179,13 +189,23 @@
 
   /* From the consultation page that is open */
   function modelFromPage(ctx) {
+    /* 28 Nov 2026: what is already saved for this visit (ctx.consultation, from paperform.php) fills every
+       field and answer the open page does not hold - a value on the page always wins. */
+    const saved = (ctx && ctx.consultation) || null;
+    const sf = (saved && saved.fields) || {};
+    const fromSaved = id => (sf[id] === true ? 'Yes' : (sf[id] === false || sf[id] == null ? '' : sf[id]));
     const get = id => {
-      const el = $(id); if (!el) return '';
-      if (el.type === 'checkbox') return el.checked ? 'Yes' : '';
-      return el.value;
+      const el = $(id);
+      let v = '';
+      if (el) v = el.type === 'checkbox' ? (el.checked ? 'Yes' : '') : el.value;
+      if (v === '' || v == null || v === '-' || v === '-- Select --') v = fromSaved(id);
+      return v;
     };
-    const elig = {};
-    const ans = (typeof getEligAnswers === 'function') ? getEligAnswers() : {};
+    const elig = Object.assign({}, (saved && saved.eligibility) || {});
+    /* a completed consultation prints the Y/N answers it was completed with; otherwise the page's answers win */
+    const completed = !!(saved && saved.status === 'completed');
+    const useSavedElig = completed && Object.keys(saved.eligibility || {}).length > 0;
+    const ans = (!useSavedElig && typeof getEligAnswers === 'function') ? getEligAnswers() : {};
     Object.keys(ans).forEach(k => { if (ans[k] && ans[k].val) elig[k] = ans[k].val; });
 
     const exams = [];
@@ -195,6 +215,10 @@
     });
     if (window.FP_LABS && typeof FP_LABS.snapshotRows === 'function') {
       FP_LABS.snapshotRows().forEach(r => exams.push({ date: get('consult-date'), exam: r[0], result: r[1] === 'pending' ? '' : r[1] }));
+    }
+    if (saved && saved.rows) {
+      (saved.rows.exam_result || []).forEach(r => { if ((r[2] || r[3]) && !exams.some(e => e.exam === r[2])) exams.push({ date: r[1] || '', exam: r[2] || '', result: r[3] || '' }); });
+      (saved.rows.lab || []).forEach(r => { if (!exams.some(e => e.exam === r[0])) exams.push({ date: saved.date, exam: r[0], result: r[1] === 'pending' ? '' : r[1] }); });
     }
     (ctx && ctx.labs || []).forEach(l => { if (!exams.some(e => e.exam === l.exam)) exams.push(l); });
 
@@ -214,7 +238,12 @@
       age: (/(\d+)\s*yrs/.exec(sexAge) || [])[1] || '',
       phone: $('consult-client-phone')?.textContent || '',
       eligibleList: ((typeof CONSULT_VERDICTS !== 'undefined' && CONSULT_VERDICTS) || []).filter(x => x.eligible).map(x => x.full + (x.caution ? ' (caution)' : '')),
-      provider: (window.FP_SESSION_USER && { name: FP_SESSION_USER.name || '', qualification: FP_SESSION_USER.post || '' }) || null
+      provider: (window.FP_SESSION_USER && { name: FP_SESSION_USER.name || '', qualification: FP_SESSION_USER.post || '' }) || null,
+      consultDate: (saved && saved.date) || '', chosenMethod: (saved && saved.chosenMethod) || '', methodOffered: (saved && saved.methodOffered) || '',
+      /* a completed consultation prints the method it was completed with (same rule as the Y/N answers) */
+      chosenLabel: (completed && saved.chosenLabel) || '', offeredLabel: (completed && saved.offeredLabel) || '',
+      productLabel: ($('method-product') && $('method-product').value && $('method-product').selectedOptions[0]) ? $('method-product').selectedOptions[0].text : '',
+      methodInitDate: (saved && saved.methodInitDate) || '', firstApptDate: (saved && saved.firstApptDate) || ''
     };
     if (extra.name === 'No client selected') extra.name = '';
     if (extra.upid === '-') extra.upid = '';
@@ -236,6 +265,7 @@
     return buildModel(get, rec, {
       elig: c.eligibility || {}, exams, followups: rec.followups || [],
       consultDate: c.date, chosenMethod: c.chosenMethod, methodOffered: c.methodOffered,
+      chosenLabel: c.chosenLabel || '', offeredLabel: c.offeredLabel || '',
       methodInitDate: c.methodInitDate, firstApptDate: c.firstApptDate
     });
   }
@@ -412,7 +442,8 @@
       const pid = window.FP_CURRENT_PATIENT_ID || null;
       const upid = $('consult-client-upid')?.textContent || '';
       if (pid || (upid && upid !== '-')) {
-        try { ctx = await FP_API._get('paperform.php?' + (pid ? 'patient_id=' + encodeURIComponent(pid) : 'upid=' + encodeURIComponent(upid))); }
+        const vdate = $('consult-date')?.value || '';
+        try { ctx = await FP_API._get('paperform.php?' + (pid ? 'patient_id=' + encodeURIComponent(pid) : 'upid=' + encodeURIComponent(upid)) + (vdate ? '&date=' + encodeURIComponent(vdate) : '')); }
         catch (e) { if (typeof showToast === 'function') showToast('Client details could not be loaded: ' + (e.message || e), 'warning'); }
       }
     }

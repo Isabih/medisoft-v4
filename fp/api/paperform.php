@@ -30,6 +30,15 @@ const FP_FORM_FACILITY = [
 
 $pdo = db();
 function pf_try(callable $fn, mixed $fallback) { try { return $fn(); } catch (Throwable $e) { return $fallback; } }
+/** fp_methods name of a canonical family key (pill, inject, iud ...) */
+function pf_method_name(PDO $pdo, $key): ?string {
+    $key = trim((string)$key);
+    if ($key === '') return null;
+    $s = $pdo->prepare("SELECT name FROM fp_methods WHERE method_key = ? LIMIT 1");
+    $s->execute([$key]);
+    $n = $s->fetchColumn();
+    return $n !== false && trim((string)$n) !== '' ? trim((string)$n) : null;
+}
 
 /* ---- resolve the consultation / patient -------------------------------- */
 $consId = (int)($_GET['id'] ?? 0);
@@ -53,6 +62,23 @@ if ($patientId <= 0 && $upid !== '') {
     }
 }
 if ($patientId <= 0) json_error('id, patient_id or upid required');
+
+/* 28 Nov 2026 - "from the open consultation": the page sends its visit date too. What is already saved for
+   that visit (the consultation record and the eligibility answers autosaved per visit) is returned as well,
+   so the printed form shows it even when the page has not (re)loaded every field - before, only the client
+   block came back and every section the page did not hold printed empty. */
+$visitDate = trim((string)($_GET['date'] ?? ''));
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $visitDate)) $visitDate = '';
+if (!$cons && $patientId > 0) {
+    $cons = pf_try(function () use ($pdo, $patientId, $visitDate) {
+        $sql = "SELECT * FROM fp_consultations WHERE patient_id = ?" . ($visitDate !== '' ? " AND consult_date = ?" : "") .
+               " ORDER BY (status = 'completed') DESC, id DESC LIMIT 1";
+        $s = $pdo->prepare($sql);
+        $s->execute($visitDate !== '' ? [$patientId, $visitDate] : [$patientId]);
+        return $s->fetch() ?: null;
+    }, null);
+    if ($cons) $consId = (int)$cons['id'];
+}
 
 /* ---- client -------------------------------------------------------------- */
 $st = $pdo->prepare(
@@ -145,6 +171,14 @@ if ($cons) {
     $s = $pdo->prepare("SELECT criterion_code, answer FROM fp_consultation_eligibility WHERE consultation_id = ?");
     $s->execute([$consId]);
     foreach ($s as $r) $elig[$r['criterion_code']] = $r['answer'];
+    /* A completed consultation prints the answers it was completed with (fp_consultation_eligibility).
+       Only a consultation not completed yet - or completed without archived answers - falls back to the
+       answers autosaved during the visit (fp_eligibility_working, migration 013). */
+    if (!$elig || ($cons['status'] ?? '') !== 'completed') foreach (pf_try(function () use ($pdo, $cons) {
+        $w = $pdo->prepare("SELECT criterion_code, answer FROM fp_eligibility_working WHERE patient_id = ? AND visit_date = ?");
+        $w->execute([(int)$cons['patient_id'], $cons['consult_date']]);
+        return $w->fetchAll(PDO::FETCH_KEY_PAIR);
+    }, []) as $code => $ans) $elig[$code] = $ans;
     $rows = [];
     $s = $pdo->prepare("SELECT row_type, row_data FROM fp_consultation_rows WHERE consultation_id = ? ORDER BY id");
     $s->execute([$consId]);
@@ -156,6 +190,14 @@ if ($cons) {
         'pathway'        => $cons['pathway'],
         'chosenMethod'   => $cons['chosen_method'],
         'methodOffered'  => $cons['method_offered'],
+        /* 28 Nov 2026: the method as it was decided - the matrix choice (copper / hormonal IUD ...) with its product
+           (DMPA-SC, Jadelle ...) from form_data, else the family name from fp_methods. The offered method carries the
+           product too when it is the same method as the chosen one. */
+        'chosenLabel'    => pf_try(fn() => fp_method_label($fields['chosen-method'] ?? '', $fields['method-product'] ?? '')
+                                ?: pf_method_name($pdo, $cons['chosen_method']), null),
+        'offeredLabel'   => pf_try(fn() => fp_method_label($fields['method-offered'] ?? '',
+                                    (($fields['method-offered'] ?? '') !== '' && ($fields['method-offered'] ?? '') === ($fields['chosen-method'] ?? '')) ? ($fields['method-product'] ?? '') : '')
+                                ?: pf_method_name($pdo, $cons['method_offered']), null),
         'methodInitDate' => $cons['method_init_date'],
         'firstApptDate'  => $cons['first_appt_date'],
         'cautionNote'    => $cons['caution_note'],
@@ -167,8 +209,17 @@ if ($cons) {
     ];
 }
 
+if (!$consultation && $visitDate !== '') {
+    $working = pf_try(function () use ($pdo, $patientId, $visitDate) {
+        $w = $pdo->prepare("SELECT criterion_code, answer FROM fp_eligibility_working WHERE patient_id = ? AND visit_date = ?");
+        $w->execute([$patientId, $visitDate]);
+        return $w->fetchAll(PDO::FETCH_KEY_PAIR);
+    }, []);
+    if ($working) $consultation = ['id' => null, 'date' => $visitDate, 'fields' => [], 'eligibility' => $working, 'rows' => []];
+}
+
 /* ---- lab results of that day (from the host) for section 9 --------------- */
-$labDate = $cons ? $cons['consult_date'] : date('Y-m-d');
+$labDate = $cons ? $cons['consult_date'] : ($visitDate !== '' ? $visitDate : date('Y-m-d'));
 $labs = pf_try(function () use ($pdo, $patientId, $labDate) {
     $s = $pdo->prepare(
         "SELECT o.date, a.act, r.pos_neg_result, r.comment

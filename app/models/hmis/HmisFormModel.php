@@ -7,7 +7,7 @@
    that section at 0 and does not stop the report.
 
    Where each section comes from:
-     II  B/C/D  new-case visits (evaluations* NC = 2) x patients insurance / zone; referral table
+     II  B/C/D  new-case visits (OutpatientCaseVisits, same as section A) x patients insurance / zone; referral table
      V          ipd_admission (admitted_at; deaths = discharge_status 4 "Patient Died")
      VI         sg_procedure (surgical record) + billed acts (orders x acts) matched by name,
                 caesarean and episiotomy from the maternity delivery record
@@ -25,11 +25,16 @@ final class HmisFormModel
     private string $to;     // last day of the month
     private string $next;   // first day of the next month (index-friendly upper bound)
 
-    public function __construct(private PDO $db, string $month)
+    /** $from / $to (YYYY-MM-DD, optional): count a custom date range instead of the whole month */
+    public function __construct(private PDO $db, string $month, ?string $from = null, ?string $to = null)
     {
         if (!preg_match('/^\d{4}-\d{2}$/', $month)) $month = date('Y-m');
         $this->from = $month . '-01';
         $this->to = date('Y-m-t', strtotime($this->from));
+        $isDate = fn($d) => is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false;
+        if ($isDate($from) && $isDate($to)) {
+            [$this->from, $this->to] = $from <= $to ? [$from, $to] : [$to, $from];
+        }
         $this->next = date('Y-m-d', strtotime($this->to . ' +1 day'));
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     }
@@ -89,23 +94,27 @@ final class HmisFormModel
     }
 
     /* ------------------------------------------------- II. outpatients (B, C, D) */
-    /** New-case visits of the month (client|date), the same NC records as section A */
+    /** New-case visits of the month (client|date), exactly the NC visits of section A (OutpatientCaseVisits) */
     private function newCaseVisits(): array
     {
-        $parts = [];
-        $p = [];
-        foreach (['evaluations' => 'pcmid', 'evaluations_yellow' => 'pcmid', 'evaluations_red' => 'pcmid', 'evaluations_old' => 'indicator_id'] as $t => $col) {
-            if (!$this->hasTable($t)) continue;
-            $parts[] = "SELECT client_id, DATE(date) AS d FROM `$t` WHERE `$col` = 2 AND date >= ? AND date < ?";
-            $p[] = $this->from;
-            $p[] = $this->next;
+        require_once __DIR__ . '/OutpatientCaseVisits.php';
+        $ids = [];
+        foreach (OutpatientCaseVisits::forMonth($this->db, substr($this->from, 0, 7))['visits'] as $v)
+            if ($v['type'] === 'nc') $ids[] = $v['client'];
+        if (!$ids) return [];
+        $info = [];
+        foreach (array_chunk(array_values(array_unique($ids)), 800) as $chunk) {
+            $in = implode(',', array_fill(0, count($chunk), '?'));
+            foreach ($this->rows("SELECT p.patient_id, p.department_aff, i.insurance
+                                    FROM patients p
+                                    LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
+                                    LEFT JOIN insurances i ON i.id = ip.insu_id
+                                   WHERE p.patient_id IN ($in)", $chunk) as $r)
+                $info[(int) $r['patient_id']] = $r;
         }
-        if (!$parts) return [];
-        return $this->rows("SELECT v.client_id, v.d, p.department_aff, i.insurance
-                              FROM (" . implode(' UNION ', $parts) . ") v
-                              JOIN patients p ON p.patient_id = v.client_id
-                              LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
-                              LEFT JOIN insurances i ON i.id = ip.insu_id", $p);
+        $out = [];
+        foreach ($ids as $c) $out[] = $info[$c] ?? ['department_aff' => '', 'insurance' => ''];
+        return $out;
     }
 
     public function outpatient(): array
@@ -452,14 +461,16 @@ final class HmisFormModel
         $smear = '/smear|goutte [eé]paisse|thin film|thick film|blood film|frottis/i';
         return [
             'smear'      => [$smear, null],
-            'smear_pf'   => [$smear, '/falcip/i'],
+            'smear_pf'   => [$smear, '/falcip|\bp\.?\s*f\b|\bpf\W*(tropho|gameto|schiz|\+)/i'],
             'smear_pm'   => [$smear, '/malari(ae|a\b)|\bp\.?\s*m\b/i'],
             'smear_pv'   => [$smear, '/vivax/i'],
             'smear_pk'   => [$smear, '/knowles/i'],
+            'smear_po'   => [$smear, '/ovale/i'],
             'rdt'        => ['/(malaria|palu).*(rapid|tdr|rdt)|(rapid|tdr|rdt).*(malaria|palu)|ag malaria/i', null],
             'stool'      => ['/stool|selle|copro|fecal|faecal|kaop/i', null],
             'urine_sug'  => ['/(dipstick|urine|urinary).*(glucose|sugar|sucre)|glycosur/i', null],
             'urine_alb'  => ['/(dipstick|urine|urinary).*(albumin|protein)|proteinur|albuminur/i', null],
+            'blood_preg' => ['/(serum|blood|sang|s[eé]rique|plasma|quantitativ|beta).*(hcg|pregnan|grossesse)|(hcg|pregnan|grossesse).*(serum|blood|sang|s[eé]rique|plasma|quantitativ)/i', null],
             'urine_preg' => ['/pregnan|grossesse|\bhcg\b|\bbhcg/i', null],
             'swab_gram'  => ['/(swab|[eé]couvillon).*(stain|gram|coloration)|gram.*(swab|vagin|ur[eé]thr)/i', null],
             'swab_fresh' => ['/swab|[eé]couvillon|vaginal|ur[eé]thral|cervical/i', null],
@@ -491,11 +502,11 @@ final class HmisFormModel
             'hookworm'   => '/ankylos|hookworm|necator/i',
             'schisto'    => '/schisto|bilharz/i',
             'taenia'     => '/t(a)?enia|solium|saginata/i',
-            'entamoeba'  => '/entamo|histolyt|amib/i',
+            'entamoeba'  => '/entamo|histolyt|amib|\bent\W*hist/i',
             'giardia'    => '/giard|lamblia/i',
             'enterobius' => '/enterob|oxyur/i',
             'strongy'    => '/strongy|anguill/i',
-            'trichomonas'=> '/trichomonas/i',
+            'trichomonas'=> '/trichomonas|\bt\W*int(e)?st/i',
         ];
     }
 
@@ -512,8 +523,14 @@ final class HmisFormModel
             $para = [];
             foreach (array_merge(array_keys(self::stoolParasites()), ['other']) as $k) $para[$k] = ['a0_4' => 0, 'a5_15' => 0, 'a16' => 0];
             $tot = ['u5' => 0, 'o5' => 0, 'all' => 0];
-            $speciesKeys = ['smear_pf', 'smear_pm', 'smear_pv', 'smear_pk'];
-            foreach ($this->rows("SELECT a.act, lr.pos_neg_result res, lr.comment, p.sex, TIMESTAMPDIFF(YEAR, p.age, lr.date) age
+            $speciesKeys = ['smear_pf', 'smear_pm', 'smear_pv', 'smear_pk', 'smear_po'];
+            // samples (one patient, one day) per group of the laboratory form: urine, bacteriology, blood
+            $groupOf = ['urine_sug' => 'urine', 'urine_alb' => 'urine', 'urine_preg' => 'urine',
+                        'swab_fresh' => 'bact', 'swab_gram' => 'bact', 'urine_fresh' => 'bact', 'urine_gram' => 'bact',
+                        'rpr' => 'blood', 'hiv' => 'blood', 'esr' => 'blood', 'fbc' => 'blood', 'alat' => 'blood', 'creat' => 'blood',
+                        'glucose' => 'blood', 'amylase' => 'blood', 'cd4' => 'blood', 'blood_preg' => 'blood', 'crag' => 'blood', 'hbv' => 'blood', 'hcv' => 'blood'];
+            $samples = ['urine' => ['u5' => [], 'o5' => []], 'bact' => ['u5' => [], 'o5' => []], 'blood' => ['u5' => [], 'o5' => []]];
+            foreach ($this->rows("SELECT a.act, lr.client_id, DATE(lr.date) d, lr.pos_neg_result res, lr.comment, p.sex, TIMESTAMPDIFF(YEAR, p.age, lr.date) age
                                     FROM lab_results lr
                                     JOIN acts a ON a.act_id = lr.exam_id
                                     LEFT JOIN patients p ON p.patient_id = lr.client_id
@@ -523,9 +540,20 @@ final class HmisFormModel
                 $comment = (string) $r['comment'];
                 $age = $r['age'] === null ? null : (int) $r['age'];
                 $band = ($age !== null && $age < 5) ? 'u5' : 'o5';
-                $isPos = (int) $r['res'] === 1
-                      || ((int) $r['res'] === 2 && preg_match('/plasmod|falcip|vivax|trophoz|positi/i', $comment) && preg_match($rules['smear'][0] . '', $name));
-                $isNeg = (int) $r['res'] === 3;
+                /* 28 Nov 2026: most smear / stool results are saved as "Other" with the finding in the comment
+                   (PF.TROPHO+, ENT HIST FV, GIARDIA FV, Species None seen ...): read the comment for those */
+                $res = (int) $r['res'];
+                $noneSeen = (bool) preg_match('/none seen|not seen|negati|no parasit|absent|\bnil\b|\bneg\b/i', $comment);
+                $isSmear = (bool) preg_match($rules['smear'][0], $name);
+                $isStool = !$isSmear && (bool) preg_match($rules['stool'][0], $name);
+                $stoolPara = false;
+                if ($isStool && !$noneSeen) foreach (self::stoolParasites() as $pre) if (preg_match($pre, $comment)) { $stoolPara = true; break; }
+                $isPos = $res === 1
+                      || ($res === 2 && !$noneSeen && $isSmear && preg_match('/plasmod|falcip|vivax|ovale|malariae|knowles|tropho|gameto|schizo|\bpf\b|positi/i', $comment))
+                      || ($res === 2 && $stoolPara);
+                $isNeg = !$isPos && ($res === 3
+                      || ($res === 2 && $noneSeen)
+                      || ($res === 2 && $isStool && trim($comment) !== ''));   // stool examined, no parasite found
                 $tot['all']++; $tot[$band]++;
                 $hit = false;
                 foreach ($rules as $k => [$re, $posRe]) {
@@ -533,6 +561,7 @@ final class HmisFormModel
                     if (!preg_match($re, $name)) continue;
                     // a vaginal / urethral swab: the female / male patient tells which line
                     $hit = true;
+                    if (isset($groupOf[$k])) $samples[$groupOf[$k]][$band][$r['client_id'] . '|' . $r['d']] = true;
                     $ex[$k]['all']++; $ex[$k][$band]++;
                     if ($isPos) $ex[$k]['pos']++;
                     if ($isNeg) $ex[$k]['neg']++;
@@ -554,11 +583,14 @@ final class HmisFormModel
                         if ($isNeg) $ex[$kk]['neg']++;
                         if (preg_match('/diplo/i', $comment)) { $d = 'diplo_' . $line; $ex[$d] = $ex[$d] ?? $z(); $ex[$d]['all']++; $ex[$d][$band]++; $ex[$d]['pos']++; }
                     }
+                    if ($k === 'urine_gram' && preg_match('/diplo/i', $comment)) { $ex['diplo_urine'] = $ex['diplo_urine'] ?? $z(); $ex['diplo_urine']['all']++; $ex['diplo_urine'][$band]++; $ex['diplo_urine']['pos']++; }
                     break;   // first matching rule wins (rules are ordered from the most specific)
                 }
                 if (!$hit) { $ex['other']['all']++; $ex['other'][$band]++; if ($isPos) $ex['other']['pos']++; if ($isNeg) $ex['other']['neg']++; }
             }
-            return ['exams' => $ex, 'para' => $para, 'total' => $tot];
+            $groups = [];
+            foreach ($samples as $g => $b) $groups[$g] = ['u5' => count($b['u5']), 'o5' => count($b['o5']), 'all' => count($b['u5']) + count($b['o5'])];
+            return ['exams' => $ex, 'para' => $para, 'total' => $tot, 'groups' => $groups];
         }, $empty);
     }
 
