@@ -179,5 +179,6 @@ $hz_sb_links = [   // the host pages every module links out to (paths are from t
 <?php endforeach; ?>
     </ul>
 
+    <?php /* 29 Nov 2026: online support chat, as in the Reception sidebar */ $hz_sup_api = '../app/api/support/chat.php'; include __DIR__ . '/../../reception/sections/support-chat.php'; ?>
     <div class="hz-sidebar-foot">Medisoft &middot; Dynasoft Ltd.</div>
 </aside>
