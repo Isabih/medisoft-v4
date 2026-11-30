@@ -80,6 +80,7 @@ ms_shell_open([
                         <p>Laboratory results by test<?= $facilityName !== '' ? ' · ' . $h($facilityName) : '' ?></p>
                     </div>
                     <div class="page-actions">
+                        <button class="btn" id="btnExcel" type="button"><span class="h-icon" data-icon="download"></span> Export Excel</button>
                         <button class="btn" id="btnPrint" type="button"><span class="h-icon" data-icon="print"></span> Print / PDF</button>
                     </div>
                 </div>
@@ -159,6 +160,27 @@ foreach ($rows as $row):
 <?php ms_shell_close(); ?>
     <script>
     document.getElementById('btnPrint').addEventListener('click', function () { window.print(); });
+    /* 30 Nov 2026: Export Excel - the report as shown (title, then one line per result with its day), opens in Excel */
+    document.getElementById('btnExcel').addEventListener('click', function () {
+        var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+        var title = document.querySelector('.lab-title h2').textContent.replace(/\s+/g, ' ').trim();
+        var lines = [[title], [<?= json_encode($facilityName, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>], [],
+                     ['No', 'Date', 'Names', 'Client ID', 'D.O.B', 'Age', 'Sex', 'Order Time', 'Results', 'Result Time', 'Lab Tech.', 'Clinician (consultant)']];
+        var day = '';
+        document.querySelectorAll('#labTbl tbody tr').forEach(function (tr) {
+            if (tr.classList.contains('day-row')) { day = tr.textContent.trim(); return; }
+            var td = tr.querySelectorAll('td');
+            if (td.length < 11) return;
+            var c = Array.prototype.map.call(td, function (x) { return x.textContent.trim(); });
+            lines.push([c[0], day].concat(c.slice(1)));
+        });
+        var csv = '\uFEFF' + lines.map(function (l) { return l.map(q).join(','); }).join('\r\n');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = <?= json_encode(preg_replace('/[^A-Za-z0-9]+/', '_', $ex !== '' ? $ex : 'lab') . '_' . $date1 . '_' . $date2 . '.csv', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
     </script>
 </body>
 
