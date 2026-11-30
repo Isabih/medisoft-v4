@@ -290,10 +290,27 @@ function getSeverePneumoniaUnder5($link, $from, $to)
  */
 function td_four($num, $diseaseName, $from, $to, $searchName = '', $diseaseId = 0)
 {
-    global $link;
+    global $link, $dbh;
+
+    /* 30 Nov 2026: cases come from idsr_weekly_counts.php (real diagnoses + positive malaria tests, OPD criteria).
+       The fixed ids passed by weekly.php pointed to other diseases and are no longer used. */
+    static $idsr = null;
+    if ($idsr === null) {
+        require_once __DIR__ . '/idsr_weekly_counts.php';
+        try { $idsr = idsr_counts($dbh, $from, $to); }
+        catch (Throwable $e) { error_log('IDSR weekly: ' . $e->getMessage()); $idsr = []; }
+    }
+    $dxList = '';
+    if (isset($idsr[$diseaseName])) {
+        $data = ['cases' => $idsr[$diseaseName]['cases'], 'deaths' => null];
+        $dxList = implode(', ', array_unique($idsr[$diseaseName]['dx']));
+        $diseaseId = -1; $searchName = '';
+    }
 
     // Determine search method
-    if ($diseaseId > 0) {
+    if ($diseaseId === -1) {
+        // counted above
+    } elseif ($diseaseId > 0) {
         $data = getDiseaseData($link, $from, $to, $diseaseId);
     } elseif (!empty($searchName)) {
         $data = getDiseaseDataByName($link, $from, $to, $searchName);
@@ -303,7 +320,9 @@ function td_four($num, $diseaseName, $from, $to, $searchName = '', $diseaseId = 
     }
 
     // Handle special cases
-    if ($diseaseName === 'Non bloody Diarrhoea under 5yrs') {
+    if ($diseaseId === -1) {
+        // counted above
+    } elseif ($diseaseName === 'Non bloody Diarrhoea under 5yrs') {
         $cases = getDiarrheaUnder5($link, $from, $to);
         $data = ['cases' => $cases, 'deaths' => null];
     } elseif ($diseaseName === 'Severe pneumonia under 5yrs') {
@@ -328,7 +347,7 @@ function td_four($num, $diseaseName, $from, $to, $searchName = '', $diseaseId = 
     };
     echo '<tr>';
     echo '<td style="width: 5%;">' . htmlspecialchars($num) . '</td>';
-    echo '<td style="width: 55%;">' . htmlspecialchars($diseaseName) . '</td>';
+    echo '<td style="width: 55%;"' . ($dxList !== '' ? ' title="Medisoft diagnoses counted: ' . htmlspecialchars($dxList) . '"' : '') . '>' . htmlspecialchars($diseaseName) . '</td>';
     echo $cell($data['cases']);
     echo $cell($data['deaths']);
     echo '</tr>';

@@ -59,7 +59,7 @@ ms_shell_open([
   'title'    => 'Weekly IDSR report',
   'active'   => 'weekly.php',
   'facility' => $facilityName,
-  'css'      => ['assets/css/weekly.css'],
+  'css'      => ['assets/css/weekly.css', 'assets/css/weekly-a4.css?r=4'],   // 30 Nov 2026: A4 sheet
 ]);
 ?>
             <section class="page" id="reportArea">
@@ -141,11 +141,6 @@ ms_shell_open([
                         <div class="print-only print-header">
                             <h1>IDSR Weekly Reporting Form</h1>
                             <div class="meta">Period: <?= htmlspecialchars($rangeText) ?><br>Printed <?= date('j M Y H:i') ?></div>
-                        </div>
-
-                        <div class="alert-box warn no-print" id="dqWarn">
-                            <span class="h-icon" data-icon="alert"></span>
-                            <div><b>Deaths are not recorded in Medisoft</b>Cells marked <em>–</em> have no data source yet. Fill them in by hand from the ward and maternity registers before submitting. The printed form leaves them blank.</div>
                         </div>
 
                         <dl class="report-meta">
