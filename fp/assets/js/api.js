@@ -508,6 +508,7 @@ var FP_API = {
         breastfeeding:   val('breastfeeding') || null,
         chosenMethod:    val('chosen-method'),
         methodOffered:   val('method-offered'),
+        userCategory:    (document.querySelector('input[name="user_category"]:checked') || {}).value || null,
         methodInitDate:  val('method-init-date'),
         firstApptDate:   val('first-appt-date'),
         cautionNote:     val('method-caution-note'),

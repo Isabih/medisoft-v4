@@ -6,7 +6,7 @@
 <title>Medisoft - VMMC Management</title>
 <link href="assets/css/variables.css" rel="stylesheet"/>
 <link href="assets/css/base.css" rel="stylesheet"/>
-<link href="assets/css/layout.css?v=20261115o" rel="stylesheet"/>
+<link href="assets/css/layout.css" rel="stylesheet"/>
 <link href="assets/css/components.css" rel="stylesheet"/>
 <link href="assets/css/pages.css" rel="stylesheet"/>
 <link href="assets/css/modals.css" rel="stylesheet"/>
@@ -51,7 +51,6 @@
   .btn-danger{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
   .toast{position:fixed;bottom:20px;right:20px;background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:700;z-index:99999;box-shadow:0 10px 24px rgba(0,0,0,.25);display:none;}
 </style>
-<link href="../img/icon.jpg" rel="icon" type="image/jpeg"/>
 </head>
 <body>
 <div class="topbar">
@@ -59,14 +58,13 @@
     <img alt="Medisoft - Advanced EMR by Dynasoft" data-fallback="text" src="assets/images/medisoft.jfif" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');"/>
     <div class="logo-fallback hidden">Medisoft <span class="logo-fallback-tagline">ADVANCED EMR</span></div>
   </div>
-  <div class="brand-service">VMMC</div>
-<div class="logo-divider"></div>
+  <div class="logo-divider"></div>
   <div class="crumbs">VMMC Module - <strong id="crumbPage">Dashboard</strong></div>
   <nav class="ms-nav" aria-label="Medisoft">
     <a class="ms-nav-btn" href="../homex.php" title="Medisoft home">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg>
       <span>Home</span></a>
-    <a class="ms-nav-btn" href="../applications1x.php" title="Clinical Services">
+    <a class="ms-nav-btn" href="../applicationsx.php" title="Medisoft applications">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>
       <span>Applications</span></a>
   </nav>
@@ -477,6 +475,12 @@
         </span>
       </div>
       <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="field"><label>Insurance / Assurance <span class="required">*</span></label>
+          <select id="regInsurance" onchange="regInsuranceChange()"><option value="">-- Select Insurance --</option><option>musa</option><option>rssb</option><option>mmi</option><option>prive</option><option>sanlam</option><option>radiant</option><option>eden care</option><option>ubf</option><option>MIS.UR</option><option>prime</option><option>indigent</option><option>ALIGHT/UNHCR</option><option>prisoner</option><option>GBV</option></select></div>
+        <div class="field reg-musa-id" style="display:none;"><label id="regIdentifierLabel">Identifier</label>
+          <input id="regIdentifier" autocomplete="off" placeholder="Head of Household / Card ID" oninput="regInsDebounce()" onblur="regInsAuto()"/></div>
+        <div class="field" id="regMemberWrap" style="display:none;"><label>Select member (household)</label>
+          <select id="regInsMember" onchange="regInsMemberPick()"><option value="">-- Select Member --</option></select></div>
         <div class="field"><label>Identification document <span class="required">*</span></label>
           <div class="chip-select" id="regIdDoc">
             <label class="chip"><input type="radio" name="iddoc" value="national_id" checked onchange="regIdDocChange()"/><span>National ID</span></label>
@@ -486,13 +490,18 @@
         <div class="field"><label id="regNidaLabel">National ID (16 digits) <span class="required">*</span></label>
           <div style="display:flex;gap:6px;"><input id="regNida" inputmode="numeric" maxlength="19" placeholder="1XXXXXXXXXXXXXXX" autocomplete="off" oninput="regNidaTyped()" style="flex:1;"/><button type="button" class="btn btn-secondary" id="regNidaBtn" onclick="regNidaLookup()">NIDA</button></div></div>
         <div class="field"><label>UPID <span class="required">*</span></label><input id="regUpid" readonly placeholder="From NIDA" style="background:#f8fafc;"/><small class="field-hint" id="regUpidState"></small></div>
-        <div class="field"><label>Phone</label><input id="regPhone" inputmode="tel" placeholder="07…"/></div>
-        <div class="field"><label>First name <span class="required">*</span></label><input id="regFirst" autocomplete="off" required/></div>
-        <div class="field"><label>Last name <span class="required">*</span></label><input id="regLast" autocomplete="off" required/></div>
-        <div class="field"><label>Sex <span class="required">*</span></label>
-          <div class="chip-select"><label class="chip" style="flex:1;justify-content:center;"><input type="radio" name="regsex" value="Male"/><span>Male</span></label><label class="chip" style="flex:1;justify-content:center;"><input type="radio" name="regsex" value="Female"/><span>Female</span></label></div></div>
+        <div class="field reg-musa" style="display:none;"><label>CBHI NIDA</label><input id="regCbhiNida" inputmode="numeric" maxlength="16" placeholder="16-digit National ID"/></div>
+        <div class="field"><label>Registration date <span class="required">*</span></label><input type="date" id="regEnrollDate" required/></div>
         <div class="field"><label>Date of birth <span class="required">*</span></label>
-          <div style="display:flex;gap:5px;"><select id="regDobY" onchange="regDobSet()"><option value="">Year of Birth</option></select><select id="regDobM" onchange="regDobSet()"><option value="">Month of Birth</option></select><select id="regDobD" onchange="regDobSet()"><option value="">Day of Birth</option></select></div></div>
+          <div style="display:flex;gap:5px;"><select id="regDobY" onchange="regDobSet()"><option value="">Year</option></select><select id="regDobM" onchange="regDobSet()"><option value="">Month</option></select><select id="regDobD" onchange="regDobSet()"><option value="">Day</option></select></div></div>
+        <div class="field"><label>Family name / Surname <span class="required">*</span></label><input id="regLast" autocomplete="off" required/></div>
+        <div class="field"><label>Given name / Postname <span class="required">*</span></label><input id="regFirst" autocomplete="off" required/></div>
+        <div class="field"><label>Beneficiary</label><input id="regBeneficiary" readonly placeholder="Auto" style="background:#f8fafc;"/></div>
+        <div class="field reg-musa" style="display:none;"><label>Chef of Household</label><input id="regChef" autocomplete="off"/></div>
+        <div class="field reg-musa" style="display:none;"><label>Zone</label>
+          <select id="regZone"><option value="">Select a Zone</option><option value="Z">Zone</option><option value="HZ">Hors Zone</option><option value="HD">Hors District</option></select></div>
+        <div class="field reg-musa" style="display:none;"><label>Disabled / Prisoner</label>
+          <div style="display:flex;gap:14px;padding-top:9px;"><label style="font-weight:600;font-size:12.5px;"><input type="checkbox" id="regDisabilityCb"/> Disability</label><label style="font-weight:600;font-size:12.5px;"><input type="checkbox" id="regPrisonerCb"/> Prisoner</label></div></div>
         <div class="field"><label>Country of residence <span class="required">*</span></label><input id="regCountry" value="Rwanda"/></div>
         <div class="field"><label>Nationality <span class="required">*</span></label><input id="regNationality" value="Rwanda"/></div>
         <div class="field"><label>District <span class="required">*</span></label><select id="regDistrict" onchange="regDistrictChange()"><option value="">Select district</option></select></div>
@@ -500,8 +509,22 @@
         <div class="field"><label>Sector <span class="required">*</span></label><select id="regSector" onchange="regSectorChange()"><option value="">- select district first -</option></select></div>
         <div class="field"><label>Cell <span class="required">*</span></label><select id="regCell" onchange="regCellChange()"><option value="">- select sector first -</option></select></div>
         <div class="field"><label>Village <span class="required">*</span></label><select id="regVillage"><option value="">- select cell first -</option></select></div>
-        <div class="field"><label>Registration date <span class="required">*</span></label><input type="date" id="regEnrollDate" required/></div>
-        <div class="field field-wide"><label>Disability</label>
+        <div class="field"><label>Sex <span class="required">*</span></label>
+          <div class="chip-select"><label class="chip" style="flex:1;justify-content:center;"><input type="radio" name="regsex" value="Male"/><span>Male</span></label><label class="chip" style="flex:1;justify-content:center;"><input type="radio" name="regsex" value="Female"/><span>Female</span></label></div></div>
+        <div class="field"><label>Phone</label><input id="regPhone" inputmode="tel" placeholder="07…"/></div>
+        <div class="field"><label id="regPercentageLabel">Percentage / Category</label><select id="regPercentage"><option value="">-- Select --</option></select></div>
+        <div class="field reg-prisoner" style="display:none;"><label>Station Police</label><select id="regStation"><option value="">- select sector first -</option></select></div>
+        <div class="field"><label>Insurance / Card number</label><input id="regInsNumber" autocomplete="off" placeholder="Member / card number"/></div>
+        <div class="field reg-ins-extra" style="display:none;"><label>Serie</label><input id="regSerie" autocomplete="off"/></div>
+        <div class="field reg-ins-extra" style="display:none;"><label>Scheme / Adherent name</label><input id="regAdherent" autocomplete="off"/></div>
+        <div class="field reg-rssb" style="display:none;"><label>Departement</label><input id="regDepartement" autocomplete="off"/></div>
+        <div class="field"><label>Marital status</label>
+          <select id="regMarital"><option value="">-- Select --</option><option>Single</option><option>Married</option><option>Divorced</option><option>Separated</option><option>Widowed</option></select></div>
+        <div class="field"><label>Father name</label><input id="regFather" autocomplete="off"/></div>
+        <div class="field"><label>Mother name</label><input id="regMother" autocomplete="off"/></div>
+        <div class="field"><label>Guardian name</label><input id="regGuardian" autocomplete="off"/></div>
+        <div class="field"><label>Spouse name</label><input id="regSpouse" autocomplete="off"/></div>
+                <div class="field field-wide"><label>Disability</label>
           <div class="chip-select">
             <label class="chip"><input type="radio" name="regdisability" value="No" checked onchange="regDisabilityChange()"/><span>No</span></label>
             <label class="chip"><input type="radio" name="regdisability" value="Yes" onchange="regDisabilityChange()"/><span>Yes</span></label>
@@ -518,6 +541,7 @@
             <input id="regDisabilityOther" placeholder="Specify other disability / Précisez le handicap…" style="display:none;margin-top:8px;width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit;"/>
           </div>
         </div>
+        <div class="field field-wide"><small id="regInsStatus" class="field-hint"></small></div>
       </div>
       <!-- Hidden: kept for existing-client detection and the registration payload -->
       <div style="display:none;">
@@ -533,6 +557,20 @@
         <button class="btn btn-primary" type="submit">Save patient → Worklist</button>
       </div>
     </form>
+  </div>
+</div>
+<!-- Insurance eligibility result - same cards as Reception / Billing -->
+<div class="modal-overlay" id="insEligModal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10001;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:18px;width:min(94vw,760px);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:16px 22px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-bottom:1px solid #bfdbfe;display:flex;justify-content:space-between;align-items:flex-start;">
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#1d4ed8;font-weight:900;">Insurance eligibility / Éligibilité assurance</div>
+      <h3 id="insEligTitle" style="margin:3px 0 0;font-size:16px;font-weight:900;color:#0f172a;">Eligibility result</h3></div>
+      <button onclick="closeInsEligModal()" style="width:34px;height:34px;border-radius:999px;border:1px solid #bfdbfe;background:#fff;font-size:17px;color:#1d4ed8;cursor:pointer;">×</button>
+    </div>
+    <div id="insEligBody" style="padding:14px 22px 16px;overflow:auto;font-size:13px;color:#334155;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:10px 22px 14px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="closeInsEligModal()">Close / Fermer</button>
+    </div>
   </div>
 </div>
 <!-- HIV positive → transfer to HIV Care enrollment modal -->
@@ -727,8 +765,6 @@
 </div>
 <script src="assets/js/xlsx.full.min.js"></script>
 <script src="assets/js/chart.umd.min.js"></script>
-<script src="assets/js/app.js?v=20261115f"></script>
-<script src="../js/ms-account-popup.js?v=20261115" data-src="../care/myaccount.php"></script>
-<script src="../js/idle-logout.js?v=20261115" data-minutes="15" data-logout="../logout.php?idle=1" data-ping="../idle_ping.php" data-fresh="1"></script>
+<script src="assets/js/app.js?v=20261118a"></script>
 </body>
 </html>

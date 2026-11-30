@@ -26,6 +26,7 @@ import Reports from './pages/Reports.jsx';
 import Registers from './pages/Registers.jsx';
 import ExitCare from './pages/ExitCare.jsx';
 import WorkflowPage from './pages/WorkflowPage.jsx';
+import Worklist from './pages/Worklist.jsx';
 import FamilyPlanning from './pages/FamilyPlanning.jsx';
 import ClientProfile from './pages/ClientProfile.jsx';
 import { workflowDefinitions } from './workflows/medisoftWorkflows.js';
@@ -48,6 +49,14 @@ function AppShell() {
   const toastTimer = useRef(null);
   const { pageTitle, uiLanguage } = useI18n();
 
+  // Read injected user data from PHP session immediately on load
+  const injectedUser = useMemo(() => {
+    if (typeof window !== 'undefined' && window.__MEDISOFT_USER) {
+      return window.__MEDISOFT_USER;
+    }
+    return null;
+  }, []);
+
   function showToast(message, ms = 4000) {
     setToast(message);
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -68,7 +77,26 @@ function AppShell() {
   async function refresh() {
     try {
       setError('');
+      
+      // Try to get user from session API endpoint
+      let sessionUser = null;
+      try {
+        const sessionResponse = await axiosClient.get('auth/session-user');
+        if (sessionResponse.data.ok && sessionResponse.data.data) {
+          sessionUser = sessionResponse.data.data;
+        }
+      } catch (sessionErr) {
+        // Session API failed, will fall back to other methods
+      }
+
+      // Check for injected user data from PHP session (like OPD service=1)
+      const injectedUser = window.__MEDISOFT_USER || null;
+
       const startupData = await axiosClient.get('', apiRoute('bootstrap'));
+
+      // Use session user first, then injected user, then API user
+      const finalUser = sessionUser || injectedUser || startupData.user || {};
+
       setClients(startupData.clients || []);
       setSummary({
         ...(startupData.summary || {}),
@@ -76,7 +104,7 @@ function AppShell() {
         dataQuality: startupData.dataQuality || {},
         waitingQueue: startupData.waitingQueue || [],
         servedReport: startupData.servedReport || [],
-        user: startupData.user || {}
+        user: finalUser
       });
       setRefreshSignal((s) => s + 1);
       setIsAuthenticated(true);
@@ -158,7 +186,7 @@ function AppShell() {
     setIsAuthenticated(false);
     setSummary({});
     // Redirect to Medisoft login page (absolute path)
-    window.location.replace('/hie/medisoft/login.php');
+    window.location.replace('/medisoft/login.php');
   }
 
   if (isInitializing) {
@@ -172,7 +200,7 @@ function AppShell() {
   }
 
   if (!isAuthenticated) {
-    window.location.href = '/hie/medisoft/login.php';
+    window.location.href = '/medisoft/login.php';
     return null;
   }
 
@@ -183,9 +211,10 @@ function AppShell() {
       {isMobileMenuOpen && <div className="sidebar-overlay" onClick={() => setIsMobileMenuOpen(false)} />}
       <Sidebar activePage={activePage} onNavigate={navigate} userRole={summary.user?.role} onLogout={handleLogout} isMobileMenuOpen={isMobileMenuOpen} clients={clients} />
       <main>
-        <Navbar title={title} onNewClient={() => navigate('register')} onLogout={handleLogout} onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)} />
+        <Navbar title={title} onNewClient={() => navigate('register')} onLogout={handleLogout} onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)} user={summary.user} />
         {error && <div className="alert">{error}</div>}
         {activePage === 'dashboard' && <Dashboard summary={summary} clients={clients} onNavigate={navigate} />}
+        {activePage === 'worklist' && <Worklist {...commonProps} />}
         {activePage === 'clients' && <Clients clients={clients} onNavigate={navigate} onSaved={refresh} initialFilter={selectedNavFilter} />}
         {activePage === 'client-profile' && <ClientProfile clientId={selectedClientId} onNavigate={navigate} />}
         {workflowDefinition && activePage !== 'hiv-cbs' && activePage !== 'family-planning' && <WorkflowPage definition={workflowDefinition} prefillClientId={selectedClientId} {...commonProps} />}
@@ -210,13 +239,7 @@ function AppShell() {
         {activePage === 'exit' && <ExitCare {...commonProps} prefillClientId={selectedClientId} />}
         {activePage === 'reports' && <Reports />}
         {activePage === 'registers' && <Registers {...commonProps} />}
-        {activePage === 'system-admin' && (
-          summary.user?.role && (
-            summary.user.role.toLowerCase() === 'admin' || 
-            summary.user.role.toLowerCase() === 'system admin' ||
-            summary.user.role.toLowerCase() === 'systemadmin'
-          ) ? <SystemAdmin /> : <Dashboard summary={summary} clients={clients} onNavigate={navigate} />
-        )}
+        {activePage === 'system-admin' && <SystemAdmin />}
       </main>
     </div>
   );

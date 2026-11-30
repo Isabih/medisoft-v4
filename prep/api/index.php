@@ -4,39 +4,6 @@
 // data stays interoperable with the hivcare module; this file has no hivcare dependency.
 require_once __DIR__ . '/../includes/db.php';
 
-/* 25 Nov 2026: the module's queue service must exist in `services` before a visit is written
-   (clientts.service_id has a foreign key to services.id). A centre where the HIV-prevention services
-   migration (db/migrations/2026_11_15_services_hiv_prevention.sql) never ran had no such row, so the
-   lookup fell back to a hard-coded id that did not exist and every check-in failed with
-   "1452 Cannot add or update a child row ... fk_clientts_service". This finds the service by name and,
-   if it is missing, registers it - with the id that migration uses when that id is free, otherwise the
-   next free id (never another service's id). One lookup per request. */
-if (!function_exists('hz_prog_service_id')) {
-    function hz_prog_service_id(PDO $pdo, string $like, int $preferId, string $name): int
-    {
-        static $cache = [];
-        if (isset($cache[$like])) return $cache[$like];
-        $find = $pdo->prepare('SELECT id FROM services WHERE service LIKE ? ORDER BY id LIMIT 1');
-        $find->execute([$like]);
-        $id = (int) $find->fetchColumn();
-        if ($id <= 0) {
-            try {
-                $taken = $pdo->prepare('SELECT 1 FROM services WHERE id = ?');
-                $taken->execute([$preferId]);
-                $newId = $taken->fetchColumn() ? (int) $pdo->query('SELECT COALESCE(MAX(id), 0) + 1 FROM services')->fetchColumn() : $preferId;
-                $pdo->prepare('INSERT IGNORE INTO services (id, service) VALUES (?, ?)')->execute([$newId, $name]);
-                error_log('[services] registered "' . $name . '" as service id ' . $newId . ' (it was missing)');
-            } catch (Throwable $e) {
-                error_log('[services] could not register "' . $name . '": ' . $e->getMessage());
-            }
-            $find->execute([$like]);
-            $id = (int) $find->fetchColumn();
-            if ($id <= 0) throw new RuntimeException('The "' . $name . '" service is not registered in the services table and could not be added. Open Settings and register it, then try again.');
-        }
-        return $cache[$like] = $id;
-    }
-}
-
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
@@ -77,6 +44,19 @@ function prep_records_all(): array
     return $out;
 }
 
+/** acts.rapid (point-of-care flag) does not exist in every centre's schema -
+    returns "<alias.>rapid" when the column is there, otherwise "0 AS rapid" so
+    the name-based fallback in $prep_lab_rapid applies instead. */
+function prep_acts_rapid_sql(PDO $pdo, string $alias = ''): string
+{
+    static $has = null;
+    if ($has === null) {
+        try { $has = (bool) $pdo->query("SHOW COLUMNS FROM acts LIKE 'rapid'")->fetchColumn(); }
+        catch (Throwable $e) { $has = false; }
+    }
+    return $has ? ($alias !== '' ? $alias . '.' : '') . 'rapid' : '0 AS rapid';
+}
+
 /** Insert a medisoft `patients` row, filling NOT NULL columns we don't know with safe defaults. */
 function prep_insert_patient(PDO $pdo, array $vals): int
 {
@@ -114,6 +94,83 @@ function prep_backfill_address(PDO $pdo, int $pid, array $body): void
     if ($set) {
         $args[] = $pid;
         $pdo->prepare('UPDATE patients SET ' . implode(',', $set) . ' WHERE patient_id = ?')->execute($args);
+    }
+}
+/* Medisoft reception registration details - same columns
+   app/controllers/PatientController.php + PatientModel->insertPatient write:
+   insurance data, marital status, family members, musa/rssb/prisoner extras.
+   Fills only EMPTY columns - never overwrites existing patient data. */
+function prep_insurance_patient_id(PDO $pdo, string $insurance, string $percentage): int
+{
+    if ($insurance === '') { return 0; }
+    $insuId = (int) $pdo->query('SELECT id FROM insurances WHERE insurance = ' . $pdo->quote($insurance) . ' LIMIT 1')->fetchColumn();
+    if (!$insuId) { return 0; }
+    if ($insurance === 'musa') {
+        return (int) $pdo->query('SELECT id FROM insurance_patients WHERE categorie = ' . $pdo->quote($percentage) . ' AND insu_id = ' . $insuId . ' LIMIT 1')->fetchColumn();
+    }
+    if ($insurance === 'indigent') {
+        return (int) $pdo->query('SELECT id FROM insurance_patients WHERE percentage = 0 AND insu_id = ' . $insuId . ' LIMIT 1')->fetchColumn();
+    }
+    return (int) $pdo->query('SELECT id FROM insurance_patients WHERE percentage = ' . $pdo->quote($percentage) . ' AND insu_id = ' . $insuId . ' LIMIT 1')->fetchColumn();
+}
+function prep_fill_patient_details(PDO $pdo, int $pid, array $body): void
+{
+    if ($pid <= 0) { return; }
+    static $pcols = null;
+    if ($pcols === null) {
+        $pcols = [];
+        foreach ($pdo->query('SHOW COLUMNS FROM patients')->fetchAll(PDO::FETCH_COLUMN) as $c) {
+            $pcols[strtolower((string) $c)] = $c;
+        }
+    }
+    $ins = trim((string) ($body['insurance'] ?? ''));
+    $marMap = ['single' => 1, 'married' => 2, 'divorced' => 3, 'separated' => 4, 'widowed' => 5];
+    // department_aff: station (prisoner) / zone (musa) / departement (other) - PatientController rule
+    $dep = $ins === 'prisoner' ? trim((string) ($body['station'] ?? ''))
+       : ($ins === 'musa' ? trim((string) ($body['zone'] ?? '')) : trim((string) ($body['departement'] ?? '')));
+    $map = [
+        'family_name'    => trim((string) ($body['lastName'] ?? '')),
+        'given_name'     => trim((string) ($body['firstName'] ?? '')),
+        'beneficiary'    => trim((string) ($body['beneficiary'] ?? '')),
+        'chef'           => trim((string) ($body['chefHousehold'] ?? '')),
+        'father_name'    => trim((string) ($body['fatherName'] ?? '')),
+        'mother_name'    => trim((string) ($body['motherName'] ?? '')),
+        'guardian_name'  => trim((string) ($body['guardianName'] ?? '')),
+        'spouse_name'    => trim((string) ($body['spouse'] ?? '')),
+        'serie'          => trim((string) ($body['serie'] ?? '')),
+        'adherent'       => trim((string) ($body['adherent'] ?? '')),
+        'insurance_code' => trim((string) ($body['insuranceNumber'] ?? '')),
+        'num_affiliation' => trim((string) ($body['identifier'] ?? '')),
+        'famille'        => trim((string) ($body['cbhiNida'] ?? '')),
+        'tel'            => trim((string) ($body['phone'] ?? '')),
+        'marital_status' => $marMap[strtolower(trim((string) ($body['marital'] ?? '')))] ?? null,
+        'department_aff' => $dep !== '' ? $dep : null,
+        'disability'     => (!empty($body['disabilityMusa']) || stripos((string) ($body['disability'] ?? ''), 'Yes') === 0) ? 1 : null,
+        'prisoner'       => (!empty($body['prisonerFlag']) || $ins === 'prisoner') ? 1 : null,
+        'insurance_id'   => prep_insurance_patient_id($pdo, $ins, (string) ($body['percentage'] ?? '')) ?: null,
+    ];
+    try { $map['section'] = (int) $pdo->query('SELECT fosaid FROM address LIMIT 1')->fetchColumn() ?: null; }
+    catch (Throwable $e) { /* fosa optional */ }
+    $set = []; $args = [];
+    foreach ($map as $col => $v) {
+        if ($v === null || $v === '' || !isset($pcols[strtolower($col)])) { continue; }
+        $real = $pcols[strtolower($col)];
+        $set[] = "$real = COALESCE(NULLIF($real,''),NULLIF($real,0),?)";
+        $args[] = $v;
+    }
+    if ($set) {
+        $args[] = $pid;
+        $pdo->prepare('UPDATE patients SET ' . implode(',', $set) . ' WHERE patient_id = ?')->execute($args);
+    }
+    // UPID mapping - same table PatientModel->insertPatient writes
+    $upid = trim((string) ($body['upid'] ?? ''));
+    if ($upid !== '') {
+        $docType = ['national_id' => 'NID', 'upi' => 'UPI', 'upid' => 'UPI'][strtolower((string) ($body['idDocType'] ?? ''))] ?? 'TEMPID';
+        try {
+            $pdo->prepare("INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status)
+                SELECT ?,?,?,?,?,1 WHERE NOT EXISTS (SELECT 1 FROM upid_patients WHERE upid = ?)")
+                ->execute([$upid, $docType, trim((string) ($body['nationalId'] ?? '')), $pid, $pid, $upid]);
+        } catch (Throwable $e) { /* upid mapping optional */ }
     }
 }
 
@@ -244,6 +301,102 @@ try {
             'role' => $_SESSION['post'] ?? null,
             'user_id' => $_SESSION['user_id'] ?? null,
         ]]);
+    }
+
+    // ---- Facility code (fosaid) - feeds the insurance eligibility (RHIP) check at registration ----
+    if ($method === 'GET' && $route === 'fosaid') {
+        $pdo = prep_pdo();
+        prep_json(['ok' => true, 'fosaid' => (string) ($pdo->query('SELECT fosaid FROM address LIMIT 1')->fetchColumn() ?: '')]);
+    }
+
+    // ---- Facility identity for the HMIS report header (address table, single site row) ----
+    if ($method === 'GET' && $route === 'facility') {
+        $pdo = prep_pdo();
+        $a = $pdo->query('SELECT province, district, hospital, hc, fosaid FROM address LIMIT 1')->fetch(PDO::FETCH_ASSOC) ?: [];
+        prep_json(['ok' => true, 'facility' => [
+            'province' => (string) ($a['province'] ?? ''),
+            'district' => (string) ($a['district'] ?? ''),
+            'subDistrict' => (string) ($a['hospital'] ?? ''),
+            'healthFacility' => (string) ($a['hc'] ?? ''),
+            'fosaid' => (string) ($a['fosaid'] ?? ''),
+        ]]);
+    }
+
+    // ---- HMIS export: fills the official 'PrEP Indicators V06112026.xlsx' template ----
+    // with the client-computed grid, so the download keeps every fill/border/font.
+    if ($method === 'POST' && $route === 'hmis-export') {
+        $tpl = __DIR__ . '/../PrEP Indicators V06112026.xlsx';
+        $autoload = dirname(__DIR__, 2) . '/vendor/autoload.php';
+        if (!is_file($tpl) || !is_file($autoload)) prep_json(['ok' => false, 'error' => 'Export template or PhpSpreadsheet missing on this server']);
+        require_once $autoload;
+        $body = prep_body();
+        $meta = $body['meta'] ?? [];
+        $grid = $body['grid'] ?? [];
+        $cols = (int) ($body['cols'] ?? 29);
+        $types = $body['types'] ?? ['oral', 'len', 'cab'];
+        $inds = $body['inds'] ?? [];
+        $month = (string) ($meta['month'] ?? ($body['month'] ?? date('Y-m')));
+
+        $wb = \PhpOffice\PhpSpreadsheet\IOFactory::load($tpl);
+        $ws = $wb->getActiveSheet();
+        // metadata block (rows 2-6): B labels, C:G values, H:K labels, L:N values
+        $ws->setCellValue('C2', $meta['province'] ?? '');
+        $ws->setCellValue('L2', $meta['facilities'] ?? '');
+        $ws->setCellValue('C3', $meta['district'] ?? '');
+        $ws->setCellValue('L3', $meta['rate'] ?? '');
+        $ws->setCellValue('C4', $meta['subDistrict'] ?? '');
+        $ws->setCellValue('L4', $meta['submitted'] ?? '');
+        $ws->setCellValue('C5', $meta['facility'] ?? '');
+        $ws->setCellValue('C6', $month);
+        // main grid (rows 12-36): offered at row 12, then 8 indicators x 3 type rows
+        $num = function ($v) { return is_numeric($v) ? $v + 0 : 0; };
+        $off = $grid['offered']['offered'] ?? null;
+        if ($off) {
+            for ($i = 0; $i < $cols; $i++) $ws->setCellValue([4 + $i, 12], $num($off['c'][$i] ?? 0));
+            $ws->setCellValue([33, 12], $num($off['t'] ?? 0));
+        }
+        $r = 13;
+        foreach ($inds as $ind) {
+            $k = $ind['k'] ?? '';
+            if ($k === 'offered') continue;
+            foreach ($types as $ti => $t) {
+                $cell = $grid[$k][$t] ?? null;
+                if ($cell) {
+                    for ($i = 0; $i < $cols; $i++) { $v = $num($cell['c'][$i] ?? 0); if ($v !== 0) $ws->setCellValue([4 + $i, $r + $ti], $v); }
+                    $ws->setCellValue([33, $r + $ti], $num($cell['t'] ?? 0));
+                }
+            }
+            $r += 3;
+        }
+        // summary rows 40-48: per-type totals (C,D,E) + total (F); labels/check prefilled in template
+        $sr = 40;
+        foreach ($inds as $ind) {
+            $k = $ind['k'] ?? '';
+            if ($k === 'offered') {
+                $ws->setCellValue([6, $sr], $num($grid['offered']['offered']['t'] ?? 0));
+            } else {
+                $tot = 0;
+                foreach ($types as $ti => $t) { $v = $num($grid[$k][$t]['t'] ?? 0); $tot += $v; $ws->setCellValue([3 + $ti, $sr], $v); }
+                $ws->setCellValue([6, $sr], $tot);
+            }
+            $sr++;
+        }
+        // sign-off (rows 51-54): C prepared-by block, I verified-by block
+        $ws->setCellValue('C51', $meta['signName'] ?? '');
+        $ws->setCellValue('C52', $meta['signDesignation'] ?? '');
+        $ws->setCellValue('C53', $meta['signSignature'] ?? '');
+        $ws->setCellValue('C54', $meta['signDate'] ?? '');
+        $ws->setCellValue('I51', $meta['verifyName'] ?? '');
+        $ws->setCellValue('I52', $meta['verifyDesignation'] ?? '');
+        $ws->setCellValue('I53', $meta['verifySignature'] ?? '');
+        $ws->setCellValue('I54', $meta['verifyDate'] ?? '');
+
+        while (ob_get_level()) ob_end_clean();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="PrEP Indicators ' . $month . '.xlsx"');
+        header('Cache-Control: max-age=0');
+        (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($wb))->save('php://output');
+        exit;
     }
 
     // ---- Module settings: working schedule + Rwanda national calendar (auto per year) ----
@@ -580,6 +733,24 @@ try {
         if (!is_array($body)) { prep_fail('Invalid JSON payload', 422); }
         $data = $body['data'] ?? [];
         if (!is_array($data)) { $data = []; }
+        /* HIV positive = not a PrEP record. The form locks itself client-side;
+           this is the server-side backstop for the same rule. */
+        foreach (['prepHivTestResult', 'finalHivResult', 'repeatHivResult', 'prepDiscHivResult'] as $hivKey) {
+            $hv = (string) ($data[$hivKey] ?? '');
+            if ($hv !== '' && preg_match('/positif|positive/i', $hv) && !preg_match('/n(é|e)gatif|negative/i', $hv)) {
+                prep_fail('HIV positive result - this record cannot be saved. Transfer the client to HIV Care.', 422);
+            }
+        }
+        /* Not eligible (weight <35 kg or under 15) may only persist as a closed visit -
+           i.e. with an outcome and/or other services recorded. Same rule as the UI gate. */
+        $w = (float) (($data['prepCurrentWeight'] ?? '') !== '' ? $data['prepCurrentWeight'] : ($data['prepBaselineWeight'] ?? 0));
+        $ageY = (float) (($data['prepCurrentAge'] ?? '') !== '' ? $data['prepCurrentAge'] : ($data['prepAge'] ?? 0));
+        $notEligible = ($w > 0 && $w < 35) || ($ageY > 0 && $ageY < 15);
+        $closedOut = !empty($data['prepOtherServicesFollowup'])
+            || preg_match('/stopped|refus|transf|died|d(é|e)c|seroconv|lost/i', (string) ($data['prepClientOutcome'] ?? ''));
+        if ($notEligible && !$closedOut) {
+            prep_fail('Client not eligible for PrEP - record the other services provided to close this visit.', 422);
+        }
         $id = trim((string) ($body['id'] ?? ''));
         $pdo = prep_pdo();
         // hivcare stores records without a linked prep_clients row; keep client_id nullable
@@ -760,7 +931,8 @@ try {
         if ($mpidPre > 0) {
             // Registration re-visited the file - keep its address columns populated
             prep_backfill_address($pdo, $mpidPre, $body);
-            $svc = hz_prog_service_id($pdo, '%PrEP%', 21, 'PrEP Management');
+            prep_fill_patient_details($pdo, $mpidPre, $body);
+            $svc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%PrEP%' LIMIT 1")->fetchColumn() ?: 21);
             $dup = $pdo->prepare("SELECT mouvement_id, token FROM clientts WHERE client_id = ? AND date = CURDATE() AND discharge = 0 AND service_id = ? LIMIT 1");
             $dup->execute([$mpidPre, $svc]);
             $have = $dup->fetch();
@@ -849,7 +1021,8 @@ try {
                     'sector' => $body['adminSectorId'] ?? $body['sector'] ?? '', 'district' => $body['adminDistrictId'] ?? $body['district'] ?? '',
                 ]);
             }
-            $svc = hz_prog_service_id($pdo, '%PrEP%', 21, 'PrEP Management');
+            prep_fill_patient_details($pdo, $mpid, $body);
+            $svc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%PrEP%' LIMIT 1")->fetchColumn() ?: 21);
             $dup = $pdo->prepare("SELECT mouvement_id FROM clientts WHERE client_id = ? AND date = CURDATE() AND discharge = 0 AND service_id = ? LIMIT 1");
             $dup->execute([$mpid, $svc]);
             if ($dup->fetchColumn()) {
@@ -973,7 +1146,7 @@ try {
             $mpid = (int) ($hp['medisoft_patient_id'] ?? 0);
             if ($mpid <= 0 && preg_match('/^MS-(\d+)$/', $clientKey, $m)) { $mpid = (int) $m[1]; }
             if ($mpid > 0) {
-                $svc = hz_prog_service_id($pdo, '%PrEP%', 21, 'PrEP Management');
+                $svc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%PrEP%' LIMIT 1")->fetchColumn() ?: 21);
                 $pdo->prepare("UPDATE clientts SET discharge = 1, token_end = NOW() WHERE client_id = ? AND service_id = ? AND discharge = 0")
                     ->execute([$mpid, $svc]);
             }
@@ -1068,7 +1241,7 @@ try {
         $rows = [];
         // Walk-in / reception tickets for the selected day - PrEP service only
         try {
-            $svcId = hz_prog_service_id($pdo, '%PrEP%', 21, 'PrEP Management');
+            $svcId = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%PrEP%' LIMIT 1")->fetchColumn() ?: 21);
             $stmt = $pdo->prepare("SELECT t.mouvement_id AS ticket_id, t.client_id, t.token, t.service_id,
                     s.service, t.discharge, t.token_start,
                     COALESCE(NULLIF(c.beneficiary,''), NULLIF(pa.beneficiary,''), NULLIF(TRIM(CONCAT_WS(' ', pa.family_name, pa.given_name)), ''), p.full_name) AS client_name,
@@ -1141,8 +1314,9 @@ try {
         prep_json(['ok' => true, 'date' => $date, 'worklist' => $rows, 'stats' => $stats]);
     }
 
-    // ---- Demo data: seed / reset (admin) ----
+    // ---- Demo data: seed / reset (admin) — disabled in production ----
     if ($method === 'POST' && ($route === 'admin/seed-demo' || $route === 'admin/reset-demo')) {
+        prep_json(['ok' => false, 'error' => 'Demo data tools are disabled'], 403);
         $pdo = prep_pdo();
         if ($route === 'admin/reset-demo') {
             $n1 = $pdo->exec("DELETE FROM prep_records WHERE workflow_type = 'prep-management' AND data_json LIKE '%\"_demo\":true%'");
@@ -1334,7 +1508,7 @@ try {
                     VALUES (?,?,?,?,?, NOW(), NOW(), ?, 0, 0, 0, NOW())")->execute([$mpid, $toSvc, $tok, $visit, $date, $uid]);
             }
             $fromSvc = (int) ($body['fromServiceId'] ?? 0);
-            if ($fromSvc <= 0) { $fromSvc = hz_prog_service_id($pdo, '%PrEP%', 21, 'PrEP Management'); }
+            if ($fromSvc <= 0) { $fromSvc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%PrEP%' LIMIT 1")->fetchColumn() ?: 0); }
             $pdo->prepare('INSERT INTO internal_transfers (client_id, from_service_id, to_service_id, transfer_date, transfer_reason, transferred_by) VALUES (?,?,?,?,?,?)')
                 ->execute([(string) $mpid, ($fromSvc ?: null), $toSvc, $date, $reason, $uid]);
             $svcName = (string) ($pdo->query('SELECT service FROM services WHERE id = ' . $toSvc . ' LIMIT 1')->fetchColumn() ?: ('#' . $toSvc));
@@ -1372,7 +1546,7 @@ try {
                     trim((string) ($body['phone'] ?? '')) ?: trim((string) ($prow['tel'] ?? '')),
                     $upid ?: null, $mpid]);
         } catch (Throwable $e) { error_log('[prep] worklist/add registry: ' . $e->getMessage()); }
-        $svc = hz_prog_service_id($pdo, '%PrEP%', 21, 'PrEP Management');
+        $svc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%PrEP%' LIMIT 1")->fetchColumn() ?: 21);
         $dup = $pdo->prepare("SELECT mouvement_id, token FROM clientts WHERE client_id = ? AND date = CURDATE() AND discharge = 0 AND service_id = ? LIMIT 1");
         $dup->execute([$mpid, $svc]);
         $have = $dup->fetch();
@@ -1448,7 +1622,7 @@ try {
             'comment' => ($c !== '' && strcasecmp($c, $label) !== 0 && $c !== $v) ? $c : ''];
     };
     $prep_service_id = function (PDO $pdo): int {
-        return hz_prog_service_id($pdo, '%PrEP%', 21, 'PrEP Management');
+        return (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%PrEP%' LIMIT 1")->fetchColumn() ?: 21);
     };
     // Resolve (or create) the Medisoft patients.patient_id from client identifiers -
     // same chain as register-client: NIDA → patient id → name match → create.
@@ -1492,7 +1666,7 @@ try {
         $client = (int) ($_GET['client'] ?? 0);
         $col = $client > 0 ? $prep_price_col($prep_patient_ins($pdo, $client)) : 'ta';
         $q = trim((string) ($_GET['q'] ?? ''));
-        $sql = "SELECT act_id, act, insured, rapid, {$col} AS price FROM acts WHERE type = 'laboratoire'";
+        $sql = "SELECT act_id, act, insured, " . prep_acts_rapid_sql($pdo) . ", {$col} AS price FROM acts WHERE type = 'laboratoire'";
         $args = [];
         if ($q !== '') { $sql .= " AND act LIKE ?"; $args[] = '%' . $q . '%'; }
         $sql .= " ORDER BY act ASC" . ($q !== '' ? " LIMIT 30" : "");
@@ -1534,7 +1708,7 @@ try {
         $any = !empty($_GET['any']); // any=1 → pending orders from the last 30 days, not only today
         if ($client <= 0) { prep_fail('client not found - send the order first or pass clientName/nida', 422); }
         $svc = $prep_service_id($pdo);
-        $st = $pdo->prepare("SELECT o.order_id, o.item AS act_id, o.quantity, o.unityp, o.done, o.time, o.service, o.date AS o_date, a.act, a.insured, a.rapid,
+        $st = $pdo->prepare("SELECT o.order_id, o.item AS act_id, o.quantity, o.unityp, o.done, o.time, o.service, o.date AS o_date, a.act, a.insured, " . prep_acts_rapid_sql($pdo, 'a') . ",
                 r.pos_neg_result, r.comment, r.exam, r.time AS r_time
             FROM orders o
             JOIN acts a ON a.act_id = o.item AND a.type = 'laboratoire'
@@ -1681,7 +1855,7 @@ try {
         if ($client <= 0) { prep_fail('Could not identify the client - search & pick a client, or fill name + National ID / UIC in General details', 422); }
         if ($actId <= 0) { prep_fail('actId required', 422); }
         $svc = $prep_service_id($pdo);
-        $a = $pdo->prepare("SELECT act_id, act, rapid FROM acts WHERE act_id = ? AND type='laboratoire' LIMIT 1");
+        $a = $pdo->prepare("SELECT act_id, act, " . prep_acts_rapid_sql($pdo) . " FROM acts WHERE act_id = ? AND type='laboratoire' LIMIT 1");
         $a->execute([$actId]);
         $act = $a->fetch();
         if (!$act) { prep_fail('Not a lab test', 404); }
@@ -1801,7 +1975,7 @@ try {
         $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_GET['from'] ?? '')) ? $_GET['from'] : date('Y-m-01');
         $to = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_GET['to'] ?? '')) ? $_GET['to'] : date('Y-m-d');
         $st = $pdo->prepare("SELECT o.order_id, o.client_id, o.item AS act_id, o.quantity, o.unityp, o.done, o.discharge, o.time, o.date, o.service, o.deleted,
-                a.act, a.rapid, p.beneficiary, p.nida, p.sex, p.age AS dob, p.sector, p.cellule, i.insurance,
+                a.act, " . prep_acts_rapid_sql($pdo, 'a') . ", p.beneficiary, p.nida, p.sex, p.age AS dob, p.sector, p.cellule, i.insurance,
                 r.pos_neg_result, r.comment AS r_comment, r.exam AS r_exam, r.time AS r_time
             FROM orders o
             JOIN acts a ON a.act_id = o.item AND a.type = 'laboratoire'

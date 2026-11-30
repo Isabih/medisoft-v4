@@ -297,7 +297,7 @@ function ClientSummary({ client }) {
 export default function Pmtct({ clients = [], onSaved, refreshSignal, waitingQueue = [] }) {
   const [pmtct, setPmtct] = useState({ workflowTypes: [], dashboard: [], mothers: [], records: [], infants: [], reports: {} });
   const [activeType, setActiveType] = useState(DEFAULT_WORKFLOW);
-  const [form, setForm] = useState(() => newForm(DEFAULT_WORKFLOW, clients[0]?.id || ''));
+  const [form, setForm] = useState(() => newForm(DEFAULT_WORKFLOW, ''));
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -355,12 +355,6 @@ export default function Pmtct({ clients = [], onSaved, refreshSignal, waitingQue
   useEffect(() => {
     loadPmtct();
   }, [refreshSignal]);
-
-  useEffect(() => {
-    if (!form.clientId && clients[0]?.id) {
-      setForm((current) => ({ ...current, clientId: clients[0].id }));
-    }
-  }, [clients, form.clientId]);
 
   useEffect(() => {
     const next = pregnancyDates(form.lmp, form.recordDate);

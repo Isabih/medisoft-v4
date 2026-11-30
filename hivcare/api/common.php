@@ -47,6 +47,25 @@ function hiv_date($value, $default = null)
     return ($date && $date->format('Y-m-d') === $value) ? $value : ($default ?: hiv_today());
 }
 
+/**
+ * Strictly normalize a date-ish string to Y-m-d, or null when it is not a
+ * real date (IDs, codes, partial values like '2003'). Used by hiv_save_client
+ * to keep garbage out of hiv_patients date columns. Was called seven times
+ * but never defined, so every hiv_save_client() call fatals.
+ */
+function hiv_validate_date($value): ?string
+{
+    $value = trim((string) ($value ?? ''));
+    if ($value === '') return null;
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m)) {
+        return checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? $value : null;
+    }
+    if (preg_match('/^(\d{2})[\/\-.](\d{2})[\/\-.](\d{4})$/', $value, $m)) {
+        return checkdate((int) $m[2], (int) $m[1], (int) $m[3]) ? sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]) : null;
+    }
+    return null;
+}
+
 function hiv_plus_days($date, $days)
 {
     return date('Y-m-d', strtotime(hiv_date($date) . ' +' . (int) $days . ' days'));
@@ -138,6 +157,39 @@ function hiv_read_store()
                 GROUP BY p.id
                 LIMIT 10000
             ");
+            // UPID registry: upid_patients is keyed by the Medisoft patients.id
+            // stored in hiv_patients.medisoft_patient_id. Fallback via
+            // patients.nida -> national_id for rows missing the link.
+            $upidByCode = [];
+            try {
+                $uStmt = $pdo->query("
+                    SELECT hp.patient_code, up.upid
+                    FROM hiv_patients hp
+                    JOIN upid_patients up ON up.patient_id = hp.medisoft_patient_id
+                    WHERE hp.is_active = 1 AND hp.medisoft_patient_id IS NOT NULL
+                ");
+                while ($u = $uStmt->fetch(PDO::FETCH_ASSOC)) {
+                    if (!empty($u['upid']) && $u['patient_code'] !== null && $u['patient_code'] !== '') {
+                        $upidByCode[$u['patient_code']] = $u['upid'];
+                    }
+                }
+            } catch (Throwable $e) { /* upid registry unavailable */ }
+            try {
+                $uStmt2 = $pdo->query("
+                    SELECT hp.patient_code, up.upid
+                    FROM hiv_patients hp
+                    JOIN patients p ON p.nida COLLATE utf8mb4_0900_ai_ci = hp.national_id
+                    JOIN upid_patients up ON up.patient_id = p.patient_id
+                    WHERE hp.is_active = 1 AND hp.national_id IS NOT NULL AND hp.national_id != ''
+                ");
+                while ($u = $uStmt2->fetch(PDO::FETCH_ASSOC)) {
+                    if (!empty($u['upid']) && $u['patient_code'] !== null && $u['patient_code'] !== ''
+                        && !isset($upidByCode[$u['patient_code']])) {
+                        $upidByCode[$u['patient_code']] = $u['upid'];
+                    }
+                }
+            } catch (Throwable $e) { /* nida fallback unavailable */ }
+
             while ($row = $stmt->fetch()) {
                 $client = [
                     'id' => $row['patient_code'],
@@ -147,6 +199,7 @@ function hiv_read_store()
                     'openmrsTracnetId' => $row['openmrs_tracnet_id'],
                     'tracnet' => $row['openmrs_tracnet_id'],
                     'nationalId' => $row['national_id'],
+                    'upid' => $upidByCode[$row['patient_code']] ?? '',
                     'fullName' => $row['full_name'],
                     'phone' => $row['phone'],
                     'secondaryPhone' => $row['secondary_phone'] ?? '',
@@ -188,7 +241,9 @@ function hiv_read_store()
             }
             $store['clients'] = array_values($clientsById);
 
-            $labStmt = $pdo->query("SELECT l.id, p.patient_code, l.test_name, l.request_date, l.result_date, l.result_value, l.status FROM hiv_labs l JOIN hiv_patients p ON p.id = l.patient_id WHERE p.is_active = 1 ORDER BY COALESCE(l.result_date, l.request_date) DESC");
+            /* Bounded: an unbounded hiv_labs scan exhausts memory on large
+               installs (the "Allowed memory size ... exhausted" fatals). */
+            $labStmt = $pdo->query("SELECT l.id, p.patient_code, l.test_name, l.request_date, l.result_date, l.result_value, l.status FROM hiv_labs l JOIN hiv_patients p ON p.id = l.patient_id WHERE p.is_active = 1 ORDER BY COALESCE(l.result_date, l.request_date) DESC LIMIT 50000");
             while ($lab = $labStmt->fetch(PDO::FETCH_ASSOC)) {
                 $store['labs'][] = [
                     'id' => $lab['id'],
@@ -201,7 +256,7 @@ function hiv_read_store()
                 ];
             }
 
-            $viralLoadStmt = $pdo->query("SELECT v.id, p.patient_code, v.test_date, v.result_value, v.status FROM hiv_viral_loads v JOIN hiv_patients p ON p.id = v.patient_id WHERE p.is_active = 1 ORDER BY v.test_date DESC");
+            $viralLoadStmt = $pdo->query("SELECT v.id, p.patient_code, v.test_date, v.result_value, v.status FROM hiv_viral_loads v JOIN hiv_patients p ON p.id = v.patient_id WHERE p.is_active = 1 ORDER BY v.test_date DESC LIMIT 50000");
             while ($viralLoad = $viralLoadStmt->fetch(PDO::FETCH_ASSOC)) {
                 $store['viralLoads'][] = [
                     'id' => $viralLoad['id'],
@@ -211,6 +266,36 @@ function hiv_read_store()
                     'status' => $viralLoad['status'],
                 ];
             }
+
+            /* Scheduled/imported appointments: hiv_appointments is authoritative
+               (legacy JSON appointments never reach the store any more because
+               hiv_write_store() is a no-op). */
+            try {
+                $aptStmt = $pdo->query("
+                    SELECT a.id, a.patient_id, p.patient_code, a.scheduled_date, a.visit_type,
+                           a.status, a.missed_visit_tracing, a.outcome, a.notes,
+                           a.auto_generated, a.missed_generated_at
+                    FROM hiv_appointments a
+                    JOIN hiv_patients p ON p.id = a.patient_id
+                    WHERE p.is_active = 1
+                    ORDER BY a.scheduled_date DESC
+                    LIMIT 10000
+                ");
+                while ($apt = $aptStmt->fetch(PDO::FETCH_ASSOC)) {
+                    $store['appointments'][] = [
+                        'id' => 'APT' . str_pad((string) $apt['id'], 6, '0', STR_PAD_LEFT),
+                        'clientId' => $apt['patient_code'],
+                        'scheduledDate' => $apt['scheduled_date'],
+                        'visitType' => $apt['visit_type'],
+                        'status' => $apt['status'],
+                        'missedVisitTracing' => $apt['missed_visit_tracing'] ?? '',
+                        'outcome' => $apt['outcome'] ?? '',
+                        'notes' => $apt['notes'] ?? '',
+                        'autoGenerated' => (bool) $apt['auto_generated'],
+                        'missedGeneratedAt' => $apt['missed_generated_at'],
+                    ];
+                }
+            } catch (Throwable $e) { /* hiv_appointments unavailable */ }
 
             $dbEvents = [];
             $stmt = $pdo->query("SELECT * FROM hiv_events ORDER BY event_date DESC LIMIT 2000");
@@ -229,6 +314,32 @@ function hiv_read_store()
             if (count($dbEvents) > 0) {
                 $store['events'] = $dbEvents;
             }
+
+            // Canonical SQL workflow records: hivcare_workflow_records is what
+            // WorkflowController upserts into - when the JSON store file is absent
+            // or stale, ids would otherwise collide and overwrite the same row.
+            try {
+                $knownWfIds = [];
+                foreach (($store['workflowRecords'] ?? []) as $wr) {
+                    $knownWfIds[(string) ($wr['id'] ?? '')] = true;
+                }
+                $wfStmt = $pdo->query("SELECT w.id, w.client_id, p.patient_code AS linked_patient_code, w.workflow_type, w.record_date, w.status, w.patient_name, w.summary, w.data_json, w.created_at, w.updated_at FROM hivcare_workflow_records w LEFT JOIN hiv_patients p ON p.id = w.client_id");
+                while ($row = $wfStmt->fetch(PDO::FETCH_ASSOC)) {
+                    if (isset($knownWfIds[(string) $row['id']])) { continue; }
+                    $store['workflowRecords'][] = [
+                        'id' => (string) $row['id'],
+                        'clientId' => $row['linked_patient_code'] ?: (string) $row['client_id'],
+                        'type' => $row['workflow_type'],
+                        'recordDate' => $row['record_date'],
+                        'status' => $row['status'],
+                        'patientName' => $row['patient_name'],
+                        'summary' => $row['summary'],
+                        'data' => json_decode($row['data_json'], true) ?: [],
+                        'createdAt' => $row['created_at'],
+                        'updatedAt' => $row['updated_at'],
+                    ];
+                }
+            } catch (Throwable $e) { /* workflow records table unavailable */ }
         } catch (Throwable $e) {
             error_log('HIV DB read failed: ' . $e->getMessage());
         }
@@ -286,12 +397,13 @@ function hiv_save_client($client) {
     $enrollmentDate = hiv_validate_date($enrollmentDate);
     $nextAppt = hiv_validate_date($nextAppt);
     $lastVlDate = hiv_validate_date($lastVlDate);
-    $lastVisitDate = hiv_validate_date($lastVisitDate);
-    
-    if ($lastVl !== null && $lastVl !== '' && !is_numeric($lastVl)) {
+    $lastVisitDate = hiv_validate_date($client['lastVisitDate'] ?? null);
+
+    if ($lastVl === '') {
+        $lastVl = null; // '' breaks strict-mode INSERT on the int column
+    } elseif ($lastVl !== null && !is_numeric($lastVl)) {
         $lastVl = preg_match('/^[<>]?\s*(\d+)/', (string) $lastVl, $match) ? (int) $match[1] : null;
     }
-    $lastVisitDate = $client['lastVisitDate'] ?? null;
     $dsdmGroup = $client['dsdmGroup'] ?? '';
     $regimenLine = $client['regimenLine'] ?? '';
     $regimen = $client['regimen'] ?? '';
@@ -300,6 +412,22 @@ function hiv_save_client($client) {
     $pregnancyStatus = $client['pregnancyStatus'] ?? '';
     $adherence = $client['adherence'] ?? '';
     $medications = $client['currentMedications'] ?? [];
+    $district = trim((string) ($client['district'] ?? ''));
+    $sector = trim((string) ($client['sector'] ?? ''));
+    $cell = trim((string) ($client['cell'] ?? ''));
+    $village = trim((string) ($client['village'] ?? ''));
+    $facility = trim((string) ($client['facility'] ?? ''));
+    $address = trim((string) ($client['address'] ?? ''));
+    $artStartDate = hiv_validate_date($client['artStartDate'] ?? null);
+    $lastRefillDate = hiv_validate_date($client['lastRefillDate'] ?? null);
+    $nextVlDate = hiv_validate_date($client['nextViralLoadDate'] ?? null);
+    $chw = trim((string) ($client['chw'] ?? ''));
+    $treatmentSupporter = trim((string) ($client['treatmentSupporter'] ?? ''));
+    $notes = trim((string) ($client['notes'] ?? ''));
+    // Exit data is write-once: only overwritten when a non-empty value is passed,
+    // so routine follow-up saves never erase a recorded exit.
+    $exitDate = hiv_validate_date($client['exitDate'] ?? null);
+    $exitReason = trim((string) ($client['exitReason'] ?? ''));
     
     // Deduplicate: check by tracnet ID, then medisoft patient ID, then patient code.
     $existingId = null;
@@ -320,6 +448,22 @@ function hiv_save_client($client) {
     }
 
     if ($existingId) {
+        /* 2026-11-23: never let an incoming patient_code steal a code owned by a
+           different row - the UPDATE would hit uq_patient_code (1062) and the
+           whole save dies (this is what killed the OpenMRS re-import: a row
+           matched by tracnet was rewritten to a positional code another patient
+           already had). Keep the code this row already has instead. */
+        $ownCodeQ = $pdo->prepare("SELECT patient_code FROM hiv_patients WHERE id = ?");
+        $ownCodeQ->execute([$existingId]);
+        $ownCode = (string) ($ownCodeQ->fetchColumn() ?: '');
+        if ($patientCode !== '' && $patientCode !== $ownCode) {
+            $clash = $pdo->prepare("SELECT id FROM hiv_patients WHERE patient_code = ? AND id <> ? LIMIT 1");
+            $clash->execute([$patientCode, $existingId]);
+            if ($clash->fetchColumn()) {
+                $patientCode = $ownCode;
+            }
+        }
+
         // Update existing patient
         $stmt = $pdo->prepare("
             UPDATE hiv_patients SET
@@ -331,6 +475,10 @@ function hiv_save_client($client) {
                 next_appointment_date = ?, last_visit_date = ?, last_viral_load = ?, last_viral_load_date = ?,
                 dsdm_group = ?, regimen_line = ?, regimen = ?,
                 who_stage = ?, tb_status = ?, pregnancy_status = ?, adherence = ?,
+                district = ?, sector = ?, cell = ?, village = ?, facility = ?, address = ?,
+                art_start_date = COALESCE(?, art_start_date), last_refill_date = ?,
+                next_viral_load_date = ?, chw = ?, treatment_supporter = ?, notes = ?,
+                exit_date = COALESCE(?, exit_date), exit_reason = COALESCE(NULLIF(?, ''), exit_reason),
                 updated_at = NOW()
             WHERE id = ?
         ");
@@ -339,7 +487,11 @@ function hiv_save_client($client) {
             $fullName, $sex, $dob, $phone, $secondaryPhone, $relativeName, $relativePhone, $hivPositiveTestDate, $diagnosisDate,
             $status, $entryPoint, $enrollmentDate,
             $nextAppt, $lastVisitDate, $lastVl, $lastVlDate, $dsdmGroup, $regimenLine, $regimen,
-            $whoStage, $tbStatus, $pregnancyStatus, $adherence, $existingId
+            $whoStage, $tbStatus, $pregnancyStatus, $adherence,
+            $district, $sector, $cell, $village, $facility, $address,
+            $artStartDate, $lastRefillDate, $nextVlDate, $chw, $treatmentSupporter, $notes,
+            $exitDate, $exitReason,
+            $existingId
         ]);
         
         // Update medications
@@ -354,17 +506,20 @@ function hiv_save_client($client) {
             INSERT INTO hiv_patients 
             (patient_code, national_id, medisoft_patient_id, openmrs_tracnet_id, full_name, sex, date_of_birth, phone,
              secondary_phone, relative_name, relative_phone, hiv_positive_test_date, diagnosis_date,
-             status, entry_point, enrollment_date, next_appointment_date, last_visit_date, last_viral_load, last_viral_load_date,
+             status, entry_point, enrollment_date, art_start_date, next_appointment_date, last_visit_date, last_refill_date,
+             last_viral_load, last_viral_load_date, next_viral_load_date,
              dsdm_group, regimen_line, regimen, who_stage, tb_status, pregnancy_status, adherence,
+             district, sector, cell, village, facility, address, chw, treatment_supporter, notes,
              is_active, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())
         ");
         $stmt->execute([
             $patientCode ?: $clientId, $nationalId, $medisoftPatientId, $openmrsTracnetId ?: null,
             $fullName, $sex, $dob, $phone, $secondaryPhone, $relativeName, $relativePhone, $hivPositiveTestDate, $diagnosisDate,
-            $status, $entryPoint ?: null, $enrollmentDate,
-            $nextAppt, $lastVisitDate, $lastVl, $lastVlDate, $dsdmGroup, $regimenLine, $regimen,
-            $whoStage, $tbStatus, $pregnancyStatus, $adherence
+            $status, $entryPoint ?: null, $enrollmentDate, $artStartDate,
+            $nextAppt, $lastVisitDate, $lastRefillDate, $lastVl, $lastVlDate, $nextVlDate,
+            $dsdmGroup, $regimenLine, $regimen, $whoStage, $tbStatus, $pregnancyStatus, $adherence,
+            $district, $sector, $cell, $village, $facility, $address, $chw, $treatmentSupporter, $notes
         ]);
         $existingId = $pdo->lastInsertId();
         
@@ -421,6 +576,110 @@ function hiv_save_event($event) {
     $stmt->execute([$realPatientId, $type, $eventDate, $summary, $dataJson]);
     
     return true;
+}
+
+/* Load ONE client from hiv_patients in the same shape hiv_read_store()
+   produces. Save endpoints must use this instead of hiv_read_store() -
+   reading the whole store (patients + labs + events) exhausts memory and
+   hits the execution limit on large installs, which is what caused the
+   "save error" failures when updating client demographics/clinical data. */
+function hiv_load_client_record(string $clientId) {
+    $pdo = hiv_get_pdo();
+    if (!($pdo instanceof PDO)) { return null; }
+    $stmt = $pdo->prepare("SELECT * FROM hiv_patients WHERE (patient_code = ? OR CAST(id AS CHAR) = ?) AND is_active = 1 LIMIT 1");
+    $stmt->execute([$clientId, $clientId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$row) { return null; }
+    $mStmt = $pdo->prepare("SELECT medication FROM hiv_patient_medications WHERE patient_id = ?");
+    $mStmt->execute([$row['id']]);
+    $meds = $mStmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+    $code = (string) $row['patient_code'];
+    return [
+        'id' => $code, 'patientId' => $code, 'code' => $code, 'clientId' => $code,
+        'patient_code' => $code,
+        'medisoftPatientId' => $row['medisoft_patient_id'],
+        'openmrsTracnetId' => $row['openmrs_tracnet_id'] ?? '',
+        'tracnet' => $row['openmrs_tracnet_id'] ?? '',
+        'nationalId' => $row['national_id'] ?? '',
+        'fullName' => $row['full_name'],
+        'sex' => $row['sex'],
+        'dob' => $row['date_of_birth'],
+        'phone' => $row['phone'],
+        'secondaryPhone' => $row['secondary_phone'] ?? '',
+        'relativeName' => $row['relative_name'] ?? '',
+        'relativePhone' => $row['relative_phone'] ?? '',
+        'hivPositiveTestDate' => $row['hiv_positive_test_date'] ?? '',
+        'diagnosisDate' => $row['diagnosis_date'] ?? '',
+        'district' => $row['district'] ?? '',
+        'address' => $row['address'] ?? '',
+        'facility' => $row['facility'] ?? '',
+        'entryPoint' => $row['entry_point'] ?? '',
+        'enrollmentDate' => $row['enrollment_date'] ?? '',
+        'artStartDate' => $row['art_start_date'] ?? '',
+        'status' => $row['status'] ?? 'active',
+        'whoStage' => $row['who_stage'] ?? '',
+        'tbStatus' => $row['tb_status'] ?? '',
+        'pregnancyStatus' => $row['pregnancy_status'] ?? '',
+        'dsdmGroup' => $row['dsdm_group'] ?? '',
+        'regimenLine' => $row['regimen_line'] ?? '',
+        'regimen' => $row['regimen'] ?? '',
+        'adherence' => $row['adherence'] ?? '',
+        'currentMedications' => $meds,
+        'nextAppointmentDate' => $row['next_appointment_date'] ?? '',
+        'lastVisitDate' => $row['last_visit_date'] ?? '',
+        'lastRefillDate' => $row['last_refill_date'] ?? '',
+        'lastViralLoad' => $row['last_viral_load'] ?? '',
+        'lastViralLoadDate' => $row['last_viral_load_date'] ?? '',
+        'nextViralLoadDate' => $row['next_viral_load_date'] ?? '',
+        'exitReason' => $row['exit_reason'] ?? '',
+        'exitDate' => $row['exit_date'] ?? '',
+        'chw' => $row['chw'] ?? '',
+        'treatmentSupporter' => $row['treatment_supporter'] ?? '',
+        'notes' => $row['notes'] ?? '',
+        '_rowId' => (int) $row['id'],
+    ];
+}
+
+/* Next sequential id for a prefixed store collection, computed from SQL so
+   save endpoints do not need the store in memory. */
+function hiv_next_sql_id(string $prefix, string $table, string $column, string $like = '') {
+    $pdo = hiv_get_pdo();
+    $like = $like !== '' ? $like : $prefix . '-%';
+    $stmt = $pdo->prepare("SELECT MAX(CAST(SUBSTRING(`$column`, ?) AS UNSIGNED)) FROM `$table` WHERE `$column` LIKE ?");
+    $stmt->execute([strlen($prefix) + 2, $like]);
+    $max = (int) $stmt->fetchColumn();
+    return $prefix . '-' . max(1001, $max + 1);
+}
+
+/* Record a service event in hivcare_workflow_records so it appears in the
+   matching HIV Clinical Register (registers read workflow records by type).
+   Mirrors WorkflowController's insert - same table, same shape. */
+function hiv_register_workflow_record(string $workflowType, string $patientCode, string $recordDate, string $status, string $summary, array $data, string $patientName = '') {
+    $pdo = hiv_get_pdo();
+    if (!($pdo instanceof PDO)) { return false; }
+    try {
+        $patientRowId = null;
+        if ($patientCode !== '') {
+            $q = $pdo->prepare("SELECT id, full_name FROM hiv_patients WHERE patient_code = ? LIMIT 1");
+            $q->execute([$patientCode]);
+            if ($r = $q->fetch(PDO::FETCH_ASSOC)) {
+                $patientRowId = (int) $r['id'];
+                if ($patientName === '') { $patientName = (string) $r['full_name']; }
+            }
+        }
+        $id = 'WF-' . strtoupper(substr(uniqid(), -10));
+        $pdo->prepare("INSERT INTO hivcare_workflow_records
+            (id, client_id, workflow_type, record_date, status, patient_name, summary, data_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)")->execute([
+            $id, $patientRowId, $workflowType, $recordDate ?: date('Y-m-d'),
+            $status !== '' ? $status : 'completed', $patientName, mb_substr($summary, 0, 255),
+            json_encode($data, JSON_UNESCAPED_UNICODE)
+        ]);
+        return $id;
+    } catch (Throwable $e) {
+        error_log('hiv_register_workflow_record failed: ' . $e->getMessage());
+        return false;
+    }
 }
 
 function hiv_input()
@@ -652,4 +911,34 @@ function hiv_summary($clients)
         }
     }
     return $summary;
+}
+
+/**
+ * Link a UPID to a patient in upid_patients - the table every queue,
+ * waiting list and lookup joins on. Registration only wrote the UPID to
+ * hivcare_clients_extra / the `upids` staging table, so it never showed
+ * anywhere else. Idempotent: never overwrites an existing canonical row.
+ */
+function hiv_sync_upid_patient(PDO $pdo, int $patientId, string $upid, string $docType = '', string $docNumber = ''): void
+{
+    $patientId = (int) $patientId;
+    $upid = trim($upid);
+    if ($patientId <= 0 || $upid === '') return;
+
+    // patient_id must be a real patients row (fk_upid_patients_patient)
+    $exists = (int) $pdo->query('SELECT COUNT(*) FROM patients WHERE patient_id = ' . $patientId)->fetchColumn();
+    if ($exists === 0) return;
+
+    // Already registered - keep the canonical UPID
+    $have = $pdo->prepare('SELECT upid_id, upid FROM upid_patients WHERE patient_id = ? OR client_id = ? LIMIT 1');
+    $have->execute([$patientId, $patientId]);
+    if ($have->fetch()) return;
+
+    $docType = $docType !== '' ? $docType : 'TEMPID';
+    $docNumber = $docNumber !== '' ? $docNumber : $upid;
+
+    try {
+        $pdo->prepare('INSERT IGNORE INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) VALUES (?,?,?,?,?,1)')
+            ->execute([$upid, $docType, $docNumber, $patientId, $patientId]);
+    } catch (Throwable $e) { /* duplicate upid - leave the canonical row */ }
 }

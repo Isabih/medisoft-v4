@@ -72,7 +72,7 @@ export default function ArvStockDashboard({ refreshSignal, toast, clearToast, on
       <section className="panel pharmacy-filters">
         <label>Search<input placeholder="Drug, unit, status, or expiry" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
         <button type="button" className="secondary-btn" onClick={reload}><RefreshCcw size={16} />Refresh</button>
-        <button type="button" onClick={exportCSV}>Export CSV</button>
+        <button type="button" onClick={exportCSV}>Export Excel</button>
       </section>
 
       <section className="panel">

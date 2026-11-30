@@ -1,4 +1,4 @@
 {
-    "failed_at": 1793132516,
+    "failed_at": 1795731072,
     "error": "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '001' for key 'hiv_schema_migrations.uq_version'"
 }

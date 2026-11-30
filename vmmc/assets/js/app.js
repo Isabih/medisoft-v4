@@ -2826,6 +2826,8 @@ function regReq() {
     document.getElementById('regDistrict').value !== '',
     document.getElementById('regSector').value !== '',
     document.getElementById('regCell').value !== '',
+    document.getElementById('regInsurance').value !== '',
+    !['musa','rssb'].includes(document.getElementById('regInsurance').value) || document.getElementById('regIdentifier').value.trim() !== '',
   ];
   const done = checks.filter(Boolean).length;
   const p = document.getElementById('regProgress');
@@ -2861,6 +2863,302 @@ function regEligibilityGate() {
   else if (window._regEligMsg && errEl.textContent === window._regEligMsg) { errEl.textContent = ''; errEl.style.display = 'none'; window._regEligMsg = ''; }
   else window._regEligMsg = '';
   return !fail;
+}
+/* Medisoft reception registration helpers: same insurance-dependent display,
+   percentage/category sets and household-member selection as
+   app/views/forms/registration.php + app/views/js/registration.js */
+const INS_SCHEME = { musa: 'cbhi', rssb: 'rama', mmi: 'mmi' };
+function regInsuranceChange() {
+  const ins = document.getElementById('regInsurance')?.value || '';
+  const show = (cls, on) => document.querySelectorAll('.' + cls).forEach(el => el.style.display = on ? '' : 'none');
+  show('reg-musa', ins === 'musa');                                   // CBHI NIDA, chef, zone, disability/prisoner
+  show('reg-musa-id', ins === 'musa' || ins === 'rssb');              // identifier (head of household / card ID)
+  show('reg-rssb', ins === 'rssb');                                   // departement
+  show('reg-ins-extra', ['sanlam', 'radiant', 'rssb', 'mmi'].includes(ins)); // serie + adherent
+  show('reg-prisoner', ins === 'prisoner');                           // station police
+  const mw = document.getElementById('regMemberWrap');
+  if (mw) { mw.style.display = INS_SCHEME[ins] ? '' : 'none'; const ms = document.getElementById('regInsMember'); if (ms) ms.innerHTML = '<option value="">-- Select Member --</option>'; window._insMembers = null; }
+  const lbl = document.getElementById('regIdentifierLabel'), idf = document.getElementById('regIdentifier');
+  if (lbl && idf) {
+    if (ins === 'musa') { lbl.textContent = 'Head of Household Identifier'; idf.placeholder = 'Enter Head of Household Identifier'; }
+    else if (ins === 'rssb') { lbl.textContent = 'Card ID'; idf.placeholder = 'Enter RSSB Card ID'; }
+  }
+  const p = document.getElementById('regPercentage'), pl = document.getElementById('regPercentageLabel');
+  if (p && pl) {
+    let opts = [], fixed = null;
+    if (ins === 'musa') { pl.textContent = 'Category'; opts = [1, 2, 3]; }
+    else if (ins === 'rssb' || ins === 'mmi') { pl.textContent = 'Percentage'; opts = [15]; fixed = 15; }
+    else if (ins === 'indigent' || ins === 'prisoner') { pl.textContent = 'Percentage'; opts = [100]; fixed = 100; }
+    else if (ins === 'GBV' || ins === 'prive') { pl.textContent = 'Percentage'; opts = [0]; fixed = 0; }
+    else if (ins !== '') { pl.textContent = 'Percentage'; opts = [0, 5, 10, 15, 20, 25, 50, 100]; }
+    p.innerHTML = '<option value="">-- Select --</option>' + opts.map(v => `<option${v === fixed ? ' selected' : ''}>${v}</option>`).join('');
+  }
+  const btn = document.getElementById('regInsCheckBtn');
+  if (btn) { const on = !!INS_SCHEME[ins]; btn.disabled = !on; btn.style.opacity = on ? 1 : .5;
+    btn.title = on ? '' : 'Eligibility check is available for musa / rssb / mmi only'; }
+  if (ins === 'prisoner') {
+    const st = document.getElementById('regStation'), sec = document.getElementById('regSector');
+    if (st && sec && st.options.length <= 1) st.innerHTML = sec.innerHTML;
+  }
+  if (typeof regReq === 'function') regReq();
+}
+function regInsMemberPick() {
+  const sel = document.getElementById('regInsMember');
+  const selected = sel?.options[sel.selectedIndex];
+  if (!selected || selected.value === '') return;
+  const ins = document.getElementById('regInsurance')?.value || '';
+  const firstName = selected.dataset.firstName || '', lastName = selected.dataset.lastName || '';
+  const gender = selected.dataset.gender || '', dob = selected.dataset.dob || '';
+  const documentNumber = selected.dataset.document || '';
+  document.getElementById('regLast').value = lastName;
+  document.getElementById('regFirst').value = firstName;
+  if (ins === 'musa') {   // HEAD member -> chef of household + insurance number (reception rule)
+    const head = Array.from(sel.options).find(o => o.dataset.type === 'HEAD');
+    document.getElementById('regChef').value = head ? `${head.dataset.lastName || ''} ${head.dataset.firstName || ''}`.trim() : '';
+    document.getElementById('regInsNumber').value = head?.dataset.insuranceNumber || '';
+  }
+  if (ins === 'rssb') document.getElementById('regInsNumber').value = selected.dataset.insuranceNumber || '';
+  if (gender) { const r = document.querySelector(`[name="regsex"][value="${/^f/i.test(gender) ? 'Female' : 'Male'}"]`); if (r) r.checked = true; }
+  if (dob && dob.includes('-')) { const [y, m, d] = dob.split('-'); document.getElementById('regDobY').value = +y; document.getElementById('regDobM').value = +m; document.getElementById('regDobD').value = +d; }
+  if (documentNumber) {
+    document.getElementById('regCbhiNida').value = documentNumber;
+    if (/^\d{16}$/.test(documentNumber)) { document.getElementById('regNida').value = documentNumber; regNidaLookup(); }
+  }
+  regBenefitSet(); regReq();
+}
+/* Auto-verify on identifier entry - same as registration.js fetchEligibility():
+   GET app/api/rssb_lookup.php?scheme=cbhi|rama&identifier=... then populate the
+   members dropdown; member pick autofills (HEAD -> chef + insurance number). */
+let _regInsT = null;
+function regInsDebounce() { clearTimeout(_regInsT); _regInsT = setTimeout(regInsAuto, 900); }
+function regInsAuto() {
+  const ins = document.getElementById('regInsurance')?.value || '';
+  const scheme = INS_SCHEME[ins];
+  const idf = document.getElementById('regIdentifier')?.value.trim() || '';
+  if (!scheme || !idf || ins === 'mmi') return;      // mmi has no household lookup in reception
+  const st = document.getElementById('regInsStatus'), sel = document.getElementById('regInsMember');
+  st.style.color = '#64748b'; st.textContent = 'Checking eligibility…';
+  if (sel) sel.innerHTML = '';
+  fetch('../app/api/rssb_lookup.php?scheme=' + encodeURIComponent(scheme) + '&identifier=' + encodeURIComponent(idf))
+    .then(r => r.json())
+    .then(json => {
+      if (json.status === 'error' && json.http === 404) { st.style.color = '#b45309'; st.textContent = 'Not found - verify the Head of Household Identifier.'; return; }
+      if (json.status !== 'success') { st.style.color = '#be123c'; st.textContent = json.message || 'Eligibility check failed'; return; }
+      const ie2 = document.getElementById("regInsEligible");
+      if (!json.data?.is_eligible) { st.style.color = "#be123c"; st.textContent = "Patient is not eligible"; if (ie2) { ie2.value = "N"; regReq(); } return; }
+      if (ie2) { ie2.value = "Y"; regReq(); }
+      if (scheme === 'cbhi') { regPopulateCbhi(json.data.details?.members || []); st.style.color = '#15803d'; st.textContent = 'CBHI eligibility confirmed - pick the member.'; }
+      else if (scheme === 'rama') { regPopulateRama(json.data.details || {}); st.style.color = '#15803d'; st.textContent = 'RSSB eligibility confirmed - pick the member.'; }
+    })
+    .catch(e => { st.style.color = '#be123c'; st.textContent = 'Eligibility check failed: ' + e.message; });
+}
+function regPopulateCbhi(members) {
+  const sel = document.getElementById('regInsMember'); if (!sel) return;
+  sel.innerHTML = '<option value="">-- Select Member --</option>';
+  members.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.memberId || '';
+    opt.textContent = `${m.firstName || ''} ${m.lastName || ''} (${m.type || ''})`.trim();
+    opt.dataset.firstName = m.firstName || ''; opt.dataset.lastName = m.lastName || '';
+    opt.dataset.gender = m.gender || ''; opt.dataset.dob = m.dateOfBirth || '';
+    opt.dataset.document = m.documentNumber || ''; opt.dataset.type = m.type || '';
+    if (m.type === 'HEAD') opt.dataset.insuranceNumber = m.documentNumber || '';
+    sel.appendChild(opt);
+  });
+}
+function regPopulateRama(d) {
+  const sel = document.getElementById('regInsMember'); if (!sel) return;
+  sel.innerHTML = '<option value="">-- Select Member --</option>';
+  const opt = document.createElement('option');
+  opt.value = d.cardId || '';
+  opt.textContent = `${d.firstName || ''} ${d.lastName || ''} (RSSB)`.trim();
+  opt.dataset.firstName = d.firstName || ''; opt.dataset.lastName = d.lastName || '';
+  opt.dataset.gender = d.gender || ''; opt.dataset.dob = d.dateOfBirth || '';
+  opt.dataset.document = d.nationalId || ''; opt.dataset.insuranceNumber = d.mainAffiliateId || '';
+  sel.appendChild(opt);
+}
+function regBenefitSet() {
+  const b = document.getElementById('regBeneficiary');
+  if (b) b.value = (document.getElementById('regLast').value.trim() + ' ' + document.getElementById('regFirst').value.trim()).trim();
+}
+/* Insurance eligibility - same logic as Reception / Billing new-patient check:
+   POST app/api/insurance_eligibility.php {insuranceType(cbhi|rama|mmi),
+   identifier, fosaid, sendOTP} -> household + dependents member cards;
+   MMI adds an OTP verify card -> app/api/otp_verification.php
+   {insuranceType:'mmi', identifier, otpCode, fosaid}. */
+let _fosaid = null, _insOtpCtx = null;
+function insPick(o, keys, fb = '') {
+  for (const k of keys) { const v = o?.[k]; if (v !== undefined && v !== null && String(v).trim() !== '') return v; }
+  return fb;
+}
+function insTruth(v) { return v === true || v === 1 || ['1','true','y','yes'].includes(String(v).toLowerCase()); }
+function insMemberLike(m) {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return false;
+  const name = insPick(m, ['fullName', 'names', 'name']);
+  const id = insPick(m, ['documentNumber', 'nid', 'identifier', 'cardNumber', 'patientId', 'id']);
+  const rel = insPick(m, ['relationship', 'relation', 'memberType', 'dependentType']);
+  const hasElig = m.isEligible !== undefined || m.eligible !== undefined || m.status !== undefined;
+  return !!name && (!!id || !!rel || hasElig);
+}
+function insMemberKey(m) {
+  return (insPick(m, ['patientId', 'patientID', 'id']) ||
+          insPick(m, ['documentNumber', 'nid', 'identifier', 'cardNumber']) ||
+          JSON.stringify(m)).toLowerCase();
+}
+function insFindArrays(node, out, depth = 0) {
+  if (!node || typeof node !== 'object' || depth > 6) return;
+  for (const [k, v] of Object.entries(node)) {
+    if (Array.isArray(v) && v.length) { const ms = v.filter(insMemberLike); if (ms.length) out.push({ key: k, arr: ms }); }
+    else if (v && typeof v === 'object') insFindArrays(v, out, depth + 1);
+  }
+}
+function insScore(key, arr) {
+  const k = String(key || '').toLowerCase(); let s = 0;
+  if (k.includes('depend')) s += 6; if (k.includes('descend')) s += 6; if (k.includes('benef')) s += 4;
+  if (k.includes('member')) s += 3; if (k.includes('family')) s += 3; if (k.includes('child')) s += 3;
+  return s + Math.min(arr.length, 5);
+}
+function insHousehold(resp) {
+  const root = resp?.data ?? resp?.payload ?? resp?.result ?? null;
+  let household = null;
+  if (root && typeof root === 'object' && !Array.isArray(root))
+    household = root.principal || root.householdHead || root.primaryMember || root.head || root;
+  const arrays = []; if (root && typeof root === 'object') insFindArrays(root, arrays, 0);
+  arrays.sort((a, b) => insScore(b.key, b.arr) - insScore(a.key, a.arr));
+  const merged = []; for (const it of arrays) if (insScore(it.key, it.arr) >= 4) merged.push(...it.arr);
+  const seen = new Set(), dependents = [];
+  const hk = household ? insMemberKey(household) : ''; if (hk) seen.add(hk);
+  for (const d of merged) { const k = insMemberKey(d); if (!seen.has(k)) { seen.add(k); dependents.push(d); } }
+  return { household, dependents };
+}
+function insCard(m, role) {
+  const name = insPick(m, ['fullName', 'names', 'name'], 'Unknown name');
+  const ok = insTruth(insPick(m, ['isEligible', 'eligible'], false));
+  const status = insPick(m, ['status', 'eligibilityStatus']);
+  const kv = [
+    ['Document', insPick(m, ['documentNumber', 'nid', 'identifier', 'cardNumber'])],
+    ['Gender', insPick(m, ['gender', 'sex'])],
+    ['DOB', insPick(m, ['dateOfBirth', 'dob'])],
+    ['Relationship', insPick(m, ['relationship', 'relation', 'memberType', 'dependentType'])],
+    ['Patient ID', insPick(m, ['patientId', 'patientID', 'id'])],
+    ['Coverage start', insPick(m, ['eligibilityStartDate', 'startDate'])],
+    ['Coverage end', insPick(m, ['eligibilityEndDate', 'endDate'])],
+    ['Gov sponsored', m?.isGovernmentSponsored !== undefined ? String(m.isGovernmentSponsored) : ''],
+  ].filter(x => x[1] !== '' && x[1] != null);
+  return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#fff;">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
+      <div><div style="font-weight:800;color:#0f172a;">${esc(name)}</div>
+        <div style="font-size:11.5px;color:#64748b;">${kv.slice(0, 3).map(x => esc(x[1])).join(' · ')}</div></div>
+      <div style="text-align:right;flex:none;">
+        <span style="display:inline-flex;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid ${ok ? '#86efac' : '#fca5a5'};background:${ok ? '#f0fdf4' : '#fef2f2'};color:${ok ? '#15803d' : '#be123c'};">${ok ? '✓ Eligible' : '✗ Not eligible'}</span>
+        ${status ? `<div style="font-size:11px;color:#64748b;margin-top:4px;">${esc(status)}</div>` : ''}
+        ${role ? `<div style="font-size:10px;color:#475569;margin-top:4px;border:1px solid #e2e8f0;border-radius:999px;display:inline-block;padding:2px 8px;">${esc(role)}</div>` : ''}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 14px;font-size:12px;margin-top:8px;border-top:1px dashed #e2e8f0;padding-top:8px;">
+      ${kv.map(([k, v]) => `<div><span style="color:#64748b;">${k}:</span> ${esc(v)}</div>`).join('')}
+    </div></div>`;
+}
+function insOtpCard() {
+  if (!_insOtpCtx?.identifier) return '';
+  return `<div style="border:1px solid #fde68a;border-radius:12px;padding:12px;background:#fffbeb;">
+    <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">🔐 OTP Verification (MMI)</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Enter the OTP received on the phone for ID: <b>${esc(_insOtpCtx.identifier)}</b></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <input id="insOtpInput" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP" style="width:180px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"/>
+      <button type="button" class="btn btn-primary" onclick="insOtpVerify()">Verify</button>
+    </div>
+    <div id="insOtpResult" style="margin-top:8px;font-size:12px;"></div></div>`;
+}
+function insRenderModal(title, resp) {
+  const body = document.getElementById('insEligBody');
+  if (!body) return;
+  document.getElementById('insEligTitle').textContent = title;
+  const success = resp && resp.success !== false;
+  const msg = resp?.message || resp?.msg || '';
+  let html = `<div style="font-size:12px;color:#64748b;margin-bottom:8px;">${esc(msg)}</div>`;
+  if (!success) {
+    body.innerHTML = html + `<div style="padding:10px 12px;border:1px solid #fca5a5;background:#fef2f2;border-radius:10px;color:#be123c;font-weight:700;">Request failed - ${esc(msg || 'Unknown error')}</div>`;
+    document.getElementById('insEligModal').style.display = 'flex';
+    return;
+  }
+  const { household, dependents } = insHousehold(resp);
+  const msel = document.getElementById('regInsMember');
+  if (msel) {
+    window._insMembers = [household, ...dependents].filter(Boolean);
+    msel.innerHTML = '<option value="">-- Select Member --</option>';
+    window._insMembers.forEach((m, i) => {
+      const opt = document.createElement('option');
+      const full = String(insPick(m, ['fullName', 'names', 'name'], '')).trim().split(/\s+/).filter(Boolean);
+      opt.value = insPick(m, ['patientId', 'id'], String(i));
+      opt.textContent = full.join(' ') || ('Member ' + (i + 1));
+      opt.dataset.firstName = full.slice(1).join(' ') || full[0] || '';
+      opt.dataset.lastName = full[0] || '';
+      opt.dataset.gender = insPick(m, ['gender', 'sex'], '');
+      opt.dataset.dob = insPick(m, ['dateOfBirth', 'dob'], '');
+      opt.dataset.document = insPick(m, ['documentNumber', 'nid'], '');
+      opt.dataset.type = i === 0 ? 'HEAD' : '';
+      if (i === 0) opt.dataset.insuranceNumber = insPick(m, ['documentNumber', 'identifier', 'cardNumber'], '');
+      msel.appendChild(opt);
+    });
+  }
+  if (household) html += `<div style="font-size:11px;font-weight:900;color:#1d4ed8;text-transform:uppercase;letter-spacing:.06em;margin:8px 0 6px;">Household / Principal</div><div style="display:grid;gap:10px;">${insCard(household, 'Household')}${insOtpCard()}</div>`;
+  else { const oc = insOtpCard(); if (oc) html += `<div style="display:grid;gap:10px;">${oc}</div>`; }
+  html += dependents.length
+    ? `<div style="font-size:11px;font-weight:900;color:#1d4ed8;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px;">Dependents <span style="color:#64748b;font-weight:600;">${dependents.length} member(s)</span></div><div style="display:grid;gap:10px;">${dependents.map(d => insCard(d, 'Dependent')).join('')}</div>`
+    : `<div style="margin-top:10px;font-size:12px;color:#64748b;">No dependents were returned in the response.</div>`;
+  body.innerHTML = html;
+  document.getElementById('insEligModal').style.display = 'flex';
+}
+function closeInsEligModal() { const m = document.getElementById('insEligModal'); if (m) m.style.display = 'none'; }
+async function regInsCheck() {
+  const ins = document.getElementById('regInsurance')?.value || '';
+  const type = INS_SCHEME[ins] || '';
+  const num = (document.getElementById('regIdentifier')?.value.trim() || document.getElementById('regInsNumber')?.value.trim() || '');
+  const st = document.getElementById('regInsStatus');
+  if (!type) { st.style.color = '#be123c'; st.textContent = 'Eligibility check applies to musa (CBHI), rssb (RAMA) or mmi insurance.'; return; }
+  if (!num) { st.style.color = '#be123c'; st.textContent = ins === 'musa' ? 'Enter the Head of Household identifier first.' : ins === 'rssb' ? 'Enter the RSSB Card ID first.' : 'Enter the member/card number first.'; return; }
+  try {
+    if (_fosaid === null) { const f = await api('fosaid'); _fosaid = f.fosaid || ''; }
+    if (!_fosaid) { st.style.color = '#be123c'; st.textContent = 'FOSA not configured - the facility code is missing in the system.'; return; }
+    st.style.color = '#64748b'; st.textContent = 'Checking eligibility…';
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
+    const j = await fetch('../app/api/insurance_eligibility.php', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ insuranceType: type, identifier: num, fosaid: _fosaid, sendOTP: true }), signal: ctl.signal
+    }).then(r => r.json().catch(() => null)).finally(() => clearTimeout(tm));
+    _insOtpCtx = type === 'mmi' ? { identifier: num } : null;
+    insRenderModal(type.toUpperCase() + ' Eligibility Result', j || { success: false, message: 'Invalid response' });
+    const { household } = insHousehold(j || {});
+    const elig = household ? insPick(household, ['isEligible', 'eligible'], null) : null;
+    const ok = insTruth(elig);
+    if (elig !== null) {
+      st.style.color = ok ? '#15803d' : '#be123c';
+      st.textContent = ok ? '✓ Insurance ELIGIBLE - member details above.' : '⛔ Insurance NOT eligible - member details above.';
+      const ie = document.getElementById('regInsEligible');   // PrEP - carries into Eligibility screening
+      if (ie) { ie.value = ok ? 'Y' : 'N'; regReq(); }
+    } else {
+      st.style.color = '#64748b'; st.textContent = 'Result shown in the dialog - see member cards.';
+    }
+    window._regInsResult = { insurance: ins, scheme: type, number: num, eligible: ok };
+  } catch (e) { st.style.color = '#be123c'; st.textContent = 'Eligibility check failed: ' + e.message; }
+}
+async function insOtpVerify() {
+  const code = document.getElementById('insOtpInput')?.value.trim() || '';
+  const box = document.getElementById('insOtpResult');
+  if (!code) { if (box) box.innerHTML = '<span style="color:#be123c;">Enter the OTP from the phone.</span>'; return; }
+  try {
+    box.innerHTML = '<span style="color:#64748b;">Verifying OTP…</span>';
+    const j = await fetch('../app/api/otp_verification.php', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ insuranceType: 'mmi', identifier: _insOtpCtx.identifier, otpCode: code, fosaid: _fosaid })
+    }).then(r => r.json().catch(() => null));
+    const fail = !j || j.success === false;
+    box.innerHTML = fail
+      ? `<span style="color:#be123c;font-weight:700;">OTP verification failed - ${esc(j?.message || j?.error || 'Unknown error')}</span>`
+      : `<span style="color:#15803d;font-weight:700;">✓ OTP verified - ${esc(j?.message || 'Verification successful')}</span>`;
+    if (!fail && (j.data || j.result || j.payload)) insRenderModal('MMI Verification Result', j);
+  } catch (e) { box.innerHTML = `<span style="color:#be123c;">OTP verification failed: ${esc(e.message)}</span>`; }
 }
 function regToggleSearch() {
   const p = document.getElementById('regSearchPane');
@@ -3070,7 +3368,7 @@ function openRegisterModal() {
   regSuccessHide();
   window._regExisting = null;
   regCitizenPhoto('');
-  regErr(''); regReq(); loadFacilities(); loadLocations();
+  regErr(''); regReq(); loadFacilities(); loadLocations(); regInsuranceChange();
   if (!document.getElementById('regCode').value) regenCode();
   if (!document.getElementById('regEnrollDate').value) document.getElementById('regEnrollDate').value = today();
 }
@@ -3154,6 +3452,25 @@ async function saveClient(ev) {
         adminCellId: document.getElementById('regCell').value,
         adminVillageId: document.getElementById('regVillage').value,
         enrollmentDate: document.getElementById('regEnrollDate').value,
+        insurance: document.getElementById('regInsurance').value,
+        identifier: document.getElementById('regIdentifier').value.trim(),
+        cbhiNida: document.getElementById('regCbhiNida').value.trim(),
+        chefHousehold: document.getElementById('regChef').value.trim(),
+        zone: document.getElementById('regZone').value,
+        disabilityMusa: document.getElementById('regDisabilityCb').checked ? 1 : 0,
+        prisonerFlag: document.getElementById('regPrisonerCb').checked ? 1 : 0,
+        departement: document.getElementById('regDepartement').value.trim(),
+        serie: document.getElementById('regSerie').value.trim(),
+        adherent: document.getElementById('regAdherent').value.trim(),
+        percentage: document.getElementById('regPercentage').value,
+        station: document.getElementById('regStation').value,
+        insuranceNumber: document.getElementById('regInsNumber').value.trim(),
+        marital: document.getElementById('regMarital').value,
+        fatherName: document.getElementById('regFather').value.trim(),
+        motherName: document.getElementById('regMother').value.trim(),
+        guardianName: document.getElementById('regGuardian').value.trim(),
+        spouse: document.getElementById('regSpouse').value.trim(),
+        beneficiary: document.getElementById('regBeneficiary').value.trim(),
         disability: regDisability(),
         careStatus: document.getElementById('regCareStatus').value,
         provider: document.getElementById('regProvider').value,
@@ -3467,6 +3784,7 @@ function pharmRepLoss(j) {
   const d = document.getElementById('regDobD');
   for (let i = 1; i <= 31; i++) d.innerHTML += `<option>${i}</option>`;
   ['regNida','regFirst','regLast'].forEach(id => document.getElementById(id).addEventListener('input', regReq));
+  ['regFirst','regLast'].forEach(id => document.getElementById(id).addEventListener('input', regBenefitSet));
   document.querySelectorAll('[name="regsex"]').forEach(r => r.addEventListener('change', regReq));
 })();
 

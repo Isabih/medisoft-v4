@@ -7,15 +7,27 @@
 declare(strict_types=1);
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
-set_time_limit(600); // 10 minutes
+set_time_limit(3600); // 1 hour - a full clinical import over a remote link is legitimately slow
+ignore_user_abort(true); // keep going if the browser/curl disconnects
 ini_set('memory_limit', '512M');
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 $isLocal = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
 $isAdmin = in_array(strtolower((string) ($_SESSION['post'] ?? '')), ['admin', 'titulaire'], true);
-if (!$isLocal && !$isAdmin) { http_response_code(403); exit('import: localhost or an admin session is required'); }
+if (!$isLocal && !$isAdmin) { http_response_code(403); header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok' => false, 'error' => 'localhost or an admin session is required']); exit; }
 
 require_once __DIR__ . '/../includes/db_link.php';
+
+/* Turn any fatal into a JSON reply so the deployment page can read the reason
+   instead of a blank or HTML body. */
+register_shutdown_function(static function () {
+    $err = error_get_last();
+    if (is_array($err) && in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'error' => 'Fatal error: ' . $err['message'] . ' in ' . basename((string) $err['file']) . ':' . (int) $err['line']]);
+    }
+});
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -99,6 +111,8 @@ try {
         'viral_loads' => 0,
         'cd4' => 0,
         'encounters' => 0,
+        'appointments' => 0,
+        'events' => 0,
         'observations' => 0,
         'current_regimens' => 0,
         'clinical_fields' => 0
@@ -122,6 +136,96 @@ try {
         if ($tracnet !== '') $hivPatientIdMap['tracnet:' . $tracnet] = $row['id'];
         if ($nationalId !== '') $hivPatientIdMap['nid:' . $nationalId] = $row['id'];
     }
+
+    /* Discover appointment sources in the remote OpenMRS. The two known
+       schemas are tried first (appointmentscheduling_*, Bahmni
+       patient_appointment); when neither exists, any other table whose name
+       contains "appointment" and that has patient + date columns is queried
+       generically so custom module tables are not missed. */
+    $apptQueries = [];
+    try {
+        $apptTables = $openmrsPdo->query("
+            SELECT table_name FROM information_schema.tables
+            WHERE table_schema = DATABASE() AND table_name LIKE '%appointment%'
+        ")->fetchAll(PDO::FETCH_COLUMN) ?: [];
+
+        // RwandaEMR / MoH tables (seen in the Remera backup).
+        if (in_array('moh_appointment', $apptTables, true)) {
+            $apptQueries[] = "
+                SELECT m.patient_id, m.appointment_date AS start_date,
+                       s.name AS visit_type, st.description AS status, m.note AS reason
+                FROM moh_appointment m
+                LEFT JOIN moh_appointment_service s ON m.service_id = s.service_id
+                LEFT JOIN moh_appointment_state st ON m.appointment_state_id = st.appointment_state_id
+                WHERE m.voided = 0
+                AND m.patient_id IN (%IN%)
+            ";
+        }
+        if (in_array('appointment', $apptTables, true)) {
+            $apptQueries[] = "
+                SELECT a.patient_id, a.appointment_date AS start_date,
+                       NULLIF(a.reason, '') AS visit_type,
+                       CASE WHEN a.attended = 1 THEN 'ATTENDED'
+                            WHEN a.appointment_date < CURDATE() THEN 'MISSED'
+                            ELSE 'SCHEDULED' END AS status,
+                       a.note AS reason
+                FROM appointment a
+                WHERE a.voided = 0
+                AND a.patient_id IN (%IN%)
+            ";
+        }
+        if (in_array('appointmentscheduling_appointment', $apptTables, true)) {
+            $apptQueries[] = "
+                SELECT a.patient_id, ts.start_date,
+                       at.name AS visit_type, a.status, a.reason
+                FROM appointmentscheduling_appointment a
+                JOIN appointmentscheduling_time_slot ts ON a.time_slot_id = ts.time_slot_id
+                LEFT JOIN appointmentscheduling_appointment_type at ON a.appointment_type_id = at.appointment_type_id
+                WHERE a.voided = 0
+                AND a.patient_id IN (%IN%)
+            ";
+        }
+        if (in_array('patient_appointment', $apptTables, true)) {
+            $apptQueries[] = "
+                SELECT a.patient_id, a.start_date_time AS start_date,
+                       s.name AS visit_type, a.status, a.comments AS reason
+                FROM patient_appointment a
+                LEFT JOIN appointment_service s ON a.service_id = s.appointment_service_id
+                WHERE a.voided = 0
+                AND a.patient_id IN (%IN%)
+            ";
+        }
+        if (!$apptQueries) {
+            foreach ($apptTables as $t) {
+                // skip lookup/junction side-tables, keep the appointment records
+                if (preg_match('/(type|slot|block|request|service|provider|status|audit|history|note|reason|response)/i', (string) $t)) {
+                    continue;
+                }
+                $cols = $openmrsPdo->query("SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = " . $openmrsPdo->quote((string) $t))
+                    ->fetchAll(PDO::FETCH_COLUMN) ?: [];
+                $pick = static function (array $cands) use ($cols): ?string {
+                    foreach ($cands as $c) { if (in_array($c, $cols, true)) { return $c; } }
+                    return null;
+                };
+                $patientCol = $pick(['patient_id', 'person_id', 'client_id']);
+                $dateCol    = $pick(['start_date_time', 'start_date', 'appointment_date', 'scheduled_date', 'visit_date', 'date_time', 'date']);
+                $statusCol  = $pick(['status', 'appointment_status']);
+                $typeCol    = $pick(['visit_type', 'appointment_type', 'type', 'service', 'reason']);
+                $voidCol    = $pick(['voided', 'retired']);
+                if (!$patientCol || !$dateCol) { continue; }
+                $apptQueries[] = "SELECT `$patientCol` AS patient_id, `$dateCol` AS start_date, "
+                    . ($typeCol ? "`$typeCol` AS visit_type, " : "NULL AS visit_type, ")
+                    . ($statusCol ? "`$statusCol` AS status, " : "NULL AS status, ")
+                    . "NULL AS reason FROM `$t` WHERE "
+                    . ($voidCol ? "`$voidCol` = 0 AND " : '')
+                    . "`$patientCol` IN (%IN%)";
+                break; // first viable candidate wins
+            }
+        }
+        if ($apptQueries) {
+            error_log('OpenMRS appointment import: using ' . count($apptQueries) . ' source query(ies)');
+        }
+    } catch (Throwable $ignore) {}
 
     try {
         // Process in batches to avoid timeout
@@ -244,11 +348,24 @@ try {
             ";
             $allObsStmt = $openmrsPdo->prepare($allObsQuery);
             $allObsStmt->execute($batchPatientIds);
-            $saveObservation = $hivPdo->prepare("
-                INSERT IGNORE INTO hiv_labs
-                    (patient_id, openmrs_obs_id, test_name, request_date, result_date, result_value, status, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, 'completed', NOW(), NOW())
-            ");
+            /* INSERT IGNORE still dedupes on the openmrs_obs_id unique key, but
+               batches of rows go in one statement - one round-trip per ~400
+               obs instead of one per obs over the remote link. */
+            $obsRows = [];
+            $flushObs = function () use (&$obsRows, $hivPdo, &$imported) {
+                if (!$obsRows) { return; }
+                $marks = implode(',', array_fill(0, count($obsRows), "(?, ?, ?, ?, ?, ?, 'completed', NOW(), NOW())"));
+                $params = [];
+                foreach ($obsRows as $r) { array_push($params, ...$r); }
+                $stmt = $hivPdo->prepare("
+                    INSERT IGNORE INTO hiv_labs
+                        (patient_id, openmrs_obs_id, test_name, request_date, result_date, result_value, status, created_at, updated_at)
+                    VALUES {$marks}
+                ");
+                $stmt->execute($params);
+                $imported['observations'] += $stmt->rowCount();
+                $obsRows = [];
+            };
             while ($observation = $allObsStmt->fetch(PDO::FETCH_ASSOC)) {
                 $openmrsPatientId = $observation['person_id'];
                 $identity = $patientMap[$openmrsPatientId] ?? null;
@@ -261,9 +378,10 @@ try {
                 $examDate = !empty($observation['obs_datetime']) ? date('Y-m-d', strtotime($observation['obs_datetime'])) : date('Y-m-d');
                 $testName = trim((string) ($observation['test_name'] ?? '')) ?: ('OpenMRS observation ' . $observation['obs_id']);
                 $resultValue = mb_substr(trim((string) $observation['result_value']), 0, 100);
-                $saveObservation->execute([$hivPatientId, $observation['obs_id'], mb_substr($testName, 0, 150), $examDate, $examDate, $resultValue]);
-                $imported['observations'] += $saveObservation->rowCount();
+                $obsRows[] = [$hivPatientId, $observation['obs_id'], mb_substr($testName, 0, 150), $examDate, $examDate, $resultValue];
+                if (count($obsRows) >= 400) { $flushObs(); }
             }
+            $flushObs();
 
             // Import all available encounters for active patients.
             $encQuery = "
@@ -277,6 +395,11 @@ try {
             $encStmt->execute($batchPatientIds);
             $encRecords = $encStmt->fetchAll();
 
+            $checkEvent = $hivPdo->prepare("SELECT id FROM hiv_events WHERE patient_id = ? AND type = 'visit' AND event_date = ? LIMIT 1");
+            $saveEvent = $hivPdo->prepare("
+                INSERT INTO hiv_events (patient_id, type, event_date, summary, details, created_at)
+                VALUES (?, 'visit', ?, ?, ?, NOW())
+            ");
             foreach ($encRecords as $enc) {
                 $openmrsPatientId = $enc['patient_id'];
                 $identity = $patientMap[$openmrsPatientId] ?? null;
@@ -297,6 +420,65 @@ try {
                     ");
                     $updateVisit->execute([$encDate, $hivPatientId, $encDate]);
                     $imported['encounters']++;
+
+                    // Record the visit as an event so the client's history is not empty
+                    $checkEvent->execute([$hivPatientId, $encDate]);
+                    if (!$checkEvent->fetchColumn()) {
+                        $encType = trim((string) ($enc['encounter_type'] ?? '')) ?: 'OpenMRS visit';
+                        $saveEvent->execute([
+                            $hivPatientId,
+                            $encDate,
+                            $encType,
+                            json_encode(['source' => 'OpenMRS', 'encounter_type' => $encType], JSON_UNESCAPED_UNICODE)
+                        ]);
+                        $imported['events']++;
+                    }
+                }
+            }
+
+            // Import scheduled appointments from whatever appointment table(s)
+            // the remote OpenMRS has (skipped when there are none - status is
+            // mapped onto the UI's vocabulary).
+            $checkApt = $hivPdo->prepare("SELECT id FROM hiv_appointments WHERE patient_id = ? AND scheduled_date = ? AND visit_type = ? LIMIT 1");
+            $saveApt = $hivPdo->prepare("
+                INSERT INTO hiv_appointments (patient_id, scheduled_date, visit_type, status, notes, created_at)
+                VALUES (?, ?, ?, ?, ?, NOW())
+            ");
+            $apptStatusMap = [
+                'completed' => 'Attended', 'inconsultation' => 'Attended', 'walkin' => 'Attended',
+                'attended' => 'Attended',
+                'missed' => 'Missed', 'noshow' => 'Missed', 'expired' => 'Missed',
+                'cancelled' => 'Cancelled', 'canceled' => 'Cancelled', 'retired' => 'Cancelled',
+                'confirmed' => 'Scheduled', 'upcoming' => 'Scheduled', 'waiting' => 'Scheduled',
+                'inadvance' => 'Scheduled', 'postponed' => 'Scheduled', 'scheduled' => 'Scheduled',
+            ];
+            foreach ($apptQueries as $apptQueryTemplate) {
+                try {
+                    $apptStmt = $openmrsPdo->prepare(str_replace('%IN%', $inClause, $apptQueryTemplate));
+                    $apptStmt->execute($batchPatientIds);
+                    foreach ($apptStmt->fetchAll() as $apt) {
+                        $openmrsPatientId = $apt['patient_id'];
+                        $identity = $patientMap[$openmrsPatientId] ?? null;
+                        if (!$identity) continue;
+                        $hivPatientId = $hivPatientIdMap['uuid:' . strtoupper($identity['uuid'])]
+                            ?? ($identity['tracnet'] !== '' ? ($hivPatientIdMap['tracnet:' . strtoupper($identity['tracnet'])] ?? null) : null)
+                            ?? ($identity['national_id'] !== '' ? ($hivPatientIdMap['nid:' . strtoupper($identity['national_id'])] ?? null) : null);
+                        if (!$hivPatientId) continue;
+
+                        $schedDate = !empty($apt['start_date']) ? date('Y-m-d', strtotime($apt['start_date'])) : null;
+                        if (!$schedDate) continue;
+
+                        $visitType = trim((string) ($apt['visit_type'] ?? '')) ?: 'ART follow-up';
+                        $aptStatus = $apptStatusMap[strtolower((string) ($apt['status'] ?? ''))] ?? 'Scheduled';
+                        $notes = mb_substr(trim((string) ($apt['reason'] ?? '')), 0, 65000);
+
+                        $checkApt->execute([$hivPatientId, $schedDate, $visitType]);
+                        if ($checkApt->fetchColumn()) continue;
+                        $saveApt->execute([$hivPatientId, $schedDate, $visitType, $aptStatus, $notes]);
+                        $imported['appointments']++;
+                    }
+                } catch (Throwable $e) {
+                    error_log('OpenMRS appointment import query failed: ' . $e->getMessage());
                 }
             }
 
@@ -438,6 +620,25 @@ try {
             ");
             $updateVlValue->execute();
 
+            /* Materialize Scheduled appointments from next_appointment_date so
+               the Appointments tab shows the next visit even when OpenMRS
+               stores it only as an observation and has no appointment table. */
+            $syncAppt = $hivPdo->exec("
+                INSERT INTO hiv_appointments (patient_id, scheduled_date, visit_type, status, notes, created_at)
+                SELECT p.id, p.next_appointment_date, 'ART follow-up', 'Scheduled',
+                       'Next appointment imported from OpenMRS', NOW()
+                FROM hiv_patients p
+                WHERE p.is_active = 1
+                  AND p.next_appointment_date IS NOT NULL
+                  AND p.next_appointment_date <> ''
+                  AND NOT EXISTS (
+                      SELECT 1 FROM hiv_appointments a
+                      WHERE a.patient_id = p.id
+                        AND a.scheduled_date = p.next_appointment_date
+                  )
+            ");
+            $imported['appointments'] += (int) $syncAppt;
+
             $hivPdo->commit();
         } catch (Exception $e) {
             if ($hivPdo->inTransaction()) {
@@ -460,7 +661,7 @@ try {
         throw $e;
     }
 
-} catch (Exception $e) {
+} catch (\Throwable $e) {
     echo json_encode([
         'ok' => false,
         'error' => $e->getMessage()

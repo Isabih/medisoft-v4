@@ -313,7 +313,13 @@ class ClientController
     public function store()
     {
         $data = HivDatabase::input();
-        $store = HivDatabase::read();
+        /* Do NOT HivDatabase::read() here - loading the whole store (patients +
+           labs + events) exceeds the execution/memory limit on large installs
+           and the request dies before the JSON response, which is what the
+           client-side "JSON.parse: unexpected character" save error was. All
+           persistence below goes straight to SQL. The store literal only feeds
+           legacy helpers that expect a collections array. */
+        $store = ['clients' => [], 'events' => [], 'waitingList' => [], 'audits' => []];
 
         $familyName = hiv_text($data, 'familyName');
         $givenName = hiv_text($data, 'givenName');
@@ -344,22 +350,53 @@ class ClientController
             $id = (string)$medisoftPatientId;
           }
         } elseif ($isNew) {
-          $id = hiv_next_id('HIV', $store['clients']);
+          $id = hiv_next_sql_id('HIV', 'hiv_patients', 'patient_code');
         }
 
         $patientCode = hiv_text($data, 'patient_code', hiv_text($data, 'patientId', hiv_text($data, 'code')));
         $nationalId = hiv_text($data, 'national_id', hiv_text($data, 'nationalId', hiv_text($data, 'nida')));
         $nationalIdForDuplicateCheck = $nationalId;
         if (!$isNew) {
-            $existingClientIndex = HivDatabase::findClientIndex($store, $id);
-            if ($existingClientIndex >= 0) {
-                $existingNationalId = trim((string) ($store['clients'][$existingClientIndex]['nationalId'] ?? $store['clients'][$existingClientIndex]['national_id'] ?? $store['clients'][$existingClientIndex]['nida'] ?? ''));
+            $existingRec = hiv_load_client_record($id);
+            if ($existingRec) {
+                $existingNationalId = trim((string) ($existingRec['nationalId'] ?? ''));
                 if ($existingNationalId !== '' && strcasecmp($existingNationalId, trim($nationalId)) === 0) {
                     $nationalIdForDuplicateCheck = '';
                 }
             }
         }
-        $duplicate = HivDatabase::duplicateClient($store, $patientCode, $nationalIdForDuplicateCheck, $isNew ? null : $id);
+        /* Duplicate check straight against hiv_patients - the old code scanned
+           the entire store in memory for this. */
+        $duplicate = null;
+        {
+            $dupConds = [];
+            $dupParams = [];
+            if ($patientCode !== '') {
+                $dupConds[] = 'patient_code = ?';
+                $dupParams[] = $patientCode;
+            }
+            if ($nationalIdForDuplicateCheck !== '') {
+                $dupConds[] = 'national_id = ?';
+                $dupParams[] = $nationalIdForDuplicateCheck;
+            }
+            if ($dupConds) {
+                $dupSql = 'SELECT patient_code, national_id FROM hiv_patients WHERE is_active = 1 AND (' . implode(' OR ', $dupConds) . ')';
+                if (!$isNew) {
+                    $dupSql .= ' AND patient_code <> ?';
+                    $dupParams[] = $id;
+                }
+                $dupSql .= ' LIMIT 1';
+                $dupStmt = $pdo->prepare($dupSql);
+                $dupStmt->execute($dupParams);
+                if ($dupRow = $dupStmt->fetch(PDO::FETCH_ASSOC)) {
+                    if ($patientCode !== '' && strcasecmp((string) $dupRow['patient_code'], $patientCode) === 0) {
+                        $duplicate = 'patient_code';
+                    } else {
+                        $duplicate = 'national_id';
+                    }
+                }
+            }
+        }
         if ($duplicate) HivDatabase::fail('Duplicate client: ' . $duplicate . ' already exists.', 409);
         
         // If linked to Medisoft, use Medisoft patient code instead of generating HIV- prefix
@@ -540,7 +577,33 @@ class ClientController
                         }
                     }
                 }
-                
+
+                // UPID must land in upid_patients - the registry-linked table every
+                // queue and lookup joins on - not just hivcare_clients_extra.
+                hiv_sync_upid_patient($pdo, (int) $medisoftPatientId, (string) ($client['upid'] ?? ''),
+                    (string) ($client['documentType'] ?? ''), (string) ($client['nationalId'] ?? ''));
+
+                hiv_save_event([
+                    'clientId' => $id,
+                    'type' => 'registration',
+                    'date' => $client['enrollmentDate'] ?? hiv_today(),
+                    'summary' => 'Client registered for HIV care and treatment',
+                    'details' => ['entryPoint' => $client['entryPoint'] ?? '', 'service' => $data['sendToWaitingService'] ?? '']
+                ]);
+                hiv_register_workflow_record(
+                    'adult-hiv-enrollment',
+                    (string) $id,
+                    ($client['enrollmentDate'] ?? '') !== '' ? $client['enrollmentDate'] : hiv_today(),
+                    'completed',
+                    'HIV Enrollment: ' . $client['fullName'],
+                    [
+                        'entryPoint' => $client['entryPoint'] ?? '',
+                        'enrollmentDate' => $client['enrollmentDate'] ?? '',
+                        'clientStatus' => 'Nouvellement diagnostiqué / Newly Diagnosed'
+                    ],
+                    $client['fullName']
+                );
+
                 HivDatabase::json([
                     'ok' => true,
                     'generatedAt' => date('d-M-Y H:i'),
@@ -602,7 +665,7 @@ class ClientController
                 $stmtExtra = $pdo->prepare($sqlExtra);
                 $stmtExtra->execute([
                     'client_id' => $medisoftId,
-                    'patient_id' => $client['patientId'],
+                    'patient_id' => $medisoftId,
                     'patient_code' => $client['code'],
                     'national_id' => $client['nationalId'],
                     'cbhi_nida' => $client['cbhiNida'],
@@ -613,11 +676,11 @@ class ClientController
                     'guardian_name' => $client['guardianName'] ?? '',
                     'spouse' => $client['spouse'] ?? '',
                     'status' => $client['status'] ?? 'active',
-                    'next_appointment_date' => $client['nextAppointmentDate'],
-                    'next_viral_load_date' => $client['nextViralLoadDate'],
+                    'next_appointment_date' => ($client['nextAppointmentDate'] ?? '') !== '' ? $client['nextAppointmentDate'] : null,
+                    'next_viral_load_date' => ($client['nextViralLoadDate'] ?? '') !== '' ? $client['nextViralLoadDate'] : null,
                     'entry_point' => $client['entryPoint'] ?? '',
-                    'enrollment_date' => $client['enrollmentDate'],
-                    'diagnosis_date' => $client['diagnosisDate'],
+                    'enrollment_date' => ($client['enrollmentDate'] ?? '') !== '' ? $client['enrollmentDate'] : null,
+                    'diagnosis_date' => ($client['diagnosisDate'] ?? '') !== '' ? $client['diagnosisDate'] : null,
                     'dsdm_group' => $client['dsdmGroup'] ?? '',
                     'regimen_line' => $client['regimenLine'] ?? '',
                     'current_medications' => implode(', ', $client['currentMedications'] ?? []),
@@ -628,15 +691,38 @@ class ClientController
                 HivDatabase::fail('Database insert failed: ' . $e->getMessage(), 500);
             }
 
+            /* hiv_patients is the authoritative client list the module reads -
+               without this the newly registered client was invisible in HIV
+               Care (only clients/hivcare_clients_extra were written). */
+            try {
+                $client['medisoftPatientId'] = (string) $medisoftId;
+                hiv_save_client($client);
+            } catch (Throwable $e) {
+                HivDatabase::fail('Failed to create the HIV Care record: ' . $e->getMessage(), 500);
+            }
 
-            $store['events'][] = [
-                'id' => hiv_next_id('EV', $store['events']),
-                'clientId' => $id,
+
+            hiv_save_event([
+                'clientId' => $client['patientId'] ?: $id,
                 'type' => 'registration',
                 'date' => $client['enrollmentDate'] ?? hiv_today(),
                 'summary' => 'Client registered for HIV care and treatment',
                 'details' => ['entryPoint' => $client['entryPoint'] ?? '', 'service' => $data['sendToWaitingService'] ?? '']
-            ];
+            ]);
+            /* HIV Enrollment register reads workflow records - mirror the intake. */
+            hiv_register_workflow_record(
+                'adult-hiv-enrollment',
+                $client['code'] ?: $id,
+                ($client['enrollmentDate'] ?? '') !== '' ? $client['enrollmentDate'] : hiv_today(),
+                'completed',
+                'HIV Enrollment: ' . $client['fullName'],
+                [
+                    'entryPoint' => $client['entryPoint'] ?? '',
+                    'enrollmentDate' => $client['enrollmentDate'] ?? '',
+                    'clientStatus' => 'Nouvellement diagnostiqué / Newly Diagnosed'
+                ],
+                $client['fullName']
+            );
             HivDatabase::audit($store, 'Create Client', [
                 'patient' => $client['fullName'],
                 'patientId' => $client['patientId'] ?: $client['code'],
@@ -676,14 +762,15 @@ class ClientController
                     HivDatabase::fail('Database update failed: ' . $e->getMessage(), 500);
                 }
             }
-        }
-
-        // Keep it in store.json temporarily for UI consistency, but we will also read from MySQL later
-        $index = HivDatabase::findClientIndex($store, $id);
-        if ($index >= 0) {
-            $store['clients'][$index] = array_merge($store['clients'][$index], $client);
-        } else {
-            $store['clients'][] = $client;
+            /* hiv_patients is the authoritative store for the clinical fields the
+               Edit modal writes (dsdm_group, regimen_line, medications, phones,
+               relatives, diagnosis/enrollment/hiv-positive-test dates). Updating
+               only the Medisoft `clients` row silently dropped them. */
+            try {
+                hiv_save_client($client);
+            } catch (Throwable $e) {
+                HivDatabase::fail('Failed to update the HIV Care record: ' . $e->getMessage(), 500);
+            }
         }
 
         // Add to waiting list if sendToWaitingService parameter is passed
@@ -754,6 +841,17 @@ class ClientController
             }
         }
         
+        // UPID -> upid_patients for every registration/update path that has a
+        // resolvable patients.patient_id (medisoft-linked, or matched by NIDA).
+        $upidPatientId = (int) ($client['medisoftPatientId'] ?? 0);
+        if ($upidPatientId <= 0 && trim((string) ($client['nationalId'] ?? '')) !== '') {
+            try {
+                $upidPatientId = (int) $pdo->query('SELECT patient_id FROM patients WHERE nida = ' . $pdo->quote(trim((string) $client['nationalId'])) . ' LIMIT 1')->fetchColumn();
+            } catch (Throwable $e) {}
+        }
+        hiv_sync_upid_patient($pdo, $upidPatientId, (string) ($client['upid'] ?? ''),
+            (string) ($client['documentType'] ?? ''), (string) ($client['nationalId'] ?? ''));
+
         $responseClient = hiv_enrich_client($client);
         $responseClient['code'] = $responseClient['code'] ?: ($responseClient['patientId'] ?: hiv_get_facility_code() . '-' . substr((string) $responseClient['id'], 4));
         $responseClient['patientId'] = $responseClient['patientId'] ?: $responseClient['code'];

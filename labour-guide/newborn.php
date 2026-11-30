@@ -10,7 +10,7 @@ $labor = $db->prepare("SELECT * FROM maternity WHERE patient_id = :pid ORDER BY 
 $labor->execute([':pid' => $patient_id]);
 $labor = $labor->fetch(PDO::FETCH_ASSOC);
 // patient's details
-$stmt = $db->prepare("SELECT beneficiary FROM patients WHERE patient_id = :pid");
+$stmt = $db->prepare("SELECT beneficiary, chef FROM patients WHERE patient_id = :pid");
 $stmt->execute([':pid' => $patient_id]);
 $patient = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -149,9 +149,15 @@ td.col-fc .form-control {
                                     </div>
 
                                     <div class="mb-3">
-                                        <label for="patient_name" class="form-label">Mother / Patient Name</label>
+                                        <label for="patient_name" class="form-label">Mother's names</label>
                                         <input type="text" class="form-control autosave" data-field="patient_name"
                                             value="<?= htmlspecialchars($patient['beneficiary'] ?? '') ?>" readonly>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="father_name" class="form-label">Father's names</label>
+                                        <input type="text" class="form-control autosave" data-field="father_name"
+                                            value="<?= htmlspecialchars($patient['chef'] ?? '') ?>">
                                     </div>
 
                                     <div class="mb-3">
@@ -399,10 +405,10 @@ td.col-fc .form-control {
             // 🍼 Load all newborn records
             async function loadNewbornList() {
                 try {
-                    const res = await fetch(`../labour-guide/fetch_newborns.php?patient_id=${patientId}`);
+                    const res = await fetch(`../app/api/maternity/newborn.php?patient_id=${patientId}`);
                     const data = await res.json();
-                    if (data.status === 'success') renderNewbornTable(data.data);
-                    else console.error('Error loading list:', data.message);
+                    if (data.ok) renderNewbornTable(data.data);
+                    else console.error('Error loading list:', data.error);
                 } catch (err) {
                     console.error('Failed to load newborns:', err);
                 }
@@ -430,6 +436,7 @@ td.col-fc .form-control {
           <td>
            <button class="btn btn-sm btn-primary view-btn" data-id="${r.id}">View</button>
             <button class="btn btn-sm btn-info edit-btn" data-id="${r.id}">Edit</button>
+            <a class="btn btn-sm btn-success" href="../app/api/maternity/birth_certificate.php?id=${r.id}" target="_blank">Certificate</a>
             <button class="btn btn-sm btn-danger delete-btn" data-id="${r.id}">Delete</button>
           </td>
         `;
@@ -459,8 +466,8 @@ td.col-fc .form-control {
                     const id = e.target.dataset.id;
 
                     try {
-                        const res = await fetch(`../labour-guide/get-newborn.php?id=${id}`);
-                        const data = await res.json();
+                        const res = await fetch(`../app/api/maternity/newborn.php?id=${id}`);
+                        let data = await res.json(); if (data.ok && data.data) data = data.data;
 
                         if (data && data.id) {
                             editingId = null; // disable edit mode
@@ -490,8 +497,8 @@ td.col-fc .form-control {
                 if (e.target.classList.contains('edit-btn')) {
                     const id = e.target.dataset.id;
                     try {
-                        const res = await fetch(`../labour-guide/get-newborn.php?id=${id}`);
-                        const data = await res.json();
+                        const res = await fetch(`../app/api/maternity/newborn.php?id=${id}`);
+                        let data = await res.json(); if (data.ok && data.data) data = data.data;
                         if (data && data.id) {
                             editingId = data.id;
                             newbornForm.querySelectorAll('.autosave').forEach(f => {
@@ -512,7 +519,7 @@ td.col-fc .form-control {
                     if (!confirm('Are you sure you want to delete this newborn record?')) return;
 
                     try {
-                        const res = await fetch(`../labour-guide/delete_newborn.php`, {
+                        const res = await fetch(`../app/api/maternity/newborn.php?action=delete`, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -522,7 +529,7 @@ td.col-fc .form-control {
                             })
                         });
 
-                        const data = await res.json();
+                        let data = await res.json(); if (data.ok && data.data) data = data.data;
 
                         if (data.status === 'success') {
                             await loadNewbornList();
@@ -650,7 +657,7 @@ td.col-fc .form-control {
                 data.patient_id = patientId;
 
                 const payload = {
-                    action: editingId ? 'update_record' : 'save_new_record',
+                    patient_id: patientId,
                     data,
                     ...(editingId && {
                         id: editingId
@@ -659,7 +666,7 @@ td.col-fc .form-control {
 
                 saveBtn.disabled = true;
                 try {
-                    const res = await fetch('../labour-guide/save_newborn.php', {
+                    const res = await fetch('../app/api/maternity/newborn.php', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
@@ -667,7 +674,7 @@ td.col-fc .form-control {
                         body: JSON.stringify(payload)
                     });
                     const result = await res.json();
-                    if (result.status === 'success') {
+                    if (result.ok) {
                         newbornModal.hide();
                         newbornForm.reset();
                         editingId = null;
@@ -1327,7 +1334,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 body: JSON.stringify(payload)
             });
-            const data = await res.json();
+            let data = await res.json(); if (data.ok && data.data) data = data.data;
             if (data.status === 'success' && data.id) {
                 row.dataset.id = data.id;
                 alert('Saved successfully!');
@@ -1366,7 +1373,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     id
                 })
             });
-            const data = await res.json();
+            let data = await res.json(); if (data.ok && data.data) data = data.data;
             if (data.status === 'success') {
                 row.remove();
             } else {

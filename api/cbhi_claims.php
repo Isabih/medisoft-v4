@@ -28,7 +28,7 @@ function fail_json($message, $status = 400) {
 
 function require_clinical_edit_access() {
     if (!cbhi_can_edit_clinical_details()) {
-        fail_json('Clinical edit mode is not allowed for CBHI Officer.', 403);
+        fail_json('Clinical edit mode is not allowed for your role.', 403);
     }
 }
 

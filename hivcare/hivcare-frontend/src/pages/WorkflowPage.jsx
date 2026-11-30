@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Plus,
   Save,
@@ -19,13 +19,17 @@ import {
   Eye,
   AlertTriangle,
   CheckCircle2,
-  X
+  X,
+  FlaskConical
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import axiosClient, { apiRoute } from '../api/axiosClient.js';
 import { workflowDefinitions } from '../workflows/medisoftWorkflows.js';
 import ClinicalHistoryModal from '../components/ClinicalHistoryModal.jsx';
 import ClientSearchInput from '../components/ClientSearchInput.jsx';
+import PhysicalExamForm from '../components/PhysicalExamForm.jsx';
+import OutcomeLabTests from '../components/OutcomeLabTests.jsx';
+import ArtLabPanel from '../components/ArtLabPanel.jsx';
 import WaitingQueuePanel from '../components/WaitingQueuePanel.jsx';
 
 function today() {
@@ -76,7 +80,12 @@ function normalizeIdentifier(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-function FieldInput({ field, value, onChange, onAction }) {
+// TDF (Tenofovir) is contraindicated below 30 kg body weight.
+function isTdfRegimen(value) {
+  return /\b(tdf|tenofovir)\b/i.test(String(value || ''));
+}
+
+function FieldInput({ field, value, onChange, onAction, tdfLocked }) {
   if (field.type === 'button') {
     return (
       <button type="button" className="secondary-btn" onClick={() => onAction?.(field)}>
@@ -101,9 +110,8 @@ function FieldInput({ field, value, onChange, onAction }) {
     if (field.key === 'dsdmGroup' || field.key === 'dsdModel') {
       try {
         const localSettings = JSON.parse(localStorage.getItem('medisoft.hiv.systemSettings') || '{}');
-        if (localSettings.dsdmModels) {
-          options = localSettings.dsdmModels.filter(m => m.enabled !== false).map(m => m.name);
-        }
+        const adminOptions = (localSettings.dsdmModels || []).filter(m => m.enabled !== false).map(m => m.name).filter(Boolean);
+        if (adminOptions.length > 0) options = adminOptions;
       } catch (e) {}
     } else if (field.options === 'DYNAMIC:LAB_CATALOG') {
       try {
@@ -113,14 +121,49 @@ function FieldInput({ field, value, onChange, onAction }) {
         }
       } catch (e) {}
     }
+    const tdfBlocked = tdfLocked && field.key === 'regimen';
+    if (tdfBlocked) options = (options || []).filter((o) => !isTdfRegimen(o));
 
     return (
-      <select value={value || ''} disabled={field.readOnly} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Select</option>
+      <>
+        <select value={value || ''} disabled={field.readOnly} onChange={(event) => onChange(event.target.value)}>
+          <option value="">Select</option>
+          {options.map((option) => (
+            <option key={option} value={option}>{option}</option>
+          ))}
+        </select>
+        {tdfBlocked && (
+          <small style={{ display: 'block', marginTop: '4px', color: '#b91c1c', fontWeight: 600 }}>
+            TDF/Tenofovir not allowed when weight &lt; 30 kg / TDF interdit si poids &lt; 30 kg
+          </small>
+        )}
+      </>
+    );
+  }
+
+  if (field.type === 'multiselect') {
+    const options = field.options || [];
+    const selectedValues = Array.isArray(value) ? value : (value ? value.split(', ') : []);
+    
+    return (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
         {options.map((option) => (
-          <option key={option} value={option}>{option}</option>
+          <label key={option} style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '14px' }}>
+            <input
+              type="checkbox"
+              checked={selectedValues.includes(option)}
+              disabled={field.readOnly}
+              onChange={(event) => {
+                const newValues = event.target.checked
+                  ? [...selectedValues, option]
+                  : selectedValues.filter(v => v !== option);
+                onChange(newValues.join(', '));
+              }}
+            />
+            <span>{option}</span>
+          </label>
         ))}
-      </select>
+      </div>
     );
   }
 
@@ -142,7 +185,7 @@ function tableDraftDefaults(table) {
   return draft;
 }
 
-function ChildTable({ table, rows = [], onRowsChange }) {
+function ChildTable({ table, rows = [], onRowsChange, tdfLocked }) {
   const [draft, setDraft] = useState(() => tableDraftDefaults(table));
 
   useEffect(() => {
@@ -184,6 +227,11 @@ function ChildTable({ table, rows = [], onRowsChange }) {
     onRowsChange((rows || []).filter((_, rowIndex) => rowIndex !== index));
   }
 
+  const colVisible = (column, row) => !column.condition || column.condition(row || {});
+  const headerColumns = (table.columns || []).filter(
+    (column) => !column.condition || column.condition(draft) || (rows || []).some((row) => column.condition(row))
+  );
+
   return (
     <section className="child-table">
       <div className="section-title">
@@ -193,20 +241,23 @@ function ChildTable({ table, rows = [], onRowsChange }) {
         <table>
           <thead>
             <tr>
-              {table.columns.map((column) => <th key={column.key}>{column.label}</th>)}
+              {headerColumns.map((column) => <th key={column.key}>{column.label}</th>)}
               <th aria-label="Actions" />
             </tr>
           </thead>
           <tbody>
             {(rows || []).map((row, index) => (
               <tr key={`${table.key}-${index}`}>
-                {table.columns.map((column) => (
+                {headerColumns.map((column) => (
                   <td key={column.key}>
-                    <FieldInput
-                      field={column}
-                      value={row[column.key]}
-                      onChange={(value) => updateRow(index, column, value)}
-                    />
+                    {colVisible(column, row) ? (
+                      <FieldInput
+                        field={column}
+                        value={row[column.key]}
+                        onChange={(value) => updateRow(index, column, value)}
+                        tdfLocked={tdfLocked}
+                      />
+                    ) : '—'}
                   </td>
                 ))}
                 <td>
@@ -217,13 +268,16 @@ function ChildTable({ table, rows = [], onRowsChange }) {
               </tr>
             ))}
             <tr className="draft-row">
-              {table.columns.map((column) => (
+              {headerColumns.map((column) => (
                 <td key={column.key}>
-                  <FieldInput
-                    field={column}
-                    value={draft[column.key] || ''}
-                    onChange={(value) => setDraftValue(column, value)}
-                  />
+                  {colVisible(column, draft) ? (
+                    <FieldInput
+                      field={column}
+                      value={draft[column.key] || ''}
+                      onChange={(value) => setDraftValue(column, value)}
+                      tdfLocked={tdfLocked}
+                    />
+                  ) : ''}
                 </td>
               ))}
               <td>
@@ -778,225 +832,9 @@ const FOLLOWUP_TAB_CONFIGS = {
   'EAC & AHD Tracking': { icon: Activity, color: '#4f46e5' },
   'TPT Info': { icon: FileBarChart, color: '#ca8a04' },
   'NCDs Screening': { icon: Sparkles, color: '#ea580c' },
-  'Outcome': { icon: LogOut, color: '#e11d48' }
+  'Outcome': { icon: LogOut, color: '#e11d48' },
+  'Lab tests / Examens de laboratoire': { icon: FlaskConical, color: '#1d4ed8' }
 };
-
-function WorkflowTabExplanation({ tabTitle }) {
-  const configs = {
-    'ARV Consultation': {
-      descFr: "Enregistrer les signes vitaux du patient, effectuer l'examen physique systématique et dépister la tuberculose (TB) ou les infections sexuellement transmissibles (IST).",
-      descEn: "Record patient vitals, perform systematic physical examinations, and screen for tuberculosis (TB) or sexually transmitted infections (STIs).",
-      abbrevs: [
-        { term: "ARV", definition: "Antirétroviral / Antiretroviral" },
-        { term: "BP / TA", definition: "Tension Artérielle / Blood Pressure" },
-        { term: "BMI / IMC", definition: "Indice de Masse Corporelle / Body Mass Index" },
-        { term: "WHO / OMS", definition: "Organisation Mondiale de la Santé / World Health Organization" },
-        { term: "TB", definition: "Tuberculose / Tuberculosis" },
-        { term: "IST / STI", definition: "Infections Sexuellement Transmissibles / Sexually Transmitted Infections" },
-        { term: "DDR / LMP", definition: "Date des Dernières Règles / Last Menstrual Period" }
-      ]
-    },
-    'Treatment': {
-      descFr: "Enregistrer et gérer le schéma thérapeutique antirétroviral (ARV) actif ainsi que les autres prescriptions cliniques ou prophylaxies du patient.",
-      descEn: "Record and manage the patient's active Antiretroviral Therapy (ART) regimen, clinical prescriptions, and prophylactic treatments.",
-      abbrevs: [
-        { term: "ART / TAR", definition: "Thérapie Antirétrovirale / Antiretroviral Therapy" },
-        { term: "TDF", definition: "Ténofovir Disoproxil Fumarate / Tenofovir Disoproxil Fumarate" },
-        { term: "3TC", definition: "Lamivudine / Lamivudine" },
-        { term: "DTG", definition: "Dolutégravir / Dolutegravir" },
-        { term: "ABC", definition: "Abacavir / Abacavir" },
-        { term: "EFV", definition: "Éfavirenz / Efavirenz" },
-        { term: "AZT", definition: "Zidovudine / Zidovudine" },
-        { term: "NVP", definition: "Névirapine / Nevirapine" },
-        { term: "RAL", definition: "Raltégravir / Raltegravir" },
-        { term: "LPV/r", definition: "Lopinavir/ritonavir / Lopinavir/ritonavir" },
-        { term: "ATV/r", definition: "Atazanavir/ritonavir / Atazanavir/ritonavir" },
-        { term: "DRV/r", definition: "Darunavir/ritonavir / Darunavir/ritonavir" }
-      ]
-    },
-    'Psychosocial Monitoring': {
-      descFr: "Suivre l'observance thérapeutique, évaluer le soutien psychosocial du patient et effectuer des dépistages de traumatismes ou de troubles de panique.",
-      descEn: "Monitor treatment adherence, assess the patient's psychosocial support network, and conduct diagnostic screenings for panic or traumatic events.",
-      abbrevs: [
-        { term: "PTSD / TSPT", definition: "Trouble de Stress Post-Traumatique / Post-Traumatic Stress Disorder" }
-      ]
-    },
-    'Biological Monitoring': {
-      descFr: "Suivre le calendrier des examens biologiques de routine (charge virale, CD4) et enregistrer les demandes et résultats d'examens de laboratoire clinique.",
-      descEn: "Monitor routine biological monitoring schedules (Viral Load, CD4) and track clinical laboratory test requests and diagnostic assay results.",
-      abbrevs: [
-        { term: "VL / CV", definition: "Charge Virale / Viral Load" },
-        { term: "CD4", definition: "Cluster de Différenciation 4 (cellules immunitaires) / Cluster of Differentiation 4" },
-        { term: "M0, M6, M12", definition: "Mois 0, 6, 12 (jalons de suivi clinique) / Month 0, 6, 12 clinical tracking milestones" }
-      ]
-    },
-    'Pharmacy Visits': {
-      descFr: "Enregistrer les effets secondaires des ARV ou du Bactrim, suivre les quantités de médicaments dispensées et planifier les rendez-vous de renouvellement de traitement.",
-      descEn: "Document ARV or Bactrim side-effects, log the quantities of drugs dispensed, and schedule upcoming pharmacy treatment refill visits.",
-      abbrevs: [
-        { term: "ARV", definition: "Antirétroviral / Antiretroviral" },
-        { term: "IIT", definition: "Interruption de traitement (renouvellement en retard) / Interruption in Treatment" },
-        { term: "Bactrim", definition: "Co-trimoxazole (prophylaxie antibiotique) / Co-trimoxazole prophylactic therapy" }
-      ]
-    },
-    'CBS Followup': {
-      descFr: "Documenter les indicateurs épidémiologiques de surveillance axée sur les cas, le nombre de partenaires sexuels et les facteurs de risque clinique.",
-      descEn: "Document epidemiological indicators for Case-Based Surveillance (CBS), record sexual partner metrics, and monitor clinical risk profiles.",
-      abbrevs: [
-        { term: "CBS / SCS", definition: "Surveillance Axée sur les Cas / Case-Based Surveillance" }
-      ]
-    },
-    'EAC & AHD Tracking': {
-      descFr: "Gérer les séances de conseil renforcé d'observance (EAC) pour les charges virales élevées et exécuter le protocole de dépistage et de traitement de la maladie avancée (AHD).",
-      descEn: "Manage Enhanced Adherence Counselling (EAC) sessions for patients with high viral load, and coordinate standard clinical packages for Advanced HIV Disease (AHD).",
-      abbrevs: [
-        { term: "EAC", definition: "Conseil Renforcé d'Observance / Enhanced Adherence Counselling" },
-        { term: "AHD", definition: "Maladie Avancée du VIH (CD4 < 200 ou Stade OMS III/IV) / Advanced HIV Disease" },
-        { term: "CD4", definition: "Cluster de Différenciation 4 / Cluster of Differentiation 4" },
-        { term: "CrAg", definition: "Antigène Cryptococcique (dépistage de la méningite) / Cryptococcal Antigen" },
-        { term: "TB-LAM", definition: "Lipoarabinomannane urinaire (diagnostic rapide TB) / Urinary Lipoarabinomannan" },
-        { term: "VL / CV", definition: "Charge Virale / Viral Load" },
-        { term: "RDV", definition: "Rendez-vous / Appointment" }
-      ]
-    },
-    'TPT Info': {
-      descFr: "Gérer l'éligibilité et le suivi mensuel de la thérapie préventive de la tuberculose (TPT) afin d'exclure une tuberculose active avant initiation.",
-      descEn: "Monitor eligibility and track monthly visits for Tuberculosis Preventive Therapy (TPT), ensuring active TB is ruled out before initiating treatment.",
-      abbrevs: [
-        { term: "TPT / TPB", definition: "Thérapie Préventive de la Tuberculose / Tuberculosis Preventive Therapy" },
-        { term: "TB", definition: "Tuberculose / Tuberculosis" },
-        { term: "INH", definition: "Isoniazide / Isoniazid" },
-        { term: "B6", definition: "Pyridoxine (Vitamine B6 pour prévenir les neuropathies) / Pyridoxine (Vitamin B6)" },
-        { term: "3HP", definition: "Isoniazide + Rifapentine hebdomadaire pendant 3 mois / 3-month weekly Isoniazid and Rifapentine" },
-        { term: "3HR", definition: "Isoniazide + Rifampicine quotidien pendant 3 mois / 3-month daily Isoniazid and Rifampicin" },
-        { term: "6H", definition: "Isoniazide quotidien pendant 6 mois / 6-month daily Isoniazid" }
-      ]
-    },
-    'NCDs Screening': {
-      descFr: "Effectuer le dépistage intégré des maladies non transmissibles (diabète, risque cardiovasculaire) et les examens de détection précoce du cancer du sein et du col de l'utérus.",
-      descEn: "Perform integrated screening for Non-Communicable Diseases (Diabetes, Cardiovascular Disease) and early detection stages for female breast and cervical cancers.",
-      abbrevs: [
-        { term: "NCDs / MNT", definition: "Maladies Non Transmissibles / Non-Communicable Diseases" },
-        { term: "CVD / MVC", definition: "Maladies Cardiovasculaires / Cardiovascular Diseases" },
-        { term: "FBG / Glycémie à jeun", definition: "Glycémie à jeun / Fasting Blood Glucose" },
-        { term: "RBG / Glycémie aléatoire", definition: "Glycémie aléatoire / Random Blood Glucose" },
-        { term: "CBE / ECC", definition: "Examen Clinique des Seins / Clinical Breast Examination" },
-        { term: "VIA / IVA", definition: "Inspection Visuelle à l'Acide Acétique / Visual Inspection with Acetic Acid" },
-        { term: "VILI / IVL", definition: "Inspection Visuelle au Lugol / Visual Inspection with Lugol's Iodine" },
-        { term: "HPV / VPH", definition: "Papillomavirus Humain / Human Papillomavirus" },
-        { term: "BI-RADS", definition: "Système de rapport et de données sur l'imagerie mammaire / Breast Imaging Reporting and Data System" },
-        { term: "LEEP", definition: "Électrorésection à l'anse / Loop Electrosurgical Excision Procedure" }
-      ]
-    },
-    'Outcome': {
-      descFr: "Enregistrer l'issue clinique finale de la visite du patient (maintien des soins, transfert) et programmer les futurs rendez-vous de suivi thérapeutique.",
-      descEn: "Document the patient's clinical outcome (retention, transfer out, etc.) and schedule upcoming clinical, pharmacy, or laboratory appointments.",
-      abbrevs: [
-        { term: "RDV", definition: "Rendez-vous / Appointment" }
-      ]
-    }
-  };
-
-  const data = configs[tabTitle];
-  if (!data) return null;
-
-  const tabConfig = FOLLOWUP_TAB_CONFIGS[tabTitle] || { icon: ClipboardList, color: '#6B7280' };
-  const color = tabConfig.color;
-  const Icon = tabConfig.icon;
-
-  return (
-    <div style={{
-      background: `linear-gradient(135deg, ${hexToRgba(color, 0.08)}, ${hexToRgba(color, 0.03)})`,
-      border: `1.5px solid ${hexToRgba(color, 0.35)}`,
-      borderLeft: `6px solid ${color}`,
-      borderRadius: '12px',
-      padding: '18px 24px',
-      marginBottom: '22px',
-      boxShadow: '0 4px 12px rgba(0,0,0,0.02)',
-      fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
-    }}>
-      <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
-        <div style={{
-          background: hexToRgba(color, 0.15),
-          color: color,
-          width: '38px',
-          height: '38px',
-          borderRadius: '8px',
-          display: 'grid',
-          placeItems: 'center',
-          flexShrink: 0
-        }}>
-          <Icon size={20} />
-        </div>
-        
-        <div style={{ flex: 1 }}>
-          <h4 style={{
-            margin: 0,
-            fontSize: '13.5px',
-            fontWeight: '900',
-            color: color,
-            textTransform: 'uppercase',
-            letterSpacing: '0.75px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px'
-          }}>
-            {tabTitle} — Guide Clinique / Clinical Guide
-          </h4>
-          
-          <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <p style={{ margin: 0, fontSize: '12.5px', color: '#1e293b', fontWeight: '600', lineHeight: '1.45' }}>
-              🇫🇷 {data.descFr}
-            </p>
-            <p style={{ margin: 0, fontSize: '12.5px', color: '#6B7280', fontWeight: '500', lineHeight: '1.45', fontStyle: 'italic' }}>
-              🇬🇧 {data.descEn}
-            </p>
-          </div>
-
-          {data.abbrevs && data.abbrevs.length > 0 && (
-            <div style={{
-              marginTop: '14px',
-              borderTop: '1px dashed rgba(71, 85, 105, 0.15)',
-              paddingTop: '10px'
-            }}>
-              <span style={{
-                fontSize: '11px',
-                fontWeight: '800',
-                color: '#64748b',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
-                display: 'block',
-                marginBottom: '6px'
-              }}>
-                Abreviations Expliquées / Abbreviations Decoded:
-              </span>
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                gap: '8px 16px'
-              }}>
-                {data.abbrevs.map((a, idx) => (
-                  <div key={idx} style={{ fontSize: '11.5px', color: '#334155', lineHeight: '1.4' }}>
-                    <strong style={{
-                      color: color,
-                      background: hexToRgba(color, 0.08),
-                      padding: '1.5px 5px',
-                      borderRadius: '4px',
-                      fontSize: '10.5px',
-                      marginRight: '6px',
-                      border: `1px solid ${hexToRgba(color, 0.15)}`
-                    }}>{a.term}</strong>
-                    <span style={{ fontWeight: '500' }}>{a.definition}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function WorkflowGeneralExplanation({ workflowId, tabTitle }) {
   const configs = {
@@ -1076,47 +914,23 @@ function WorkflowGeneralExplanation({ workflowId, tabTitle }) {
       ]
     },
     'prep-management': {
-      descFr: "Assurer le suivi de la prophylaxie pré-exposition (PrEP) pour les populations à haut risque, évaluer l'éligibilité et planifier le renouvellement.",
-      descEn: "Monitor and log Pre-Exposure Prophylaxis (PrEP) therapy for high-risk cohorts, managing clinical eligibility, dispensing regimens, and appointments.",
+      descFr: "Registre PrEP Rwanda MoH : évaluation de l'éligibilité, dépistage VIH/IST/rénal de référence, initiation TDF/FTC, suivi trimestriel obligatoire (test VIH, CrCl, observance, IST) et arrêt. Couvre les populations clés : TS, HSH, couples sérodiscordants, adolescentes à risque (AGYW), PWID.",
+      descEn: "Rwanda MoH PrEP full register: eligibility assessment for key populations (FSW, MSM, discordant couples, AGYW, PWID), baseline HIV/STI/renal screening, TDF/FTC or TDF initiation, mandatory quarterly HIV retesting + STI screen + adherence assessment, 6–12 monthly renal labs, dispensing log, and structured discontinuation pathway.",
       icon: Zap,
       color: '#ca8a04',
       abbrevs: [
-        { term: "PrEP", definition: "Prophylaxie Pré-Exposition / Pre-Exposure Prophylaxis (preventative daily oral ARV)" },
-        { term: "ART / TAR", definition: "Thérapie Antirétrovirale / Antiretroviral Therapy" },
-        { term: "KP / PC", definition: "Populations Clés / Key Populations (FSW, MSM, etc.)" },
-        { term: "STI / IST", definition: "Infections Sexuellement Transmissibles / Sexually Transmitted Infections" }
-      ]
-    },
-    'pep-management': {
-      descFr: "Gérer la prophylaxie post-exposition (PPE) d'urgence après une exposition accidentelle ou sexuelle, initier les ARV dans les 72h et suivre les tests.",
-      descEn: "Coordinate emergency Post-Exposure Prophylaxis (PEP) clinical pathways following occupational or non-occupational exposures, initiating daily ART.",
-      icon: RefreshCcw,
-      color: '#2563eb',
-      abbrevs: [
-        { term: "PEP / PPE", definition: "Prophylaxie Post-Exposition / Post-Exposure Prophylaxis (emergency 28-day ARV regimen started within 72 hours of exposure)" },
-        { term: "ART / TAR", definition: "Thérapie Antirétrovirale / Antiretroviral Therapy" }
-      ]
-    },
-    'kpop-management': {
-      descFr: "Gérer le suivi des clients issus des populations clés (KP), documenter l'historique des risques, les services de prévention reçus et les références.",
-      descEn: "Manage clinical indicators and preventive package tracking for Key Populations (KP), logging specialized risk profiles and healthcare linkage.",
-      icon: Users,
-      color: '#ea580c',
-      abbrevs: [
-        { term: "KPOP / PC", definition: "Populations Clés / Key Populations" },
-        { term: "FSW / TS", definition: "Professionnelle du Sexe / Female Sex Worker" },
-        { term: "MSM / HSH", definition: "Hommes ayant des rapports sexuels avec des hommes / Men who have Sex with Men" },
-        { term: "PWID / UD", definition: "Usagers de drogues injectables / People Who Inject Drugs" }
-      ]
-    },
-    'discordant-couples': {
-      descFr: "Suivi clinique des couples sérodiscordants, offre de PrEP au partenaire négatif, conseil pour l'utilisation du préservatif et tests VIH réguliers.",
-      descEn: "Coordinate clinical tracking for sero-discordant couples, managing PrEP linkage for the negative partner, condom adherence, and routine HIV testing schedules.",
-      icon: Heart,
-      color: '#e11d48',
-      abbrevs: [
-        { term: "PrEP", definition: "Prophylaxie Pré-Exposition / Pre-Exposure Prophylaxis" },
-        { term: "RDV", definition: "Rendez-vous / Appointment" }
+        { term: "PrEP", definition: "Prophylaxie Pré-Exposition / Pre-Exposure Prophylaxis (TDF/FTC daily oral tablet to prevent HIV)" },
+        { term: "TDF/FTC", definition: "Ténofovir Disoproxil Fumarate / Emtricitabine (Truvada 300/200mg) – schéma PrEP standard Rwanda / standard Rwanda PrEP regimen" },
+        { term: "CrCl / DFG", definition: "Clairance de la Créatinine / Creatinine Clearance (≥60 mL/min requis / required) — surveillance rénale TDF / TDF renal monitoring" },
+        { term: "KP / PC", definition: "Populations Clés / Key Populations (FSW / TS, MSM / HSH, Couples discordants, AGYW, PWID)" },
+        { term: "FSW / TS", definition: "Travailleuse du Sexe / Female Sex Worker (population prioritaire PrEP Rwanda)" },
+        { term: "MSM / HSH", definition: "Hommes ayant rapports avec hommes / Men who have Sex with Men" },
+        { term: "AGYW", definition: "Adolescent Girls and Young Women – Adolescentes et Jeunes Femmes à risque" },
+        { term: "PWID / UD", definition: "Usagers de Drogues Injectables / People Who Inject Drugs" },
+        { term: "IST / STI", definition: "Infections Sexuellement Transmissibles / Sexually Transmitted Infections (dépistage tous les 3 mois / screened every 3 months)" },
+        { term: "VHB / HBV", definition: "Virus Hépatite B / Hepatitis B Virus (AgHBs – surveillance si positif lors arrêt TDF / monitor if positive at TDF stop)" },
+        { term: "eGFR / DFGe", definition: "Débit de Filtration Glomérulaire estimé / Estimated Glomerular Filtration Rate" },
+        { term: "TAR / ART", definition: "Thérapie Antirétrovirale / Antiretroviral Therapy (référence si séroconversion VIH / referral if HIV seroconversion)" }
       ]
     },
     'family-planning': {
@@ -1133,7 +947,9 @@ function WorkflowGeneralExplanation({ workflowId, tabTitle }) {
   };
 
   const data = configs[workflowId];
-  if (!data) return null;
+  // Guide hidden on all HIV Enrollment tabs (adult, pediatric, exposed infant).
+  const ENROLLMENT_IDS = ['adult-hiv-enrollment', 'pediatric-hiv-enrollment', 'exposed-infant-enrollment'];
+  if (!data || ENROLLMENT_IDS.includes(workflowId)) return null;
 
   const color = data.color;
   const Icon = data.icon;
@@ -1232,6 +1048,85 @@ function WorkflowGeneralExplanation({ workflowId, tabTitle }) {
   );
 }
 
+/* Lab results requested for the selected client, shown inside the follow-up
+   Biological Monitoring / Outcome tabs so requested results map to the visit
+   outcome without leaving the workflow. */
+function ClientLabResultsPanel({ clientId }) {
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!clientId) { setRecords([]); return; }
+    let cancelled = false;
+    const load = async () => {
+      setLoading(true);
+      try {
+        const data = await axiosClient.get('', apiRoute('labs', { clientId }));
+        if (!cancelled) {
+          const mine = (data.records || []).filter((r) => !r.clientId || r.clientId === clientId);
+          mine.sort((a, b) => String(b.requestDate || b.date || '').localeCompare(String(a.requestDate || a.date || '')));
+          setRecords(mine.slice(0, 15));
+        }
+      } catch (e) {
+        if (!cancelled) setRecords([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    load();
+    const timer = setInterval(load, 45000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [clientId]);
+
+  if (!clientId) return null;
+
+  const statusColor = (s) => {
+    const v = String(s || '').toLowerCase();
+    if (v.includes('release') || v.includes('validat')) return '#15803d';
+    if (v.includes('reject')) return '#b91c1c';
+    if (v.includes('process') || v.includes('analy') || v.includes('transit') || v.includes('collect') || v.includes('receiv')) return '#b45309';
+    return '#475569';
+  };
+
+  return (
+    <div className="span-2" style={{ border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px 16px', marginBottom: '18px', background: '#f8fafc' }}>
+      <div style={{ fontSize: '12px', fontWeight: 800, color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '8px' }}>
+        Résultats de laboratoire demandés / Requested Laboratory Results
+      </div>
+      {loading && records.length === 0 && (
+        <div style={{ fontSize: '12px', color: '#64748b' }}>Chargement des résultats… / Loading results…</div>
+      )}
+      {!loading && records.length === 0 && (
+        <div style={{ fontSize: '12px', color: '#64748b' }}>Aucun examen demandé pour ce client. / No lab requests for this client.</div>
+      )}
+      {records.length > 0 && (
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
+          <thead>
+            <tr style={{ textAlign: 'left', color: '#64748b', borderBottom: '1px solid #e2e8f0' }}>
+              <th style={{ padding: '4px 8px 4px 0' }}>Examen / Test</th>
+              <th style={{ padding: '4px 8px' }}>Demandé / Requested</th>
+              <th style={{ padding: '4px 8px' }}>Statut / Status</th>
+              <th style={{ padding: '4px 8px' }}>Résultat / Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {records.map((r) => (
+              <tr key={r.id} style={{ borderBottom: '1px solid #eef2f7' }}>
+                <td style={{ padding: '5px 8px 5px 0' }}>{(r.tests || [r.testName]).join(', ')}</td>
+                <td style={{ padding: '5px 8px' }}>{r.requestDate || r.date || '—'}</td>
+                <td style={{ padding: '5px 8px', fontWeight: 700, color: statusColor(r.status) }}>{r.status || 'Requested'}</td>
+                <td style={{ padding: '5px 8px' }}>
+                  {r.result || (r.results ? Object.values(r.results).filter(Boolean).join('; ') : '') || '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
 export default function WorkflowPage({ definition, clients = [], onSaved, waitingQueue = [], prefillClientId = '' }) {
   const [activeTab, setActiveTab] = useState(0);
   const [activeNcdModal, setActiveNcdModal] = useState(null);
@@ -1248,7 +1143,17 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
   const [editingId, setEditingId] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [missingKeys, setMissingKeys] = useState([]);
+  const [saveState, setSaveState] = useState(''); // '' | 'saving' | 'saved' | 'error'
+  const dirtyRef = useRef(false);
+  const saveBusyRef = useRef(false);
+  const autoSaveTimer = useRef(null);
+  const formDataRef = useRef(formData);
+  const editingIdRef = useRef(editingId);
+  formDataRef.current = formData;
+  editingIdRef.current = editingId;
   const [modalConfig, setModalConfig] = useState(null);
+  const [showTptFile, setShowTptFile] = useState(false);
   const [labExams, setLabExams] = useState([]);
   const [biologicalExams, setBiologicalExams] = useState([]);
   const [cervicalStage, setCervicalStage] = useState(1);
@@ -1266,10 +1171,7 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
       'hiv-followup': ['HIV Follow-up'],
       'family-planning': ['Family Planning'],
       vmmc: ['VMMC'],
-      'prep-management': ['PrEP Management'],
-      'pep-management': ['PEP Management'],
-      'discordant-couples': ['Discordant Couples'],
-      'kpop-management': ['Key population', 'Key Population']
+      'prep-management': ['PrEP Management']
     };
     return serviceNames[definition.id] || [];
   }, [definition.id]);
@@ -1299,6 +1201,25 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     },
     [clients, formData?.clientId, servedQueueClient]
   );
+
+  // TDF (Tenofovir) is contraindicated below 30 kg - resolve the client's
+  // current weight from the form, the client profile, then record history.
+  const clientWeight = useMemo(() => {
+    for (const v of [formData.weight, selectedClient?.weight]) {
+      const n = parseFloat(v);
+      if (Number.isFinite(n) && n > 0) return n;
+    }
+    const rec = [...records]
+      .filter((r) => parseFloat(r?.data?.weight) > 0)
+      .sort((a, b) => String(b.recordDate || '').localeCompare(String(a.recordDate || '')))[0];
+    return rec ? parseFloat(rec.data.weight) : NaN;
+  }, [formData.weight, selectedClient, records]);
+  const tdfLocked = Number.isFinite(clientWeight) && clientWeight < 30;
+
+  useEffect(() => {
+    if (!tdfLocked) return;
+    setFormData((current) => (isTdfRegimen(current.regimen) ? { ...current, regimen: '' } : current));
+  }, [tdfLocked]);
 
   useEffect(() => {
     if (selectedClient) {
@@ -1339,6 +1260,37 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     }
   }, [selectedClient]);
 
+  // Auto-generate a UPID for enrollment forms when the selected client has none
+  const upidGeneratedFor = useRef('');
+  useEffect(() => {
+    if (!selectedClient || formData.upid) return;
+    const hasUpidField = (definition.tabs || []).some((tab) =>
+      (tab.fields || []).some((field) => field.key === 'upid')
+    );
+    if (!hasUpidField) return;
+    const clientKey = String(selectedClient.id || formData.clientId || '');
+    if (!clientKey || upidGeneratedFor.current === clientKey) return;
+    upidGeneratedFor.current = clientKey;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { origin, pathname } = window.location;
+        const marker = '/hivcare/';
+        const root = pathname.includes(marker)
+          ? `${origin}${pathname.slice(0, pathname.indexOf(marker) + marker.length)}`
+          : `${origin}/hie/hivcare/`;
+        const response = await fetch(`${root}api/generate_identifiers.php?_t=${Date.now()}`);
+        const data = await response.json();
+        if (!cancelled && data && data.upid) {
+          setFormData((current) => (current.upid ? current : { ...current, upid: data.upid }));
+        }
+      } catch (e) {
+        upidGeneratedFor.current = '';
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [selectedClient, formData.upid, definition]);
+
   useEffect(() => {
     async function loadExams() {
       try {
@@ -1353,6 +1305,19 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     }
     loadExams();
   }, []);
+
+  /* Laboratory-appointment detection: when any next-appointment slot is typed
+     "Examens de laboratoire / Laboratory Exams", a dedicated Lab tests tab is
+     injected into the workflow. The exams are scheduled: orders carry the
+     appointment date and surface in the laboratory queue that morning. */
+  const labApptSlots = [
+    ['nextAppointmentType', 'nextAppointmentDate'],
+    ['nextAppointmentType2', 'nextAppointmentDate2'],
+    ['nextAppointmentType3', 'nextAppointmentDate3'],
+    ['nextAppointmentType4', 'nextAppointmentDate4'],
+  ].filter(([typeKey]) => /laboratoire|laboratory/i.test(formData?.[typeKey] || ''));
+  const labApptActive = labApptSlots.length > 0;
+  const labApptDate = labApptSlots.map(([, dateKey]) => formData?.[dateKey]).filter(Boolean).sort()[0] || '';
 
   const resolvedDefinition = useMemo(() => {
     let baseDef = definition;
@@ -1380,12 +1345,18 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
       }
     }
 
-    // Now dynamically modify the definition if exams are loaded
-    if (baseDef.tabs && (labExams.length > 0 || biologicalExams.length > 0)) {
+    // Dynamically modify the definition: exam-driven select options, the lab-tests
+    // tab injection, and removal of the placeholder outcomeLabTests checklist.
+    // Always clone - the imported module object must never be mutated.
+    if (baseDef.tabs) {
       // deep clone baseDef so we don't mutate the original imported module object
       const cloned = JSON.parse(JSON.stringify(baseDef));
       cloned.tabs.forEach(tab => {
         if (tab.tables) {
+          /* The outcomeLabTests checklist only recorded test NAMES in the form
+             json - no real order ever reached the laboratory. The injected Lab
+             tests tab (real shared-queue ordering, OPD style) replaces it. */
+          tab.tables = tab.tables.filter((table) => table.key !== 'outcomeLabTests');
           tab.tables.forEach(table => {
             if (table.key === 'investigations' && labExams.length > 0) {
               table.columns = table.columns.map(col => {
@@ -1414,11 +1385,21 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
           });
         }
       });
+      /* Laboratory appointment type selected -> the Lab tests tab joins the
+         workflow. It disappears again if every laboratory type is un-picked,
+         so a tab is never shown for a visit without laboratory exams. */
+      if (labApptActive) {
+        cloned.tabs.push({
+          title: 'Lab tests / Examens de laboratoire',
+          fields: [],
+          tables: [{ key: 'outcomeLabOrder', title: 'Lab tests / Examens de laboratoire', columns: [] }],
+        });
+      }
       return cloned;
     }
 
     return baseDef;
-  }, [definition, selectedClient, labExams, biologicalExams]);
+  }, [definition, selectedClient, labExams, biologicalExams, labApptActive]);
 
 
 
@@ -1551,14 +1532,61 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     });
   }
 
+  /* ── Auto-save: debounced draft save after every user edit ────────── */
+  function scheduleAutoSave() {
+    dirtyRef.current = true;
+    clearTimeout(autoSaveTimer.current);
+    autoSaveTimer.current = setTimeout(doAutoSave, 2000);
+  }
+
+  async function doAutoSave() {
+    if (saveBusyRef.current) { autoSaveTimer.current = setTimeout(doAutoSave, 1500); return; }
+    const data = formDataRef.current;
+    if (!dirtyRef.current || !data?.clientId) return;
+    saveBusyRef.current = true;
+    setSaveState('saving');
+    try {
+      const payload = {
+        id: editingIdRef.current,
+        type: resolvedDefinition.id,
+        clientId: data.clientId,
+        recordDate: data.recordDate,
+        status: data.status || 'Draft',
+        summary: recordSummary(resolvedDefinition, data),
+        data
+      };
+      const resp = await axiosClient.post('', payload, apiRoute('workflows'));
+      if (resp.record?.id) {
+        setEditingId(resp.record.id);
+        setRecords((current) => [resp.record, ...current.filter((r) => r.id !== resp.record.id)]);
+      }
+      dirtyRef.current = false;
+      setSaveState('saved');
+    } catch (err) {
+      setSaveState('error');
+      // keep dirty flag so the next edit retries
+    } finally {
+      saveBusyRef.current = false;
+      if (dirtyRef.current) scheduleAutoSave();
+    }
+  }
+
+  useEffect(() => () => clearTimeout(autoSaveTimer.current), []);
+
+  function markTouched(key) {
+    setMissingKeys((current) => (current.includes(key) ? current.filter((k) => k !== key) : current));
+  }
+
   function updateValue(key, value) {
+    scheduleAutoSave();
+    markTouched(key);
     setFormData((current) => {
       const next = { ...current, [key]: value };
-      
+
       if (key === 'whoStage' && value) {
         setTimeout(() => triggerWhoStagePopup(value), 50);
       }
-      
+
       if (key === 'weight' || key === 'height') {
         const w = parseFloat(next.weight);
         const h = parseFloat(next.height) / 100;
@@ -1569,17 +1597,140 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
           else if (bmiVal <= 24.9) category = 'Normal';
           else if (bmiVal <= 29.9) category = 'Overweight';
           else category = 'Obese';
-          
+
           next.bmi = `${bmiVal.toFixed(1)} - ${category}`;
         } else {
           next.bmi = '';
         }
       }
+
+      // PrEP Management validation logic
+      if (definition.id === 'prep-management') {
+        // HIV Positive - End form and refer to ART
+        if (key === 'finalHivResult' && value.includes('Positif')) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Client HIV Positive',
+            text: 'Client is HIV positive. Please enroll in ART service. PrEP form will be stopped.',
+            confirmButtonText: 'OK'
+          });
+          next.eligibilityDecision = 'Non éligible – VIH positif / Not eligible – HIV positive (refer to ART)';
+        }
+
+        // Age-based validation
+        if (key === 'ageGroup' && value.includes('< 15')) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Age Restriction',
+            text: 'Client is under 15 years and not eligible for PrEP.',
+            confirmButtonText: 'OK'
+          });
+          next.eligibilityDecision = 'Non éligible – Âge (< 15 ans) / Not eligible – Age (< 15 years)';
+        }
+
+        // Lenacapavir age restriction
+        if (key === 'ageGroup' && value.includes('15–17')) {
+          next.lenacapavirEligible = 'Non éligible – âge < 16 ans / Not eligible – age < 16 years';
+        }
+
+        // Renal function validation
+        if (key === 'calculatedCrCl' || key === 'renalAssessment') {
+          const crCl = parseFloat(next.calculatedCrCl);
+          if (!isNaN(crCl) && crCl < 60) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'Renal Function Alert',
+              text: 'CrCl < 60 mL/min. Client is not eligible for Oral PrEP.',
+              confirmButtonText: 'OK'
+            });
+            next.renalAssessment = 'CrCl < 60 – Non éligible PrEP orale / CrCl < 60 – Not eligible for Oral PrEP';
+          }
+        }
+
+        if (key === 'historyRenalDysfunction' && value === 'Oui / Yes') {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Renal Dysfunction',
+            text: 'Client has history of renal dysfunction. Not eligible for Oral PrEP.',
+            confirmButtonText: 'OK'
+          });
+          next.renalAssessment = 'CrCl < 60 – Non éligible PrEP orale / CrCl < 60 – Not eligible for Oral PrEP';
+        }
+
+        // Hepatitis B - Link to service
+        if (key === 'hbsAgResult' && value.includes('Positif')) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Hepatitis B Positive',
+            text: 'Client is HBsAg positive. Please link to HBV service. Client is not eligible for PrEP.',
+            confirmButtonText: 'OK'
+          });
+          next.eligibilityDecision = 'Non éligible – Contre-indication médicale / Not eligible – Medical contraindication';
+        }
+
+        // Cabotegravir eligibility
+        if (key === 'cabotegravirHistoryLiverDisease' && value === 'Oui / Yes') {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Cabotegravir Ineligible',
+            text: 'Client has liver disease. Not eligible for Cabotegravir. Consider other PrEP options.',
+            confirmButtonText: 'OK'
+          });
+          next.cabotegravirEligible = 'Non éligible – condition non remplie / Not eligible – condition not met';
+        }
+
+        if (key === 'cabotegravirHistoryHypersensitivity' && value === 'Oui / Yes') {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Cabotegravir Ineligible',
+            text: 'Client has hypersensitivity to integrase inhibitors. Not eligible for Cabotegravir. Consider other PrEP options.',
+            confirmButtonText: 'OK'
+          });
+          next.cabotegravirEligible = 'Non éligible – condition non remplie / Not eligible – condition not met';
+        }
+
+        // Lenacapavir allergy
+        if (key === 'lenacapavirAllergyHistory' && value === 'Oui / Yes') {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Lenacapavir Ineligible',
+            text: 'Client has allergy to Lenacapavir. Not eligible. Consider other PrEP options.',
+            confirmButtonText: 'OK'
+          });
+          next.lenacapavirEligible = 'Non éligible – condition non remplie / Not eligible – condition not met';
+        }
+
+        // Dapivirine eligibility
+        if (key === 'dapivirineHypersensitivityHistory' && value === 'Oui / Yes') {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Dapivirine Ineligible',
+            text: 'Client has hypersensitivity to DVR. Not eligible for Dapivirine. Consider other PrEP options.',
+            confirmButtonText: 'OK'
+          });
+          next.dapivirineEligible = 'Non éligible – condition non remplie / Not eligible – condition not met';
+        }
+
+        if (key === 'dapivirineVaginalTrauma' && value === 'Oui / Yes') {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Dapivirine Ineligible',
+            text: 'Client has vaginal trauma or severe acute ulcerative STIs. Not eligible for Dapivirine. Consider other PrEP options.',
+            confirmButtonText: 'OK'
+          });
+          next.dapivirineEligible = 'Non éligible – condition non remplie / Not eligible – condition not met';
+        }
+      }
+
       return next;
     });
   }
 
   function handleFieldAction(field) {
+    if (field.key === 'tptFileView') {
+      setShowTptFile(true);
+      return;
+    }
     if (field.type === 'button' && field.modal) {
       setModalConfig(field.modal);
     }
@@ -1657,6 +1808,10 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     setFormData(buildInitialData(resolvedDefinition));
     setMessage('');
     setError('');
+    setMissingKeys([]);
+    setSaveState('');
+    dirtyRef.current = false;
+    clearTimeout(autoSaveTimer.current);
   }
 
   function editRecord(record) {
@@ -1689,6 +1844,25 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     setActiveTab(0);
     setMessage('');
     setError('');
+    setMissingKeys([]);
+    setSaveState('');
+    dirtyRef.current = false;
+    clearTimeout(autoSaveTimer.current);
+  }
+
+  function collectMissingRequired() {
+    const missing = [];
+    resolvedDefinition.tabs.forEach((t) => {
+      (t.fields || []).forEach((field) => {
+        if (!field.required) return;
+        if (field.condition && !field.condition(formData)) return; // hidden by skip logic
+        const v = formData[field.key];
+        if (v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)) {
+          missing.push({ key: field.key, label: field.label, tab: t.title });
+        }
+      });
+    });
+    return missing;
   }
 
   async function saveRecord(event) {
@@ -1696,6 +1870,27 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     setMessage('');
     setError('');
 
+    if (!formData.clientId) {
+      setError('Select a client before saving / Sélectionnez un client avant d\'enregistrer.');
+      return;
+    }
+    const missing = collectMissingRequired();
+    if (missing.length) {
+      setMissingKeys(missing.map((m) => m.key));
+      setError(`Missing required field${missing.length > 1 ? 's' : ''}: ${missing.slice(0, 6).map((m) => m.label).join(' · ')}${missing.length > 6 ? ` (+${missing.length - 6} more)` : ''}`);
+      return;
+    }
+    if (tdfLocked) {
+      const rowRegimens = Object.values(formData).flatMap((v) =>
+        Array.isArray(v) ? v.map((r) => r && r.regimen) : []);
+      if (isTdfRegimen(formData.regimen) || rowRegimens.some(isTdfRegimen)) {
+        setError('TDF/Tenofovir-containing regimens are not allowed when the client weighs less than 30 kg. / Les schémas contenant du TDF sont interdits si le poids est < 30 kg.');
+        return;
+      }
+    }
+
+    clearTimeout(autoSaveTimer.current);
+    saveBusyRef.current = true;
     try {
       const payload = {
         id: editingId,
@@ -1709,6 +1904,8 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
       const data = await axiosClient.post('', payload, apiRoute('workflows'));
       setEditingId(data.record?.id || '');
       setMessage(data.message || 'Saved.');
+      setSaveState('saved');
+      dirtyRef.current = false;
       if (data.record) {
         setRecords((current) => {
           const next = current.filter((record) => record.id !== data.record.id);
@@ -1719,6 +1916,8 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
       await onSaved?.();
     } catch (err) {
       setError(err.message);
+    } finally {
+      saveBusyRef.current = false;
     }
   }
 
@@ -1743,10 +1942,8 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     );
   }
 
-  const shouldHideSavedRecords = false;
-
   return (
-    <div className="workflow-layout" style={shouldHideSavedRecords ? { gridTemplateColumns: '1fr' } : {}}>
+    <div className="workflow-layout" style={{ gridTemplateColumns: '1fr' }}>
       <section className="panel workflow-form">
         <div className="section-title span-2" style={{ borderBottom: '1px solid #E4E7EC', paddingBottom: '14px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div>
@@ -1760,19 +1957,19 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
               {definition.id === 'hiv-enrollment' || definition.id === 'hiv-followup' ? definition.subtitle : resolvedDefinition.subtitle}
             </p>
           </div>
-          <div className="cbs-form-actions" style={{ display: 'flex', gap: '8px' }}>
+          <div className="cbs-form-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            {saveState === 'saving' && (
+              <span className="autosave-pill saving"><RefreshCcw size={11} className="spin" /> Auto-saving…</span>
+            )}
+            {saveState === 'saved' && (
+              <span className="autosave-pill saved"><CheckCircle2 size={11} /> Auto-saved</span>
+            )}
+            {saveState === 'error' && (
+              <span className="autosave-pill error"><AlertTriangle size={11} /> Auto-save failed</span>
+            )}
             <button type="button" className="secondary-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }} onClick={newRecord}>
               <RefreshCcw size={14} />
               Reset / Réinitialiser
-            </button>
-            <button 
-              type="submit" 
-              form="workflow-form" 
-              className="primary-btn" 
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#2C7BE5', color: 'white', border: 0, borderRadius: '8px', padding: '10px 16px', fontWeight: '700', cursor: 'pointer' }}
-            >
-              <Save size={16} />
-              Save Record / Enregistrer
             </button>
           </div>
         </div>
@@ -1900,86 +2097,9 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
           )}
 
           <div className="tab-panel">
-            {isHivFollowUp ? (
-              <WorkflowTabExplanation tabTitle={tab?.title} />
-            ) : (
+            {!isHivFollowUp && (
               <WorkflowGeneralExplanation workflowId={resolvedDefinition.id} tabTitle={tab?.title} />
             )}
-            {/* OPD Adult & IMCI Button — visible on ARV Consultation tab for HIV Follow-up */}
-            {tab.title === 'ARV Consultation' &&
-              (definition.id === 'hiv-followup' || resolvedDefinition.id === 'adult-hiv-followup' || resolvedDefinition.id === 'pediatric-hiv-followup') &&
-              selectedClient && (() => {
-                const clientAge = Number(selectedClient.age ?? 0);
-                const isImci    = clientAge < 5;
-                const service   = isImci ? 7 : 1;
-                const label     = isImci ? 'OPD IMCI (< 5 yrs)' : 'OPD Adult & IMCI';
-                const pid       = selectedClient.patientId || selectedClient.code || selectedClient.id || '';
-                const href      = `/hie/medisoft/vitals/triage-consult.php?service=${service}&patient_id=${encodeURIComponent(pid)}`;
-                return (
-                  <div style={{
-                    display: 'flex', alignItems: 'center', gap: '12px',
-                    marginBottom: '18px', padding: '12px 16px',
-                    background: isImci
-                      ? 'linear-gradient(135deg, rgba(15,118,110,0.08), rgba(15,118,110,0.04))'
-                      : 'linear-gradient(135deg, rgba(161,98,7,0.09), rgba(161,98,7,0.04))',
-                    border: `1px solid ${isImci ? 'rgba(15,118,110,0.25)' : 'rgba(161,98,7,0.25)'}`,
-                    borderRadius: '10px'
-                  }}>
-                    <div style={{ flex: 1 }}>
-                      <p style={{ margin: 0, fontSize: '12px', fontWeight: '700', color: isImci ? '#0f766e' : '#D97706', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                        {isImci ? '👶 IMCI Consultation' : '🏥 OPD Consultation'}
-                      </p>
-                      <p style={{ margin: '2px 0 0', fontSize: '11px', color: '#64748b' }}>
-                        {isImci
-                          ? `Refer to IMCI (Integrated Management of Childhood Illness) — age ${clientAge} yrs`
-                          : `Refer to OPD Adult consultation — age ${clientAge} yrs`}
-                      </p>
-                    </div>
-                    <a
-                      id={`opd-imci-btn-${selectedClient.id}`}
-                      href={href}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={async (e) => {
-                        e.preventDefault();
-                        try {
-                          const bodyData = new FormData();
-                          bodyData.append('client_id', pid);
-                          bodyData.append('service_id', service);
-                          bodyData.append('date', new Date().toISOString().slice(0, 10));
-
-                          await fetch('/hie/medisoft/app/api/add_service.php', {
-                            method: 'POST',
-                            body: bodyData
-                          });
-                        } catch (err) {
-                          console.error("Failed to automatically add client to Today's Patients list:", err);
-                        }
-                        window.open(href, '_blank');
-                      }}
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: '7px',
-                        padding: '9px 18px', borderRadius: '8px', fontSize: '13px',
-                        fontWeight: '700', textDecoration: 'none', whiteSpace: 'nowrap',
-                        background: isImci
-                          ? 'linear-gradient(135deg, #0f766e, #0d9488)'
-                          : 'linear-gradient(135deg, #D97706, #ca8a04)',
-                        color: '#fff',
-                        boxShadow: isImci
-                          ? '0 4px 12px rgba(15,118,110,0.35)'
-                          : '0 4px 12px rgba(161,98,7,0.35)',
-                        transition: 'transform 0.15s, box-shadow 0.15s'
-                      }}
-                      onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = isImci ? '0 6px 16px rgba(15,118,110,0.45)' : '0 6px 16px rgba(161,98,7,0.45)'; }}
-                      onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = isImci ? '0 4px 12px rgba(15,118,110,0.35)' : '0 4px 12px rgba(161,98,7,0.35)'; }}
-                    >
-                      {isImci ? '👶' : '🏥'} {label}
-                    </a>
-                  </div>
-                );
-              })()
-            }
-
             {tab.title === 'TPT Info' && (
               <div style={{
                 background: 'linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0.04))',
@@ -2142,9 +2262,21 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
               </div>
             )}
 
+            {['adult-hiv-followup', 'pediatric-hiv-followup', 'hiv-followup'].includes(resolvedDefinition.id)
+              && tab.title === 'Biological Monitoring' && (
+              <ClientLabResultsPanel clientId={formData.clientId} />
+            )}
+
             {(tab.fields || []).length > 0 && (
               <div className="form-grid">
                 {(tab.fields || []).map((field) => {
+                  if (field.type === 'heading') {
+                    return (
+                      <div key={field.key} className="span-2" style={{ gridColumn: '1 / -1', fontSize: '13px', fontWeight: 800, color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.4px', borderBottom: '1px solid #e2e8f0', paddingBottom: '4px', marginTop: '8px' }}>
+                        {field.label}
+                      </div>
+                    );
+                  }
                   if (field.condition && !field.condition(formData)) {
                     return null;
                   }
@@ -2156,18 +2288,21 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
                           value={formData[field.key]}
                           onChange={(value) => updateValue(field.key, value)}
                           onAction={handleFieldAction}
+                          tdfLocked={tdfLocked}
                         />
                       </div>
                     );
                   }
                   return (
-                    <label key={field.key} className={field.type === 'textarea' ? 'span-2' : ''}>
+                    <label key={field.key} className={`${field.type === 'textarea' ? 'span-2' : ''} ${missingKeys.includes(field.key) ? 'field-missing' : ''}`}>
                       {field.label}
+                      {field.required && <span className="req-star" title="Required / Obligatoire">*</span>}
                       <FieldInput
                         field={field}
                         value={formData[field.key]}
                         onChange={(value) => updateValue(field.key, value)}
                         onAction={handleFieldAction}
+                        tdfLocked={tdfLocked}
                       />
                     </label>
                   );
@@ -2185,12 +2320,49 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
                   />
                 );
               }
+              if (table.key === 'physicalExams') {
+                return (
+                  <PhysicalExamForm
+                    key={table.key}
+                    formData={formData}
+                    onChange={updateValue}
+                  />
+                );
+              }
+              if (table.key === 'outcomeLabTests') {
+                return (
+                  <OutcomeLabTests
+                    key={table.key}
+                    formData={formData}
+                    onChange={updateValue}
+                  />
+                );
+              }
+              /* Real OPD-style laboratory ordering for laboratory-type next
+                 appointments: catalog search + quick picks. These are SCHEDULED
+                 exams - the orders are dated for the appointment day and surface
+                 in the laboratory queue on the morning the client returns. */
+              if (table.key === 'outcomeLabOrder') {
+                return (
+                  <div key={table.key} style={{ gridColumn: '1 / -1' }}>
+                    <ArtLabPanel
+                      client={selectedClient}
+                      orderDate={labApptDate}
+                      heading="Lab tests / Examens de laboratoire"
+                      subheading={labApptDate
+                        ? `Scheduled for ${labApptDate} — they appear in the laboratory queue on that date`
+                        : 'Sent to the shared laboratory queue'}
+                    />
+                  </div>
+                );
+              }
               return (
                 <ChildTable
                   key={table.key}
                   table={table}
                   rows={formData[table.key] || []}
                   onRowsChange={(rows) => updateValue(table.key, rows)}
+                  tdfLocked={tdfLocked}
                 />
               );
             })}
@@ -2198,36 +2370,19 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
         </form>
       </section>
 
-      {!shouldHideSavedRecords && (
-        <aside className="panel workflow-records">
-          <div className="section-title">
-            <h2>Saved Records</h2>
-            <span>{records.length}</span>
-          </div>
-          <div className="record-list">
-            {records.length === 0 && <p className="empty-state">No records yet.</p>}
-            {records.map((record) => (
-              <button
-                type="button"
-                key={record.id}
-                className={editingId === record.id ? 'active' : ''}
-                onClick={() => editRecord(record)}
-              >
-                <strong>{record.id}</strong>
-                <span>{record.clientName || record.patientName || 'No client selected'}</span>
-                <small>{record.recordDate} / {record.status}</small>
-                <em>{record.summary}</em>
-              </button>
-            ))}
-          </div>
-        </aside>
-      )}
-
       {modalConfig && (
         <ClinicalHistoryModal
           config={modalConfig}
           client={selectedClient}
           onClose={() => setModalConfig(null)}
+        />
+      )}
+
+      {showTptFile && (
+        <TptFileModal
+          formData={formData}
+          client={selectedClient}
+          onClose={() => setShowTptFile(false)}
         />
       )}
 
@@ -3105,3 +3260,72 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
   );
 }
 
+
+function TptFileModal({ formData, client, onClose }) {
+  const d = formData || {};
+  const rows = Array.isArray(d.tptMonthlyFollowup)
+    ? d.tptMonthlyFollowup
+    : Object.values(d.tptMonthlyFollowup || {}).filter((v) => v && typeof v === 'object');
+  const fields = [
+    ['Éligibilité TPT / TPT Eligibility', d.tptEligibility],
+    ['Schéma TPT / TPT Regimen', d.tptRegimen],
+    ['Début TPT / TPT Start', d.tptStartDate],
+    ['Fin prévue / Planned End', d.tptPlannedEndDate],
+    ['Dose INH', d.tptIsoniazidDose],
+    ['Dose Pyridoxine (B6)', d.tptPyridoxineDose],
+    ['Dose Rifapentine/Rifampicine', d.tptSecondaryDrugDose],
+    ['Contre-indications vérifiées / Contraindications checked', d.tptContraindications],
+    ['Consentement / Consent', d.tptConsent]
+  ];
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.4)', display: 'grid', placeItems: 'center', zIndex: 1100, padding: '16px' }}>
+      <div style={{ background: '#fff', borderRadius: '12px', width: '720px', maxWidth: '100%', maxHeight: '85vh', overflow: 'auto', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid #e2e8f0' }}>
+          <div>
+            <h3 style={{ margin: 0, fontSize: '16px' }}>Dossier TPT / TPT File</h3>
+            <div style={{ fontSize: '12px', color: '#64748b' }}>{client?.fullName || client?.name || d.patientName || ''} {client?.patientId || client?.code ? `— ${client.patientId || client.code}` : ''}</div>
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button type="button" className="secondary-btn" onClick={() => window.print()}>Imprimer / Print</button>
+            <button type="button" className="secondary-btn" onClick={onClose}>Fermer / Close</button>
+          </div>
+        </div>
+        <div style={{ padding: '16px 20px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', marginBottom: '16px' }}>
+            <tbody>
+              {fields.map(([label, value]) => (
+                <tr key={label}>
+                  <td style={{ padding: '6px 8px', borderBottom: '1px solid #f1f5f9', fontWeight: 600, color: '#475569', width: '45%' }}>{label}</td>
+                  <td style={{ padding: '6px 8px', borderBottom: '1px solid #f1f5f9' }}>{value || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h4 style={{ margin: '0 0 8px', fontSize: '14px' }}>FICHE INDIVIDUELLE TPT — Suivi des visites / TPT Individual Card — Visit tracking</h4>
+          {rows.length === 0 ? (
+            <p style={{ fontSize: '13px', color: '#64748b' }}>Aucune visite enregistrée / No visits recorded yet.</p>
+          ) : (
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+              <thead>
+                <tr style={{ background: '#f8fafc' }}>
+                  {['Mois / Month', 'Date', 'Poids kg', 'Observance', 'Effets secondaires', 'Symptômes TB', 'Décision'].map((h) => (
+                    <th key={h} style={{ padding: '6px 8px', textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r, idx) => (
+                  <tr key={idx}>
+                    {[r.visitMonth, r.visitDate, r.weight, r.adherence, r.sideEffects, r.tbSymptoms, r.outcome].map((v, i) => (
+                      <td key={i} style={{ padding: '6px 8px', borderBottom: '1px solid #f1f5f9' }}>{v || '—'}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

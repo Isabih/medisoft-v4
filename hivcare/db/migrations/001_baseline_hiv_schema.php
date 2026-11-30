@@ -316,46 +316,28 @@ try {
       PRIMARY KEY (`id`),
       UNIQUE KEY `uq_version` (`version`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-    
-    // Check if already applied
-    $applied = $pdo->query("SELECT 1 FROM hiv_schema_migrations WHERE version = '001'")->fetchColumn();
-    if ($applied) {
-        echo "Migration 001 already applied.\n";
-        return;
-    }
-    
+
     // Create tables
     foreach ($creates as $sql) {
         $pdo->exec($sql);
     }
-    
+
     // Re-enable foreign key checks
     $pdo->exec("SET FOREIGN_KEY_CHECKS = 1");
-    
+
     // Create views
     foreach ($views as $sql) {
         $pdo->exec($sql);
     }
-    
+
     // Seed initial data
     foreach ($seeds as $sql) {
         $pdo->exec($sql);
     }
-    
-    // Record migration
-    $pdo->prepare("INSERT INTO hiv_schema_migrations (version, applied_at) VALUES ('001', NOW())")->execute();
-    
-    echo "Migration 001 completed successfully.\n";
-} catch (PDOException $e) {
-    // Re-enable foreign key checks on error
-    try {
-        $pdo->exec("SET FOREIGN_KEY_CHECKS = 1");
-    } catch (Throwable $e2) {}
-    die("Migration failed: " . $e->getMessage() . "\n");
 } catch (Throwable $e) {
     // Re-enable foreign key checks on error
     try {
         $pdo->exec("SET FOREIGN_KEY_CHECKS = 1");
     } catch (Throwable $e2) {}
-    die("Migration failed: " . $e->getMessage() . "\n");
+    throw $e;
 }

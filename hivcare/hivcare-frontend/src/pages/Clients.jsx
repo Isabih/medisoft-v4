@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import ResumeToCareModal from '../components/ResumeToCareModal.jsx';
 import EditClinicalInfoModal from '../components/EditClinicalInfoModal.jsx';
+import { exportTableXlsx } from '../utils/xlsxExport.js';
 
 export default function Clients({ clients = [], onNavigate, onSaved, initialFilter = null }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -101,19 +102,12 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
       `${c.lastViralLoad || ''} ${c.viralLoadStatus || ''}`.trim()
     ]);
 
-    const csvContent = [
-      headers.join(','),
-      ...rows.map(r => r.map(field => `"${String(field).replace(/"/g, '""')}"`).join(','))
-    ].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `Clients_${activeTab}_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportTableXlsx(
+      `Clients_${activeTab}_${new Date().toISOString().split('T')[0]}`,
+      `Clients ${activeTab}`,
+      headers,
+      rows
+    );
   }
 
   const totalPages = Math.ceil(filteredClients.length / itemsPerPage);

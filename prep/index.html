@@ -6,7 +6,7 @@
 <title>Medisoft - PrEP Management</title>
 <link href="assets/css/variables.css" rel="stylesheet"/>
 <link href="assets/css/base.css" rel="stylesheet"/>
-<link href="assets/css/layout.css?v=20261115o" rel="stylesheet"/>
+<link href="assets/css/layout.css" rel="stylesheet"/>
 <link href="assets/css/components.css" rel="stylesheet"/>
 <link href="assets/css/pages.css" rel="stylesheet"/>
 <link href="assets/css/modals.css" rel="stylesheet"/>
@@ -35,6 +35,48 @@
   .tab-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
   .tab-bar button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;color:#334155;cursor:pointer;}
   .tab-bar button.active{background:var(--primary,#2563eb);color:#fff;border-color:var(--primary,#2563eb);}
+  /* HMIS report - look mirrors 'PrEP Indicators V06112026.xlsx' (Times font, boxed groups, blue entries) */
+  .hmis-sheet{font-family:'Times New Roman',Times,serif;color:#000;}
+  .hmis-title{background:#D9E1F2;border:1px solid #64748b;padding:7px 12px;font-size:16px;font-weight:700;}
+  table.hmis-meta{border-collapse:collapse;width:100%;font-size:13px;}
+  table.hmis-meta td{padding:3px 6px;vertical-align:middle;}
+  table.hmis-meta td.hm-lbl{font-weight:700;white-space:nowrap;width:1%;}
+  .hmis-meta input,.hmis-sign input{border:0;border-bottom:1px solid #64748b;background:transparent;font:inherit;font-weight:700;color:#00c;width:100%;padding:2px 4px;}
+  table.hmis-table{border-collapse:collapse;width:max-content;min-width:100%;font-family:'Times New Roman',Times,serif;font-size:12px;background:#fff;}
+  table.hmis-table th,table.hmis-table td{border:1px solid #64748b;padding:4px 5px;text-align:center;vertical-align:middle;white-space:normal;}
+  table.hmis-table th{font-weight:700;font-size:12px;}
+  table.hmis-table th.hm-glbl{font-size:12.5px;}
+  table.hmis-table thead tr:first-child th{border-top:2px solid #334155;}
+  table.hmis-table thead tr:last-child th{border-bottom:2px solid #334155;min-width:38px;font-size:10.5px;}
+  table.hmis-table thead tr:nth-child(2) th{font-size:10.5px;}
+  table.hmis-table .hm-gl{border-left:2px solid #334155;}
+  table.hmis-table .hm-gr{border-right:2px solid #334155;}
+  table.hmis-table td.hm-ind{text-align:left;font-size:13px;font-weight:400;min-width:250px;max-width:280px;}
+  table.hmis-table td.hm-type{min-width:105px;}
+  table.hmis-table td.hm-type{text-align:left;white-space:nowrap;min-width:105px;}
+  table.hmis-table td.hm-num{color:#00c;font-weight:700;min-width:34px;}
+  table.hmis-table th.hm-total{background:#D9E1F2;border-left:2px solid #334155;font-weight:700;}
+  table.hmis-table td.hm-total{background:#F2F2F2;border-left:2px solid #334155;font-weight:700;}
+  table.hmis-table thead.hmis-sumhead th{background:#D9E1F2;}
+  .hmis-sign-title{font-family:'Times New Roman',Times,serif;font-size:14px;font-weight:700;margin:16px 0 4px;}
+  .hmis-sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;font-size:13px;}
+  @media print{
+    @page{size:A4 landscape;margin:6mm;}
+    body{background:#fff;}
+    .topbar,.sidebar,.toast,.tab-bar,.prep-hero{display:none!important;}
+    .shell{display:block!important;}
+    .content{margin:0!important;padding:0!important;}
+    .page{display:none!important;}
+    #page-reports{display:block!important;}
+    #page-reports .form-section{border:0!important;box-shadow:none!important;padding:0!important;}
+    #repPanelPeriod{display:none!important;}
+    #repPanelHmis{display:block!important;}
+    #repPanelHmis .toolbar{display:none!important;}
+    .table-wrap{overflow:visible!important;max-height:none!important;}
+    /* the 30-col grid is ~2.3x A4 landscape - zoom fits it on the sheet */
+    .hmis-sheet{zoom:.42;background:#fff;}
+    .hmis-sign{page-break-inside:avoid;}
+  }
   .data-table{width:100%;border-collapse:collapse;font-size:12px;}
   .data-table th{position:sticky;top:0;background:#f8fafc;font-size:11px;font-weight:800;color:#475569;text-align:left;padding:9px 10px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
   .data-table td{padding:8px 10px;border-bottom:1px solid #f1f5f9;color:#334155;white-space:nowrap;}
@@ -50,8 +92,13 @@
   .btn-secondary{background:#fff;color:#334155;border-color:#cbd5e1;}
   .btn-danger{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
   .toast{position:fixed;bottom:20px;right:20px;background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:700;z-index:99999;box-shadow:0 10px 24px rgba(0,0,0,.25);display:none;}
+  .hmis-table th,.hmis-table td{border:1px solid #cbd5e1;text-align:center;white-space:normal;min-width:52px;padding:6px 7px;}
+  .hmis-table th.hm-ind,.hmis-table td.hm-ind{text-align:left;min-width:230px;font-weight:800;}
+  .hmis-table th.hm-type,.hmis-table td.hm-type{text-align:left;min-width:150px;font-weight:600;}
+  .hmis-table thead th{background:#e0f2fe;color:#0c4a6e;position:static;}
+  .hmis-table td.hm-total,.hmis-table th.hm-total{background:#f0fdf4;font-weight:900;}
+  .hmis-table tbody tr:hover{background:transparent;}
 </style>
-<link href="../img/icon.jpg" rel="icon" type="image/jpeg"/>
 </head>
 <body>
 <div class="topbar">
@@ -59,14 +106,13 @@
     <img alt="Medisoft - Advanced EMR by Dynasoft" data-fallback="text" src="assets/images/medisoft.jfif" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');"/>
     <div class="logo-fallback hidden">Medisoft <span class="logo-fallback-tagline">ADVANCED EMR</span></div>
   </div>
-  <div class="brand-service">PrEP MANAGEMENT</div>
-<div class="logo-divider"></div>
+  <div class="logo-divider"></div>
   <div class="crumbs">PrEP Module - <strong id="crumbPage">Dashboard</strong></div>
   <nav class="ms-nav" aria-label="Medisoft">
     <a class="ms-nav-btn" href="../homex.php" title="Medisoft home">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg>
       <span>Home</span></a>
-    <a class="ms-nav-btn" href="../applications1x.php" title="Clinical Services">
+    <a class="ms-nav-btn" href="../applicationsx.php" title="Medisoft applications">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>
       <span>Applications</span></a>
   </nav>
@@ -248,13 +294,14 @@
       <button class="active" data-tab="general" onclick="showTab('general',this)">General details</button>
       <button data-tab="visitdet" onclick="showTab('visitdet',this)">Visit details</button>
       <button data-tab="elig" onclick="showTab('elig',this)">Eligibility screening</button>
-      <button data-tab="follow" onclick="showTab('follow',this)">Follow-up &amp; outcome</button>
+      <button data-tab="follow" onclick="showTab('follow',this)">Initiation, Follow-up &amp; outcome</button>
       <button data-tab="discontinuation" onclick="showTab('discontinuation',this)" style="display:none">Discontinuation follow-up</button>
     </div>
     <div id="formSections"></div>
     <div class="toolbar" style="margin-top:14px;">
-      <button class="btn btn-primary" onclick="saveRecord()">Save record / Enregistrer</button>
       <button class="btn btn-secondary" onclick="resetForm()">Clear / Effacer</button>
+      <button class="btn btn-secondary" onclick="openOtherSvcModal(prepNonEligibleReason(),'visit')" title="Record other services for a client not eligible for PrEP" style="font-size:11px;">🧰 Other services / Autres services</button>
+      <span style="font-size:11.5px;color:#64748b;align-self:center;">Changes are saved automatically / Enregistrement automatique</span>
       <span id="saveBlockWarn" style="display:none;font-size:12px;font-weight:700;color:#be123c;align-self:center;"></span>
     </div>
   </div>
@@ -320,18 +367,60 @@
 
   <div class="page hidden" id="page-reports">
     <div class="form-section">
-      <h3>Period report</h3>
-      <div class="toolbar">
-        <input type="date" id="repFrom"/><input type="date" id="repTo"/>
-        <button class="btn btn-secondary" onclick="renderReport()">Run</button>
-        <button class="btn btn-primary" onclick="exportRegisterXlsx()">Export Generic PrEP Form (.xlsx)</button>
-        <span style="margin-left:auto;display:flex;gap:8px;align-items:center;">
-          <small style="font-size:11px;color:#64748b;font-weight:800;">ADMIN</small>
-          <button class="btn btn-secondary" onclick="seedDemo()">Load demo data</button>
-          <button class="btn btn-danger" onclick="resetDemo()">Reset demo data</button>
-        </span>
+      <div class="tab-bar" style="margin-bottom:14px;">
+        <button type="button" id="repTabPeriod" class="active" onclick="repTab('period')">Period report</button>
+        <button type="button" id="repTabHmis" onclick="repTab('hmis')">HMIS Report</button>
       </div>
-      <div id="reportSummary" class="stat-grid"></div>
+      <div id="repPanelPeriod">
+        <h3>Period report</h3>
+        <div class="toolbar">
+          <input type="date" id="repFrom"/><input type="date" id="repTo"/>
+          <button class="btn btn-secondary" onclick="renderReport()">Run</button>
+          <button class="btn btn-primary" onclick="exportRegisterXlsx()">Export Generic PrEP Form (.xlsx)</button>
+        </div>
+        <div id="reportSummary" class="stat-grid"></div>
+      </div>
+      <div id="repPanelHmis" class="hidden">
+        <div class="hmis-sheet">
+          <div class="toolbar" style="margin-bottom:10px;">
+            <button class="btn btn-secondary" onclick="renderHmis()">Run</button>
+            <button class="btn btn-primary" onclick="exportHmisXlsx()">Export Excel (.xlsx)</button>
+            <button class="btn btn-primary" onclick="window.print()">Export PDF</button>
+          </div>
+          <div class="hmis-title">MONTHLY PrEP REPORTING TEMPLATE</div>
+          <table class="hmis-meta"><tbody>
+            <tr><td class="hm-lbl">Province:</td><td><input id="hmMetaProvince" oninput="hmisSaveMeta()"/></td>
+                <td class="hm-lbl">No. of facilities reporting:</td><td><input id="hmMetaFacilities" type="number" min="1" oninput="hmisSaveMeta()"/></td></tr>
+            <tr><td class="hm-lbl">District :</td><td><input id="hmMetaDistrict" oninput="hmisSaveMeta()"/></td>
+                <td class="hm-lbl">Reporting rate:</td><td><input id="hmMetaRate" oninput="hmisSaveMeta()"/></td></tr>
+            <tr><td class="hm-lbl">Sub-District:</td><td><input id="hmMetaSubDistrict" oninput="hmisSaveMeta()"/></td>
+                <td class="hm-lbl">Report submission date:</td><td><input id="hmMetaSubmitted" type="date" oninput="hmisSaveMeta()"/></td></tr>
+            <tr><td class="hm-lbl">Health Facility:</td><td><input id="hmMetaFacility" oninput="hmisSaveMeta()"/></td><td></td><td></td></tr>
+            <tr><td class="hm-lbl">Reporting Month:</td><td><input type="month" id="hmisMonth" onchange="renderHmis()"/></td><td></td><td></td></tr>
+          </tbody></table>
+          <div class="table-wrap" id="hmisWrap" style="max-height:none;margin-top:6px;">
+            <table class="hmis-table" id="hmisTable"></table>
+          </div>
+          <div class="table-wrap" style="max-height:none;margin-top:14px;">
+            <table class="hmis-table" id="hmisSummary"></table>
+          </div>
+          <div class="hmis-sign-title">Sign-off</div>
+          <div class="hmis-sign">
+            <table class="hmis-meta"><tbody>
+              <tr><td class="hm-lbl">Prepared by (Name):</td><td><input id="hmSignName" oninput="hmisSaveMeta()"/></td></tr>
+              <tr><td class="hm-lbl">Designation:</td><td><input id="hmSignDesignation" oninput="hmisSaveMeta()"/></td></tr>
+              <tr><td class="hm-lbl">Signature:</td><td><input id="hmSignSignature" oninput="hmisSaveMeta()"/></td></tr>
+              <tr><td class="hm-lbl">Date:</td><td><input id="hmSignDate" type="date" oninput="hmisSaveMeta()"/></td></tr>
+            </tbody></table>
+            <table class="hmis-meta"><tbody>
+              <tr><td class="hm-lbl">Verified by:</td><td><input id="hmVerifyName" oninput="hmisSaveMeta()"/></td></tr>
+              <tr><td class="hm-lbl">Designation:</td><td><input id="hmVerifyDesignation" oninput="hmisSaveMeta()"/></td></tr>
+              <tr><td class="hm-lbl">Signature:</td><td><input id="hmVerifySignature" oninput="hmisSaveMeta()"/></td></tr>
+              <tr><td class="hm-lbl">Date:</td><td><input id="hmVerifyDate" type="date" oninput="hmisSaveMeta()"/></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -400,7 +489,7 @@
         <input type="date" id="admExtraDate"/>
         <input type="text" id="admExtraName" placeholder="Holiday name / Nom" style="min-width:180px;"/>
         <button class="btn btn-secondary" type="button" onclick="admAddExtra()">+ Add holiday</button>
-        <button class="btn btn-primary" type="button" onclick="admSave()">💾 Save settings</button>
+        <span style="font-size:11.5px;color:#64748b;align-self:center;">Settings are saved automatically</span>
       </div>
       <div id="admMsg" style="font-size:12px;font-weight:700;color:#059669;margin-top:8px;"></div>
     </div>
@@ -485,6 +574,12 @@
         </span>
       </div>
       <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="field"><label>Insurance / Assurance <span class="required">*</span></label>
+          <select id="regInsurance" onchange="regInsuranceChange()"><option value="">-- Select Insurance --</option><option>musa</option><option>rssb</option><option>mmi</option><option>prive</option><option>sanlam</option><option>radiant</option><option>eden care</option><option>ubf</option><option>MIS.UR</option><option>prime</option><option>indigent</option><option>ALIGHT/UNHCR</option><option>prisoner</option><option>GBV</option></select></div>
+        <div class="field reg-musa-id" style="display:none;"><label id="regIdentifierLabel">Identifier</label>
+          <input id="regIdentifier" autocomplete="off" placeholder="Head of Household / Card ID" oninput="regInsDebounce()" onblur="regInsAuto()"/></div>
+        <div class="field" id="regMemberWrap" style="display:none;"><label>Select member (household)</label>
+          <select id="regInsMember" onchange="regInsMemberPick()"><option value="">-- Select Member --</option></select></div>
         <div class="field"><label>Identification document <span class="required">*</span></label>
           <div class="chip-select" id="regIdDoc">
             <label class="chip"><input type="radio" name="iddoc" value="national_id" checked onchange="regIdDocChange()"/><span>National ID</span></label>
@@ -494,13 +589,18 @@
         <div class="field"><label id="regNidaLabel">National ID (16 digits) <span class="required">*</span></label>
           <div style="display:flex;gap:6px;"><input id="regNida" inputmode="numeric" maxlength="19" placeholder="1XXXXXXXXXXXXXXX" autocomplete="off" oninput="regNidaTyped()" style="flex:1;"/><button type="button" class="btn btn-secondary" id="regNidaBtn" onclick="regNidaLookup()">NIDA</button></div></div>
         <div class="field"><label>UPID <span class="required">*</span></label><input id="regUpid" readonly placeholder="From NIDA" style="background:#f8fafc;"/><small class="field-hint" id="regUpidState"></small></div>
-        <div class="field"><label>Phone</label><input id="regPhone" inputmode="tel" placeholder="07…"/></div>
-        <div class="field"><label>First name <span class="required">*</span></label><input id="regFirst" autocomplete="off" required/></div>
-        <div class="field"><label>Last name <span class="required">*</span></label><input id="regLast" autocomplete="off" required/></div>
-        <div class="field"><label>Sex <span class="required">*</span></label>
-          <div class="chip-select"><label class="chip" style="flex:1;justify-content:center;"><input type="radio" name="regsex" value="Male"/><span>Male</span></label><label class="chip" style="flex:1;justify-content:center;"><input type="radio" name="regsex" value="Female"/><span>Female</span></label></div></div>
+        <div class="field reg-musa" style="display:none;"><label>CBHI NIDA</label><input id="regCbhiNida" inputmode="numeric" maxlength="16" placeholder="16-digit National ID"/></div>
+        <div class="field"><label>Registration date <span class="required">*</span></label><input type="date" id="regEnrollDate" required/></div>
         <div class="field"><label>Date of birth <span class="required">*</span></label>
           <div style="display:flex;gap:5px;"><select id="regDobY" onchange="regDobSet()"><option value="">Year</option></select><select id="regDobM" onchange="regDobSet()"><option value="">Month</option></select><select id="regDobD" onchange="regDobSet()"><option value="">Day</option></select></div></div>
+        <div class="field"><label>Family name / Surname <span class="required">*</span></label><input id="regLast" autocomplete="off" required/></div>
+        <div class="field"><label>Given name / Postname <span class="required">*</span></label><input id="regFirst" autocomplete="off" required/></div>
+        <div class="field"><label>Beneficiary</label><input id="regBeneficiary" readonly placeholder="Auto" style="background:#f8fafc;"/></div>
+        <div class="field reg-musa" style="display:none;"><label>Chef of Household</label><input id="regChef" autocomplete="off"/></div>
+        <div class="field reg-musa" style="display:none;"><label>Zone</label>
+          <select id="regZone"><option value="">Select a Zone</option><option value="Z">Zone</option><option value="HZ">Hors Zone</option><option value="HD">Hors District</option></select></div>
+        <div class="field reg-musa" style="display:none;"><label>Disabled / Prisoner</label>
+          <div style="display:flex;gap:14px;padding-top:9px;"><label style="font-weight:600;font-size:12.5px;"><input type="checkbox" id="regDisabilityCb"/> Disability</label><label style="font-weight:600;font-size:12.5px;"><input type="checkbox" id="regPrisonerCb"/> Prisoner</label></div></div>
         <div class="field"><label>Country of residence <span class="required">*</span></label><input id="regCountry" value="Rwanda"/></div>
         <div class="field"><label>Nationality <span class="required">*</span></label><input id="regNationality" value="Rwanda"/></div>
         <div class="field"><label>District <span class="required">*</span></label><select id="regDistrict" onchange="regDistrictChange()"><option value="">Select district</option></select></div>
@@ -508,7 +608,25 @@
         <div class="field"><label>Sector <span class="required">*</span></label><select id="regSector" onchange="regSectorChange()"><option value="">- select district first -</option></select></div>
         <div class="field"><label>Cell <span class="required">*</span></label><select id="regCell" onchange="regCellChange()"><option value="">- select sector first -</option></select></div>
         <div class="field"><label>Village <span class="required">*</span></label><select id="regVillage"><option value="">- select cell first -</option></select></div>
-        <div class="field"><label>Registration date <span class="required">*</span></label><input type="date" id="regEnrollDate" required/></div>
+        <div class="field"><label>Sex <span class="required">*</span></label>
+          <div class="chip-select"><label class="chip" style="flex:1;justify-content:center;"><input type="radio" name="regsex" value="Male"/><span>Male</span></label><label class="chip" style="flex:1;justify-content:center;"><input type="radio" name="regsex" value="Female"/><span>Female</span></label></div></div>
+        <div class="field"><label>Phone</label><input id="regPhone" inputmode="tel" placeholder="07…"/></div>
+        <div class="field"><label id="regPercentageLabel">Percentage / Category</label><select id="regPercentage"><option value="">-- Select --</option></select></div>
+        <div class="field reg-prisoner" style="display:none;"><label>Station Police</label><select id="regStation"><option value="">- select sector first -</option></select></div>
+        <div class="field"><label>Insurance / Card number</label><input id="regInsNumber" autocomplete="off" placeholder="Member / card number"/></div>
+        <div class="field reg-ins-extra" style="display:none;"><label>Serie</label><input id="regSerie" autocomplete="off"/></div>
+        <div class="field reg-ins-extra" style="display:none;"><label>Scheme / Adherent name</label><input id="regAdherent" autocomplete="off"/></div>
+        <div class="field reg-rssb" style="display:none;"><label>Departement</label><input id="regDepartement" autocomplete="off"/></div>
+        <div class="field"><label>Marital status</label>
+          <select id="regMarital"><option value="">-- Select --</option><option>Single</option><option>Married</option><option>Divorced</option><option>Separated</option><option>Widowed</option></select></div>
+        <div class="field"><label>Father name</label><input id="regFather" autocomplete="off"/></div>
+        <div class="field"><label>Mother name</label><input id="regMother" autocomplete="off"/></div>
+        <div class="field"><label>Guardian name</label><input id="regGuardian" autocomplete="off"/></div>
+        <div class="field"><label>Spouse name</label><input id="regSpouse" autocomplete="off"/></div>
+                <div class="field"><label>Insurance eligibility / Assurance <span class="required">*</span></label>
+          <select id="regInsEligible" onchange="regReq()"><option value="">Select…</option><option value="Y">Y - Eligible for insurance</option><option value="N">N - Not eligible for insurance</option></select>
+          <small class="field-hint">Not eligible → offered Other services instead of PrEP.</small></div>
+        <div class="field field-wide"><small id="regInsStatus" class="field-hint"></small></div>
       </div>
       <!-- Hidden: kept for existing-client detection and the registration payload -->
       <div style="display:none;">
@@ -519,11 +637,25 @@
       </div>
       <input type="hidden" id="regCareStatus" value="active"/>
       <div class="modal-footer">
-        <span class="form-progress" id="regProgress"><span class="dot"></span><span id="regProgressText">0 of 8 required completed</span></span>
+        <span class="form-progress" id="regProgress"><span class="dot"></span><span id="regProgressText">0 of 9 required completed</span></span>
         <button class="btn btn-secondary" type="button" onclick="closeRegisterModal()">Cancel</button>
         <button class="btn btn-primary" type="submit">Save patient → Worklist</button>
       </div>
     </form>
+  </div>
+</div>
+<!-- Insurance eligibility result - same cards as Reception / Billing -->
+<div class="modal-overlay" id="insEligModal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10001;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:18px;width:min(94vw,760px);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:16px 22px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-bottom:1px solid #bfdbfe;display:flex;justify-content:space-between;align-items:flex-start;">
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#1d4ed8;font-weight:900;">Insurance eligibility / Éligibilité assurance</div>
+      <h3 id="insEligTitle" style="margin:3px 0 0;font-size:16px;font-weight:900;color:#0f172a;">Eligibility result</h3></div>
+      <button onclick="closeInsEligModal()" style="width:34px;height:34px;border-radius:999px;border:1px solid #bfdbfe;background:#fff;font-size:17px;color:#1d4ed8;cursor:pointer;">×</button>
+    </div>
+    <div id="insEligBody" style="padding:14px 22px 16px;overflow:auto;font-size:13px;color:#334155;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:10px 22px 14px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="closeInsEligModal()">Close / Fermer</button>
+    </div>
   </div>
 </div>
 <!-- HIV positive → transfer to HIV Care enrollment modal -->
@@ -541,6 +673,53 @@
     <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 22px 16px;border-top:1px solid #e2e8f0;">
       <button class="btn btn-secondary" onclick="closeHivPosModal()">Cancel</button>
       <button class="btn btn-primary" style="background:#be123c;" onclick="confirmHivTransfer()">Transfer to HIV Care →</button>
+    </div>
+  </div>
+</div>
+<!-- Weight < 35 kg → verify the measured weight before ruling the client out -->
+<div class="modal-overlay" id="wVerifyModal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:18px;width:min(94vw,460px);overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:18px 22px 14px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border-bottom:1px solid #fde68a;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#b45309;font-weight:900;">Verify weight / Vérifier le poids</div>
+      <h3 style="margin:3px 0 0;font-size:17px;font-weight:900;color:#0f172a;">Weight below 35 kg</h3>
+    </div>
+    <div style="padding:16px 22px;font-size:13px;color:#334155;" id="wVerifyText"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 22px 16px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="weightVerifyFix()">✏️ Re-enter weight / Corriger</button>
+      <button class="btn btn-primary" style="background:#b45309;" onclick="weightVerifyConfirm()">Weight is correct ✓</button>
+    </div>
+  </div>
+</div>
+<!-- Not eligible for PrEP → Other services provided (Code M - same options as Follow-up & outcome) -->
+<div class="modal-overlay" id="otherSvcModal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:18px;width:min(94vw,500px);max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:18px 22px 14px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-bottom:1px solid #bfdbfe;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#1d4ed8;font-weight:900;">Not eligible for PrEP / Non éligible</div>
+      <h3 style="margin:3px 0 0;font-size:17px;font-weight:900;color:#0f172a;">Other services provided / Autres services</h3>
+    </div>
+    <div style="padding:16px 22px;font-size:13px;color:#334155;">
+      <p id="otherSvcReason" style="margin:0 0 8px;font-weight:700;color:#be123c;"></p>
+      <p style="margin:0 0 10px;">The client is not eligible for PrEP. Tick the other services provided, then save - the visit will be closed.</p>
+      <div class="multi-check" id="otherSvcBody" style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;"></div>
+      <input id="otherSvcOther" placeholder="Other service - specify / Autre - précisez…" style="display:none;margin-top:8px;width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;"/>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 22px 16px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="otherSvcSkip()">Skip / Ignorer</button>
+      <button class="btn btn-primary" onclick="otherSvcSave()">Save services &amp; close visit</button>
+    </div>
+  </div>
+</div>
+<!-- Register → client information (read-only) -->
+<div class="modal-overlay" id="viewRecModal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:18px;width:min(94vw,640px);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:16px 22px;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-bottom:1px solid #bae6fd;display:flex;justify-content:space-between;align-items:flex-start;">
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#0369a1;font-weight:900;">Client information / Informations client</div>
+      <h3 id="viewRecTitle" style="margin:3px 0 0;font-size:16px;font-weight:900;color:#0f172a;">-</h3></div>
+      <button onclick="closeViewRecModal()" style="width:34px;height:34px;border-radius:999px;border:1px solid #bae6fd;background:#fff;font-size:17px;color:#0369a1;cursor:pointer;">×</button>
+    </div>
+    <div id="viewRecBody" style="padding:8px 22px 16px;overflow:auto;font-size:13px;color:#334155;"></div>
+    <div style="display:flex;justify-content:flex-end;padding:10px 22px 14px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="closeViewRecModal()">Close / Fermer</button>
     </div>
   </div>
 </div>
@@ -660,8 +839,7 @@
       <div id="rapidLabMsg" style="display:none;font-size:12px;font-weight:700;"></div>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8f0;">
-      <button class="btn btn-secondary" onclick="document.getElementById('rapidLabModal').style.display='none'">Cancel</button>
-      <button class="btn btn-primary" onclick="saveRapidLabs()">Save results</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('rapidLabModal').style.display='none'">Close / Fermer</button>
     </div>
   </div>
 </div>
@@ -693,8 +871,7 @@
       <select id="labResVal"><option>Negative</option><option>Positive</option><option>Indeterminate</option></select></div>
     <div class="field"><label>Comment / valeur</label><input id="labResNote" placeholder="Optional remark"/></div>
     <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
-      <button class="btn btn-secondary" type="button" onclick="document.getElementById('labResModal').style.display='none'">Cancel</button>
-      <button class="btn btn-primary" type="button" onclick="labResultSave()">Save result</button>
+      <button class="btn btn-secondary" type="button" onclick="document.getElementById('labResModal').style.display='none'">Close / Fermer</button>
     </div>
   </div>
 </div>
@@ -755,8 +932,6 @@
 </div>
 <script src="assets/js/xlsx.full.min.js"></script>
 <script src="assets/js/chart.umd.min.js"></script>
-<script src="assets/js/app.js?v=20261115f"></script>
-<script src="../js/ms-account-popup.js?v=20261115" data-src="../care/myaccount.php"></script>
-<script src="../js/idle-logout.js?v=20261115" data-minutes="15" data-logout="../logout.php?idle=1" data-ping="../idle_ping.php" data-fresh="1"></script>
+<script src="assets/js/app.js?v=20261123g"></script>
 </body>
 </html>

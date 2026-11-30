@@ -37,7 +37,7 @@ $db = (new Database())->connect();
 $labor = $db->prepare("SELECT * FROM maternity WHERE patient_id = :pid ORDER BY id DESC LIMIT 1");
 $labor->execute([':pid' => $patient_id]);
 $labor = $labor->fetch(PDO::FETCH_ASSOC) ?: [];
-$stmt = $db->prepare("SELECT beneficiary FROM patients WHERE patient_id = :pid");
+$stmt = $db->prepare("SELECT beneficiary, chef FROM patients WHERE patient_id = :pid");
 $stmt->execute([':pid' => $patient_id]);
 $patient = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
@@ -221,7 +221,19 @@ $dtxt = function ($field, $label, $ph = '') {
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <input type="hidden" data-field="patient_name" value="<?= htmlspecialchars($patient['beneficiary'] ?? '') ?>">
+                        <div class="anc-grp">
+                            <div class="anc-grp-h">Parents</div>
+                            <div class="anc-grid anc-grid--q">
+                                <div class="anc-f">
+                                    <label for="patient_name" class="form-label">Mother's names</label>
+                                    <input type="text" id="patient_name" class="form-control" data-field="patient_name" value="<?= htmlspecialchars($patient['beneficiary'] ?? '') ?>">
+                                </div>
+                                <div class="anc-f">
+                                    <label for="father_name" class="form-label">Father's names</label>
+                                    <input type="text" id="father_name" class="form-control" data-field="father_name" value="<?= htmlspecialchars($patient['chef'] ?? '') ?>">
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="anc-grp">
                             <div class="anc-grp-h">Birth</div>
@@ -611,6 +623,7 @@ $dtxt = function ($field, $label, $ph = '') {
                         <button type="button" class="btn btn-sm btn-light view-btn" data-id="${r.id}" title="View"><i class="fas fa-eye"></i></button>
                         <button type="button" class="btn btn-sm btn-light edit-btn" data-id="${r.id}" title="Edit"><i class="fas fa-edit"></i></button>
                         <button type="button" class="btn btn-sm btn-light dis-btn" data-id="${r.id}" data-name="${(r.names || '').replace(/"/g, '&quot;')}" data-weight="${r.weight || ''}" data-apgar="${[r.apgar_1, r.apgar_5, r.apgar_10].filter(v => v !== null && v !== '').join(' / ')}" title="Disability screen"><i class="fas fa-stethoscope"></i></button>
+                        <a class="btn btn-sm btn-light text-success" href="../app/api/maternity/birth_certificate.php?id=${r.id}" target="_blank" title="Birth certificate"><i class="fas fa-certificate"></i></a>
                         <button type="button" class="btn btn-sm btn-light delete-btn text-danger" data-id="${r.id}" title="Delete"><i class="fas fa-trash"></i></button>
                     </td>`;
                 tableBody.appendChild(tr);

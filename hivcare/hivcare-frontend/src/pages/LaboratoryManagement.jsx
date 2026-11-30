@@ -290,13 +290,6 @@ export default function LaboratoryManagement({ clients = [], onSaved, waitingQue
     loadRecords();
   }, []);
 
-  useEffect(() => {
-    if (!selectedClientId && clients[0]?.id) {
-      setSelectedClientId(clients[0].id);
-      setRequestForm((current) => ({ ...current, clientId: clients[0].id }));
-    }
-  }, [clients, selectedClientId]);
-
   const rows = useMemo(() => {
     const clientMap = new Map(clients.map((c) => [c.id, c]));
     return (records || []).map((record) => {

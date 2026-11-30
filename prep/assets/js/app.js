@@ -39,6 +39,7 @@ const OPT = {
   ynu: ['Y - Yes','N - No','UK - Unknown'],
   yndk: ['Y - Yes','N - No','DK - Do not know'],
   yn3: ['1. Yes','2. No','3. Do not know'],
+  optNotOffered: ['1. Stock out','2. Other, specify'],
   codeF: ['1. Multiple sex partners','2. Sex with a person at high risk of HIV','3. Inconsistent condom use','4. Transactional sex','5. STI in last 6 months','6. Used PEP more than twice in last 6 months','7. Regular sex with person living with HIV','8. Pregnancy history for AGYW'],
   codeG: ['1. Vaginal pruritus','2. Unusual vaginal discharge','3. Increased vaginal discharge','4. Pain while urinating','5. Burning when passing urine','6. Genital itching','7. Genital ulcer','8. Anal discharge','9. Anal ulcer','10. Anal warts','11. Sore throat/difficulty swallowing','12. Vaginal itching','13. Vaginal irritation','14. Lower abdominal/pelvic pain','15. Urinary symptoms','16. None'],
   preg: ['P - Pregnant','NP - Not pregnant','N/A - Not applicable'],
@@ -111,6 +112,8 @@ const OPT = {
   renalTrend: ['Stable / Stable','Amélioration / Improved','Détérioration – surveiller / Declining – monitor'],
   pregNow: ['Non applicable / N/A','Oui / Yes','Non / No','Inconnu / Unknown'],
   seReported: ['Aucun / None','Légers – Gérés / Mild – Managed','Modérés – Surveiller / Moderate – Monitor','Graves – Arrêter PrEP / Severe – Stop PrEP'],
+  unschedReason: ['1. Suspected side effect or injection-site reaction','2. New illness or symptoms','3. Possible HIV exposure','4. Missed doses or injection appointment','5. Lost or insufficient medicines','6. Counselling or questions about PrEP','7. Other, specify'],
+  unschedMgmt: ['1. Counselling or reassurance','2. Symptomatic treatment','3. Investigations ordered','4. Medicines supplied','5. PrEP plan reviewed or changed','6. Referral or urgent care','7. Suspected adverse reaction reported','8. Other, specify'],
 };
 
 /* Lab exam catalogs for the Laboratory tab (exam request table) */
@@ -137,7 +140,7 @@ const LAB_EXAMS = {
 const LAB_RESULT_OPTS = ['', 'Requested', 'Done – Negative', 'Done – Positive', 'Done – Normal', 'Done – Abnormal', 'Pending', 'Not done'];
 
 const SECTIONS = [
-  { tab: 'general', title: 'General details / Détails généraux', fields: [
+  { tab: 'general', title: 'General details', fields: [
     ['prepRegistrationDate','Registration date / Date d’enregistrement','date'],
     ['prepEntryPoint','Entry point (Code A) / Point d’entrée','select','entryPoint'],
     ['prepClientName','Names (first and last) / Noms et prénoms'],
@@ -156,16 +159,12 @@ const SECTIONS = [
     ['prepLivesWith','Lives with (Code B) / Vit avec','select','livesWith'],
     ['prepEducationLevel','Education level / Niveau d’éducation','select','education'],
     ['prepOccupationCategory','Occupation (Code C) / Profession','select','occupation'],
-    ['prepBaselineWeight','Baseline weight (kg) / Poids initial','number'],
     ['prepGeneralComment','Comment / Observation','textarea'],
   ]},
-  { tab: 'visitdet', title: 'Visit details / Détails de la visite', fields: [
+  { tab: 'visitdet', title: 'Visit details', fields: [
     ['prepVisitPhase','Initiation or follow up / Phase','select','visitPhase'],
     ['prepVisitDate','Visit date / Date de visite','date'],
     ['prepVisitType','Visit type / Type de visite','select','visitType'],
-    ['prepPreviousHivResult','Previous HIV result / Résultat VIH précédent','select','prevHiv'],
-    ['prepPreviousHivTestDate','Previous HIV test date / Date du test précédent','date'],
-    ['prepHivTestResult','HIV test result today / Résultat VIH du jour','select','hivResult'],
     ['prepFollowupOption','If follow up: option / Option de suivi','select','followupOption'],
     ['prepCurrentOption','Current option (Code D) / Option actuelle','select','prepOption'],
     ['prepNewOption','New option (Code D) / Nouvelle option','select','prepOption'],
@@ -174,10 +173,19 @@ const SECTIONS = [
     ['prepBridgingPeriodDays','Bridging period (days) / Durée (jours)','number'],
     ['prepDiscontinuationReason','Discontinuation (Code E) / Arrêt','select','codeE'],
     ['prepPopulationGroups','Population group / Groupe','select','popGroups'],
-    ['prepCurrentAge','Current age (yrs) / Âge actuel','number'],
-    ['prepCurrentWeight','Current weight (kg) / Poids actuel','number'],
+    ['prepMissedAppointments','Missed appointments so far / Nb RV manqués','number'],
+    ['prepUnschedReason','Reason for the unscheduled visit / Raison visite imprévue','select','unschedReason'],
+    ['prepUnschedClinical','Clinical assessment / Évaluation clinique','textarea'],
+    ['prepUnschedManagement','Management / action taken / Prise en charge','multiselect','unschedMgmt'],
   ]},
-  { tab: 'elig', title: 'Eligibility screening / Dépistage d’éligibilité', fields: [
+  { tab: 'elig', title: 'Eligibility screening', fields: [
+    ['prepBaselineWeight','Baseline weight (kg) / Poids initial','number'],
+    ['prepCurrentWeight','Current weight (kg) / Poids actuel','number'],
+    ['prepCurrentAge','Current age (yrs) / Âge actuel','number'],
+    ['prepPreviousHivResult','Previous HIV result / Résultat VIH précédent','select','prevHiv'],
+    ['prepPreviousHivTestDate','Previous HIV test date / Date du test précédent','date'],
+    ['prepHivTestResult','HIV test result today / Résultat VIH du jour','select','hivResult'],
+    ['prepInsuranceEligible','Insurance eligibility / Éligible assurance','select','yn'],
     ['prepSexualIntercourse6Months','Intercourse past 6 months / Rapports <6 mois','select','ynu'],
     ['prepHighRiskSexualBehaviours','High-risk behaviours (Code F) / Comportements risque','multiselect','codeF'],
     ['prepInjectionMaterialSharing','Shared injection material / Partage injection','select','yn'],
@@ -206,11 +214,14 @@ const SECTIONS = [
     ['prepBfMotherComplaint','Any breastfeeding mother complaint? / Plainte mère','select','yn'],
     ['prepBfMotherComplaintNote','Mother complaint - specify / Précisez'],
     ['prepEligLabs','Latest lab results - feeds option eligibility / Résultats labo','labpanel'],
+    ['prepBaselineCriteria','Baseline criteria fulfilling PrEP option / Critères de base','text'],
     ['prepSelectedOption','Selected PrEP option (Code D) / Option retenue','select','prepOptionFull'],
+    ['prepOptionAvailable','PrEP option available in facility? / Option disponible','select','yn'],
+    ['prepOptionNotOffered','Reason PrEP option not offered / Raison non offerte','select','optNotOffered'],
     ['prepInjectionSite','Injection site (LEN only) / Site d’injection','select','injectionSite'],
     ['prepWillingness','Willingness to take PrEP / Volonté','select','yn'],
   ]},
-  { tab: 'follow', title: 'Follow-up information & outcome / Suivi et issue', fields: [
+  { tab: 'follow', title: 'Initiation, Follow-up & outcome', fields: [
     ['prepInitiationDate','Date of PrEP initiation / Date initiation','date'],
     ['prepVisitNumber','Visit number (Code I) / N° visite','select','codeI'],
     /* commented - duplicate of Other services (Code M): ['prepOtherServicesInitiation','Other services (initiation) / Autres services','multiselect','otherInit'], */
@@ -624,6 +635,7 @@ function confirmOptionSpec() {
   flag.value = ineligible ? (_optionSpecKey || '') : '';
   closeOptionSpecModal();
   applySaveGate();
+  scheduleAutoSave(); // modal answers were written programmatically - trigger the debounced save
 }
 
 /* ───────────── Laboratory tab - same flow as the Medisoft lab service ───────────── */
@@ -953,43 +965,40 @@ async function openRapidLabModal() {
   } else { msg.style.display = 'none'; }
   document.getElementById('rapidLabModal').style.display = 'flex';
 }
-async function saveRapidLabs() {
-  const info = labClientInfo();
+/* Rapid tests auto-save: each change persists that single test immediately. */
+async function rapidLabSaveTest(t) {
   const msg = document.getElementById('rapidLabMsg');
-  const jobs = [];
-  for (const t of RAPID_LAB_TESTS) {
-    if (!t.actId) continue;
-    const result = document.getElementById(t.sel).value;
-    const num = t.val ? document.getElementById(t.val).value.trim() : '';
-    if (!result && !num) continue;
-    const comment = t.val && num ? `${num} units/volume` : '';
-    jobs.push({ t, p: api('lab-result', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...info, actId: t.actId, result: result || '', comment, date: today() }) }) });
-  }
-  if (!jobs.length) {
+  if (!t.actId) {
     msg.style.display = 'block'; msg.style.color = '#b45309';
-    msg.textContent = 'Nothing to save - answer at least one rapid test.';
+    msg.textContent = `${t.name} is not in the lab catalog - not saved. Add it under Laboratory acts.`;
     return;
   }
-  let saved = 0; const errs = [];
-  for (const j of jobs) {
-    try { await j.p; saved++; } catch (e) { errs.push(e.message); }
-  }
-  msg.style.display = 'block';
-  if (!errs.length) {
-    document.getElementById('rapidLabModal').style.display = 'none';
-    toast(`Rapid results saved (${saved}) - visible in Lab Report`);
+  const result = document.getElementById(t.sel).value;
+  const num = t.val ? document.getElementById(t.val).value.trim() : '';
+  if (!result && !num) return;
+  const comment = t.val && num ? `${num} units/volume` : '';
+  try {
+    await api('lab-result', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...labClientInfo(), actId: t.actId, result: result || '', comment, date: today() }) });
+    msg.style.display = 'block'; msg.style.color = '#15803d';
+    msg.textContent = `✓ ${t.name} saved - visible in Lab Report`;
     // HIV 1/2 rapid → also fill the eligibility HIV result field when still empty
-    const hivSel = document.getElementById('rapidHivResult');
-    if (hivSel && hivSel.value) {
+    if (t.sel === 'rapidHivResult' && result) {
       const el = document.querySelector('#formSections [data-k="prepHivTestResult"]');
-      if (el && !el.value) { el.value = hivSel.value === '1' ? 'P - Positive' : hivSel.value === '3' ? 'N - Negative' : 'Inc - Inconclusive'; prepFieldCheck(el); }
+      if (el && !el.value) { el.value = result === '1' ? 'P - Positive' : result === '3' ? 'N - Negative' : 'Inc - Inconclusive'; prepFieldCheck(el); scheduleAutoSave(); }
     }
     renderEligLabs(true); if (labState.loaded) refreshLabOrders();
-  } else {
-    msg.style.color = '#be123c';
-    msg.textContent = `${saved} saved · ${errs.length} failed: ${errs[0]}`;
+  } catch (e) {
+    msg.style.display = 'block'; msg.style.color = '#be123c';
+    msg.textContent = `${t.name} - save failed: ${e.message}`;
   }
+}
+let _rapidValT = null;
+function rapidLabAuto(el) {
+  const t = RAPID_LAB_TESTS.find(x => x.sel === el.id || x.val === el.id);
+  if (!t) return;
+  if (el.id === t.val) { clearTimeout(_rapidValT); _rapidValT = setTimeout(() => rapidLabSaveTest(t), 1200); return; }
+  rapidLabSaveTest(t);
 }
 
 /* Options flagged female-only (Admin-defined) are hidden from option selects when sex = M */
@@ -1031,11 +1040,92 @@ function applyWeightRule() {
     el.disabled = tooLow;
     if (tooLow) el.value = '';
   });
+  const es = document.querySelector('#formSections [data-k="prepEligibilityStatus"]');
   if (tooLow) {
-    const es = document.querySelector('#formSections [data-k="prepEligibilityStatus"]');
-    if (es) es.value = 'N - No';
-  }
+    // auto-set + flag, so a corrected weight can restore it (a manual pick survives)
+    if (es) { es.value = 'N - No'; es.dataset.autoN = '1'; }
+  } else if (es?.dataset.autoN && /^N\s*-?\s*No/i.test(es.value)) {
+    es.value = ''; delete es.dataset.autoN;
+  } else if (es?.dataset.autoN) { delete es.dataset.autoN; }
+  applySelectedOptionGate();
   return tooLow;
+}
+/* Baseline criteria fulfilling the PrEP option (auto): HIV status, condomless <72h
+   and insurance eligibility must ALL be favourable before a PrEP option can be offered. */
+function evalBaselineCriteria() {
+  const gv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  const bc = document.querySelector('#formSections [data-k="prepBaselineCriteria"]');
+  const hiv = gv('prepHivTestResult'), exp = gv('prepRecentHivExposure'), ins = gv('prepInsuranceEligible');
+  const bad = (hiv && !/^n\b/i.test(hiv)) || /yes|oui|^1\./i.test(exp) || /^n\b/i.test(ins);
+  const ok = /^n\b/i.test(hiv) && /^2\./.test(exp) && /^y\b/i.test(ins);
+  const out = bad ? 'Not eligible' : (ok ? 'Eligible for PrEP' : '');
+  if (bc) bc.value = out;
+  applySelectedOptionGate();
+  return out;
+}
+/* Selected PrEP option is offered only when the baseline criteria rule the client
+   eligible - and never while weight <35 kg locks all options. */
+function applySelectedOptionGate() {
+  const gv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  const el = document.querySelector('#formSections [data-k="prepSelectedOption"]');
+  if (!el) return;
+  const w = parseFloat(gv('prepCurrentWeight') || gv('prepBaselineWeight'));
+  const tooLow = !isNaN(w) && w > 0 && w < 35;
+  const ok = gv('prepBaselineCriteria') === 'Eligible for PrEP';
+  el.disabled = tooLow || !ok;
+  // only the <35 kg rule empties the pick - a legacy record without baseline
+  // criteria must not lose its saved option on load
+  if (tooLow) el.value = '';
+}
+/* Stock availability of the chosen option: asked once an option is selected.
+   Yes -> proceed to Initiation, Follow-up & outcome; No -> capture why the
+   option was not offered (stock out / other) - saved by autosave. */
+function applyOptionAvailability() {
+  const gv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  const show = (k, on) => {
+    const wrap = document.querySelector(`#formSections [data-k="${k}"]`)?.closest('label');
+    if (wrap) wrap.style.display = on ? '' : 'none';
+  };
+  const hasOpt = !!gv('prepSelectedOption');
+  const avail = gv('prepOptionAvailable');
+  show('prepOptionAvailable', hasOpt);
+  show('prepOptionNotOffered', hasOpt && /^n\b/i.test(avail));
+  prepTabsGate();   // 'No' also hides the Initiation, Follow-up & outcome tab
+}
+/* Visit-type skip logic (Generic PrEP Form matrix):
+   - the follow-up option block shows only for types 2 (follow up), 4 (transfer in)
+     and 5 (returned/retraced) - hidden at initiation, LTFU tracing, unscheduled
+     and discontinuation visits;
+   - the unscheduled block shows only for the unscheduled/as-needed visit;
+   - follow-up questions (adherence, side effects, still-eligible, ineligibility
+     reason, outcome) are hidden at initiation - outcome defaults to Active;
+   - the missed-appointment count only makes sense on a return visit. */
+const FUP_DETAIL_KEYS = ['prepFollowupOption', 'prepCurrentOption', 'prepNewOption',
+  'prepSwitchReason', 'prepBridgingReason', 'prepBridgingPeriodDays', 'prepDiscontinuationReason'];
+const INIT_HIDE_FOLLOW = ['prepAdherence', 'prepNonAdherenceReasons', 'prepAdverseEvents',
+  'prepEligibilityStatus', 'prepIneligibilityReason', 'prepClientOutcome'];
+const UNSCHED_KEYS = ['prepUnschedReason', 'prepUnschedClinical', 'prepUnschedManagement'];
+function isInitVisitType() { return /initiation|new enrollment/i.test(document.querySelector('#formSections [data-k="prepVisitType"]')?.value || ''); }
+function applyVisitTypeRules() {
+  const vt = document.querySelector('#formSections [data-k="prepVisitType"]')?.value || '';
+  const init = isInitVisitType();
+  const unsched = /unscheduled|as needed/i.test(vt);
+  const followupLike = /^[245]\./.test(vt) && !/discontinuation/i.test(vt);
+  const show = (k, on) => {
+    const el = document.querySelector(`#formSections [data-k="${k}"]`);
+    const wrap = el?.closest('label');
+    if (wrap) wrap.style.display = on ? '' : 'none';
+  };
+  FUP_DETAIL_KEYS.forEach(k => show(k, followupLike));
+  UNSCHED_KEYS.forEach(k => show(k, unsched));
+  INIT_HIDE_FOLLOW.forEach(k => show(k, !init));
+  show('prepMissedAppointments', !init);
+  // a regimen change only happens on follow-up - hidden during the initiation phase
+  show('prepNewRegimen', document.querySelector('#formSections [data-k="prepVisitPhase"]')?.value !== 'Initiation');
+  if (init) {
+    const oc = document.querySelector('#formSections [data-k="prepClientOutcome"]');
+    if (oc && !oc.value) oc.value = '1. Active';   // initiation defaults the outcome to Active
+  }
 }
 /* LEN is given subcutaneously - the injection site is captured only while a
    LEN option is in use (follow-up, current, new or selected). */
@@ -1196,25 +1286,36 @@ const isDiscVisitType = () => /discontinuation/i.test(document.querySelector('#f
 function setPrepTabsVisible(show) {
   const registered = !!window._clientRegistered;
   const part1Hidden = registered && !window._editPart1;
-  const pos = prepHivPositive(document.querySelector('#formSections [data-k="prepHivTestResult"]')?.value);
-  document.querySelectorAll('.tab-bar button').forEach(b => {
+  const pos = hivPositiveNow();
+  /* Chosen option not in stock - the Initiation/Follow-up & outcome tab does not
+     apply; only the not-offered reason (Eligibility tab) is captured. */
+  const noAvail = /^n\b/i.test(document.querySelector('#formSections [data-k="prepOptionAvailable"]')?.value || '');
+  document.querySelectorAll('#page-visit .tab-bar button').forEach(b => {
     if (b.dataset.tab === 'general') { b.style.display = part1Hidden ? 'none' : ''; return; }
     // Discontinuation tab only when the visit type is Discontinuation
-    if (b.dataset.tab === 'discontinuation') { b.style.display = (show && !pos && isDiscVisitType()) ? '' : 'none'; return; }
+    if (b.dataset.tab === 'discontinuation') { b.style.display = (show && isDiscVisitType()) ? '' : 'none'; return; }
+    /* HIV positive locks the record, but Eligibility screening stays reachable - it
+       holds the HIV result picks, which must remain correctable. */
+    if (pos && b.dataset.tab === 'elig') { b.style.display = show ? '' : 'none'; return; }
+    if (b.dataset.tab === 'follow' && noAvail) { b.style.display = 'none'; return; }
     b.style.display = (show && !pos) ? '' : 'none';
   });
   const btn = document.getElementById('editPart1Btn');
   if (btn) btn.style.display = part1Hidden ? '' : 'none';
-  const active = document.querySelector('.tab-bar button.active');
+  const active = document.querySelector('#page-visit .tab-bar button.active');
+  if (show && active && active.style.display === 'none') {
+    const tgt = document.querySelector(`#page-visit .tab-bar button[data-tab="${pos || noAvail ? 'elig' : 'visitdet'}"]`);
+    if (tgt && tgt.style.display !== 'none') showTab(tgt.dataset.tab, tgt);
+  }
   if (part1Hidden && (show && !pos)) {
     // If the hidden Part 1 is the active tab, jump to Visit details
     if (active?.dataset.tab === 'general') {
-      const vd = document.querySelector('.tab-bar button[data-tab="visitdet"]');
+      const vd = document.querySelector('#page-visit .tab-bar button[data-tab="visitdet"]');
       if (vd) showTab('visitdet', vd);
     }
   } else if (!registered && !show && active && active.dataset.tab !== 'general') {
     // Gate locked - Part 1 is the only usable tab, make sure it is the active one
-    const g = document.querySelector('.tab-bar button[data-tab="general"]');
+    const g = document.querySelector('#page-visit .tab-bar button[data-tab="general"]');
     if (g) showTab('general', g);
   }
 }
@@ -1222,32 +1323,88 @@ function setPrepTabsVisible(show) {
 function editPart1() {
   window._editPart1 = true;
   prepTabsGate();
-  const g = document.querySelector('.tab-bar button[data-tab="general"]');
+  const g = document.querySelector('#page-visit .tab-bar button[data-tab="general"]');
   if (g) showTab('general', g);
 }
 function prepHivPositive(v) {
   v = String(v || '');
   return /Positif|Positive/i.test(v) && !/N(é|e)gatif|Negative/i.test(v);
 }
+/* Every place an HIV result can be picked on the form. */
+const HIV_POS_KEYS = ['prepHivTestResult', 'finalHivResult', 'repeatHivResult', 'prepDiscHivResult'];
+function hivPositiveNow() {
+  const gv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  return HIV_POS_KEYS.some(k => prepHivPositive(gv(k)));
+}
+/* HIV positive → the visit record is dead: everything except the HIV result
+   fields themselves is locked until the result is corrected. Elements carry
+   data-hivLock so the lock only re-enables what IT disabled (the weight-rule
+   lock and friends stay untouched). */
+function applyHivPosFormLock() {
+  const pos = hivPositiveNow();
+  const isHivEl = el => {
+    const host = el.dataset.k ? el : el.closest('[data-k]');
+    /* the result select and its "Other" companion stay editable, so a
+       mistaken pick can be undone. */
+    return !!host && HIV_POS_KEYS.some(k => host.dataset.k === k || host.dataset.k.startsWith(k));
+  };
+  document.querySelectorAll('#formSections input, #formSections select, #formSections textarea, #formSections button')
+    .forEach(el => {
+      if (isHivEl(el)) return;
+      if (pos) { if (!el.disabled) el.dataset.hivLock = '1'; el.disabled = true; }
+      else if (el.dataset.hivLock) { el.disabled = false; delete el.dataset.hivLock; }
+    });
+  /* Related forms that post actions for this client: prescription, lab
+     orders, rapid results. Exit and orientation stay usable - both are part
+     of the correct HIV+ pathway. */
+  ['pharmSendRx', 'sendEligLabOrders', 'saveRapidLabs'].forEach(fn => {
+    document.querySelectorAll(`button[onclick*="${fn}"]`).forEach(b => {
+      b.disabled = pos;
+      b.style.opacity = pos ? '.45' : '';
+      b.style.cursor = pos ? 'not-allowed' : '';
+      b.title = pos ? 'HIV positive - use the transfer dialog to refer the client to HIV Care.' : '';
+    });
+  });
+}
 /* Save gate - a PrEP visit record must not be saved while:
    - any HIV result on the form is Positive (refer to HIV Care instead), or
    - the selected PrEP option failed its specific eligibility check (pick another option). */
+/* General details: every field is mandatory except Phone #2 and Comment /
+   Observation - the record cannot save until Part 1 is complete. */
+function generalMissing() {
+  const sec = SECTIONS.find(s => s.tab === 'general');
+  if (!sec) return 0;
+  return sec.fields.map(f => f[0]).filter(k => k !== 'prepPhoneSecondary' && k !== 'prepGeneralComment')
+    .filter(k => !String(document.querySelector(`#formSections [data-k="${k}"]`)?.value || '').trim()).length;
+}
+/* Non-eligibility conditions that close the visit through the Other-services flow.
+   HIV positive is excluded - it has its own transfer path. */
+function prepNonEligibleReason() {
+  if (hivPositiveNow()) return '';
+  const gv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  const w = parseFloat(gv('prepCurrentWeight') || gv('prepBaselineWeight'));
+  if (!isNaN(w) && w > 0 && w < 35) return 'weight below 35 kg';
+  const age = parseFloat(gv('prepCurrentAge') || gv('prepAge'));
+  if (!isNaN(age) && age > 0 && age < 15) return 'under 15 years of age';
+  if (/^n\b/i.test(gv('prepInsuranceEligible'))) return 'not eligible for insurance';
+  if (/yes|oui|^1\./i.test(gv('prepRecentHivExposure'))) return 'recent condomless exposure <72h - PEP indicated';
+  const flag = gv('prepOptionIneligible'), opt = gv('prepSelectedOption');
+  if (flag && (!opt || opt === flag || opt.startsWith(flag))) return `not eligible for ${flag.replace(/^\d+\.\s*/, '')}`;
+  if (/^N\s*-?\s*No/i.test(gv('prepEligibilityStatus'))) return 'screened not eligible';
+  return '';
+}
 function saveBlockReason() {
   const gv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
-  if (['prepHivTestResult', 'finalHivResult', 'repeatHivResult', 'prepDiscHivResult'].some(k => prepHivPositive(gv(k)))) {
+  if (hivPositiveNow()) {
     return '⛔ HIV POSITIVE - this record cannot be saved. Use the transfer dialog to refer the client to HIV Care.';
   }
-  const w = parseFloat(gv('prepCurrentWeight') || gv('prepBaselineWeight'));
-  if (!isNaN(w) && w > 0 && w < 35) {
-    return '⛔ Weight < 35 kg - not eligible for ANY PrEP option; this record cannot be saved.';
+  const miss = generalMissing();
+  if (miss) {
+    return `⛔ General details incomplete - ${miss} required field(s) still empty. All General details fields are mandatory except Phone #2.`;
   }
-  if (String(gv('ageGroup')).includes('< 15')) {
-    return '⛔ Under 15 years - not eligible for PrEP; this record cannot be saved.';
-  }
-  const flag = gv('prepOptionIneligible');
-  const opt = gv('prepSelectedOption');
-  if (flag && (!opt || opt === flag || opt.startsWith(flag))) {
-    return `⛔ Not eligible for ${flag.replace(/^\d+\.\s*/, '')} - select another PrEP option and verify eligibility first.`;
+  const ne = prepNonEligibleReason();
+  if (ne && !window._neDone) {
+    return `⛔ Not eligible for PrEP (${ne}) - record the other services provided to close this visit.`;
   }
   return '';
 }
@@ -1261,6 +1418,7 @@ function applySaveGate() {
   });
   const w = document.getElementById('saveBlockWarn');
   if (w) { w.style.display = reason ? '' : 'none'; w.textContent = reason; }
+  applyHivPosFormLock();
 }
 function prepTabsGate() {
   const saved = !!document.getElementById('editRecordId').value || !!window._part1Saved || !!window._clientRegistered;
@@ -1301,13 +1459,18 @@ function prepFieldCheck(el) {
     prepTabsGate();
     if (prepHivPositive(v)) { openHivPosModal(); }
   }
-  if (k === 'prepRecentHivExposure' && /^y|yes|oui/i.test(v)) {
+  if (k === 'prepRecentHivExposure' && /yes|oui|^1\./i.test(v)) {
     toast('Client NOT eligible for PrEP - recent condomless exposure <72h with PLHIV → propose PEP instead', true);
+    offerOtherServices('recent condomless exposure <72h - PEP indicated');
   }
-  if ((k === 'prepBaselineWeight' || k === 'prepCurrentWeight' || k === 'weight') && v) {
-    if (applyWeightRule()) {
-      prepAlert('Weight restriction', `Weight ${parseFloat(v)} kg < 35 kg - NOT eligible for any PrEP option.`);
-    }
+  if (k === 'prepBaselineWeight' || k === 'prepCurrentWeight' || k === 'weight') {
+    if (!v || !applyWeightRule()) { _wVerifyVal = null; }
+    else { openWeightVerifyModal(parseFloat(v)); }
+  }
+  // Eligibility status manually ruled out → offer the Other-services close-out
+  if (k === 'prepEligibilityStatus') {
+    delete el.dataset.autoN;   // manual pick - no longer owned by the weight rule
+    if (/^N\s*-?\s*No/i.test(v)) offerOtherServices('screened not eligible');
   }
   if (k === 'prepAdherence') {
     const wrap = document.querySelector('#formSections [data-k="prepNonAdherenceReasons"]')?.closest('label');
@@ -1335,6 +1498,7 @@ function prepFieldCheck(el) {
   if (k === 'prepSex') applyDvrSexRule();
   // Visit number automation - Rwanda MoH schedule per PrEP option
   if (k === 'prepVisitType' || k === 'prepVisitDate' || k === 'prepInitiationDate' || k === 'prepSelectedOption' || k === 'prepNewOption' || k === 'prepCurrentOption') autoVisitNumber();
+  if (k === 'prepVisitPhase') applyVisitTypeRules();
   // LEN injection-site field follows the option in use
   if (['prepFollowupOption', 'prepCurrentOption', 'prepNewOption', 'prepSelectedOption'].includes(k)) applyLenSiteRule();
   // Appointment dates must fall on a working day - snap back otherwise
@@ -1346,6 +1510,17 @@ function prepFieldCheck(el) {
   }
   // Selected PrEP option → open option-specific verification modal
   if (k === 'prepSelectedOption' && Object.keys(OPT_SPEC).some(key => v.startsWith(key))) { openOptionSpecModal(v); }
+  if (k === 'prepSelectedOption') applyOptionAvailability();
+  if (k === 'prepOptionAvailable') {
+    applyOptionAvailability();
+    if (/^y\b/i.test(v)) {
+      // option in stock - continue to Initiation, Follow-up & outcome
+      const fb = document.querySelector('#page-visit .tab-bar button[data-tab="follow"]');
+      if (fb && fb.style.display !== 'none') showTab('follow', fb);
+    } else if (/^n\b/i.test(v)) {
+      toast('PrEP option not available - record the reason it was not offered (e.g. stock out).', true);
+    }
+  }
   const set = (key, val) => { const t = document.querySelector(`#formSections [data-k="${key}"]`); if (t) t.value = val; };
   // Visit type Discontinuation → outcome Stopped + open the discontinuation tab
   if (k === 'prepVisitType') {
@@ -1364,17 +1539,32 @@ function prepFieldCheck(el) {
       }
       applyDiscRules();
       prepTabsGate();
-      const db = document.querySelector('.tab-bar button[data-tab="discontinuation"]');
+      const db = document.querySelector('#page-visit .tab-bar button[data-tab="discontinuation"]');
       if (db && db.style.display !== 'none') showTab('discontinuation', db);
     } else if (/lost to follow up tracing/i.test(v)) {
       // LTFU tracing → Follow-up & outcome, outcome Lost to follow up, comment = tracing notes
       set('prepClientOutcome', '3. Lost to follow up');
       prepTabsGate();
-      const fb = document.querySelector('.tab-bar button[data-tab="follow"]');
+      const fb = document.querySelector('#page-visit .tab-bar button[data-tab="follow"]');
       if (fb && fb.style.display !== 'none') showTab('follow', fb);
       const cm = document.querySelector('#formSections [data-k="prepVisitComment"]');
       if (cm) { cm.placeholder = 'Tracing notes - attempts made, channel (phone/visit), result…'; cm.focus(); }
     } else { prepTabsGate(); }
+    applyVisitTypeRules();
+  }
+  // Unscheduled-visit reason → point the user at the fields the form requires
+  if (k === 'prepUnschedReason') {
+    if (/side effect|injection-site/i.test(v)) {
+      toast('Unscheduled visit - record the suspected side effect/injection-site reaction under Side effects (Code L).');
+    } else if (/hiv exposure/i.test(v)) {
+      toast('Possible HIV exposure - HIV test result today is required for an unscheduled visit.', true);
+    }
+  }
+  // Baseline criteria inputs → recompute "Baseline criteria fulfilling PrEP option"
+  if (['prepHivTestResult', 'prepRecentHivExposure', 'prepInsuranceEligible'].includes(k)) evalBaselineCriteria();
+  // Insurance-ineligible → not eligible for PrEP → Other-services close-out
+  if (k === 'prepInsuranceEligible' && /^n\b/i.test(v)) {
+    offerOtherServices('not eligible for insurance');
   }
   // Discontinuation follow-up conditional sub-fields
   if (['prepDiscExposure', 'prepDiscRestart', 'prepDiscOption', 'prepDiscOnOral'].includes(k)) applyDiscRules();
@@ -1402,8 +1592,17 @@ function prepFieldCheck(el) {
     set('prepIneligibilityReason', '2. Seroconversion');
     set('prepClientOutcome', '6. Seroconversion');
   }
-  // Age restrictions
-  if (k === 'ageGroup' && v.includes('< 15')) { prepAlert('Age restriction', 'Under 15 - not eligible for PrEP.'); set('prepEligibilityStatus', 'N - No'); }
+  // Age restrictions - under 15 is not eligible for PrEP
+  if ((k === 'prepCurrentAge' || k === 'prepAge' || k === 'prepDateOfBirth') && !hivPositiveNow()) {
+    const a = k === 'prepDateOfBirth' && v
+      ? Math.floor((Date.now() - Date.parse(v)) / 31557600000)
+      : parseFloat(document.querySelector(`#formSections [data-k="${k}"]`)?.value || '');
+    if (!isNaN(a) && a > 0 && a < 15) {
+      prepAlert('Age restriction', 'Under 15 - not eligible for PrEP.');
+      set('prepEligibilityStatus', 'N - No');
+      offerOtherServices('under 15 years of age');
+    }
+  }
   // CrCl < 60 → not eligible for Oral PrEP
   if ((k === 'calculatedCrCl' || k === 'followupCrCl' || k === 'prepCreatinineClearance')) {
     const c = parseFloat(v);
@@ -1445,12 +1644,129 @@ async function confirmHivTransfer() {
         })
       });
       const oc = document.querySelector('#formSections [data-k="prepClientOutcome"]');
-      if (oc) { oc.value = EXIT_MAP.seroconversion.outcome; prepOtherCheck(oc); }
+      if (oc) { oc.value = EXIT_MAP.seroconversion.outcome; prepOtherCheck(oc); scheduleAutoSave(); }
       toast(`${c.name || 'Client'} exited from PrEP - Seroconversion (sent to HIV Clinic)`);
       loadClients();
     } catch (e) { /* exit is best-effort - transfer already succeeded */ }
   }
   closeHivPosModal();
+}
+/* Weight < 35 kg → verify the measured value before ruling the client out */
+let _wVerifyVal = null;
+function openWeightVerifyModal(w) {
+  if (_wVerifyVal === w) return;   // already asked for this value
+  _wVerifyVal = w;
+  document.getElementById('wVerifyText').innerHTML =
+    `The entered weight is <b>${esc(String(w))} kg</b> - below the <b>35 kg</b> minimum for PrEP.<br>` +
+    `Please verify the measured weight. If correct, the client is <b>not eligible</b> for PrEP and this visit will be closed.`;
+  document.getElementById('wVerifyModal').style.display = 'flex';
+}
+function weightVerifyFix() {
+  document.getElementById('wVerifyModal').style.display = 'none';
+  const el = document.querySelector('#formSections [data-k="prepCurrentWeight"]')
+    || document.querySelector('#formSections [data-k="prepBaselineWeight"]');
+  if (el) { el.focus(); el.select?.(); }
+}
+function weightVerifyConfirm() {
+  document.getElementById('wVerifyModal').style.display = 'none';
+  offerOtherServices('weight below 35 kg');
+}
+/* Not eligible for PrEP → Other services (Code M from Follow-up & outcome).
+   Used both from an open visit and from registration (insurance-ineligible). */
+let _neCtx = 'visit', _neReason = '';
+function offerOtherServices(reason) {
+  if (window._neOffered || window._neDone) return;
+  window._neOffered = true;
+  openOtherSvcModal(reason, 'visit');
+}
+function openOtherSvcModal(reason, ctx) {
+  _neCtx = ctx || 'visit'; _neReason = reason || '';
+  const host = document.getElementById('otherSvcBody');
+  host.innerHTML = OPT.codeM.map(o => `<label><input type="checkbox" value="${esc(o)}"/>${esc(o)}</label>`).join('');
+  const other = document.getElementById('otherSvcOther');
+  other.value = ''; other.style.display = 'none';
+  host.onchange = () => {
+    other.style.display = [...host.querySelectorAll('input:checked')].some(i => OTHER_RE.test(i.value)) ? '' : 'none';
+  };
+  document.getElementById('otherSvcReason').textContent = reason ? `Reason: ${reason}` : '';
+  document.getElementById('otherSvcModal').style.display = 'flex';
+}
+function closeOtherSvcModal() { document.getElementById('otherSvcModal').style.display = 'none'; }
+function otherSvcSkip() { window._neOffered = true; closeOtherSvcModal(); }
+/* Map a non-eligibility reason to the closest Code E option */
+function neReasonCode(reason) {
+  if (/exposure|<72h|pep/i.test(reason || '')) return '7. Recent exposure/suspicion of acute HIV infection';
+  return '11. Other, specify';
+}
+function otherSvcCollected() {
+  const sel = [...document.querySelectorAll('#otherSvcBody input:checked')].map(i => i.value);
+  const txt = document.getElementById('otherSvcOther').value.trim();
+  if (txt) {
+    const i = sel.findIndex(s => OTHER_RE.test(s));
+    if (i >= 0) sel[i] = `${sel[i]} - ${txt}`; else sel.push(`8. Other, specify - ${txt}`);
+  }
+  return sel;
+}
+async function otherSvcSave() {
+  const sel = otherSvcCollected();
+  if (!sel.length) { toast('Pick at least one service, or press Skip.', true); return; }
+  const txt = document.getElementById('otherSvcOther').value.trim();
+  window._neDone = true;
+  /* Registration context - no visit is open, so post a close-out record on the
+     just-registered client. */
+  if (_neCtx === 'reg') {
+    const c = window._lastRegClient || {};
+    try {
+      await api('records', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: '', recordDate: today(), data: {
+          prepClientName: c.name || '', prepUic: c.upid || c.nida || '', prepSex: c.sex || '',
+          prepDateOfBirth: c.dob || '', prepPhonePrimary: c.phone || '',
+          prepRegistrationDate: c.registrationDate || today(),
+          prepEligibilityStatus: 'N - No',
+          prepIneligibilityReason: neReasonCode(_neReason),
+          prepClientOutcome: '2. Stopped',
+          prepOtherServicesFollowup: sel,
+        }}) });
+      toast('Other services saved - client not eligible for PrEP.');
+      loadRecords().then(renderRegister);
+    } catch (e) { toast('Save failed: ' + e.message, true); }
+    closeOtherSvcModal();
+    return;
+  }
+  if (!formAnchored()) { toast('Pick a client first.', true); window._neDone = false; return; }
+  // Visit context - write the services into Code M, then persist and close the visit
+  const gv = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
+  const set = (k, v) => { const t = document.querySelector(`#formSections [data-k="${k}"]`); if (t) t.value = v; };
+  set('prepEligibilityStatus', 'N - No');
+  if (!gv('prepIneligibilityReason')) set('prepIneligibilityReason', neReasonCode(_neReason));
+  set('prepClientOutcome', '2. Stopped');
+  const box = document.querySelector('#formSections [data-k="prepOtherServicesFollowup"]');
+  if (box) {
+    box.querySelectorAll('input').forEach(i => { i.checked = sel.some(s => s === i.value || s.startsWith(i.value)); });
+    const any = box.querySelector('input');
+    if (any) prepOtherCheck(any);   // spawns the "Other, specify" input when needed
+    const oth = box.parentElement.querySelector('input[data-k="prepOtherServicesFollowupOther"]');
+    if (oth) oth.value = txt;
+  }
+  closeOtherSvcModal();
+  try {
+    const data = collectForm();
+    const j = await api('records', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: document.getElementById('editRecordId').value, recordDate: data.prepVisitDate || today(), data }) });
+    document.getElementById('editRecordId').value = j.id;
+    const r = state.records.find(x => x.id === j.id);
+    if (r) { r.data = data; r.recordDate = data.prepVisitDate || today(); }
+    else state.records.push({ id: j.id, clientId: data.prepUic || '', recordDate: data.prepVisitDate || today(), data,
+      clientName: data.prepClientName || '', clientSex: data.prepSex || '', clientDob: data.prepDateOfBirth || '' });
+    if (window._serveTicket) {
+      api('worklist/serve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticketId: window._serveTicket }) }).catch(() => {});
+      window._serveTicket = null;
+    }
+    toast('Other services saved - visit closed, client not eligible for PrEP.');
+  } catch (e) { toast('Save failed: ' + e.message, true); }
+  const eg = document.querySelector('#page-visit .tab-bar button[data-tab="elig"]');
+  if (eg && eg.style.display !== 'none') showTab('elig', eg);
+  setTimeout(resetForm, 1500);   // brief view of Eligibility screening, then the visit closes
 }
 /* Exit from care - exit types mapped to Code N outcomes */
 const EXIT_MAP = {
@@ -1569,6 +1885,7 @@ async function confirmExit() {
     }
     const vd = document.querySelector('#formSections [data-k="prepVisitDate"]');
     if (vd && !vd.value) vd.value = exitDate;
+    scheduleAutoSave();
     toast(`Client exited from PrEP care - ${EXIT_MAP[type].label}`);
     closeExitModal();
     await loadRecords(); await loadClients();
@@ -1604,17 +1921,20 @@ function buildForm() {
     <div class="form-section" data-sec="${sec.tab}"${sec.tab !== 'general' ? ' style="display:none"' : ''}>
       <h3>${sec.title}</h3>
       <div class="field-grid">${sec.fields.map(([k, label, type, opt]) => {
-        const ro = (k === 'prepAge' || k === 'bmi' || k === 'prepInfantAgeMonths') ? ' readonly' : '';
-        if (type === 'textarea') return `<label class="full">${esc(label)}<textarea data-k="${k}"></textarea></label>`;
-        if (type === 'select') return `<label${FIELD_WRAP_ID[k] ? ` id="${FIELD_WRAP_ID[k]}" style="display:none"` : ''}>${esc(label)}<select data-k="${k}"><option value=""></option>${OPT[opt].map(o => `<option>${esc(o)}</option>`).join('')}</select></label>`;
-        if (type === 'multiselect') return `<label class="full"${FIELD_WRAP_ID[k] ? ` id="${FIELD_WRAP_ID[k]}" style="display:none"` : ''}>${esc(label)}<div class="multi-check" data-k="${k}">${OPT[opt].map(o => `<label><input type="checkbox" value="${esc(o)}"/>${esc(o)}</label>`).join('')}</div></label>`;
-        if (type === 'labtable') return `<label class="full">${esc(label)}<div data-k="${k}" data-labtable="${opt}"></div></label>`;
+        const ro = (k === 'prepAge' || k === 'bmi' || k === 'prepInfantAgeMonths' || k === 'prepBaselineCriteria') ? ' readonly' : '';
+        const req = sec.tab === 'general' && k !== 'prepPhoneSecondary' && k !== 'prepGeneralComment';
+        const mark = req ? ' <span class="required">*</span>' : '';
+        const reqAttr = req ? ' required' : '';
+        if (type === 'textarea') return `<label class="full">${esc(label)}${mark}<textarea data-k="${k}"${reqAttr}></textarea></label>`;
+        if (type === 'select') return `<label${FIELD_WRAP_ID[k] ? ` id="${FIELD_WRAP_ID[k]}" style="display:none"` : ''}>${esc(label)}${mark}<select data-k="${k}"${reqAttr}><option value=""></option>${OPT[opt].map(o => `<option>${esc(o)}</option>`).join('')}</select></label>`;
+        if (type === 'multiselect') return `<label class="full"${FIELD_WRAP_ID[k] ? ` id="${FIELD_WRAP_ID[k]}" style="display:none"` : ''}>${esc(label)}${mark}<div class="multi-check" data-k="${k}">${OPT[opt].map(o => `<label><input type="checkbox" value="${esc(o)}"/>${esc(o)}</label>`).join('')}</div></label>`;
+        if (type === 'labtable') return `<label class="full">${esc(label)}${mark}<div data-k="${k}" data-labtable="${opt}"></div></label>`;
         if (type === 'labcatalog') return `<label class="full">${esc(label)}<div data-k="${k}" id="labCatalogBox"><div class="empty-state">Loading lab catalog…</div></div></label>`;
         if (type === 'laborders') return `<label class="full">${esc(label)}<div data-k="${k}" id="labOrdersBox"><div style="display:flex;justify-content:flex-end;margin-bottom:6px;"><button class="btn btn-secondary" type="button" style="font-size:11px;padding:4px 10px;" onclick="refreshLabOrders()">🔄 Refresh results</button></div><div id="labOrdersInner"><div class="empty-state">Pick a client to see lab orders.</div></div></div></label>`;
         if (type === 'rxbutton') return `<label class="full">${esc(label)}<div data-k="${k}"><button class="btn btn-primary" type="button" style="font-size:12px;" onclick="openRxModal()">📝 Prescribe medicine / Prescrire</button><small style="display:block;color:#94a3b8;margin-top:4px;">Opens the prescription dialog - sends med orders to the pharmacy queue.</small></div></label>`;
         if (type === 'labpanel') return `<label class="full">${esc(label)}<div data-k="${k}" id="eligLabsBox" style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#f8fafc;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><small style="font-weight:800;color:#475569;">Auto-loaded from the lab - used in option eligibility checks</small><span style="display:flex;gap:6px;"><button class="btn btn-secondary" type="button" style="font-size:10px;padding:3px 8px;" onclick="openRapidLabModal()">⚡ Rapid tests</button><button class="btn btn-secondary" type="button" style="font-size:10px;padding:3px 8px;" onclick="openEligLabModal()">🧪 Order lab tests</button><button class="btn btn-secondary" type="button" style="font-size:10px;padding:3px 8px;" onclick="renderEligLabs(true)">🔄</button></span></div><div id="eligLabsInner"><div class="empty-state" style="padding:8px;">Pick a client to load lab results.</div></div></div></label>`;
         if (type === 'chronicsearch') return `<label class="full" style="display:none" id="chronicWrap">${esc(label)}<div data-k="${k}" id="chronicBox"><div style="position:relative;"><input id="chronicQ" placeholder="Search ICD-11 diagnosis…" oninput="chronicSearch(this.value)" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;"/><div id="chronicResults" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:40;max-height:220px;overflow:auto;background:#fff;border:1px solid #e2e8f0;border-radius:0 0 10px 10px;box-shadow:0 12px 30px rgba(15,23,42,.14);"></div></div><div data-chips id="chronicChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div></div></label>`;
-        return `<label${FIELD_WRAP_ID[k] ? ` id="${FIELD_WRAP_ID[k]}" style="display:none"` : ''}>${esc(label)}<input type="${type || 'text'}" data-k="${k}"${ro}/></label>`;
+        return `<label${FIELD_WRAP_ID[k] ? ` id="${FIELD_WRAP_ID[k]}" style="display:none"` : ''}>${esc(label)}${mark}<input type="${type || 'text'}" data-k="${k}"${ro}${reqAttr}/></label>`;
       }).join('')}</div>
     </div>`).join('');
   host.addEventListener('change', e => { if (e.target.dataset?.k || e.target.closest?.('.multi-check')) prepFieldCheck(e.target); });
@@ -1622,7 +1942,7 @@ function buildForm() {
 }
 function showTab(tab, btn) {
   document.querySelectorAll('#formSections .form-section').forEach(s => { s.style.display = s.dataset.sec === tab ? '' : 'none'; });
-  document.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#page-visit .tab-bar button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   if (tab === 'lab') initLabTab();
   if (tab === 'elig') renderEligLabs();
@@ -1725,8 +2045,12 @@ function resetForm() {
   window._part1Saved = false;
   window._clientRegistered = false;
   window._editPart1 = false;
+  window._neOffered = false; window._neDone = false; _wVerifyVal = null;
   setPrepTabsVisible(false);
   applySaveGate();
+  applyVisitTypeRules();
+  evalBaselineCriteria();
+  applyOptionAvailability();
   showClientBanner(null);
   // defaults
   const d = (k, v) => { const el = document.querySelector(`#formSections [data-k="${k}"]`); if (el && !el.value) el.value = v; };
@@ -1780,6 +2104,7 @@ function pickVisitClient(key) {
   document.getElementById('editRecordId').value = ''; // picking a client = new visit, not editing
   window._part1Saved = false;
   window._editPart1 = false;
+  window._neOffered = false; window._neDone = false; _wVerifyVal = null;
   window._clientRegistered = clientHasPart1(c); // has Part-1 details → hide Part 1; else complete it first
   showClientBanner(c);
   prefillClient();
@@ -1835,6 +2160,9 @@ function prefillClient() {
   applyLenSiteRule();
   applyDiscRules();
   applyPregBfRules();
+  applyVisitTypeRules();
+  evalBaselineCriteria();
+  applyOptionAvailability();
   // Initiation date may live on an earlier record - pull it if the latest lacks it
   if (!document.querySelector('#formSections [data-k="prepInitiationDate"]')?.value) {
     const initRec = state.records.find(r => {
@@ -1878,6 +2206,11 @@ function scheduleAutoSave() {
 }
 async function autoSaveRecord() {
   if (!formAnchored()) return;
+  // Any non-eligibility → offer the Other-services close-out instead of saving an active visit
+  if (!window._neDone) {
+    const ne = prepNonEligibleReason();
+    if (ne) { autoSaveMark(`Not eligible (${ne}) - choose other services to close the visit`, '#be123c'); offerOtherServices(ne); return; }
+  }
   const blocked = saveBlockReason();
   if (blocked) { autoSaveMark(blocked.replace(/^⛔\s*/, 'Auto-save paused - '), '#be123c'); return; }
   if (_saving) { _autoSaveAgain = true; return; }
@@ -1891,10 +2224,18 @@ async function autoSaveRecord() {
     });
     document.getElementById('editRecordId').value = j.id;
     window._part1Saved = true;
+    window._clientRegistered = true;
+    window._editPart1 = false;
     prepTabsGate();
     autoSaveMark('✓ Auto-saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), '#15803d');
+    if (window._serveTicket) {
+      api('worklist/serve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticketId: window._serveTicket }) }).catch(() => {});
+      window._serveTicket = null;
+    }
     const r = state.records.find(x => x.id === j.id);
     if (r) { r.data = data; r.recordDate = data.prepVisitDate || today(); }
+    else state.records.push({ id: j.id, clientId: data.prepUic || '', recordDate: data.prepVisitDate || today(), data,
+      clientName: data.prepClientName || '', clientSex: data.prepSex || '', clientDob: data.prepDateOfBirth || '' });
   } catch (e) {
     autoSaveMark('Auto-save failed: ' + e.message, '#be123c');
   } finally {
@@ -1903,44 +2244,50 @@ async function autoSaveRecord() {
   }
 }
 
-async function saveRecord() {
-  clearTimeout(_autoSaveTimer);
-  const blocked = saveBlockReason();
-  if (blocked) { toast(blocked.replace(/^⛔\s*/, ''), true); return; }
-  const data = collectForm();
-  _saving = true;
-  try {
-    const j = await api('records', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: document.getElementById('editRecordId').value, recordDate: data.prepVisitDate || today(), data })
-    });
-    window._part1Saved = true;
-    window._clientRegistered = true; // record now carries Part-1 details → hide Part 1
-    window._editPart1 = false;
-    document.getElementById('editRecordId').value = j.id;
-    prepTabsGate();
-    autoSaveMark('');
-    toast('Record saved / Enregistré: ' + j.id);
-    if (window._serveTicket) {
-      api('worklist/serve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticketId: window._serveTicket }) }).catch(() => {});
-      window._serveTicket = null;
-    }
-    await loadRecords(); await loadClients();
-  } catch (e) { toast('Save failed: ' + e.message, true); }
-  finally { _saving = false; }
-}
 function editRecord(id) {
   const r = state.records.find(x => x.id === id);
   if (!r) return;
   clearTimeout(_autoSaveTimer); autoSaveMark('');
+  window._neOffered = false; window._neDone = false; _wVerifyVal = null;
+  // already closed through the Other-services flow → don't re-offer or block
+  if (Array.isArray(r.data?.prepOtherServicesFollowup) && r.data.prepOtherServicesFollowup.length) window._neDone = true;
   document.querySelector('[data-page="visit"]').click();
   fillForm(r.data || {});
   document.getElementById('editRecordId').value = r.id;
   window._clientRegistered = !!(r.data?.prepClientName && r.data?.prepUic); // record has Part-1 details → skip Part 1
   window._editPart1 = false;
-  prepTabsGate(); applySexRules(); applyWeightRule(); applyLenSiteRule(); applyDiscRules(); applyPregBfRules();
+  prepTabsGate(); applySexRules(); applyWeightRule(); applyLenSiteRule(); applyDiscRules(); applyPregBfRules(); applyVisitTypeRules(); evalBaselineCriteria(); applyOptionAvailability();
   document.getElementById('editBanner').textContent = `Editing ${r.id}`;
 }
+/* Register → View: read-only summary of the saved visit record, grouped by form
+   section. Multi-picks join with ';', "Other, specify" companions append in (). */
+function viewRecord(id) {
+  const r = (state.records || []).find(x => String(x.id) === String(id));
+  const d = r?.data || {};
+  const body = document.getElementById('viewRecBody');
+  if (!r || !body) return;
+  document.getElementById('viewRecTitle').textContent =
+    `${d.prepClientName || 'Client'} - ${d.prepVisitType || 'Visit'} (${d.prepVisitDate || r.date || '-'})`;
+  const SKIP = new Set(['prepEligLabs', 'prepChronicDiseaseList', 'prepPrescribeBtn', 'prepLabTests']);
+  const fmt = k => {
+    let v = d[k];
+    if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '';
+    if (Array.isArray(v)) v = v.join('; ');
+    if (typeof v === 'object') return '';
+    const o = d[k + 'Other'];
+    return String(v) + (o ? ' - ' + o : '');
+  };
+  body.innerHTML = SECTIONS.map(sec => {
+    const rows = sec.fields.map(([k, label]) => {
+      if (SKIP.has(k) || k.endsWith('Other')) return '';
+      const v = fmt(k);
+      return v ? `<tr><td style="padding:5px 10px;font-weight:600;color:#475569;width:44%;vertical-align:top;">${esc(label)}</td><td style="padding:5px 10px;">${esc(v)}</td></tr>` : '';
+    }).join('');
+    return rows ? `<div style="font-size:11px;font-weight:900;color:#0369a1;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px;">${esc(sec.title)}</div><table style="width:100%;border-collapse:collapse;">${rows}</table>` : '';
+  }).join('') || '<p class="empty-state">No data on this record.</p>';
+  document.getElementById('viewRecModal').style.display = 'flex';
+}
+function closeViewRecModal() { const m = document.getElementById('viewRecModal'); if (m) m.style.display = 'none'; }
 async function deleteRecord(id) {
   if (!confirm('Delete record ' + id + ' ?')) return;
   try { await api('records/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); toast('Deleted'); await loadRecords(); renderRegister(); }
@@ -2008,7 +2355,7 @@ function renderRegister() {
   t.innerHTML = '<thead><tr>' + cols.map(c => `<th>${esc(c[0])}</th>`).join('') + '</tr></thead><tbody>' +
     (list.length ? list.map((r, i) => '<tr>' +
       `<td>${i + 1}</td>` +
-      `<td><button class="btn btn-secondary" onclick="editRecord('${esc(r.id)}')">Edit</button> <button class="btn btn-danger" onclick="deleteRecord('${esc(r.id)}')">Del</button></td>` +
+      `<td><button class="btn btn-secondary" onclick="editRecord('${esc(r.id)}')">Edit</button> <button class="btn btn-secondary" onclick="viewRecord('${esc(r.id)}')">View</button></td>` +
       REG_COLS.map(([, fn]) => `<td>${esc(fn(r) ?? '')}</td>`).join('') + '</tr>').join('')
       : `<tr><td colspan="${cols.length}" class="empty-state">No records found.</td></tr>`) + '</tbody>';
 }
@@ -2459,12 +2806,20 @@ function labResultDlg(r) {
   document.getElementById('labResNote').value = r.resultComment || '';
   document.getElementById('labResModal').style.display = 'flex';
 }
-async function labResultSave() {
+/* Lab result entry auto-saves: any change persists the result, modal stays
+   open so the comment can still be added (each edit re-saves the order). */
+let _labResT = null;
+function labResAutoSave() {
+  if (!document.getElementById('labResOrder').value) return;
+  clearTimeout(_labResT);
+  _labResT = setTimeout(() => labResultSave(true), 1200);
+}
+async function labResultSave(auto) {
   try {
     await api('lab-result', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId: parseInt(document.getElementById('labResOrder').value, 10),
         result: document.getElementById('labResVal').value, comment: document.getElementById('labResNote').value.trim() }) });
-    document.getElementById('labResModal').style.display = 'none';
+    if (!auto) document.getElementById('labResModal').style.display = 'none';
     toast('Result saved'); await loadLabReport();
   } catch (e) { toast(e.message, true); }
 }
@@ -2507,6 +2862,284 @@ function renderReport() {
     ['HIV positive screens', pos], ['Discontinued / lost', stopped],
     ['Good adherence', adherence], ['From → To', `${from} → ${to}`],
   ].map(([l, v]) => `<div class="stat-card"><span>${l}</span><b style="font-size:${String(v).length > 10 ? '13px' : '24px'}">${v}</b></div>`).join('');
+}
+
+/* ─────────────── HMIS monthly report (PrEP Indicators template) ─────────────── */
+function repTab(name) {
+  const period = name === 'period';
+  document.getElementById('repPanelPeriod').classList.toggle('hidden', !period);
+  document.getElementById('repPanelHmis').classList.toggle('hidden', period);
+  document.getElementById('repTabPeriod').classList.toggle('active', period);
+  document.getElementById('repTabHmis').classList.toggle('active', !period);
+  if (!period && !document.getElementById('hmisTable').innerHTML) renderHmis();
+}
+
+const HMIS_TYPES = [
+  { k: 'oral', label: 'Oral PrEP' },
+  { k: 'len', label: 'Injectable PrEP (LEN)' },
+  { k: 'cab', label: 'Injectable PrEP (CAB-LA)' },
+];
+/* Column layout mirrors 'PrEP Indicators V06112026.xlsx' (cols D..AF + Total) */
+const HMIS_COLS = [
+  { g: 'Female Sex Workers (FSW)', l: '15-19 years', pop: 'FSW', b: '15-19' },
+  { l: '20- 24 years', pop: 'FSW', b: '20-24' },
+  { l: '25– 49 years', pop: 'FSW', b: '25-49' },
+  { l: '50 and above', pop: 'FSW', b: '50+' },
+  { g: 'Men who have Sex with Men (MSM)', l: '15-19 years', pop: 'MSM', b: '15-19' },
+  { l: '20-24years', pop: 'MSM', b: '20-24' },
+  { l: '25–49 years', pop: 'MSM', b: '25-49' },
+  { l: '50 & above', pop: 'MSM', b: '50+' },
+  { g: 'AGYW', l: '10-14 Yers', pop: 'AGYW', b: '10-14' },
+  { l: '15-19 Yrs', pop: 'AGYW', b: '15-19' },
+  { l: '20 -24 Yrs', pop: 'AGYW', b: '20-24' },
+  { g: 'Discordant couples', l: 'Male', pop: 'SDC', sx: 'M' },
+  { l: 'Female', pop: 'SDC', sx: 'F' },
+];
+[['IDX', 'Partners of index cases'], ['GEN', 'General Population']].forEach(([p, g]) => {
+  [['15-19', '15-19 years'], ['20-24', '20-24years'], ['25-49', '25–49 years'], ['50+', '50 & above']].forEach(([b, bl], bi) => {
+    ['Male', 'Female'].forEach((sx, si) => {
+      HMIS_COLS.push({ g: bi === 0 && si === 0 ? g : null, ga: si === 0 ? bl : null, l: sx, pop: p, b, sx: sx[0] });
+    });
+  });
+});
+const HMIS_INDS = [
+  { k: 'offered', label: 'Total number of clients offered /proposed for PrEP this month', sum: 'Clients offered/proposed for PrEP' },
+  { k: 'eligible', label: 'Clients eligible for PrEP this month', sum: 'Eligible for PrEP' },
+  { k: 'initiated', label: 'Clients initiated on PrEP this month', sum: 'Initiated on PrEP' },
+  { k: 'expected', label: 'Total number of clients expected for PrEP follow up this month', sum: 'Expected for PrEP follow-up' },
+  { k: 'came', label: 'Total number of clients who came for PrEP follow up this month', sum: 'Came for PrEP follow-up' },
+  { k: 'hivpos', label: 'Total number of clients tested HIV positive while on PrEP this month', sum: 'HIV positive while on PrEP' },
+  { k: 'sti', label: 'Total number of clients screened STI positive this month', sum: 'Screened STI positive' },
+  { k: 'discontinued', label: 'Clients discontinued PrEP this month', sum: 'Discontinued PrEP' },
+  { k: 'current', label: 'Clients currently on PrEP', sum: 'Currently on PrEP' },
+];
+const hmisDate = r => r.data?.prepVisitDate || r.recordDate || '';
+const hmisKey = r => r.data?.prepUic || r.clientId || r.data?.prepClientName || r.id;
+function hmisAge(r, end) {
+  const d = r.data || {};
+  const a = parseInt(d.prepCurrentAge || d.prepAge, 10);
+  if (isFinite(a) && a > 0) return a;
+  const dob = d.prepDateOfBirth;
+  if (dob) { const ms = new Date(hmisDate(r) || end) - new Date(dob); if (ms > 0) return Math.floor(ms / 31557600000); }
+  const c = state.clients.find(x => x.uic === (d.prepUic || r.clientId));
+  if (c?.dob) { const ms = new Date(hmisDate(r) || end) - new Date(c.dob); if (ms > 0) return Math.floor(ms / 31557600000); }
+  return null;
+}
+function hmisBand(age) {
+  if (!isFinite(age)) return null;
+  if (age < 10) return null;
+  if (age <= 14) return '10-14';
+  if (age <= 19) return '15-19';
+  if (age <= 24) return '20-24';
+  if (age <= 49) return '25-49';
+  return '50+';
+}
+function hmisPop(v) {
+  const s = String(v || '').toLowerCase();
+  if (/fsw|female sex/.test(s)) return 'FSW';
+  if (/msm|men who have/.test(s)) return 'MSM';
+  if (/agyw/.test(s)) return 'AGYW';
+  if (/sdc|discord/.test(s)) return 'SDC';
+  if (/index/.test(s)) return 'IDX';
+  return 'GEN';
+}
+function hmisSex(r) {
+  const d = r.data || {};
+  let s = String(d.prepSex || '').trim().toUpperCase();
+  if (!s) {
+    const c = state.clients.find(x => x.uic === (d.prepUic || r.clientId));
+    s = String(c?.sex || '').trim().toUpperCase();
+  }
+  return s.startsWith('M') ? 'M' : s.startsWith('F') ? 'F' : '';
+}
+function hmisType(d) {
+  const v = [d.prepSelectedOption, d.prepNewOption, d.prepCurrentOption, d.prepDiscOption, d.prepDiscPreferredOption].filter(Boolean).join(' ');
+  if (/len/i.test(v)) return 'len';
+  if (/cab/i.test(v)) return 'cab';
+  if (/oral|tdf/i.test(v)) return 'oral';
+  return '';
+}
+function hmisColIdx(pop, band, sex) {
+  for (let i = 0; i < HMIS_COLS.length; i++) {
+    const c = HMIS_COLS[i];
+    if (c.pop !== pop) continue;
+    if (c.sx && c.sx !== sex) continue;
+    if (c.b && c.b !== band) continue;
+    return i;
+  }
+  return -1;
+}
+const hmisExit = r => {
+  const d = r.data || {};
+  return /discontinuation/i.test(d.prepVisitType || '') ||
+    /stopped|lost to follow|died|seroconversion|refused|transferred/i.test(d.prepClientOutcome || '');
+};
+const hmisOnPrep = r => {
+  const d = r.data || {};
+  if (hmisType(d)) return true;
+  const vt = d.prepVisitType || '';
+  if (/initiation|enrollment/i.test(vt)) return !!(d.prepInitiationDate || d.prepSelectedOption);
+  return /transfer in|returned|retraced|follow up|unscheduled/i.test(vt);
+};
+
+function computeHmis(month) {
+  const start = month + '-01', end = month + '-31';
+  const inMonth = r => { const d = hmisDate(r); return d >= start && d <= end; };
+  const byClient = {};
+  state.records.forEach(r => { const k = hmisKey(r); (byClient[k] = byClient[k] || []).push(r); });
+  Object.values(byClient).forEach(l => l.sort((a, b) => hmisDate(a).localeCompare(hmisDate(b))));
+  const blank = () => { const o = {}; HMIS_TYPES.forEach(t => { o[t.k] = { c: new Array(HMIS_COLS.length).fill(0), t: 0 }; }); o.offered = { c: new Array(HMIS_COLS.length).fill(0), t: 0 }; return o; };
+  const grid = {}; HMIS_INDS.forEach(i => { grid[i.k] = blank(); });
+  const clientType = list => {
+    for (let i = list.length - 1; i >= 0; i--) { const t = hmisType(list[i].data || {}); if (t && hmisDate(list[i]) <= end) return t; }
+    return 'oral';
+  };
+  const bump = (ind, r, type) => {
+    const d = r.data || {};
+    const col = hmisColIdx(hmisPop(listText(d.prepPopulationGroups)), hmisBand(hmisAge(r, end)), hmisSex(r));
+    const t = HMIS_TYPES.some(x => x.k === type) ? type : clientType(byClient[hmisKey(r)] || []);
+    const cell = ind === 'offered' ? grid.offered.offered : grid[ind][t];
+    cell.t++; if (col >= 0) cell.c[col]++;
+  };
+  for (const [ck, list] of Object.entries(byClient)) {
+    const m = list.filter(inMonth);
+    const upto = list.filter(r => hmisDate(r) <= end);
+    const has = pred => m.some(pred);
+    const pick = pred => [...m].reverse().find(pred) || m[m.length - 1];
+    const isInit = r => /new enrollment|initiation/i.test(r.data?.prepVisitType || '') &&
+      (r.data?.prepInitiationDate || r.data?.prepSelectedOption || r.data?.prepCurrentOption);
+    if (has(r => r.data?.prepEligibilityStatus || r.data?.prepSelectedOption || r.data?.prepWillingness ||
+      /enrollment|initiation|transfer in/i.test(r.data?.prepVisitType || '')))
+      bump('offered', pick(r => r.data?.prepEligibilityStatus || r.data?.prepSelectedOption || r.data?.prepWillingness ||
+        /enrollment|initiation|transfer in/i.test(r.data?.prepVisitType || '')), null);
+    if (has(r => /^Y/i.test(r.data?.prepEligibilityStatus || '') || isInit(r)))
+      bump('eligible', pick(r => /^Y/i.test(r.data?.prepEligibilityStatus || '') || isInit(r)), null);
+    if (has(isInit)) bump('initiated', pick(isInit), null);
+    if (has(r => { const n = r.data?.prepNextVisitDate || ''; return n >= start && n <= end; }))
+      bump('expected', pick(r => { const n = r.data?.prepNextVisitDate || ''; return n >= start && n <= end; }), null);
+    if (has(r => /follow up|returned|retraced|unscheduled/i.test(r.data?.prepVisitType || '')))
+      bump('came', pick(r => /follow up|returned|retraced|unscheduled/i.test(r.data?.prepVisitType || '')), null);
+    if (has(r => /^(P|Positif|Positive)/i.test(String(r.data?.prepHivTestResult || '').trim()) ||
+      /^(P|Positif|Positive)/i.test(String(r.data?.prepDiscHivResult || '').trim()) ||
+      /^(P|Positif|Positive)/i.test(String(r.data?.repeatHivResult || '').trim()) ||
+      /seroconversion/i.test(r.data?.prepClientOutcome || '')))
+      bump('hivpos', pick(r => /^(P|Positif|Positive)/i.test(String(r.data?.prepHivTestResult || '').trim()) ||
+        /seroconversion/i.test(r.data?.prepClientOutcome || '')), null);
+    if (has(r => { const a = r.data?.prepStiSymptomsScreening; return Array.isArray(a) && a.some(x => x && !/none/i.test(x)); }))
+      bump('sti', pick(r => { const a = r.data?.prepStiSymptomsScreening; return Array.isArray(a) && a.some(x => x && !/none/i.test(x)); }), null);
+    if (has(r => /discontinuation/i.test(r.data?.prepVisitType || '') ||
+      /stopped|lost to follow|died|seroconversion|refused/i.test(r.data?.prepClientOutcome || '')))
+      bump('discontinued', pick(r => /discontinuation/i.test(r.data?.prepVisitType || '') ||
+        /stopped|lost to follow|died|seroconversion|refused/i.test(r.data?.prepClientOutcome || '')), null);
+    if (upto.length && upto.some(hmisOnPrep) && !hmisExit(upto[upto.length - 1]))
+      bump('current', upto[upto.length - 1], null);
+  }
+  return grid;
+}
+const HMIS_GSTART = new Set(HMIS_COLS.map((c, i) => c.g ? i : -1).filter(i => i >= 0));
+const HMIS_GLAST = HMIS_COLS.length - 1;
+const hmisRow = cell => cell.c.map((v, i) => `<td class="hm-num${HMIS_GSTART.has(i) ? ' hm-gl' : ''}${i === HMIS_GLAST ? ' hm-gr' : ''}">${v}</td>`).join('') + `<td class="hm-total">${cell.t}</td>`;
+let hmisGrid = null;
+function hmisMonthVal() {
+  return document.getElementById('hmisMonth').value || today().slice(0, 7);
+}
+function renderHmis() {
+  const month = hmisMonthVal();
+  hmisGrid = computeHmis(month);
+  /* header: 3 rows — population group / age sub-band (index partners & general) / leaf label */
+  const grp = [], sub = [], leaf = [];
+  let i = 0;
+  while (i < HMIS_COLS.length) {
+    if (HMIS_COLS[i].g) {
+      const gi = i; let span = 0;
+      while (HMIS_COLS[gi + span] && (span === 0 || !HMIS_COLS[gi + span].g)) span++;
+      grp.push(`<th class="hm-gl hm-glbl" colspan="${span}" rowspan="${HMIS_COLS[gi].ga != null || HMIS_COLS.slice(gi, gi + span).some(c => c.ga != null) ? 1 : 2}">${esc(HMIS_COLS[gi].g)}</th>`);
+      i += span;
+    } else i++;
+  }
+  HMIS_COLS.forEach((c, i) => { if (c.ga) { sub.push(`<th colspan="2"${HMIS_GSTART.has(i) ? ' class="hm-gl"' : ''}>${esc(c.ga)}</th>`); } });
+  leaf.push(...HMIS_COLS.map((c, i) => `<th${HMIS_GSTART.has(i) ? ' class="hm-gl"' : ''}${i === HMIS_GLAST ? ' class="hm-gr"' : ''}>${esc(c.l)}</th>`));
+  const thead = `<thead>
+    <tr><th class="hm-ind" rowspan="3">Indicators</th><th class="hm-type" rowspan="3">PrEP Type</th>${grp.join('')}<th class="hm-total" rowspan="3">Total</th></tr>
+    <tr>${sub.length ? sub.join('') : ''}</tr>
+    <tr>${leaf.join('')}</tr></thead>`;
+  const rows = [`<tr><td class="hm-ind">Total number of clients offered /proposed for PrEP this month</td><td class="hm-type"></td>${hmisRow(hmisGrid.offered.offered)}</tr>`];
+  HMIS_INDS.slice(1).forEach(ind => {
+    HMIS_TYPES.forEach((t, ti) => {
+      rows.push(`<tr>${ti === 0 ? `<td class="hm-ind" rowspan="3">${esc(ind.label)}</td>` : ''}<td class="hm-type">${esc(t.label)}</td>${hmisRow(hmisGrid[ind.k][t.k])}</tr>`);
+    });
+  });
+  document.getElementById('hmisTable').innerHTML = thead + `<tbody>${rows.join('')}</tbody>`;
+  /* summary by indicator (template rows 39-48) */
+  const sumRows = HMIS_INDS.map(ind => {
+    const per = HMIS_TYPES.map(t => hmisGrid[ind.k][t.k].t);
+    const tot = ind.k === 'offered' ? hmisGrid.offered.offered.t : per.reduce((a, b) => a + b, 0);
+    return `<tr><td class="hm-ind">${esc(ind.sum)}</td>${ind.k === 'offered'
+      ? '<td>N/A</td><td>N/A</td><td>N/A</td>'
+      : per.map(v => `<td class="hm-num">${v}</td>`).join('')}<td class="hm-total">${tot}</td><td>${ind.k === 'offered' ? '—' : 'OK'}</td></tr>`;
+  });
+  document.getElementById('hmisSummary').innerHTML =
+    `<thead class="hmis-sumhead"><tr><th class="hm-ind">Summary by Indicator</th><th>Oral PrEP</th><th>Injectable (LEN)</th><th>Injectable (CAB-LA)</th><th class="hm-total">Total</th><th>Check</th></tr></thead><tbody>${sumRows.join('')}</tbody>`;
+}
+const HMIS_META_KEYS = ['hmMetaFacility', 'hmMetaProvince', 'hmMetaDistrict', 'hmMetaSubDistrict', 'hmMetaFacilities', 'hmMetaRate', 'hmMetaSubmitted', 'hmSignName', 'hmSignDesignation', 'hmSignSignature', 'hmSignDate', 'hmVerifyName', 'hmVerifyDesignation', 'hmVerifySignature', 'hmVerifyDate'];
+function hmisSaveMeta() {
+  const o = {}; HMIS_META_KEYS.forEach(k => { o[k] = document.getElementById(k)?.value || ''; });
+  try { localStorage.setItem('prepHmisMeta', JSON.stringify(o)); } catch (e) {}
+}
+function hmisLoadMeta() {
+  try {
+    const o = JSON.parse(localStorage.getItem('prepHmisMeta') || '{}');
+    HMIS_META_KEYS.forEach(k => { const el = document.getElementById(k); if (el && o[k] != null) el.value = o[k]; });
+  } catch (e) {}
+}
+function hmisMeta(k) { return document.getElementById(k)?.value || ''; }
+/* Facility block is read-only context: filled from the site's `address` row via
+   api('facility'). Only empty inputs are filled so a manual override survives. */
+async function hmisFillFacility() {
+  try {
+    const j = await api('facility');
+    const f = j.facility || {};
+    const map = { hmMetaProvince: f.province, hmMetaDistrict: f.district, hmMetaSubDistrict: f.subDistrict, hmMetaFacility: f.healthFacility };
+    let changed = false;
+    Object.entries(map).forEach(([id, v]) => {
+      const el = document.getElementById(id);
+      if (el && v && !el.value) { el.value = v; changed = true; }
+    });
+    if (changed) hmisSaveMeta();
+  } catch (e) { /* offline or no address row - fields stay editable */ }
+}
+async function exportHmisXlsx() {
+  if (!hmisGrid) renderHmis();
+  const month = hmisMonthVal();
+  /* Posts the computed grid to api?route=hmis-export, which fills the official
+     'PrEP Indicators V06112026.xlsx' template via PhpSpreadsheet - the download
+     keeps the workbook's fills, borders and fonts. */
+  const body = {
+    month, cols: HMIS_COLS.length,
+    types: HMIS_TYPES.map(t => t.k),
+    inds: HMIS_INDS.map(i => ({ k: i.k })),
+    grid: hmisGrid,
+    meta: {
+      province: hmisMeta('hmMetaProvince'), district: hmisMeta('hmMetaDistrict'),
+      subDistrict: hmisMeta('hmMetaSubDistrict'), facility: hmisMeta('hmMetaFacility'),
+      facilities: hmisMeta('hmMetaFacilities'), rate: hmisMeta('hmMetaRate'),
+      submitted: hmisMeta('hmMetaSubmitted'), month,
+      signName: hmisMeta('hmSignName'), signDesignation: hmisMeta('hmSignDesignation'),
+      signSignature: hmisMeta('hmSignSignature'), signDate: hmisMeta('hmSignDate'),
+      verifyName: hmisMeta('hmVerifyName'), verifyDesignation: hmisMeta('hmVerifyDesignation'),
+      verifySignature: hmisMeta('hmVerifySignature'), verifyDate: hmisMeta('hmVerifyDate'),
+    },
+  };
+  try {
+    const res = await fetch(`${API}?route=hmis-export`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) { const j = await res.json().catch(() => null); throw new Error(j?.error || `HTTP ${res.status}`); }
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `PrEP Indicators ${month}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(a.href);
+  } catch (e) { toast('Export failed: ' + e.message, true); }
 }
 
 /* ─────────────── Dashboard charts (compact SVG - hearts360 style) ─────────────── */
@@ -2618,24 +3251,6 @@ function renderCharts(s) {
   set('fdSexKeys', (sx.F || sx.M) ? splitKeys([{ l: 'Female', v: sx.F || 0, c: '#db2777' }, { l: 'Male', v: sx.M || 0, c: '#2563eb' }]) : '<div class="fdkeys"><span>Sex is captured at registration - chart fills as clients enrol.</span></div>');
 }
 
-/* ─────────────── Admin: demo data ─────────────── */
-async function seedDemo() {
-  if (!confirm('Load demo clients and visits into the PrEP register?')) return;
-  try {
-    const j = await api('admin/seed-demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-    toast(`Demo loaded: ${j.clients} clients, ${j.visits} visits`);
-    await loadRecords(); await loadClients(); loadStats(); renderReport();
-  } catch (e) { toast(e.message, true); }
-}
-async function resetDemo() {
-  if (!confirm('Remove ALL demo data? (real records are kept)')) return;
-  try {
-    const j = await api('admin/reset-demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-    toast(`Demo cleared: ${j.deletedRecords} records, ${j.deletedClients} clients`);
-    await loadRecords(); await loadClients(); loadStats(); renderReport(); renderRegister();
-  } catch (e) { toast(e.message, true); }
-}
-
 /* ─────────────── Working schedule / Rwanda national calendar (admin) ─────────────── */
 let WORK_CFG = { workDays: [1, 2, 3, 4, 5], holidays: [], extraHolidays: [], offPeriods: [] };
 const WD_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -2725,18 +3340,39 @@ function optionScheduleCfg(opt) {
   if (/dvr|dapivirine|ring/i.test(opt)) return OPTION_SCHEDULE.dvr;
   return OPTION_SCHEDULE.oral;
 }
+/* The initiation date drives the whole visit schedule. It may live on an older
+   record for this client - resolve it from the field first, then history. */
+function prepInitiationDateValue() {
+  const el = document.querySelector('#formSections [data-k="prepInitiationDate"]');
+  if (el?.value) return el.value;
+  const uic = document.querySelector('#formSections [data-k="prepUic"]')?.value || '';
+  const name = document.querySelector('#formSections [data-k="prepClientName"]')?.value || '';
+  const rec = (state.records || []).find(r =>
+    r.data?.prepInitiationDate &&
+    ((uic && r.data?.prepUic === uic) || (name && r.data?.prepClientName === name)));
+  if (rec && el) el.value = rec.data.prepInitiationDate;   // carry it into this record
+  return rec ? rec.data.prepInitiationDate : '';
+}
 function autoVisitNumber() {
   const get = k => document.querySelector(`#formSections [data-k="${k}"]`)?.value || '';
   const vt = get('prepVisitType'), opt = get('prepSelectedOption') || get('prepNewOption') || get('prepCurrentOption');
-  const init = get('prepInitiationDate'), vd = get('prepVisitDate') || today();
+  const vd = get('prepVisitDate') || today();
+  let init = prepInitiationDateValue();
   const el = document.querySelector('#formSections [data-k="prepVisitNumber"]');
   if (!el) return;
   if (/reinitiation/i.test(vt)) { el.value = 'Reinitiation, specify'; prepFieldCheck(el); return; }
   const sched = optionScheduleCfg(opt);
   if (/new enrollment|initiation|transfer in/i.test(vt)) {
+    // a new initiation starts PrEP at this visit - default the date so the
+    // schedule computes even before the user reaches the follow-up tab
+    if (/initiation|new enrollment/i.test(vt) && !init) {
+      init = vd;
+      const ie = document.querySelector('#formSections [data-k="prepInitiationDate"]');
+      if (ie && !ie.value) ie.value = vd;
+    }
     el.value = /transfer in/i.test(vt) ? el.value || 'M0' : 'M0';
     // auto-generate next visit = first scheduled milestone after M0
-    suggestNextVisit(init, sched, 0);
+    suggestNextVisit(init || vd, sched, 0);
     prepFieldCheck(el); return;
   }
   if (!init) return;
@@ -2817,12 +3453,12 @@ function admAddOption() {
   });
   document.getElementById('admOptName').value = '';
   renderOptTable(); applyCustomOptions();
-  toast('Option added - click "Save settings" to persist.');
+  toast('Option added - auto-saving…'); scheduleAdmSave();
 }
 function admDelOption(i) {
   WORK_CFG.options.splice(i, 1);
   renderOptTable();
-  toast('Removed - click "Save settings" to persist.');
+  toast('Removed - auto-saving…'); scheduleAdmSave();
 }
 function switchHtml(on, fn) {
   return `<label style="position:relative;display:inline-block;width:34px;height:19px;cursor:pointer;">
@@ -2867,10 +3503,10 @@ function admAddOff() {
   }
   WORK_CFG.offPeriods.push(o);
   document.getElementById('admOffLabel').value = '';
-  renderOffTable(); renderAdminCalendar();
+  renderOffTable(); renderAdminCalendar(); scheduleAdmSave();
 }
-function admToggleOff(i) { const o = WORK_CFG.offPeriods[i]; o.enabled = o.enabled === false; renderOffTable(); renderAdminCalendar(); }
-function admDelOff(i) { WORK_CFG.offPeriods.splice(i, 1); renderOffTable(); renderAdminCalendar(); }
+function admToggleOff(i) { const o = WORK_CFG.offPeriods[i]; o.enabled = o.enabled === false; renderOffTable(); renderAdminCalendar(); scheduleAdmSave(); }
+function admDelOff(i) { WORK_CFG.offPeriods.splice(i, 1); renderOffTable(); renderAdminCalendar(); scheduleAdmSave(); }
 function renderHolTable() {
   const tb = document.querySelector('#admHolTable tbody');
   const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -2891,27 +3527,45 @@ function renderHolTable() {
       <td style="padding:6px 8px;"><span style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:#b4530918;color:#b45309;">Manual</span></td></tr>`).join('');
   tb.innerHTML = rows;
 }
-function admToggleHol(i) { const h = WORK_CFG.holidays[i]; h.enabled = h.enabled === false; renderHolTable(); renderAdminCalendar(); }
+function admToggleHol(i) { const h = WORK_CFG.holidays[i]; h.enabled = h.enabled === false; renderHolTable(); renderAdminCalendar(); scheduleAdmSave(); }
 function admAddExtra() {
   const d = document.getElementById('admExtraDate').value, n = document.getElementById('admExtraName').value.trim();
   if (!d) { toast('Pick a date', true); return; }
   WORK_CFG.extraHolidays.push({ date: d, name: n || 'Holiday' });
   document.getElementById('admExtraDate').value = document.getElementById('admExtraName').value = '';
-  renderHolTable(); renderAdminCalendar();
+  renderHolTable(); renderAdminCalendar(); scheduleAdmSave();
 }
-function admDelExtra(i) { WORK_CFG.extraHolidays.splice(i, 1); renderHolTable(); renderAdminCalendar(); }
+function admDelExtra(i) { WORK_CFG.extraHolidays.splice(i, 1); renderHolTable(); renderAdminCalendar(); scheduleAdmSave(); }
+/* Settings auto-save: any admin change persists after a short pause. */
+let _admSaveT = null;
+function scheduleAdmSave() {
+  const m = document.getElementById('admMsg');
+  if (m) { m.style.color = '#b45309'; m.textContent = 'Unsaved changes…'; }
+  clearTimeout(_admSaveT);
+  _admSaveT = setTimeout(admSave, 1200);
+}
 async function admSave() {
   const workDays = [...document.querySelectorAll('#admWorkDays [data-wd]:checked')].map(c => +c.dataset.wd);
-  if (!workDays.length) { toast('At least one working day is required', true); return; }
+  const m = document.getElementById('admMsg');
+  if (!workDays.length) {
+    if (m) { m.style.color = '#be123c'; m.textContent = '⛔ At least one working day is required - not saved.'; }
+    toast('At least one working day is required', true); return;
+  }
+  if (m) { m.style.color = '#b45309'; m.textContent = 'Saving…'; }
   const disabledHolidays = (WORK_CFG.holidays || []).filter(h => h.enabled === false).map(h => h.key);
   try {
     await api('settings', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ workDays, disabledHolidays, extraHolidays: WORK_CFG.extraHolidays, offPeriods: WORK_CFG.offPeriods, options: WORK_CFG.options || [] }) });
     WORK_CFG.workDays = workDays;
     applyCustomOptions();
-    document.getElementById('admMsg').textContent = '✔ Settings saved - applied to all appointment date pickers.';
+    const m2 = document.getElementById('admMsg');
+    if (m2) { m2.style.color = '#15803d'; m2.textContent = '✔ Settings saved - applied to all appointment date pickers.'; }
     toast('Working calendar saved');
-  } catch (e) { toast(e.message, true); }
+  } catch (e) {
+    const m3 = document.getElementById('admMsg');
+    if (m3) { m3.style.color = '#be123c'; m3.textContent = 'Save failed: ' + e.message; }
+    toast(e.message, true);
+  }
 }
 function renderAdminCalendar() {
   const host = document.getElementById('admCalendar');
@@ -2988,12 +3642,311 @@ function regReq() {
     document.getElementById('regDistrict').value !== '',
     document.getElementById('regSector').value !== '',
     document.getElementById('regCell').value !== '',
+    document.getElementById('regInsurance').value !== '',
+    !['musa','rssb'].includes(document.getElementById('regInsurance').value) || document.getElementById('regIdentifier').value.trim() !== '',
+    document.getElementById('regInsEligible').value !== '',
   ];
   const done = checks.filter(Boolean).length;
   const p = document.getElementById('regProgress');
   document.getElementById('regProgressText').textContent = `${done} of ${checks.length} required completed`;
   p.classList.toggle('ok', done === checks.length);
   return done === checks.length;
+}
+/* Medisoft reception registration helpers: same insurance-dependent display,
+   percentage/category sets and household-member selection as
+   app/views/forms/registration.php + app/views/js/registration.js */
+const INS_SCHEME = { musa: 'cbhi', rssb: 'rama', mmi: 'mmi' };
+function regInsuranceChange() {
+  const ins = document.getElementById('regInsurance')?.value || '';
+  const show = (cls, on) => document.querySelectorAll('.' + cls).forEach(el => el.style.display = on ? '' : 'none');
+  show('reg-musa', ins === 'musa');                                   // CBHI NIDA, chef, zone, disability/prisoner
+  show('reg-musa-id', ins === 'musa' || ins === 'rssb');              // identifier (head of household / card ID)
+  show('reg-rssb', ins === 'rssb');                                   // departement
+  show('reg-ins-extra', ['sanlam', 'radiant', 'rssb', 'mmi'].includes(ins)); // serie + adherent
+  show('reg-prisoner', ins === 'prisoner');                           // station police
+  const mw = document.getElementById('regMemberWrap');
+  if (mw) { mw.style.display = INS_SCHEME[ins] ? '' : 'none'; const ms = document.getElementById('regInsMember'); if (ms) ms.innerHTML = '<option value="">-- Select Member --</option>'; window._insMembers = null; }
+  const lbl = document.getElementById('regIdentifierLabel'), idf = document.getElementById('regIdentifier');
+  if (lbl && idf) {
+    if (ins === 'musa') { lbl.textContent = 'Head of Household Identifier'; idf.placeholder = 'Enter Head of Household Identifier'; }
+    else if (ins === 'rssb') { lbl.textContent = 'Card ID'; idf.placeholder = 'Enter RSSB Card ID'; }
+  }
+  const p = document.getElementById('regPercentage'), pl = document.getElementById('regPercentageLabel');
+  if (p && pl) {
+    let opts = [], fixed = null;
+    if (ins === 'musa') { pl.textContent = 'Category'; opts = [1, 2, 3]; }
+    else if (ins === 'rssb' || ins === 'mmi') { pl.textContent = 'Percentage'; opts = [15]; fixed = 15; }
+    else if (ins === 'indigent' || ins === 'prisoner') { pl.textContent = 'Percentage'; opts = [100]; fixed = 100; }
+    else if (ins === 'GBV' || ins === 'prive') { pl.textContent = 'Percentage'; opts = [0]; fixed = 0; }
+    else if (ins !== '') { pl.textContent = 'Percentage'; opts = [0, 5, 10, 15, 20, 25, 50, 100]; }
+    p.innerHTML = '<option value="">-- Select --</option>' + opts.map(v => `<option${v === fixed ? ' selected' : ''}>${v}</option>`).join('');
+  }
+  const btn = document.getElementById('regInsCheckBtn');
+  if (btn) { const on = !!INS_SCHEME[ins]; btn.disabled = !on; btn.style.opacity = on ? 1 : .5;
+    btn.title = on ? '' : 'Eligibility check is available for musa / rssb / mmi only'; }
+  if (ins === 'prisoner') {
+    const st = document.getElementById('regStation'), sec = document.getElementById('regSector');
+    if (st && sec && st.options.length <= 1) st.innerHTML = sec.innerHTML;
+  }
+  if (typeof regReq === 'function') regReq();
+}
+function regInsMemberPick() {
+  const sel = document.getElementById('regInsMember');
+  const selected = sel?.options[sel.selectedIndex];
+  if (!selected || selected.value === '') return;
+  const ins = document.getElementById('regInsurance')?.value || '';
+  const firstName = selected.dataset.firstName || '', lastName = selected.dataset.lastName || '';
+  const gender = selected.dataset.gender || '', dob = selected.dataset.dob || '';
+  const documentNumber = selected.dataset.document || '';
+  document.getElementById('regLast').value = lastName;
+  document.getElementById('regFirst').value = firstName;
+  if (ins === 'musa') {   // HEAD member -> chef of household + insurance number (reception rule)
+    const head = Array.from(sel.options).find(o => o.dataset.type === 'HEAD');
+    document.getElementById('regChef').value = head ? `${head.dataset.lastName || ''} ${head.dataset.firstName || ''}`.trim() : '';
+    document.getElementById('regInsNumber').value = head?.dataset.insuranceNumber || '';
+  }
+  if (ins === 'rssb') document.getElementById('regInsNumber').value = selected.dataset.insuranceNumber || '';
+  if (gender) { const r = document.querySelector(`[name="regsex"][value="${/^f/i.test(gender) ? 'Female' : 'Male'}"]`); if (r) r.checked = true; }
+  if (dob && dob.includes('-')) { const [y, m, d] = dob.split('-'); document.getElementById('regDobY').value = +y; document.getElementById('regDobM').value = +m; document.getElementById('regDobD').value = +d; }
+  if (documentNumber) {
+    document.getElementById('regCbhiNida').value = documentNumber;
+    if (/^\d{16}$/.test(documentNumber)) { document.getElementById('regNida').value = documentNumber; regNidaLookup(); }
+  }
+  regBenefitSet(); regReq();
+}
+/* Auto-verify on identifier entry - same as registration.js fetchEligibility():
+   GET app/api/rssb_lookup.php?scheme=cbhi|rama&identifier=... then populate the
+   members dropdown; member pick autofills (HEAD -> chef + insurance number). */
+let _regInsT = null;
+function regInsDebounce() { clearTimeout(_regInsT); _regInsT = setTimeout(regInsAuto, 900); }
+function regInsAuto() {
+  const ins = document.getElementById('regInsurance')?.value || '';
+  const scheme = INS_SCHEME[ins];
+  const idf = document.getElementById('regIdentifier')?.value.trim() || '';
+  if (!scheme || !idf || ins === 'mmi') return;      // mmi has no household lookup in reception
+  const st = document.getElementById('regInsStatus'), sel = document.getElementById('regInsMember');
+  st.style.color = '#64748b'; st.textContent = 'Checking eligibility…';
+  if (sel) sel.innerHTML = '';
+  fetch('../app/api/rssb_lookup.php?scheme=' + encodeURIComponent(scheme) + '&identifier=' + encodeURIComponent(idf))
+    .then(r => r.json())
+    .then(json => {
+      if (json.status === 'error' && json.http === 404) { st.style.color = '#b45309'; st.textContent = 'Not found - verify the Head of Household Identifier.'; return; }
+      if (json.status !== 'success') { st.style.color = '#be123c'; st.textContent = json.message || 'Eligibility check failed'; return; }
+      const ie2 = document.getElementById("regInsEligible");
+      if (!json.data?.is_eligible) { st.style.color = "#be123c"; st.textContent = "Patient is not eligible"; if (ie2) { ie2.value = "N"; regReq(); } return; }
+      if (ie2) { ie2.value = "Y"; regReq(); }
+      if (scheme === 'cbhi') { regPopulateCbhi(json.data.details?.members || []); st.style.color = '#15803d'; st.textContent = 'CBHI eligibility confirmed - pick the member.'; }
+      else if (scheme === 'rama') { regPopulateRama(json.data.details || {}); st.style.color = '#15803d'; st.textContent = 'RSSB eligibility confirmed - pick the member.'; }
+    })
+    .catch(e => { st.style.color = '#be123c'; st.textContent = 'Eligibility check failed: ' + e.message; });
+}
+function regPopulateCbhi(members) {
+  const sel = document.getElementById('regInsMember'); if (!sel) return;
+  sel.innerHTML = '<option value="">-- Select Member --</option>';
+  members.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.memberId || '';
+    opt.textContent = `${m.firstName || ''} ${m.lastName || ''} (${m.type || ''})`.trim();
+    opt.dataset.firstName = m.firstName || ''; opt.dataset.lastName = m.lastName || '';
+    opt.dataset.gender = m.gender || ''; opt.dataset.dob = m.dateOfBirth || '';
+    opt.dataset.document = m.documentNumber || ''; opt.dataset.type = m.type || '';
+    if (m.type === 'HEAD') opt.dataset.insuranceNumber = m.documentNumber || '';
+    sel.appendChild(opt);
+  });
+}
+function regPopulateRama(d) {
+  const sel = document.getElementById('regInsMember'); if (!sel) return;
+  sel.innerHTML = '<option value="">-- Select Member --</option>';
+  const opt = document.createElement('option');
+  opt.value = d.cardId || '';
+  opt.textContent = `${d.firstName || ''} ${d.lastName || ''} (RSSB)`.trim();
+  opt.dataset.firstName = d.firstName || ''; opt.dataset.lastName = d.lastName || '';
+  opt.dataset.gender = d.gender || ''; opt.dataset.dob = d.dateOfBirth || '';
+  opt.dataset.document = d.nationalId || ''; opt.dataset.insuranceNumber = d.mainAffiliateId || '';
+  sel.appendChild(opt);
+}
+function regBenefitSet() {
+  const b = document.getElementById('regBeneficiary');
+  if (b) b.value = (document.getElementById('regLast').value.trim() + ' ' + document.getElementById('regFirst').value.trim()).trim();
+}
+/* Insurance eligibility - same logic as Reception / Billing new-patient check:
+   POST app/api/insurance_eligibility.php {insuranceType(cbhi|rama|mmi),
+   identifier, fosaid, sendOTP} -> household + dependents member cards;
+   MMI adds an OTP verify card -> app/api/otp_verification.php
+   {insuranceType:'mmi', identifier, otpCode, fosaid}. */
+let _fosaid = null, _insOtpCtx = null;
+function insPick(o, keys, fb = '') {
+  for (const k of keys) { const v = o?.[k]; if (v !== undefined && v !== null && String(v).trim() !== '') return v; }
+  return fb;
+}
+function insTruth(v) { return v === true || v === 1 || ['1','true','y','yes'].includes(String(v).toLowerCase()); }
+function insMemberLike(m) {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return false;
+  const name = insPick(m, ['fullName', 'names', 'name']);
+  const id = insPick(m, ['documentNumber', 'nid', 'identifier', 'cardNumber', 'patientId', 'id']);
+  const rel = insPick(m, ['relationship', 'relation', 'memberType', 'dependentType']);
+  const hasElig = m.isEligible !== undefined || m.eligible !== undefined || m.status !== undefined;
+  return !!name && (!!id || !!rel || hasElig);
+}
+function insMemberKey(m) {
+  return (insPick(m, ['patientId', 'patientID', 'id']) ||
+          insPick(m, ['documentNumber', 'nid', 'identifier', 'cardNumber']) ||
+          JSON.stringify(m)).toLowerCase();
+}
+function insFindArrays(node, out, depth = 0) {
+  if (!node || typeof node !== 'object' || depth > 6) return;
+  for (const [k, v] of Object.entries(node)) {
+    if (Array.isArray(v) && v.length) { const ms = v.filter(insMemberLike); if (ms.length) out.push({ key: k, arr: ms }); }
+    else if (v && typeof v === 'object') insFindArrays(v, out, depth + 1);
+  }
+}
+function insScore(key, arr) {
+  const k = String(key || '').toLowerCase(); let s = 0;
+  if (k.includes('depend')) s += 6; if (k.includes('descend')) s += 6; if (k.includes('benef')) s += 4;
+  if (k.includes('member')) s += 3; if (k.includes('family')) s += 3; if (k.includes('child')) s += 3;
+  return s + Math.min(arr.length, 5);
+}
+function insHousehold(resp) {
+  const root = resp?.data ?? resp?.payload ?? resp?.result ?? null;
+  let household = null;
+  if (root && typeof root === 'object' && !Array.isArray(root))
+    household = root.principal || root.householdHead || root.primaryMember || root.head || root;
+  const arrays = []; if (root && typeof root === 'object') insFindArrays(root, arrays, 0);
+  arrays.sort((a, b) => insScore(b.key, b.arr) - insScore(a.key, a.arr));
+  const merged = []; for (const it of arrays) if (insScore(it.key, it.arr) >= 4) merged.push(...it.arr);
+  const seen = new Set(), dependents = [];
+  const hk = household ? insMemberKey(household) : ''; if (hk) seen.add(hk);
+  for (const d of merged) { const k = insMemberKey(d); if (!seen.has(k)) { seen.add(k); dependents.push(d); } }
+  return { household, dependents };
+}
+function insCard(m, role) {
+  const name = insPick(m, ['fullName', 'names', 'name'], 'Unknown name');
+  const ok = insTruth(insPick(m, ['isEligible', 'eligible'], false));
+  const status = insPick(m, ['status', 'eligibilityStatus']);
+  const kv = [
+    ['Document', insPick(m, ['documentNumber', 'nid', 'identifier', 'cardNumber'])],
+    ['Gender', insPick(m, ['gender', 'sex'])],
+    ['DOB', insPick(m, ['dateOfBirth', 'dob'])],
+    ['Relationship', insPick(m, ['relationship', 'relation', 'memberType', 'dependentType'])],
+    ['Patient ID', insPick(m, ['patientId', 'patientID', 'id'])],
+    ['Coverage start', insPick(m, ['eligibilityStartDate', 'startDate'])],
+    ['Coverage end', insPick(m, ['eligibilityEndDate', 'endDate'])],
+    ['Gov sponsored', m?.isGovernmentSponsored !== undefined ? String(m.isGovernmentSponsored) : ''],
+  ].filter(x => x[1] !== '' && x[1] != null);
+  return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#fff;">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">
+      <div><div style="font-weight:800;color:#0f172a;">${esc(name)}</div>
+        <div style="font-size:11.5px;color:#64748b;">${kv.slice(0, 3).map(x => esc(x[1])).join(' · ')}</div></div>
+      <div style="text-align:right;flex:none;">
+        <span style="display:inline-flex;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid ${ok ? '#86efac' : '#fca5a5'};background:${ok ? '#f0fdf4' : '#fef2f2'};color:${ok ? '#15803d' : '#be123c'};">${ok ? '✓ Eligible' : '✗ Not eligible'}</span>
+        ${status ? `<div style="font-size:11px;color:#64748b;margin-top:4px;">${esc(status)}</div>` : ''}
+        ${role ? `<div style="font-size:10px;color:#475569;margin-top:4px;border:1px solid #e2e8f0;border-radius:999px;display:inline-block;padding:2px 8px;">${esc(role)}</div>` : ''}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 14px;font-size:12px;margin-top:8px;border-top:1px dashed #e2e8f0;padding-top:8px;">
+      ${kv.map(([k, v]) => `<div><span style="color:#64748b;">${k}:</span> ${esc(v)}</div>`).join('')}
+    </div></div>`;
+}
+function insOtpCard() {
+  if (!_insOtpCtx?.identifier) return '';
+  return `<div style="border:1px solid #fde68a;border-radius:12px;padding:12px;background:#fffbeb;">
+    <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">🔐 OTP Verification (MMI)</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Enter the OTP received on the phone for ID: <b>${esc(_insOtpCtx.identifier)}</b></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <input id="insOtpInput" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP" style="width:180px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;"/>
+      <button type="button" class="btn btn-primary" onclick="insOtpVerify()">Verify</button>
+    </div>
+    <div id="insOtpResult" style="margin-top:8px;font-size:12px;"></div></div>`;
+}
+function insRenderModal(title, resp) {
+  const body = document.getElementById('insEligBody');
+  if (!body) return;
+  document.getElementById('insEligTitle').textContent = title;
+  const success = resp && resp.success !== false;
+  const msg = resp?.message || resp?.msg || '';
+  let html = `<div style="font-size:12px;color:#64748b;margin-bottom:8px;">${esc(msg)}</div>`;
+  if (!success) {
+    body.innerHTML = html + `<div style="padding:10px 12px;border:1px solid #fca5a5;background:#fef2f2;border-radius:10px;color:#be123c;font-weight:700;">Request failed - ${esc(msg || 'Unknown error')}</div>`;
+    document.getElementById('insEligModal').style.display = 'flex';
+    return;
+  }
+  const { household, dependents } = insHousehold(resp);
+  const msel = document.getElementById('regInsMember');
+  if (msel) {
+    window._insMembers = [household, ...dependents].filter(Boolean);
+    msel.innerHTML = '<option value="">-- Select Member --</option>';
+    window._insMembers.forEach((m, i) => {
+      const opt = document.createElement('option');
+      const full = String(insPick(m, ['fullName', 'names', 'name'], '')).trim().split(/\s+/).filter(Boolean);
+      opt.value = insPick(m, ['patientId', 'id'], String(i));
+      opt.textContent = full.join(' ') || ('Member ' + (i + 1));
+      opt.dataset.firstName = full.slice(1).join(' ') || full[0] || '';
+      opt.dataset.lastName = full[0] || '';
+      opt.dataset.gender = insPick(m, ['gender', 'sex'], '');
+      opt.dataset.dob = insPick(m, ['dateOfBirth', 'dob'], '');
+      opt.dataset.document = insPick(m, ['documentNumber', 'nid'], '');
+      opt.dataset.type = i === 0 ? 'HEAD' : '';
+      if (i === 0) opt.dataset.insuranceNumber = insPick(m, ['documentNumber', 'identifier', 'cardNumber'], '');
+      msel.appendChild(opt);
+    });
+  }
+  if (household) html += `<div style="font-size:11px;font-weight:900;color:#1d4ed8;text-transform:uppercase;letter-spacing:.06em;margin:8px 0 6px;">Household / Principal</div><div style="display:grid;gap:10px;">${insCard(household, 'Household')}${insOtpCard()}</div>`;
+  else { const oc = insOtpCard(); if (oc) html += `<div style="display:grid;gap:10px;">${oc}</div>`; }
+  html += dependents.length
+    ? `<div style="font-size:11px;font-weight:900;color:#1d4ed8;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px;">Dependents <span style="color:#64748b;font-weight:600;">${dependents.length} member(s)</span></div><div style="display:grid;gap:10px;">${dependents.map(d => insCard(d, 'Dependent')).join('')}</div>`
+    : `<div style="margin-top:10px;font-size:12px;color:#64748b;">No dependents were returned in the response.</div>`;
+  body.innerHTML = html;
+  document.getElementById('insEligModal').style.display = 'flex';
+}
+function closeInsEligModal() { const m = document.getElementById('insEligModal'); if (m) m.style.display = 'none'; }
+async function regInsCheck() {
+  const ins = document.getElementById('regInsurance')?.value || '';
+  const type = INS_SCHEME[ins] || '';
+  const num = (document.getElementById('regIdentifier')?.value.trim() || document.getElementById('regInsNumber')?.value.trim() || '');
+  const st = document.getElementById('regInsStatus');
+  if (!type) { st.style.color = '#be123c'; st.textContent = 'Eligibility check applies to musa (CBHI), rssb (RAMA) or mmi insurance.'; return; }
+  if (!num) { st.style.color = '#be123c'; st.textContent = ins === 'musa' ? 'Enter the Head of Household identifier first.' : ins === 'rssb' ? 'Enter the RSSB Card ID first.' : 'Enter the member/card number first.'; return; }
+  try {
+    if (_fosaid === null) { const f = await api('fosaid'); _fosaid = f.fosaid || ''; }
+    if (!_fosaid) { st.style.color = '#be123c'; st.textContent = 'FOSA not configured - the facility code is missing in the system.'; return; }
+    st.style.color = '#64748b'; st.textContent = 'Checking eligibility…';
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
+    const j = await fetch('../app/api/insurance_eligibility.php', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ insuranceType: type, identifier: num, fosaid: _fosaid, sendOTP: true }), signal: ctl.signal
+    }).then(r => r.json().catch(() => null)).finally(() => clearTimeout(tm));
+    _insOtpCtx = type === 'mmi' ? { identifier: num } : null;
+    insRenderModal(type.toUpperCase() + ' Eligibility Result', j || { success: false, message: 'Invalid response' });
+    const { household } = insHousehold(j || {});
+    const elig = household ? insPick(household, ['isEligible', 'eligible'], null) : null;
+    const ok = insTruth(elig);
+    if (elig !== null) {
+      st.style.color = ok ? '#15803d' : '#be123c';
+      st.textContent = ok ? '✓ Insurance ELIGIBLE - member details above.' : '⛔ Insurance NOT eligible - member details above.';
+      const ie = document.getElementById('regInsEligible');   // PrEP - carries into Eligibility screening
+      if (ie) { ie.value = ok ? 'Y' : 'N'; regReq(); }
+    } else {
+      st.style.color = '#64748b'; st.textContent = 'Result shown in the dialog - see member cards.';
+    }
+    window._regInsResult = { insurance: ins, scheme: type, number: num, eligible: ok };
+  } catch (e) { st.style.color = '#be123c'; st.textContent = 'Eligibility check failed: ' + e.message; }
+}
+async function insOtpVerify() {
+  const code = document.getElementById('insOtpInput')?.value.trim() || '';
+  const box = document.getElementById('insOtpResult');
+  if (!code) { if (box) box.innerHTML = '<span style="color:#be123c;">Enter the OTP from the phone.</span>'; return; }
+  try {
+    box.innerHTML = '<span style="color:#64748b;">Verifying OTP…</span>';
+    const j = await fetch('../app/api/otp_verification.php', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ insuranceType: 'mmi', identifier: _insOtpCtx.identifier, otpCode: code, fosaid: _fosaid })
+    }).then(r => r.json().catch(() => null));
+    const fail = !j || j.success === false;
+    box.innerHTML = fail
+      ? `<span style="color:#be123c;font-weight:700;">OTP verification failed - ${esc(j?.message || j?.error || 'Unknown error')}</span>`
+      : `<span style="color:#15803d;font-weight:700;">✓ OTP verified - ${esc(j?.message || 'Verification successful')}</span>`;
+    if (!fail && (j.data || j.result || j.payload)) insRenderModal('MMI Verification Result', j);
+  } catch (e) { box.innerHTML = `<span style="color:#be123c;">OTP verification failed: ${esc(e.message)}</span>`; }
 }
 function regToggleSearch() {
   const p = document.getElementById('regSearchPane');
@@ -3050,11 +4003,8 @@ function regPick(r) {
   } else { window._regExisting = null; }
   document.getElementById('regSearchPane').style.display = 'none';
   document.getElementById('regSearchToggle').textContent = '🔍 Search instead';
-  const ageOk = !dob || Math.floor((Date.now() - Date.parse(dob)) / 31557600000) >= 15;
-  if (mid > 0 && ageOk) {
+  if (mid > 0) {
     regErr('✔ Existing Medisoft client (ID ' + mid + ') - Save sends them to the Worklist, no new identifier is created.');
-  } else if (mid > 0 && !ageOk) {
-    regErr('⚠ Existing client is under 15 - not eligible for the PrEP programme.');
   } else {
     regErr('Existing patient preloaded - verify the fields then Save to post to the worklist.');
   }
@@ -3181,19 +4131,22 @@ function openRegisterModal() {
   regSuccessHide();
   window._regExisting = null;
   regCitizenPhoto('');
-  regErr(''); regReq(); loadFacilities(); loadLocations();
+  regErr(''); regReq(); loadFacilities(); loadLocations(); regInsuranceChange();
   if (!document.getElementById('regCode').value) regenCode();
   if (!document.getElementById('regEnrollDate').value) document.getElementById('regEnrollDate').value = today();
 }
 function closeRegisterModal() { document.getElementById('regModal').classList.remove('open'); }
+/* Registration saves the patient whatever their PrEP eligibility - eligibility is
+   decided later in Eligibility screening. Insurance ineligibility, though, means
+   the client cannot start a PrEP visit: the Other-services dialog opens instead. */
+function afterRegSuccess() {
+  const insN = document.getElementById('regInsEligible')?.value === 'N';
+  if (insN) { closeRegisterModal(); openOtherSvcModal('not eligible for insurance', 'reg'); return true; }
+  return false;
+}
 async function saveClient(ev) {
   if (ev) ev.preventDefault();
   if (!regReq()) { regErr('Please complete all required fields (marked *).'); return false; }
-  // PrEP is for clients ≥ 15 years old (national guideline)
-  const dobV = regDob();
-  if (dobV && Math.floor((Date.now() - Date.parse(dobV)) / 31557600000) < 15) {
-    regErr('Client is under 15 years old - not eligible for the PrEP programme.'); return false;
-  }
   regErr('');
   const sex = document.querySelector('[name="regsex"]:checked')?.value || '';
   const first = document.getElementById('regFirst').value.trim(), last = document.getElementById('regLast').value.trim();
@@ -3209,7 +4162,14 @@ async function saveClient(ev) {
       window._lastRegClient = { name: window._regExisting.name || `${first} ${last}`.trim(), mrn: String(window._regExisting.mpid),
         medisoftId: window._regExisting.mpid, upid: document.getElementById('regUpid').value.trim(), sex, dob: regDob(), phone: document.getElementById('regPhone').value,
         nida: document.getElementById('regNida').value, district: locName('regDistrict'), sector: locName('regSector'),
-        cell: locName('regCell'), village: locName('regVillage'), registrationDate: document.getElementById('regEnrollDate').value };
+        cell: locName('regCell'), village: locName('regVillage'), registrationDate: document.getElementById('regEnrollDate').value,
+        insEligible: document.getElementById('regInsEligible').value };
+      if (afterRegSuccess()) {
+        document.getElementById('regForm').reset();
+        window._regExisting = null;
+        await loadClients(); loadWorklist();
+        return false;
+      }
       document.getElementById('regSuccessTitle').textContent = 'Existing client found';
       document.getElementById('regSuccessName').textContent = window._lastRegClient.name;
       document.getElementById('regSuccessMrn').textContent = window._regExisting.mpid;
@@ -3246,6 +4206,26 @@ async function saveClient(ev) {
         adminCellId: document.getElementById('regCell').value,
         adminVillageId: document.getElementById('regVillage').value,
         enrollmentDate: document.getElementById('regEnrollDate').value,
+        insurance: document.getElementById('regInsurance').value,
+        identifier: document.getElementById('regIdentifier').value.trim(),
+        cbhiNida: document.getElementById('regCbhiNida').value.trim(),
+        chefHousehold: document.getElementById('regChef').value.trim(),
+        zone: document.getElementById('regZone').value,
+        disabilityMusa: document.getElementById('regDisabilityCb').checked ? 1 : 0,
+        prisonerFlag: document.getElementById('regPrisonerCb').checked ? 1 : 0,
+        departement: document.getElementById('regDepartement').value.trim(),
+        serie: document.getElementById('regSerie').value.trim(),
+        adherent: document.getElementById('regAdherent').value.trim(),
+        percentage: document.getElementById('regPercentage').value,
+        station: document.getElementById('regStation').value,
+        insuranceNumber: document.getElementById('regInsNumber').value.trim(),
+        marital: document.getElementById('regMarital').value,
+        fatherName: document.getElementById('regFather').value.trim(),
+        motherName: document.getElementById('regMother').value.trim(),
+        guardianName: document.getElementById('regGuardian').value.trim(),
+        spouse: document.getElementById('regSpouse').value.trim(),
+        beneficiary: document.getElementById('regBeneficiary').value.trim(),
+        insuranceEligible: document.getElementById('regInsEligible').value,
         careStatus: document.getElementById('regCareStatus').value,
         provider: document.getElementById('regProvider').value,
         nextAppointmentDate: document.getElementById('regNextAppt').value,
@@ -3263,7 +4243,14 @@ async function saveClient(ev) {
       district: locName('regDistrict'), sector: locName('regSector'),
       cell: locName('regCell'), village: locName('regVillage'),
       registrationDate: document.getElementById('regEnrollDate').value,
+      insEligible: document.getElementById('regInsEligible').value,
     };
+    if (afterRegSuccess()) {
+      document.getElementById('regForm').reset();
+      window._regExisting = null;
+      await loadClients(); loadWorklist();
+      return false;
+    }
     document.getElementById('regSuccessTitle').textContent = j.existing ? 'Existing client found' : 'Client registered';
     document.getElementById('regSuccessName').textContent = window._lastRegClient.name;
     document.getElementById('regSuccessMrn').textContent = mrn || '-';
@@ -3292,7 +4279,12 @@ async function regSuccessVisit() {
   let found = c.medisoftId ? state.clients.find(x => String(x.medisoftId) === String(c.medisoftId)) : null;
   if (!found && c.upid) { found = state.clients.find(x => x.uic === c.upid || x.upid === c.upid); }
   if (!found && c.name) { found = state.clients.find(x => x.name === c.name); }
-  if (found) { pickVisitClient(found.key); return; }
+  // carry the registration insurance answer into Eligibility screening
+  const applyIns = () => {
+    const insEl = document.querySelector('#formSections [data-k="prepInsuranceEligible"]');
+    if (insEl && c.insEligible && !insEl.value) { insEl.value = c.insEligible === 'Y' ? 'Y - Yes' : 'N - No'; evalBaselineCriteria(); }
+  };
+  if (found) { pickVisitClient(found.key); applyIns(); return; }
   // Fallback: seed a client row from the registration fields (Part 1 needs this data regardless of medisoftId)
   const key = c.medisoftId ? 'MS-' + c.medisoftId : (c.upid || c.name);
   if (key) {
@@ -3300,6 +4292,7 @@ async function regSuccessVisit() {
       medisoftId: c.medisoftId || '', district: c.district || '', sector: c.sector || '', cell: c.cell || '', village: c.village || '',
       registrationDate: c.registrationDate || today(), nida: c.nida || '' });
     pickVisitClient(key);
+    applyIns();
   }
 }
 /* ─────────────── Pharmacy (dispense + store requisition - like medisoft pharmacy) ─────────────── */
@@ -3557,6 +4550,7 @@ function pharmRepLoss(j) {
   const d = document.getElementById('regDobD');
   for (let i = 1; i <= 31; i++) d.innerHTML += `<option>${i}</option>`;
   ['regNida','regFirst','regLast'].forEach(id => document.getElementById(id).addEventListener('input', regReq));
+  ['regFirst','regLast'].forEach(id => document.getElementById(id).addEventListener('input', regBenefitSet));
   document.querySelectorAll('[name="regsex"]').forEach(r => r.addEventListener('change', regReq));
 })();
 
@@ -3591,7 +4585,18 @@ setPrepTabsVisible(false);
 // Auto-save the visit form 2.5s after the last edit (any tab section)
 document.getElementById('formSections').addEventListener('input', scheduleAutoSave);
 document.getElementById('formSections').addEventListener('change', scheduleAutoSave);
+// Rapid tests: every answer persists immediately
+document.getElementById('rapidLabModal').addEventListener('change', e => { if (e.target.id.startsWith('rapid')) rapidLabAuto(e.target); });
+document.getElementById('rapidHcvValue').addEventListener('input', e => rapidLabAuto(e.target));
+// Lab result entry: debounced auto-save (modal stays open)
+document.getElementById('labResModal').addEventListener('change', labResAutoSave);
+document.getElementById('labResNote').addEventListener('input', labResAutoSave);
+// Admin settings: work-day checkboxes and any other change auto-save
+document.getElementById('page-admin').addEventListener('change', scheduleAdmSave);
 document.getElementById('wlDate').value = today();
 // Deep-link support: index.html#worklist opens that page directly
 if (location.hash) { const p = location.hash.slice(1); if (document.getElementById('page-' + p)) showPage(p); }
 loadRecords().then(() => { loadStats(); loadClients(); loadWorkConfig(); document.getElementById('regFrom').value = today().slice(0, 8) + '01'; document.getElementById('regTo').value = today(); });
+document.getElementById('hmisMonth').value = today().slice(0, 7);
+hmisLoadMeta();
+hmisFillFacility();

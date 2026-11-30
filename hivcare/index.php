@@ -1,5 +1,4 @@
 <?php
-require_once __DIR__ . "/../config/idle_timeout.php";   // 15 Nov 2026: sign out after 15 minutes without activity
 // Configure session to be shared across all Medisoft modules
 ini_set('session.cookie_path', '/');
 ini_set('session.cookie_domain', '');

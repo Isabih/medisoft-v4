@@ -32,6 +32,52 @@ class PmtctController
         return array_values(array_unique(array_column($this->workflowMap(), 'collection')));
     }
 
+    /* PMTCT records persist as hivcare_workflow_records rows with
+       workflow_type 'pmtct-<type>' - the previous store-collections write
+       saved them into a JSON blob that nothing read back, so the PMTCT
+       register stayed permanently empty and client updates were lost.
+       This rebuilds the collections shape the summary/readers expect. */
+    private function loadPmtctStore()
+    {
+        $store = ['clients' => []];
+        foreach ($this->pmtctCollections() as $c) { $store[$c] = []; }
+        $pdo = HivDatabase::pdo();
+        if (!($pdo instanceof PDO)) return $store;
+        try {
+            foreach ($pdo->query("SELECT patient_code, full_name, sex, date_of_birth, pregnancy_status, entry_point, dsdm_group, art_start_date, enrollment_date, medisoft_patient_id, next_appointment_date, last_viral_load, last_viral_load_date, next_viral_load_date FROM hiv_patients WHERE is_active = 1") as $c) {
+                $store['clients'][] = [
+                    'id' => $c['patient_code'], 'code' => $c['patient_code'],
+                    'patientId' => $c['patient_code'], 'fullName' => $c['full_name'],
+                    'sex' => $c['sex'], 'dob' => $c['date_of_birth'],
+                    'pregnancyStatus' => $c['pregnancy_status'], 'entryPoint' => $c['entry_point'],
+                    'dsdmGroup' => $c['dsdm_group'], 'artStartDate' => $c['art_start_date'],
+                    'enrollmentDate' => $c['enrollment_date'], 'medisoftPatientId' => $c['medisoft_patient_id'],
+                    'nextAppointmentDate' => $c['next_appointment_date'],
+                    'lastViralLoad' => $c['last_viral_load'], 'lastViralLoadDate' => $c['last_viral_load_date'],
+                    'nextViralLoadDate' => $c['next_viral_load_date'],
+                ];
+            }
+        } catch (Throwable $e) { error_log('PmtctController clients: ' . $e->getMessage()); }
+        try {
+            $typeToCollection = [];
+            foreach ($this->workflowMap() as $t => $cfg) { $typeToCollection['pmtct-' . $t] = [$t, $cfg['collection']]; }
+            foreach ($pdo->query("SELECT w.id, w.workflow_type, w.record_date, w.status, w.data_json, p.patient_code
+                    FROM hivcare_workflow_records w LEFT JOIN hiv_patients p ON p.id = w.client_id
+                    WHERE w.workflow_type LIKE 'pmtct-%' ORDER BY w.record_date DESC") as $row) {
+                $mapped = $typeToCollection[$row['workflow_type']] ?? null;
+                if (!$mapped) continue;
+                [$type, $collection] = $mapped;
+                $rec = json_decode($row['data_json'], true) ?: [];
+                $rec['id'] = $row['id'];
+                $rec['type'] = $type;
+                $rec['clientId'] = $rec['clientId'] ?? $row['patient_code'];
+                $rec['recordDate'] = $rec['recordDate'] ?? $row['record_date'];
+                $store[$collection][] = $rec;
+            }
+        } catch (Throwable $e) { error_log('PmtctController records: ' . $e->getMessage()); }
+        return $store;
+    }
+
     private function pmtctClients($clients)
     {
         return array_values(array_filter($clients, function ($client) {
@@ -138,7 +184,7 @@ class PmtctController
 
     public function index()
     {
-        $store = HivDatabase::read();
+        $store = $this->loadPmtctStore();
         $clients = array_map('hiv_enrich_client', $store['clients'] ?? []);
         $clientById = $this->clientMap($clients);
         $records = $this->allRecords($store, $clientById);
@@ -175,15 +221,15 @@ class PmtctController
             HivDatabase::fail('Unsupported PMTCT workflow type.');
         }
 
-        $store = HivDatabase::read();
         $clientId = hiv_text($data, 'clientId');
         if ($clientId === '') HivDatabase::fail('Client is required.');
-        $clientIndex = HivDatabase::findClientIndex($store, $clientId);
-        if ($clientIndex < 0) HivDatabase::fail('Client was not found.', 404);
+        $client = hiv_load_client_record($clientId);
+        if (!$client) HivDatabase::fail('Client was not found.', 404);
+        $store = ['clients' => [$client], 'events' => [], 'audits' => []];
 
         $config = $workflowMap[$type];
         $record = [
-            'id' => hiv_next_id('PMTCT', $store[$config['collection']]),
+            'id' => 'PMTCT-' . strtoupper(substr(uniqid(), -10)),
             'clientId' => $clientId,
             'type' => $type,
             'typeLabel' => $config['label'],
@@ -269,8 +315,6 @@ class PmtctController
             'createdAt' => date('c')
         ];
 
-        $store[$config['collection']][] = $record;
-
         $clientUpdates = [
             'pregnancyStatus' => hiv_text($data, 'pregnancyStatus'),
             'entryPoint' => hiv_text($data, 'entryPoint'),
@@ -286,29 +330,43 @@ class PmtctController
 
         foreach ($clientUpdates as $key => $value) {
             if ($value !== '') {
-                $store['clients'][$clientIndex][$key] = $value;
+                $client[$key] = $value;
             }
         }
         if (hiv_text($data, 'vlResult') !== '') {
-            $store['clients'][$clientIndex]['lastViralLoad'] = (int) hiv_text($data, 'vlResult');
-            $store['clients'][$clientIndex]['lastViralLoadDate'] = hiv_text($data, 'resultDate', hiv_date($data['recordDate'] ?? null));
-            $store['clients'][$clientIndex]['nextViralLoadDate'] = hiv_text($data, 'repeatVlDate', $store['clients'][$clientIndex]['nextViralLoadDate'] ?? '');
+            $client['lastViralLoad'] = (int) hiv_text($data, 'vlResult');
+            $client['lastViralLoadDate'] = hiv_text($data, 'resultDate', hiv_date($data['recordDate'] ?? null));
+            $client['nextViralLoadDate'] = hiv_text($data, 'repeatVlDate', $client['nextViralLoadDate'] ?? '');
         }
+        hiv_save_client($client);
 
-        $store['events'][] = [
-            'id' => hiv_next_id('EV', $store['events']),
+        hiv_save_event([
+            'id' => hiv_next_sql_id('EV', 'hiv_events', 'id', '%'),
             'clientId' => $clientId,
             'type' => 'pmtct',
             'date' => $record['recordDate'],
             'summary' => $config['label'],
             'details' => ['recordId' => $record['id'], 'workflow' => $type]
-        ];
+        ]);
+
+        /* Persist to hivcare_workflow_records (pmtct-<type>) - the PMTCT
+           register/index reads them back from there. */
+        $record['clientId'] = $clientId;
+        hiv_register_workflow_record(
+            'pmtct-' . $type,
+            $clientId,
+            $record['recordDate'],
+            'completed',
+            $config['label'],
+            $record,
+            (string) ($client['fullName'] ?? '')
+        );
+
         HivDatabase::audit($store, 'PMTCT Record', [
             'workflow' => $config['label'],
             'recordId' => $record['id'],
-            'patient' => $store['clients'][$clientIndex]['fullName'] ?? $clientId
+            'patient' => $client['fullName'] ?? $clientId
         ], $clientId);
-        HivDatabase::write($store);
 
         HivDatabase::json([
             'ok' => true,

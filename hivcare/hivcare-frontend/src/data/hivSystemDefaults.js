@@ -202,6 +202,23 @@ export const DEFAULT_PROGRAM = {
   sessionTimeout: '10'
 };
 
+// Merge an API settings payload, preserving locally-known keys the API
+// omitted (e.g. a server that does not persist dsdmModels yet), so an
+// admin's saved configuration is not silently reset to defaults.
+export function mergeSystemSettingsSnapshot(apiSettings = {}) {
+  let previous = {};
+  try {
+    previous = JSON.parse(localStorage.getItem('medisoft.hiv.systemSettings') || '{}');
+  } catch {
+    previous = {};
+  }
+  const src = { ...apiSettings };
+  if (src.dsdmModels == null && Array.isArray(previous.dsdmModels)) {
+    src.dsdmModels = previous.dsdmModels;
+  }
+  return mergeSystemSettings(src);
+}
+
 export function mergeSystemSettings(stored = {}) {
   return {
     schedule: { ...DEFAULT_SCHEDULE, ...(stored.schedule || {}), days: stored.schedule?.days?.length ? stored.schedule.days : DEFAULT_SCHEDULE.days },

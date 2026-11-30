@@ -37,9 +37,16 @@ function cbhi_is_cbhi_officer()
     return cbhi_role_token($_SESSION['cbhi_off'] ?? '') === $cbhiOfficerToken;
 }
 
+function cbhi_is_verification_officer()
+{
+    // users whose post is "Verification" verify claims — like CBHI officers they
+    // work on the bill, never on the clinical record
+    return cbhi_role_token(cbhi_current_role()) === cbhi_role_token('Verification');
+}
+
 function cbhi_can_edit_clinical_details()
 {
-    return cbhi_has_access() && !cbhi_is_cbhi_officer();
+    return cbhi_has_access() && !cbhi_is_cbhi_officer() && !cbhi_is_verification_officer();
 }
 
 function cbhi_officer_allowed_pages()

@@ -18,5 +18,3 @@ $index->execute();
 if (!$index->fetchColumn()) {
     $pdo->exec("CREATE UNIQUE INDEX uq_hiv_openmrs_tracnet_id ON hiv_patients (openmrs_tracnet_id)");
 }
-
-echo "Migration 003 completed successfully.\n";

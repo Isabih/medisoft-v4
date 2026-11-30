@@ -34,23 +34,32 @@ export default function ClientSearchInput({ clients = [], value, onChange, place
   }, [selectedClient, clientListOpen]);
 
   const filteredClients = useMemo(() => {
-    const query = searchable(clientQuery.trim());
-    return clients
-      .filter((client) => {
-        if (!query) return true;
-        return [
-          client.fullName,
-          client.patientId,
-          client.code,
-          client.id,
-          client.nationalId,
-          client.nida,
-          client.phone,
-          client.tracnet,
-          client.upid
-        ].some((val) => searchable(val).includes(query));
-      })
-      .slice(0, 12);
+    const raw = clientQuery.trim();
+    if (!raw) return [];
+    const q = searchable(raw);
+    const qid = normalizeIdentifier(raw);
+    const idFields = (c) => [c.id, c.patientId, c.patientCode, c.patient_code, c.code, c.nationalId, c.nida, c.tracnet, c.upid];
+    const textFields = (c) => [
+      c.fullName, c.phone, c.secondaryPhone, c.relativeName, c.relativePhone,
+      c.district, c.sector, c.cell, c.province, c.entryPoint, c.statusLabel
+    ];
+    const scored = [];
+    for (const client of clients) {
+      let score = -1;
+      if (qid && idFields(client).some((v) => normalizeIdentifier(v) === qid)) {
+        score = 100;
+      } else {
+        const name = searchable(client.fullName);
+        const tokens = name.split(/\s+/).filter(Boolean);
+        if (name === q) score = 90;
+        else if (name.startsWith(q) || tokens.some((t) => t.startsWith(q))) score = 75;
+        else if (idFields(client).some((v) => searchable(v).includes(q))) score = 60;
+        else if (searchable(client.fullName).includes(q)) score = 50;
+        else if (textFields(client).some((v) => searchable(v).includes(q))) score = 40;
+      }
+      if (score >= 0) scored.push({ client, score });
+    }
+    return scored.sort((a, b) => b.score - a.score).slice(0, 15).map((x) => x.client);
   }, [clients, clientQuery]);
 
   return (
@@ -75,7 +84,8 @@ export default function ClientSearchInput({ clients = [], value, onChange, place
       />
       {clientListOpen && (
         <div className="client-listbox" role="listbox">
-          {filteredClients.length === 0 && <div className="client-option muted">No client found</div>}
+          {!clientQuery.trim() && <div className="client-option muted">Type a name, ID, phone or UPID to search…</div>}
+          {clientQuery.trim() && filteredClients.length === 0 && <div className="client-option muted">No client found</div>}
           {filteredClients.map((client) => (
             <button
               key={client.id}
@@ -89,7 +99,7 @@ export default function ClientSearchInput({ clients = [], value, onChange, place
               }}
             >
               <strong>{client.fullName}</strong>
-              <span>{client.patientId || client.code || client.id}</span>
+              <span>{client.patientId || client.code || client.id}{client.upid ? ` · UPID ${client.upid}` : ''}</span>
               <small>{client.sex || 'Unknown sex'} / {client.age ?? 'N/A'} years / {client.phone || 'No phone'}</small>
             </button>
           ))}

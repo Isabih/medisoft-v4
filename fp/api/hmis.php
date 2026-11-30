@@ -12,14 +12,19 @@
    the notes[] array says which.
 
    Indicators per method row:
-     newAcceptors - clients whose FIRST-EVER completed FP consultation with a
-                    chosen method falls in the month
+     newAcceptors - in-month consultations the staff classified 'New Accepter',
+                    or (legacy rows without a user_category) clients whose
+                    FIRST-EVER completed FP consultation with a chosen method
+                    falls in the month
      ppfp         - of the month's method consultations: the client has a
                     maternity delivery, and the consultation happened between
                     the delivery and the mother's discharge (PPFP before
                     discharge)
-     newUsers     - consultations in the month whose client had never used
-                    THAT method before (includes switchers)
+     newUsers     - in-month consultations classified 'New User' or 'New
+                    Accepter' (a first-time program acceptor is necessarily a
+                    first-time user of the method), or (legacy rows) the first
+                    consultation of a client on that method row - switchers
+                    included. 'Active User' counts in neither.
      stopped      - 'Removal' consultations in the month, counted under the
                     method removed (the client's previous chosen method)
      activeEnd    - Active fp_enrollments on that method, enrolled on or
@@ -74,7 +79,7 @@ function family_of(string $rkey): string {
 
 /* ---- all completed consultations with a chosen method, oldest first ------- */
 $st = db()->query(
-    "SELECT patient_id, consult_date, consult_type, " . MATRIX_EXPR . " AS mkey, " . PRODUCT_EXPR . " AS product
+    "SELECT patient_id, consult_date, consult_type, user_category, " . MATRIX_EXPR . " AS mkey, " . PRODUCT_EXPR . " AS product
      FROM fp_consultations
      WHERE status = 'completed'
      ORDER BY patient_id, consult_date, id");
@@ -89,6 +94,7 @@ $mk = function ($k) use (&$prows) {
     return $k;
 };
 $newAcceptorPatients = [];   /* for the age summary */
+$countedMonth = [];          /* patient|key|indicator already counted this month */
 $unrecordedBy = [];          /* family -> set of patient ids counted without a product */
 $noteUnknown = function (?string $key, int $pid) use (&$unrecordedBy) {
     if ($key !== null && substr($key, -8) === '_unknown') $unrecordedBy[family_of($key)][$pid] = true;
@@ -101,16 +107,45 @@ foreach ($all as $c) {
     if ($inMonth) $noteUnknown($key, $pid);
 
     if ($key !== null) {
-        if (!isset($firstEver[$pid])) {
-            $firstEver[$pid] = $c['consult_date'];
-            if ($inMonth) { $prows[$mk($key)]['newAcceptors']++; $newAcceptorPatients[$pid] = true; }
-        }
-        /* "New user" is per report row: a switch from Depo-Provera to DMPA-SC
-           is a new user on the DMPA-SC line, as the form counts it. */
+        /* History position is tracked regardless of how the month is counted:
+           first-ever / first-of-key power the inference fallback for records
+           saved before the client-category radios existed. */
+        $isFirstEver = !isset($firstEver[$pid]);
+        if ($isFirstEver) $firstEver[$pid] = $c['consult_date'];
         $fk = $pid . '|' . $key;
-        if (!isset($firstOfKey[$fk])) {
-            $firstOfKey[$fk] = $c['consult_date'];
-            if ($inMonth) $prows[$mk($key)]['newUsers']++;
+        $isFirstOfKey = !isset($firstOfKey[$fk]);
+        if ($isFirstOfKey) $firstOfKey[$fk] = $c['consult_date'];
+
+        if ($inMonth) {
+            /* Explicit staff classification wins over record-position inference.
+               'new_accepter' counts as both a program acceptor and a user of the
+               method (as the inference treats a first-ever consultation);
+               'active_user' counts in neither. The patient+key+indicator guard
+               keeps a duplicated consultation in the same month from counting
+               the same client twice on one line. */
+            $cat = trim((string)($c['user_category'] ?? ''));
+            if ($cat === 'new_accepter') {
+                if (!isset($countedMonth[$pid . '|' . $key . '|a'])) {
+                    $countedMonth[$pid . '|' . $key . '|a'] = true;
+                    $prows[$mk($key)]['newAcceptors']++;
+                    $newAcceptorPatients[$pid] = true;
+                }
+                if (!isset($countedMonth[$pid . '|' . $key . '|u'])) {
+                    $countedMonth[$pid . '|' . $key . '|u'] = true;
+                    $prows[$mk($key)]['newUsers']++;
+                }
+            } elseif ($cat === 'new_user') {
+                if (!isset($countedMonth[$pid . '|' . $key . '|u'])) {
+                    $countedMonth[$pid . '|' . $key . '|u'] = true;
+                    $prows[$mk($key)]['newUsers']++;
+                }
+            } elseif ($cat === 'active_user') {
+                /* explicit continuing user: neither new acceptor nor new user */
+            } else {
+                /* no explicit category (legacy record): inference as before */
+                if ($isFirstEver) { $prows[$mk($key)]['newAcceptors']++; $newAcceptorPatients[$pid] = true; }
+                if ($isFirstOfKey) $prows[$mk($key)]['newUsers']++;
+            }
         }
     }
     if ($inMonth && stripos((string)$c['consult_type'], 'removal') !== false) {

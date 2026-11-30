@@ -156,7 +156,7 @@ export default function ArvReceiveStock({ onSaved }) {
           </div>
           <div className="button-row">
             <button type="button" className="secondary-btn" onClick={reload}><RefreshCcw size={16} />Refresh</button>
-            <button type="button" onClick={exportCSV}>Export CSV</button>
+            <button type="button" onClick={exportCSV}>Export Excel</button>
           </div>
         </div>
         <div className="table-scroll">

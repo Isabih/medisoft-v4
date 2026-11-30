@@ -123,7 +123,7 @@ function ClientSummary({ client }) {
 export default function FamilyPlanning({ clients = [], onSaved, waitingQueue = [] }) {
   const [activeStage, setActiveStage] = useState(DEFAULT_STAGE);
   const [records, setRecords] = useState([]);
-  const [form, setForm] = useState(() => newForm(DEFAULT_STAGE, clients[0]?.id || ''));
+  const [form, setForm] = useState(() => newForm(DEFAULT_STAGE, ''));
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -175,12 +175,6 @@ export default function FamilyPlanning({ clients = [], onSaved, waitingQueue = [
   useEffect(() => {
     loadRecords();
   }, []);
-
-  useEffect(() => {
-    if (!form.clientId && clients[0]?.id) {
-      setForm((current) => ({ ...current, clientId: clients[0].id }));
-    }
-  }, [clients, form.clientId]);
 
   function chooseStage(stage) {
     const nextStage = FP_STAGES[stage] ? stage : DEFAULT_STAGE;

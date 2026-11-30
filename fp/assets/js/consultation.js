@@ -1714,6 +1714,11 @@ function requiredControlValue(field) {
   const control = field.querySelector('input, select, textarea');
   if (!control) return '';
   if (control.type === 'checkbox') return control.checked ? 'checked' : '';
+  /* A radio button's value attribute is always set - what matters is whether
+     any button in the group is checked. */
+  if (control.type === 'radio') {
+    return field.querySelector('input[type="radio"]:checked') ? 'checked' : '';
+  }
   return String(control.value || '').trim();
 }
 
@@ -2033,6 +2038,18 @@ function syncMethodProduct(keep) {
 }
 window.syncMethodProduct = syncMethodProduct;
 
+/* Client-category radios travel with the CHOSEN method: they appear once a
+   method is picked and clear when it is un-picked, so a category can never be
+   saved against a consultation that has no method. */
+function syncUserCategory() {
+  const wrap = document.getElementById('user-category-wrap');
+  if (!wrap) return;
+  const hasMethod = !!(document.getElementById('chosen-method')?.value || '');
+  wrap.classList.toggle('hidden', !hasMethod);
+  if (!hasMethod) document.querySelectorAll('input[name="user_category"]').forEach(r => { r.checked = false; });
+}
+window.syncUserCategory = syncUserCategory;
+
 /* ---- Decision section: verdict feedback + pregnancy lock ---- */
 let CONSULT_VERDICTS = null;
 
@@ -2043,7 +2060,7 @@ function wireDecisionSection() {
     sel.dataset.decisionBound = '1';
     sel.addEventListener('change', updateMethodChoiceFeedback);
     if (id === 'chosen-method') {
-      sel.addEventListener('change', () => { syncMethodProduct(); refreshConsultationCompletionState(); });
+      sel.addEventListener('change', () => { syncMethodProduct(); syncUserCategory(); refreshConsultationCompletionState(); });
     }
   });
   const prod = document.getElementById('method-product');
@@ -2052,6 +2069,7 @@ function wireDecisionSection() {
     prod.addEventListener('change', refreshConsultationCompletionState);
   }
   syncMethodProduct();
+  syncUserCategory();
   const eligText = document.getElementById('eligible-methods-text');
   if (eligText && !eligText.dataset.decisionBound) {
     eligText.dataset.decisionBound = '1';
@@ -4392,7 +4410,18 @@ function saveConsultDraft() {
     }
     const fields = {};
     consultDraftFields().forEach((c, i) => {
-      const v = (c.type === 'checkbox' || c.type === 'radio') ? c.checked : c.value;
+      /* Radio groups serialize as one key (their shared name) holding the
+         checked value - positional keys for individual buttons would shift
+         whenever the DOM around them changes. */
+      if (c.type === 'radio') {
+        if (!c.name) return;
+        if (!(c.name in fields)) {
+          const checked = document.querySelector(`input[name="${c.name}"]:checked`);
+          if (checked) fields[c.name] = checked.value;
+        }
+        return;
+      }
+      const v = c.type === 'checkbox' ? c.checked : c.value;
       if (v !== '' && v !== false) fields[consultFieldKey(c, i)] = v;
     });
     /* An empty form is not a draft: saving one would trigger misleading
@@ -4498,11 +4527,18 @@ function applyConsultDraft(draft) {
   }
   const fields = draft.fields || {};
   consultDraftFields().forEach((c, i) => {
+    if (c.type === 'radio') return; /* radio groups restore by name below */
     const key = consultFieldKey(c, i);
     if (!(key in fields)) return;
     if (c.readOnly || c.disabled) return;
-    if (c.type === 'checkbox' || c.type === 'radio') c.checked = !!fields[key];
+    if (c.type === 'checkbox') c.checked = !!fields[key];
     else c.value = fields[key];
+  });
+  /* Radio groups: one key (the shared name) holding the checked value */
+  Object.keys(fields).forEach(key => {
+    const group = document.querySelectorAll(`#page-consultation input[type="radio"][name="${key}"]`);
+    if (!group.length) return;
+    group.forEach(r => { r.checked = (r.value === fields[key]); });
   });
   /* A DRAFT CAN CARRY THE PROTOTYPE'S FROZEN DATE BACK INTO A LIVE FORM.
      The loop above restores every saved field by assignment - no `change`
@@ -4529,6 +4565,7 @@ function applyConsultDraft(draft) {
   /* The product select's options depend on the chosen method, which was only
      just restored - rebuild them, then re-apply the saved product. */
   syncMethodProduct(fields['method-product'] || '');
+  syncUserCategory();
   /* Restore eligibility answers (manual + overrides), then re-run prefill */
   if (typeof restoreEligAnswers === 'function') restoreEligAnswers(draft.elig || {});
   refreshEligibilityPrefill();

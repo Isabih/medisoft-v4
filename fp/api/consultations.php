@@ -44,7 +44,7 @@ if ($method === 'GET') {
         "SELECT co.id, co.consult_date AS consultDate, co.consult_type AS consultType,
                 co.pathway, co.chosen_method AS chosenMethod, co.method_offered AS methodOffered,
                 co.method_init_date AS methodInitDate, co.first_appt_date AS firstApptDate,
-                co.caution_note AS cautionNote, co.status, co.completed_at AS completedAt,
+                co.caution_note AS cautionNote, co.user_category AS userCategory, co.status, co.completed_at AS completedAt,
                 mc.name AS chosenName, mo.name AS offeredName, co.form_data AS formData
          FROM fp_consultations co
          LEFT JOIN fp_methods mc ON mc.method_key = co.chosen_method
@@ -140,9 +140,9 @@ try {
         "INSERT INTO fp_consultations
            (patient_id, upid, visit_code, provider_id, consult_date, consult_type, pathway,
             pregnancy_status, breastfeeding, chosen_method, method_offered,
-            method_init_date, first_appt_date, caution_note, bmi, bp_sys, bp_dia,
+            method_init_date, first_appt_date, caution_note, user_category, bmi, bp_sys, bp_dia,
             status, form_data, completed_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'completed', ?, NOW())")
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'completed', ?, NOW())")
         ->execute([
             $patientId,
             $upid ?: null,
@@ -158,6 +158,7 @@ try {
             $meta['methodInitDate'] ?: null,
             $meta['firstApptDate'] ?: null,
             $meta['cautionNote'] ?? null,
+            in_array($meta['userCategory'] ?? '', ['new_user', 'new_accepter', 'active_user'], true) ? $meta['userCategory'] : null,
             $meta['bmi'] ?: null,
             $meta['bpSys'] ?: null,
             $meta['bpDia'] ?: null,

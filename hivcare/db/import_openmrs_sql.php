@@ -27,11 +27,27 @@ $isLocal = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
 $isAdmin = in_array(strtolower((string) ($_SESSION['post'] ?? '')), ['admin', 'titulaire'], true);
 if (!$isLocal && !$isAdmin) {
     http_response_code(403);
-    exit('import: localhost or an admin session is required');
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['ok' => false, 'error' => 'localhost or an admin session is required']);
+    exit;
 }
 
 require_once __DIR__ . '/../includes/db_link.php';
+ob_start();
 require_once __DIR__ . '/../api/common.php';
+ob_end_clean();
+
+/* Silence error display again for the rest of the request and turn any
+   fatal into a JSON reply instead of an HTML/blank body. */
+ini_set('display_errors', '0');
+register_shutdown_function(static function () {
+    $err = error_get_last();
+    if (is_array($err) && in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'error' => 'Fatal error: ' . $err['message'] . ' in ' . basename((string) $err['file']) . ':' . (int) $err['line']]);
+    }
+});
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -42,6 +58,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 try {
+    $clean = !empty($_POST['clean'])
+        && !in_array(strtolower((string) $_POST['clean']), ['0', 'false', 'no'], true);
+
     /* ── File upload validation ──────────────────────────────────────────── */
     if (!isset($_FILES['sql_file'])) {
         $contentLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
@@ -110,6 +129,29 @@ try {
         }
     } catch (Exception $ignore) {}
 
+    /* Clean re-import (2026-11-23): when requested, remove every patient that
+       came from a previous OpenMRS import before loading the fresh copy.
+       All hiv_* child tables cascade on patient delete. Runs only after the
+       backup has been parsed and active enrolments were found, so a bad file
+       can never wipe local data. */
+    $cleared = 0;
+    if ($clean) {
+        try {
+            if (!isset($localPdo) || !($localPdo instanceof PDO)) {
+                $localPdo = hiv_pdo();
+            }
+            $del = $localPdo->prepare(
+                "DELETE FROM hiv_patients
+                  WHERE openmrs_tracnet_id IS NOT NULL
+                     OR (entry_point IS NOT NULL AND entry_point LIKE 'OpenMRS%')"
+            );
+            $del->execute();
+            $cleared = (int) $del->rowCount();
+        } catch (Exception $e) {
+            throw new Exception('Clean import could not remove previously imported patients: ' . $e->getMessage());
+        }
+    }
+
     /* ── Build person / patient look-up maps from the dump ───────────────── */
     /* person_id → demographics */
     $personMap = buildPersonMap($tables);
@@ -166,28 +208,45 @@ try {
 
         /* Check if already in store */
         $existingId = null;
+        $existingCode = '';
         try {
             $localPdo = hiv_pdo();
             if ($tracnet !== '') {
-                $chk = $localPdo->prepare("SELECT id FROM hiv_patients WHERE openmrs_tracnet_id = ? LIMIT 1");
+                $chk = $localPdo->prepare("SELECT id, patient_code FROM hiv_patients WHERE openmrs_tracnet_id = ? LIMIT 1");
                 $chk->execute([$tracnet]);
-                $existingId = $chk->fetchColumn() ?: null;
+                if ($r = $chk->fetch()) { $existingId = $r['id']; $existingCode = (string) $r['patient_code']; }
             }
             if (!$existingId && $nationalId !== '') {
-                $chk = $localPdo->prepare("SELECT id FROM hiv_patients WHERE national_id = ? LIMIT 1");
+                $chk = $localPdo->prepare("SELECT id, patient_code FROM hiv_patients WHERE national_id = ? LIMIT 1");
                 $chk->execute([$nationalId]);
-                $existingId = $chk->fetchColumn() ?: null;
+                if ($r = $chk->fetch()) { $existingId = $r['id']; $existingCode = (string) $r['patient_code']; }
             }
             if (!$existingId && $tracnet === '' && $nationalId === '') {
-                $chk = $localPdo->prepare("SELECT id FROM hiv_patients WHERE patient_code = ? LIMIT 1");
+                $chk = $localPdo->prepare("SELECT id, patient_code FROM hiv_patients WHERE patient_code = ? LIMIT 1");
                 $chk->execute([$openmrsPatientCode]);
-                $existingId = $chk->fetchColumn() ?: null;
+                if ($r = $chk->fetch()) { $existingId = $r['id']; $existingCode = (string) $r['patient_code']; }
             }
         } catch (Exception $ignore) {}
 
-        $patientCode = $tracnet === '' && $nationalId === ''
-            ? $openmrsPatientCode
-            : $facCode . '-' . str_pad((string) $autoIdx, 6, '0', STR_PAD_LEFT);
+        /* 2026-11-23: same fix as import_openmrs.php - a known patient keeps the
+           code on file; a new patient's generated facCode-NNNNNN is bumped until
+           free so it can never collide with uq_patient_code (1062). */
+        if ($existingId && $existingCode !== '') {
+            $patientCode = $existingCode;
+        } else {
+            $patientCode = $tracnet === '' && $nationalId === ''
+                ? $openmrsPatientCode
+                : $facCode . '-' . str_pad((string) $autoIdx, 6, '0', STR_PAD_LEFT);
+            if (isset($localPdo) && $localPdo instanceof PDO) {
+                $taken = $localPdo->prepare("SELECT id FROM hiv_patients WHERE patient_code = ? LIMIT 1");
+                $taken->execute([$patientCode]);
+                while ($taken->fetchColumn()) {
+                    $autoIdx++;
+                    $patientCode = $facCode . '-' . str_pad((string) $autoIdx, 6, '0', STR_PAD_LEFT);
+                    $taken->execute([$patientCode]);
+                }
+            }
+        }
         $clientId = $existingId ? 'HIV-' . str_pad((string) $existingId, 4, '0', STR_PAD_LEFT) : 'HIV-' . str_pad((string) $autoIdx, 6, '0', STR_PAD_LEFT);
 
         $client = [
@@ -232,16 +291,18 @@ try {
 
     echo json_encode([
         'ok'      => true,
-        'message' => "Imported {$importedPatients} new active patients and updated {$updatedPatients} from OpenMRS SQL backup (active enrolments only — date_completed IS NULL).",
+        'message' => "Imported {$importedPatients} new active patients and updated {$updatedPatients} from OpenMRS SQL backup (active enrolments only — date_completed IS NULL)."
+            . ($clean ? " Clean import removed {$cleared} previously imported patients first." : ''),
         'imported' => [
             'patients'     => $importedPatients,
             'updated'      => $updatedPatients,
             'observations' => $observations,
             'encounters'   => $encounters,
         ],
+        'cleared'  => $cleared,
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
-} catch (Exception $e) {
+} catch (\Throwable $e) {
     http_response_code(500);
     echo json_encode([
         'ok'    => false,

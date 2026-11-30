@@ -51,6 +51,7 @@ class WorklistController
                     'phone' => $r['phone'] ?? '',
                     'nida' => $r['nationalId'] ?? '',
                     'service' => $r['service'] ?? '',
+                    'service_id' => (int) $r['service_id'],
                     'token' => $r['token'] ?? '',
                     'time' => $r['token_start'] ?: $r['time'],
                     'status' => ((int) $r['discharge'] === 1) ? 'Served' : 'Waiting',
@@ -121,9 +122,25 @@ class WorklistController
                 $mpid = (int) $pdo->query('SELECT patient_id FROM patients WHERE beneficiary = ' . $pdo->quote($name) . ' OR CONCAT_WS(" ", family_name, given_name) = ' . $pdo->quote($name) . ' LIMIT 1')->fetchColumn();
             }
             if ($mpid <= 0 || $toSvc <= 0) { HivDatabase::json(['ok' => false, 'error' => 'A valid client and a destination service are required'], 422); return; }
+            /* FK-safe validation first: clientts.client_id -> patients.patient_id and
+               service_id -> services.id. A raw FK error would surface as an opaque 500. */
+            if ((int) $pdo->query('SELECT COUNT(*) FROM patients WHERE patient_id = ' . $mpid)->fetchColumn() === 0) {
+                HivDatabase::json(['ok' => false, 'error' => 'Client not found in the Medisoft patient register'], 422); return;
+            }
+            $svcRow = $pdo->query('SELECT id, service FROM services WHERE id = ' . $toSvc . ' LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+            if (!$svcRow) { HivDatabase::json(['ok' => false, 'error' => 'Destination service not found'], 422); return; }
+
             $date = date('Y-m-d');
-            $uid  = (int) ($_SESSION['user_id'] ?? $_SESSION['id'] ?? 0) ?: 1;
-            $dup = $pdo->prepare('SELECT mouvement_id, token FROM clientts WHERE client_id = ? AND date = ? AND service_id = ? AND discharge = 0 LIMIT 1');
+            /* transferred_by -> users.id: the session user may not exist in the Medisoft
+               users table (module accounts); NULL is allowed there, a bad id is not. */
+            $uid = (int) ($_SESSION['user_id'] ?? $_SESSION['id'] ?? 0);
+            if ($uid <= 0 || (int) $pdo->query('SELECT COUNT(*) FROM users WHERE id = ' . $uid)->fetchColumn() === 0) {
+                $uid = (int) $pdo->query('SELECT id FROM users ORDER BY id LIMIT 1')->fetchColumn();
+            }
+
+            /* Active destination ticket = not served AND not deleted. A soft-deleted
+               row must not count as "already queued" or the client is never queued. */
+            $dup = $pdo->prepare('SELECT mouvement_id, token FROM clientts WHERE client_id = ? AND date = ? AND service_id = ? AND discharge = 0 AND token_end IS NULL AND (deleted IS NULL OR deleted = 0) LIMIT 1');
             $dup->execute([$mpid, $date, $toSvc]);
             $have = $dup->fetch(PDO::FETCH_ASSOC);
             $tok = null; $visit = null; $already = (bool) $have;
@@ -133,13 +150,19 @@ class WorklistController
                 $fosaid = str_pad((string) (int) ($pdo->query('SELECT fosaid FROM address WHERE address_id = 1 LIMIT 1')->fetchColumn() ?: 0), 4, '0', STR_PAD_LEFT);
                 $visit = 'v-' . date('ymd', strtotime($date)) . '-' . $fosaid . '-' . str_pad((string) $mpid, 6, '0', STR_PAD_LEFT);
                 $pdo->prepare("INSERT INTO clientts (client_id, service_id, token, visits, date, token_start, time, user_id, discharge, rhie_status, deleted, deleted_at)
-                    VALUES (?,?,?,?,?, NOW(), NOW(), ?, 0, 0, 0, NOW())")->execute([$mpid, $toSvc, $tok, $visit, $date, $uid]);
+                    VALUES (?,?,?,?,?, NOW(), NOW(), ?, 0, 0, 0, NOW())")->execute([$mpid, $toSvc, $tok, $visit, $date, ($uid ?: 0)]);
             }
+            /* Source service: prefer the posted ticket's real service_id over the
+               ARV guess so internal_transfers records where the client came from. */
             $fromSvc = (int) ($body['fromServiceId'] ?? 0);
+            $srcTicket = (int) ($body['ticketId'] ?? 0);
+            if ($fromSvc <= 0 && $srcTicket > 0) {
+                $fromSvc = (int) $pdo->query('SELECT service_id FROM clientts WHERE mouvement_id = ' . $srcTicket . ' LIMIT 1')->fetchColumn();
+            }
             if ($fromSvc <= 0) { $fromSvc = (int) ($pdo->query("SELECT id FROM services WHERE service LIKE '%ARV%' LIMIT 1")->fetchColumn() ?: 0); }
             $pdo->prepare('INSERT INTO internal_transfers (client_id, from_service_id, to_service_id, transfer_date, transfer_reason, transferred_by) VALUES (?,?,?,?,?,?)')
-                ->execute([(string) $mpid, ($fromSvc ?: null), $toSvc, $date, $reason, $uid]);
-            $svcName = (string) ($pdo->query('SELECT service FROM services WHERE id = ' . $toSvc . ' LIMIT 1')->fetchColumn() ?: ('#' . $toSvc));
+                ->execute([(string) $mpid, ($fromSvc ?: null), $toSvc, $date, $reason, ($uid ?: null)]);
+            $svcName = (string) $svcRow['service'];
             HivDatabase::json(['ok' => true, 'alreadyQueued' => $already, 'ticket' => $tok, 'service' => $svcName, 'visitCode' => $visit]);
         } catch (Throwable $e) {
             HivDatabase::json(['ok' => false, 'error' => $e->getMessage()], 500);

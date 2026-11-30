@@ -298,7 +298,10 @@ function ensureSelectedOption(options, value, label = value) {
 async function fetchAddressOptions(path, params = {}, signal) {
   const response = await fetch(medisoftApiUrl(path, params), { signal });
   const payload = await response.json();
-  return Array.isArray(payload) ? payload : [];
+  // hearts360/api/locations.php wraps rows in { ok, data } - the legacy fetch_*.php returned a bare array
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return [];
 }
 
 function clientToForm(client = {}) {
@@ -634,10 +637,11 @@ function AddClientForm({ form, setForm, editing, onSubmit, onNew, onCancel }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchAddressOptions('app/views/layouts/fetch_districts.php', {}, controller.signal)
+    fetchAddressOptions('hearts360/api/locations.php', { level: 'districts' }, controller.signal)
       .then((rows) => setDistrictOptions(rows.map((row) => ({
-        value: String(row.district_id),
-        label: row.district
+        value: String(row.id),
+        label: row.name,
+        province: row.province
       }))))
       .catch(() => setDistrictOptions([]));
     return () => controller.abort();
@@ -652,10 +656,10 @@ function AddClientForm({ form, setForm, editing, onSubmit, onNew, onCancel }) {
     }
 
     const controller = new AbortController();
-    fetchAddressOptions('app/views/layouts/fetch_sectors.php', { district_id: form.district }, controller.signal)
+    fetchAddressOptions('hearts360/api/locations.php', { level: 'sectors', district_id: form.district }, controller.signal)
       .then((rows) => setSectorOptions(rows.map((row) => ({
-        value: String(row.sector_id),
-        label: row.sector
+        value: String(row.id),
+        label: row.name
       }))))
       .catch(() => setSectorOptions([]));
     return () => controller.abort();
@@ -669,10 +673,10 @@ function AddClientForm({ form, setForm, editing, onSubmit, onNew, onCancel }) {
     }
 
     const controller = new AbortController();
-    fetchAddressOptions('app/views/layouts/fetch_cells.php', { sector_id: form.sector }, controller.signal)
+    fetchAddressOptions('hearts360/api/locations.php', { level: 'cells', sector_id: form.sector }, controller.signal)
       .then((rows) => setCellOptions(rows.map((row) => ({
-        value: String(row.cell_id),
-        label: row.cell
+        value: String(row.id),
+        label: row.name
       }))))
       .catch(() => setCellOptions([]));
     return () => controller.abort();
@@ -685,10 +689,10 @@ function AddClientForm({ form, setForm, editing, onSubmit, onNew, onCancel }) {
     }
 
     const controller = new AbortController();
-    fetchAddressOptions('app/views/layouts/fetch_villages.php', { cell_id: form.cell }, controller.signal)
+    fetchAddressOptions('hearts360/api/locations.php', { level: 'villages', cell_id: form.cell }, controller.signal)
       .then((rows) => setVillageOptions(rows.map((row) => ({
-        value: String(row.village_id),
-        label: row.village
+        value: String(row.id),
+        label: row.name
       }))))
       .catch(() => setVillageOptions([]));
     return () => controller.abort();

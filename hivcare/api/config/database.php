@@ -18,13 +18,29 @@ class HivDatabase
 
     public static function write($store)
     {
+        /* labs / viralLoads / appointments are authoritative in SQL tables
+           (hiv_labs, hiv_viral_loads, hiv_appointments) and hiv_read_store()
+           regenerates them - persisting them into the JSON store as well just
+           re-serializes hundreds of thousands of rows on every save and makes
+           the file grow without bound (the "save error" slowdowns). */
+        foreach (['labs', 'viralLoads', 'appointments'] as $sqlBacked) {
+            unset($store[$sqlBacked]);
+        }
         self::ensureCollections($store);
         $json = json_encode($store, JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($json === false) {
             error_log('JSON encode failed: ' . json_last_error_msg());
             return;
         }
-        file_put_contents(hiv_data_path(), $json, LOCK_EX);
+        $path = hiv_data_path();
+        $dir = dirname($path);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true); // the store file lives here - create it if the deploy skipped the folder
+        }
+        if (@file_put_contents($path, $json, LOCK_EX) === false) {
+            // was silently swallowed before - without this file, workflowRecords/waitingList/appointments never persist
+            error_log('HIV store write failed: cannot write ' . $path);
+        }
         
         // Note: Individual API controllers MUST call hiv_save_client() and hiv_save_event() 
         // to sync modified records to SQL, to avoid massive performance penalties here.

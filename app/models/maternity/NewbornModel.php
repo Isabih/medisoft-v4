@@ -14,7 +14,7 @@ class NewbornModel extends ChildRecordModel
 
     const FIELDS = [
         // birth
-        'date_time_delivery', 'cord_cut_time', 'names', 'patient_name', 'sex', 'state_newborn',
+        'date_time_delivery', 'cord_cut_time', 'names', 'patient_name', 'father_name', 'sex', 'state_newborn',
         'condition_birth', 'death_within_30', 'outcome_newborn',
         // apgar
         'apgar_1', 'apgar_5', 'apgar_10',

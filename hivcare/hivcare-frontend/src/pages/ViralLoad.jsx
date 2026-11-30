@@ -447,13 +447,6 @@ export default function ViralLoad({ clients = [], onSaved, waitingQueue = [] }) 
     loadViralLoads();
   }, []);
 
-  useEffect(() => {
-    if (!selectedClientId && clients[0]?.id) {
-      setSelectedClientId(clients[0].id);
-      setForm((current) => ({ ...current, clientId: clients[0].id, facility: clients[0].facility || '' }));
-    }
-  }, [clients, selectedClientId]);
-
   const latestByClient = useMemo(() => {
     const map = new Map();
     [...records]

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/ArvRequisitionController.php';
+
 class DrugRefillController
 {
     private function stockBaseline()
@@ -140,6 +142,58 @@ class DrugRefillController
                 'source' => hiv_text($receipt, 'source', 'Stock receipt'),
                 'expiryDate' => $expiryDate
             ];
+        }
+
+        /* Store-confirmed requisitions (shared req table, written by the ARVs
+           Request tab and confirmed in medisoft/pharmacy/stock) count as
+           receipts: the store confirm step increments products.qtty, and the
+           dashboard must move with it. Read-only overlay - req lines persist,
+           so the computation is naturally idempotent. */
+        try {
+            $reqPdo = hiv_pdo();
+            $arvNames = ArvRequisitionController::arvDrugs();
+            $inArv = implode(',', array_fill(0, count($arvNames), '?'));
+            $reqSt = $reqPdo->prepare("SELECT r.req_number, r.prod_id, r.order_qtty, r.date, p.description
+                                        FROM req r JOIN products p ON p.prod_id = r.prod_id
+                                        WHERE r.confirmed = 1 AND p.description IN ($inArv)");
+            $reqSt->execute($arvNames);
+            foreach ($reqSt->fetchAll(PDO::FETCH_ASSOC) as $reqLine) {
+                $drug = (string) $reqLine['description'];
+                $date = hiv_date($reqLine['date'] ?? null);
+                $qty = (float) $reqLine['order_qtty'];
+                if ($qty <= 0) continue;
+                $this->ensureStockRow($stock, $drug, 'units');
+                $stock[$drug]['receivedAllTime'] = ($stock[$drug]['receivedAllTime'] ?? (float) $stock[$drug]['openingStock']) + $qty;
+                if ($date >= $start && $date <= $end) {
+                    $stock[$drug]['receivedInPeriod'] = ($stock[$drug]['receivedInPeriod'] ?? 0) + $qty;
+                    $periodReceived[$drug] = ($periodReceived[$drug] ?? 0) + $qty;
+                }
+                $receiptHistory[] = [
+                    'id' => 'REQ-' . $reqLine['req_number'] . '-' . $reqLine['prod_id'],
+                    'date' => $date,
+                    'type' => 'Received',
+                    'drug' => $drug,
+                    'batchNumber' => '',
+                    'quantity' => $qty,
+                    'unit' => $stock[$drug]['unit'],
+                    'source' => 'Store requisition #' . $reqLine['req_number'],
+                    'expiryDate' => ''
+                ];
+            }
+
+            /* Live counter truth: products.qtty is what is physically on the
+               ARV shelf according to the shared pharmacy system. */
+            $cpSt = $reqPdo->prepare("SELECT description, qtty, urg_qty FROM products WHERE description IN ($inArv)");
+            $cpSt->execute($arvNames);
+            foreach ($cpSt->fetchAll(PDO::FETCH_ASSOC) as $cp) {
+                $this->ensureStockRow($stock, $cp['description'], 'units');
+                $stock[$cp['description']]['counterStock'] = (int) $cp['qtty'];
+                if ((int) $cp['urg_qty'] > 0) {
+                    $stock[$cp['description']]['minimumStock'] = max((float) $stock[$cp['description']]['minimumStock'], (float) $cp['urg_qty']);
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('DrugRefillController requisition overlay failed: ' . $e->getMessage());
         }
 
         foreach (($store['drugRefills'] ?? []) as $refill) {
@@ -325,6 +379,41 @@ class DrugRefillController
             'pharmacyNotes' => hiv_text($data, 'pharmacyNotes')
         ];
 
+        /* Live stock check against the shared pharmacy counter (products.qtty,
+           fed by store-confirmed requisitions). Stock out / risk of stock out
+           warnings are returned to the user; the counter is decremented so the
+           requisition low-stock logic stays truthful. Never blocks - the
+           clinical record must be savable even when the count is off. */
+        $stockWarnings = [];
+        try {
+            $reqPdo = hiv_pdo();
+            $arvNames = ArvRequisitionController::arvDrugs();
+            $inArv = implode(',', array_fill(0, count($arvNames), '?'));
+            $prodSt = $reqPdo->prepare("SELECT prod_id, description, qtty, urg_qty FROM products WHERE description IN ($inArv)");
+            $prodSt->execute($arvNames);
+            $productsByDrug = [];
+            foreach ($prodSt->fetchAll(PDO::FETCH_ASSOC) as $pr) {
+                $productsByDrug[$pr['description']] = $pr;
+            }
+            $decSt = $reqPdo->prepare('UPDATE products SET qtty = GREATEST(0, qtty - ?), date = CURDATE() WHERE prod_id = ?');
+            foreach ($medications as $med) {
+                if (!isset($productsByDrug[$med])) continue;
+                $pr = $productsByDrug[$med];
+                $onHand = (int) $pr['qtty'];
+                $threshold = (int) ($pr['urg_qty'] > 0 ? $pr['urg_qty'] : 0);
+                if ($onHand <= 0) {
+                    $stockWarnings[] = ['drug' => $med, 'level' => 'out', 'message' => $med . ' is OUT OF STOCK at the ARV counter (0 on hand) - send a requisition to the store'];
+                } elseif ($onHand < $quantity) {
+                    $stockWarnings[] = ['drug' => $med, 'level' => 'out', 'message' => $med . ': only ' . $onHand . ' on hand but ' . $quantity . ' dispensed - the counter is now empty, send a requisition'];
+                } elseif ($threshold > 0 && ($onHand - $quantity) <= $threshold) {
+                    $stockWarnings[] = ['drug' => $med, 'level' => 'risk', 'message' => $med . ': ' . ($onHand - $quantity) . ' will remain after this dispensing - below the reorder level of ' . $threshold . ', prepare a requisition'];
+                }
+                $decSt->execute([(int) $quantity, (int) $pr['prod_id']]);
+            }
+        } catch (Throwable $e) {
+            error_log('DrugRefillController stock decrement failed: ' . $e->getMessage());
+        }
+
         $store['drugRefills'][] = $refill;
         $store['clients'][$index] = array_merge($store['clients'][$index], [
             'lastRefillDate' => $dispensedDate,
@@ -343,7 +432,7 @@ class DrugRefillController
         ];
 
         HivDatabase::write($store);
-        HivDatabase::json(['ok' => true, 'message' => 'Drug refill saved.', 'refill' => $refill]);
+        HivDatabase::json(['ok' => true, 'message' => 'Drug refill saved.', 'refill' => $refill, 'stockWarnings' => $stockWarnings]);
     }
 
     public function receiveStock()

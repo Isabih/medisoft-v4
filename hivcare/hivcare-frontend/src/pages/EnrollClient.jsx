@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axiosClient, { apiRoute } from '../api/axiosClient.js';
 import { ART_REGIMEN_OPTIONS, WHO_STAGE_OPTIONS } from '../workflows/medisoftWorkflows.js';
 import ClientSearchInput from '../components/ClientSearchInput.jsx';
+import ArtLabPanel from '../components/ArtLabPanel.jsx';
 import { Save, ClipboardList, RefreshCcw, Activity } from 'lucide-react';
 
 function hexToRgba(hex, alpha = 0.08) {
@@ -43,9 +44,21 @@ export default function EnrollClient({ clients = [], onSaved }) {
   const [weight, setWeight] = useState('');
   const [age, setAge] = useState('');
   const [sex, setSex] = useState('Male');
+  const [regimen, setRegimen] = useState('TDF/3TC/DTG');
   const [saving, setSaving] = useState(false);
 
   const selectedClient = clients.find(c => c.id === clientId);
+
+  // TDF (Tenofovir) is contraindicated below 30 kg - lock TDF-containing regimens.
+  const weightNum = parseFloat(weight);
+  const tdfLocked = Number.isFinite(weightNum) && weightNum > 0 && weightNum < 30;
+  const regimenOptions = tdfLocked
+    ? ART_REGIMEN_OPTIONS.filter(o => !/\b(tdf|tenofovir)\b/i.test(o))
+    : ART_REGIMEN_OPTIONS;
+
+  useEffect(() => {
+    if (tdfLocked && /\b(tdf|tenofovir)\b/i.test(regimen)) setRegimen('');
+  }, [tdfLocked, regimen]);
 
   // Auto-populate demographic data when client changes
   useEffect(() => {
@@ -115,6 +128,7 @@ export default function EnrollClient({ clients = [], onSaved }) {
     setWeight('');
     setAge('');
     setSex('Male');
+    setRegimen('TDF/3TC/DTG');
   }
 
   async function submit(event) {
@@ -128,7 +142,13 @@ export default function EnrollClient({ clients = [], onSaved }) {
       const formElement = event.currentTarget;
       const formData = new FormData(formElement);
       const payload = Object.fromEntries(formData.entries());
-      
+
+      // TDF (Tenofovir) is contraindicated below 30 kg - hard stop before saving.
+      if (tdfLocked && /\b(tdf|tenofovir)\b/i.test(String(payload.regimen || ''))) {
+        alert('TDF/Tenofovir-containing regimens are not allowed when the client weighs less than 30 kg. / Les schémas contenant du TDF sont interdits si le poids est < 30 kg.');
+        return;
+      }
+
       // Enrich payload with calculated renal metrics
       payload.serumCreatinine = creatinine;
       payload.creatinineUnit = creatinineUnit;
@@ -137,6 +157,7 @@ export default function EnrollClient({ clients = [], onSaved }) {
       payload.weight = weight;
       payload.age = age;
       payload.sex = sex;
+      payload.regimen = regimen;
 
       await axiosClient.post('', payload, apiRoute('enrollments'));
       onSaved?.();
@@ -152,98 +173,6 @@ export default function EnrollClient({ clients = [], onSaved }) {
   return (
     <div style={{ padding: '2px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
       
-      {/* Dynamic explanatory banner for ART Initiation */}
-      <div style={{
-        background: `linear-gradient(135deg, ${hexToRgba('#0284c7', 0.08)}, ${hexToRgba('#0284c7', 0.03)})`,
-        border: '1.5px solid rgba(2, 132, 199, 0.35)',
-        borderLeft: '6px solid #0284c7',
-        borderRadius: '12px',
-        padding: '18px 24px',
-        marginBottom: '4px',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.02)',
-        fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
-      }}>
-        <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
-          <div style={{
-            background: 'rgba(2, 132, 199, 0.15)',
-            color: '#0284c7',
-            width: '38px',
-            height: '38px',
-            borderRadius: '8px',
-            display: 'grid',
-            placeItems: 'center',
-            flexShrink: 0
-          }}>
-            <ClipboardList size={20} />
-          </div>
-          
-          <div style={{ flex: 1 }}>
-            <h4 style={{
-              margin: 0,
-              fontSize: '13.5px',
-              fontWeight: '900',
-              color: '#0284c7',
-              textTransform: 'uppercase',
-              letterSpacing: '0.75px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}>
-              ART Initiation Tracking — Guide Clinique / Clinical Guide
-            </h4>
-            
-            <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <p style={{ margin: 0, fontSize: '12.5px', color: '#1e293b', fontWeight: '600', lineHeight: '1.45' }}>
-                🇫🇷 Suivi d&apos;initiation du traitement antirétroviral (TAR) et calcul de la clairance de la créatinine (Formule Cockcroft-Gault) pour surveiller la fonction rénale et adapter la posologie du Ténofovir (TDF).
-              </p>
-              <p style={{ margin: 0, fontSize: '12.5px', color: '#6B7280', fontWeight: '500', lineHeight: '1.45', fontStyle: 'italic' }}>
-                🇬🇧 Track baseline Antiretroviral Therapy (ART) initiation parameters and calculate Creatinine Clearance (CrCl) via the Cockcroft-Gault formula to evaluate renal function and guide Tenofovir (TDF) safety monitoring.
-              </p>
-            </div>
-
-            <div style={{
-              marginTop: '14px',
-              borderTop: '1px dashed rgba(2, 132, 199, 0.2)',
-              paddingTop: '10px'
-            }}>
-              <span style={{
-                fontSize: '11px',
-                fontWeight: '800',
-                color: '#64748b',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
-                display: 'block',
-                marginBottom: '6px'
-              }}>
-                Abreviations et Definitions / Abbreviations and Definitions
-              </span>
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                gap: '8px 16px'
-              }}>
-                <div style={{ display: 'flex', gap: '8px', fontSize: '11.5px', color: '#334155' }}>
-                  <strong style={{ color: '#0284c7', flexShrink: 0, minWidth: '70px' }}>ART / TAR:</strong>
-                  <span>Thérapie Antirétrovirale / Antiretroviral Therapy</span>
-                </div>
-                <div style={{ display: 'flex', gap: '8px', fontSize: '11.5px', color: '#334155' }}>
-                  <strong style={{ color: '#0284c7', flexShrink: 0, minWidth: '70px' }}>CrCl / ClCr:</strong>
-                  <span>Clairance de la Créatinine / Creatinine Clearance (Cockcroft-Gault)</span>
-                </div>
-                <div style={{ display: 'flex', gap: '8px', fontSize: '11.5px', color: '#334155' }}>
-                  <strong style={{ color: '#0284c7', flexShrink: 0, minWidth: '70px' }}>TDF:</strong>
-                  <span>Ténofovir Disoproxil Fumarate (Néphrotoxicité potentielle) / Tenofovir Disoproxil Fumarate</span>
-                </div>
-                <div style={{ display: 'flex', gap: '8px', fontSize: '11.5px', color: '#334155' }}>
-                  <strong style={{ color: '#0284c7', flexShrink: 0, minWidth: '70px' }}>DSDM:</strong>
-                  <span>Modèles de Prestation de Services Différenciés / Differentiated Service Delivery Models</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <form className="panel form-grid" onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
         
         {/* Section Header styled like Case-Based Surveillance */}
@@ -305,9 +234,14 @@ export default function EnrollClient({ clients = [], onSaved }) {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontWeight: '700', color: '#334155' }}>
                 Current ARV Regimen / Schéma ARV *
-                <select name="regimen" defaultValue="TDF/3TC/DTG">
-                  {ART_REGIMEN_OPTIONS.map((item) => <option key={item} value={item}>{item}</option>)}
+                <select name="regimen" value={regimen} onChange={e => setRegimen(e.target.value)}>
+                  {regimenOptions.map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
+                {tdfLocked && (
+                  <small style={{ color: '#b91c1c', fontWeight: 600 }}>
+                    TDF/Tenofovir not allowed when weight &lt; 30 kg / TDF interdit si poids &lt; 30 kg
+                  </small>
+                )}
               </label>
               
               <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontWeight: '700', color: '#334155' }}>
@@ -338,15 +272,19 @@ export default function EnrollClient({ clients = [], onSaved }) {
                 </select>
               </label>
               
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontWeight: '700', color: '#334155' }}>
-                Pregnancy status / Statut grossesse
-                <select name="pregnancyStatus" defaultValue="Not Applicable">
-                  <option value="Not Applicable">Non Applicable (Homme/Enfant) / N/A</option>
-                  <option value="No">Non enceinte / No</option>
-                  <option value="Pregnant">Enceinte / Pregnant (PMTCT)</option>
-                  <option value="Breastfeeding">Allaitement maternel / Breastfeeding</option>
-                </select>
-              </label>
+              {sex === 'Female' ? (
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontWeight: '700', color: '#334155' }}>
+                  Pregnancy status / Statut grossesse
+                  <select name="pregnancyStatus" defaultValue="Not Applicable">
+                    <option value="Not Applicable">Non Applicable (Homme/Enfant) / N/A</option>
+                    <option value="No">Non enceinte / No</option>
+                    <option value="Pregnant">Enceinte / Pregnant (PMTCT)</option>
+                    <option value="Breastfeeding">Allaitement maternel / Breastfeeding</option>
+                  </select>
+                </label>
+              ) : (
+                <input type="hidden" name="pregnancyStatus" value="Not Applicable" />
+              )}
             </div>
           </div>
           
@@ -517,6 +455,11 @@ export default function EnrollClient({ clients = [], onSaved }) {
 
           </div>
 
+        </div>
+
+        {/* Baseline lab request - same shared-queue logic as the PrEP eligibility lab panel */}
+        <div style={{ marginTop: '20px' }}>
+          <ArtLabPanel client={selectedClient} />
         </div>
 
       </form>

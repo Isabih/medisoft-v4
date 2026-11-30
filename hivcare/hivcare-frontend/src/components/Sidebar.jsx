@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider.jsx';
+import axiosClient, { apiRoute } from '../api/axiosClient.js';
 
 import {
   Activity,
@@ -26,6 +27,7 @@ const sections = [
     title: 'Client Flow',
     items: [
       ['dashboard', 'Dashboard', Activity],
+      ['worklist', 'Worklist', ClipboardList],
       ['clients', 'Client Directory', ListChecks],
       ['imported-clients', 'OpenMRS Imported', DownloadIcon],
       ['register', 'Client Registration', UserPlus],
@@ -35,7 +37,6 @@ const sections = [
   {
     title: 'HIV Services',
     items: [
-      ['hiv-testing', 'HIV Testing Services', FlaskConical],
       ['hiv-enrollment', 'HIV Enrollment', Users],
       ['enroll', 'ART Initiation', ClipboardList],
       ['hiv-followup', 'HIV Follow-up', ClipboardList],
@@ -47,16 +48,13 @@ const sections = [
   {
     title: 'Prevention',
     items: [
-      ['prep-management', 'PrEP Management', ShieldCheck],
-      ['pep-management', 'PEP Management', Pill],
-      ['discordant-couples', 'Discordant Couples', Users],
-      ['kpop-management', 'Key Population', Users],
       ['hiv-cbs', 'Case-Based Surveillance', Activity]
     ]
   },
   {
     title: 'Clinical Services',
     items: [
+      ['labs', 'Lab Requests & Results', FlaskConical],
       ['lab-management', 'Laboratory Management', ClipboardList],
       ['viral-load', 'Viral Load Monitoring', Activity],
       // ARV Pharmacy moved to its own section
@@ -85,12 +83,6 @@ const sections = [
 
 export default function Sidebar({ activePage, onNavigate, userRole, onLogout, isMobileMenuOpen, clients = [] }) {
   const { t } = useI18n();
-  const isAdminUser = userRole && (
-    userRole.toLowerCase() === 'admin' ||
-    userRole.toLowerCase() === 'system admin' ||
-    userRole.toLowerCase() === 'systemadmin' ||
-    userRole.toLowerCase() === 'titulaire'
-  );
 
   /* ── Count imported clients (source field set by OpenMRS importer) ─── */
   const importedCount = clients.filter(c => {
@@ -103,6 +95,21 @@ export default function Sidebar({ activePage, onNavigate, userRole, onLogout, is
     const s = (c.status || '').toLowerCase();
     return s !== 'exited' && s !== 'dead' && s !== 'lost';
   }).length;
+
+  /* ── Released lab results badge - polls the lab queue ────────────── */
+  const [releasedLabs, setReleasedLabs] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    async function poll() {
+      try {
+        const d = await axiosClient.get('', apiRoute('labs'));
+        if (alive) setReleasedLabs((d.records || []).filter((l) => l.status === 'Released').length);
+      } catch { /* offline - keep last count */ }
+    }
+    poll();
+    const iv = setInterval(poll, 45000);
+    return () => { alive = false; clearInterval(iv); };
+  }, []);
 
   return (
     <aside className={`sidebar ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
@@ -118,7 +125,6 @@ export default function Sidebar({ activePage, onNavigate, userRole, onLogout, is
           <div className="nav-section" key={section.title}>
             <span>{t(section.title)}</span>
             {section.items.map(([key, label, Icon]) => {
-              if (key === 'system-admin' && !isAdminUser) return null;
 
               /* Badge counts shown next to specific nav items */
               let badge = null;
@@ -137,6 +143,24 @@ export default function Sidebar({ activePage, onNavigate, userRole, onLogout, is
                     lineHeight: '16px',
                   }}>
                     {activeCount > 9999 ? '9999+' : activeCount}
+                  </span>
+                );
+              }
+              if (key === 'labs' && releasedLabs > 0) {
+                badge = (
+                  <span style={{
+                    marginLeft: 'auto',
+                    background: '#047857',
+                    color: '#fff',
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    borderRadius: '9999px',
+                    padding: '1px 7px',
+                    minWidth: '20px',
+                    textAlign: 'center',
+                    lineHeight: '16px',
+                  }}>
+                    {releasedLabs > 99 ? '99+' : releasedLabs}
                   </span>
                 );
               }

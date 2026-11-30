@@ -44,19 +44,6 @@ class ConsultationController
         ];
 
         HivDatabase::write($store);
-        /* 16 Nov 2026: weight / height / BMI also go to Medisoft's vital_sign (see followup_save.php) */
-        try {
-            $mp = (int) ($store['clients'][$index]['medisoftPatientId'] ?? 0);
-            $lib = __DIR__ . '/../../../app/models/VitalSignMirror.php';
-            if ($mp > 0 && is_file($lib)) {
-                require_once $lib;
-                $num = static function ($k) use ($consultation) { $v = str_replace(',', '.', trim((string) ($consultation[$k] ?? ''))); return is_numeric($v) ? (float) $v : null; };
-                $uid = (session_status() === PHP_SESSION_ACTIVE) ? (int) ($_SESSION['user_id'] ?? 0) : 0;
-                VitalSignMirror::insert(hiv_pdo(), $mp, $date, 6, $uid ?: null, [3 => $num('weight'), 2 => $num('height'), 1 => $num('bmi')]);
-            }
-        } catch (Throwable $e) {
-            error_log('[ConsultationController] vital_sign copy failed: ' . $e->getMessage());
-        }
         HivDatabase::json(['ok' => true, 'message' => 'Consultation saved.', 'consultation' => $consultation]);
     }
 }

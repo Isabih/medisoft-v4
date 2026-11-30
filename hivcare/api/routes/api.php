@@ -10,8 +10,10 @@ require_once __DIR__ . '/../controllers/ClientController.php';
 require_once __DIR__ . '/../controllers/EnrollmentController.php';
 require_once __DIR__ . '/../controllers/ConsultationController.php';
 require_once __DIR__ . '/../controllers/LabController.php';
+require_once __DIR__ . '/../controllers/SharedLabController.php';
 require_once __DIR__ . '/../controllers/ViralLoadController.php';
 require_once __DIR__ . '/../controllers/DrugRefillController.php';
+require_once __DIR__ . '/../controllers/ArvRequisitionController.php';
 require_once __DIR__ . '/../controllers/AppointmentController.php';
 require_once __DIR__ . '/../controllers/ExitController.php';
 require_once __DIR__ . '/../controllers/DashboardController.php';
@@ -134,6 +136,12 @@ function hiv_route()
     if ($method === 'POST' && $route === 'lab-inventory') return (new LabController())->storeInventory();
     if ($method === 'GET' && $route === 'lab-equipment') return (new LabController())->getEquipment();
     if ($method === 'POST' && $route === 'lab-equipment') return (new LabController())->storeEquipment();
+    // Shared Medisoft laboratory queue - same logic as the PrEP module lab routes
+    if ($method === 'GET' && $route === 'lab-acts') return (new SharedLabController())->acts();
+    if ($method === 'GET' && $route === 'lab-orders') return (new SharedLabController())->orders();
+    if ($method === 'GET' && $route === 'lab-latest') return (new SharedLabController())->latest();
+    if ($method === 'POST' && $route === 'lab-orders') return (new SharedLabController())->order();
+    if ($method === 'POST' && $route === 'lab-result') return (new SharedLabController())->result();
     if ($method === 'GET' && $route === 'viral-loads') return (new ViralLoadController())->index();
     if ($method === 'POST' && $route === 'viral-loads') return (new ViralLoadController())->store();
     if ($method === 'GET' && $route === 'viral-load-settings') return (new ViralLoadController())->settings();
@@ -142,6 +150,7 @@ function hiv_route()
     if ($method === 'POST' && $route === 'drug-refills') return (new DrugRefillController())->store();
     if ($method === 'POST' && $route === 'arv-stock-receipts') return (new DrugRefillController())->receiveStock();
     if ($method === 'POST' && $route === 'arv-refill-actions') return (new DrugRefillController())->saveRefillAction();
+    if ($route === 'arv-requisitions') return (new ArvRequisitionController())->handle();
     if ($method === 'GET' && $route === 'appointments') return (new AppointmentController())->index();
     if ($method === 'POST' && $route === 'appointments') return (new AppointmentController())->store();
     if ($method === 'GET' && $route === 'exits') {

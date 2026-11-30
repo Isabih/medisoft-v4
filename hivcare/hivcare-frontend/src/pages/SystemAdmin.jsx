@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Clock, Database, FileText, FlaskConical, Globe, LogOut, Pill, RefreshCcw, Save, Shield, Users } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CalendarDays, Clock, Database, FileText, FlaskConical, Globe, LogOut, Pill, RefreshCcw, Shield, Users } from 'lucide-react';
 import axiosClient, { apiRoute } from '../api/axiosClient.js';
-import { mergeSystemSettings } from '../data/hivSystemDefaults.js';
+import { mergeSystemSettings, mergeSystemSettingsSnapshot } from '../data/hivSystemDefaults.js';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 const STORAGE_KEY = 'medisoft.hiv.systemSettings';
@@ -56,8 +56,16 @@ export default function SystemAdmin() {
   const [audits, setAudits] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveState, setSaveState] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  const lastPersistedRef = useRef(JSON.stringify(settings));
+  const autoSaveTimer = useRef(null);
+  const saveBusyRef = useRef(false);
   const [activeProtocolId, setActiveProtocolId] = useState(settings.protocols[0]?.id || '');
   const [formularySearch, setFormularySearch] = useState('');
   const [labSearch, setLabSearch] = useState('');
@@ -155,9 +163,10 @@ export default function SystemAdmin() {
     setError('');
     try {
       const data = await axiosClient.get('', apiRoute('system-settings'));
-      const merged = mergeSystemSettings(data.settings || {});
+      const merged = mergeSystemSettingsSnapshot(data.settings || {});
       setSettings(merged);
       setDraft(merged);
+      lastPersistedRef.current = JSON.stringify(merged);
       setActiveProtocolId(merged.protocols[0]?.id || '');
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       setIpAddress(data.remoteIp || '127.0.0.1');
@@ -346,41 +355,88 @@ export default function SystemAdmin() {
     setNewDsdm('');
   }
 
-  async function saveSettings() {
-    setSaving(true);
-    setMessage('');
-    setError('');
+  async function persistDraft({ manual = false } = {}) {
+    if (saveBusyRef.current) {
+      // Re-run after the in-flight save so the latest draft is persisted.
+      setTimeout(() => persistDraft(), 300);
+      return;
+    }
+    const current = draftRef.current;
+    const snapshot = JSON.stringify(current);
+    if (snapshot === lastPersistedRef.current) {
+      setSaveState('');
+      return;
+    }
     const payload = isAdmin
-      ? draft
+      ? current
       : {
-          ...draft,
-          languages: { ...draft.languages, uiLanguage: settings.languages.uiLanguage }
+          ...current,
+          languages: { ...current.languages, uiLanguage: settingsRef.current.languages.uiLanguage }
         };
+    saveBusyRef.current = true;
+    setSaving(true);
+    setSaveState('saving');
+    if (!manual) { setMessage(''); setError(''); }
     try {
       const data = await axiosClient.post('', { settings: payload }, apiRoute('system-settings'));
-      const merged = mergeSystemSettings(data.settings || payload);
+      // Prefer the API response; if the server did not echo dsdmModels,
+      // keep the list the admin just submitted rather than resetting to defaults.
+      const responseSettings = { ...(data.settings || {}) };
+      if (responseSettings.dsdmModels == null && payload.dsdmModels != null) {
+        responseSettings.dsdmModels = payload.dsdmModels;
+      }
+      const merged = mergeSystemSettingsSnapshot(responseSettings);
       setSettings(merged);
-      setDraft(merged);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-      await reloadLanguageFromSettings();
-      setMessage(data.message || 'System administration settings saved.');
+      lastPersistedRef.current = snapshot;
+      if (payload.languages?.uiLanguage !== settingsRef.current.languages.uiLanguage) {
+        await reloadLanguageFromSettings();
+      }
+      setSaveState('saved');
+      if (manual) setMessage(data.message || 'System administration settings saved.');
     } catch (err) {
       try {
+        // Keep a local copy so work is not lost, but flag the failed
+        // server save so the next edit retries the POST.
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         setSettings(payload);
-        setDraft(payload);
-        await reloadLanguageFromSettings();
-        setMessage('Settings saved locally (server unavailable).');
+        setSaveState('error');
+        if (manual) setMessage('Settings saved locally (server unavailable).');
       } catch {
-        setError(err.message || 'Failed to save settings.');
+        setSaveState('error');
+        if (manual) setError(err.message || 'Failed to save settings.');
       }
     } finally {
+      saveBusyRef.current = false;
       setSaving(false);
+      if (JSON.stringify(draftRef.current) !== lastPersistedRef.current) {
+        setTimeout(() => persistDraft(), 300);
+      }
     }
   }
 
+  // Debounced autosave: any draft change persists ~1.5s after the last edit.
+  useEffect(() => {
+    if (JSON.stringify(draft) === lastPersistedRef.current) return;
+    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    setSaveState('pending');
+    autoSaveTimer.current = setTimeout(() => persistDraft(), 1500);
+    return () => clearTimeout(autoSaveTimer.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft]);
+
+  // Fade the "Auto-saved" pill shortly after a successful save.
+  useEffect(() => {
+    if (saveState !== 'saved') return undefined;
+    const t = setTimeout(() => setSaveState(''), 3000);
+    return () => clearTimeout(t);
+  }, [saveState]);
+
   function discardChanges() {
-    setDraft(settings);
+    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    setDraft(settingsRef.current);
+    lastPersistedRef.current = JSON.stringify(settingsRef.current);
+    setSaveState('');
     setMessage('Unsaved changes discarded.');
   }
 
@@ -1395,9 +1451,16 @@ export default function SystemAdmin() {
           <p>Working schedule, holidays, ARV formulary, lab catalog, MoH/RBC protocols, and languages.</p>
         </div>
         <div className="system-admin-actions">
+          {saveState === 'pending' && <span className="autosave-status" style={{ color: '#92400e', fontWeight: 600 }}>Unsaved changes…</span>}
+          {saveState === 'saving' && <span className="autosave-status" style={{ color: '#1d4ed8', fontWeight: 600 }}>Auto-saving…</span>}
+          {saveState === 'saved' && <span className="autosave-status" style={{ color: '#15803d', fontWeight: 600 }}>Auto-saved</span>}
+          {saveState === 'error' && (
+            <button type="button" className="secondary-btn" onClick={() => persistDraft({ manual: true })} style={{ color: '#b91c1c', borderColor: '#fca5a5' }}>
+              Auto-save failed — retry
+            </button>
+          )}
           <button type="button" className="secondary-btn" onClick={discardChanges}>Discard changes</button>
           <button type="button" className="secondary-btn" onClick={loadSettings}><RefreshCcw size={16} />{loading ? 'Loading...' : 'Reload'}</button>
-          <button type="button" onClick={saveSettings} disabled={saving}><Save size={16} />{saving ? 'Saving...' : 'Save changes'}</button>
           <button type="button" className="secondary-btn" onClick={() => window.location.href = './logout.php'} style={{ color: '#ef4444', borderColor: '#fca5a5' }}>
             <LogOut size={16} />
             Logout

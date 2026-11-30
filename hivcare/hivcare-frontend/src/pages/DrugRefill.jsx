@@ -11,6 +11,7 @@ import {
   Printer,
   RefreshCcw,
   Save,
+  Send,
   Settings,
   TrendingDown,
   TrendingUp,
@@ -31,6 +32,7 @@ import {
 import { Histogram, HorizontalBars, MetricGauge, PieChart } from '../components/SmartCharts.jsx';
 import WaitingQueuePanel from '../components/WaitingQueuePanel.jsx';
 import ArvStoreCard from '../components/ArvStoreCard.jsx';
+import ArvRequisitionsPanel from '../components/ArvRequisitionsPanel.jsx';
 import SmartDailyDispensing from '../components/SmartDailyDispensing.jsx';
 
 const unitOptions = ['tablets', 'packs', 'bottles', 'ml', 'units'];
@@ -40,6 +42,7 @@ const PHARMACY_VIEWS = [
   ['dashboard', 'ARV Dashboard', PackageCheck],
   ['stock', 'Stock Dashboard', BarChart3],
   ['receive', 'Receive Stock', PackagePlus],
+  ['request', 'ARVs Request', Send],
   ['dispense', 'Dispense ARVs', Pill],
   ['history', 'Drug History', ClipboardList],
   ['report', 'Dispensing Report', FileBarChart],
@@ -52,6 +55,7 @@ const VIEW_COLORS = {
   dashboard: '#0f172a',
   stock: '#0f766e',
   receive: '#2563eb',
+  request: '#0891b2',
   dispense: '#2C7BE5',
   history: '#6366f1',
   report: '#28A745',
@@ -223,6 +227,7 @@ export default function DrugRefill({ clients = [], onSaved, waitingQueue = [] })
   const [storeCardOpen, setStoreCardOpen] = useState(false);
   const [selectedClientId, setSelectedClientId] = useState('');
   const [message, setMessage] = useState('');
+  const [stockWarnings, setStockWarnings] = useState([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [settings, setSettings] = useState(() => {
@@ -234,7 +239,7 @@ export default function DrugRefill({ clients = [], onSaved, waitingQueue = [] })
   });
   const [settingsForm, setSettingsForm] = useState(settings);
   const [dispenseForm, setDispenseForm] = useState(() => ({
-    clientId: clients[0]?.id || '',
+    clientId: '',
     medications: 'TDF/3TC/DTG',
     quantity: '',
     unit: settings.defaultUnit,
@@ -273,14 +278,7 @@ export default function DrugRefill({ clients = [], onSaved, waitingQueue = [] })
     if (!selectedDrug && stockRows[0]?.drug) setSelectedDrug(stockRows[0].drug);
   }, [selectedDrug, stockRows]);
 
-  useEffect(() => {
-    if (!selectedClientId && clients[0]?.id) setSelectedClientId(clients[0].id);
-    if (!dispenseForm.clientId && clients[0]?.id) {
-      setDispenseForm((current) => ({ ...current, clientId: clients[0].id }));
-    }
-  }, [clients, dispenseForm.clientId, selectedClientId]);
-
-  const selectedClient = clients.find((client) => client.id === selectedClientId || client.id === dispenseForm.clientId) || clients[0] || null;
+  const selectedClient = clients.find((client) => client.id === selectedClientId || client.id === dispenseForm.clientId) || null;
   const selectedStock = stockRows.find((row) => row.drug === selectedDrug) || stockRows[0] || null;
   const expiringCount = alertRows.filter((row) => row.type === 'Expiring' || row.type === 'Expired').length;
   const clientsServed = new Set(historyRows.map((row) => row.clientId).filter(Boolean)).size;
@@ -293,6 +291,7 @@ export default function DrugRefill({ clients = [], onSaved, waitingQueue = [] })
   }, {}), [stockRows]);
 
   function updateDispenseForm(key, value) {
+    if (key === 'medications' || key === 'quantity') setStockWarnings([]);
     setMessage('');
     setError('');
     setDispenseForm((current) => {
@@ -321,6 +320,7 @@ export default function DrugRefill({ clients = [], onSaved, waitingQueue = [] })
     try {
       const response = await axiosClient.post('', dispenseForm, apiRoute('drug-refills'));
       setMessage(response.message || 'ARV dispensing saved.');
+      setStockWarnings(Array.isArray(response.stockWarnings) ? response.stockWarnings : []);
       setDispenseForm((current) => ({
         ...current,
         quantity: '',
@@ -477,7 +477,7 @@ export default function DrugRefill({ clients = [], onSaved, waitingQueue = [] })
             <h2>{title}</h2>
             <span>{loading ? 'Loading stock...' : `${rows.length} ARV drugs`}</span>
           </div>
-          <button type="button" className="secondary-btn" onClick={exportStock}><Download size={16} />Export CSV</button>
+          <button type="button" className="secondary-btn" onClick={exportStock}><Download size={16} />Export Excel</button>
         </div>
         <div className="table-scroll">
           <table className="vl-table pharmacy-table">
@@ -537,6 +537,50 @@ export default function DrugRefill({ clients = [], onSaved, waitingQueue = [] })
           </div>
           <button type="submit" disabled={saving}><Save size={16} />{saving ? 'Saving...' : 'Save dispensing'}</button>
         </div>
+        {(() => {
+          const stockRow = stockRows.find((row) => row.drug === dispenseForm.medications);
+          if (!stockRow || stockRow.counterStock === undefined || stockRow.counterStock === null) return null;
+          const onHand = Number(stockRow.counterStock);
+          const threshold = Number(stockRow.minimumStock || 0);
+          const requested = Number(dispenseForm.quantity || 0);
+          const remaining = onHand - (requested > 0 ? requested : 0);
+          let tone = null;
+          let text = '';
+          if (onHand <= 0) {
+            tone = 'out';
+            text = `STOCK OUT - no ${stockRow.drug} on the ARV counter (0 on hand). Send a requisition to the store before dispensing.`;
+          } else if (requested > 0 && requested > onHand) {
+            tone = 'out';
+            text = `Only ${onHand} ${stockRow.unit || 'units'} of ${stockRow.drug} on hand - less than the ${requested} requested. Dispensing will empty the counter.`;
+          } else if (threshold > 0 && remaining <= threshold) {
+            tone = 'risk';
+            text = `Risk of stock out - ${remaining} ${stockRow.unit || 'units'} of ${stockRow.drug} will remain (reorder level ${threshold}). Prepare a requisition.`;
+          }
+          const inStockNote = !tone ? (
+            <div className="span-2" style={{ padding: '6px 10px', borderRadius: 6, background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', fontSize: 13 }}>
+              {onHand} {stockRow.unit || 'units'} of {stockRow.drug} on hand at the ARV counter.
+            </div>
+          ) : null;
+          return inStockNote || (
+            <div className="span-2" style={{
+              padding: '8px 10px', borderRadius: 6, fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8,
+              background: tone === 'out' ? '#fef2f2' : '#fffbeb',
+              border: tone === 'out' ? '1px solid #fecaca' : '1px solid #fde68a',
+              color: tone === 'out' ? '#991b1b' : '#92400e'
+            }}>
+              <AlertTriangle size={15} />{text}
+            </div>
+          );
+        })()}
+        {stockWarnings.length > 0 && (
+          <div className="span-2" style={{ padding: '8px 10px', borderRadius: 6, background: '#fef2f2', border: '1px solid #fecaca' }}>
+            {stockWarnings.map((w, i) => (
+              <div key={i} style={{ color: w.level === 'out' ? '#991b1b' : '#92400e', fontSize: 13, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <AlertTriangle size={14} />{w.message}
+              </div>
+            ))}
+          </div>
+        )}
         <Field label="Client"><select required value={dispenseForm.clientId} onChange={(event) => updateDispenseForm('clientId', event.target.value)}><option value="">Select client</option>{clients.map((client) => <option key={client.id} value={client.id}>{client.fullName} - {client.patientId || client.code || client.id}</option>)}</select></Field>
         <Field label="ARV Drug / Regimen"><select required value={dispenseForm.medications} onChange={(event) => updateDispenseForm('medications', event.target.value)}>{drugOptions.map((item) => <option key={item} value={item}>{item}</option>)}</select></Field>
         <Field label="Quantity"><input required type="number" min="1" value={dispenseForm.quantity} onChange={(event) => updateDispenseForm('quantity', event.target.value)} /></Field>
@@ -585,7 +629,7 @@ export default function DrugRefill({ clients = [], onSaved, waitingQueue = [] })
             <h2>{title}</h2>
             <span>{rows.length} records</span>
           </div>
-          <button type="button" className="secondary-btn" onClick={exportDispensing}><Download size={16} />Export CSV</button>
+          <button type="button" className="secondary-btn" onClick={exportDispensing}><Download size={16} />Export Excel</button>
         </div>
         <div className="table-scroll">
           <table className="vl-table pharmacy-table">
@@ -792,6 +836,7 @@ export default function DrugRefill({ clients = [], onSaved, waitingQueue = [] })
     }
     if (activeView === 'stock') return <><PharmacyCharts /><StockTable /></>;
     if (activeView === 'receive') return <><ReceiveStockForm /><ReceiptsTable /></>;
+    if (activeView === 'request') return <ArvRequisitionsPanel />;
     if (activeView === 'dispense') return <><DispenseForm /><HistoryTable title="Recent ARV Dispensing" /></>;
     if (activeView === 'history') return <HistoryTable rows={combinedRows} title="Combined Stock Receipt and Dispensing History" />;
     if (activeView === 'report') return <DispensingReport />;

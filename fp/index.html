@@ -1638,6 +1638,15 @@ Clients with a consultation started and not finished are under "Unfinished" inst
      report cannot be filled at product level without it. Hidden = not required
      (isConsultFieldRelevant skips hidden fields). -->
 <div class="field field-md hidden" id="method-product-wrap"><label class="req" title="Required for the HMIS product-level rows">Product</label><select data-placeholder="- Select product -" id="method-product"></select></div>
+<!-- Client category: the monthly report counts new acceptors (first time in the
+     programme) and new users (first time on this method) from this answer rather
+     than re-deriving them from history. Required once a method is chosen. -->
+<div class="field field-md hidden" id="user-category-wrap"><label class="req" title="Required for the FP monthly report">Client category</label>
+<div class="radio-row" id="user-category" style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px;">
+<label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:13px;"><input type="radio" name="user_category" value="new_user"/> New User</label>
+<label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:13px;"><input type="radio" name="user_category" value="new_accepter"/> New Accepter</label>
+<label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:13px;"><input type="radio" name="user_category" value="active_user"/> Active User</label>
+</div></div>
 <div class="field field-md"><label>Method initiation date</label><input id="method-init-date" type="date" value="2026-05-17"/></div>
 <div class="field field-md"><label>First appointment date</label><input id="first-appt-date" type="date" value="2026-08-17"/></div>
 <div class="field field-wide"><label>The period the method will last</label><input id="method-period" placeholder="3 months / 5 years / 12 years..." type="text"/></div>
@@ -2146,7 +2155,7 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 </div>
 </div>
 <script src="assets/js/data.js?v=20260906g"></script>
-<script src="assets/js/api.js?v=20261106a"></script>
+<script src="assets/js/api.js?v=20261126a"></script>
 <script src="assets/js/integration.js?v=20260907i"></script>
 <script src="assets/js/helpers.js?v=20260907h"></script>
 <script src="assets/js/navigation.js?v=20261106a"></script>
@@ -2164,7 +2173,7 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <script src="assets/js/eligibility.js?v=20261103b"></script>
 <script src="assets/js/vitals-trends.js?v=20260915b"></script>
 <script src="assets/js/prescription.js?v=20260914b"></script>
-<script src="assets/js/consultation.js?v=20261116a"></script>
+<script src="assets/js/consultation.js?v=20261126a"></script>
 <script src="assets/js/billing.js?v=20260914f"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/diagnoses.js?v=20260906q"></script>
