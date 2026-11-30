@@ -1,0 +1,6 @@
+{
+  "$comment": "Optional: mark a form as complete after a successful send. POST /api/completeDataSetRegistrations. Not exercised in the dry runs - test on one facility first.",
+  "completeDataSetRegistrations": [
+    { "dataSet": "Qx2g5JtPbJP", "period": "202610", "organisationUnit": "XaZQokuZaTR", "completed": true }
+  ]
+}

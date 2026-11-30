@@ -1,0 +1,24 @@
+{
+  "$comment": "What the Medisoft report generator should hand to the Send step: one value per mapping key. Omit a key when Medisoft did not compute it (never default to 0). Values from the November 2026 Medisoft sample report.",
+  "facility": { "medisoftFacilityId": 1, "hmisOrgUnit": "XaZQokuZaTR" },
+  "period": "202610",
+  "values": {
+    "opd.new_cases.lt_5_years_male": 3,
+    "opd.new_cases.lt_5_years_female": 3,
+    "opd.new_cases.ge_5_years_male": 607,
+    "opd.new_cases.ge_5_years_female": 1287,
+    "opd.old_cases.lt_5_years_male": 3,
+    "opd.old_cases.lt_5_years_female": 1,
+    "opd.old_cases.ge_5_years_male": 27,
+    "opd.old_cases.ge_5_years_female": 224,
+    "opd.referred_to_other_levels": 1281,
+    "opd.new_cases_from_the_catchment_area_zone": 1298,
+    "opd.new_cases_hors_zone": 811,
+    "malaria.opd_all_fever_cases_received.lt_5_years": 195,
+    "malaria.opd_all_fever_cases_received.ge_5_years": 147,
+    "malaria.opd_malaria_cases_received_in_opd.lt_5_years_male": 0,
+    "malaria.opd_malaria_cases_received_in_opd.lt_5_years_female": 1,
+    "malaria.opd_malaria_cases_received_in_opd.ge_5_years_male": 3,
+    "malaria.opd_malaria_cases_received_in_opd.ge_5_years_female": 6
+  }
+}
