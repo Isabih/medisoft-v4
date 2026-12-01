@@ -1,12 +1,30 @@
 <?php
+/* laboratory/reporting/php/manage_other_exam.php - Report by exam (manage_other_report.php).
+   1 Dec 2026: same columns, same rows, same day headings - rebuilt for speed and correctness.
+   Before, every line ran 7 more queries, three of them reading whole tables (orders 367 000 rows,
+   evaluations_old 262 000, diag_client 141 000): about 17 seconds per line, so a month of one exam
+   (150+ lines) took more than 40 minutes. Now the whole report is 6 queries.
+   Fixes on the way:
+     - Diagnostic: names were read from the old "diagnostic" table, whose numbers do not match the
+       diagnoses saved today (diagnosis 16 "All fever cases received" printed as "Second trimester
+       pregnancy"); now from "diags", the list the consultation uses. Deleted diagnoses left out.
+     - Clinician: was the user of the last laboratory order the patient ever had (any day, any test);
+       now the order of this examination on that day (else the last lab order of that day).
+     - Telephone: printed an empty field (police); now the patient's telephone.
+     - Plaint: also the complaint chosen at triage (vital sign 9), where complaints are saved today.
+     - Age: years on the day of the test (was today, counted in 30-day months).
+     - Deleted lab results are left out. The exam and dates are passed as parameters, not pasted in SQL. */
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 error_reporting(E_ERROR | E_PARSE);
+
 function heading($link, $choice, $date1, $date2)
 {
-  $acts = mysqli_query($link, "SELECT act FROM acts WHERE act_id=$choice");
-  $header = mysqli_fetch_array($acts, MYSQLI_ASSOC);
-  echo '<font size=+2 class="mx-4">' . substr(strtoupper($header['act']), 0, 40) . '</font>(' . $date1 . ')&nbsp;To&nbsp;(' . $date2 . ')';
+  $choice = (int) $choice;
+  $acts = mysqli_query($link, "SELECT act FROM acts WHERE act_id = $choice");
+  $header = $acts ? mysqli_fetch_array($acts, MYSQLI_ASSOC) : null;
+  echo '<font size=+2 class="mx-4">' . htmlspecialchars(substr(strtoupper((string) ($header['act'] ?? '')), 0, 40)) . '</font>('
+     . htmlspecialchars($date1) . ')&nbsp;To&nbsp;(' . htmlspecialchars($date2) . ')';
 }
 
 function title()
@@ -33,26 +51,134 @@ function title()
 <?php
 }
 
+/** rows of a prepared query (all parameters as strings) */
+function oe_rows($link, string $sql, array $params): array
+{
+  $out = [];
+  $st = mysqli_prepare($link, $sql);
+  if (!$st) { error_log('[report by exam] ' . mysqli_error($link)); return $out; }
+  if ($params) mysqli_stmt_bind_param($st, str_repeat('s', count($params)), ...$params);
+  if (!mysqli_stmt_execute($st)) { error_log('[report by exam] ' . mysqli_stmt_error($st)); return $out; }
+  $res = mysqli_stmt_get_result($st);
+  while ($res && ($r = mysqli_fetch_assoc($res))) $out[] = $r;
+  mysqli_stmt_close($st);
+  return $out;
+}
+
 function exrep4($link, $choice, $date1, $date2)
 {
-  $i = 0;
+  $h = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+  $choice = (string) (int) $choice;
 
-  $exrep = mysqli_query($link, "SELECT DISTINCT date FROM lab_results WHERE exam_id=$choice AND date BETWEEN '$date1' AND '$date2' ORDER BY date ASC");
-  while ($rowdate = mysqli_fetch_array($exrep, MYSQLI_ASSOC)) {
-    echo '<tr><td colspan="15" style="text-align:center;"><b><i><font size="+1">' . $dat = $rowdate['date'] . '</font></i></b></td></tr>';
-    $products = mysqli_query($link, "SELECT lr.exam_id,lr.client_id,lr.date,lr.time,beneficiary,sex,age,lab_tech,test_id,insurance,categorie,district,section,cellule,village,tel 
-    FROM lab_results lr
-    INNER JOIN patients p ON lr.client_id = p.patient_id
-    INNER JOIN insurance_patients ip ON p.insurance_id = ip.id
-    INNER JOIN insurances i ON ip.insu_id = i.id
-    INNER JOIN acts a ON lr.exam_id = a.act_id
-    WHERE p.patient_id=lr.client_id AND lr.exam_id=$choice AND lr.date ='$dat' ORDER BY lr.date ASC");
-    while ($row = mysqli_fetch_array($products, MYSQLI_ASSOC)) {
-      echo '<tr bgcolor="#FFF"> ';
-      client_identite($row, $i, $link);
-      exam_result($link, $row, $dat, $choice);
-      echo '</tr>';
+  /* 1. the results of this exam in the period, with the patient (same joins as before) */
+  $rows = oe_rows($link, "SELECT lr.exam_id, lr.client_id, lr.date, lr.time, lr.test_id, lr.lab_tech, lr.pos_neg_result, lr.comment,
+                                 p.beneficiary, p.sex, p.age, p.district, p.section, p.cellule, p.village, p.tel,
+                                 i.insurance, ip.categorie, ut.fullname AS lab_tech_name
+                            FROM lab_results lr
+                            INNER JOIN patients p ON lr.client_id = p.patient_id
+                            INNER JOIN insurance_patients ip ON p.insurance_id = ip.id
+                            INNER JOIN insurances i ON ip.insu_id = i.id
+                            LEFT JOIN users ut ON ut.id = lr.lab_tech
+                           WHERE lr.exam_id = ? AND lr.date BETWEEN ? AND ? AND (lr.deleted IS NULL OR lr.deleted = 0)
+                           ORDER BY lr.date ASC, lr.test_id ASC", [$choice, $date1, $date2]);
+  if (!$rows) return;
+
+  $clients = array_values(array_unique(array_map(function ($r) { return (string) $r['client_id']; }, $rows)));
+  $in = implode(',', array_fill(0, count($clients), '?'));
+
+  /* 2. the laboratory orders of these patients in the period: order time and clinician */
+  $orderTime = []; $clinThis = []; $clinDay = [];
+  foreach (array_chunk($clients, 500) as $chunk) {
+    $inC = implode(',', array_fill(0, count($chunk), '?'));
+    foreach (oe_rows($link, "SELECT o.order_id, o.client_id, o.date, o.item, o.time, uc.fullname
+                               FROM orders o LEFT JOIN users uc ON uc.id = o.user
+                              WHERE o.client_id IN ($inC) AND o.date BETWEEN ? AND ? AND o.type = 'laboratoire'
+                              ORDER BY o.order_id", array_merge($chunk, [$date1, $date2])) as $o) {
+      $k = $o['client_id'] . '|' . $o['date'];
+      if ((string) $o['item'] === $choice) {
+        $orderTime[$k][] = (string) $o['time'];
+        if ((string) $o['fullname'] !== '') $clinThis[$k] = $o['fullname'];
+      }
+      if ((string) $o['fullname'] !== '') $clinDay[$k] = $o['fullname'];
     }
+  }
+
+  /* 3. diagnoses of the day (the consultation list "diags") */
+  $diag = [];
+  foreach (array_chunk($clients, 500) as $chunk) {
+    $inC = implode(',', array_fill(0, count($chunk), '?'));
+    foreach (oe_rows($link, "SELECT DISTINCT dc.client_id, dc.date, d.english
+                               FROM diag_client dc JOIN diags d ON d.id = dc.diag_id
+                              WHERE dc.client_id IN ($inC) AND dc.date BETWEEN ? AND ? AND (dc.deleted IS NULL OR dc.deleted = 0)
+                              ORDER BY d.english DESC", array_merge($chunk, [$date1, $date2])) as $d)
+      $diag[$d['client_id'] . '|' . $d['date']][] = trim((string) $d['english']);
+  }
+
+  /* 4. complaint of the day (evaluations_old indicator 9, as before) */
+  $plaint = [];
+  foreach (array_chunk($clients, 500) as $chunk) {
+    $inC = implode(',', array_fill(0, count($chunk), '?'));
+    foreach (oe_rows($link, "SELECT DISTINCT client_id, date, comment FROM evaluations_old
+                              WHERE indicator_id = 9 AND client_id IN ($inC) AND date BETWEEN ? AND ?
+                              ORDER BY comment DESC", array_merge($chunk, [$date1, $date2])) as $e)
+      $plaint[$e['client_id'] . '|' . $e['date']][] = (string) $e['comment'];
+  }
+  /*    and the complaint chosen at triage today (vital sign 9 -> plaintes), which replaced it */
+  foreach (array_chunk($clients, 500) as $chunk) {
+    $inC = implode(',', array_fill(0, count($chunk), '?'));
+    foreach (oe_rows($link, "SELECT DISTINCT vs.patient_id client_id, DATE(vs.`date`) date, pl.plainte comment
+                               FROM vital_sign vs JOIN plaintes pl ON pl.id = vs.`value`
+                              WHERE vs.vital_id = 9 AND vs.patient_id IN ($inC) AND vs.`date` >= ? AND vs.`date` < ? + INTERVAL 1 DAY",
+                             array_merge($chunk, [$date1, $date2])) as $e) {
+      $k = $e['client_id'] . '|' . $e['date'];
+      if (!in_array((string) $e['comment'], $plaint[$k] ?? [], true)) $plaint[$k][] = (string) $e['comment'];
+    }
+  }
+
+  $i = 0; $lastDay = null;
+  foreach ($rows as $row) {
+    $dat = (string) $row['date'];
+    if ($dat !== $lastDay) {
+      $lastDay = $dat;
+      echo '<tr><td colspan="16" style="text-align:center;"><b><i><font size="+1">' . $h($dat) . '</font></i></b></td></tr>';
+    }
+    $k = $row['client_id'] . '|' . $dat;
+    $i++;
+    $dob = (string) $row['age'];
+    $years = '';
+    if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $dob, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) && "$m[1]-$m[2]-$m[3]" <= $dat)
+      $years = (new DateTime("$m[1]-$m[2]-$m[3]"))->diff(new DateTime($dat))->y;
+
+    echo '<tr bgcolor="#FFF"> ';
+    echo '<td>' . $i . '</td>';
+    echo '<td>' . $h($row['beneficiary']) . '</td>';
+    echo '<td>' . $h($row['client_id']) . '</td>';
+    echo '<td>' . $h($dob) . '</td>';
+    echo '<td>' . $h($years) . '</td>';
+    echo '<td>' . $h($row['district']) . ' / ' . $h($row['section']) . '</td>';
+    echo '<td>' . $h($row['cellule']) . ' / ' . $h($row['village']) . '</td>';
+    echo '<td> &nbsp;' . $h($row['tel']) . '</td>';
+    echo '<td>';
+    foreach ($diag[$k] ?? [] as $d) echo ' - ' . $h($d) . '<br>';
+    echo '</td>';
+    echo '<td>';
+    foreach ($plaint[$k] ?? [] as $p) echo ' - ' . $h($p) . '<br>';
+    echo '</td>';
+    echo '<td>' . $h($row['sex']) . '</td>';
+
+    echo '<td width="180px;" style="text-align:right;padding-right:5px;">&nbsp;' . $h(implode(' ', array_unique($orderTime[$k] ?? []))) . '</td>';
+    $result = (string) $row['pos_neg_result'];
+    echo '<td style="text-align:center;">';
+    if ($result === '3')     echo '<font color="#00CC00">Negatif</font>';
+    elseif ($result === '1') echo '<font color="#FF0000">Positif</font>';
+    elseif ($result === '2') echo '<font color="#0033FF">' . $h($row['comment']) . '</font>';
+    else                     echo '<font color="#3033FF">' . $h($result) . '</font>';
+    echo '</td>';
+    echo '<td width="180px;" style="text-align:center;padding-right:5px;"><font color="">&nbsp;' . $h($row['time']) . '</font></td>';
+    echo '<td>' . $h($row['lab_tech_name']) . '</td>';
+    $clin = $clinThis[$k] ?? ($clinDay[$k] ?? '');
+    echo '<td>' . ($clin === '' ? '<font color="salmon">None</font>' : $h($clin)) . '</td>';
+    echo '</tr>';
   }
 }
 
@@ -74,9 +200,6 @@ function periodics($date1)
   $period = date('F', strtotime($date1));
 
   for ($i = 2018; $i <= $year; $i++) {
-    # code...
-    // echo $i .'<br>';
-    // 
     if ($period == 'January' && $year == $i)
       echo $ja++;
     elseif ($period == 'February' && $year == $i)
@@ -104,6 +227,7 @@ function periodics($date1)
   }
 }
 
+/* the per-line functions of the old version, kept for any other page that calls them (not used by this report any more) */
 function client_identite($row, $i, $link)
 {
   $client_id = $row['client_id'];
@@ -246,14 +370,8 @@ function exam_result($link, $row, $dat, $choice)
 
 function user($link, $user)
 {
-
-  $prod = "SELECT * FROM users WHERE id='$user'";
-  $retal = mysqli_query($link, $prod);
-  if (!$retal) {
-    die('Could not get data: ' . mysqli_error($link));
-  }
-  while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-    echo $use = $rod['fullname'];
-  }
+  $user = (int) $user;
+  $retal = mysqli_query($link, "SELECT fullname FROM users WHERE id = $user");
+  if ($retal && ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC))) echo htmlspecialchars((string) $rod['fullname']);
 }
 ?>

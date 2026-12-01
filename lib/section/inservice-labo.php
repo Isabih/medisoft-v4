@@ -224,7 +224,12 @@ foreach ($queueRows as $rowanaly) {
   echo '<tr class="' . ($isSelected ? 'selected' : '') . '" data-code="' . (int) $code . '" data-status="' . $status . '">';
   echo '<td><div class="pat"><div class="ava">' . lab_h(lab_initials($bene)) . '</div>'
      . '<div class="info"><div class="name">' . lab_h($bene) . '</div>'
-     . '<div class="id" title="' . lab_h($ser) . '">#' . lab_h($code) . ($insu !== null && $insu !== '' ? ' · ' . lab_h($insu) : '') . ' · ' . lab_h($ser) . '</div></div></div></td>';
+     . '<div class="id" title="' . lab_h($ser) . '">#' . lab_h($code) . ($insu !== null && $insu !== '' ? ' · ' . lab_h($insu) : '') . '</div>'
+     /* 1 Dec 2026: what was ordered and when */
+     . '<div class="lab-q-meta"><span class="lab-q-svc">' . lab_h($ser) . '</span>'
+     . '<span title="Results recorded / examinations ordered">' . $results . '/' . $ordered . ' test' . ($ordered > 1 ? 's' : '') . '</span>'
+     . ($rowanaly['last_time'] ? '<span title="Last order">' . lab_h(date('H:i', strtotime((string) $rowanaly['last_time']))) . '</span>' : '')
+     . '</div></div></div></td>';
   echo '<td class="lab-queue-status">' . $badge . '</td>';
   echo '<td class="text-right no-print">';
   echo '<form action="' . htmlspecialchars($laboratoryUrl, ENT_QUOTES, 'UTF-8') . '" method="post">

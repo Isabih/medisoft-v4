@@ -1,0 +1,106 @@
+/* =============================================================================
+   lab-results.css - Laboratory results page (laboratory.php), 1 Dec 2026
+   Two columns kept: queue on the left, workbench on the right.
+   Adds: status counters on top, a colour per status, tighter queue rows with
+   service / tests / time, a sticky workbench, and the 4 steps in the empty state.
+   Loaded after lab.css, on this page only.
+   ============================================================================= */
+
+/* ---- status colours (queue, counters, workbench strip) ---- */
+:root {
+  --lk-pending: var(--warning, #d97706);   --lk-pending-bg: var(--warning-bg, #fff4e0);
+  --lk-progress: var(--info, #2563eb);     --lk-progress-bg: var(--info-bg, #e8f0fe);
+  --lk-completed: var(--success, #16a34a); --lk-completed-bg: var(--success-bg, #e7f6ec);
+  --lk-rejected: var(--danger, #dc2626);   --lk-rejected-bg: var(--danger-bg, #fdecec);
+  --lk-all: var(--navy, #1f3b70);          --lk-all-bg: var(--gray-bg, #eef1f6);
+}
+
+/* ---- counters ---- */
+.lab-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.lab-kpi {
+  --c: var(--lk-all); --c-bg: var(--lk-all-bg);
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+  padding: 9px 12px; text-align: left; cursor: pointer; font: inherit; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--c);
+  border-radius: var(--r-md, 8px); transition: box-shadow .12s, border-color .12s, background .12s;
+}
+.lab-kpi[data-tab="pending"]   { --c: var(--lk-pending);   --c-bg: var(--lk-pending-bg); }
+.lab-kpi[data-tab="progress"]  { --c: var(--lk-progress);  --c-bg: var(--lk-progress-bg); }
+.lab-kpi[data-tab="completed"] { --c: var(--lk-completed); --c-bg: var(--lk-completed-bg); }
+.lab-kpi[data-tab="rejected"]  { --c: var(--lk-rejected);  --c-bg: var(--lk-rejected-bg); }
+.lab-kpi:hover { box-shadow: var(--shadow-sm, 0 1px 4px rgba(0,0,0,.08)); }
+.lab-kpi:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.lab-kpi.active { background: var(--c-bg); border-color: var(--c); }
+.lab-kpi-ic { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--c-bg); color: var(--c); }
+.lab-kpi.active .lab-kpi-ic { background: var(--c); color: #fff; }
+.lab-kpi-ic .h-icon { width: 15px; height: 15px; }
+.lab-kpi-body { display: grid; min-width: 0; line-height: 1.2; }
+.lab-kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+.lab-kpi-val { font-size: 20px; font-weight: 700; color: var(--c); }
+.lab-kpi.is-zero .lab-kpi-val { color: var(--muted-2, #9aa3b2); }
+.lab-kpi-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1280px) { .lab-kpi-sub { display: none; } }
+@media (max-width: 900px)  { .lab-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px)  { .lab-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---- two columns: queue a little wider, workbench follows the scroll ---- */
+.lab-grid { grid-template-columns: 440px minmax(0, 1fr); gap: 14px; }
+@media (max-width: 1180px) { .lab-grid { grid-template-columns: 1fr; } }
+@media (min-width: 1181px) {
+  .lab-work { position: sticky; top: calc(var(--topbar-h, 56px) + 12px); max-height: calc(100vh - var(--topbar-h, 56px) - 24px); overflow: auto; }
+}
+.lab-queue-scroll { max-height: calc(100vh - 400px); }
+/* the counters show the same numbers: keep the tabs, smaller */
+.lab-queue-tools { padding: 8px 12px 10px; }
+
+/* ---- queue rows ---- */
+.lab-queue-table tbody td { padding: 7px 10px; vertical-align: middle; }
+.lab-queue-table tbody tr { transition: background .1s; }
+.lab-queue-table tbody tr[data-code]:hover td { background: var(--surface-alt, #f7f9fc); }
+.lab-queue-table tbody tr.selected td { background: var(--primary-light, #e8f0fe); }
+.lab-queue-table tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
+.lab-queue-table .pat .ava { background: var(--gray-bg); color: var(--muted); font-weight: 600; }
+.lab-queue-table tr[data-status="pending"] .pat .ava   { background: var(--lk-pending-bg);   color: var(--lk-pending); }
+.lab-queue-table tr[data-status="progress"] .pat .ava  { background: var(--lk-progress-bg);  color: var(--lk-progress); }
+.lab-queue-table tr[data-status="completed"] .pat .ava { background: var(--lk-completed-bg); color: var(--lk-completed); }
+.lab-queue-table tr[data-status="rejected"] .pat .ava  { background: var(--lk-rejected-bg);  color: var(--lk-rejected); }
+.lab-queue-table tr.selected .pat .ava { background: var(--primary); color: #fff; }
+.lab-queue-table .pat .info .name { font-weight: 600; }
+.lab-queue-table .pat .info .id { font-size: 11px; color: var(--muted); }
+.lab-q-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.lab-q-meta > span + span::before { content: "\00B7"; margin-right: 6px; color: var(--muted-2); }
+.lab-q-meta .lab-q-svc { padding: 0 6px; border-radius: var(--r-pill, 999px); background: var(--gray-bg); color: var(--text); font-weight: 600; letter-spacing: .2px; }
+.lab-q-meta .lab-q-svc + span::before { content: none; }
+
+/* ---- status badges: one colour per state ---- */
+.badge.lab-status-badge[data-status="pending"]   { background: var(--lk-pending-bg);   color: var(--lk-pending);   border-color: transparent; }
+.badge.lab-status-badge[data-status="progress"]  { background: var(--lk-progress-bg);  color: var(--lk-progress);  border-color: transparent; }
+.badge.lab-status-badge[data-status="completed"] { background: var(--lk-completed-bg); color: var(--lk-completed); border-color: transparent; }
+.badge.lab-status-badge[data-status="rejected"]  { background: var(--lk-rejected-bg);  color: var(--lk-rejected);  border-color: transparent; }
+.badge.lab-status-badge .dot { background: currentColor; }
+.badge.lab-status-badge.b-missed { background: var(--lk-rejected-bg); color: var(--lk-rejected); }   /* waiting 1 h or more */
+.lab-queue-status { font-size: 11.5px; }
+.lab-queue-status .sub { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+
+/* ---- workbench ---- */
+.lab-work { border-top: 3px solid var(--primary); }
+.lab-status[data-status="pending"]   { background: var(--lk-pending-bg); }
+.lab-status[data-status="progress"]  { background: var(--lk-progress-bg); }
+.lab-status[data-status="completed"] { background: var(--lk-completed-bg); }
+.lab-empty { padding: 56px 24px; }
+.lab-empty > .h-icon { width: 40px; height: 40px; padding: 12px; box-sizing: content-box; border-radius: 50%; background: var(--primary-light, #e8f0fe); color: var(--primary); }
+.lab-steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 8px 12px; text-align: left; }
+.lab-steps li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: var(--r-md, 8px); font-size: 12px; color: var(--text); }
+.lab-steps b { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font-size: 11px; }
+@media (max-width: 640px) { .lab-steps { grid-template-columns: 1fr; } }
+
+/* 1 Dec 2026: smaller counters */
+.lab-kpis { gap: 8px; margin-bottom: 10px; }
+.lab-kpi { padding: 5px 10px; gap: 8px; }
+.lab-kpi-ic { width: 22px; height: 22px; border-radius: 6px; }
+.lab-kpi-ic .h-icon { width: 12px; height: 12px; }
+.lab-kpi-body { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.lab-kpi-lbl { font-size: 11px; white-space: nowrap; }
+.lab-kpi-val { font-size: 15px; order: 2; }
+.lab-kpi-sub { display: none; }
+.lab-queue-scroll { max-height: calc(100vh - 360px); }
