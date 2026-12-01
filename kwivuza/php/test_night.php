@@ -48,8 +48,16 @@
  $nurs = null;   // as before, a diagnosis row without a nurse keeps the previous nurse's name
 //  $resultz = mysqli_query($link, "SELECT DISTINCT orders.date as dates FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND voucher_rssb = 0 AND orders.date>='2023-10-01' ORDER BY orders.date");
  $resultz = mysqli_query($link, "SELECT DISTINCT orders.date as dates FROM orders,patients WHERE patients.patient_id=orders.client_id AND insurance_id IN (1,2,3) AND voucher_rssb = 0 AND orders.date BETWEEN '$p1' AND '$p2' AND deleted = 0 ORDER BY orders.date");
+ /* 1 Dec 2026: progress for the page that runs this (fiche/rssb_test_night.php defines rssb_progress; other callers don't) */
+ $rssbDays = $resultz ? max(1, mysqli_num_rows($resultz)) : 1;
+ $rssbDay = 0;
+ $rssbTick = function ($part, $label) use (&$rssbDay, $rssbDays) {
+   if (function_exists('rssb_progress')) rssb_progress(min(99, (int) floor(100 * ($rssbDay - 1 + $part) / $rssbDays)), $label, $rssbDay, $rssbDays);
+ };
  while ($row12 = mysqli_fetch_array($resultz)) {
    $date = $row12['dates'];
+   $rssbDay++;
+   $rssbTick(0, $date);
 //  echo $date;
  if($date<=$date1){
  $resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,patients WHERE patients.patient_id=orders.client_id AND insurance_id IN (1,2,3) AND orders.date = '$date' AND voucher_rssb = 0 AND deleted = 0");
@@ -64,6 +72,7 @@
  if (!$dayClients) { continue; }
  $in = implode(',', $dayClients);
 
+ $rssbTick(0.25, $date);
  /* everything those patients need, fetched once for the day */
  $patientRows = [];
  $resp = mysqli_query($link, "SELECT * FROM patients WHERE patient_id IN ($in)");
@@ -79,6 +88,7 @@
  $ambRows = rssb_rows_by_client($link, "SELECT orders.client_id AS cid, acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id IN ($in) AND orders.type='ambulance' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0 ORDER BY orders.order_id");
  $medRows = rssb_rows_by_client($link, "SELECT orders.client_id AS cid, products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id IN ($in) AND orders.type='med' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0 AND rssb!=1 ORDER BY orders.order_id");
 
+ $rssbTick(0.85, $date);
  foreach ($dayClients as $idd) {
    // One entry per patient that has a diagnosis that day. The old loop walked the diagnosis rows with $retval, but its
    // own inner queries reused $retval, so it always stopped after the first row; kept as it was so the data sent
@@ -188,6 +198,7 @@
  }
  }
  }
+ if (function_exists('rssb_progress')) rssb_progress(100, 'done', $rssbDays, $rssbDays);
  file_put_contents($file, $out);   // one write (it used to re-read and rewrite the whole file for every entry)
 // } else {
 //   echo "Unable to reach $urlToCheck.";
