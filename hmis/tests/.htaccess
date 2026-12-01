@@ -1,0 +1,7 @@
+# Not served over the web (HMIS send integration, 29 Nov 2026)
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Deny from all
+</IfModule>

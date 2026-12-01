@@ -4,7 +4,10 @@
    Fixes on the way: the page never started the session (the header said "login again please." and the
    report was open without a login); OK opened the report in a new tab; the report was a whole second HTML
    page nested inside this one. The report body itself is still hmis/hmis.php + hmis/components/*.
-   The form is laid out as an A4 portrait sheet (assets/css/hmis-a4.css): the same width on screen and on paper. */
+   The form is laid out as an A4 portrait sheet (assets/css/hmis-a4.css): the same width on screen and on paper.
+   29 Nov 2026: "Send to HMIS" button (titulaire / manager / admin, see hmis/api/hmis_config.php): a dialog that
+   connects the user's HMIS account, previews the figures of this report by HMIS dataset, checks them with HMIS
+   (dry run) and sends them (assets/js/hmis-send.js -> hmis/api/*). The report itself is unchanged. */
 session_start();
 if (empty($_SESSION['valid_user'])) {
     header('Location: ../login.php');
@@ -34,6 +37,10 @@ $selLabel = $monthNames[(int) date('n', $selTs)] . ' ' . date('Y', $selTs);
 $thisMonth = date('Y-m');
 $lastMonth = date('Y-m', strtotime('first day of last month'));
 
+/* Send to HMIS: only the posts allowed in hmis/api/hmis_config.php see the button (the API checks again) */
+require_once __DIR__ . '/../hmis/api/hmis_config.php';
+$canSendHmis = in_array(strtolower(trim((string) ($_SESSION['post'] ?? ''))), HMIS_SEND_ROLES, true);
+
 /* Facility + headline figures for the summary cards */
 $facility = ['hc' => '', 'district' => '', 'titulaire' => ''];
 $nc = $ac = ['u5_m' => 0, 'u5_f' => 0, 'o5_m' => 0, 'o5_f' => 0];
@@ -56,7 +63,7 @@ ms_shell_open([
     'title'    => 'HMIS monthly report',
     'active'   => 'hmis.php',
     'facility' => $facilityName,
-    'css'      => ['assets/css/weekly.css', 'assets/css/hmis.css', 'assets/css/hmis-a4.css'],
+    'css'      => ['assets/css/weekly.css', 'assets/css/hmis.css', 'assets/css/hmis-a4.css', 'assets/css/hmis-send.css?f=' . (int) @filemtime(__DIR__ . '/assets/css/hmis-send.css')],   // ?f= reloads it when the file changes
 ]);
 ?>
             <section class="page" id="reportArea">
@@ -69,6 +76,9 @@ ms_shell_open([
                     <div class="page-actions">
                         <button class="btn" id="btnExcel" type="button"><span class="h-icon" data-icon="download"></span> Export Excel</button>
                         <button class="btn" id="btnPrint" type="button"><span class="h-icon" data-icon="print"></span> Print / PDF</button>
+<?php if ($canSendHmis): ?>
+                        <button class="btn btn-primary" id="btnHmisSend" type="button" data-hs-month="<?= $h($sel) ?>" data-hs-label="<?= $h($selLabel) ?>" data-hs-open="<?= $sel < $thisMonth ? '1' : '0' ?>"><span class="h-icon" data-icon="send"></span> Send to HMIS</button>
+<?php endif; ?>
                     </div>
                 </div>
 
@@ -153,7 +163,42 @@ ms_shell_open([
                     </div>
                 </div>
             </section>
+<?php if ($canSendHmis): ?>
+            <!-- Send to HMIS (assets/js/hmis-send.js) -->
+            <div class="hs-overlay no-print" id="hmisSendDlg" hidden>
+                <div class="hs-dialog" role="dialog" aria-modal="true" aria-labelledby="hsTitle">
+                    <div class="hs-head">
+                        <span class="h-icon" data-icon="send"></span>
+                        <div><h2 id="hsTitle">Send to HMIS</h2><div class="sub"><span id="hsMonth"></span> · Rwanda HMIS (aggregate.moh.gov.rw)</div></div>
+                        <button type="button" class="btn small hs-close" aria-label="Close"><span class="h-icon" data-icon="close"></span></button>
+                    </div>
+                    <div class="hs-step">
+                        <h3><span class="n">1</span> Your HMIS account</h3>
+                        <div id="hsAccount"></div>
+                        <div id="hsAccMsg"></div>
+                    </div>
+                    <div class="hs-step">
+                        <h3><span class="n">2</span> Figures from this report</h3>
+                        <div id="hsFigures"></div>
+                        <div id="hsFigMsg"></div>
+                    </div>
+                    <div class="hs-step">
+                        <h3><span class="n">3</span> Check, then send</h3>
+                        <div class="hs-actions">
+                            <button type="button" class="btn" id="hsCheck" disabled><span class="h-icon" data-icon="check"></span> Check with HMIS</button>
+                            <button type="button" class="btn btn-primary" id="hsSend" disabled><span class="h-icon" data-icon="send"></span> Confirm send</button>
+                            <label><input type="checkbox" id="hsComplete"> Also mark the datasets complete</label>
+                        </div>
+                        <div id="hsActMsg"></div>
+                        <div id="hsResult"></div>
+                    </div>
+                </div>
+            </div>
+<?php endif; ?>
 <?php ms_shell_close(); ?>
+<?php if ($canSendHmis): ?>
+    <script src="assets/js/hmis-send.js?v=<?= (int) @filemtime(__DIR__ . '/assets/js/hmis-send.js') ?>"></script>
+<?php endif; ?>
     <script>
     (function () {
         'use strict';

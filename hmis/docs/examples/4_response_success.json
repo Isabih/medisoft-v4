@@ -1,0 +1,15 @@
+{
+  "$comment": "Trimmed from the real dry-run response for 2_payload_opd.json (25 Nov 2026). HTTP 200.",
+  "httpStatus": "OK",
+  "httpStatusCode": 200,
+  "status": "OK",
+  "message": "Import was successful.",
+  "response": {
+    "responseType": "ImportSummary",
+    "status": "SUCCESS",
+    "importOptions": { "dryRun": true, "importStrategy": "CREATE_AND_UPDATE" },
+    "description": "Import process completed successfully",
+    "importCount": { "imported": 1, "updated": 10, "ignored": 0, "deleted": 0 },
+    "conflicts": []
+  }
+}

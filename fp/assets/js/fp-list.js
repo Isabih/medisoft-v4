@@ -235,10 +235,20 @@ function renderNoMethod() {
   var body = document.getElementById('fpl-nomethod-body');
   var sum = document.getElementById('fpl-nomethod-summary');
   if (!body) return;
-  var rows = fplNoMethodRows();
-  if (sum) sum.textContent = rows.length === 0 ? 'Nobody waiting' : rows.length + (rows.length === 1 ? ' client' : ' clients') + ' without a method';
-  if (!rows.length) {
+  fplWirePanelSearch('nomethod', renderNoMethod);
+  var all = fplNoMethodRows();
+  var q = FPL_PANEL_SEARCH.nomethod;
+  var rows = all.filter(function (c) { return fplMatches(c, q); });
+  if (sum) sum.textContent = all.length === 0 ? 'Nobody waiting'
+    : (q ? rows.length + ' of ' + all.length : all.length) + (all.length === 1 ? ' client' : ' clients') + ' without a method';
+  if (!all.length) {
+    fplPanelPage('nomethod', [], renderNoMethod);
     body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted);">Every client sent to PF has a method or an unfinished consultation.</td></tr>';
+    return;
+  }
+  rows = fplPanelPage('nomethod', rows, renderNoMethod);
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted);">No client matches "' + fpEsc(q) + '".</td></tr>';
     return;
   }
   body.innerHTML = '';
@@ -296,13 +306,22 @@ function renderUnfinished() {
   var body = document.getElementById('fpl-unfinished-body');
   var sum  = document.getElementById('fpl-unfinished-summary');
   if (!body) return;
-  var rows = FPL_UNFINISHED || [];
-  if (sum) sum.textContent = rows.length === 0 ? 'Nothing open'
-         : rows.length + (rows.length === 1 ? ' client' : ' clients') + ' to finish';
+  fplWirePanelSearch('unfinished', renderUnfinished);
+  var all = FPL_UNFINISHED || [];
+  var q = FPL_PANEL_SEARCH.unfinished;
+  var rows = all.filter(function (c) { return fplMatches(c, q); });
+  if (sum) sum.textContent = all.length === 0 ? 'Nothing open'
+         : (q ? rows.length + ' of ' + all.length : all.length) + (all.length === 1 ? ' client' : ' clients') + ' to finish';
 
-  if (!rows.length) {
+  if (!all.length) {
+    fplPanelPage('unfinished', [], renderUnfinished);
     body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted);">' +
       'Every consultation that was started has been completed.</td></tr>';
+    return;
+  }
+  rows = fplPanelPage('unfinished', rows, renderUnfinished);
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6" style="padding:26px;text-align:center;color:var(--muted);">No client matches "' + fpEsc(q) + '".</td></tr>';
     return;
   }
 
@@ -387,8 +406,24 @@ function wireFpListControls() {
   bindOnce('fpl-search', 'input', function(e){
     FPL_STATE.search = e.target.value;
     FPL_STATE.page = 1;
+    fplSyncSearchClear();
     renderClientTable();
   });
+  /* Esc empties the search; the x button does the same */
+  (function () {   /* bindOnce marks the node as bound after its first listener, so this one is added by hand */
+    var i = document.getElementById('fpl-search');
+    if (!i || i.dataset.escBound === '1') return;
+    i.dataset.escBound = '1';
+    i.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && e.target.value) { e.target.value = ''; e.target.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+  })();
+  bindOnce('fpl-search-clear', 'click', function(){
+    var i = document.getElementById('fpl-search');
+    if (!i) return;
+    i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus();
+  });
+  fplSyncSearchClear();
   bindOnce('fpl-status', 'change', function(e){
     FPL_STATE.status = e.target.value;
     FPL_STATE.page = 1;
@@ -447,6 +482,11 @@ function renderClientTable() {
   if (!tbody) return;
 
   var search = fplNorm(FPL_STATE.search);
+  /* 28 Nov 2026: the patient code (#6834 under the name) is searchable too - "6834" or "#6834".
+     A code search matches the code from its start, so "68" finds #6834 and #68 but not #1680. */
+  var codeQ = search.replace(/^#/, '');
+  var codeOnly = /^#?\d+$/.test(search);
+  search = search.replace(/^#/, '');
   var rows = FP_CLIENTS.filter(function(c){
     /* '__unfinished' is a panel switch, not a method - the register behind it
        stays on "all" so it is correct the moment the panel closes again. */
@@ -454,6 +494,7 @@ function renderClientTable() {
                    c.method === FPL_STATE.method;
     var statusOk = FPL_STATE.status === 'all' || c.status === FPL_STATE.status;
     var searchOk = !search ||
+      (codeOnly && c.patientId != null && String(c.patientId).indexOf(codeQ) === 0) ||
       fplNorm(c.name).indexOf(search) > -1 ||
       fplNorm(c.id).indexOf(search) > -1 ||
       fplNorm(c.phone).indexOf(search) > -1 ||
@@ -894,11 +935,89 @@ function saveNewClientFromModal() {
   showToast('Client ' + fullName + ' registered and added to the FP List.', 'success');
 }
 
+/* One search rule for the three lists (registry, No method yet, Unfinished): name, patient code (#6834 /
+   6834, matched from its start), UPID, phone, address. */
+function fplMatches(c, q) {
+  var search = fplNorm(q);
+  if (!search) return true;
+  var codeOnly = /^#?\d+$/.test(search);
+  search = search.replace(/^#/, '');
+  if (codeOnly && c.patientId != null && String(c.patientId).indexOf(search) === 0) return true;
+  return fplNorm(c.name).indexOf(search) > -1 || fplNorm(c.id).indexOf(search) > -1 ||
+         fplNorm(c.phone).indexOf(search) > -1 || fplNorm(c.address).indexOf(search) > -1;
+}
+
+/* Search box of the No method yet / Unfinished panels: wired once, re-renders its panel */
+var FPL_PANEL_SEARCH = { nomethod: '', unfinished: '' };
+/* 28 Nov 2026: these two lists are paged like the registry (10 / 25 / 50 a page) instead of drawing every client */
+var FPL_PANEL_PAGE = { nomethod: { page: 1, size: 10 }, unfinished: { page: 1, size: 10 } };
+function fplWirePanelSearch(key, render) {
+  var i = document.getElementById('fpl-' + key + '-search');
+  var b = document.getElementById('fpl-' + key + '-search-clear');
+  var ps = document.getElementById('fpl-' + key + '-pagesize');
+  if (ps && ps.dataset.psBound !== '1') {
+    ps.dataset.psBound = '1';
+    ps.addEventListener('change', function () { FPL_PANEL_PAGE[key].size = parseInt(ps.value, 10) || 10; FPL_PANEL_PAGE[key].page = 1; render(); });
+  }
+  if (!i || i.dataset.psBound === '1') return;
+  i.dataset.psBound = '1';
+  var sync = function () { if (b) b.hidden = !i.value; };
+  i.addEventListener('input', function () { FPL_PANEL_SEARCH[key] = i.value; FPL_PANEL_PAGE[key].page = 1; sync(); render(); });
+  i.addEventListener('keydown', function (e) { if (e.key === 'Escape' && i.value) { i.value = ''; i.dispatchEvent(new Event('input')); } });
+  if (b) b.addEventListener('click', function () { i.value = ''; i.dispatchEvent(new Event('input')); i.focus(); });
+  sync();
+}
+
+/* The page of `rows` to draw, and the pager + "Showing a-b of n" under the panel */
+function fplPanelPage(key, rows, render) {
+  var st = FPL_PANEL_PAGE[key];
+  var total = rows.length;
+  var pages = Math.max(1, Math.ceil(total / st.size));
+  if (st.page > pages) st.page = pages;
+  var start = (st.page - 1) * st.size;
+  var slice = rows.slice(start, start + st.size);
+  var range = document.getElementById('fpl-' + key + '-range');
+  if (range) range.textContent = total ? 'Showing ' + (start + 1) + '-' + (start + slice.length) + ' of ' + total : '';
+  var pager = document.getElementById('fpl-' + key + '-pager');
+  if (pager) {
+    pager.innerHTML = '';
+    var mk = function (label, page, disabled, active) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      if (active) b.classList.add('active');
+      if (disabled) b.disabled = true; else b.addEventListener('click', function () { st.page = page; render(); });
+      pager.appendChild(b);
+    };
+    var gap = function () { var sp = document.createElement('span'); sp.className = 'pager-gap'; sp.textContent = '...'; pager.appendChild(sp); };
+    if (pages > 1) {
+      mk('‹', Math.max(1, st.page - 1), st.page === 1);
+      var shown = {};
+      [1, pages, st.page - 1, st.page, st.page + 1].forEach(function (n) { if (n >= 1 && n <= pages) shown[n] = true; });
+      var last = 0;
+      Object.keys(shown).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
+        if (last && n - last > 1) gap();
+        mk(String(n), n, false, n === st.page);
+        last = n;
+      });
+      mk('›', Math.min(pages, st.page + 1), st.page === pages);
+    }
+  }
+  return slice;
+}
+
+function fplSyncSearchClear() {
+  var i = document.getElementById('fpl-search');
+  var b = document.getElementById('fpl-search-clear');
+  if (i && b) b.hidden = !i.value;
+}
+
 function syncFpListControlsFromState() {
   var search = document.getElementById('fpl-search');
   var method = document.getElementById('fpl-method');
   var status = document.getElementById('fpl-status');
   if (search) search.value = FPL_STATE.search || '';
+  fplSyncSearchClear();
   if (method) method.value = FPL_STATE.method || 'all';
   if (status) status.value = FPL_STATE.status || 'all';
   if (typeof applyActiveCard === 'function') applyActiveCard();

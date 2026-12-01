@@ -489,3 +489,16 @@ body.hz-bldetails-page .bl-pat-photo img[hidden] { display: none !important; }
 /* 17 Nov 2026: the patient code stands out - bigger and red */
 .bl-pat-meta .bl-code { font-size: 15px; }
 .bl-pat-meta .bl-code b { font-size: 18px; color: #dc2626; font-weight: 800; }
+
+/* 28 Nov 2026: unpaid debt, on one line in the page head between the title and the buttons */
+.hz-wl-head:has(.hz-bl-debt-top) { flex-wrap: nowrap; align-items: center; }
+.hz-wl-head .hz-bl-debt-top { flex: 1 1 0; min-width: 0; margin: 0 4px; display: flex; align-items: center; gap: 5px;
+  padding: 9px 12px; border-left: 5px solid var(--hz-danger); border-radius: 6px; background: var(--hz-danger-bg);
+  color: var(--hz-danger); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hz-bl-debt-top > * { flex: 0 0 auto; }
+.hz-bl-debt-top > .hz-bl-debt-fit { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hz-wl-head:has(.hz-bl-debt-top) > .hz-wl-tools { flex: 0 0 auto; }
+.hz-bl-debt-top .hz-bl-debt-ico { font-size: 16px; line-height: 1; }
+.hz-bl-debt-top .hz-bl-debt-sep { opacity: .6; }
+.hz-bl-debt-top a { color: var(--hz-danger); font-weight: 600; text-decoration: underline; }
+@media (max-width: 900px) { .hz-wl-head:has(.hz-bl-debt-top) { flex-wrap: wrap; } .hz-wl-head .hz-bl-debt-top { flex-basis: 100%; order: 3; margin: 0; } }

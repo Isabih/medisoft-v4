@@ -115,6 +115,14 @@ if ($hz_sb_asrh) {                // 29 Oct 2026: ASRH IEC group + individual co
         ],
         'links' => ['kwivuza'],
     ];
+    /* 28 Nov 2026: the HMIS form II. Outpatient Consultations on an A4 sheet (care/hmis-form.php) */
+    if ($hz_sb_adult) {
+        $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'hmis-form.php?service=' . (int) $service, 'icon' => 'report',
+            'text' => 'HMIS form', 'active' => $hz_page === 'hmis-form.php'];
+    } else {   // PCIME: the HMIS form III. IMCI under 5 (care/hmis-pcime.php)
+        $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'hmis-pcime.php', 'icon' => 'report',
+            'text' => 'HMIS form', 'active' => $hz_page === 'hmis-pcime.php'];
+    }
     /* Dentistry (14 Oct 2026): the read-only tariff gap list for management (PLANS/08-dental §2.2, D1) */
     if ($hz_sb_adult && function_exists('hz_is_dental_service') && hz_is_dental_service($service)) {
         $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'dn-tarif-gap.php?service=' . (int) $service, 'icon' => 'report',
@@ -171,5 +179,6 @@ $hz_sb_links = [   // the host pages every module links out to (paths are from t
 <?php endforeach; ?>
     </ul>
 
+    <?php /* 29 Nov 2026: online support chat, as in the Reception sidebar */ $hz_sup_api = '../app/api/support/chat.php'; include __DIR__ . '/../../reception/sections/support-chat.php'; ?>
     <div class="hz-sidebar-foot">Medisoft &middot; Dynasoft Ltd.</div>
 </aside>

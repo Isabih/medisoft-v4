@@ -121,7 +121,7 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 	<link rel="stylesheet" href="../reception/css/modal.css?v=4"> <!-- the shared .hz-modal popup (Facture / Irembo / Waiting List) -->
 	<link rel="stylesheet" href="../reception/css/popup-worklist.css?v=2"> <!-- the shared Waiting List: worklist-in-a-popup layout -->
 	<link rel="stylesheet" href="../reception/css/waiting-list.css?v=1"> <!-- the shared Waiting List: its columns -->
-	<link rel="stylesheet" href="../billing/css/billing.css?v=38"> <!-- v10: summary cards back in their original order/layout, coloured headers only; v9: Receipt hidden; v8: Not Completed removed (Billing opens the shared Waiting List); v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
+	<link rel="stylesheet" href="../billing/css/billing.css?v=41"> <!-- v10: summary cards back in their original order/layout, coloured headers only; v9: Receipt hidden; v8: Not Completed removed (Billing opens the shared Waiting List); v7: Billing dialogs back on the popup stacking level; v6: Not Completed uses the Waiting List component; v5: Not Completed back to the standard 5% popup; v4: Not Completed service chips; v3: Facture / Irembo popups; v2 2026-09-29: Rapid Entry + its two dialogs follow care/worklist.php (.hz-wl-*) -->
 
 	<title>Medisoft Billing &middot; Rapid Entry</title>
 
@@ -144,12 +144,58 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 				   $hz_b_when only formats $date for reading, nothing uses it. */
 				$hz_b_ts   = strtotime((string) $date);
 				$hz_b_when = $hz_b_ts ? date('l j F Y', $hz_b_ts) : (string) $date;
+
+				/* 28 Nov 2026: what the patient still owes from earlier visits, shown on one line in the page head:
+				     - debts still open (dettes2, remaining > 0, any date)
+				     - earlier visit days still pending in the cashier's Analysis report: lines not paid (status not 1,
+				       not deleted) whose amount to pay, worked out exactly as the Analysis report does
+				       (AnalysisReportModel::calculateDue), is above 0. The visit being billed now is left out. */
+				$hzDebtTotal = 0;
+				$hzDebtRows = [];   // [date, amount, kind debt|pending, tooltip]
+				try {
+					$hzDebtSt = $dbh->prepare("SELECT `date`, total, paid, reste FROM dettes2 WHERE client_id = ? AND reste > 0 ORDER BY `date`");
+					$hzDebtSt->execute([(int) $code]);
+					foreach ($hzDebtSt->fetchAll(PDO::FETCH_ASSOC) as $hzR) {
+						$hzDebtRows[] = ['date' => $hzR['date'], 'amount' => (float) $hzR['reste'], 'kind' => 'debt',
+							'tip' => 'Debt: total ' . number_format((float) $hzR['total']) . ' Frw, paid ' . number_format((float) $hzR['paid']) . ' Frw'];
+					}
+				} catch (Throwable $e) {
+					error_log('[billing/details debt] ' . $e->getMessage());
+				}
+				try {
+					require_once __DIR__ . '/../app/models/cashier/AnalysisReportModel.php';
+					$hzAnalysis = new AnalysisReportModel($dbh);
+					$hzPendSt = $dbh->prepare("SELECT DISTINCT `date` FROM orders WHERE client_id = ? AND `date` < ? AND status != 1 AND deleted = 0 AND item NOT IN (288) ORDER BY `date`");
+					$hzPendSt->execute([(int) $code, (string) $date]);
+					foreach ($hzPendSt->fetchAll(PDO::FETCH_COLUMN) as $hzDay) {
+						$hzCalc = $hzAnalysis->calculateDue((int) $code, (string) $hzDay);
+						if ((float) $hzCalc['due'] > 0) {
+							$hzDebtRows[] = ['date' => $hzDay, 'amount' => (float) $hzCalc['due'], 'kind' => 'pending',
+								'tip' => "Not paid at the cashier (Analysis report):\n" . implode("\n", array_slice($hzCalc['items'], 0, 12))];
+						}
+					}
+				} catch (Throwable $e) {
+					error_log('[billing/details pending] ' . $e->getMessage());
+				}
+				usort($hzDebtRows, function ($x, $y) { return strcmp((string) $x['date'], (string) $y['date']); });
+				foreach ($hzDebtRows as $hzR) $hzDebtTotal += $hzR['amount'];
+				$hzFrw = function ($v) { return number_format((float) $v, 0, '.', ','); };
 				?>
 				<div class="hz-wl-head">
 					<div>
 						<h1 class="hz-wl-h1">Rapid Entry</h1>
 						<div class="hz-wl-sub">Billing &middot; <?= htmlspecialchars($hz_b_when) ?></div>
 					</div>
+					<?php if ($hzDebtTotal > 0): ?>
+					<div class="hz-bl-debt-top" role="alert">
+						<span class="hz-bl-debt-ico">&#9888;</span>
+						<b>Not paid: <?= $hzFrw($hzDebtTotal) ?> Frw</b>
+						<?php foreach ($hzDebtRows as $hzR): ?>
+						<span class="hz-bl-debt-sep">&middot;</span><span title="<?= htmlspecialchars($hzR['tip']) ?>"><?= htmlspecialchars(date('d M Y', strtotime($hzR['date']))) ?>: <b><?= $hzFrw($hzR['amount']) ?></b> <?= $hzR['kind'] === 'debt' ? 'debt' : 'pending' ?></span>
+						<?php endforeach; ?>
+						<span class="hz-bl-debt-sep">&middot;</span><a class="hz-bl-debt-fit" href="../journalx.php#<?= ($hzDebtRows && $hzDebtRows[0]['kind'] === 'pending') ? 'analysis' : 'debts' ?>" target="_blank" rel="noopener" title="Ask the patient to pay at the cashier">Pay at cashier &rsaquo;</a>
+					</div>
+					<?php endif; ?>
 					<div class="hz-wl-tools">
 						<button type="button" class="hz-btn" onclick="showSearchPatient()">
 							<i class="fas fa-search"></i> Search Patient &amp; Add New Service
@@ -195,11 +241,6 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 					include_once(__DIR__ . '/../app/logics/check_if_paid.php');
 					?>
 					</div>
-					<?php
-					if ($dette > 0) {
-						echo '<div class="hz-bl-debt"><strong>This patient has debt not paid: ' . $dette . ' Frw</strong></div>';
-					}
-					?>
 
 					<div class="hz-wl-foot hz-bl-actions">
 						<div class="hz-bl-actions-a">
