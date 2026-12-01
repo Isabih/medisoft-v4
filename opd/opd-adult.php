@@ -30,6 +30,7 @@ $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) $date = date('Y-m-d');
 
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
+$hz_page_code = $code;   // 1 Dec 2026: the patient of this page, kept apart from $code (an included section reused $code as a loop variable and the care modal then saved to patient 7)
 $service = isset($_GET['service']) ? intval($_GET['service']) : 0;
 error_reporting(1 | 0);
 include __DIR__ . '/../link.php';
@@ -239,7 +240,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<style>.hz-care { background: var(--hz-gray-bg, #eef2f8); backdrop-filter: none; }</style>
 	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=2"><?php endif; ?>
 	<?php if ($hz_nutrition_page): ?><link rel="stylesheet" href="../care/css/nut-modal.css?v=1"><?php endif; ?>
-	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=2"><?php endif; ?>
+	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=3"><?php endif; ?>
 	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=7"><?php endif; ?>
 	<?php if ($hz_ipd): ?><link rel="stylesheet" href="../care/css/ipd.css?v=2"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
@@ -772,7 +773,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<?php
 				$hz_care = [
 					'profile'     => $hz_ipd ? 'inpatient' : ($hz_eye_ui ? 'eye' : ($hz_mental ? 'mental' : ($hz_nutrition_page ? 'nutrition' : ($hz_dental ? 'dental' : 'adult')))),
-					'clientId'    => (int) $code,
+					'clientId'    => (int) $hz_page_code,
 					'service'     => (int) $service,
 					'serviceName' => $hz_svc_label !== '' ? $hz_svc_label : $service_name,
 					'date'        => $date,
@@ -783,7 +784,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					'patientName' => $hz_name ?? '',
 					'band'        => '',                                          // no IMCI band pill on the adult page
 					// rulesLabel is left unset: sections/patient.php already prints the same badge in the header
-					'autoOpen'    => !empty($code),
+					'autoOpen'    => !empty($hz_page_code),
 					'imciFirst'   => 'v-GroupName0Div',
 					'assessTitle' => $hz_ipd ? 'Inpatient' : ($hz_mental ? 'Mental Health Records' : ($hz_dental ? 'Dental Records' : 'Screening')),
 					'ipdAdmission'=> $hz_ipd ? (int) $hz_ipd_row['id'] : null,
@@ -818,7 +819,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script src="../care/js/eye-modal.js?v=2"></script>
 				<?php endif; ?>
 				<?php if ($hz_ipd): ?>
-				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
+				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $hz_page_code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
 				<script src="../care/js/ipd-app.js?v=2"></script>
 				<script src="../care/js/ipd-modal.js?v=1"></script>
 				<?php endif; ?>

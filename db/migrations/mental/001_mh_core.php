@@ -69,7 +69,7 @@ return [
             `user_id` INT NULL,
             `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             `updated_at` DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
-            `open_key` INT AS (CASE WHEN `discharged` = 0 THEN `patient_id` ELSE NULL END) PERSISTENT,
+            `open_key` INT AS (CASE WHEN `discharged` = 0 THEN `patient_id` ELSE NULL END) STORED,   -- 1 Dec 2026: STORED (MySQL and MariaDB); PERSISTENT is MariaDB-only and failed here
             PRIMARY KEY (`id`),
             UNIQUE KEY `uq_mh_enrolment_open` (`open_key`),
             KEY `idx_mh_enrolment_patient` (`patient_id`, `discharged`),
