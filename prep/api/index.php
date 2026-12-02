@@ -44,6 +44,105 @@ function prep_records_all(): array
     return $out;
 }
 
+/* Identity helpers for the PrEP client registry. A client may appear once as a
+   registered row (MS-123 / PREP-00001) and once through visit records keyed by
+   UPID/UIC; these helpers treat shared identifiers, Medisoft file number, or
+   exact name+DOB/name+phone as the same logical client. */
+function prep_norm_key($v): string
+{
+    return strtolower(trim((string) preg_replace('/\s+/', ' ', (string) $v)));
+}
+function prep_client_identity_keys(array $c): array
+{
+    $ids = [];
+    $add = function (string $type, $value) use (&$ids): void {
+        $v = prep_norm_key($value);
+        if ($v !== '' && $v !== '0') { $ids[$type . ':' . $v] = true; }
+    };
+    // UIC, UPID, NIDA and legacy client keys are all person identifiers here -
+    // using one pid namespace lets a UIC-keyed visit match a registry row keyed by MS-/PREP-.
+    foreach (['key', 'uic', 'upid', 'nida'] as $f) { $add('pid', $c[$f] ?? ''); }
+    foreach ((array) ($c['_aliases'] ?? []) as $alias) { $add('pid', $alias); }
+    $add('ms', $c['medisoftId'] ?? '');
+    $add('ms', $c['registrationNumber'] ?? '');
+    $name = prep_norm_key($c['name'] ?? '');
+    $dob = trim((string) ($c['dob'] ?? ''));
+    $phone = preg_replace('/\D+/', '', (string) ($c['phone'] ?? ''));
+    if ($name !== '' && $dob !== '') { $ids['nd:' . $name . '|' . $dob] = true; }
+    if ($name !== '' && $phone !== '') { $ids['np:' . $name . '|' . $phone] = true; }
+    return array_keys($ids);
+}
+function prep_client_merge_rows(array $a, array $b): array
+{
+    $out = $a;
+    foreach ($b as $k => $v) {
+        if (str_starts_with($k, '_')) { continue; }
+        if ($v === null || $v === '') { continue; }
+        if (!array_key_exists($k, $out) || $out[$k] === null || $out[$k] === '') { $out[$k] = $v; }
+    }
+    // The registered PrEP/Medisoft row is authoritative for identifiers. Keep
+    // the replaced value as a hidden alias so older visit rows still resolve to
+    // the same deduplicated client.
+    if (!empty($b['_registry'])) {
+        foreach (['uic', 'upid', 'nida', 'medisoftId', 'registrationNumber'] as $f) {
+            $v = trim((string) ($b[$f] ?? ''));
+            if ($v === '') { continue; }
+            // Do not replace a real UIC with the patient-code fallback used when UPID is absent.
+            if ($f === 'uic' && empty($b['upid']) && trim((string) ($out[$f] ?? '')) !== '') { continue; }
+            $cur = trim((string) ($out[$f] ?? ''));
+            if ($cur !== '' && prep_norm_key($cur) !== prep_norm_key($v)) {
+                $aliases = array_values(array_filter((array) ($out['_aliases'] ?? []), fn($x) => prep_norm_key($x) !== ''));
+                $seen = array_map('prep_norm_key', $aliases);
+                if (!in_array(prep_norm_key($cur), $seen, true)) { $aliases[] = $cur; }
+                $out['_aliases'] = $aliases;
+            }
+            $out[$f] = $v;
+        }
+        foreach (['phone', 'district', 'sector', 'cell', 'village', 'province'] as $f) {
+            if (!empty($b[$f])) { $out[$f] = $b[$f]; }
+        }
+    }
+    foreach (['_registryOutcome', '_registry'] as $meta) {
+        if (!empty($b[$meta]) && empty($out[$meta])) { $out[$meta] = $b[$meta]; }
+    }
+    return $out;
+}
+/* Union rows that share any identity key, then merge each connected group.
+   This also catches transitive duplicates (row A shares a UIC with B, while B
+   shares the Medisoft file number with C) without an O(n²) client scan. */
+function prep_dedupe_client_rows(array $rows): array
+{
+    $rows = array_values($rows);
+    if (!$rows) { return []; }
+    $parent = range(0, count($rows) - 1);
+    $find = function ($x) use (&$parent, &$find) {
+        if ($parent[$x] !== $x) { $parent[$x] = $find($parent[$x]); }
+        return $parent[$x];
+    };
+    $union = function ($a, $b) use (&$parent, $find): void {
+        $ra = $find($a); $rb = $find($b);
+        if ($ra !== $rb) { $parent[$rb] = $ra; }
+    };
+    $seen = [];
+    foreach ($rows as $i => $row) {
+        foreach (prep_client_identity_keys($row) as $identityKey) {
+            if (isset($seen[$identityKey])) { $union($i, $seen[$identityKey]); }
+            else { $seen[$identityKey] = $i; }
+        }
+    }
+    $groups = [];
+    foreach ($rows as $i => $row) { $groups[$find($i)][] = $i; }
+    $out = [];
+    foreach ($groups as $indexes) {
+        $merged = null;
+        foreach ($indexes as $i) {
+            $merged = $merged === null ? $rows[$i] : prep_client_merge_rows($merged, $rows[$i]);
+        }
+        $out[(string) ($merged['key'] ?? ('client-' . count($out)))] = $merged;
+    }
+    return $out;
+}
+
 /** acts.rapid (point-of-care flag) does not exist in every centre's schema -
     returns "<alias.>rapid" when the column is there, otherwise "0 AS rapid" so
     the name-based fallback in $prep_lab_rapid applies instead. */
@@ -607,16 +706,18 @@ try {
         ]]);
     }
 
-    // ---- Unique PrEP clients (deduped by UIC / client key) ----
+    // ---- Unique PrEP clients (deduped across UIC, UPID, client code and Medisoft file) ----
     if ($method === 'GET' && $route === 'clients') {
         $records = prep_records_all();
         $q = strtolower(trim((string) ($_GET['q'] ?? '')));
-        $clients = [];
-        foreach (array_reverse($records) as $r) { // oldest first so baseline details win
+        $clientRows = [];
+
+        // Visit-record identities first. Records are newest-first, so reverse
+        // them: the oldest/baseline details seed the row and later visits fill gaps.
+        foreach (array_reverse($records) as $r) {
             $d = $r['data'];
-            $key = $d['prepUic'] ?? $r['clientId'] ?? $r['id'];
-            if (isset($clients[$key])) { continue; }
-            $client = [
+            $key = trim((string) ($d['prepUic'] ?? '')) ?: trim((string) ($r['clientId'] ?? '')) ?: (string) $r['id'];
+            $clientRows[] = [
                 'key' => $key,
                 'uic' => $d['prepUic'] ?? '',
                 'name' => $d['prepClientName'] ?? $r['clientName'] ?? $r['patientName'] ?? '',
@@ -625,31 +726,15 @@ try {
                 'phone' => $d['prepPhonePrimary'] ?? '',
                 'registrationDate' => $d['prepRegistrationDate'] ?? $r['recordDate'] ?? '',
                 'registrationNumber' => $d['prepRegistrationNumber'] ?? '',
+                'medisoftId' => $d['prepRegistrationNumber'] ?? '',
+                'nida' => '',
                 'lastVisit' => '',
                 'outcome' => '',
+                '_registry' => false,
             ];
-            $clients[$key] = $client;
         }
-        // last visit + outcome per client (records are newest-first → first outcome wins;
-        // prepClientKey links exit records back to the registered client's row)
-        $lastVisitBy = []; $outcomeBy = [];
-        foreach ($records as $r) {
-            $d = $r['data'];
-            $keys = array_unique([$d['prepUic'] ?? $r['clientId'] ?? $r['id'], (string) ($d['prepClientKey'] ?? '')]);
-            foreach ($keys as $key) {
-                if ($key === '') { continue; }
-                if (!isset($lastVisitBy[$key]) || ($r['recordDate'] ?? '') > $lastVisitBy[$key]) {
-                    $lastVisitBy[$key] = $r['recordDate'] ?? '';
-                }
-                if (!isset($outcomeBy[$key]) && !empty($d['prepClientOutcome'])) { $outcomeBy[$key] = $d['prepClientOutcome']; }
-            }
-        }
-        foreach ($clients as $key => &$c) {
-            $c['lastVisit'] = $lastVisitBy[$key] ?? '';
-            $c['outcome'] = $outcomeBy[$key] ?? '';
-        }
-        unset($c);
-        // Clients registered via this module (prep_clients, entry_point='PrEP')
+
+        // Clients registered through this module (prep_clients, entry_point='PrEP').
         try {
             $pdo = prep_pdo();
             $stmt = $pdo->query("SELECT h.id, h.patient_code, h.full_name, h.sex, h.date_of_birth, h.status AS hp_status,
@@ -675,33 +760,77 @@ try {
                 $key = $p['patient_code'];
                 if (isset($hpSeen[$key]) && empty($p['medisoft_id'])) { continue; } // keep the best joined row
                 $hpSeen[$key] = true;
-                $clients[$key] = array_merge([
+                $clientRows[] = [
                     'key' => $key,
                     'uic' => $p['upid'] ?: $key,   // registry UPID becomes the UIC
                     'upid' => $p['upid'] ?? '',
                     'name' => $p['full_name'] ?? '',
                     'sex' => strtoupper(substr((string) ($p['sex'] ?? ''), 0, 1)) ?: ($p['sex'] ?? ''),
                     'dob' => $p['date_of_birth'] ?? '',
-                    'phone' => $p['phone'] ?? '', 'registrationDate' => $p['enrollment_date'] ?? '',
-                    'district' => $p['district'] ?? ($p['hp_district'] ?? ''), 'sector' => $p['sector'] ?? '',
-                    'cell' => $p['cellule'] ?? '', 'village' => $p['village'] ?? '',
+                    'phone' => $p['phone'] ?? '',
+                    'registrationDate' => $p['enrollment_date'] ?? '',
+                    'district' => $p['district'] ?? ($p['hp_district'] ?? ''),
+                    'sector' => $p['sector'] ?? '',
+                    'cell' => $p['cellule'] ?? '',
+                    'village' => $p['village'] ?? '',
                     'nida' => $p['nida'] ?? '',
                     'province' => 'Kigali City',
                     'medisoftId' => $p['medisoft_id'] ?? '',
-                    'registrationNumber' => $p['medisoft_id'] ?: '', 'lastVisit' => '', 'outcome' => '',
-                ], $clients[$key] ?? []);
-                // a client exited from care keeps the exit status as outcome when no record supplies one
-                if (($clients[$key]['outcome'] ?? '') === '') {
-                    $clients[$key]['outcome'] = $exitOutcomes[strtolower((string) ($p['hp_status'] ?? ''))] ?? '';
+                    'registrationNumber' => $p['medisoft_id'] ?: '',
+                    'lastVisit' => '',
+                    'outcome' => '',
+                    '_registry' => true,
+                    '_registryOutcome' => $exitOutcomes[strtolower((string) ($p['hp_status'] ?? ''))] ?? '',
+                ];
+            }
+        } catch (Throwable $e) { /* registry table/join optional */ }
+
+        $clients = prep_dedupe_client_rows($clientRows);
+
+        // Recompute last visit and latest outcome after identity merging. The
+        // identity index lets one scan of the visit records update every alias
+        // of the same logical client without duplicating the client row.
+        $identityIndex = [];
+        foreach ($clients as $clientKey => $c) {
+            foreach (prep_client_identity_keys($c) as $identityKey) {
+                $identityIndex[$identityKey][] = $clientKey;
+            }
+        }
+        foreach ($records as $r) { // newest-first: first non-empty outcome is the latest
+            $d = $r['data'];
+            $candidate = [
+                'key' => trim((string) ($d['prepUic'] ?? '')) ?: trim((string) ($r['clientId'] ?? '')) ?: (string) $r['id'],
+                'uic' => $d['prepUic'] ?? '',
+                'name' => $d['prepClientName'] ?? $r['clientName'] ?? $r['patientName'] ?? '',
+                'dob' => $d['prepDateOfBirth'] ?? $r['clientDob'] ?? '',
+                'phone' => $d['prepPhonePrimary'] ?? '',
+                'medisoftId' => $d['prepRegistrationNumber'] ?? '',
+                'registrationNumber' => $d['prepRegistrationNumber'] ?? '',
+                'nida' => '',
+            ];
+            $hitKeys = [];
+            foreach (prep_client_identity_keys($candidate) as $identityKey) {
+                foreach ($identityIndex[$identityKey] ?? [] as $clientKey) { $hitKeys[$clientKey] = true; }
+            }
+            foreach (array_keys($hitKeys) as $clientKey) {
+                if (!array_key_exists($clientKey, $clients)) { continue; }
+                if (($r['recordDate'] ?? '') > ($clients[$clientKey]['lastVisit'] ?? '')) {
+                    $clients[$clientKey]['lastVisit'] = $r['recordDate'] ?? '';
+                }
+                if (($clients[$clientKey]['outcome'] ?? '') === '' && !empty($d['prepClientOutcome'])) {
+                    $clients[$clientKey]['outcome'] = $d['prepClientOutcome'];
                 }
             }
-        } catch (Throwable $e) { /* ignore */ }
-
-        // registered (prep_clients) rows are merged above - apply record-derived
-        // last visit / outcome collected earlier so they see exit details too
-        foreach ($clients as $key => &$c) {
-            if (($c['lastVisit'] ?? '') === '' && isset($lastVisitBy[$key])) { $c['lastVisit'] = $lastVisitBy[$key]; }
-            if (isset($outcomeBy[$key])) { $c['outcome'] = $outcomeBy[$key]; }
+        }
+        foreach ($clients as &$c) {
+            if (($c['outcome'] ?? '') === '') { $c['outcome'] = $c['_registryOutcome'] ?? ''; }
+            // Expose the merged identifier aliases so the browser can link old
+            // visit rows (UIC / UPID / registry code / Medisoft file number)
+            // to the one deduplicated client row.
+            $ids = prep_client_identity_keys($c);
+            $c['keys'] = array_values(array_filter(array_map(fn($x) => str_starts_with($x, 'pid:') ? substr($x, 4) : null, $ids)));
+            $c['medisoftIds'] = array_values(array_filter(array_map(fn($x) => str_starts_with($x, 'ms:') ? substr($x, 3) : null, $ids)));
+            unset($c['_registry'], $c['_registryOutcome'], $c['_aliases']);
         }
         unset($c);
 
@@ -769,11 +898,19 @@ try {
         // resolve prep_clients link when possible
         $clientRowId = null;
         $candidates = array_filter(array_unique([
-            $body['clientId'] ?? '', $data['prepUic'] ?? '', $data['upid'] ?? '',
+            $body['clientId'] ?? '', $data['prepClientKey'] ?? '', $data['prepUic'] ?? '', $data['upid'] ?? '',
         ]));
-        $lookup = $pdo->prepare('SELECT id FROM prep_clients WHERE patient_code = ? LIMIT 1');
+        $lookup = $pdo->prepare("SELECT id FROM prep_clients
+            WHERE patient_code = ?
+               OR (national_id <> '' AND national_id = ?)
+               OR (medisoft_patient_id IS NOT NULL AND medisoft_patient_id = ?)
+            LIMIT 1");
         foreach ($candidates as $code) {
-            $lookup->execute([trim((string) $code)]);
+            $code = trim((string) $code);
+            $mpidLookup = 0;
+            if (preg_match('/^MS-(\d+)$/i', $code, $m)) { $mpidLookup = (int) $m[1]; }
+            elseif (ctype_digit($code) && strlen($code) <= 10) { $mpidLookup = (int) $code; }
+            $lookup->execute([$code, $code, $mpidLookup]);
             $clientRowId = $lookup->fetchColumn();
             if ($clientRowId !== false) { $clientRowId = (int) $clientRowId; break; }
             $clientRowId = null;
@@ -943,17 +1080,27 @@ try {
                 $pdo->prepare("INSERT INTO clientts (client_id, service_id, token, visits, date, token_start, time, user_id, discharge, rhie_status, deleted, deleted_at)
                     VALUES (?,?,?, '', CURDATE(), NOW(), NOW(), 1, 0, 0, 0, NOW())")->execute([$mpidPre, $svc, $token]);
             }
-            // Keep the PrEP registry row keyed to the SAME Medisoft identity (MS-<id>), not a new code
+            // Keep the PrEP registry row keyed to the SAME Medisoft identity (MS-<id>), not a new code.
+            // If this person already has a PREP-code row, reuse that row instead of creating an MS- duplicate.
             try {
                 $dobX = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($body['dob'] ?? '')) ? $body['dob'] : null;
                 $sexX = strtoupper(substr((string) ($body['sex'] ?? ''), 0, 1)) ?: null;
+                $upidIn = trim((string) ($body['upid'] ?? ''));
+                $registryCode = 'MS-' . $mpidPre;
+                $codeLookup = $pdo->prepare("SELECT patient_code FROM prep_clients
+                    WHERE is_active = 1 AND entry_point = 'PrEP'
+                      AND ((medisoft_patient_id IS NOT NULL AND medisoft_patient_id = ?)
+                       OR (national_id <> '' AND national_id IN (?, ?)))
+                    ORDER BY id LIMIT 1");
+                $codeLookup->execute([$mpidPre, $nidaIn, $upidIn]);
+                $registryCode = $codeLookup->fetchColumn() ?: $registryCode;
                 $pdo->prepare("INSERT INTO prep_clients
                     (patient_code, full_name, sex, date_of_birth, phone, national_id, district, entry_point, medisoft_patient_id, status, is_active, created_at, updated_at)
                     VALUES (?,?,?,?,?,?,?,'PrEP',?,'active',1,NOW(),NOW())
                     ON DUPLICATE KEY UPDATE full_name=VALUES(full_name), phone=VALUES(phone),
                         national_id=VALUES(national_id), medisoft_patient_id=VALUES(medisoft_patient_id), updated_at=NOW()")
-                    ->execute(['MS-' . $mpidPre, $name, $sexX, $dobX, trim((string) ($body['phone'] ?? '')),
-                        $nidaIn ?: (trim((string) ($body['upid'] ?? '')) ?: null), trim((string) ($body['district'] ?? '')), $mpidPre]);
+                    ->execute([$registryCode, $name, $sexX, $dobX, trim((string) ($body['phone'] ?? '')),
+                        $nidaIn ?: ($upidIn ?: null), trim((string) ($body['district'] ?? '')), $mpidPre]);
             } catch (Throwable $e) { error_log('[prep] existing-client persist: ' . $e->getMessage()); }
             prep_json(['ok' => true, 'existing' => true, 'medisoftPatientId' => $mpidPre,
                 'patientCode' => (string) $mpidPre, 'worklistTicket' => $token,
@@ -996,7 +1143,27 @@ try {
             $last = trim((string) ($body['lastName'] ?? ''));
             $beneficiary = trim($last . ' ' . $first) ?: $name;
             $dob = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($body['dob'] ?? '')) ? $body['dob'] : null;
-            $mpid = 0;
+            $upidInput = trim((string) ($body['upid'] ?? ''));
+            $existingPrepClient = null;
+            try {
+                $idsToCheck = array_values(array_unique(array_filter([$nida, $upidInput])));
+                if ($idsToCheck) {
+                    $inIds = implode(',', array_fill(0, count($idsToCheck), '?'));
+                    $st = $pdo->prepare("SELECT id, patient_code, medisoft_patient_id FROM prep_clients
+                        WHERE is_active = 1 AND entry_point = 'PrEP' AND national_id <> '' AND national_id IN ($inIds)
+                        ORDER BY id LIMIT 1");
+                    $st->execute($idsToCheck);
+                    $existingPrepClient = $st->fetch() ?: null;
+                }
+                if (!$existingPrepClient && $dob) {
+                    $st = $pdo->prepare("SELECT id, patient_code, medisoft_patient_id FROM prep_clients
+                        WHERE is_active = 1 AND entry_point = 'PrEP' AND date_of_birth = ?
+                          AND LOWER(TRIM(full_name)) = ? ORDER BY id LIMIT 1");
+                    $st->execute([$dob, prep_norm_key($name)]);
+                    $existingPrepClient = $st->fetch() ?: null;
+                }
+            } catch (Throwable $e) { error_log('[prep] duplicate-client check: ' . $e->getMessage()); }
+            $mpid = (int) ($existingPrepClient['medisoft_patient_id'] ?? 0);
             $existingPatient = false;
             // Reuse an existing Medisoft patient file: NIDA → exact name → name+phone
             if ($nida !== '') { $mpid = (int) $pdo->query("SELECT patient_id FROM patients WHERE nida = " . $pdo->quote($nida) . " LIMIT 1")->fetchColumn(); }
@@ -1037,13 +1204,19 @@ try {
 
         // Persist the PrEP client too - stores the registry UPID as national_id so
         // it can become the client's UIC in the visit form, with address fields.
+        $pcodeUsed = '';
+        $prepPersisted = false;
         try {
-            $upid = trim((string) ($body['upid'] ?? '')) ?: $nida;
-            // Existing Medisoft patient → code carries the local client id (MS-<id>);
-            // a brand-new file keeps the generated PrEP code.
-            $pcode = !empty($existingPatient)
-                ? 'MS-' . $mpid
-                : (trim((string) ($body['patientCode'] ?? '')) ?: ('PREP-' . str_pad((string) (((int) $pdo->query('SELECT COALESCE(MAX(id),0) FROM prep_clients')->fetchColumn()) + 1), 5, '0', STR_PAD_LEFT)));
+            $upid = ($upidInput ?? trim((string) ($body['upid'] ?? ''))) ?: $nida;
+            // Existing registry client → reuse its patient_code (no duplicate row);
+            // otherwise an existing Medisoft patient uses MS-<id>, and a brand-new
+            // file keeps the generated PrEP code.
+            $pcode = !empty($existingPrepClient['patient_code'])
+                ? $existingPrepClient['patient_code']
+                : (!empty($existingPatient)
+                    ? 'MS-' . $mpid
+                    : (trim((string) ($body['patientCode'] ?? '')) ?: ('PREP-' . str_pad((string) (((int) $pdo->query('SELECT COALESCE(MAX(id),0) FROM prep_clients')->fetchColumn()) + 1), 5, '0', STR_PAD_LEFT))));
+            $pcodeUsed = $pcode;
             $sexL = strtoupper(substr((string) ($body['sex'] ?? ''), 0, 1)) ?: null;
             $hp = $pdo->prepare("INSERT INTO prep_clients
                 (patient_code, full_name, sex, date_of_birth, phone, national_id, district, entry_point, medisoft_patient_id, status, is_active, created_at, updated_at)
@@ -1053,16 +1226,25 @@ try {
                     medisoft_patient_id=VALUES(medisoft_patient_id), updated_at=NOW()");
             $hp->execute([$pcode, $name, $sexL, $dob, trim((string) ($body['phone'] ?? '')), $upid,
                 trim((string) ($body['district'] ?? '')), $posted ?: null]);
+            $prepPersisted = true;
         } catch (Throwable $e) { error_log('[prep] client persist: ' . $e->getMessage()); }
 
         if ($h360ok) {
             prep_json(['ok' => true, 'id' => $pj['id'] ?? $pj['data']['id'] ?? null,
-                'patientCode' => $pj['patient_code'] ?? $pj['data']['patient_code'] ?? ($body['patientCode'] ?? null),
-                'existing' => !empty($existingPatient), 'medisoftPatientId' => $posted ?: null,
+                'patientCode' => $pcodeUsed ?: ($pj['patient_code'] ?? $pj['data']['patient_code'] ?? ($body['patientCode'] ?? null)),
+                'existing' => !empty($existingPatient) || !empty($existingPrepClient), 'medisoftPatientId' => $posted ?: null,
                 'nida' => $nida ?? '', 'upid' => $upid ?? '',
                 'worklistTicket' => $posted ?: null]);
         }
-        // Fallback: local prep_clients insert if hearts360 is unreachable
+        // hearts360 may be unreachable, but the module registry row was already
+        // persisted above - return it instead of creating the duplicate fallback row.
+        if ($prepPersisted) {
+            prep_json(['ok' => true, 'id' => null, 'patientCode' => $pcodeUsed,
+                'existing' => !empty($existingPatient) || !empty($existingPrepClient), 'medisoftPatientId' => $posted ?: null,
+                'nida' => $nida ?? '', 'upid' => $upid ?? '',
+                'worklistTicket' => $posted ?: null]);
+        }
+        // Last-resort fallback only when the registry persist itself failed.
         $pdo = prep_pdo();
         $dob = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($body['dob'] ?? '')) ? $body['dob'] : null;
         $code = 'PREP-' . str_pad((string) (((int) $pdo->query('SELECT COALESCE(MAX(id),0) FROM prep_clients')->fetchColumn()) + 1), 5, '0', STR_PAD_LEFT);
@@ -1076,7 +1258,7 @@ try {
             trim((string) ($body['district'] ?? '')),
         ]);
         prep_json(['ok' => true, 'id' => (int) $pdo->lastInsertId(), 'patientCode' => $code,
-            'existing' => !empty($existingPatient), 'medisoftPatientId' => $posted ?: null,
+            'existing' => !empty($existingPatient) || !empty($existingPrepClient), 'medisoftPatientId' => $posted ?: null,
             'worklistTicket' => $posted ?: null]);
     }
 
