@@ -2119,6 +2119,7 @@ function prefillClient() {
   const d = rec?.data || {};
   // Registered-client data always wins for identity fields (UPID → UIC, address, DOB, sex)
   const base = {
+    prepClientKey: c?.key || d.prepClientKey,
     prepClientName: c?.name || d.prepClientName,
     prepUic: c?.upid || c?.uic || d.prepUic,
     prepSex: c?.sex || d.prepSex,
@@ -2363,28 +2364,94 @@ function renderRegister() {
 /* ─────────────── Appointments ─────────────── */
 const EXIT_OUTCOME_RE = /stop|lost|died|transfer|refus|seroconv|hiv clinic/i;
 const isExitedClient = c => !!c && EXIT_OUTCOME_RE.test(c.outcome || '');
-async function renderAppointments() {
-  if (!state.clients.length) { try { await loadClients(); } catch (e) {} }
-  const rows = [];
+function prepOptionTaken(d) {
+  return [d.prepSelectedOption, d.prepNewOption, d.prepCurrentOption, d.prepDiscOption, d.prepDiscPreferredOption]
+    .map(v => String(v || '').trim()).find(v => v) || '';
+}
+function apptFmtDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function apptAddDays(dateStr, days) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + days);
+  return apptFmtDate(d);
+}
+function apptPeriodChange() {
+  const period = document.getElementById('apptPeriod')?.value || 'all';
+  const t = today();
+  let from = '', to = '';
+  if (period === 'today') { from = t; to = t; }
+  else if (period === 'week') {
+    const dow = (new Date(t + 'T00:00:00').getDay() + 6) % 7; // Monday = 0
+    from = apptAddDays(t, -dow); to = apptAddDays(t, 6 - dow);
+  } else if (period === 'month') {
+    from = t.slice(0, 8) + '01';
+    const m = new Date(from + 'T00:00:00');
+    m.setMonth(m.getMonth() + 1, 0);
+    to = apptFmtDate(m);
+  } else if (period === 'upcoming') { from = t; }
+  else if (period === 'overdue') { to = apptAddDays(t, -1); }
+  const f = document.getElementById('apptFrom'), e = document.getElementById('apptTo');
+  if (f) f.value = from;
+  if (e) e.value = to;
+  renderAppointments();
+}
+function apptRangeChange() {
+  const p = document.getElementById('apptPeriod');
+  if (p) p.value = 'custom';
+  renderAppointments();
+}
+function appointmentRows() {
+  const latest = {}, optionByClient = {};
   state.records.forEach(r => {
     const d = r.data || {};
-    const rv = d.nextAppointmentDate;
-    if (!rv) return;
-    const uic = d.prepUic || r.clientId;
-    const c = apptClient(uic);
-    rows.push({ rv, name: d.prepClientName || r.clientName || r.patientName, uic,
-      phone: c?.phone || '', exited: isExitedClient(c),
-      vd: d.prepNextVisitDate || '', mn: d.prepMonthNumber || '', outcome: d.prepClientOutcome || c?.outcome || '' });
+    const uic = d.prepUic || r.clientId || '';
+    const c = (uic ? apptClient(uic) : null) || (d.prepClientKey ? apptClient(d.prepClientKey) : null);
+    const name = c?.name || d.prepClientName || r.clientName || r.patientName || '';
+    const dob = c?.dob || d.prepDateOfBirth || r.clientDob || '';
+    const fallbackKey = (name && dob) ? `${name.toLowerCase().replace(/\s+/g, ' ').trim()}|${dob}` : (d.prepClientKey || uic || r.id);
+    const groupKey = c?.key || c?.uic || fallbackKey;
+    const option = prepOptionTaken(d);
+    if (option && !optionByClient[groupKey]) optionByClient[groupKey] = option;
+    const row = {
+      key: groupKey,
+      rv: d.nextAppointmentDate || d.prepNextVisitDate || '',
+      visitDate: d.prepVisitDate || r.recordDate || '',
+      name, uic: c?.uic || uic,
+      phone: c?.phone || d.prepPhonePrimary || '',
+      option,
+      mn: d.prepMonthNumber || '',
+      outcome: d.prepClientOutcome || c?.outcome || '',
+      exited: isExitedClient(c),
+    };
+    // One row per client: the latest visit that actually scheduled an RV.
+    // A later visit without an RV must not erase the appointment/trace signal.
+    if (row.rv && (!latest[groupKey] || row.visitDate > latest[groupKey].visitDate)) latest[groupKey] = row;
   });
-  rows.sort((a, b) => a.rv.localeCompare(b.rv));
+  const from = document.getElementById('apptFrom')?.value || '';
+  const to = document.getElementById('apptTo')?.value || '';
+  const mode = document.getElementById('apptDateMode')?.value || 'rv';
+  const rows = Object.values(latest).filter(x => x.rv).map(x => ({ ...x, option: x.option || optionByClient[x.key] || '' }));
+  return rows.filter(x => {
+    const dt = mode === 'visit' ? x.visitDate : x.rv;
+    if (from && (!dt || dt < from)) return false;
+    if (to && (!dt || dt > to)) return false;
+    return true;
+  }).sort((a, b) => a.rv.localeCompare(b.rv) || a.visitDate.localeCompare(b.visitDate));
+}
+async function refreshAppointments() {
+  await Promise.all([loadRecords(), loadClients()]);
+  renderAppointments();
+}
+async function renderAppointments() {
+  if (!state.clients.length) { try { await loadClients(); } catch (e) {} }
+  const rows = appointmentRows();
   const t = document.getElementById('apptTable');
-  t.innerHTML = '<thead><tr><th>#</th><th>Next RV</th><th>Client</th><th>Phone</th><th>UIC</th><th>Visit Date</th><th>Month No.</th><th>Outcome</th><th>Actions</th></tr></thead><tbody>' +
-    (rows.length ? rows.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.rv)}</b>${x.rv < today() ? ' <span class="outcome-chip off">overdue</span>' : ''}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.uic)}</td><td>${esc(x.vd)}</td><td>${esc(x.mn)}</td><td>${esc(x.outcome)}</td>
+  t.innerHTML = '<thead><tr><th>#</th><th>Visit Date</th><th>Client</th><th>Phone</th><th>UIC</th><th>PrEP Option</th><th>Next RV</th><th>Month No.</th><th>Outcome</th><th>Actions</th></tr></thead><tbody>' +
+    (rows.length ? rows.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.visitDate)}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.uic)}</td><td>${esc(x.option)}</td><td><b>${esc(x.rv)}</b>${x.rv < today() ? ' <span class="outcome-chip off">overdue</span>' : ''}</td><td>${esc(x.mn)}</td><td>${esc(x.outcome)}</td>
       <td>${x.exited
         ? `<button class="btn" style="font-size:11px;padding:3px 9px;background:#059669;color:#fff;" onclick="apptResume('${esc(x.uic)}')">Resume</button>`
         : `<button class="btn btn-primary" style="font-size:11px;padding:3px 9px;" onclick="apptFollowUp('${esc(x.uic)}')">Follow up</button>
        <button class="btn btn-danger" style="font-size:11px;padding:3px 9px;" onclick="apptExit('${esc(x.uic)}')">Exit</button>`}</td></tr>`).join('')
-      : '<tr><td colspan="9" class="empty-state">No appointments scheduled.</td></tr>') + '</tbody>';
+      : '<tr><td colspan="10" class="empty-state">No appointments found for the selected period.</td></tr>') + '</tbody>';
 }
 async function apptResume(uic) {
   if (!state.clients.length) await loadClients();
@@ -2401,8 +2468,12 @@ async function apptResume(uic) {
   toast(`${c.name} resumed into PrEP - complete General details`);
 }
 function apptClient(uic) {
-  return state.clients.find(x => x.uic === uic || x.key === uic || String(x.medisoftId) === String(uic))
-    || state.clients.find(x => String(x.uic).includes(String(uic)) || String(x.key).includes(String(uic)));
+  if (uic === null || uic === undefined || String(uic).trim() === '') return null;
+  const needle = String(uic), low = needle.toLowerCase();
+  const idsOf = x => [x.uic, x.key, x.medisoftId, ...(x.keys || []), ...(x.medisoftIds || [])]
+    .filter(v => v !== null && v !== undefined && String(v) !== '').map(String);
+  return state.clients.find(x => idsOf(x).some(v => v === needle || v.toLowerCase() === low))
+    || state.clients.find(x => String(x.uic).includes(needle) || String(x.key).includes(needle));
 }
 async function apptFollowUp(uic) {
   if (!state.clients.length) await loadClients();
@@ -3615,10 +3686,8 @@ function exportClientsXlsx() {
 }
 function exportAppointmentsXlsx() {
   const wb = XLSX.utils.book_new();
-  const rows = [];
-  state.records.forEach(r => { const d = r.data || {}; if (d.nextAppointmentDate) rows.push([d.nextAppointmentDate, d.prepClientName || r.clientName, d.prepUic || r.clientId, d.prepNextVisitDate || '', d.prepMonthNumber || '', d.prepClientOutcome || '']); });
-  rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['No.', 'Next RV', 'Client', 'UIC', 'Visit Date', 'Month No.', 'Outcome'], ...rows.map((r, i) => [i + 1, ...r])]), 'Appointments');
+  const rows = appointmentRows().map((x, i) => [i + 1, x.visitDate, x.name, x.phone, x.uic, x.option, x.rv, x.mn, x.outcome]);
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['No.', 'Visit Date', 'Client', 'Phone', 'UIC', 'PrEP Option', 'Next RV', 'Month No.', 'Outcome'], ...rows]), 'Appointments');
   XLSX.writeFile(wb, `prep_appointments_${today()}.xlsx`);
 }
 
