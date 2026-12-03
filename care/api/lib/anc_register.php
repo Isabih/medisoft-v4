@@ -403,7 +403,7 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
             $active = $ref ? rd_days_between($ref, $today) <= ANC_UNDATED_ACTIVE : true;
         }
         if (($reg && $reg > $today) || $deliveredAsOf || $closed) $active = false;
-        if ($q && !$deliveredAsOf && !$closed) $active = true;   // she is in the selected day's queue
+        if ($q) $active = true;   // today's CPN queue is authoritative: an old discharge must not hide a current visit
         if ($active) $nActive++;
 
         /* identity */
