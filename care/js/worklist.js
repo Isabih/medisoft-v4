@@ -127,7 +127,8 @@
         if (state.filter === 'open' && r.completed) return false;
         if (state.filter === 'completed' && !r.completed) return false;
         if (state.terms.length) {
-            var hay = norm(r.name + ' ' + (r.upid || '') + ' ' + r.client_id);
+            var hay = norm(r.name + ' ' + (r.registered_name || '') + ' ' + (r.beneficiary || '') +
+                           ' ' + (r.upid || '') + ' ' + (r.patient_id || '') + ' ' + r.client_id);
             for (var t = 0; t < state.terms.length; t++) {
                 if (hay.indexOf(state.terms[t]) === -1) return false;   // every word must appear
             }
@@ -589,7 +590,7 @@
                    '&date=' + encodeURIComponent(r.last_visit || dateEl.value);
         return '<tr class="hz-wl-r">' +
             '<td class="hz-wl-tok">' + dash + '</td>' +
-            '<td class="hz-wl-p"><div class="hz-wl-nm"><b>' + esc(r.name) + '</b><span class="hz-wl-id" title="Patient code">Code ' + esc(r.client_id) + '</span></div><em>' +
+            '<td class="hz-wl-p"><div class="hz-wl-nm"><b>' + esc(r.name) + '</b><span class="hz-wl-id" title="Patient ID / client code">Code ' + esc(r.patient_id || r.client_id) + '</span></div><em>' +
                 [r.upid, r.sex].filter(Boolean).map(esc).join(' · ') + '</em></td>' +
             '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                 '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +

@@ -125,7 +125,7 @@ try {
                             </svg>
                             <input type="search" id="hzWlSearch" class="hz-wl-search"
                                    autocomplete="off" spellcheck="false"
-                                   placeholder="Search this list or the whole register">
+                                   placeholder="Search by name, patient ID / client code, or UPID">
                             <kbd class="hz-wl-kbd" id="hzWlKbd">/</kbd>
                             <button type="button" class="hz-wl-clear" id="hzWlClear" hidden aria-label="Clear search">&times;</button>
                         </div>

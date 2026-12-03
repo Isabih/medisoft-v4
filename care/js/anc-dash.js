@@ -242,7 +242,10 @@
       const q = state.search.toLowerCase();
       rows = rows.filter((r) =>
         r.patient.name.toLowerCase().includes(q) ||
+        (r.patient.registeredName || '').toLowerCase().includes(q) ||
         r.patient.id.toLowerCase().includes(q) ||
+        (r.patient.upid || '').toLowerCase().includes(q) ||
+        (r.patient.nid || '').toLowerCase().includes(q) ||
         (r.patient.phone || '').replace(/\s/g, '').includes(q.replace(/\s/g, '')));
     }
     if (state.wlSort === 'queue') {
@@ -375,7 +378,10 @@
       const q = state.actSearch.toLowerCase();
       rows = rows.filter((r) =>
         r.row.patient.name.toLowerCase().includes(q) ||
+        (r.row.patient.registeredName || '').toLowerCase().includes(q) ||
         r.row.patient.id.toLowerCase().includes(q) ||
+        (r.row.patient.upid || '').toLowerCase().includes(q) ||
+        (r.row.patient.nid || '').toLowerCase().includes(q) ||
         (r.row.patient.phone || '').replace(/\s/g, '').includes(q.replace(/\s/g, '')));
     }
     if (skip !== 'tri' && state.actTri !== 'all')
@@ -1866,7 +1872,7 @@
       const q = state.regSearch.toLowerCase().replace(/\s/g, '');
       rows = rows.filter((r) => {
         const p = r.patient;
-        return (p.name + p.id + (p.phone || '') + (p.nid || '') + (p.location ? [p.location.sector, p.location.cell, p.location.village].join(' ') : ''))
+        return (p.name + (p.registeredName || '') + p.id + (p.upid || '') + (p.phone || '') + (p.nid || '') + (p.location ? [p.location.sector, p.location.cell, p.location.village].join(' ') : ''))
           .toLowerCase().replace(/\s/g, '').includes(q);
       });
     }
@@ -2244,7 +2250,7 @@
     if (state.apSearch) {
       const q = state.apSearch.toLowerCase().replace(/\s/g, '');
       out = out.filter((r) =>
-        (r.patient.name + r.patient.id + (r.patient.phone || ''))
+        (r.patient.name + (r.patient.registeredName || '') + r.patient.id + (r.patient.upid || '') + (r.patient.phone || '') + (r.patient.nid || ''))
           .toLowerCase().replace(/\s/g, '').includes(q));
     }
     return out;

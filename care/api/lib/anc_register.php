@@ -403,14 +403,16 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
             $active = $ref ? rd_days_between($ref, $today) <= ANC_UNDATED_ACTIVE : true;
         }
         if (($reg && $reg > $today) || $deliveredAsOf || $closed) $active = false;
-        if ($q && !$deliveredAsOf && !$closed) $active = true;   // she is in the selected day's queue
+        if ($q) $active = true;   // today's CPN queue is authoritative: an old discharge must not hide a current visit
         if ($active) $nActive++;
 
         /* identity */
         $p = $pat[$pid] ?? null;
-        $name = $p ? trim(trim((string) $p['given_name']) . ' ' . trim((string) $p['family_name'])) : '';
-        if ($name === '' && $p) $name = trim((string) $p['beneficiary']);
+        $registeredName = $p ? trim(trim((string) $p['given_name']) . ' ' . trim((string) $p['family_name'])) : '';
+        $name = $p ? trim((string) $p['beneficiary']) : '';
+        if ($name === '') $name = $registeredName;
         if ($name === '') $name = 'Patient #' . $pid;
+        if ($registeredName === $name) $registeredName = '';
         $phone = $p ? trim((string) $p['tel']) : '';
         if ($phone === '' && $det) $phone = trim((string) $det['phone_number']);
         $partnerName = $det ? trim((string) $det['partner_name']) : '';
@@ -427,6 +429,7 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
             'queuePosition' => $q ? (int) $q['position'] : null,
             'upid' => $upid[$pid] ?? ($det && trim((string) $det['upid']) !== '' ? trim((string) $det['upid']) : null),
             'name' => $name,
+            'registeredName' => $registeredName !== '' ? $registeredName : null,
             'dob' => $p ? rd_dob($p['age']) : null,
             'phone' => $phone !== '' ? $phone : null,
             'nid' => ($p && trim((string) $p['nida']) !== '') ? trim((string) $p['nida']) : null,

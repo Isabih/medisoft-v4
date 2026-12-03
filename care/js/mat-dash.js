@@ -582,7 +582,7 @@
     if (q) {
       rows = rows.filter((r) => {
         const p = r.patient;
-        return [p.name, p.id, p.phone, p.location && p.location.village]
+        return [p.name, p.registeredName, p.id, p.upid, p.nid, p.phone, p.location && p.location.village]
           .some((v) => v && String(v).toLowerCase().includes(q));
       });
     }
@@ -913,7 +913,7 @@
     if (q) {
       rows = rows.filter((r) => {
         const p = r.patient;
-        return [p.name, p.id, p.phone, p.location && p.location.village]
+        return [p.name, p.registeredName, p.id, p.upid, p.nid, p.phone, p.location && p.location.village]
           .some((v) => v && String(v).toLowerCase().includes(q));
       });
     }
@@ -1425,7 +1425,7 @@
       const q = state.regSearch.toLowerCase().replace(/\s/g, '');
       rows = rows.filter((r) => {
         const p = r.patient, lo = p.location || {};
-        return (p.name + p.id + (p.phone || '') + (p.nid || '') + [lo.sector, lo.cell, lo.village].join(' '))
+        return (p.name + (p.registeredName || '') + p.id + (p.upid || '') + (p.phone || '') + (p.nid || '') + [lo.sector, lo.cell, lo.village].join(' '))
           .toLowerCase().replace(/\s/g, '').includes(q);
       });
     }

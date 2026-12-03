@@ -186,9 +186,11 @@ try {
         /* Every NOT NULL column without a default: consult_date, consult_type,
            pathway, form_data. */
         $t->exec("INSERT INTO fp_consultations
-                    (patient_id, consult_date, consult_type, pathway, form_data, status)
-                  VALUES (1, CURDATE(), 'New initiation', 'reversible', '{}', 'completed')");
+                    (patient_id, consult_date, consult_type, pathway, user_category, form_data, status)
+                  VALUES (1, CURDATE(), 'New initiation', 'reversible', 'new_accepter', '{}', 'completed')");
         $cid = (int)$t->lastInsertId();
+        $category = $t->query("SELECT user_category FROM fp_consultations WHERE id = $cid")->fetchColumn();
+        $check($category === 'new_accepter', 'consultation user category is persisted', (string)$category);
         $t->prepare("INSERT INTO fp_consultation_rows (consultation_id, row_type, row_data) VALUES (?, 'lab', '[]')")
           ->execute([$cid]);
         $check(true, 'a lab row can be saved against a consultation');
