@@ -26,8 +26,18 @@ if (mb_strlen($q) < 2) {
 
 try {
     $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
-    
     $asId = ctype_digit($q) ? (int) $q : -1;
+    $idFilters = '';
+    if (ctype_digit($q)) {
+        $idFilters = "
+           OR CAST(p.patient_id AS CHAR) LIKE :patient_id_prefix
+           OR EXISTS (
+               SELECT 1
+               FROM clientts search_visit
+               WHERE search_visit.client_id = p.patient_id
+                 AND CAST(search_visit.client_id AS CHAR) LIKE :client_id_prefix
+           )";
+    }
 
     $st = $dbh->prepare("
         SELECT p.patient_id,
@@ -42,12 +52,18 @@ try {
            OR p.family_name LIKE :l3
            OR p.beneficiary LIKE :l4
            OR TRIM(CONCAT(COALESCE(p.given_name, ''), ' ', COALESCE(p.family_name, ''))) LIKE :l5
+           $idFilters
         ORDER BY (p.patient_id = :pid2) DESC, p.patient_id DESC
         LIMIT :lim
     ");
     $st->bindValue(':pid',  $asId, PDO::PARAM_INT);
     $st->bindValue(':pid2', $asId, PDO::PARAM_INT);
     foreach (['l1', 'l2', 'l3', 'l4', 'l5'] as $k) $st->bindValue(':' . $k, $like, PDO::PARAM_STR);
+    if (ctype_digit($q)) {
+        $idPrefix = $q . '%';
+        $st->bindValue(':patient_id_prefix', $idPrefix, PDO::PARAM_STR);
+        $st->bindValue(':client_id_prefix', $idPrefix, PDO::PARAM_STR);
+    }
     $st->bindValue(':lim', $limit + 1, PDO::PARAM_INT);   // one extra: is there more?
     $st->execute();
     $found = $st->fetchAll(PDO::FETCH_ASSOC);
@@ -86,14 +102,16 @@ try {
     foreach ($found as $r) {
         $cid  = (int) $r['patient_id'];
         $days = hz_age_days($r['dob'], $date);
-        $name = trim((string) $r['name']);
-        if ($name === '') $name = trim((string) $r['beneficiary']);
+        $name = trim((string) $r['beneficiary']);
+        if ($name === '') $name = trim((string) $r['name']);
         if ($name === '') $name = 'Patient #' . $cid;
         $seen = $last[$cid] ?? null;
 
         $out[] = [
             'client_id'  => $cid,
+            'patient_id' => $cid,
             'name'       => $name,
+            'beneficiary'=> trim((string) $r['beneficiary']),
             'upid'       => $r['upid'] ?: null,
             'tel'        => $r['tel'] ?: null,
             'sex'        => ((int) $r['sex'] === 1 ? 'M' : ((int) $r['sex'] === 2 ? 'F' : null)),

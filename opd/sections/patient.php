@@ -1,31 +1,56 @@
 <?php
-// Patient banner. Same file as pcmi/sections/patient.php apart from the age badge:
-// the adult page shows which triage limits apply instead of the IMCI band.
-function fetchAPIOPDNew($url)
-{
-  $ch = curl_init();
-  curl_setopt($ch, CURLOPT_URL, $url);
-  curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-  curl_setopt($ch, CURLOPT_TIMEOUT, 5); // Set timeout to 5 seconds
-  curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
-  // Demo/prod hosts often cannot hairpin their public HTTPS name; allow self-signed/local TLS.
-  curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-  curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-  $response = curl_exec($ch);
-  curl_close($ch);
-  return $response;
-}
-
+// Patient banner. Read from this page's database connection so the name and
+// identifiers match the registry used by Reception, without an HTTP lookup.
 if ($code):
-  $hz_code_keep = $code; // never lose the URL client_id if the patient API fails
-  // Prefer app-root URL (not /cancer/...) so nested care pages resolve APIs correctly.
-  $hz_app_base = preg_replace('#/[^/]+/$#', '/', rtrim(BASE_URL, '/') . '/');
-  if (!is_string($hz_app_base) || $hz_app_base === '') {
-    $hz_app_base = BASE_URL;
+  $hz_code_keep = trim((string) $code);
+  $date = $_GET['date'] ?? date('Y-m-d');
+  $hz_patient_sql = "
+    SELECT
+      p.nida,
+      p.patient_id AS client_id,
+      p.beneficiary,
+      p.insurance_code,
+      p.age,
+      CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex,
+      p.tel,
+      i.id AS insu_id,
+      i.insurance,
+      u.upid,
+      s.service,
+      ip.categorie,
+      ip.percentage,
+      CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'No' END AS prisoner,
+      CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,
+      c.service_id,
+      dc.district,
+      cc.cell,
+      sc.sector,
+      v.village,
+      c.user_id
+    FROM patients p
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id
+    LEFT JOIN districts_client dc ON p.district = dc.district_id
+    LEFT JOIN sectors_client sc ON p.sector = sc.sector_id
+    LEFT JOIN cells_client cc ON p.cellule = cc.cell_id
+    LEFT JOIN villages v ON p.village = v.village_id
+    LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
+    LEFT JOIN clientts c ON c.client_id = p.patient_id AND c.date = :visit_date
+      " . ($service > 0 ? "AND c.service_id = :service_id" : "") . "
+    LEFT JOIN services s ON c.service_id = s.id
+    WHERE p.patient_id = :patient_id
+    ORDER BY c.time DESC
+    LIMIT 1
+  ";
+  $hz_patient_stmt = $dbh->prepare($hz_patient_sql);
+  $hz_patient_stmt->bindValue(':visit_date', $date, PDO::PARAM_STR);
+  $hz_patient_stmt->bindValue(':patient_id', $hz_code_keep, PDO::PARAM_STR);
+  if ($service > 0) {
+    $hz_patient_stmt->bindValue(':service_id', $service, PDO::PARAM_INT);
   }
-  $response = fetchAPIOPDNew($hz_app_base . "app/api/all_patients.php?code=" . urlencode($code));
-  $data = json_decode((string) $response, true);
-  if (!is_array($data) || (isset($data['error']) && $data['error'] === "Client not found") || empty($data['beneficiary'])):
+  $hz_patient_stmt->execute();
+  $data = $hz_patient_stmt->fetch(PDO::FETCH_ASSOC);
+  if (!is_array($data) || empty($data['beneficiary'])):
     echo '<div class="hz-patient-name">Client not found</div><div class="hz-patient-meta">Please check the patient came from reception.</div>';
     // exit; // Stop further execution
     $district = 'none';

@@ -284,9 +284,11 @@ try {
         $daySerial[$d] = ($daySerial[$d] ?? 0) + 1;
         $mo = substr($d, 0, 7); $monthSerial[$mo] = ($monthSerial[$mo] ?? 0) + 1;
 
-        $name = trim((string) $v['name']);
-        if ($name === '') $name = trim((string) $v['beneficiary']);
+        $registeredName = trim((string) $v['name']);
+        $name = trim((string) $v['beneficiary']);
+        if ($name === '') $name = $registeredName;
         if ($name === '') $name = 'Patient #' . $cid;
+        if ($registeredName === $name) $registeredName = '';
 
         $vv = $vit[$k] ?? [];
         $vitals = ['temp' => $vv['temp'] ?? null, 'spo2' => $vv['spo2'] ?? null, 'muac' => $vv['muac'] ?? null,
@@ -321,6 +323,8 @@ try {
             'month_no'  => $monthSerial[$mo],
             'client_id' => $cid,
             'name'      => $name,
+            'registered_name' => $registeredName !== '' ? $registeredName : null,
+            'beneficiary' => trim((string) $v['beneficiary']) ?: null,
             'upid'      => $v['upid'] ?: null,
             'chef'      => trim((string) $v['chef']) ?: null,
             'sex'       => ((int) $v['sex'] === 1 ? 'M' : ((int) $v['sex'] === 2 ? 'F' : null)),

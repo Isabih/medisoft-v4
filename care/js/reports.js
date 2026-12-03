@@ -418,7 +418,7 @@
     function adultHay(r) {
         if (r._h) return r._h;
         var scr = SCR.map(function (d) { return r.screening[d[0]] ? d[1] + ' ' + r.screening[d[0]] : ''; }).join(' ');
-        r._h = norm([r.name, '#' + r.client_id, r.client_id, r.upid, r.chef, r.sex, r.age_years != null ? r.age_years + ' y' : '', r.band_label, GROUP_LBL[r.group] || r.group,
+        r._h = norm([r.name, r.registered_name, r.beneficiary, '#' + r.client_id, r.client_id, r.upid, r.chef, r.sex, r.age_years != null ? r.age_years + ' y' : '', r.band_label, GROUP_LBL[r.group] || r.group,
             r.residence ? [r.residence.district, r.residence.sector, r.residence.cell, r.residence.village].join(' ') : '', r.insurance, r.insurance_code,
             r.case, r.status, r.pregnancy, r.zone, r.chw ? 'chw asc' : '', r.severity, r.rules,
             r.flags.map(function (f) { return f.text; }).join(' '), vitalsLine(r.vitals), scr,
@@ -575,7 +575,7 @@
     function dnHay(r) {
         if (r._nh) return r._nh;
         var x = r.dn || {};
-        r._nh = norm([r.name, '#' + r.client_id, r.client_id, r.upid, r.sex, r.age_years != null ? r.age_years + ' y' : '', r.zone,
+        r._nh = norm([r.name, r.registered_name, r.beneficiary, '#' + r.client_id, r.client_id, r.upid, r.sex, r.age_years != null ? r.age_years + ' y' : '', r.zone,
             r.residence ? [r.residence.district, r.residence.sector, r.residence.cell, r.residence.village].join(' ') : '',
             x.kind === 'followup' ? 'follow-up followup' : (x.kind === 'new' ? 'new' : ''), (x.presumptive || []).join(' '),
             r.diagnosis.map(function (d) { return d.name; }).join(' '), dnActsText(x.acts, nAvail),
@@ -710,7 +710,7 @@
     function eyHay(r) {
         if (r._eh) return r._eh;
         var x = r.ey || {};
-        r._eh = norm([r.name, '#' + r.client_id, r.client_id, r.upid, r.sex, r.age_years != null ? r.age_years + ' y' : '', r.zone, x.context || '',
+        r._eh = norm([r.name, r.registered_name, r.beneficiary, '#' + r.client_id, r.client_id, r.upid, r.sex, r.age_years != null ? r.age_years + ' y' : '', r.zone, x.context || '',
             eyComplaintText(x), eyPair(x.distance), eyPair(x.pinhole), eyPair(x.near), x.treatment_type || '',
             r.diagnosis.map(function (d) { return d.name; }).join(' '), r.medicines.map(function (m) { return m.description; }).join(' '),
             r.outcome ? OUT[r.outcome] : '', r.date, fmtD(r.date)].join(' '));
@@ -1292,7 +1292,7 @@
         var all = (xLast.patients || []).filter(function (p) { return diagId === null || p.diag_id === diagId; });
         var q = $('hzXFind').value.trim(), ts = terms(q);
         var list = ts.length ? all.filter(function (p) {
-            return hit(norm([p.name, '#' + p.client_id, p.client_id, p.sex, ageLbl(p.age_days), p.date, fmtD(p.date), names[p.diag_id] || ''].join(' ')), ts);
+            return hit(norm([p.name, p.registered_name, '#' + p.client_id, p.client_id, p.sex, ageLbl(p.age_days), p.date, fmtD(p.date), names[p.diag_id] || ''].join(' ')), ts);
         }) : all;
         $('hzXPatWrap').hidden = false; $('hzXPatAll').hidden = diagId === null;
         $('hzXFindWrap').hidden = !all.length;

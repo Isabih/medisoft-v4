@@ -225,9 +225,9 @@
 "Birimo kugereranya amatsinda y'serivisi…"
 ],
 [
-"Search this list or the whole register",
-"Rechercher dans cette liste ou dans tout le registre",
-"Shakisha kuri uru rutonde cyangwa mu gitabo cyose"
+"Search by name, patient ID / client code, or UPID",
+"Rechercher par nom, ID patient / code client ou UPID",
+"Shakisha ukoresheje izina, ID y'umurwayi / kode ya client cyangwa UPID"
 ],
 [
 "Why is this {0} being redirected?",
