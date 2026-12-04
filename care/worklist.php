@@ -125,7 +125,7 @@ try {
                             </svg>
                             <input type="search" id="hzWlSearch" class="hz-wl-search"
                                    autocomplete="off" spellcheck="false"
-                                   placeholder="Search this list or the whole register">
+                                   placeholder="Search by name, patient ID / client code, or UPID">
                             <kbd class="hz-wl-kbd" id="hzWlKbd">/</kbd>
                             <button type="button" class="hz-wl-clear" id="hzWlClear" hidden aria-label="Clear search">&times;</button>
                         </div>
@@ -191,6 +191,7 @@ try {
     <script>window.HZ_WL = { service: <?= (int) $service ?>, profile: <?= json_encode($hz_wl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, hasServices: <?= count($hz_services) ? 'true' : 'false' ?> };</script>
     <script src="js/worklist-history.js?v=bd605d17adc1"></script>
     <script src="js/worklist.js?v=516c0bb4524d"></script>
+    <script src="js/worklist-labs.js?v=2"></script><!-- 3 Dec 2026: the Labs chip opens the laboratory detail -->
     <?php endif; ?>
 
 </body>

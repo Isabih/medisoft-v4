@@ -210,16 +210,20 @@ async function run(cid,id,age,name,telephone,nurse,date,diag,consu,conso,lab,med
 
           const calendars = await page.$$('[id^="headlessui-menu-items-"] .rdp-month');
           await page.waitForTimeout(500);
+          if (!calendars.length) {
+            throw new Error('Exit date calendar month not found');
+          }
+          const activeCalendar = calendars[calendars.length - 1];
 
           if (monthxDifference > 0) {
             for (let i = 0; i < Math.abs(monthxDifference); i++) {
-              const leftBtnSecond = await calendars[1].$('button:last-of-type');
+              const leftBtnSecond = await activeCalendar.$('button:last-of-type');
               await leftBtnSecond.click();
               await page.waitForTimeout(500);
             }
           } else if (monthxDifference < 0) {
             for (let i = 0; i < Math.abs(monthxDifference); i++) {
-              const leftBtnSecond = await calendars[1].$('button:first-of-type');
+              const leftBtnSecond = await activeCalendar.$('button:first-of-type');
               await leftBtnSecond.click();
               await page.waitForTimeout(500);
             }
@@ -581,8 +585,8 @@ async function run(cid,id,age,name,telephone,nurse,date,diag,consu,conso,lab,med
     await div1.$eval('button:nth-child(2)', p => p.click());
     await page.waitForTimeout(1000);
     
-    await page.waitForSelector('label[label="Ni wohereza uraba wemeje ko umurwayi yahawe izi serivise"]');
-    await page.click('label[label="Ni wohereza uraba wemeje ko umurwayi yahawe izi serivise"]');      
+    await page.waitForSelector('.sc-9238b0ce-0.kkQKXL .sc-9238b0ce-2.lnNQks');
+    await page.click('.sc-9238b0ce-0.kkQKXL .sc-9238b0ce-2.lnNQks');      
     await page.waitForTimeout(1000);    
      
     await page.waitForSelector('.sc-bc625a82-0.bKVqWK.ml-3.btn.btn--primary');

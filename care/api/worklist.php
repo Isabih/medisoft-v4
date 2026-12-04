@@ -183,8 +183,8 @@ try {
         $tEnd   = hz_real_datetime($r['token_end']);
         $done   = $tEnd !== null;
 
-        $name = trim((string) $r['name']);
-        if ($name === '') $name = trim((string) $r['beneficiary']);
+        $name = trim((string) $r['beneficiary']);
+        if ($name === '') $name = trim((string) $r['name']);
         if ($name === '') $name = 'Patient #' . $cid;
 
         $severity = null;
@@ -218,6 +218,8 @@ try {
             'arrived_at' => $tTime ?? $tStart,
             'done_at'    => $tEnd,
             'name'      => $name,
+            'registered_name' => trim((string) $r['name']),
+            'beneficiary' => trim((string) $r['beneficiary']),
             'upid'      => (preg_match('/fetching|pending|generating/i', (string) $r['upid']) ? null : ($r['upid'] ?: null)),   // 6 Oct: the host's 'Fetching...' placeholder is not a UPID
             'tel'       => $r['tel'] ?: null,
             'sex'       => ((int) $r['sex'] === 1 ? 'M' : ((int) $r['sex'] === 2 ? 'F' : null)),

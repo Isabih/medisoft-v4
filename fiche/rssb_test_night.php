@@ -52,7 +52,37 @@ body {
     background-color: #082c6c;
     color: #fff;
 }
+/* 1 Dec 2026: progress of the data collection */
+.rssb-prog { max-width: 620px; margin: 22px auto 0; text-align: left; }
+.rssb-prog-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 14px; color: #334155; }
+.rssb-prog-pct { font-size: 26px; font-weight: 700; color: #0b3d91; }
+.rssb-prog-bar { height: 14px; border-radius: 999px; background: #e5e9f2; overflow: hidden; }
+.rssb-prog-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #0b3d91, #2f6fd6); transition: width .4s ease; }
+.rssb-prog.is-done .rssb-prog-fill { background: #198754; }
+.rssb-prog.is-done .rssb-prog-pct { color: #198754; }
+.rssb-prog-sub { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12.5px; color: #64748b; }
 </style>
+<script>
+/* 1 Dec 2026: the server sends rssbProg(...) after each day it has collected */
+var rssbStart = Date.now();
+function rssbFmt(s) { s = Math.max(0, Math.round(s)); if (s < 60) return s + ' s'; var m = Math.floor(s / 60), r = s % 60; return m < 60 ? m + ' min ' + (r ? r + ' s' : '') : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+function rssbProg(pct, label, day, days) {
+  var box = document.getElementById('rssbProg'); if (!box) return;
+  box.style.display = '';
+  box.querySelector('.rssb-prog-fill').style.width = pct + '%';
+  box.querySelector('.rssb-prog-pct').textContent = pct + '%';
+  var el = (Date.now() - rssbStart) / 1000;
+  if (pct >= 100) {
+    box.classList.add('is-done');
+    box.querySelector('.rssb-prog-what').textContent = 'Finished - ' + days + ' day' + (days > 1 ? 's' : '') + ' collected';
+    box.querySelector('.rssb-prog-left').textContent = 'Took ' + rssbFmt(el);
+    return;
+  }
+  box.querySelector('.rssb-prog-what').textContent = 'Collecting ' + label + '  (day ' + day + ' of ' + days + ')';
+  box.querySelector('.rssb-prog-left').textContent = pct >= 3 && el > 2 ? 'About ' + rssbFmt(el * (100 - pct) / pct) + ' left' : 'Estimating time left...';
+  box.querySelector('.rssb-prog-el').textContent = 'Elapsed ' + rssbFmt(el);
+}
+</script>
 </head>
 <body>
 
@@ -61,7 +91,7 @@ body {
     <?php if(empty($p1)) { ?>
     <div class="card-modern text-center">
         <h5 class="mb-4">Select Data Period</h5>
-        <form action="rssb_test_night.php" method="POST" class="row g-3 justify-content-center align-items-center">
+        <form action="rssb_test_night.php" method="POST" class="row g-3 justify-content-center align-items-center" onsubmit="var b=this.querySelector('button'); b.disabled=true; b.textContent='Collecting...';">
 
             <input type="hidden" value="<?= $id ?>" name="id" />
             <input type="hidden" value="<?= $insu ?>" name="insu" />
@@ -94,7 +124,29 @@ body {
             $color = $_POST['color'];
             $p1 = $_POST['p1'];
             $p2 = $_POST['p2'];
-            echo '<h3 class="mt-4">Data From <i>'.$p1.'</i> To <i>'.$p2.'</i> Collected</h3>';
+            echo '<h3 class="mt-4">Data From <i>'.htmlspecialchars($p1).'</i> To <i>'.htmlspecialchars($p2).'</i> Collected</h3>';
+            /* 1 Dec 2026: progress bar, filled while the days are collected (the page is sent bit by bit) */
+            echo '<div class="rssb-prog" id="rssbProg"><div class="rssb-prog-top"><span class="rssb-prog-what">Starting...</span><span class="rssb-prog-pct">0%</span></div>'
+               . '<div class="rssb-prog-bar"><div class="rssb-prog-fill"></div></div>'
+               . '<div class="rssb-prog-sub"><span class="rssb-prog-el">Elapsed 0 s</span><span class="rssb-prog-left">Estimating time left...</span></div></div>';
+            if (function_exists('apache_setenv')) { @apache_setenv('no-gzip', '1'); }
+            @ini_set('zlib.output_compression', '0');
+            @ini_set('implicit_flush', '1');
+            if (!headers_sent()) { header('X-Accel-Buffering: no'); }
+            while (ob_get_level() > 0) { if (!@ob_end_flush()) break; }
+            echo str_repeat(' ', 4096), "\n";   // some browsers wait for the first 4 KB before drawing
+            flush();
+            if (!function_exists('rssb_progress')) {
+                function rssb_progress($pct, $label, $day, $days)
+                {
+                    static $last = -1;
+                    if ($pct === $last) return;
+                    $last = $pct;
+                    echo '<script>rssbProg(' . (int) $pct . ',' . json_encode((string) $label) . ',' . (int) $day . ',' . (int) $days . ')</script>' . "\n";
+                    flush();
+                }
+            }
+            session_write_close();   // other Medisoft pages of this user are not blocked while this runs
             include('../kwivuza/php/test_night.php');
             echo '<p class="mt-3 fs-4 text-success">Successfully!</p>';
         }

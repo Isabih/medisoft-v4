@@ -77,6 +77,17 @@ final class RhieServiceStatus
         $alive = $pid > 0 && $this->pidAlive($pid);
         $via = $alive ? 'pid' : null;
 
+        // Status JSON can be missing after a reboot or stale after a worker restart.
+        // On Linux, systemd is authoritative and is readable by the web process.
+        $systemd = $this->readSystemdStatus((string) ($status['service'] ?? ''));
+        if (!empty($systemd['active'])) {
+            $alive = true;
+            $via = 'systemd';
+            if (!empty($systemd['pid'])) {
+                $status['pid'] = (int) $systemd['pid'];
+            }
+        }
+
         // Apache often cannot see /proc for systemd workers — use fresh heartbeat.
         // Long generate batches can exceed 3 minutes; keep "alive" for 10 minutes of heartbeats.
         if (!$alive) {
@@ -113,6 +124,36 @@ final class RhieServiceStatus
         }
 
         return $status;
+    }
+
+    private function readSystemdStatus(string $serviceName): array
+    {
+        if ($serviceName === '' || !is_dir('/run/systemd/system') || !function_exists('exec')) {
+            return ['active' => false, 'pid' => 0];
+        }
+
+        $unit = preg_match('/^rhie-(sync|health|monitor|dashboard)$/', $serviceName)
+            ? $serviceName . '.service'
+            : '';
+        if ($unit === '') {
+            return ['active' => false, 'pid' => 0];
+        }
+
+        $lines = [];
+        @exec('systemctl show ' . escapeshellarg($unit) . ' --property=ActiveState,MainPID --no-pager 2>/dev/null', $lines);
+
+        $values = [];
+        foreach ($lines as $line) {
+            $parts = explode('=', $line, 2);
+            if (count($parts) === 2) {
+                $values[$parts[0]] = trim($parts[1]);
+            }
+        }
+
+        return [
+            'active' => ($values['ActiveState'] ?? '') === 'active',
+            'pid' => (int) ($values['MainPID'] ?? 0),
+        ];
     }
 
     /**

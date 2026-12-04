@@ -590,9 +590,10 @@ if ($loggedInUserId > 0) {
                     </div>
 
                     <?php if (!empty($referralEditId)): ?>
+                        <input type="hidden" name="resync_to_hie_present" value="1">
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" name="resync_to_hie"
-                                id="resync_to_hie" value="1">
+                                id="resync_to_hie" value="1" checked>
                             <label class="form-check-label" for="resync_to_hie">
                                 Save and resync transfer to HIE (same transfer ID updates on HIE)
                             </label>

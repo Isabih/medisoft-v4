@@ -84,7 +84,11 @@ class ReferralController
 
     ];
     $isExplicitEdit = (int) $data['referral_id'] > 0;
-    $resyncToHie = !$isExplicitEdit || (isset($_POST['resync_to_hie']) && $_POST['resync_to_hie'] === '1');
+    // Match old medisoft: create and edit both push to HIE by default.
+    // Edit forms ship resync_to_hie checked; unchecking it skips HIE for a local-only save.
+    $resyncToHie = !$isExplicitEdit
+        || !array_key_exists('resync_to_hie_present', $_POST)
+        || (isset($_POST['resync_to_hie']) && $_POST['resync_to_hie'] === '1');
 
     if (($data['caregiver_id'] === null || $data['caregiver_id'] === '')
         && !empty($_SESSION['user_id'])) {
@@ -241,17 +245,19 @@ class ReferralController
 
       if ($isExplicitEdit && !$resyncToHie) {
         $response['message'] = 'Referral updated locally. HIE was not resynced.';
-      } elseif ($isExplicitEdit && $resyncToHie && $facilityId <= 0) {
+      } elseif ($resyncToHie && $facilityId <= 0) {
         $response['hie_upload'] = [
           'success' => false,
-          'message' => 'Facility ID could not be resolved for HIE resync.',
+          'message' => 'Facility ID could not be resolved for HIE send.',
         ];
-        $response['message'] = 'Referral updated locally. HIE resync could not start because the facility ID is missing.';
+        $response['message'] = ($wasUpdate ? 'Referral updated locally. ' : 'Referral saved locally. ')
+          . 'HIE send could not start because the facility ID is missing.';
       } elseif ($facilityId > 0 && $resyncToHie) {
         try {
           require_once __DIR__ . '/../../rhie-local/services/RealtimeTransferService.php';
           $db = $this->model->getConnection();
           $transferService = new RealtimeTransferService();
+          // forceResync on edit; immediate=true so create/edit push now (no need for a second Edit click).
           $hieResult = $transferService->processAfterReferralSave(
             $db,
             $facilityId,
@@ -259,7 +265,8 @@ class ReferralController
             $data['referral_date'],
             $referralId,
             false,
-            $wasUpdate
+            $wasUpdate || $isExplicitEdit,
+            true
           );
 
           $response['hie_upload'] = $hieResult;

@@ -15,6 +15,8 @@ if (empty($_SESSION['name'])) {
 //  - a counter-referral can be saved without the original referral ID (stored when given);
 //  - the FULL_E_TRANSFER encounter of the day is always marked for HIE resync after a save, and uploaded now
 //    when "resync" is ticked. The UPDATE of referral is the same statement as before.
+// 02 Apr 2026: if no FULL_E_TRANSFER exists yet, stage+upload via RealtimeTransferService (same as referral save)
+//    so Edit→Save without field changes can still send, like old medisoft.
 // The session is only read above: release it so a save that waits for the HIE does not freeze the other pages.
 session_write_close();
 
@@ -305,6 +307,63 @@ try {
             'message' => 'Marked for HIE resync',
             'encount_id' => $encountId,
         ];
+    } elseif ($doResync) {
+        // No FULL_E_TRANSFER yet: stage + upload via the same realtime path as referral save
+        // (old medisoft edit-without-changes worked because that path always ran).
+        try {
+            require_once __DIR__ . '/../../config/hie_link.php';
+            require_once __DIR__ . '/../../rhie-local/services/RealtimeTransferService.php';
+
+            $facilityId = (int) (function_exists('resolveFacilityIdFromDbName')
+                ? (resolveFacilityIdFromDbName() ?? 0)
+                : 0);
+            if ($facilityId <= 0) {
+                $facilityId = 1;
+            }
+
+            $hieResult = (new RealtimeTransferService())->processAfterReferralSave(
+                $db,
+                $facilityId,
+                $clientId,
+                $visitDate,
+                $referralId,
+                false,
+                true,
+                true
+            );
+
+            $encountId = null;
+            $encAfter = $db->prepare(
+                "SELECT encount_id
+                 FROM encounter_main
+                 WHERE client_id = :client_id
+                   AND date = :date
+                   AND type = 'FULL_E_TRANSFER'
+                 ORDER BY encount_id DESC
+                 LIMIT 1"
+            );
+            $encAfter->execute([':client_id' => $clientId, ':date' => $visitDate]);
+            $encountId = (string) ($encAfter->fetchColumn() ?: '');
+
+            $upload = $hieResult;
+            $resync = [
+                'attempted' => true,
+                'success' => !empty($hieResult['success']),
+                'message' => $hieResult['message']
+                    ?? ($hieResult['reason'] ?? null)
+                    ?? (!empty($hieResult['success'])
+                        ? 'Transfer staged and sent to HIE'
+                        : 'Could not stage/send FULL_E_TRANSFER'),
+                'encount_id' => $encountId !== '' ? $encountId : null,
+            ];
+        } catch (Throwable $e) {
+            $resync = [
+                'attempted' => true,
+                'success' => false,
+                'message' => $e->getMessage(),
+                'encount_id' => null,
+            ];
+        }
     } else {
         $resync = [
             'attempted' => false,

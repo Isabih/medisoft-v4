@@ -139,12 +139,15 @@ try {
     $pq->execute(array_merge($ids, [$from, $to]));
     $patients = [];
     while ($r = $pq->fetch(PDO::FETCH_ASSOC)) {
-        $name = trim((string) $r['name']);
-        if ($name === '') $name = trim((string) $r['beneficiary']);
+        $registeredName = trim((string) $r['name']);
+        $name = trim((string) $r['beneficiary']);
+        if ($name === '') $name = $registeredName;
         if ($name === '') $name = 'Patient #' . (int) $r['client_id'];
+        if ($registeredName === $name) $registeredName = '';
         $patients[] = [
             'date' => $r['d'], 'diag_id' => (int) $r['diag_id'], 'client_id' => (int) $r['client_id'],
-            'name' => $name, 'dob' => trim((string) $r['dob']),
+            'name' => $name, 'registered_name' => $registeredName !== '' ? $registeredName : null,
+            'dob' => trim((string) $r['dob']),
             'sex' => ((int) $r['sex'] === 1 ? 'M' : ((int) $r['sex'] === 2 ? 'F' : null)),
             'age_days' => $r['age_days'] === null ? null : (int) $r['age_days'],
         ];

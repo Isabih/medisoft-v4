@@ -48,7 +48,7 @@ $cards = [
     ['surgery',               'Surgery',                   '#b02a37', 'plus',        'SURGERY'],
     ['echography',            'Echography',                '#6610f2', 'activity',    'ECHOGRAPHY'],
     ['ophthalmology',         'Ophthalmology',             '#0aa2c0', 'eye',         'OPHTALMOLOGY'],
-    ['transfer',              'Transfers',                 '#0b7285', 'arrow-right', 'TRANSFER'],
+    ['transfer',              'Int. Transfers',            '#0b7285', 'arrow-right', 'TRANSFER'],
 ];
 
 

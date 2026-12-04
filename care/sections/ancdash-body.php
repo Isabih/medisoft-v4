@@ -144,7 +144,7 @@ $hz_anc_tabs = [
             </div>
           </div>
           <div class="toolbar">
-            <div class="search"><span data-ic="search"></span><input id="wl-search" placeholder="Search by name, phone, or ANC ID..."/></div>
+            <div class="search"><span data-ic="search"></span><input id="wl-search" placeholder="Search by name, patient/client ID, UPID, or phone..."/></div>
             <select class="filter-chip" id="wl-status">
               <option value="all">Status: All</option>
               <option value="booked">Booked</option>
@@ -202,7 +202,7 @@ $hz_anc_tabs = [
             <div class="status-tabs" style="margin-left:auto;" id="wl-action-pills"></div>
           </div>
           <div class="toolbar">
-            <div class="search"><span data-ic="search"></span><input id="wl-act-search" placeholder="Search by name, phone, or ANC ID..."/></div>
+            <div class="search"><span data-ic="search"></span><input id="wl-act-search" placeholder="Search by name, patient/client ID, UPID, or phone..."/></div>
             <select class="filter-chip" id="wl-act-tri"></select>
             <div class="drop-wrap" id="wl-act-risk-wrap">
               <button class="filter-chip" id="wl-act-risk-btn"><span data-ic="scale"></span> Risk: <b id="wl-act-risk-label">All</b> ▾</button>
@@ -265,7 +265,7 @@ $hz_anc_tabs = [
           </div>
         </div>
         <div class="toolbar">
-          <div class="search"><span data-ic="search"></span><input id="ap-search" placeholder="Search by name, phone, or ANC ID..."/></div>
+          <div class="search"><span data-ic="search"></span><input id="ap-search" placeholder="Search by name, patient/client ID, UPID, or phone..."/></div>
           <select class="filter-chip" id="ap-risk"></select>
         </div>
         <div class="ap-split">
@@ -336,7 +336,7 @@ $hz_anc_tabs = [
             </div>
           </div>
           <div class="toolbar">
-            <div class="search"><span class="ic" data-ic="search"></span><input id="reg-search" placeholder="Search name, ANC ID, phone, national ID, village..."/></div>
+            <div class="search"><span class="ic" data-ic="search"></span><input id="reg-search" placeholder="Search name, patient/client ID, UPID, phone, national ID, village..."/></div>
             <select class="filter-chip" id="reg-tri"></select>
             <select class="filter-chip" id="reg-risk"></select>
             <select class="filter-chip" id="reg-sort"></select>

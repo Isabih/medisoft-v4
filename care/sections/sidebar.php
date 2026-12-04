@@ -180,5 +180,7 @@ $hz_sb_links = [   // the host pages every module links out to (paths are from t
     </ul>
 
     <?php /* 29 Nov 2026: online support chat, as in the Reception sidebar */ $hz_sup_api = '../app/api/support/chat.php'; include __DIR__ . '/../../reception/sections/support-chat.php'; ?>
+    <?php /* 3 Dec 2026: notice when the laboratory sends results back (or rejects a test) for my patients */ ?>
+    <script src="../js/lab-notify.js?v=1" data-api="../app/api/lab/notify.php" data-service="<?= (int) ($service ?? ($_GET['service'] ?? 0)) ?>" data-user="<?= (int) ($_SESSION['user_id'] ?? 0) ?>"></script>
     <div class="hz-sidebar-foot">Medisoft &middot; Dynasoft Ltd.</div>
 </aside>
