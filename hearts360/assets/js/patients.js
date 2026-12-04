@@ -30,6 +30,8 @@
 
   function patientRowHTML(r) {
     const [ava, name, sexAge, phone, dx, badgeCls, badgeTxt, lastVisit] = r;
+    const enrolledRaw = String(r[14] || '').slice(0, 10);
+    const enrolled = enrolledRaw ? ((typeof shortDate === 'function' ? (shortDate(enrolledRaw) || '') : '') || enrolledRaw) : '—';
     const code = String(r[8] || stablePatientId(name, phone)).replace(/^MS-/i, '');
     // Carry the real backend identity so opening Care from the Patients page (not
     // just the worklist) sets currentCarePatient correctly — without these,
@@ -53,6 +55,7 @@
         <td>${dx}</td>
         <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
         <td>${lastVisit}</td>
+        <td>${enrolled}</td>
         <td class="pt-row-actions">
           <button type="button" class="btn btn-blue pt-edit-dx-btn">Change diagnostics</button>
           ${/deceased/i.test(badgeTxt || '') ? '' : '<button type="button" class="btn btn-ghost btn-deceased pt-deceased-btn" title="Record this patient\u2019s death">Mark deceased</button>'}
@@ -85,6 +88,8 @@
       no_recent_reading: 'No reading 3+ months',
       recently_enrolled: 'Newly enrolled',
       missed_appointment: 'Missed appointment',
+      not_seen_6_months: 'Not seen 6+ months',
+      crisis: 'Crisis-range reading',
       high_risk: 'High-risk'
     }[metricKey] || 'Filtered patients';
   }
@@ -106,7 +111,7 @@
       r.patient_name || '',
       sexAge,
       r.phone || '',
-      r.condition || '',
+      r.condition || '—',
       badgeCls,
       statusText || '—',
       visit,
@@ -736,7 +741,7 @@
     if (body) {
       body.innerHTML = total
         ? pageRows.map(patientRowHTML).join('')
-        : '<tr><td colspan="8" style="padding:20px;text-align:center;color:var(--muted);"><div class="table-empty">' + (typeof H360Icons !== 'undefined' ? H360Icons.svg('users', {size: 28}) : '') + '<div>No patients found.</div></div></td></tr>';
+        : '<tr><td colspan="9" style="padding:20px;text-align:center;color:var(--muted);"><div class="table-empty">' + (typeof H360Icons !== 'undefined' ? H360Icons.svg('users', {size: 28}) : '') + '<div>No patients found.</div></div></td></tr>';
     }
     const summary = document.getElementById('patientsSummary');
     if (summary) {
@@ -845,7 +850,7 @@
     key = key || 'all';
     if (typeof backendEnabled === 'function' && backendEnabled()) {
       const body = document.getElementById('patientsBody');
-      if (body) body.innerHTML = `<tr><td colspan="8" style="padding:22px; text-align:center; color:var(--muted);">Loading patients…</td></tr>`;
+      if (body) body.innerHTML = `<tr><td colspan="9" style="padding:22px; text-align:center; color:var(--muted);">Loading patients…</td></tr>`;
       try {
         LIVE_PATIENTS[key] = await fetchPatientsView(key, { force: !!force });
         // The backend matches one exact catalog word per diagnosis key, so a
@@ -858,7 +863,7 @@
           if (local) LIVE_PATIENTS[key] = local;
         }
       } catch (err) {
-        if (body) body.innerHTML = `<tr><td colspan="8" style="padding:22px; text-align:center; color:#dc2626;">Could not load patients. ${String(err && err.message || err)}</td></tr>`;
+        if (body) body.innerHTML = `<tr><td colspan="9" style="padding:22px; text-align:center; color:#dc2626;">Could not load patients. ${String(err && err.message || err)}</td></tr>`;
         return;
       }
     }

@@ -322,7 +322,23 @@
   <div class="page hidden" id="page-appointments">
     <div class="form-section">
       <h3>Upcoming PrEP appointments</h3>
-      <div class="toolbar"><button class="btn btn-secondary" onclick="renderAppointments()">Refresh</button>
+      <div class="toolbar">
+        <select id="apptPeriod" title="Quick period" onchange="apptPeriodChange()">
+          <option value="all">All dates</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="overdue">Overdue</option>
+          <option value="today">Today</option>
+          <option value="week">This week</option>
+          <option value="month">This month</option>
+          <option value="custom">Custom range</option>
+        </select>
+        <select id="apptDateMode" title="Date column to filter" onchange="renderAppointments()">
+          <option value="rv">Filter by Next RV</option>
+          <option value="visit">Filter by Visit Date</option>
+        </select>
+        <input type="date" id="apptFrom" title="From date" onchange="apptRangeChange()"/>
+        <input type="date" id="apptTo" title="To date" onchange="apptRangeChange()"/>
+        <button class="btn btn-secondary" onclick="refreshAppointments()">Refresh</button>
         <button class="btn btn-secondary" onclick="exportAppointmentsXlsx()">Export Excel</button></div>
       <div class="table-wrap"><table class="data-table" id="apptTable"></table></div>
     </div>
@@ -932,6 +948,6 @@
 </div>
 <script src="assets/js/xlsx.full.min.js"></script>
 <script src="assets/js/chart.umd.min.js"></script>
-<script src="assets/js/app.js?v=20261123g"></script>
+<script src="assets/js/app.js?v=20261202a"></script>
 </body>
 </html>

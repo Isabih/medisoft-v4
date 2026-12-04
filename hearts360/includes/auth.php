@@ -201,7 +201,7 @@ function sync_new_ncd_clients(): void
         $firstVisitCol = isset($colSet['first_ncd_visit']) ? 'first_ncd_visit' : (isset($colSet['last_visit_date']) ? 'last_visit_date' : null);
         
         $stmt = $pdo->query("
-            SELECT v.*, mp.beneficiary AS ms_beneficiary, mp.family_name AS ms_family_name, mp.given_name AS ms_given_name, mp.tel AS ms_tel
+            SELECT v.*, mp.beneficiary AS ms_beneficiary, mp.family_name AS ms_family_name, mp.given_name AS ms_given_name, mp.tel AS ms_tel, mp.sex AS ms_sex
             FROM (SELECT patient_id, MAX(" . $nameCol . ") AS " . $nameCol
                 . ", MAX(gender) AS gender"
                 . ($dobCol ? (", MAX(" . $dobCol . ") AS " . $dobCol) : '')
@@ -232,12 +232,7 @@ function sync_new_ncd_clients(): void
         ");
 
         foreach ($missing as $row) {
-            $sex = 'Unknown';
-            $genderRaw = (string) ($row['gender'] ?? '');
-            if ($genderRaw === '1') { $sex = 'Male'; }
-            elseif ($genderRaw === '2') { $sex = 'Female'; }
-            elseif (stripos($genderRaw, 'Male') !== false) { $sex = 'Male'; }
-            elseif (stripos($genderRaw, 'Female') !== false) { $sex = 'Female'; }
+            $sex = ncd_normalize_sex_label($row['ms_sex'] ?? ($row['gender'] ?? ''));
             
             $dob = $dobCol ? ($row[$dobCol] ?? null) : null;
             if (!$dob || !strtotime($dob)) { $dob = null; }

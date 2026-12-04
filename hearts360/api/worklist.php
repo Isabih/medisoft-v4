@@ -187,10 +187,7 @@ safe_endpoint(function (): void {
                                 if ($cQuery && $cRow = mysqli_fetch_assoc($cQuery)) {
                                     $code = 'MS-' . $clientId;
                                     $name = $cRow['beneficiary'] ?? $cRow['names'] ?? $cRow['name'] ?? $cRow['patient_name'] ?? 'Unknown Patient';
-                                    $sex = 'Unknown';
-                                    if (isset($cRow['sex'])) { $sex = ($cRow['sex'] == 1 || $cRow['sex'] == 'Male' || $cRow['sex'] == 'M') ? 'Male' : 'Female'; }
-                                    elseif (stripos($cRow['gender'] ?? '', 'Male') !== false) { $sex = 'Male'; }
-                                    elseif (stripos($cRow['gender'] ?? '', 'Female') !== false) { $sex = 'Female'; }
+                                    $sex = ncd_normalize_sex_label($cRow['sex'] ?? ($cRow['gender'] ?? ''));
                                     $dob = ($cRow['age'] ?? $cRow['date_of_birth'] ?? null);
                                     if (!$dob || !strtotime($dob)) $dob = null;
                                     $phone = $cRow['tel'] ?? $cRow['telephone'] ?? $cRow['phone'] ?? null;

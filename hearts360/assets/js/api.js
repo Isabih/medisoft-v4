@@ -351,7 +351,7 @@ function mapPatientListRow(r) {
   const [badgeCls, badgeTxt] = careStatusBadge(r.care_status);
   const sexAge = patientSexAgeFromRow(r);
   const code = cleanClientIdentifier(r.patient_code || r.medisoft_patient_id || '');
-  return [initials(r.full_name), r.full_name, sexAge, r.phone || '', r.conditions_text || '', badgeCls, badgeTxt,
+  return [initials(r.full_name), r.full_name, sexAge, r.phone || '', conditionFromRow(r) || '—', badgeCls, badgeTxt,
     shortDate(r.last_visit_at), code || r.patient_code || '', r.facility_name || '',
     /* r[10]: reading status (controlled | uncontrolled | no_recent_reading | new); older servers send control_status only */
     r.reading_status || r.control_status || 'unknown', r.care_status || '', r.id || '', r.medisoft_patient_id || '',

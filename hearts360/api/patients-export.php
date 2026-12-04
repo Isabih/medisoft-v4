@@ -82,6 +82,13 @@ safe_endpoint(function (): void {
         TIMESTAMPDIFF(YEAR, COALESCE(p.date_of_birth" . ($vncDobCol ? (", v." . $vncDobCol) : '') . "), CURDATE()))";
     $vncNameExpr = "COALESCE(NULLIF(TRIM(v." . $vncNameCol . "), ''), NULLIF(TRIM(mp.beneficiary), ''), NULLIF(TRIM(CONCAT_WS(' ', mp.family_name, mp.given_name)), ''))";
     $vncPhoneExpr = "COALESCE(NULLIF(TRIM(v." . $vncPhoneCol . "), ''), NULLIF(TRIM(mp.tel), ''), p.phone)";
+    $vncViewSexExpr = $vncGenderCol
+        ? ("CASE LOWER(TRIM(v." . $vncGenderCol . "))
+             WHEN '1' THEN 'Male' WHEN 'm' THEN 'Male' WHEN 'male' THEN 'Male'
+             WHEN '2' THEN 'Female' WHEN 'f' THEN 'Female' WHEN 'female' THEN 'Female'
+           END")
+        : 'NULL';
+    $vncSexExpr = "COALESCE(CASE mp.sex WHEN 1 THEN 'Male' WHEN 2 THEN 'Female' END, " . $vncViewSexExpr . ", NULLIF(TRIM(p.sex), ''))";
     /* Register members = Medisoft NCD view + every disease cohort (ncd_register_pids_sql, 2026-10-01). */
     $vncView = "(SELECT r.pid AS patient_id, MAX(x." . $vncNameCol . ") AS " . $vncNameCol
         . ", MAX(x." . $vncPhoneCol . ") AS " . $vncPhoneCol
@@ -118,7 +125,7 @@ safe_endpoint(function (): void {
     $medisoftDxExpr = $hasMedisoftDx
         ? "NULLIF(TRIM(CONVERT(nd.ncd_diagnoses USING utf8mb4) COLLATE utf8mb4_unicode_ci), '')"
         : "NULL";
-    $conditionExpr = "COALESCE(NULLIF(cond.condition_text, ''), " . $medisoftDxExpr . ", '')";
+    $conditionExpr = ncd_condition_display_expr('cond.condition_text', $medisoftDxExpr);
 
     /* ONE RULE SET (2026-09-30): includes/cohort_rules.php - the same SQL as patients.php
        and the facility dashboard, so a card's list equals the card's number. */
@@ -160,6 +167,8 @@ safe_endpoint(function (): void {
         'no_recent_reading' => "($effStatusExpr) = 'active' AND ($readingExpr) = 'no_recent_reading'",
         'recently_enrolled' => "($effStatusExpr) = 'active' AND ($readingExpr) = 'new'",
         'missed_appointment' => "($effStatusExpr) = 'active' AND $missedApptExpr",
+        'not_seen_6_months' => "($effStatusExpr) = 'active' AND lc.last_contact IS NOT NULL AND lc.last_contact >= CURDATE() - INTERVAL 12 MONTH AND lc.last_contact < CURDATE() - INTERVAL 6 MONTH",
+        'crisis' => "lv.measured_at IS NOT NULL AND lv.measured_at >= CURDATE() - INTERVAL 12 MONTH AND (lv.systolic_bp >= 180 OR lv.diastolic_bp >= 110)",
         'high_risk' => $highRiskExpr,
     ];
     if (isset($metricWhere[$metric]) && $metricWhere[$metric]) {
@@ -170,7 +179,7 @@ safe_endpoint(function (): void {
         "SELECT
             p.id AS patient_id,
             COALESCE(p.patient_code, CONCAT('MS-', v.patient_id)) AS patient_code,
-            COALESCE(p.full_name, " . $vncNameExpr . ") AS patient_name,
+            COALESCE(NULLIF(TRIM(p.full_name), ''), " . $vncNameExpr . ") AS patient_name,
             " . $vncPhoneExpr . " AS phone,
             COALESCE(NULLIF(" . $conditionExpr . ", ''), '—') AS condition_text,
             COALESCE((SELECT f.name FROM ncd_facilities f WHERE f.id = e.facility_id), '—') AS facility_name,
@@ -184,9 +193,9 @@ safe_endpoint(function (): void {
                 )
                 LIMIT 1
             ), '—') AS district_name,
-            COALESCE(NULLIF(TRIM(p.sex), '')" . ($vncGenderCol ? (", v." . $vncGenderCol) : '') . ") AS sex,
+            " . $vncSexExpr . " AS sex,
             ($ageExpr) AS age,
-            enr2.enrolled_on AS registered_on,
+            enrdisp.enrolled_on AS registered_on,
             lv.systolic_bp,
             lv.diastolic_bp,
             COALESCE(vlv.rbs_mg_dl, vlv.fbs_mg_dl, lv.blood_glucose) AS bs_value,
@@ -194,6 +203,10 @@ safe_endpoint(function (): void {
             ($ctrlExpr) AS control_status,
             ($readingExpr) AS reading_status,
             lc.last_contact AS recent_visit_date,
+            lv.measured_at AS latest_reading_date,
+            lam.missed_date AS missed_appointment_date,
+            DATEDIFF(CURDATE(), lc.last_contact) AS days_since_contact,
+            DATEDIFF(CURDATE(), lam.missed_date) AS days_since_missed,
             (SELECT MIN(a2.appointment_date) FROM ncd_appointments a2 WHERE a2.patient_id = p.id AND a2.status IN ('booked','arrived','rescheduled') AND a2.appointment_date >= CURDATE()) AS next_scheduled
          FROM " . $vncView . " v
          LEFT JOIN (
@@ -207,6 +220,7 @@ safe_endpoint(function (): void {
          LEFT JOIN (" . ncd_latest_glucose_sql() . ") gl ON gl.pid = v.patient_id
          LEFT JOIN (" . ncd_last_contact_sql() . ") lc ON lc.pid = v.patient_id
          LEFT JOIN (" . ncd_enrolment_sql() . ") enr2 ON enr2.pid = v.patient_id
+         LEFT JOIN (" . ncd_enrolment_display_sql() . ") enrdisp ON enrdisp.pid = v.patient_id
          LEFT JOIN (" . ncd_missed_sql() . ") lam ON lam.pid = v.patient_id
          LEFT JOIN (
             SELECT pc.patient_id, GROUP_CONCAT(DISTINCT cc.name ORDER BY cc.name SEPARATOR ', ') AS condition_text
@@ -215,8 +229,13 @@ safe_endpoint(function (): void {
              WHERE pc.status = 'active'
              GROUP BY pc.patient_id
          ) cond ON cond.patient_id = p.id
-         LEFT JOIN ncd_v_latest_vitals vlv ON vlv.patient_id = p.id
+         LEFT JOIN (
+            SELECT patient_id, MAX(fbs_mg_dl) AS fbs_mg_dl, MAX(rbs_mg_dl) AS rbs_mg_dl
+              FROM ncd_v_latest_vitals
+             GROUP BY patient_id
+         ) vlv ON vlv.patient_id = p.id
          " . ($hasMedisoftDx ? ("LEFT JOIN " . MEDISOFT_DB . ".ncd_diagnoses nd ON nd.patient_id = v.patient_id") : "") . "
+         " . ncd_condition_display_joins('p.id', 'v.patient_id') . "
          WHERE " . implode(' AND ', $where) . "
          ORDER BY patient_name",
         $params
@@ -248,6 +267,10 @@ safe_endpoint(function (): void {
                 'bs' => $bs,
                 'status' => $status,
                 'recent_visit_date' => (string) ($r['recent_visit_date'] ?? ''),
+                'latest_reading_date' => (string) ($r['latest_reading_date'] ?? ''),
+                'missed_appointment_date' => (string) ($r['missed_appointment_date'] ?? ''),
+                'days_since_contact' => ($r['days_since_contact'] !== null && $r['days_since_contact'] !== '') ? (int) $r['days_since_contact'] : null,
+                'days_since_missed' => ($r['days_since_missed'] !== null && $r['days_since_missed'] !== '') ? (int) $r['days_since_missed'] : null,
                 'next_scheduled' => (string) ($r['next_scheduled'] ?? ''),
             ];
         }
@@ -264,7 +287,7 @@ safe_endpoint(function (): void {
     header('Content-Disposition: attachment; filename="' . $filename . '"');
 
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['Patient name', 'Phone', 'Condition', 'Facility / District', 'BP', 'BS', 'Status', 'Recent Visit Date', 'Next Scheduled']);
+    fputcsv($out, ['Patient name', 'Phone', 'Condition', 'Facility / District', 'BP', 'BS', 'Status', 'Recent Visit Date', 'Enrollment Date', 'Next Scheduled'], ',', '"', '\\');
 
     foreach ($rows as $r) {
         $bp = ((int)($r['systolic_bp'] ?? 0) > 0 && (int)($r['diastolic_bp'] ?? 0) > 0)
@@ -285,8 +308,9 @@ safe_endpoint(function (): void {
             $bs,
             $status,
             (string) ($r['recent_visit_date'] ?? ''),
+            (string) ($r['registered_on'] ?? ''),
             (string) ($r['next_scheduled'] ?? ''),
-        ]);
+        ], ',', '"', '\\');
     }
     fclose($out);
     exit;

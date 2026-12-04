@@ -51,7 +51,7 @@ $hz_nav_title = isset($hz_nav_title) ? $hz_nav_title : 'Dashboard';
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link rel="stylesheet" href="css/hearts.css?v=122">
-    <link rel="stylesheet" href="css/anc-dash.css?v=2">
+    <link rel="stylesheet" href="css/anc-dash.css?v=3">
 
     <title>ANC <?= htmlspecialchars($hz_nav_title) ?></title>
     <script>
@@ -75,7 +75,7 @@ $hz_nav_title = isset($hz_nav_title) ? $hz_nav_title : 'Dashboard';
     <script src="vendor/jspdf.plugin.autotable.min.js"></script>
     <script src="js/anc-logic.js?v=1"></script>
     <script src="js/anc-api.js?v=3"></script>
-    <script src="js/anc-dash.js?v=9"></script>
+    <script src="js/anc-dash.js?v=12"></script>
 </body>
 
 </html>

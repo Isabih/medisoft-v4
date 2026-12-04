@@ -106,7 +106,7 @@ safe_endpoint(function (): void {
     );
     $vncColSet = array_flip(array_filter(array_map(static fn($r) => (string) ($r['column_name'] ?? $r['COLUMN_NAME'] ?? ''), $vncCols)));
     $vncNameCol = isset($vncColSet['patient_name']) ? 'patient_name' : (isset($vncColSet['name']) ? 'name' : 'patient_name');
-    $vncGenderCol = isset($vncColSet['gender']) ? 'gender' : (isset($vncColSet['sex']) ? 'sex' : 'gender');
+    $vncGenderCol = isset($vncColSet['gender']) ? 'gender' : (isset($vncColSet['sex']) ? 'sex' : null);
     $vncAgeCol = isset($vncColSet['age']) ? 'age' : null;
     $vncDobCol = isset($vncColSet['date_of_birth']) ? 'date_of_birth' : (isset($vncColSet['dob']) ? 'dob' : null);
     $vncPhoneCol = isset($vncColSet['telephone']) ? 'telephone' : (isset($vncColSet['phone']) ? 'phone' : 'telephone');
@@ -125,7 +125,13 @@ safe_endpoint(function (): void {
     $vncAgeExpr = "COALESCE(" . $vncAgeExprView . ", CASE
             WHEN mp.age REGEXP '^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}' THEN TIMESTAMPDIFF(YEAR, STR_TO_DATE(LEFT(mp.age, 10), '%Y-%m-%d'), CURDATE())
             WHEN mp.age REGEXP '^[0-9]{1,3}$' THEN CAST(mp.age AS UNSIGNED) END)";
-    $vncSexExpr = "COALESCE(NULLIF(TRIM(v." . $vncGenderCol . "), ''), CASE mp.sex WHEN 1 THEN 'Male' WHEN 2 THEN 'Female' END)";
+    $vncViewSexExpr = $vncGenderCol
+        ? ("CASE LOWER(TRIM(v." . $vncGenderCol . "))
+             WHEN '1' THEN 'Male' WHEN 'm' THEN 'Male' WHEN 'male' THEN 'Male'
+             WHEN '2' THEN 'Female' WHEN 'f' THEN 'Female' WHEN 'female' THEN 'Female'
+           END")
+        : 'NULL';
+    $vncSexExpr = "COALESCE(CASE mp.sex WHEN 1 THEN 'Male' WHEN 2 THEN 'Female' END, " . $vncViewSexExpr . ", NULLIF(TRIM(p.sex), ''))";
     /* Last visit = the later of Medisoft's reception check-in (view_ncd_clients) and the
        module's own record (closed encounter / vitals / attended appointment) - see
        ncd_module_last_visit_sql() in includes/ms_vitals.php. Host-only made 82 Zaza patients
@@ -135,7 +141,8 @@ safe_endpoint(function (): void {
     $vncNameExpr = "COALESCE(NULLIF(TRIM(v." . $vncNameCol . "), ''), NULLIF(TRIM(mp.beneficiary), ''), NULLIF(TRIM(CONCAT_WS(' ', mp.family_name, mp.given_name)), ''))";
     $vncPhoneExpr = "COALESCE(NULLIF(TRIM(v." . $vncPhoneCol . "), ''), NULLIF(TRIM(mp.tel), ''))";
     /* Register members = Medisoft NCD view + every disease cohort (ncd_register_pids_sql, 2026-10-01). */
-    $vncView = "(SELECT r.pid AS patient_id, MAX(x." . $vncNameCol . ") AS " . $vncNameCol . ", MAX(x." . $vncGenderCol . ") AS " . $vncGenderCol
+    $vncView = "(SELECT r.pid AS patient_id, MAX(x." . $vncNameCol . ") AS " . $vncNameCol
+        . ($vncGenderCol ? (", MAX(x." . $vncGenderCol . ") AS " . $vncGenderCol) : '')
         . ($vncAgeCol ? (", MAX(x." . $vncAgeCol . ") AS " . $vncAgeCol) : '')
         . ($vncDobCol ? (", MAX(x." . $vncDobCol . ") AS " . $vncDobCol) : '')
         . ", MAX(x." . $vncPhoneCol . ") AS " . $vncPhoneCol
@@ -246,7 +253,7 @@ safe_endpoint(function (): void {
            every server-side ?dx= list and ?summary=1&dx= to the empty placeholder,
            which the diagnosis tabs papered over with a client-side fallback. */
         $medisoftDxExpr = $hasMedisoftDx ? "NULLIF(TRIM(CONVERT(nd.ncd_diagnoses USING utf8mb4) COLLATE utf8mb4_unicode_ci), '')" : "NULL";
-        $conditionExpr = "COALESCE(NULLIF(cond.condition_text, ''), " . $medisoftDxExpr . ", '')";
+        $conditionExpr = ncd_condition_display_expr('cond.condition_text', $medisoftDxExpr);
         $dxWhere = '';
         $dxParams = [];
         if ($dx && $dx !== 'all' && isset(ncd_cohort_defs()[$dx])) {
@@ -298,8 +305,10 @@ safe_endpoint(function (): void {
              LEFT JOIN (" . ncd_latest_reading_sql() . ") lv ON lv.pid = v.patient_id
              LEFT JOIN (" . ncd_latest_glucose_sql() . ") gl ON gl.pid = v.patient_id
              LEFT JOIN (" . ncd_enrolment_sql() . ") enr2 ON enr2.pid = v.patient_id
+             LEFT JOIN (" . ncd_enrolment_display_sql() . ") enrdisp ON enrdisp.pid = v.patient_id
              LEFT JOIN (" . ncd_missed_sql() . ") lam ON lam.pid = v.patient_id
                " . ($hasMedisoftDx ? ("LEFT JOIN " . MEDISOFT_DB . ".ncd_diagnoses nd ON nd.patient_id = v.patient_id") : "") . "
+               " . ncd_condition_display_joins('p.id', 'v.patient_id') . "
         ";
 
         /* Registered per cohort, for the disease tabs of BOTH the register and the dashboard
@@ -357,7 +366,7 @@ safe_endpoint(function (): void {
            are read from it. The aggregate expressions below are the summary
            branch's expressions restated over the row columns they produce:
            care_status = $effStatusExpr, control_status = $ctrlExpr,
-           has_missed = $missedApptExpr, registered_on = enr2.enrolled_on,
+           has_missed = $missedApptExpr, registered_on = enrdisp.enrolled_on,
            conditions_text = $conditionExpr. The ?summary=1 branch above is
            untouched for any other caller, and its output must stay identical
            to `stats` here - verified at deployment. Stats are only attached
@@ -374,7 +383,7 @@ safe_endpoint(function (): void {
                           " . $conditionExpr . " AS conditions_text,
                     v.patient_id AS medisoft_patient_id,
                     CASE WHEN $missedApptExpr THEN 1 ELSE 0 END AS has_missed,
-                    enr2.enrolled_on AS registered_on,
+                    enrdisp.enrolled_on AS registered_on,
                     lv.systolic_bp, lv.diastolic_bp, lv.blood_glucose, lv.measured_at AS reading_at,
                     v." . $vncNameCol . " AS _sort_name
              $baseJoins

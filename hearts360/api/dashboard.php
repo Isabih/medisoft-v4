@@ -11,6 +11,192 @@ function dash_cache_path(string $key): string
 
 safe_endpoint(function (): void {
     require_method(['GET']);
+    $action = strtolower(trim((string) query_param('action', '')));
+
+    /* Appointments overview tab: open demand (due/overdue) plus what happened in
+       the current week. Module appointments are the source of truth (see
+       api/appointments.php); Medisoft is only used to fill in patient identity. */
+    if ($action === 'appointments_overview') {
+        $today = date('Y-m-d');
+        $weekStart = date('Y-m-d', strtotime('monday this week'));
+        $weekEnd = date('Y-m-d', strtotime('sunday this week'));
+        $in30 = date('Y-m-d', strtotime('+30 days'));
+
+        /* The unresolved/due logic below uses the register's full contact definition
+           (reception check-in, closed encounter, or any reading), but only for the
+           patients who actually have an appointment in this overview. Scoping the
+           patient list keeps this operational tab fast; the rule itself is unchanged. */
+        $apptPids = array_values(array_unique(array_filter(array_map('intval', array_column(run_select(
+            "SELECT DISTINCT p.medisoft_patient_id AS pid
+               FROM ncd_appointments a
+               JOIN ncd_patients p ON p.id = a.patient_id
+              WHERE a.status <> 'cancelled'
+                AND p.medisoft_patient_id IS NOT NULL
+                AND (
+                     (a.status IN ('booked','rescheduled') AND a.appointment_date <= :in30p)
+                     OR (a.appointment_date BETWEEN :week_startp AND :week_endp)
+                )",
+            ['in30p' => $in30, 'week_startp' => $weekStart, 'week_endp' => $weekEnd]
+        ), 'pid')))));
+        $apptPidIn = $apptPids ? implode(',', $apptPids) : '0';
+        $lastContactScoped = "SELECT pid, last_contact FROM (" . ncd_last_contact_sql() . ") lc_all WHERE lc_all.pid IN ($apptPidIn)";
+        $counts = run_select(
+            "SELECT
+                SUM(a.status IN ('booked','rescheduled') AND NOT (lc.last_contact IS NOT NULL AND lc.last_contact >= a.appointment_date) AND a.appointment_date = :today1) AS due_today,
+                SUM(a.status IN ('booked','rescheduled') AND NOT (lc.last_contact IS NOT NULL AND lc.last_contact >= a.appointment_date) AND a.appointment_date BETWEEN :today2 AND :week_end1) AS due_this_week,
+                SUM(a.status IN ('booked','rescheduled') AND NOT (lc.last_contact IS NOT NULL AND lc.last_contact >= a.appointment_date) AND a.appointment_date < :today3) AS overdue_open,
+                SUM((a.status = 'arrived' OR lc.last_contact = a.appointment_date) AND a.appointment_date = :today4) AS arrived_today,
+                SUM(a.status = 'completed' AND a.appointment_date BETWEEN :week_start1 AND :week_end2) AS completed_this_week,
+                SUM(a.status = 'missed' AND NOT (lc.last_contact IS NOT NULL AND lc.last_contact >= a.appointment_date) AND a.appointment_date BETWEEN :week_start2 AND :week_end3) AS missed_this_week,
+                SUM(a.status IN ('booked','rescheduled') AND NOT (lc.last_contact IS NOT NULL AND lc.last_contact >= a.appointment_date) AND a.appointment_date BETWEEN :today5 AND :in30b) AS upcoming_30d
+             FROM ncd_appointments a
+             LEFT JOIN ncd_patients p ON p.id = a.patient_id
+             LEFT JOIN (" . $lastContactScoped . ") lc ON lc.pid = p.medisoft_patient_id
+             WHERE a.status <> 'cancelled'",
+            [
+                'today1' => $today, 'today2' => $today, 'today3' => $today, 'today4' => $today, 'today5' => $today,
+                'week_start1' => $weekStart, 'week_start2' => $weekStart,
+                'week_end1' => $weekEnd, 'week_end2' => $weekEnd, 'week_end3' => $weekEnd,
+                'in30b' => $in30,
+            ]
+        );
+
+        $rows = run_select(
+            "SELECT a.id,
+                    a.appointment_date,
+                    COALESCE(a.appointment_time, '08:00:00') AS appointment_time,
+                    a.visit_type,
+                    a.status,
+                    a.reason,
+                    DATEDIFF(CURDATE(), a.appointment_date) AS days_overdue,
+                    (lc.last_contact IS NOT NULL AND lc.last_contact = a.appointment_date) AS served_same_day,
+                    (lc.last_contact IS NOT NULL AND lc.last_contact >= a.appointment_date) AS contacted_since,
+                    lc.last_contact,
+                    p.id AS patient_id,
+                    COALESCE(p.patient_code, CONCAT('MS-', p.medisoft_patient_id)) AS patient_code,
+                    p.medisoft_patient_id,
+                    COALESCE(NULLIF(TRIM(p.full_name), ''), NULLIF(TRIM(mp.beneficiary), ''), NULLIF(TRIM(CONCAT_WS(' ', mp.family_name, mp.given_name)), ''), CONCAT('MS-', p.medisoft_patient_id)) AS patient_name,
+                    COALESCE(NULLIF(TRIM(p.phone), ''), NULLIF(TRIM(mp.tel), ''), '') AS phone,
+                    COALESCE(cond.conditions_text, '') AS conditions_text
+             FROM ncd_appointments a
+             LEFT JOIN ncd_patients p ON p.id = a.patient_id
+             LEFT JOIN " . MEDISOFT_DB . ".patients mp ON mp.patient_id = p.medisoft_patient_id
+             LEFT JOIN (" . $lastContactScoped . ") lc ON lc.pid = p.medisoft_patient_id
+             LEFT JOIN (
+                SELECT pc.patient_id, GROUP_CONCAT(DISTINCT cc.name ORDER BY cc.name SEPARATOR ', ') AS conditions_text
+                  FROM ncd_patient_conditions pc
+                  JOIN ncd_condition_catalog cc ON cc.id = pc.condition_id
+                 WHERE pc.status = 'active'
+                 GROUP BY pc.patient_id
+             ) cond ON cond.patient_id = p.id
+             WHERE a.status <> 'cancelled'
+               AND (
+                    (a.status IN ('booked','rescheduled') AND a.appointment_date <= :in30)
+                    OR (a.appointment_date BETWEEN :week_start AND :week_end)
+               )
+             ORDER BY a.appointment_date ASC, a.appointment_time ASC, patient_name ASC
+             LIMIT 500",
+            ['in30' => $in30, 'week_start' => $weekStart, 'week_end' => $weekEnd]
+        );
+
+        json_response(['ok' => true, 'data' => [
+            'today' => $today,
+            'week_start' => $weekStart,
+            'week_end' => $weekEnd,
+            'summary' => array_map(static fn($v) => (int) $v, $counts[0] ?? []),
+            'rows' => $rows,
+        ]]);
+    }
+
+    /* Client movement tab: entries into the NCD program and explicit exits from it.
+       Enrolment is the module enrollment_date; an exit is only counted when exited_at
+       was stamped (automatic LTFU status is a care state, not an exit event). */
+    if ($action === 'client_movement') {
+        $months = max(3, min(24, (int) query_param('months', '12')));
+        $monthStart = date('Y-m-01', strtotime('-' . ($months - 1) . ' months'));
+
+        $summary = run_select(
+            "SELECT
+                SUM(enrollment_date = CURDATE()) AS enrolled_today,
+                SUM(enrollment_date >= DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)) AS enrolled_this_week,
+                SUM(DATE_FORMAT(enrollment_date, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')) AS enrolled_this_month,
+                SUM(enrollment_date >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)) AS enrolled_12m,
+                SUM(exited_at IS NOT NULL AND DATE(exited_at) = CURDATE()) AS exited_today,
+                SUM(exited_at IS NOT NULL AND DATE(exited_at) >= DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)) AS exited_this_week,
+                SUM(exited_at IS NOT NULL AND DATE_FORMAT(exited_at, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')) AS exited_this_month,
+                SUM(exited_at IS NOT NULL AND exited_at >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)) AS exited_12m,
+                SUM(care_status = 'active' AND exited_at IS NULL) AS active_current,
+                SUM(care_status = 'transferred') AS transferred_current,
+                SUM(care_status = 'deceased') AS deceased_current,
+                SUM(exited_at IS NOT NULL) AS exited_total
+             FROM ncd_program_enrollments
+             WHERE program = 'ncd'"
+        );
+
+        $monthly = run_select(
+            "SELECT x.ym,
+                    SUM(x.movement_type = 'enrolled') AS enrolled,
+                    SUM(x.movement_type = 'exited') AS exited
+             FROM (
+                SELECT DATE_FORMAT(enrollment_date, '%Y-%m') AS ym, 'enrolled' AS movement_type
+                  FROM ncd_program_enrollments
+                 WHERE program = 'ncd' AND enrollment_date >= :month_start1
+                UNION ALL
+                SELECT DATE_FORMAT(exited_at, '%Y-%m') AS ym, 'exited' AS movement_type
+                  FROM ncd_program_enrollments
+                 WHERE program = 'ncd' AND exited_at IS NOT NULL AND exited_at >= :month_start2
+             ) x
+             GROUP BY x.ym
+             ORDER BY x.ym",
+            ['month_start1' => $monthStart, 'month_start2' => $monthStart]
+        );
+
+        $personSelect = "COALESCE(NULLIF(TRIM(p.full_name), ''), NULLIF(TRIM(mp.beneficiary), ''), NULLIF(TRIM(CONCAT_WS(' ', mp.family_name, mp.given_name)), ''), CONCAT('MS-', p.medisoft_patient_id))";
+        $enrollEvents = run_select(
+            "SELECT 'enrolled' AS movement_type,
+                    pe.enrollment_date AS movement_date,
+                    'Enrolled in NCD program' AS movement_reason,
+                    CASE WHEN pe.exited_at IS NOT NULL THEN 'exited' ELSE pe.care_status END AS current_status,
+                    p.id AS patient_id,
+                    COALESCE(p.patient_code, CONCAT('MS-', p.medisoft_patient_id)) AS patient_code,
+                    p.medisoft_patient_id,
+                    $personSelect AS patient_name,
+                    COALESCE(NULLIF(TRIM(p.phone), ''), NULLIF(TRIM(mp.tel), ''), '') AS phone
+               FROM ncd_program_enrollments pe
+               LEFT JOIN ncd_patients p ON p.id = pe.patient_id
+               LEFT JOIN " . MEDISOFT_DB . ".patients mp ON mp.patient_id = p.medisoft_patient_id
+              WHERE pe.program = 'ncd' AND pe.enrollment_date IS NOT NULL"
+        );
+        $exitEvents = run_select(
+            "SELECT 'exited' AS movement_type,
+                    DATE(pe.exited_at) AS movement_date,
+                    COALESCE(NULLIF(TRIM(pe.exit_reason), ''), pe.care_status, 'Exited') AS movement_reason,
+                    CASE WHEN pe.exited_at IS NOT NULL THEN 'exited' ELSE pe.care_status END AS current_status,
+                    p.id AS patient_id,
+                    COALESCE(p.patient_code, CONCAT('MS-', p.medisoft_patient_id)) AS patient_code,
+                    p.medisoft_patient_id,
+                    $personSelect AS patient_name,
+                    COALESCE(NULLIF(TRIM(p.phone), ''), NULLIF(TRIM(mp.tel), ''), '') AS phone
+               FROM ncd_program_enrollments pe
+               LEFT JOIN ncd_patients p ON p.id = pe.patient_id
+               LEFT JOIN " . MEDISOFT_DB . ".patients mp ON mp.patient_id = p.medisoft_patient_id
+              WHERE pe.program = 'ncd' AND pe.exited_at IS NOT NULL"
+        );
+        $events = array_merge($enrollEvents, $exitEvents);
+        usort($events, static function (array $a, array $b): int {
+            $cmp = strcmp((string) ($b['movement_date'] ?? ''), (string) ($a['movement_date'] ?? ''));
+            return $cmp !== 0 ? $cmp : strcasecmp((string) ($a['patient_name'] ?? ''), (string) ($b['patient_name'] ?? ''));
+        });
+        $events = array_slice($events, 0, 150);
+
+        json_response(['ok' => true, 'data' => [
+            'today' => date('Y-m-d'),
+            'months' => $months,
+            'summary' => array_map(static fn($v) => (int) $v, $summary[0] ?? []),
+            'monthly' => $monthly,
+            'events' => $events,
+        ]]);
+    }
     $months = max(1, min(36, (int) (query_param('months', '12'))));
 
     $cacheKey = md5('dashboard|' . $months);

@@ -874,7 +874,7 @@
 #ancdash .hm-table tr { page-break-inside: avoid; }
 }
 #ancdash .reg-scroll { overflow-x: auto; }
-#ancdash .reg-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 1750px; }
+#ancdash .reg-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 2300px; }
 #ancdash .reg-table thead th {
   position: sticky; top: 0; z-index: 3; background: #FAFBFC; white-space: nowrap;
   font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted);

@@ -197,6 +197,24 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
         if (strpos($txt, 'rpr') !== false || strpos($txt, 'syph') !== false || strpos($txt, 'vdrl') !== false) $rapid[$cid]['syph'] = true;
     }
 
+    /* Preventive measures / health-education treatment rows. consultation_id is
+       unreliable in legacy copies of this table (many women share the id of the
+       last consultation), so the register aggregates by patient + row date instead. */
+    $prevRows = [];   // pid => rows oldest first
+    foreach (ad_optional($dbh, "SELECT patient_id, iron_folic, mebendazole, uti_treatment, mms, calcium, mosquito_net, created_at
+                                FROM anc_prevention_education ORDER BY anc_prevention_education_id ASC") as $r) {
+        $pid = (int) ($r['patient_id'] ?? 0);
+        if ($pid > 0) $prevRows[$pid][] = $r;
+    }
+    $prevMeasureMap = [
+        'iron_folic' => 'ironFolic',
+        'mebendazole' => 'mebendazole',
+        'uti_treatment' => 'utiTreatment',
+        'mms' => 'mms',
+        'calcium' => 'calcium',
+        'mosquito_net' => 'mosquitoNet',
+    ];
+
     /* ---- 3. host tables: identity, insurance, location, UPID, provider cadre */
     $stage = 'patients';
     $pat = [];
@@ -284,6 +302,19 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
         if ($det) $reg = rd_date($det['visit_date']) ?: rd_date($det['created_at']);
         if (!$reg && !empty($consults[$pid])) $reg = rd_date($consults[$pid][0]['visit_date']);
         if (!$reg && $fb) $reg = $fb['reg'] ?? null;
+
+        $prevention = [];
+        foreach ($prevMeasureMap as $jsKey) { $prevention[$jsKey] = ['done' => false, 'date' => null, 'count' => 0]; }
+        foreach ($prevRows[$pid] ?? [] as $pr) {
+            $pd = rd_date($pr['created_at'] ?? null);
+            if ($reg && $pd && $pd < $reg) continue;   /* earlier pregnancy */
+            foreach ($prevMeasureMap as $dbKey => $jsKey) {
+                if (!rd_yes($pr[$dbKey] ?? null)) continue;
+                $prevention[$jsKey]['done'] = true;
+                $prevention[$jsKey]['count']++;
+                if (!$pd || !$prevention[$jsKey]['date'] || $pd > $prevention[$jsKey]['date']) $prevention[$jsKey]['date'] = $pd;
+            }
+        }
 
         $lmp = $det ? rd_date($det['lmp_date']) : ($fb['lmp'] ?? null);
         $edd = $det ? rd_date($det['edd_date']) : ($fb['edd'] ?? null);
@@ -451,6 +482,7 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
                 'previousScar' => !empty($scar[$pid]) || !empty($fb['scar']),
                 'ttDoses' => $tt[$pid] ?? [], 'ttComplete' => $ttFull[$pid] ?? null,
                 'ultrasound' => $ultra,
+                'prevention' => $prevention,
             ],
             'visits' => $visits,
         ];
