@@ -325,12 +325,13 @@
     var att = $('fd-att');
     if (att) {
       att.innerHTML = [
-        [k.overdue_n == null ? '—' : k.overdue_n, 'missed appointments · booking passed, not seen since (3 mo)', C.bad],
-        [k.ltfu_n, 'lost to follow-up (12 mo)', C.warn],
-        [k.preltfu_n, 'not seen 6+ months · 6–12 months since last contact', '#ec835a'],
-        [k.crisis, 'crisis-range latest reading (≥180/110)', C.bad]
+        [k.overdue_n == null ? '—' : k.overdue_n, 'missed appointments · booking passed, not seen since (3 mo)', C.bad, 'missed_appointment'],
+        [k.ltfu_n, 'lost to follow-up (12 mo)', C.warn, 'lost_to_follow_up'],
+        [k.preltfu_n, 'not seen 6+ months · 6–12 months since last contact', '#ec835a', 'not_seen_6_months'],
+        [k.crisis, 'crisis-range latest reading (≥180/110)', C.bad, 'crisis']
       ].map(function (r) {
-        return '<li><span class="d" style="background:' + r[2] + '"></span><b>' + (r[0] === '—' ? '—' : fmt(r[0])) + '</b><span>' + esc(r[1]) + '</span></li>';
+        var num = r[0] === '—' ? '—' : '<a href="api/patients-export.php?dx=' + encodeURIComponent(DX) + '&metric=' + encodeURIComponent(r[3]) + '" data-att-metric="' + esc(r[3]) + '" title="View this patient list, then download it">' + fmt(r[0]) + '</a>';
+        return '<li><span class="d" style="background:' + r[2] + '"></span><b>' + num + '</b><span>' + esc(r[1]) + '</span></li>';
       }).join('');
     }
 
@@ -410,25 +411,469 @@
     paintCharts();
   }
 
-  function paintStock(rows) {
-    var host = $('fd-stock');
-    if (!host) return;
-    rows = Array.isArray(rows) ? rows : [];
-    if (!rows.length) { host.innerHTML = '<li><span></span><b>—</b><span>no stock data in this module</span></li>'; return; }
-    var withBal = rows.map(function (r) {
-      return { name: r.name || r.medication_name || r.drug_name || 'Drug',
-               bal: +(r.balance != null ? r.balance : (r.stock != null ? r.stock : (r.quantity != null ? r.quantity : (r.on_hand != null ? r.on_hand : 0)))),
-               re: +(r.reorder_level != null ? r.reorder_level : (r.min_level != null ? r.min_level : 100)) };
-    }).sort(function (a, b) { return (a.bal / Math.max(1, a.re)) - (b.bal / Math.max(1, b.re)); }).slice(0, 6);
-    var mx = Math.max.apply(null, withBal.map(function (r) { return r.bal; }).concat([1]));
-    host.innerHTML = withBal.map(function (r) {
-      var col = r.bal <= 0 ? C.bad : (r.bal <= r.re ? C.warn : C.good);
-      return '<li><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.name) + '</span>'
-        + '<span class="sb"><i style="width:' + Math.max(3, 100 * r.bal / mx) + '%;background:' + col + '"></i></span>'
-        + '<b style="color:' + (r.bal <= r.re ? col : '#0b0b0b') + '">' + fmt(r.bal) + '</b></li>';
+  /* ---------------------------------------------- dashboard view tabs --- */
+  var APPT_DASH = { loaded: false, loading: false };
+  var STOCK_DASH = { loaded: false, loading: false, rows: [] };
+  var MOVE_DASH = { loaded: false, loading: false };
+
+  function fdTile(label, value, sub, color) {
+    return '<div class="fd-tile"><div class="tl">' + esc(label) + '</div>'
+      + '<div class="tv"' + (color ? ' style="color:' + color + '"' : '') + '>' + fmt(value) + '</div>'
+      + '<div class="tf"><span class="ts">' + esc(sub || '') + '</span></div></div>';
+  }
+  function fdDateShort(iso) {
+    if (!iso) return '—';
+    var datePart = String(iso).slice(0, 10);
+    var d = new Date(datePart + 'T00:00:00');
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  function fdTimeShort(t) {
+    var m = String(t || '').match(/(\d{1,2}):(\d{2})/);
+    return m ? (m[1].padStart(2, '0') + ':' + m[2]) : '08:00';
+  }
+  function fdTypeLabel(v) {
+    return String(v || 'ncd_followup').replace(/_/g, ' ').replace(/\bncd\b/i, 'NCD');
+  }
+  function fdStatusBadge(status) {
+    var s = String(status || 'booked');
+    var cls = s === 'completed' ? 'ok' : (s === 'arrived' ? 'info' : (s === 'missed' || s === 'cancelled' ? 'bad' : 'warn'));
+    return '<span class="fd-status ' + cls + '">' + esc(s) + '</span>';
+  }
+  function fdFetchError(hostId, message) {
+    var el = $(hostId); if (el) el.innerHTML = '<div class="fd-empty">' + esc(message || 'Could not load this panel.') + '</div>';
+  }
+
+  /* ------------------------------------------------ appointments overview */
+  function renderAppointmentList(rows, emptyText, limit) {
+    rows = rows || [];
+    limit = limit || 15;
+    if (!rows.length) return '<div class="fd-empty">' + esc(emptyText) + '</div>';
+    var shown = rows.slice(0, limit);
+    var html = '<div class="fd-table-wrap"><table class="fd-table"><thead><tr>'
+      + '<th>Client</th><th>Date</th><th>Time</th><th>Visit type</th><th>Status</th></tr></thead><tbody>'
+      + shown.map(function (r) {
+        var sub = [r.conditions_text, r.phone].filter(Boolean).join(' · ');
+        return '<tr><td>' + esc(r.patient_name || 'Unknown')
+          + (sub ? '<div class="fd-panel-note">' + esc(sub) + '</div>' : '') + '</td>'
+          + '<td>' + esc(fdDateShort(r.appointment_date)) + '</td>'
+          + '<td>' + esc(fdTimeShort(r.appointment_time)) + '</td>'
+          + '<td>' + esc(fdTypeLabel(r.visit_type)) + '</td>'
+          + '<td>' + fdStatusBadge(r.status) + '</td></tr>';
+      }).join('')
+      + '</tbody></table></div>';
+    if (rows.length > shown.length) {
+      html += '<div class="fd-list-note">Showing ' + fmt(shown.length) + ' of ' + fmt(rows.length) + ' — open Calendar for the full list.</div>';
+    }
+    return html;
+  }
+
+  function renderAppointmentsOverview(d) {
+    var sm = d.summary || {};
+    var rows = Array.isArray(d.rows) ? d.rows : [];
+    var today = d.today;
+    var weekEnd = d.week_end;
+    var weekStart = d.week_start;
+    function isOpen(r) {
+      return ['booked', 'rescheduled'].indexOf(String(r.status || '')) !== -1 && !+(r.contacted_since || 0);
+    }
+    function dt(r) { return String(r.appointment_date || ''); }
+
+    var dueToday = rows.filter(function (r) { return isOpen(r) && dt(r) === today; });
+    var dueWeek = rows.filter(function (r) { return isOpen(r) && dt(r) >= today && dt(r) <= weekEnd; });
+    var needsFollow = rows.filter(function (r) {
+      return (isOpen(r) && dt(r) < today)
+        || (String(r.status || '') === 'missed' && !+(r.contacted_since || 0) && dt(r) >= weekStart && dt(r) <= weekEnd);
+    });
+    var later = rows.filter(function (r) { return isOpen(r) && dt(r) > weekEnd; });
+
+    $('fd-appt-tiles').innerHTML = [
+      fdTile('Due today', sm.due_today, 'open bookings', C.blue),
+      fdTile('Due this week', sm.due_this_week, 'today through ' + fdDateShort(weekEnd), C.blue),
+      fdTile('Overdue open', sm.overdue_open, 'past booking still not resolved', sm.overdue_open ? C.bad : C.goodInk),
+      fdTile('Arrived today', sm.arrived_today, 'already checked in', C.goodInk),
+      fdTile('Completed this week', sm.completed_this_week, 'visits completed', C.goodInk),
+      fdTile('Missed this week', sm.missed_this_week, 'needs follow-up', sm.missed_this_week ? C.bad : C.goodInk),
+      fdTile('Next 30 days', sm.upcoming_30d, 'all open upcoming appointments', '#52514e')
+    ].join('');
+
+    setText('fd-appt-today-m', dueToday.length + ' shown');
+    setText('fd-appt-week-m', dueWeek.length + ' shown');
+    $('fd-appt-today').innerHTML = renderAppointmentList(dueToday, 'No open appointments due today.');
+    $('fd-appt-week').innerHTML = renderAppointmentList(dueWeek, 'No open appointments due this week.');
+    $('fd-appt-followup').innerHTML = renderAppointmentList(needsFollow, 'No overdue open bookings or missed appointments this week.');
+    $('fd-appt-later').innerHTML = renderAppointmentList(later, 'No open appointments after this week in the next 30 days.');
+    setText('fd-appt-updated', 'Live module appointments · updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+  }
+
+  async function loadAppointmentsOverview(force) {
+    if (APPT_DASH.loading || (APPT_DASH.loaded && !force)) return;
+    APPT_DASH.loading = true;
+    try {
+      var res = await fetch('api/dashboard.php?action=appointments_overview', { credentials: 'same-origin' });
+      var j = await res.json();
+      if (j && j.ok && j.data && Array.isArray(j.data.rows)) {
+        renderAppointmentsOverview(j.data);
+        APPT_DASH.loaded = true;
+      } else {
+        setText('fd-appt-updated', 'Appointments could not be loaded');
+        ['fd-appt-today','fd-appt-week','fd-appt-followup','fd-appt-later'].forEach(function (id) { fdFetchError(id, 'No appointment data returned.'); });
+      }
+    } catch (e) {
+      setText('fd-appt-updated', 'Appointments could not be loaded');
+      ['fd-appt-today','fd-appt-week','fd-appt-followup','fd-appt-later'].forEach(function (id) { fdFetchError(id, String(e.message || e)); });
+    }
+    APPT_DASH.loading = false;
+  }
+
+  /* ---------------------------------------------------------- drug stock */
+  function stockQty(r) {
+    return +(r.medisoft_quantity != null ? r.medisoft_quantity : (r.on_hand != null ? r.on_hand : 0));
+  }
+  function stockUiStatus(r) {
+    var q = stockQty(r);
+    if (q <= 0) return ['out', 'bad'];
+    if (r.status === 'critical') return ['critical', 'bad'];
+    if (r.status === 'low') return ['low', 'warn'];
+    if (r.status === 'healthy') return ['healthy', 'ok'];
+    return ['unknown', 'info'];
+  }
+  function renderStockTable(rows, term) {
+    var body = $('fd-stock-full-body');
+    if (!body) return;
+    term = String(term || '').trim().toLowerCase();
+    var filtered = (rows || []).filter(function (r) {
+      if (!term) return true;
+      return [r.medication_name, r.code, r.medisoft_product_name, r.prod_id].join(' ').toLowerCase().indexOf(term) !== -1;
+    });
+    if (!filtered.length) {
+      body.innerHTML = '<tr><td colspan="8" class="fd-empty">No mapped NCD medication matches this search.</td></tr>';
+      return;
+    }
+    body.innerHTML = filtered.map(function (r) {
+      var st = stockUiStatus(r);
+      var min = r.reorder_level != null && r.reorder_level !== '' ? r.reorder_level : r.medisoft_min_qty;
+      var batch = r.medisoft_batch_no || r.batch_no || '—';
+      var expiry = r.medisoft_expiry_date || r.expiry_date || '—';
+      var source = r.stock_source === 'medisoft' ? 'Medisoft products.qtty' : 'local ledger fallback';
+      return '<tr><td>' + esc(r.medication_name || 'Medication')
+        + '<div class="fd-panel-note">' + esc(r.code || '') + '</div></td>'
+        + '<td>' + esc(r.medisoft_product_name || 'Not mapped in Medisoft') + '</td>'
+        + '<td>' + esc(r.prod_id || '—') + '</td>'
+        + '<td><b>' + fmt(stockQty(r)) + '</b></td>'
+        + '<td>' + (min != null && min !== '' ? fmt(min) : '—') + '</td>'
+        + '<td><span class="fd-status ' + st[1] + '">' + esc(st[0]) + '</span></td>'
+        + '<td>' + esc(batch) + ' / ' + esc(expiry) + '</td>'
+        + '<td>' + esc(source) + '</td></tr>';
     }).join('');
-    var low = withBal.filter(function (r) { return r.bal <= r.re; }).length;
-    setText('fd-stock-m', low ? low + ' at or below reorder level' : 'all above reorder level');
+  }
+  function renderDashboardStock(rows) {
+    rows = Array.isArray(rows) ? rows : [];
+    STOCK_DASH.rows = rows;
+    var mapped = rows.filter(function (r) { return r.prod_id != null && r.prod_id !== ''; }).length;
+    var out = rows.filter(function (r) { return stockQty(r) <= 0; }).length;
+    var risky = rows.filter(function (r) { return stockQty(r) > 0 && (r.status === 'low' || r.status === 'critical'); }).length;
+    var healthy = rows.filter(function (r) { return stockQty(r) > 0 && r.status === 'healthy'; }).length;
+    $('fd-stock-tiles').innerHTML = [
+      fdTile('NCD medications', rows.length, 'active items in the module formulary', C.blue),
+      fdTile('Mapped in Medisoft', mapped, 'linked to products.prod_id', mapped ? C.goodInk : C.bad),
+      fdTile('Healthy', healthy, 'above reorder level', C.goodInk),
+      fdTile('Low / critical', risky, 'need replenishment review', risky ? C.warnInk : C.goodInk),
+      fdTile('Out of stock', out, 'zero or negative Medisoft quantity', out ? C.bad : C.goodInk)
+    ].join('');
+    renderStockTable(rows, $('fd-stock-search') ? $('fd-stock-search').value : '');
+    setText('fd-stock-full-updated', 'Live Medisoft product quantities · updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+  }
+  async function loadDashboardStock(force) {
+    if (STOCK_DASH.loading || (STOCK_DASH.loaded && !force)) return;
+    STOCK_DASH.loading = true;
+    try {
+      var res = await fetch('api/medication-stock.php', { credentials: 'same-origin' });
+      var j = await res.json();
+      var rows = j && (j.data || j.items || j.rows || []);
+      if (j && j.ok && Array.isArray(rows)) {
+        renderDashboardStock(rows);
+        STOCK_DASH.loaded = true;
+      } else {
+        setText('fd-stock-full-updated', 'Stock could not be loaded');
+        $('fd-stock-full-body').innerHTML = '<tr><td colspan="8" class="fd-empty">No stock data returned.</td></tr>';
+      }
+    } catch (e) {
+      setText('fd-stock-full-updated', 'Stock could not be loaded');
+      $('fd-stock-full-body').innerHTML = '<tr><td colspan="8" class="fd-empty">' + esc(String(e.message || e)) + '</td></tr>';
+    }
+    STOCK_DASH.loading = false;
+  }
+
+  /* ------------------------------------------------------ client movement */
+  function renderMovementSummary(sm) {
+    var rows = [
+      ['Active in program', sm.active_current, 'care status active and no explicit exit', 'ok'],
+      ['Total explicit exits', sm.exited_total, 'exited_at recorded', 'warn'],
+      ['Transferred', sm.transferred_current, 'current care status', 'info'],
+      ['Deceased', sm.deceased_current, 'current care status', 'bad']
+    ];
+    return rows.map(function (r) {
+      return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--fd-border)">'
+        + '<span>' + esc(r[0]) + '<span class="fd-panel-note" style="display:block">' + esc(r[2]) + '</span></span>'
+        + '<b style="font-size:18px">' + fmt(r[1]) + '</b></div>';
+    }).join('');
+  }
+  function renderClientMovement(d) {
+    var sm = d.summary || {};
+    var netMonth = (sm.enrolled_this_month || 0) - (sm.exited_this_month || 0);
+    $('fd-move-tiles').innerHTML = [
+      fdTile('Enrolled today', sm.enrolled_today, 'new program entries', C.blue),
+      fdTile('Enrolled this week', sm.enrolled_this_week, 'Monday to today', C.blue),
+      fdTile('Enrolled this month', sm.enrolled_this_month, 'calendar month', C.goodInk),
+      fdTile('Exits this month', sm.exited_this_month, 'explicit program exits', sm.exited_this_month ? C.warnInk : C.goodInk),
+      fdTile('Net this month', netMonth, 'enrolled minus exits', netMonth < 0 ? C.bad : C.goodInk),
+      fdTile('Active now', sm.active_current, 'active and not exited', C.goodInk)
+    ].join('');
+
+    var monthly = (d.monthly || []).slice().reverse();
+    $('fd-move-monthly-body').innerHTML = monthly.length ? monthly.map(function (r) {
+      var net = (+r.enrolled || 0) - (+r.exited || 0);
+      return '<tr><td>' + esc(ymLabel(r.ym)) + '</td><td>' + fmt(r.enrolled) + '</td><td>' + fmt(r.exited) + '</td>'
+        + '<td style="color:' + (net < 0 ? 'var(--fd-bad-ink)' : 'var(--fd-good-ink)') + ';font-weight:700">' + (net > 0 ? '+' : '') + fmt(net) + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="fd-empty">No movement in the selected months.</td></tr>';
+
+    $('fd-move-summary').innerHTML = renderMovementSummary(sm);
+
+    var events = d.events || [];
+    $('fd-move-events-body').innerHTML = events.length ? events.map(function (r) {
+      var enrolled = String(r.movement_type) === 'enrolled';
+      return '<tr><td>' + esc(r.patient_name || 'Unknown') + '</td>'
+        + '<td><span class="fd-status ' + (enrolled ? 'ok' : 'warn') + '">' + (enrolled ? 'enrolled' : 'exited') + '</span></td>'
+        + '<td>' + esc(fdDateShort(r.movement_date)) + '</td>'
+        + '<td>' + esc(r.movement_reason || r.current_status || '—') + '<div class="fd-panel-note">current: ' + esc(r.current_status || '—') + '</div></td>'
+        + '<td>' + esc(r.phone || '—') + '</td>'
+        + '<td>' + esc(r.patient_code || r.medisoft_patient_id || '—') + '</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="fd-empty">No enrollment or exit events recorded.</td></tr>';
+    setText('fd-move-updated', 'Live program enrollment and exit records · updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+  }
+  async function loadClientMovement(force) {
+    if (MOVE_DASH.loading || (MOVE_DASH.loaded && !force)) return;
+    MOVE_DASH.loading = true;
+    try {
+      var res = await fetch('api/dashboard.php?action=client_movement&months=12', { credentials: 'same-origin' });
+      var j = await res.json();
+      if (j && j.ok && j.data && Array.isArray(j.data.events)) {
+        renderClientMovement(j.data);
+        MOVE_DASH.loaded = true;
+      } else {
+        setText('fd-move-updated', 'Client movement could not be loaded');
+        $('fd-move-events-body').innerHTML = '<tr><td colspan="6" class="fd-empty">No movement data returned.</td></tr>';
+      }
+    } catch (e) {
+      setText('fd-move-updated', 'Client movement could not be loaded');
+      $('fd-move-events-body').innerHTML = '<tr><td colspan="6" class="fd-empty">' + esc(String(e.message || e)) + '</td></tr>';
+    }
+    MOVE_DASH.loading = false;
+  }
+
+
+  /* ---------------------------------------- needs-attention list preview */
+  var ATT_PREVIEW = { metric: '', rows: [], seq: 0 };
+  var ATTENTION_META = {
+    missed_appointment: {
+      title: 'Missed appointments',
+      subtitle: 'Bookings that passed with no visit that day and no later NCD contact. Review the client, missed date and contact information before downloading.'
+    },
+    lost_to_follow_up: {
+      title: 'Lost to follow-up',
+      subtitle: 'Clients with no NCD contact for 12 months or more. Phone, last contact and next appointment are shown first for tracing.'
+    },
+    not_seen_6_months: {
+      title: 'Not seen 6+ months',
+      subtitle: 'Clients still under care whose last NCD contact was 6–12 months ago. Use this list for early follow-up before they become LTFU.'
+    },
+    crisis: {
+      title: 'Crisis-range readings',
+      subtitle: 'Clients whose latest blood-pressure reading is ≥180 systolic or ≥110 diastolic. Review the reading date and contact information first.'
+    }
+  };
+
+  function fdDaysLabel(n) {
+    return (n === null || n === undefined || n === '') ? '—' : fmt(n) + ' d';
+  }
+  function attCellClient(r) {
+    var demo = [r.patient_code, ((r.sex || '—') + ' / ' + (r.age || '—'))].filter(Boolean).join(' · ');
+    return '<b>' + esc(r.patient_name || 'Unknown') + '</b><div class="fd-att-note">' + esc(demo) + '</div>';
+  }
+  function attCellDateDays(date, days, note) {
+    return '<b>' + esc(fdDateShort(date)) + '</b><div class="fd-att-note">' + esc(fdDaysLabel(days)) + (note ? ' · ' + esc(note) : '') + '</div>';
+  }
+  function attCellVitals(r) {
+    var bp = r.bp || '—';
+    var bs = r.bs || '—';
+    return '<b>' + esc(bp) + '</b> / ' + esc(bs) + '<div class="fd-att-note">BP / glucose' + (r.latest_reading_date ? ' · ' + esc(fdDateShort(r.latest_reading_date)) : '') + '</div>';
+  }
+  function attCellCrisis(r) {
+    return '<b style="color:var(--fd-bad-ink)">' + esc(r.bp || '—') + '</b><div class="fd-att-note">latest BP' + (r.latest_reading_date ? ' · ' + esc(fdDateShort(r.latest_reading_date)) : '') + '</div>';
+  }
+  function attentionPreviewColumns(metric) {
+    var cols = [
+      { label: 'Client', cell: attCellClient },
+      { label: 'Phone', cell: function (r) { return esc(r.phone || '—'); } },
+      { label: 'Condition', cell: function (r) { return esc(r.condition || '—'); } }
+    ];
+    if (metric === 'missed_appointment') {
+      cols.push(
+        { label: 'Missed appointment', cell: function (r) { return attCellDateDays(r.missed_appointment_date, r.days_since_missed, 'since missed'); } },
+        { label: 'Last contact', cell: function (r) { return attCellDateDays(r.recent_visit_date, r.days_since_contact, 'ago'); } },
+        { label: 'Next appointment', cell: function (r) { return esc(fdDateShort(r.next_scheduled)); } },
+        { label: 'BP / glucose', cell: attCellVitals },
+        { label: 'Program status', cell: function (r) { return esc(r.status || '—'); } }
+      );
+    } else if (metric === 'crisis') {
+      cols.push(
+        { label: 'Crisis reading', cell: attCellCrisis },
+        { label: 'Last contact', cell: function (r) { return attCellDateDays(r.recent_visit_date, r.days_since_contact, 'ago'); } },
+        { label: 'Next appointment', cell: function (r) { return esc(fdDateShort(r.next_scheduled)); } },
+        { label: 'Program status', cell: function (r) { return esc(r.status || '—'); } }
+      );
+    } else {
+      cols.push(
+        { label: 'Last contact', cell: function (r) { return attCellDateDays(r.recent_visit_date, r.days_since_contact, 'ago'); } },
+        { label: 'BP / glucose', cell: attCellVitals },
+        { label: 'Next appointment', cell: function (r) { return esc(fdDateShort(r.next_scheduled)); } },
+        { label: 'Enrolled', cell: function (r) { return esc(fdDateShort(r.registered_on)); } },
+        { label: 'Program status', cell: function (r) { return esc(r.status || '—'); } }
+      );
+    }
+    return cols;
+  }
+
+  function renderAttentionPreviewRows(term) {
+    var content = $('fd-att-preview-content');
+    if (!content) return;
+    var rows = ATT_PREVIEW.rows || [];
+    term = String(term || '').trim().toLowerCase();
+    var filtered = rows.filter(function (r) {
+      if (!term) return true;
+      return [r.patient_name, r.patient_code, r.phone, r.condition, r.status].join(' ').toLowerCase().indexOf(term) !== -1;
+    });
+    setText('fd-att-preview-meta', fmt(filtered.length) + ' of ' + fmt(rows.length) + ' clients shown');
+    if (!filtered.length) {
+      content.innerHTML = '<div class="fd-empty">' + (rows.length ? 'No client matches this search.' : 'No clients currently match this attention rule.') + '</div>';
+      return;
+    }
+    var cols = attentionPreviewColumns(ATT_PREVIEW.metric);
+    content.innerHTML = '<div style="overflow:auto;max-height:54vh"><table class="fd-att-preview-table"><thead><tr>'
+      + cols.map(function (c) { return '<th>' + esc(c.label) + '</th>'; }).join('')
+      + '</tr></thead><tbody>'
+      + filtered.map(function (r) {
+        return '<tr>' + cols.map(function (c) { return '<td>' + c.cell(r) + '</td>'; }).join('') + '</tr>';
+      }).join('')
+      + '</tbody></table></div>';
+  }
+
+  function closeAttentionPreview() {
+    var modal = $('fdAttentionModal');
+    if (modal) { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
+  }
+
+  async function openAttentionPreview(metric) {
+    var meta = ATTENTION_META[metric] || { title: 'Attention list', subtitle: 'Review the patients before downloading.' };
+    var modal = $('fdAttentionModal');
+    if (!modal) return;
+    ATT_PREVIEW.metric = metric;
+    ATT_PREVIEW.rows = [];
+    ATT_PREVIEW.seq += 1;
+    var seq = ATT_PREVIEW.seq;
+    var downloadUrl = 'api/patients-export.php?dx=' + encodeURIComponent(DX) + '&metric=' + encodeURIComponent(metric);
+    var previewUrl = downloadUrl + '&preview=1';
+
+    setText('fd-att-modal-title', meta.title);
+    setText('fd-att-modal-sub', meta.subtitle + ' Cohort: ' + (DX_TITLE[DX] || 'All NCD patients') + '.');
+    setText('fd-att-preview-meta', 'Loading…');
+    setText('fd-att-download-note', 'The CSV contains the same patients as this preview.');
+    var dl = $('fd-att-download'); if (dl) dl.href = downloadUrl;
+    var search = $('fd-att-search'); if (search) search.value = '';
+    var content = $('fd-att-preview-content'); if (content) content.innerHTML = '<div class="fd-empty">Loading patient list…</div>';
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+
+    try {
+      var res = await fetch(previewUrl, { credentials: 'same-origin' });
+      var j = await res.json();
+      if (seq !== ATT_PREVIEW.seq) return;
+      if (j && j.ok && Array.isArray(j.data) && j.source !== 'empty-backend-placeholder') {
+        ATT_PREVIEW.rows = j.data;
+        renderAttentionPreviewRows('');
+        setText('fd-att-download-note', 'Download CSV: ' + fmt(j.total != null ? j.total : j.data.length) + ' clients · same cohort and attention rule');
+      } else {
+        setText('fd-att-preview-meta', 'Could not load');
+        if (content) content.innerHTML = '<div class="fd-empty">The patient list could not be loaded. You can still try the CSV download.</div>';
+      }
+    } catch (e) {
+      if (seq !== ATT_PREVIEW.seq) return;
+      setText('fd-att-preview-meta', 'Could not load');
+      if (content) content.innerHTML = '<div class="fd-empty">' + esc(String(e.message || e)) + '</div>';
+    }
+  }
+
+  function wireAttentionPreview() {
+    var att = $('fd-att');
+    if (att && !att._fdPreviewWired) {
+      att._fdPreviewWired = true;
+      att.addEventListener('click', function (e) {
+        var link = e.target.closest('a[data-att-metric]');
+        if (!link) return;
+        e.preventDefault();
+        openAttentionPreview(link.getAttribute('data-att-metric'));
+      });
+    }
+    var close1 = $('fd-att-modal-close'), close2 = $('fd-att-modal-close2'), modal = $('fdAttentionModal');
+    if (close1 && !close1._fdWired) { close1._fdWired = true; close1.addEventListener('click', closeAttentionPreview); }
+    if (close2 && !close2._fdWired) { close2._fdWired = true; close2.addEventListener('click', closeAttentionPreview); }
+    if (modal && !modal._fdWired) {
+      modal._fdWired = true;
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeAttentionPreview(); });
+    }
+    var search = $('fd-att-search');
+    if (search && !search._fdWired) {
+      search._fdWired = true;
+      search.addEventListener('input', function () { renderAttentionPreviewRows(search.value); });
+    }
+    if (!document._fdAttEscWired) {
+      document._fdAttEscWired = true;
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAttentionPreview();
+      });
+    }
+  }
+
+  function handleDashboardView(key) {
+    var dxTabs = $('fd-dx-tabs');
+    if (dxTabs) dxTabs.style.display = key === 'htn' ? 'flex' : 'none';
+    if (key === 'appointments') loadAppointmentsOverview(false);
+    else if (key === 'stock') loadDashboardStock(false);
+    else if (key === 'movement') loadClientMovement(false);
+  }
+  function wireDashboardViewTabs() {
+    wireAttentionPreview();
+    document.querySelectorAll('[data-dash-back="htn"]').forEach(function (btn) {
+      if (btn._fdBackWired) return;
+      btn._fdBackWired = true;
+      btn.addEventListener('click', function () {
+        if (typeof window.activateDashView === 'function') window.activateDashView('htn');
+        handleDashboardView('htn');
+      });
+    });
+    document.querySelectorAll('#fd-view-tabs .ncd-top-tab[data-dash-view]').forEach(function (btn) {
+      if (btn._fdViewWired) return;
+      btn._fdViewWired = true;
+      btn.addEventListener('click', function () {
+        handleDashboardView(btn.getAttribute('data-dash-view') || 'htn');
+      });
+    });
+    var search = $('fd-stock-search');
+    if (search && !search._fdWired) {
+      search._fdWired = true;
+      search.addEventListener('input', function () { renderStockTable(STOCK_DASH.rows, search.value); });
+    }
   }
 
   /* ------------------------------------------------------------- wiring -- */
@@ -488,7 +933,7 @@
      'fd-p5-crisis','fd-p5-inertia','fd-p5-inertia-meta','fd-p5-pct','fd-p5-triple',
      'fd-p5-triple-meta','fd-protected-count','fd-proto-pct','fd-proto-txt','fd-fu-inertia',
      'fd-ret-ltfu','fd-ret-ltfu-meta','fd-ret-overdue','fd-ret-preltfu',
-     'fd-stock-m','fd-updated'].forEach(function (id) { setText(id, DASH); });
+     'fd-updated'].forEach(function (id) { setText(id, DASH); });
     ['fd-fu-split','fd-hero-split','fd-p5-split','fd-proto-split','fd-tiles',
      /* regions paint() writes as raw HTML - not reachable via setText */
      'fd-casc','fd-cohorts','fd-att','fd-com-meta','fd-hero-keys','fd-proto-keys','fd-fu-keys',
@@ -592,16 +1037,6 @@
       notes.unshift('<b>No blood-pressure reading in the last 3 months.</b> The register and enrolment '
                   + 'figures are real; every control, follow-up and crisis measure is hidden because it '
                   + 'cannot be calculated — not because it is zero.');
-    }
-
-    /* The stock panel falls back to api/medication-stock.php, which is THIS
-       module's own NCD stock - correct for the facility the module is installed
-       at, wrong for any other. If the facility's EMR has no stock table, say so
-       rather than showing another facility's shelves. */
-    if (d.capabilities && d.capabilities.stock === false) {
-      var st = $('fd-stock'); if (st) { st.innerHTML = ''; }
-      setText('fd-stock-m', 'not available from this facility’s EMR');
-      notes.push('No `stock` table in this facility’s Medisoft schema, so drug stock is not shown.');
     }
 
     fdBanner(notes.length ? notes.map(function (n) { return '<div>' + n + '</div>'; }).join('') : '');
@@ -795,16 +1230,6 @@
           fdHelp(String((d && (d.error || d.message)) || 'unknown'));
         }
       }
-      var facilityHasStock = !(d && d.capabilities && d.capabilities.stock === false);
-      if (d && d.stock && d.stock.length) { paintStock(d.stock); }
-      else if (!facilityHasStock) { /* handled in fdApplyDataGaps - no cross-facility fallback */ }
-      else {
-        try {
-          var rs = await fetch('api/medication-stock.php', { credentials: 'same-origin' });
-          var sj = await rs.json();
-          paintStock(sj && (sj.items || sj.rows || sj.data || sj.stock || sj));
-        } catch (e2) { paintStock([]); }
-      }
     } catch (e) {
       console.error('[facility-dashboard] load failed:', e);
       fdBlankFigures();
@@ -827,6 +1252,7 @@
   /* Independent trigger: load the moment the Dashboard page becomes visible,
      even if renderDashboardCharts is never called (belt-and-braces wiring). */
   function fdArm() {
+    wireDashboardViewTabs();
     var page = document.getElementById('page-dashboard');
     if (!page) return;
     if (!page.classList.contains('hidden')) loadFacilityDashboard(false);

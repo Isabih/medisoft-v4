@@ -186,6 +186,18 @@ var FP_API = {
     return this._get('hmis.php?month=' + encodeURIComponent(month));
   },
 
+  /* ---- HIV care status of one client, for eligibility row C13 (api/hiv-status.php) ---- */
+  async hivStatus(patientId) {
+    if (this.mode === 'static') return { found: false };
+    return this._get('hiv-status.php?patient_id=' + encodeURIComponent(patientId));
+  },
+
+  /* ---- HIV positive FP clients report (api/hiv-positive.php) ---- */
+  async hivPositive(month) {
+    if (this.mode === 'static') return { rows: [], summary: { totalClients: 0, totalConsultations: 0, byMethod: {}, byCategory: {} }, monthLabel: month };
+    return this._get('hiv-positive.php?month=' + encodeURIComponent(month));
+  },
+
   /* ---- appointment book (api/appointments.php) ---- */
   async getAppointments(month) {
     /* Static/demo mode has no appointment book - the page says so rather than

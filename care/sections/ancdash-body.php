@@ -310,7 +310,11 @@ $hz_anc_tabs = [
       <div class="rr-pane active" id="rrtab-hmis">
         <div class="panel">
           <div class="toolbar">
-            <select class="filter-chip" id="hm-month"></select>
+            <select class="filter-chip" id="hm-period" title="Filter HMIS by period"></select>
+            <select class="filter-chip" id="hm-month" title="HMIS month"></select>
+            <input type="date" class="filter-chip" id="hm-from" title="HMIS from" style="width:135px;display:none;">
+            <input type="date" class="filter-chip" id="hm-to" title="HMIS to" style="width:135px;display:none;">
+            <button type="button" class="btn" id="hm-apply" style="display:none;">Apply</button>
             <span class="hm-note"><span class="ic" data-ic="shield"></span> Every value is computed from the ANC register</span>
             <div style="margin-left:auto;display:flex;gap:8px;">
               <button class="btn" id="hm-print"><span class="ic" data-ic="file"></span> Print</button>
@@ -337,6 +341,10 @@ $hz_anc_tabs = [
             <select class="filter-chip" id="reg-risk"></select>
             <select class="filter-chip" id="reg-sort"></select>
             <select class="filter-chip" id="reg-per" title="Rows per page"></select>
+            <select class="filter-chip" id="reg-period" title="Filter by registration period"></select>
+            <input type="date" class="filter-chip" id="reg-from" title="Registered from" style="width:135px;display:none;">
+            <input type="date" class="filter-chip" id="reg-to" title="Registered to" style="width:135px;display:none;">
+            <button type="button" class="btn" id="reg-apply" style="display:none;">Apply</button>
           </div>
           <div class="reg-scroll">
             <table class="reg-table">
@@ -345,7 +353,7 @@ $hz_anc_tabs = [
                   <th>Patient</th><th>Age</th><th>Phone</th><th>National ID</th><th>Insurance</th>
                   <th>Village / cell</th><th>G/P</th><th>LMP</th><th>EDD</th>
                   <th>GA</th><th>Registered</th><th>Contact</th><th>Last visit</th><th>Next visit</th>
-                  <th>Latest vitals</th><th>Screening</th><th>Risk</th>
+                  <th>Latest vitals</th><th>Screening</th><th>Iron Folic</th><th>Mebendazole</th><th>MMS</th><th>Calcium</th><th>Mosquito Net</th><th>UTI Treatment</th><th>Risk</th>
                 </tr>
               </thead>
               <tbody id="reg-body"></tbody>

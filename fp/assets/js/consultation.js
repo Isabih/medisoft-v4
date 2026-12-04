@@ -1242,6 +1242,10 @@ function setConsultationClient(c) {
   /* Sync the visit phone field with the selected client */
   const phoneInput = document.getElementById('visit-phone');
   if (phoneInput) phoneInput.value = c.contact || c.phone || '';
+  /* Eligibility row C13 follows the client, not the form - fetch it now.
+     Runs after clearAllEligAnswers() in every entry path, so it never
+     resurrects a previous client's answer. */
+  refreshHivStatusPrefill();
 }
 
 /* =============================================================================
@@ -4301,6 +4305,43 @@ function computeBmi() {
     out.value = rounded + ' - ' + label;
   }
   return rounded;
+}
+
+/* ---- C13 HIV+ -- auto-answered from the HIV Care register ----------------
+   The FP forms capture no HIV field, so the answer is fetched server-side:
+   the shared patient is cross-matched against hiv_patients (medisoft id or
+   NIDA). A match auto-answers "Y" with the register detail as its source,
+   exactly like the vitals and obstetric rows - and exactly like them the
+   nurse can override it manually.
+
+   NO MATCH IS NOT A "N". Absence from the HIV register only means this system
+   does not know the client to be positive - she may be untested or in care
+   elsewhere. Auto-answering "N" would fabricate a negative and quietly unblock
+   the copper/hormonal IUD caution rows, so a non-match only ever CLEARS the
+   auto answer: the row returns to the nurse. */
+let FP_HIV_PREFILL_SEQ = 0;
+function refreshHivStatusPrefill() {
+  if (typeof setEligAnswer !== 'function') return;
+  const seq = ++FP_HIV_PREFILL_SEQ;
+  const pid = window.FP_CURRENT_PATIENT_ID;
+  if (!pid || !window.FP_API || FP_API.mode === 'static') {
+    clearEligAutoAnswer('C13');
+    return;
+  }
+  FP_API.hivStatus(pid).then(res => {
+    if (seq !== FP_HIV_PREFILL_SEQ) return;   /* the client changed mid-flight */
+    if (res && res.found) {
+      const detail = 'HIV Care register' +
+        (res.status ? ': ' + res.status : '') +
+        (res.hivCode ? ' (' + res.hivCode + ')' : '');
+      setEligAnswer('C13', 'Y', { auto: true, source: detail });
+    } else {
+      clearEligAutoAnswer('C13');
+    }
+  }).catch(() => {
+    /* A transient failure must neither fabricate nor retract: the row stays
+       exactly as it is, for the nurse to answer. */
+  });
 }
 
 function refreshEligibilityPrefill() {

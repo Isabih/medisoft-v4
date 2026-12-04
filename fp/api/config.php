@@ -195,6 +195,7 @@ function fp_role(): string {
                 || ($script === 'worklist.php' && ($_GET['view'] ?? '') === 'stock');
     } elseif ($role === 'reports') {
         $allowed = $script === 'hmis.php'
+                || $script === 'hiv-positive.php'
                 || ($script === 'worklist.php' && ($_GET['view'] ?? '') === 'kpis');
     }
     if ($allowed) return;

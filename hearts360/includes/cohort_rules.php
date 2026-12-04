@@ -55,6 +55,140 @@ function ncd_cohort_defs(): array
     ];
 }
 
+/* Diagnosis display fallback for the register. Newly imported/enrolled patients
+   often have the disease only in Medisoft's EAV diagnosis rows or in the visit's
+   encounter diagnoses, not yet in ncd_patient_conditions. These derived tables
+   surface the canonical NCD condition names without changing the clinical record. */
+function ncd_medisoft_condition_sql(): string
+{
+    if (!ncd_host_has('ncds')) { return "SELECT NULL AS pid, NULL AS condition_text WHERE 0"; }
+    $case = "CASE n.value
+        WHEN 1 THEN 'Asthma / COPD'
+        WHEN 2 THEN 'Type 2 Diabetes'
+        WHEN 3 THEN 'Heart Failure'
+        WHEN 4 THEN 'Hypertension'
+        ELSE NULL END";
+    return "SELECT n.client_id AS pid, GROUP_CONCAT(DISTINCT $case ORDER BY $case SEPARATOR ', ') AS condition_text
+              FROM " . MEDISOFT_DB . ".ncds n
+             WHERE n.vitael_id = " . NCD_VITAEL_DIAG . " AND n.value IN (1,2,3,4) AND COALESCE(n.deleted, 0) = 0
+             GROUP BY n.client_id";
+}
+
+function ncd_encounter_condition_sql(): string
+{
+    if (!ncd_host_has('ncd_encounter_diagnoses') || !ncd_host_has('ncd_condition_catalog')) {
+        return "SELECT NULL AS patient_id, NULL AS condition_text WHERE 0";
+    }
+    return "SELECT ed.patient_id, GROUP_CONCAT(DISTINCT cc.name ORDER BY cc.name SEPARATOR ', ') AS condition_text
+              FROM ncd_encounter_diagnoses ed
+              JOIN ncd_condition_catalog cc ON cc.id = ed.condition_id
+             WHERE ed.voided_at IS NULL AND ed.diagnosis_status IN ('Active','Suspected')
+             GROUP BY ed.patient_id";
+}
+
+function ncd_medisoft_diag_client_condition_sql(): string
+{
+    if (!ncd_host_has('diag_client') || !ncd_host_has('diags')) { return "SELECT NULL AS pid, NULL AS condition_text WHERE 0"; }
+    /* Medisoft's insurance/clinical diagnosis file. Most legacy NCD patients were
+       never given an ncds vitael diagnosis row, but the consultation diagnosis is
+       here (207 hypertension, 97 type-2 diabetes, 40 asthma, ...). Resolve by the
+       diagnosis text rather than those ids: ids are centre-specific. Hyperglycemia
+       and renal failure are kept as their own labels - they are what the clinician
+       recorded, and neither is proof enough to relabel as diabetes/CKD. */
+    $labelCase = "CASE
+        WHEN dg.txt LIKE '%heart failure%'
+          OR dg.txt LIKE '%cardiac failure%'
+          OR dg.txt LIKE '%insuffisance cardiaque%' THEN 'Heart Failure'
+        WHEN dg.txt LIKE '%chronic kidney%'
+          OR dg.txt LIKE '%kidney disease%' THEN 'Chronic Kidney Disease'
+        WHEN dg.txt LIKE '%renal failure%'
+          OR dg.txt LIKE '%insuffisance rénale%'
+          OR dg.txt LIKE '%insuffisance renale%' THEN 'Renal failure'
+        WHEN dg.txt LIKE '%diabet%type%1%'
+          OR dg.txt LIKE '%type%1%diabet%' THEN 'Type 1 Diabetes'
+        WHEN dg.txt LIKE '%diabet%type%2%'
+          OR dg.txt LIKE '%type%2%diabet%' THEN 'Type 2 Diabetes'
+        WHEN dg.txt LIKE '%hyperglycemia%'
+          OR dg.txt LIKE '%hyperglycémie%'
+          OR dg.txt LIKE '%hyperglycemie%' THEN 'Hyperglycemia'
+        WHEN dg.txt LIKE '%asthma%'
+          OR dg.txt LIKE '%asthme%'
+          OR dg.txt LIKE '%copd%'
+          OR dg.txt LIKE '%bpco%' THEN 'Asthma / COPD'
+        WHEN dg.txt LIKE '%stroke%'
+          OR dg.txt LIKE '%accident vasculaire%' THEN 'Stroke (follow-up)'
+        WHEN dg.txt LIKE '%hypertension%' THEN 'Hypertension'
+        ELSE NULL END";
+    $relevant = "(dg.txt LIKE '%heart failure%' OR dg.txt LIKE '%cardiac failure%' OR dg.txt LIKE '%insuffisance cardiaque%'
+        OR dg.txt LIKE '%chronic kidney%' OR dg.txt LIKE '%kidney disease%'
+        OR dg.txt LIKE '%renal failure%' OR dg.txt LIKE '%insuffisance rénale%' OR dg.txt LIKE '%insuffisance renale%'
+        OR dg.txt LIKE '%diabet%type%1%' OR dg.txt LIKE '%type%1%diabet%'
+        OR dg.txt LIKE '%diabet%type%2%' OR dg.txt LIKE '%type%2%diabet%'
+        OR dg.txt LIKE '%hyperglycemia%' OR dg.txt LIKE '%hyperglycémie%' OR dg.txt LIKE '%hyperglycemie%'
+        OR dg.txt LIKE '%asthma%' OR dg.txt LIKE '%asthme%' OR dg.txt LIKE '%copd%' OR dg.txt LIKE '%bpco%'
+        OR dg.txt LIKE '%stroke%' OR dg.txt LIKE '%accident vasculaire%' OR dg.txt LIKE '%hypertension%')";
+    return "SELECT x.pid, GROUP_CONCAT(DISTINCT x.condition_label ORDER BY x.condition_label SEPARATOR ', ') AS condition_text
+              FROM (
+                  SELECT dc.client_id AS pid, $labelCase AS condition_label
+                    FROM " . MEDISOFT_DB . ".diag_client dc
+                    JOIN (
+                        SELECT dg0.id, LOWER(CONVERT(CONCAT_WS(' ', COALESCE(dg0.english, ''), COALESCE(dg0.french, '')) USING utf8mb4)) AS txt
+                          FROM " . MEDISOFT_DB . ".diags dg0
+                    ) dg ON dg.id = dc.diag_id
+                   WHERE COALESCE(dc.deleted, 0) = 0 AND $relevant
+                         AND dc.client_id IN (SELECT regdx.pid FROM (" . ncd_register_pids_sql() . ") regdx)
+              ) x
+             WHERE x.condition_label IS NOT NULL
+             GROUP BY x.pid";
+}
+
+function ncd_inferred_condition_sql(): string
+{
+    if (!ncd_host_has('ncd_encounter_diagnoses')) { return "SELECT NULL AS patient_id, NULL AS condition_text WHERE 0"; }
+    $labelCase = "CASE
+        WHEN LOWER(ed.diagnosis_title) LIKE '%heart failure%'
+          OR LOWER(ed.diagnosis_title) LIKE '%cardiac failure%'
+          OR LOWER(ed.diagnosis_title) LIKE '%insuffisance cardiaque%' THEN 'Heart Failure'
+        WHEN LOWER(ed.diagnosis_title) LIKE '%chronic kidney%'
+          OR LOWER(ed.diagnosis_title) LIKE '%kidney disease%'
+          OR LOWER(ed.diagnosis_title) LIKE '%insuffisance rénale%'
+          OR LOWER(ed.diagnosis_title) LIKE '%insuffisance renale%' THEN 'Chronic Kidney Disease'
+        WHEN LOWER(ed.diagnosis_title) LIKE '%diabet%type%2%'
+          OR LOWER(ed.diagnosis_title) LIKE '%type%2%diabet%' THEN 'Type 2 Diabetes'
+        WHEN LOWER(ed.diagnosis_title) LIKE '%asthma%'
+          OR LOWER(ed.diagnosis_title) LIKE '%asthme%'
+          OR LOWER(ed.diagnosis_title) LIKE '%copd%'
+          OR LOWER(ed.diagnosis_title) LIKE '%bpco%' THEN 'Asthma / COPD'
+        WHEN LOWER(ed.diagnosis_title) LIKE '%stroke%'
+          OR LOWER(ed.diagnosis_title) LIKE '%accident vasculaire%' THEN 'Stroke (follow-up)'
+        WHEN LOWER(ed.diagnosis_title) LIKE '%hypertension%' THEN 'Hypertension'
+        ELSE NULL END";
+    return "SELECT x.patient_id, GROUP_CONCAT(DISTINCT x.condition_label ORDER BY x.condition_label SEPARATOR ', ') AS condition_text
+              FROM (
+                  SELECT ed.patient_id, $labelCase AS condition_label
+                    FROM ncd_encounter_diagnoses ed
+                   WHERE ed.voided_at IS NULL AND ed.diagnosis_status IN ('Active','Suspected')
+              ) x
+             WHERE x.condition_label IS NOT NULL
+             GROUP BY x.patient_id";
+}
+
+function ncd_condition_display_joins(string $localPatientRef, string $medisoftPatientRef): string
+{
+    return "
+             LEFT JOIN (" . ncd_encounter_condition_sql() . ") encdx ON encdx.patient_id = $localPatientRef
+             LEFT JOIN (" . ncd_medisoft_condition_sql() . ") msdx ON msdx.pid = $medisoftPatientRef
+             LEFT JOIN (" . ncd_medisoft_diag_client_condition_sql() . ") msclaimdx ON msclaimdx.pid = $medisoftPatientRef
+             LEFT JOIN (" . ncd_inferred_condition_sql() . ") infdx ON infdx.patient_id = $localPatientRef
+            ";
+}
+
+function ncd_condition_display_expr(string $baseExpr, string $medisoftDxExpr = 'NULL'): string
+{
+    return "COALESCE(NULLIF($baseExpr, ''), NULLIF(encdx.condition_text, ''), NULLIF(msdx.condition_text, ''),
+            " . $medisoftDxExpr . ", NULLIF(msclaimdx.condition_text, ''), NULLIF(infdx.condition_text, ''), '')";
+}
+
 function ncd_host_has(string $table): bool
 {
     static $cache = [];
@@ -372,6 +506,50 @@ function ncd_enrolment_sql(): string
        has an enrolment date, so both pages put them in the same place. */
     $arms[] = "SELECT pid, MIN(dt) FROM (" . ncd_contacts_sql() . ") c0 GROUP BY 1";
     return "SELECT pid, MIN(e) AS enrolled_on FROM (" . implode(" UNION ALL ", $arms) . ") en WHERE pid IS NOT NULL AND e IS NOT NULL AND e <= CURDATE() GROUP BY pid";
+}
+
+/**
+ * Columns: pid, enrolled_on - the date to DISPLAY as the patient's enrolment date.
+ * ncd_enrolment_sql deliberately takes the earliest clinical trace because the
+ * control rules need a conservative grace-period start. Display is different: an
+ * explicit program enrolment wins even when the patient had NCD contacts before it;
+ * legacy Medisoft enrolment/record dates are only fallbacks, then first reading,
+ * then first contact for view-only legacy patients.
+ */
+function ncd_enrolment_display_sql(): string
+{
+    $md = MEDISOFT_DB;
+    $arms = [];
+    $arms[] = "SELECT np.medisoft_patient_id AS pid, MIN(pe.enrollment_date) AS e, 1 AS pri
+                 FROM ncd_program_enrollments pe JOIN ncd_patients np ON np.id = pe.patient_id
+                WHERE pe.enrollment_date IS NOT NULL AND pe.enrollment_date > DATE('2000-01-01')
+                  AND np.medisoft_patient_id IS NOT NULL
+                GROUP BY np.medisoft_patient_id";
+    if (ncd_host_has('ncds')) {
+        if (ncd_host_has_col('ncds', 'date_erollement')) {
+            $arms[] = "SELECT n.client_id AS pid, MIN(n.date_erollement) AS e, 2 AS pri
+                         FROM $md.ncds n
+                        WHERE COALESCE(n.deleted, 0) = 0 AND n.date_erollement IS NOT NULL AND n.date_erollement > DATE('2000-01-01')
+                        GROUP BY n.client_id";
+        }
+        $arms[] = "SELECT n.client_id AS pid, MIN(DATE(n.date)) AS e, 3 AS pri
+                     FROM $md.ncds n
+                    WHERE COALESCE(n.deleted, 0) = 0
+                    GROUP BY n.client_id";
+    }
+    $arms[] = "SELECT pid, MIN(dt) AS e, 4 AS pri FROM (" . ncd_readings_sql() . ") rdisp GROUP BY pid";
+    $arms[] = "SELECT pid, MIN(dt) AS e, 5 AS pri FROM (" . ncd_contacts_sql() . ") cdisp GROUP BY pid";
+    return "SELECT x.pid,
+                   COALESCE(
+                       MIN(CASE WHEN x.pri = 1 THEN x.e END),
+                       MIN(CASE WHEN x.pri = 2 THEN x.e END),
+                       MIN(CASE WHEN x.pri = 3 THEN x.e END),
+                       MIN(CASE WHEN x.pri = 4 THEN x.e END),
+                       MIN(CASE WHEN x.pri = 5 THEN x.e END)
+                   ) AS enrolled_on
+              FROM (" . implode(" UNION ALL ", $arms) . ") x
+             WHERE x.pid IS NOT NULL AND x.e IS NOT NULL AND x.e <= CURDATE()
+             GROUP BY x.pid";
 }
 
 /**

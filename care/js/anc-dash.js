@@ -96,7 +96,8 @@
 
   const state = {
     regSearch: '', regTri: 'all', regRisk: 'all', regSort: 'name', regPage: 1, regPer: 15,
-    hmMonth: null,
+    regPeriod: 'all', regFrom: '', regTo: '',
+    hmMonth: null, hmPeriod: 'month', hmFrom: '', hmTo: '',
     page: 'worklist',
     tri: 'all', cohort: 'all', search: '', status: 'all', risk: 'all',
     wlDate: (document.getElementById('hzWlDate') || {}).value || TODAY, wlSort: 'triage',
@@ -1792,7 +1793,7 @@
     if (e.target.id === 'reg-search') { state.regSearch = e.target.value; state.regPage = 1; renderRegister(); }
   });
   document.addEventListener('change', (e) => {
-    const map = { 'reg-tri': 'regTri', 'reg-risk': 'regRisk', 'reg-sort': 'regSort', 'reg-per': 'regPer' };
+    const map = { 'reg-tri': 'regTri', 'reg-risk': 'regRisk', 'reg-sort': 'regSort', 'reg-per': 'regPer', 'reg-period': 'regPeriod' };
     if (map[e.target.id]) { state[map[e.target.id]] = e.target.value; state.regPage = 1; renderRegister(); }
   });
   document.addEventListener('click', (e) => {
@@ -1804,16 +1805,30 @@
       if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    if (e.target.closest('#reg-csv')) regExportCsv();
+    if (e.target.closest('#reg-apply')) {
+      state.regPeriod = 'custom';
+      state.regFrom = $('#reg-from').value || '';
+      state.regTo = $('#reg-to').value || '';
+      state.regPage = 1;
+      renderRegister();
+    }
+    else if (e.target.closest('#reg-csv')) regExportCsv();
     else if (e.target.closest('#reg-pdf')) regExportPdf();
   });
 
   // HMIS report controls
   document.addEventListener('change', (e) => {
     if (e.target.id === 'hm-month') { state.hmMonth = e.target.value; renderHMISReport(); }
+    if (e.target.id === 'hm-period') { state.hmPeriod = e.target.value; renderHMISReport(); }
   });
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#hm-pdf')) hmisPdf();
+    if (e.target.closest('#hm-apply')) {
+      state.hmPeriod = 'custom';
+      state.hmFrom = $('#hm-from').value || '';
+      state.hmTo = $('#hm-to').value || '';
+      renderHMISReport();
+    }
+    else if (e.target.closest('#hm-pdf')) hmisPdf();
     else if (e.target.closest('#hm-print')) window.print();
   });
 
@@ -1860,6 +1875,40 @@
     risk: (a, b) => b.assess.riskLevel - a.assess.riskLevel || a.patient.name.localeCompare(b.patient.name),
   };
 
+  function regPeriodRange() {
+    const todayD = L.parseDate(TODAY);
+    if (state.regPeriod === 'today') return [TODAY, TODAY];
+    if (state.regPeriod === 'week') {
+      const mondayOffset = (todayD.getDay() + 6) % 7;
+      return [L.fmtISO(L.addDays(todayD, -mondayOffset)), TODAY];
+    }
+    if (state.regPeriod === 'month') return [TODAY.slice(0, 8) + '01', TODAY];
+    if (state.regPeriod === '30') return [L.fmtISO(L.addDays(todayD, -29)), TODAY];
+    if (state.regPeriod === '90') return [L.fmtISO(L.addDays(todayD, -89)), TODAY];
+    if (state.regPeriod === 'custom') {
+      let a = state.regFrom || '', b = state.regTo || '';
+      if (a && b && a > b) [a, b] = [b, a];
+      return [a, b];
+    }
+    return ['', ''];
+  }
+
+  const REG_PREVENTION = [
+    ['ironFolic', 'Iron Folic'],
+    ['mebendazole', 'Mebendazole'],
+    ['mms', 'MMS'],
+    ['calcium', 'Calcium'],
+    ['mosquitoNet', 'Mosquito Net'],
+    ['utiTreatment', 'UTI Treatment'],
+  ];
+  function regPrev(r, key) {
+    return ((r.patient.pregnancy.prevention || {})[key]) || { done: false, date: null, count: 0 };
+  }
+  function regPrevCell(r, key) {
+    const m = regPrev(r, key);
+    return `<span class="rg-chip ${m.done ? 'yes' : 'no'}">${m.done ? 'Yes' : 'No'}</span>`;
+  }
+
   function regFiltered() {
     let rows = regAllRows();
     if (state.regTri !== 'all') rows = rows.filter((r) => state.regTri === 'unknown'
@@ -1867,6 +1916,13 @@
     if (state.regRisk !== 'all') {
       const n = Number(state.regRisk);
       rows = rows.filter((r) => n === 0 ? r.assess.riskLevel <= 1 : r.assess.riskLevel >= n);
+    }
+    const [regFrom, regTo] = regPeriodRange();
+    if (regFrom || regTo) {
+      rows = rows.filter((r) => {
+        const d = r.patient.pregnancy.registrationDate || '';
+        return d && (!regFrom || d >= regFrom) && (!regTo || d <= regTo);
+      });
     }
     if (state.regSearch) {
       const q = state.regSearch.toLowerCase().replace(/\s/g, '');
@@ -1892,6 +1948,18 @@
     $('#reg-sort').innerHTML = opt('name', 'Sort: Name A-Z', state.regSort) + opt('id', 'Sort: ANC ID', state.regSort) +
       opt('reg', 'Sort: Newest registration', state.regSort) + opt('edd', 'Sort: EDD soonest', state.regSort) +
       opt('ga', 'Sort: GA (most advanced)', state.regSort) + opt('risk', 'Sort: Risk', state.regSort);
+    $('#reg-period').innerHTML = opt('all', 'Registered: All dates', state.regPeriod) +
+      opt('today', 'Registered: Today', state.regPeriod) + opt('week', 'Registered: This week', state.regPeriod) +
+      opt('month', 'Registered: This month', state.regPeriod) + opt('30', 'Registered: Last 30 days', state.regPeriod) +
+      opt('90', 'Registered: Last 90 days', state.regPeriod) + opt('custom', 'Registered: Custom range', state.regPeriod);
+    const customPeriod = state.regPeriod === 'custom';
+    $('#reg-from').style.display = customPeriod ? '' : 'none';
+    $('#reg-to').style.display = customPeriod ? '' : 'none';
+    $('#reg-apply').style.display = customPeriod ? '' : 'none';
+    if (customPeriod) {
+      if ($('#reg-from').value !== state.regFrom) $('#reg-from').value = state.regFrom;
+      if ($('#reg-to').value !== state.regTo) $('#reg-to').value = state.regTo;
+    }
 
     const rows = regFiltered();
     const per = state.regPer === 'all' ? Math.max(1, rows.length) : Number(state.regPer);
@@ -1933,9 +2001,10 @@
           Glu ${r.glu != null ? r.glu : '-'} · MUAC <span class="${muCls}">${v.muacCm != null ? v.muacCm : '-'}</span>
         </td>
         <td class="rg-scr">${chip(r.hiv, 'HIV')}${chip(r.syp, 'RPR')}</td>
+        ${REG_PREVENTION.map(([key]) => `<td>${regPrevCell(r, key)}</td>`).join('')}
         <td>${riskBadge(r.assess.riskLevel)}</td>
       </tr>`;
-    }).join('') : '<tr class="empty-row"><td colspan="17">No women match these filters.</td></tr>';
+    }).join('') : '<tr class="empty-row"><td colspan="23">No women match these filters.</td></tr>';
 
     $('#reg-count').textContent = `${rows.length} of ${ANCData.patients.length} women`;
     $('#reg-pageinfo').innerHTML = rows.length
@@ -1974,6 +2043,7 @@
     ['Hb (g/dL)', (r) => r.hb ?? ''], ['Glucose (mg/dL)', (r) => r.glu ?? ''],
     ['MUAC (cm)', (r) => r.visit.muacCm ?? ''], ['Weight (kg)', (r) => r.visit.weightKg ?? ''],
     ['HIV tested', (r) => r.hiv ? 'Yes' : 'No'], ['Syphilis tested', (r) => r.syp ? 'Yes' : 'No'],
+    ...REG_PREVENTION.map(([key, label]) => [label, (r) => regPrev(r, key).done ? 'Yes' : 'No']),
     ['Risk', (r) => L.RISK_LABELS[r.assess.riskLevel]],
     ['Risk flags', (r) => r.assess.flags.map((f) => f.label).join('; ')],
     ['Provider', (r) => (r.visit.provider && r.visit.provider.name) || ''],
@@ -2001,7 +2071,8 @@
     doc.text('ANC Register', 30, 32);
     doc.setFont(undefined, 'normal'); doc.setFontSize(8.5);
     doc.text(`${FACILITY} · ${rows.length} women · printed ${new Date().toLocaleDateString('en-GB')}`, 30, 46);
-    const cols = ['ANC ID', 'Name', 'Age', 'Phone', 'Village', 'G/P', 'LMP', 'EDD', 'GA', 'Reg.', 'Ct', 'Last', 'Next', 'BP', 'Hb', 'MUAC', 'Risk'];
+    const cols = ['ANC ID', 'Name', 'Age', 'Phone', 'Village', 'G/P', 'LMP', 'EDD', 'GA', 'Reg.', 'Ct', 'Last', 'Next', 'BP', 'Hb', 'MUAC',
+      'Iron/Folic', 'Mebend.', 'MMS', 'Calcium', 'Mosq. net', 'UTI', 'Risk'];
     doc.autoTable({
       startY: 56,
       head: [cols],
@@ -2013,10 +2084,11 @@
         r.patient.pregnancy.registrationDate || '', r.maxContact,
         r.visit.date, r.visit.nextVisit || '',
         r.visit.sbp != null ? `${r.visit.sbp}/${r.visit.dbp}` : '', r.hb ?? '', r.visit.muacCm ?? '',
+        ...REG_PREVENTION.map(([key]) => regPrev(r, key).done ? 'Yes' : 'No'),
         L.RISK_LABELS[r.assess.riskLevel],
       ]),
-      styles: { fontSize: 6.5, cellPadding: 2.5, lineColor: [200, 205, 212], lineWidth: 0.3 },
-      headStyles: { fillColor: [27, 59, 111], textColor: 255, fontSize: 6.5 },
+      styles: { fontSize: 5.9, cellPadding: 2.1, lineColor: [200, 205, 212], lineWidth: 0.3 },
+      headStyles: { fillColor: [27, 59, 111], textColor: 255, fontSize: 5.9 },
       alternateRowStyles: { fillColor: [249, 250, 252] },
       margin: { left: 30, right: 30 },
       didDrawPage: () => {
@@ -2105,10 +2177,38 @@
       calc: (c) => c.seen.filter((e) => e.p.disability).length },
   ];
 
-  // Month cohort: every woman in the register, with her in-month contacts and
+  function hmisRange() {
+    const todayD = L.parseDate(TODAY);
+    if (state.hmPeriod === 'today') return [TODAY, TODAY];
+    if (state.hmPeriod === 'week') {
+      const mondayOffset = (todayD.getDay() + 6) % 7;
+      return [L.fmtISO(L.addDays(todayD, -mondayOffset)), TODAY];
+    }
+    if (state.hmPeriod === '30') return [L.fmtISO(L.addDays(todayD, -29)), TODAY];
+    if (state.hmPeriod === '90') return [L.fmtISO(L.addDays(todayD, -89)), TODAY];
+    if (state.hmPeriod === 'custom') {
+      let a = state.hmFrom || '', b = state.hmTo || '';
+      if (a && b && a > b) [a, b] = [b, a];
+      return [a, b];
+    }
+    const m = state.hmMonth || TODAY.slice(0, 7);
+    const [yy, mm] = m.split('-').map(Number);
+    return [m + '-01', L.fmtISO(new Date(yy, mm, 0))];
+  }
+  function hmisPeriodLabel() {
+    const [from, to] = hmisRange();
+    const f = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    if (from && to && from === to) return f(from);
+    if (from && to) return `${f(from)} – ${f(to)}`;
+    if (from) return 'From ' + f(from);
+    if (to) return 'Until ' + f(to);
+    return 'Custom range';
+  }
+
+  // Month cohort: every woman in the register, with her in-period contacts and
   // the dated service records the report counts.
-  function hmisCohort(month) {
-    const inM = (d) => !!d && String(d).slice(0, 7) === month;
+  function hmisCohort(from, to) {
+    const inM = (d) => !!d && (!from || String(d).slice(0, 10) >= from) && (!to || String(d).slice(0, 10) <= to);
     const pop = ANCData.patients
       .map((p) => {
         const vs = p.visits.filter((v) => inM(v.date)).sort((a, b) => a.date.localeCompare(b.date));
@@ -2125,25 +2225,41 @@
           hb: hbV.length ? Math.min(...hbV) : null,
         };
       });
-    return { pop, seen: pop.filter((e) => e.vs.length), anc1: pop.filter((e) => e.anc1), inM, month };
+    return { pop, seen: pop.filter((e) => e.vs.length), anc1: pop.filter((e) => e.anc1), inM, from, to };
   }
 
   function hmisRows() {
-    const c = hmisCohort(state.hmMonth);
+    const [from, to] = hmisRange();
+    const c = hmisCohort(from, to);
     return HMIS_ROWS.map((r) => ({ ...r, value: r.calc(c) }));
   }
 
   function renderHMISReport() {
     const rep = $('#hm-report');
     if (!rep) return;
+    const opt = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
 
     // month options - every month with recorded activity, newest first
     const months = availableMonths().slice().reverse();
     if (!state.hmMonth || !months.includes(state.hmMonth)) state.hmMonth = months[0] || TODAY.slice(0, 7);
     $('#hm-month').innerHTML = months.map((m) =>
       `<option value="${m}" ${m === state.hmMonth ? 'selected' : ''}>${monthLabel(m)}</option>`).join('');
+    $('#hm-period').innerHTML = opt('month', 'Period: Monthly', state.hmPeriod) +
+      opt('today', 'Period: Today', state.hmPeriod) + opt('week', 'Period: This week', state.hmPeriod) +
+      opt('30', 'Period: Last 30 days', state.hmPeriod) + opt('90', 'Period: Last 90 days', state.hmPeriod) +
+      opt('custom', 'Period: Custom range', state.hmPeriod);
+    const customPeriod = state.hmPeriod === 'custom';
+    $('#hm-month').style.display = state.hmPeriod === 'month' ? '' : 'none';
+    $('#hm-from').style.display = customPeriod ? '' : 'none';
+    $('#hm-to').style.display = customPeriod ? '' : 'none';
+    $('#hm-apply').style.display = customPeriod ? '' : 'none';
+    if (customPeriod) {
+      if ($('#hm-from').value !== state.hmFrom) $('#hm-from').value = state.hmFrom;
+      if ($('#hm-to').value !== state.hmTo) $('#hm-to').value = state.hmTo;
+    }
 
     const rows = hmisRows();
+    const periodLabel = hmisPeriodLabel();
 
     rep.innerHTML = `
       <div class="hm-sheet">
@@ -2155,7 +2271,7 @@
         <div class="hm-title">XII. Antenatal Consultations/ Consultations pre-natales</div>
         <div class="hm-meta">
           <span><b>Facility:</b> ${esc(FACILITY)}</span>
-          <span><b>Reporting period:</b> ${monthLabel(state.hmMonth)}</span>
+          <span><b>Reporting period:</b> ${periodLabel}</span>
           <span><b>Prepared by:</b> ${esc(USER.name)}${USER.role ? ' - ' + esc(USER.role) : ''}</span>
         </div>
         <table class="hm-table">
@@ -2175,7 +2291,7 @@
 
   function hmisPdf() {
     const rows = hmisRows();
-    const period = monthLabel(state.hmMonth);
+    const period = hmisPeriodLabel();
     const fac = FACILITY;
     const jsPDFctor = window.jspdf && window.jspdf.jsPDF;
     if (!jsPDFctor || typeof jsPDFctor.API.autoTable !== 'function') { window.print(); return; }
@@ -2208,7 +2324,7 @@
         doc.text(`Page ${pg}`, W - 40, doc.internal.pageSize.getHeight() - 20, { align: 'right' });
       },
     });
-    doc.save(`HMIS_ANC_${state.hmMonth}_${fac.replace(/\s+/g, '-')}.pdf`);
+    doc.save(`HMIS_ANC_${period.replace(/[^0-9A-Za-z]+/g, '-').replace(/^-+|-+$/g, '')}_${fac.replace(/\s+/g, '-')}.pdf`);
   }
 
   function kpiGo(target) {
@@ -2851,7 +2967,7 @@
       /* MEDISOFT: this page's own section; the #hash is a hint inside it
          (appointments: overdue · today · week · YYYY-MM-DD · reports: hmis · register) */
       const goHash = () => {
-        const h = (location.hash || '').slice(1);
+        const h = (location.hash || '').slice(1).toLowerCase();
         if (VIEW === 'worklist' && h) {   /* #queue[-pill] · #attention[-action] from the dashboard pages */
           const m = /^(queue|attention)(?:-([a-z0-9_]+))?$/.exec(h);
           if (m) {

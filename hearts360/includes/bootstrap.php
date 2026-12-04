@@ -434,6 +434,15 @@ function facility_closure_reason(string $date): ?string
     return null;
 }
 
+function ncd_normalize_sex_label($value): string
+{
+    $s = strtolower(trim((string) $value));
+    if (in_array($s, ['1', 'm', 'male'], true)) { return 'Male'; }
+    if (in_array($s, ['2', 'f', 'female'], true)) { return 'Female'; }
+    if ($s === 'other') { return 'Other'; }
+    return 'Unknown';
+}
+
 function patient_code_from_body(array $body): ?string
 {
     $code = $body['patient_code'] ?? $body['patientCode'] ?? null;
@@ -473,12 +482,14 @@ function resolve_patient_id(array $body): ?int
         $ms = run_select("SELECT * FROM " . MEDISOFT_DB . ".view_ncd_clients WHERE patient_id = :mid", ['mid' => $medisoft_id]);
         if (!empty($ms[0])) {
             $m = $ms[0];
+            $mpRows = run_select("SELECT sex FROM " . MEDISOFT_DB . ".patients WHERE patient_id = :mid LIMIT 1", ['mid' => $medisoft_id]);
+            $m['sex'] = $mpRows[0]['sex'] ?? ($m['sex'] ?? null);
             $pdo = db();
             $stmt = $pdo->prepare("INSERT INTO ncd_patients (patient_code, full_name, sex, date_of_birth, phone, medisoft_patient_id, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)");
             $stmt->execute([
                 $altCode,
                 $m['name'] ?? '',
-                $m['gender'] ?? '',
+                ncd_normalize_sex_label($m['sex'] ?? ($m['gender'] ?? '')),
                 $m['date_of_birth'] ?? null,
                 $m['phone'] ?? '',
                 $medisoft_id
