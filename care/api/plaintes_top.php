@@ -32,6 +32,14 @@ $DAYS = 90;
    searchable and still savable as free text). */
 $MAXLEN = 48;
 
+/* 4 Dec 2026: the list is the same for every patient of a service and changes slowly, but counting 90 days of
+   complaints took 1-2 s on every patient opened. It is now kept for 30 minutes (one small file per service). */
+$cacheFile = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'medisoft_plaintes_top_' . md5(__DIR__) . '_' . $service . '_' . $limit . '.json';
+if (is_file($cacheFile) && filemtime($cacheFile) > time() - 1800 && ($cached = @file_get_contents($cacheFile)) !== false && $cached !== '') {
+    echo $cached;
+    exit;
+}
+
 try {
     $sql = "
         SELECT TRIM(p.plainte) AS plainte, COUNT(*) AS n
@@ -65,7 +73,9 @@ try {
         if ($t === '') continue;
         $out[] = ['plainte' => $t, 'n' => (int) $r['n']];
     }
-    echo json_encode(['status' => 'success', 'scope' => $scope, 'days' => $DAYS, 'rows' => $out], JSON_UNESCAPED_UNICODE);
+    $json = json_encode(['status' => 'success', 'scope' => $scope, 'days' => $DAYS, 'rows' => $out], JSON_UNESCAPED_UNICODE);
+    @file_put_contents($cacheFile, $json, LOCK_EX);
+    echo $json;
 } catch (Throwable $e) {
     /* the quick picks are a convenience: the widget hides the row and the
        nurse types as before, so this never blocks the visit */
