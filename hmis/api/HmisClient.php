@@ -74,8 +74,9 @@ final class HmisClient
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
         ];
-        if (defined('HMIS_CA_BUNDLE') && HMIS_CA_BUNDLE !== '' && is_readable(HMIS_CA_BUNDLE)) {
-            $opts[CURLOPT_CAINFO] = HMIS_CA_BUNDLE;
+        $ca = function_exists('hmis_ca_bundle') ? hmis_ca_bundle() : '';   // hmis_config.php: found on any OS
+        if ($ca !== '') {
+            $opts[CURLOPT_CAINFO] = $ca;
         }
         if ($json !== null) {
             $headers[] = 'Content-Type: application/json';
