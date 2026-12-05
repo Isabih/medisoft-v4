@@ -194,10 +194,17 @@ class MigrationModel
         return ['ok' => true, 'log' => $log ?: ['nothing pending']];
     }
 
-    private function record(string $v, array $mig, string $by, bool $adopted, int $ms): void
+    private function record(string $v, array $mig, string $by, bool $adopted, ?int $ms): void
     {
         $s = $this->db->prepare("INSERT INTO `" . self::LEDGER . "` (version, name, checksum, applied_at, applied_by, adopted, duration_ms) VALUES (?,?,?,NOW(),?,?,?)");
         $s->execute([$v, $mig['name'], $mig['checksum'], $by, $adopted ? 1 : 0, $ms]);
+    }
+
+    /** Ledger row for a migration applied outside the batch up() — SchemaHealModel runs
+     *  stragglers one by one when the batch stopped on an earlier failure. */
+    public function recordApplied(string $v, array $mig, string $by): void
+    {
+        $this->record($v, $mig, $by, false, null);
     }
 
     /** Structure + data dump of the tables a migration touches, before it runs. */

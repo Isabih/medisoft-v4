@@ -6,6 +6,9 @@
  * migrations). Column definitions are copied verbatim. The columns the migrations in db/migrations/maternity/ add
  * later are NOT repeated here: those migrations stay the single source for them (SchemaHealModel runs them).
  * One deliberate change: maternity.sympoms_presant is left out (migration 008 renamed it to symptoms_present).
+ * Exception (4 Dec 2026): the three tables born with a migration and so absent from the seed dump —
+ * maternity_discharge (002), newborn_disability (040), maternity_transfer (060) — ARE listed here, copied
+ * verbatim from their migrations, so the healer can create them even when the migration chain cannot run.
  *
  *   owner 'maternity' : written by the maternity module (missing table -> created, missing column -> added)
  *   owner 'shared'    : read by the follow-up register, owned by ANC / transfers (missing column -> added, never altered)
@@ -199,6 +202,67 @@ class MaternitySchemaReference
                 'created_at' => 'timestamp NULL DEFAULT CURRENT_TIMESTAMP',
             ],
         ],
+        /* Added 4 Dec 2026: not in the seed dump — this table is born with migration 040.
+           The definition is copied from that migration verbatim so the healer can create
+           the table even when the migration itself cannot run (e.g. an earlier migration
+           refused and stopped the batch). NewbornModel::delete cascades into it. */
+        'newborn_disability' => [
+            'owner' => 'maternity', 'pk' => 'id',
+            'keys' => [
+                'UNIQUE KEY `uq_newborn_disability_newborn` (`newborn_id`)',
+                'KEY `idx_newborn_disability_patient` (`patient_id`)',
+            ],
+            'columns' => [
+                'id' => 'int UNSIGNED NOT NULL',
+                'newborn_id' => 'int UNSIGNED NOT NULL',
+                'patient_id' => 'int DEFAULT NULL',
+                'screen_date' => 'datetime DEFAULT NULL',
+                'place_of_birth' => 'tinyint DEFAULT NULL',
+                'preterm_weeks' => 'varchar(10) DEFAULT NULL',
+                'birth_weight_under_1500' => 'tinyint DEFAULT NULL',
+                'eye_cataract' => 'tinyint DEFAULT NULL',
+                'eye_corneal_opacity' => 'tinyint DEFAULT NULL',
+                'eye_squint' => 'tinyint DEFAULT NULL',
+                'eye_nystagmus' => 'tinyint DEFAULT NULL',
+                'eye_other' => 'tinyint DEFAULT NULL',
+                'eyes_comment' => 'varchar(255) DEFAULT NULL',
+                'hearing_response' => 'tinyint DEFAULT NULL',
+                'hearing_comment' => 'varchar(255) DEFAULT NULL',
+                'head_size' => 'tinyint DEFAULT NULL',
+                'head_comment' => 'varchar(255) DEFAULT NULL',
+                'limb_upper' => 'tinyint DEFAULT NULL',
+                'limb_lower' => 'tinyint DEFAULT NULL',
+                'polydactyly' => 'tinyint DEFAULT NULL',
+                'club_foot' => 'tinyint DEFAULT NULL',
+                'limbs_comment' => 'varchar(255) DEFAULT NULL',
+                'spina_bifida' => 'tinyint DEFAULT NULL',
+                'meningocele' => 'tinyint DEFAULT NULL',
+                'sacral_dimple' => 'tinyint DEFAULT NULL',
+                'scoliosis' => 'tinyint DEFAULT NULL',
+                'spine_comment' => 'varchar(255) DEFAULT NULL',
+                'cleft_lip' => 'tinyint DEFAULT NULL',
+                'cleft_palate' => 'tinyint DEFAULT NULL',
+                'micrognathia' => 'tinyint DEFAULT NULL',
+                'face_comment' => 'varchar(255) DEFAULT NULL',
+                'swallowing_difficulty' => 'tinyint DEFAULT NULL',
+                'swallowing_comment' => 'varchar(255) DEFAULT NULL',
+                'reflex_moro' => 'tinyint DEFAULT NULL',
+                'reflex_suck' => 'tinyint DEFAULT NULL',
+                'reflex_grasp' => 'tinyint DEFAULT NULL',
+                'reflex_rooting' => 'tinyint DEFAULT NULL',
+                'reflexes_comment' => 'varchar(255) DEFAULT NULL',
+                'albinism' => 'tinyint DEFAULT NULL',
+                'down_features' => 'tinyint DEFAULT NULL',
+                'genital_abnormality' => 'tinyint DEFAULT NULL',
+                'other_abnormality' => 'tinyint DEFAULT NULL',
+                'other_comment' => 'varchar(255) DEFAULT NULL',
+                'conclusion' => 'tinyint DEFAULT NULL',
+                'referred_to' => 'varchar(155) DEFAULT NULL',
+                'notes' => 'text',
+                'user_id' => 'int DEFAULT NULL',
+                'created_at' => 'timestamp NULL DEFAULT CURRENT_TIMESTAMP',
+            ],
+        ],
         'maternity_cpon' => [
             'owner' => 'maternity', 'pk' => 'id',
             'keys' => [],
@@ -254,6 +318,44 @@ class MaternitySchemaReference
                 'obserrvation' => 'text',
                 'user_id' => 'int NOT NULL',
                 'created_at' => 'timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP',
+            ],
+        ],
+        /* Added 4 Dec 2026: born with migration 002 (not in the seed dump). The discharge
+           marker read by maternity.php and written by app/api/maternity/discharge_update.php. */
+        'maternity_discharge' => [
+            'owner' => 'maternity', 'pk' => 'id',
+            'keys' => ['UNIQUE KEY `uniq_maternity_discharge_visit` (`client_id`, `date`)'],
+            'columns' => [
+                'id' => 'int UNSIGNED NOT NULL',
+                'client_id' => 'int NOT NULL',
+                'date' => 'date NOT NULL',
+                'discharged_at' => 'datetime NULL DEFAULT CURRENT_TIMESTAMP',
+                'discharged_by' => 'int DEFAULT NULL',
+            ],
+        ],
+        /* Added 4 Dec 2026: born with migration 060 (not in the seed dump). The clinical
+           transfer note, written through app/api/maternity/transfer.php. */
+        'maternity_transfer' => [
+            'owner' => 'maternity', 'pk' => 'id',
+            'keys' => ['KEY `idx_maternity_transfer_patient` (`patient_id`)'],
+            'columns' => [
+                'id' => 'int UNSIGNED NOT NULL',
+                'patient_id' => 'int NOT NULL',
+                'transfer_datetime' => 'datetime DEFAULT NULL',
+                'transfer_from' => 'varchar(155) DEFAULT NULL',
+                'transfer_to' => 'varchar(155) DEFAULT NULL',
+                'receiving_department' => 'varchar(120) DEFAULT NULL',
+                'reason' => 'text',
+                'diagnosis' => 'varchar(255) DEFAULT NULL',
+                'treatment_received' => 'text',
+                'transport_type' => 'tinyint DEFAULT NULL',
+                'transport_other' => 'varchar(100) DEFAULT NULL',
+                'monitoring_required' => 'tinyint DEFAULT NULL',
+                'accompanied_by' => 'varchar(120) DEFAULT NULL',
+                'consent' => 'tinyint DEFAULT NULL',
+                'notes' => 'text',
+                'user_id' => 'int DEFAULT NULL',
+                'created_at' => 'timestamp NULL DEFAULT CURRENT_TIMESTAMP',
             ],
         ],
         'delivery_provider' => [
