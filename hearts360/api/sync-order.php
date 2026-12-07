@@ -5,15 +5,6 @@ require_once __DIR__ . '/../includes/ncd_orders_bridge.php';
 
 safe_endpoint(function (): void {
     require_method(['GET', 'POST', 'DELETE']);
-    $insuranceLabel = static function (int $insuranceId): ?string {
-        if ($insuranceId === 1) return 'CBHI/MUSA';
-        if ($insuranceId === 2) return 'RSSB/RAMA';
-        if ($insuranceId === 4) return 'MMI';
-        if ($insuranceId === 3) return 'Private';
-        if ($insuranceId > 0) return 'Other insurance';
-        return null;
-    };
-
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $pid = resolve_patient_id(['patient_id' => query_param('patient_id')]);
         if (!$pid) { json_error('patient_id is required', 400); }
@@ -28,22 +19,22 @@ safe_endpoint(function (): void {
         } catch (Exception $e) { }
         if (!$mPdo instanceof PDO) { json_response(['ok' => true, 'data' => []]); return; }
         
-        $date = date('Y-m-d');
-        $time = date('Y-m-d H:i:s');
+        $date = clinical_date();   // the selected visit date
+        $time = clinical_now();
         // Today's nursing acts AND consultations for this patient (service = 0 = ordered from HEARTS360)
-        $stmt = $mPdo->prepare("SELECT o.order_id, o.item as act_id, a.act as act_name, o.type, o.unityp as price, i.insurance as insurance_name
+        // (2026-09-28) the old join on a table `insurance` that does not exist made this
+        // list fail every time, so ordered acts vanished when the patient was reopened.
+        $stmt = $mPdo->prepare("SELECT o.order_id, o.item as act_id, a.act as act_name, o.type, o.unityp as price
                               FROM orders o
                               LEFT JOIN acts a ON a.act_id = o.item
-                              LEFT JOIN patients p ON p.patient_id = o.client_id
-                              LEFT JOIN insurance i ON i.insurance_id = p.insurance_id
                               WHERE o.client_id = ? AND o.date = ? AND o.type IN ('soins', 'consultation') AND o.service = 0 AND (o.deleted IS NULL OR o.deleted = 0)
                               ORDER BY o.order_id");
         $stmt->execute([(int) $medisoftId, $date]);
-        $acts = [];
-        if ($stmt) {
-            $acts = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        }
-        json_response(['ok' => true, 'data' => $acts]);
+        $acts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $ins = ncd_patient_insurance((int) $medisoftId);
+        foreach ($acts as &$a) { $a['insurance_name'] = $ins['name']; }
+        unset($a);
+        json_response(['ok' => true, 'insurance' => $ins, 'data' => $acts]);
     }
 
 
@@ -78,10 +69,10 @@ safe_endpoint(function (): void {
     }
     if (!$mPdo instanceof PDO) { json_error('Could not connect to Medisoft DB', 500); }
 
-    // Determine insurance id from Medisoft patient record (used by tariff mapper)
-    $clientRow = $mPdo->query("SELECT insurance_id FROM patients WHERE patient_id = " . (int)$medisoftId . " LIMIT 1")->fetch(PDO::FETCH_ASSOC);
-    $insuranceId = (int)($clientRow['insurance_id'] ?? 0);
-    $insuranceName = $insuranceLabel($insuranceId);
+    // The patient's insurance, and from it the tariff column - Medisoft's own rule
+    $ins = ncd_patient_insurance((int) $medisoftId);
+    $insuranceId = $ins['id'];
+    $insuranceName = $ins['name'];
 
     // Get act prices and its type: 'soins' (nursing act) or 'consultation' - the
     // order is saved with that same type, like the Medisoft consultation module does.
@@ -96,12 +87,12 @@ safe_endpoint(function (): void {
     $unitp = (float)$bill['unit'];
     $insured = (int)$bill['insured'];
 
-    $date = date('Y-m-d');
-    $time = date('Y-m-d H:i:s');
+    $date = clinical_date();   // the selected visit date
+    $time = clinical_now();
     $user = resolve_medisoft_user_id(db());
     if ($user <= 0) { json_error('No Medisoft session user resolved', 401); }
     $quantity = 1;
-    $period = date('F-Y');
+    $period = clinical_period();
 
     // Ensure clientts (movement) exists for today to show up in billing
     $ct_chk = $mPdo->query("SELECT client_id FROM clientts WHERE client_id = " . (int)$medisoftId . " AND date = '" . $date . "' AND service_id = 10 LIMIT 1")->fetchColumn();
@@ -116,9 +107,9 @@ safe_endpoint(function (): void {
         if ($dup->fetchColumn()) { json_error('This consultation is already ordered for today', 409); }
     }
 
-    $stmt = $mPdo->prepare("INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user, discharge, done) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, '1', ?, ?, 0, 0)");
+    $stmt = $mPdo->prepare("INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user, discharge, done) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, 'finished', ?, ?, 0, 0)");
     $stmt->execute([$medisoftId, $actId, $orderType, $quantity, $unitp, $period, $time, $date, $insured, $user]);
     $orderId = (int) $mPdo->lastInsertId();
 
-    json_response(['ok' => true, 'message' => ($orderType === 'consultation' ? 'Consultation' : 'Act') . ' ordered successfully', 'type' => $orderType, 'act' => (string) $actRow['act'], 'price' => $unitp, 'insurance_id' => $insuranceId, 'insurance' => $insuranceName, 'order_id' => $orderId]);
+    json_response(['ok' => true, 'message' => ($orderType === 'consultation' ? 'Consultation' : 'Act') . ' ordered successfully', 'type' => $orderType, 'act' => (string) $actRow['act'], 'price' => $unitp, 'insurance_id' => $insuranceId, 'insurance' => $insuranceName, 'tariff_column' => $bill['tariff_column'], 'order_id' => $orderId]);
 }, 'sync_order');

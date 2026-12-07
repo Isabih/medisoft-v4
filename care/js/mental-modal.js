@@ -95,7 +95,9 @@
         hivUi();
         dischargeUi();
         renderRelatives();
+        if (navRefresh) navRefresh();
     }
+    var navRefresh = null;   // set by mountRecords: per-section progress + alerts in the section menu
     function deps() {
         document.querySelectorAll('[data-mh-show]').forEach(function (el) {
             var m = el.dataset.mhShow.match(/^(\w+)\.(\w+)=(.+)$/); if (!m) return;
@@ -338,45 +340,117 @@
             var host = hivPane.querySelector('.questions');
             if (host && hiv) host.appendChild(hiv);
         }
+        /* 24 Nov 2026 - re-organised. The tab used to lay the two required questions and the records
+           side by side, which squeezed the open section into a ~160 px column. Now:
+             1. "Today's visit" strip (fever history + outcome, both required) across the full width;
+             2. the records below: a grouped section menu (this visit / whole programme episode) with a
+                progress count and an alert dot per section, and the open section at full width;
+             3. Previous / Next at the bottom of every section, and the last section reopened. */
         var secs = [
-            ['intake', 'Intake', document.getElementById('mhIntake')],
-            ['history', 'History', document.getElementById('mhHistory')],
-            ['genogram', 'Genogram', document.getElementById('mhGenogram')],
-            ['screen', 'HIV detail', screen],
-            ['mse', 'Mental state', document.getElementById('mhMse')],
-            ['phq', 'PHQ-9', document.getElementById('mhPhq')],
-            ['follow', 'Follow-up', document.getElementById('mhFollow')],
-            ['discharge', 'Programme discharge', document.getElementById('mhDischarge')]
+            ['history', 'Clinical history', document.getElementById('mhHistory'), 'visit', 'Shared with other services'],
+            ['mse', 'Mental state & classification', document.getElementById('mhMse'), 'visit', 'Examination + diagnosis'],
+            ['phq', 'PHQ-9', document.getElementById('mhPhq'), 'visit', 'Depression score'],
+            ['screen', 'HIV detail', screen, 'visit', 'Only if HIV positive'],
+            ['follow', 'Follow-up & next visit', document.getElementById('mhFollow'), 'visit', 'Session notes, appointment'],
+            ['intake', 'Programme intake', document.getElementById('mhIntake'), 'prog', 'Accompanied, referral, status'],
+            ['genogram', 'Genogram', document.getElementById('mhGenogram'), 'prog', 'Family and relatives'],
+            ['discharge', 'Programme discharge', document.getElementById('mhDischarge'), 'prog', 'Close the episode']
         ];
         var side = document.createElement('nav');
         side.className = 'hz-mh-side'; side.id = 'mhSide'; side.setAttribute('aria-label', 'Mental health records');
         var panel = document.createElement('div');
         panel.className = 'hz-mh-panel'; panel.id = 'mhPanel';
-        function show(key) {
+        var pager = document.createElement('div'); pager.className = 'hz-mh-pager';
+        var memKey = 'hzMhSec:' + KEY.patient_id + ':' + KEY.date;
+        var current = null;
+        function show(key, noRemember) {
+            current = key;
             secs.forEach(function (s) { if (s[2]) s[2].hidden = s[0] !== key; });
             side.querySelectorAll('[data-mh-go]').forEach(function (b) {
                 var on = b.getAttribute('data-mh-go') === key;
                 b.classList.toggle('is-on', on);
-                b.setAttribute('aria-selected', on ? 'true' : 'false');
+                b.setAttribute('aria-current', on ? 'true' : 'false');
             });
+            var live = secs.filter(function (s) { return s[2]; });
+            var i = live.findIndex(function (s) { return s[0] === key; });
+            var prev = live[i - 1], next = live[i + 1];
+            pager.innerHTML = (prev ? '<button type="button" class="hz-btn hz-btn-sm" data-mh-pg="' + prev[0] + '">← ' + esc(prev[1]) + '</button>' : '<span></span>')
+                + '<span class="hz-mh-pager-n">' + (i + 1) + ' / ' + live.length + '</span>'
+                + (next ? '<button type="button" class="hz-btn hz-btn-sm hz-btn-primary" data-mh-pg="' + next[0] + '">Next: ' + esc(next[1]) + ' →</button>' : '<span></span>');
+            if (!noRemember) { try { sessionStorage.setItem(memKey, key); } catch (e) { /* storage off: fine */ } }
         }
+        function openSec(key) {
+            var tab = document.getElementById('nav-imci-tab');
+            if (tab && !tab.classList.contains('active')) tab.click();
+            show(key);
+            var top = document.getElementById('mhRecords'); if (top && top.scrollIntoView) top.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }
+        pager.addEventListener('click', function (e) { var b = e.target.closest('[data-mh-pg]'); if (b) openSec(b.getAttribute('data-mh-pg')); });
+        var groups = { visit: 'This visit', prog: 'Programme · whole episode' };
+        var lastGroup = null;
         secs.forEach(function (s) {
+            if (s[3] !== lastGroup) {
+                lastGroup = s[3];
+                var h = document.createElement('div'); h.className = 'hz-mh-grp'; h.textContent = groups[s[3]]; side.appendChild(h);
+            }
             var b = document.createElement('button');
             b.type = 'button'; b.className = 'hz-mh-secbtn'; b.id = 'mh-sec-' + s[0];
-            b.setAttribute('data-mh-go', s[0]); b.textContent = s[1];
-            b.addEventListener('click', function () {
-                var tab = document.getElementById('nav-imci-tab');
-                if (tab && !tab.classList.contains('active')) tab.click();
-                show(s[0]);
-            });
+            b.setAttribute('data-mh-go', s[0]);
+            b.innerHTML = '<span class="hz-mh-sec-t">' + esc(s[1]) + '<small>' + esc(s[4]) + '</small></span><span class="hz-mh-sec-n" data-mh-n></span>';
+            b.addEventListener('click', function () { openSec(s[0]); });
             side.appendChild(b);
             if (s[2]) { s[2].hidden = true; panel.appendChild(s[2]); }
         });
+        panel.appendChild(pager);
+        // progress: answered / shown questions per section (a radio group counts once; hidden follow-up questions don't count)
+        function progressOf(el) {
+            var seen = {}, total = 0, done = 0;
+            el.querySelectorAll('[data-mh-field]').forEach(function (f) {
+                if (f.closest('[hidden]') && f.closest('[hidden]') !== el) return;
+                if (f.dataset.mhField === 'specify') return;
+                var k = f.type === 'radio' ? 'r:' + f.name : 'f:' + (f.id || f.dataset.mhField + (f.dataset.mhItem || ''));
+                if (seen[k] === undefined) { seen[k] = false; total++; }
+                var has = f.type === 'radio' ? f.checked : String(f.value || '').trim() !== '';
+                if (has && !seen[k]) { seen[k] = true; done++; }
+            });
+            return { done: done, total: total };
+        }
+        navRefresh = function () {
+            var alerts = [];
+            todo(alerts);
+            var alertIds = alerts.map(function (a) { return a[1]; });
+            secs.forEach(function (s) {
+                var b = document.getElementById('mh-sec-' + s[0]); if (!b || !s[2]) return;
+                var n = b.querySelector('[data-mh-n]'), p = progressOf(s[2]);
+                var alert = alertIds.indexOf('mh-sec-' + s[0]) !== -1;
+                b.classList.toggle('is-alert', alert);
+                b.classList.toggle('is-done', !alert && p.total > 0 && p.done === p.total);
+                n.textContent = alert ? '!' : (p.total ? p.done + '/' + p.total : '');
+                n.title = alert ? alerts[alertIds.indexOf('mh-sec-' + s[0])][0] : (p.total ? p.done + ' of ' + p.total + ' answered' : '');
+            });
+            if (s0 === null) {   // first fill: open where work is waiting
+                s0 = true;
+                var remembered = null; try { remembered = sessionStorage.getItem(memKey); } catch (e) { /* ignore */ }
+                if (remembered && secs.some(function (s) { return s[0] === remembered && s[2]; })) show(remembered);
+                else if (alertIds.length) show(alertIds[0].replace('mh-sec-', ''));
+                else if (!S.enrolment && !S.closed) show('intake');      // new patient: start the episode
+                else show('history');
+            }
+        };
+        var s0 = null;
+        panel.addEventListener('change', function () { setTimeout(navRefresh, 0); });
+        panel.addEventListener('input', function () { clearTimeout(panel.__t); panel.__t = setTimeout(navRefresh, 300); });
+
         var layout = document.createElement('div');
         layout.className = 'hz-mh-records'; layout.id = 'mhRecords';
         layout.appendChild(side); layout.appendChild(panel);
         imci.insertBefore(layout, imci.firstChild);
-        if (keep.childNodes.length) imci.insertBefore(keep, layout);
+        if (keep.childNodes.length) {
+            var strip = document.createElement('section'); strip.className = 'hz-mh-today';
+            strip.innerHTML = '<div class="hz-mh-today-h"><b>Today’s visit</b><span>Both questions are required before the encounter can be closed.</span></div>';
+            strip.appendChild(keep);
+            imci.insertBefore(strip, layout);
+        }
         var stepper = imci.querySelector('.hz-stepper-wrap');
         var pills = document.getElementById('v-pills-tabContent');
         var foot = imci.querySelector('.hz-imci-foot');
@@ -384,7 +458,7 @@
         if (pills) pills.hidden = true;
         if (foot) foot.hidden = true;
         src.remove();
-        show('intake');
+        show('history', true);   // placeholder until the record loads; navRefresh() then opens the right section
         bind(panel);
         var edit = document.getElementById('mhIntakeEdit');
         if (edit) edit.addEventListener('click', function () { S.intakeOpen = true; intakeUi(); });

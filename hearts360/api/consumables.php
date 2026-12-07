@@ -221,14 +221,7 @@ function cons_ensure_encounter(PDO $pdo, int $patientId, $given): int
         $ok->execute(['id' => $given]);
         if ($ok->fetchColumn()) { return (int) $given; }
     }
-    $open = $pdo->prepare("SELECT id FROM ncd_encounters WHERE patient_id = :p AND voided_at IS NULL ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1");
-    $open->execute(['p' => $patientId]);
-    $eid = $open->fetchColumn();
-    if ($eid) { return (int) $eid; }
-    $pdo->prepare("INSERT INTO ncd_encounters (patient_id, facility_id, clinician_id, encounter_type, status, encounter_date, created_at, updated_at)
-        VALUES (:p, :f, :c, 'ncd_followup', 'open', NOW(), NOW(), NOW())")
-        ->execute(['p' => $patientId, 'f' => current_facility_id(), 'c' => current_user_id()]);
-    return (int) $pdo->lastInsertId();
+        return visit_encounter_ensure($pdo, $patientId);   // the encounter of the selected visit date
 }
 
 /** Current ledger balance for a consumable. */
@@ -387,8 +380,7 @@ safe_endpoint(function (): void {
             if ($given && is_numeric($given)) {
                 $eid = (int) $given;
             } elseif ($pid) {
-                $row = run_select("SELECT id FROM ncd_encounters WHERE patient_id = :p AND voided_at IS NULL ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1", ['p' => $pid]);
-                $eid = isset($row[0]['id']) ? (int) $row[0]['id'] : null;
+                $eid = visit_encounter_id(db(), (int) $pid);   // selected visit date
             }
             $rows = $eid ? run_select(
                 'SELECT ec.*, cc.name AS consumable_name, cc.unit AS unit, cc.consommable_id AS medisoft_consumable_id
@@ -497,9 +489,9 @@ safe_endpoint(function (): void {
             $medisoftOrderId = null;
             $unit = (float) ($mStockRow['unit_price'] ?? 0);
             $ins = (int) ($mStockRow['insured'] ?? 1);
-            $period = date('F-Y');
-            $now = date('Y-m-d H:i:s');
-            $today = date('Y-m-d');
+            $period = clinical_period();   // the selected visit date
+            $now = clinical_now();
+            $today = clinical_date();
 
             $visitChk = $pdo->prepare("SELECT mouvement_id FROM " . MEDISOFT_DB . ".clientts WHERE client_id = :cid AND date = :dt AND service_id = 10 AND (deleted IS NULL OR deleted = 0) ORDER BY time DESC LIMIT 1");
             $visitChk->execute([':cid' => $medisoftPatientId, ':dt' => $today]);
@@ -510,7 +502,7 @@ safe_endpoint(function (): void {
 
             $oi = $pdo->prepare("INSERT INTO " . MEDISOFT_DB . ".orders
                 (client_id,item,type,quantity,unityp,service,period,time,date,status,insured,user,done,discharge)
-                VALUES (:cid, :item, 'consommable', :qty, :unit, 10, :per, :tm, :dt, '1', :ins, :usr, 0, 0)");
+                VALUES (:cid, :item, 'consommable', :qty, :unit, 10, :per, :tm, :dt, 'finished', :ins, :usr, 0, 0)");
             $oi->execute([
                 'cid' => $medisoftPatientId, 'item' => $medisoftConsId, 'qty' => $qty, 'unit' => $unit,
                 'per' => $period, 'tm' => $now, 'dt' => $today, 'ins' => $ins, 'usr' => $msOrderUser

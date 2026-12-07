@@ -6,7 +6,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $data = hiv_input();
-$store = hiv_read_store();
 $clientId = hiv_text($data, 'clientId');
 $type = hiv_text($data, 'type', 'consultation');
 $date = hiv_date($data['date'] ?? null);
@@ -15,21 +14,19 @@ if ($clientId === '') {
     hiv_fail('Client is required.');
 }
 
-$index = hiv_find_client_index($store, $clientId);
-if ($index < 0) {
+/* Load only this client - hiv_read_store() pulls the whole store and dies
+   on large installs ("save error"). */
+$client = hiv_load_client_record($clientId);
+if (!$client) {
     hiv_fail('Client was not found.', 404);
 }
 
-$client = $store['clients'][$index];
 $details = [];
 $summary = '';
 
 switch ($type) {
     case 'consultation':
         $client['lastVisitDate'] = $date;
-        $client['weight'] = hiv_text($data, 'weight', $client['weight'] ?? '');
-        $client['height'] = hiv_text($data, 'height', $client['height'] ?? '');
-        $client['bmi'] = hiv_text($data, 'bmi', $client['bmi'] ?? '');
         $client['adherence'] = hiv_text($data, 'adherence', $client['adherence'] ?? '');
         $client['whoStage'] = hiv_text($data, 'whoStage', $client['whoStage'] ?? '');
         $client['tbStatus'] = hiv_text($data, 'tbStatus', $client['tbStatus'] ?? '');
@@ -39,9 +36,9 @@ switch ($type) {
         }
         $summary = 'Clinical consultation';
         $details = [
-            'weight' => $client['weight'],
-            'height' => $client['height'],
-            'bmi' => $client['bmi'],
+            'weight' => hiv_text($data, 'weight', $client['weight'] ?? ''),
+            'height' => hiv_text($data, 'height', $client['height'] ?? ''),
+            'bmi' => hiv_text($data, 'bmi', $client['bmi'] ?? ''),
             'adherence' => $client['adherence'],
             'whoStage' => $client['whoStage'],
             'sideEffects' => hiv_text($data, 'sideEffects'),
@@ -140,7 +137,7 @@ switch ($type) {
 }
 
 $event = [
-    'id' => hiv_next_id('EV', $store['events']),
+    'id' => hiv_next_sql_id('EV', 'hiv_events', 'id', '%'),
     'clientId' => $clientId,
     'type' => $type,
     'date' => $date,
@@ -148,10 +145,26 @@ $event = [
     'details' => $details
 ];
 
-$store['clients'][$index] = $client;
-$store['events'][] = $event;
 hiv_save_client($client);
 hiv_save_event($event);
+
+/* HIV Follow-up register reads workflow records of type
+   'adult-hiv-followup' / 'pediatric-hiv-followup' - mirror this service so
+   every saved follow-up appears in the Clinical Registers. */
+$workflowType = stripos((string) ($client['sex'] ?? ''), 'child') !== false ? 'pediatric-hiv-followup' : 'adult-hiv-followup';
+hiv_register_workflow_record(
+    $workflowType,
+    $clientId,
+    $date,
+    'completed',
+    $summary,
+    ['type' => $type] + $details + [
+        'transferStatus' => 'No',
+        'appointmentsKept' => 'Yes',
+        'lastUpdated' => $date
+    ],
+    (string) ($client['fullName'] ?? '')
+);
 
 hiv_json([
     'ok' => true,

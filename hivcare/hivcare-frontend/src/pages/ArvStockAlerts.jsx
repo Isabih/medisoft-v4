@@ -74,7 +74,7 @@ export default function ArvStockAlerts() {
           <option value="drug">Drug</option>
         </select></label>
         <button type="button" className="secondary-btn" onClick={reload}><RefreshCcw size={16} />Refresh</button>
-        <button type="button" onClick={exportCSV}>Export CSV</button>
+        <button type="button" onClick={exportCSV}>Export Excel</button>
       </section>
 
       <section className="panel">

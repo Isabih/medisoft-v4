@@ -123,6 +123,14 @@
 				<h4 class="text-center">Login to Your Account</h4>
 				<hr>
 
+				<?php if (!empty($_GET['idle'])): ?>
+				<div class="alert alert-warning py-2 small" role="alert">You were signed out after 15 minutes without activity. Please sign in again.</div>
+				<?php endif; ?>
+
+				<?php if (!empty($_GET['disabled'])): ?>
+				<div class="alert alert-danger py-2 small" role="alert">This account has been deactivated. Please contact the administrator.</div>
+				<?php endif; ?>
+
 				<form action="authentificating.php" method="post" autocomplete="off">
 					<div class="mb-3 input-group">
 						<span class="input-group-text"><i class="fas fa-user"></i></span>

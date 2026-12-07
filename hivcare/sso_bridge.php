@@ -55,5 +55,5 @@ try { sync_new_hiv_clients(); } catch (\Throwable $e) { error_log('[sso_bridge] 
 hiv_auto_install_after_enrol();
 
 while (ob_get_level() > 0) { ob_end_clean(); }
-header('Location: index.html');
+header('Location: index.php');
 exit;

@@ -30,6 +30,7 @@ $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) $date = date('Y-m-d');
 
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
+$hz_page_code = $code;   // 1 Dec 2026: the patient of this page, kept apart from $code (an included section reused $code as a loop variable and the care modal then saved to patient 7)
 $service = isset($_GET['service']) ? intval($_GET['service']) : 0;
 error_reporting(1 | 0);
 include __DIR__ . '/../link.php';
@@ -72,6 +73,7 @@ if ($hz_nutrition_page) {
 			case 9:
 			case 11:
 			case 13:
+			case 14:   // Ecography / Ultra-sound (24 Nov 2026)
 			case 15:
 			case 18:
 			case 19:
@@ -91,6 +93,7 @@ if ($hz_nutrition_page) {
 			case 9:
 			case 11:
 			case 13:
+			case 14:   // Ecography / Ultra-sound (24 Nov 2026)
 			case 15:
 			case 18:
 			case 19:
@@ -186,7 +189,7 @@ if ($hz_ipd_id > 0 && !empty($code)) {
 $hz_ipd_catalogue = $hz_ipd ? json_decode((string) @file_get_contents(__DIR__ . '/../care/config/ipd-catalogue.json'), true) : null;
 if ($hz_ipd && !is_array($hz_ipd_catalogue)) $hz_ipd = false;
 $hz_eye_ui = $hz_eye && !$hz_ipd;
-$hz_module = 'OPD Module';
+$hz_module = ($hz_svc_label !== '' ? str_replace('Opd', 'OPD', ucwords(strtolower($hz_svc_label))) : 'OPD') . ' Module';
 $hz_wl = ['title' => ($hz_svc_label !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_label))) : 'OPD') . ' worklist'];
 $date_opd = $date;
 
@@ -231,14 +234,14 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
-	<link rel="stylesheet" href="../care/css/hearts.css?v=130">
+	<link rel="stylesheet" href="../care/css/hearts.css?v=135">
 	<!-- Care modal backdrop is solid on this page: the consultation page behind the popup is not shown while it is open (2026-10-27, requested).
 	     Remove this block to get the translucent backdrop back. -->
 	<style>.hz-care { background: var(--hz-gray-bg, #eef2f8); backdrop-filter: none; }</style>
 	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=2"><?php endif; ?>
 	<?php if ($hz_nutrition_page): ?><link rel="stylesheet" href="../care/css/nut-modal.css?v=1"><?php endif; ?>
-	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=1"><?php endif; ?>
-	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=1"><?php endif; ?>
+	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=3"><?php endif; ?>
+	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=7"><?php endif; ?>
 	<?php if ($hz_ipd): ?><link rel="stylesheet" href="../care/css/ipd.css?v=2"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -770,7 +773,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<?php
 				$hz_care = [
 					'profile'     => $hz_ipd ? 'inpatient' : ($hz_eye_ui ? 'eye' : ($hz_mental ? 'mental' : ($hz_nutrition_page ? 'nutrition' : ($hz_dental ? 'dental' : 'adult')))),
-					'clientId'    => (int) $code,
+					'clientId'    => (int) $hz_page_code,
 					'service'     => (int) $service,
 					'serviceName' => $hz_svc_label !== '' ? $hz_svc_label : $service_name,
 					'date'        => $date,
@@ -781,7 +784,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					'patientName' => $hz_name ?? '',
 					'band'        => '',                                          // no IMCI band pill on the adult page
 					// rulesLabel is left unset: sections/patient.php already prints the same badge in the header
-					'autoOpen'    => !empty($code),
+					'autoOpen'    => !empty($hz_page_code),
 					'imciFirst'   => 'v-GroupName0Div',
 					'assessTitle' => $hz_ipd ? 'Inpatient' : ($hz_mental ? 'Mental Health Records' : ($hz_dental ? 'Dental Records' : 'Screening')),
 					'ipdAdmission'=> $hz_ipd ? (int) $hz_ipd_row['id'] : null,
@@ -809,18 +812,18 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<?php if ($hz_nutrition_page): ?><script src="../care/js/nut-modal.js?v=2"></script><?php endif; ?>
 				<?php if ($hz_mental): ?>
 				<script>window.HZ_MH_CATALOGUE = <?= json_encode($hz_mh_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
-				<script src="../care/js/mental-modal.js?v=1"></script>
+				<script src="../care/js/mental-modal.js?v=2"></script>
 				<?php endif; ?>
 				<?php if ($hz_eye_ui): ?>
 				<script>window.HZ_EYE_CATALOGUE = <?= json_encode($hz_eye_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
-				<script src="../care/js/eye-modal.js?v=1"></script>
+				<script src="../care/js/eye-modal.js?v=2"></script>
 				<?php endif; ?>
 				<?php if ($hz_ipd): ?>
-				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
+				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $hz_page_code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
 				<script src="../care/js/ipd-app.js?v=2"></script>
 				<script src="../care/js/ipd-modal.js?v=1"></script>
 				<?php endif; ?>
-				<script src="../care/js/care-modal.js?v=49"></script>
+				<script src="../care/js/care-modal.js?v=58"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->
@@ -830,7 +833,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	     as before, so the behaviour is the one the page has always had. -->
 	<script src="js/opd.js?v=3"></script>
 	<script src="js/consultation.js"></script>
-	<script src="../app/views/js/manage_orders.js"></script>
+	<script src="../app/views/js/manage_orders.js?v=hzfr1"></script>
 	<script src="../care/js/ipd-entry.js?v=1"></script>
 </body>
 

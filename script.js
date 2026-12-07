@@ -1,8 +1,8 @@
 /*
 * Author:      Marco Kuiper (http://www.marcofolio.net/)
 */
-google.load("jquery", "1.3.1");
-google.setOnLoadCallback(function()
+
+if (window.jQuery) jQuery(function()
 {
 	// Safely inject CSS3 and give the search results a shadow
 	var cssObj = { 'box-shadow' : '#888 5px 10px 10px', // Added when CSS3 is standard

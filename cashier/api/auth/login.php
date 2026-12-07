@@ -66,6 +66,9 @@
         if (!$user) {
             sendResponse('error', 'Invalid username or password.');
         }
+        if (isset($user['is_active']) && (int) $user['is_active'] === 0) {   // 19 Nov 2026
+            sendResponse('error', 'This account has been deactivated.');
+        }
 
         // Retrieve additional configuration (e.g., from the "address" table).
         $stmt2 = $pdo->query("SELECT percentage FROM address LIMIT 1");

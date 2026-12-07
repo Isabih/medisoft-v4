@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../care/MedisoftPortable.php';   // 23 Nov 2026: same behaviour on Windows, Linux and macOS, MySQL 5.7 / 8 and MariaDB
 /**
  * MigrationModel — schema migrations for the maternity module (28 Sep 2026).
  *
@@ -75,7 +76,7 @@ class MigrationModel
     public function exec(string $sql): void
     {
         $this->guard($sql);
-        $this->db->exec($sql);
+        $this->db->exec(MedisoftPortable::portableSql($this->db, $sql));   // RENAME COLUMN -> CHANGE on MySQL 5.7 / MariaDB < 10.5
     }
 
     public function guard(string $sql): void
@@ -129,7 +130,7 @@ class MigrationModel
             $version = substr(basename($file), 0, 3);
             $def = require $file;
             if (!is_array($def) || !isset($def['name'], $def['up'], $def['verify'])) throw new RuntimeException("Bad migration file " . basename($file));
-            $out[$version] = ['file' => basename($file), 'name' => $def['name'], 'checksum' => sha1_file($file), 'def' => $def];
+            $out[$version] = ['file' => basename($file), 'name' => $def['name'], 'checksum' => MedisoftPortable::checksum($file), 'checksum_raw' => sha1_file($file), 'def' => $def];
         }
         ksort($out);
         return $out;
@@ -141,7 +142,7 @@ class MigrationModel
         $rows = [];
         foreach ($this->available() as $v => $mig) {
             $a = $applied[$v] ?? null;
-            $state = $a ? ($a['checksum'] === $mig['checksum'] ? ($a['adopted'] ? 'adopted' : 'applied') : 'applied (file edited!)') : 'pending';
+            $state = $a ? (MedisoftPortable::sameChecksum($a['checksum'], $mig) ? ($a['adopted'] ? 'adopted' : 'applied') : 'applied (file edited!)') : 'pending';
             $rows[] = ['version' => $v, 'name' => $mig['name'], 'file' => $mig['file'], 'state' => $state,
                 'in_db' => (bool) ($mig['def']['verify'])($this->db, $this), 'applied_at' => $a['applied_at'] ?? null];
         }
@@ -175,7 +176,7 @@ class MigrationModel
         $applied = $this->applied(); $log = [];
         foreach ($available as $v => $mig) {
             if (isset($applied[$v])) {
-                if ($applied[$v]['checksum'] !== $mig['checksum']) $log[] = "$v: WARNING file edited after it was applied (checksum differs)";
+                if (!MedisoftPortable::sameChecksum($applied[$v]['checksum'], $mig)) $log[] = "$v: WARNING file edited after it was applied (checksum differs)";
                 continue;
             }
             $t0 = microtime(true);
@@ -193,10 +194,17 @@ class MigrationModel
         return ['ok' => true, 'log' => $log ?: ['nothing pending']];
     }
 
-    private function record(string $v, array $mig, string $by, bool $adopted, int $ms): void
+    private function record(string $v, array $mig, string $by, bool $adopted, ?int $ms): void
     {
         $s = $this->db->prepare("INSERT INTO `" . self::LEDGER . "` (version, name, checksum, applied_at, applied_by, adopted, duration_ms) VALUES (?,?,?,NOW(),?,?,?)");
         $s->execute([$v, $mig['name'], $mig['checksum'], $by, $adopted ? 1 : 0, $ms]);
+    }
+
+    /** Ledger row for a migration applied outside the batch up() — SchemaHealModel runs
+     *  stragglers one by one when the batch stopped on an earlier failure. */
+    public function recordApplied(string $v, array $mig, string $by): void
+    {
+        $this->record($v, $mig, $by, false, null);
     }
 
     /** Structure + data dump of the tables a migration touches, before it runs. */
@@ -204,8 +212,7 @@ class MigrationModel
     {
         $tables = array_filter($tables, fn($t) => $this->tableExists($t));
         if (!$tables) return null;
-        $file = $this->backupDir . '/backup_' . date('Ymd_His') . '_before_' . $tag . '.sql';
-        $fh = fopen($file, 'wb');
+        [$fh, $file] = $this->openBackupFile('backup_' . date('Ymd_His') . '_before_' . $tag . '.sql');
         fwrite($fh, "-- backup before maternity migration $tag, " . $this->databaseName() . ', ' . date('c') . "\n");
         foreach ($tables as $t) {
             $create = $this->db->query("SHOW CREATE TABLE `$t`")->fetch(PDO::FETCH_ASSOC);
@@ -216,6 +223,14 @@ class MigrationModel
             }
         }
         fclose($fh);
-        return basename($file);
+        return $file;
+    }
+
+    /** 23 Nov 2026: opens the backup file in the first folder PHP may write to (MedisoftPortable::backupDirs: db/,
+     *  db/backups/, PHP upload temp, XAMPP temp, then the system temp folder). (db/ refused new files on some machines, which stopped every migration with
+     *  "fwrite(): Argument #1 must be of type resource, bool given".) Returns [handle, full path]. */
+    private function openBackupFile(string $name): array
+    {
+        return MedisoftPortable::openInFirstWritable(MedisoftPortable::backupDirs($this->backupDir), $name);
     }
 }

@@ -54,7 +54,7 @@ export default function ArvDrugHistory() {
       <section className="panel pharmacy-filters">
         <label>Search<input placeholder="Drug, type, batch, client, source" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
         <button type="button" className="secondary-btn" onClick={reload}><RefreshCcw size={16} />Refresh</button>
-        <button type="button" onClick={exportCSV}>Export CSV</button>
+        <button type="button" onClick={exportCSV}>Export Excel</button>
       </section>
 
       <section className="panel">

@@ -42,6 +42,7 @@ const FP_PRICE_COLUMN_MAP = [
     5  => 'te',   /* INDIGENT */
     6  => 'td', 7 => 'td', 8 => 'td', 9 => 'td',
     16 => 'td', 17 => 'td', 18 => 'td', 19 => 'td',
+    20 => 'td',   /* GBV - 23 Nov 2026: same column Consult.php already used for it (its default), so no price changes */
 ];
 
 /** The seeded names behind those ids, so the check can report a renamed or
@@ -50,4 +51,5 @@ const FP_INSURANCE_NAMES = [
     1 => 'MUSA', 2 => 'RSSB', 3 => 'PRIVE', 4 => 'MMI', 5 => 'INDIGENT',
     6 => 'PRIME', 7 => 'UBF', 8 => 'EDEN CARE', 9 => 'UR',
     16 => 'SANLAM', 17 => 'RADIANT', 18 => 'PRISONER', 19 => 'SAVE THE CHILDREN',
+    20 => 'GBV',
 ];

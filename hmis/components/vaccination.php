@@ -1,3 +1,7 @@
+<?php
+// 25 Nov 2026: BCG and Polio-0 given at birth in maternity (newborn_details). Medisoft has no EPI register for the other doses.
+require_once __DIR__ . '/_hmis_counts.php';
+?>
 <!-- Section IX: Vaccination -->
 <table><b>
     <tr>
@@ -12,13 +16,13 @@
     <tr>
       <td>1</td>
       <td>BCG</td>
-      <td></td>
+      <td><?= hmis_v(hmis_section('vaccination')['bcg'] ?? 0) ?></td>
       <td></td>
     </tr>
     <tr>
       <td>2</td>
       <td>Polio-Zero (P0)</td>
-      <td></td>
+      <td><?= hmis_v(hmis_section('vaccination')['p0'] ?? 0) ?></td>
       <td></td>
     </tr>
     <tr>

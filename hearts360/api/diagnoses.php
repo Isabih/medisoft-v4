@@ -69,7 +69,7 @@ function dx_medisoft_diag_id(PDO $pdo, ?int $conditionId): ?int
         'dm' => ['Diabetes - type 2', 'Diabetes'],
         'asthma' => ['Asthma'],
         'hf' => ['Heart failure'],
-        'ckd' => ['chronic kidney'],
+        'ckd' => ['Other chronic kidney', 'chronic kidney'],
         'stroke' => ['Stroke'],
     ];
     if (!empty($byCode[$row['code']])) { $terms = array_merge($byCode[$row['code']], $terms); }
@@ -79,8 +79,11 @@ function dx_medisoft_diag_id(PDO $pdo, ?int $conditionId): ?int
         foreach ($terms as $t) {
             $t = trim((string) $t);
             if ($t === '') { continue; }
-            $hit = run_select('SELECT id FROM ' . MEDISOFT_DB . '.diags WHERE french LIKE :q ORDER BY id LIMIT 1',
-                ['q' => $t . '%']);
+            /* english as well as french: the Medisoft catalogue holds Diabetes - type 2, Heart failure, Stroke... in english, so
+               only Hypertension and Asthma were ever found by french alone and the other conditions never reached the claim file
+               (16 Nov 2026: the e-transfer then asked for a diagnostic that the clinician had already entered) */
+            $hit = run_select('SELECT id FROM ' . MEDISOFT_DB . '.diags WHERE french LIKE :q OR english LIKE :q2 ORDER BY id LIMIT 1',
+                ['q' => $t . '%', 'q2' => $t . '%']);
             if (!empty($hit[0]['id'])) { $found = (int) $hit[0]['id']; break; }
         }
     } catch (\Throwable $e) { $found = null; }
@@ -195,8 +198,7 @@ safe_endpoint(function (): void {
             if ($given && is_numeric($given)) {
                 $eid = (int) $given;
             } elseif ($pid) {
-                $row = run_select("SELECT id FROM ncd_encounters WHERE patient_id = :p AND voided_at IS NULL ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1", ['p' => $pid]);
-                $eid = isset($row[0]['id']) ? (int) $row[0]['id'] : null;
+                $eid = visit_encounter_id(db(), (int) $pid);   // selected visit date
             }
             $note = null;
             if ($eid) {
@@ -215,7 +217,7 @@ safe_endpoint(function (): void {
             $params['encounter_id'] = (int) $encounterId;
         }
         if ($todayOnly) {
-            $sql .= ' AND DATE(diagnosed_at) = CURDATE()';
+            $sql .= ' AND DATE(diagnosed_at) = :vday'; $params['vday'] = clinical_date();
         }
         $sql .= ' ORDER BY diagnosed_at DESC, id DESC';
         $rows = run_select($sql, $params);

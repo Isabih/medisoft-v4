@@ -22,10 +22,12 @@ function ms_nav_items()
 {
     return [
         ['section' => 'Main'],
-        ['href' => 'dashboard.php',                     'icon' => 'dashboard', 'label' => 'Dashboard'],
+        ['href' => 'dashboard_metrics.php',             'icon' => 'activity',  'label' => 'Dashboard Metrics'],
+        ['href' => 'dashboard.php',                     'icon' => 'dashboard', 'label' => 'Usage Dashboard'],
         ['href' => 'weekly.php',                        'icon' => 'calendar',  'label' => 'Weekly IDSR report'],
         ['href' => 'hmis.php',                          'icon' => 'chart',     'label' => 'HMIS reports'],
-        ['href' => '../hmis/hmis_indicator(diags).php', 'icon' => 'list',      'label' => 'HMIS indicators, diagnosis'],
+        ['href' => 'hmis_indicators.php',               'icon' => 'list',      'label' => 'HMIS indicators, diagnosis'],
+        ['href' => 'hmis_malaria.php',                  'icon' => 'activity',  'label' => 'HMIS Malaria'],
         ['section' => 'Clinical services'],
         ['href' => 'hmis_monthly_report.php',           'icon' => 'baby',      'label' => 'ANC & MAT reports'],
         ['href' => 'lab_report.php',                    'icon' => 'flask',     'label' => 'Lab reports'],

@@ -1,0 +1,169 @@
+/* =============================================================================
+   hmis.css - HMIS monthly report (page layer, after manager.css + weekly.css). 25 Nov 2026.
+   The report sections (hmis/components/*.php) print plain bordered tables; this styles them
+   inside the Manager panel without touching the components.
+   ============================================================================= */
+.hmis-month { min-width: 190px; height: 32px; border: 1px solid var(--border); border-radius: var(--r-sm, 6px); padding: 0 8px; background: #fff; font: inherit; }
+.period-bar .btn.is-on { background: var(--primary-bg, #e6f4f2); border-color: var(--primary); color: var(--primary-dark); }
+.hmis-month-val { font-size: 22px; }
+.hmis-jump { display: inline-flex; align-items: center; gap: 8px; }
+.hmis-jump select { height: 30px; border: 1px solid var(--border); border-radius: var(--r-sm, 6px); padding: 0 8px; max-width: 320px; font: inherit; font-size: 12px; background: #fff; }
+
+.hmis-sheet { margin-top: 14px; font-size: 12.5px; }
+.hmis-sheet > h2 { display: none; }   /* the panel header already names the form */
+.hmis-sheet table { width: 100%; border-collapse: collapse; margin: 0 0 18px; background: #fff; scroll-margin-top: 80px; }
+.hmis-sheet th, .hmis-sheet td { border: 1px solid var(--border); padding: 5px 8px; vertical-align: middle; }
+.hmis-sheet th { background: var(--surface-2, #f6f8fb); font-weight: 600; color: var(--text); }
+.hmis-sheet tr.header-row th, .hmis-sheet th.section-title {
+    background: var(--primary-dark, #134e4a); color: #fff; text-align: left; font-size: 12px; letter-spacing: .3px; padding: 8px 10px;
+}
+.hmis-sheet tr.header-row + tr.header-row th { background: var(--primary-bg, #e6f4f2); color: var(--primary-dark, #134e4a); }
+.hmis-sheet td:empty { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0,0,0,.025) 6px 7px); }
+.hmis-sheet tbody tr:hover td { background: var(--surface-2, #f6f8fb); }
+.hmis-sheet td[align="center"], .hmis-sheet td:not([align]):not(:first-child) { font-variant-numeric: tabular-nums; }
+
+@media print {
+    .hmis-sheet { margin-top: 6px; font-size: 10.5px; }
+    .hmis-sheet table { break-inside: auto; margin-bottom: 10px; }
+    .hmis-sheet tr { break-inside: avoid; }
+    .hmis-sheet th, .hmis-sheet td { border: 1px solid #999 !important; padding: 3px 5px !important; }
+    .hmis-sheet tr.header-row th, .hmis-sheet th.section-title { background: #ddd !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .hmis-sheet td:empty { background: none; }
+}
+
+/* HMIS indicators by diagnosis (manager/hmis_indicators.php) */
+.hmis-ind { min-width: 280px; max-width: 420px; }
+.hmis-ind-wrap { flex: 1 1 320px; }
+.hmis-ind-sheet table thead th { background: var(--primary-dark, #134e4a); color: #fff; text-align: left; }
+.hmis-ind-sheet table thead tr + tr th { background: var(--primary-bg, #e6f4f2); color: var(--primary-dark, #134e4a); }
+.hmis-ind-sheet .c-n { width: 40px; color: var(--muted); }
+.hmis-ind-sheet .c-code { width: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+.hmis-ind-sheet .c-num { width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+.hmis-ind-sheet th.c-grp { text-align: center !important; }
+.hmis-ind-sheet td.z { color: var(--muted-2, #b7bfcc); }
+.hmis-ind-sheet .c-tot { font-weight: 700; }
+.hmis-ind-sheet tr.has-cases td:nth-child(3) { font-weight: 600; }
+.hmis-ind-sheet tfoot td { font-weight: 700; background: var(--surface-2, #f6f8fb); border-top: 2px solid var(--primary-dark, #134e4a); }
+.hmis-ind-sheet td:empty { background: none; }
+body.hide-zero .hmis-ind-sheet tbody tr.is-zero { display: none; }
+.hmis-empty { text-align: center; color: var(--muted); padding: 36px 12px; margin: 0; }
+.hmis-note { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; }
+#btnGenerate.is-busy { opacity: .6; cursor: progress; }
+.alert-box.hidden, table.hidden, .hmis-empty.hidden { display: none !important; }
+@media print { body.hide-zero .hmis-ind-sheet tbody tr.is-zero { display: table-row; } .hmis-ind-sheet thead th { background: #ddd !important; color: #000 !important; } }
+
+/* ANC & maternity report (manager/hmis_monthly_report.php) */
+.hz-tabs { display: flex; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.hz-tab { appearance: none; border: 0; background: none; padding: 10px 14px; font: inherit; font-weight: 600; font-size: 13px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+.hz-tab:hover { color: var(--text); }
+.hz-tab.is-on { color: var(--primary-dark, #134e4a); border-bottom-color: var(--primary, #0f766e); }
+.hz-tab-n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--primary-bg, #e6f4f2); color: var(--primary-dark, #134e4a); font-size: 11px; line-height: 18px; text-align: center; }
+.hz-tab-n:empty { display: none; }
+.hz-pane.hidden { display: none; }
+body.hz-searching .hz-pane.hidden { display: block; }          /* a search looks in every section */
+body.hz-searching .hz-pane::before { content: attr(data-title); display: block; font-weight: 700; margin: 4px 0 6px; color: var(--primary-dark, #134e4a); }
+.hz-search { height: 30px; border: 1px solid var(--border); border-radius: var(--r-sm, 6px); padding: 0 10px; font: inherit; font-size: 12.5px; min-width: 220px; margin-right: 12px; }
+.hmis-mat-sheet table thead th { background: var(--primary-dark, #134e4a); color: #fff; text-align: left; }
+.hmis-mat-sheet .c-n { width: 52px; color: var(--muted); text-align: center; }
+.hmis-mat-sheet .c-num, .hmis-mat-sheet td[id], .hmis-mat-sheet td.data-value { width: 130px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.hmis-mat-sheet td.z { color: var(--muted-2, #b7bfcc); font-weight: 400; }
+.hmis-mat-sheet tr.subhead td { background: var(--primary-bg, #e6f4f2); color: var(--primary-dark, #134e4a); font-weight: 700; text-align: left !important; }
+.hmis-mat-sheet tr.has-val td:nth-child(2) { font-weight: 600; }
+.hmis-mat-sheet td:empty { background: none; }
+.na, .muted-placeholder { color: var(--muted-2, #b7bfcc); font-weight: 400; font-size: 12px; }
+.hz-link { appearance: none; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--primary-dark, #0f766e); text-decoration: underline; cursor: pointer; }
+.stat.is-alarm { box-shadow: inset 0 0 0 2px var(--danger, #c62828); }
+.stat.is-alarm .value { color: var(--danger, #c62828); }
+.hz-dialog { position: fixed; inset: 0; margin: auto; height: fit-content; border: 0; border-radius: 12px; padding: 0; width: min(880px, 94vw); max-height: 86vh; box-shadow: 0 20px 60px rgba(15, 23, 42, .3); }
+.hz-dialog::backdrop { background: rgba(15, 23, 42, .45); }
+.hz-dialog-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.hz-dialog-head h3 { margin: 0; font-size: 15px; }
+.hz-dialog-head .sub { font-size: 12px; color: var(--muted); }
+.hz-dialog-head .spacer { flex: 1; }
+.hz-dialog-body { padding: 14px 18px; overflow: auto; max-height: calc(86vh - 70px); }
+.hz-dialog table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.hz-dialog th, .hz-dialog td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+.hz-dialog th { background: var(--surface-2, #f6f8fb); }
+@media print {
+    .hmis-mat-sheet .hz-pane.hidden { display: block; }
+    .hmis-mat-sheet .hz-pane::before { content: attr(data-title); display: block; font-weight: 700; margin: 8px 0 4px; }
+    .hmis-mat-sheet tbody tr { display: table-row !important; }
+    .hmis-mat-sheet thead th { background: #ddd !important; color: #000 !important; }
+    .hz-link { text-decoration: none; color: #000; }
+}
+
+/* Lab reports (manager/lab_report.php) */
+.lab-sheet { overflow-x: auto; }
+.lab-sheet table { min-width: 880px; }
+.lab-sheet table th, .lab-sheet table td { padding: 6px 8px !important; letter-spacing: 0 !important; }
+.lab-sheet table th { text-transform: none !important; font-size: 11.5px !important; }
+.lab-sheet .dob { display: block; white-space: nowrap; font-family: inherit !important; color: var(--muted); font-size: 11px; }
+.lab-sheet table th { white-space: nowrap; font-size: 11px; }
+.lab-sheet table tbody td { font-size: 12.5px; }
+.lab-sheet table tbody td:nth-child(2) { font-weight: 600; min-width: 150px; }
+.lab-sheet table .c-code { width: 70px; }
+.lab-sheet tr.day-row td { background: var(--primary-bg, #e6f4f2); color: var(--primary-dark, #134e4a); font-weight: 700; }
+.res { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.res-pos { background: #fdecec; color: var(--danger, #c62828); }
+.res-neg { background: #e7f6ec; color: #1e7d38; }
+.res-val { background: var(--surface-2, #f1f4f8); color: var(--text); white-space: normal; }
+.hmis-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-right: 12px; }
+.hmis-chip { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--surface-2, #f1f4f8); color: var(--muted); }
+.hmis-chip b { color: var(--text); margin-left: 2px; }
+@media print { .res { padding: 0; background: none !important; } .res-pos { color: #000; font-weight: 700; } }
+
+/* Lab reports, original layout (manager/lab_report.php) */
+.lab-title { justify-content: center; }
+.lab-title h2 { text-align: center; font-size: 18px; font-weight: 600; }
+.lab-orig thead th { white-space: nowrap; }
+.lab-orig tr.day-row td { text-align: center; font-style: italic; font-weight: 700; font-size: 14px; background: var(--primary-bg, #e6f4f2); color: var(--primary-dark, #134e4a); }
+.lab-orig td.c-time { text-align: right; white-space: nowrap; }
+.lab-orig td.c-res { text-align: center; }
+.lab-orig tbody td:nth-child(4) { white-space: nowrap; }
+.lab-orig tbody td:nth-child(2) { font-weight: 600; }
+.lr-neg { color: #00a000; font-weight: 600; }
+.lr-pos { color: #e00000; font-weight: 600; }
+.lr-val { color: #0033ff; }
+@media print { .lab-orig td.c-time { font-size: 9.5px; } }
+
+/* NCDs records (manager/ncds_record.php) */
+.ncd-forms { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.ncd-forms .period-bar { margin: 0; }
+.bar-title { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.ncd-sheet table { min-width: 1500px; }
+.ncd-sheet tbody td:nth-child(n+14) { white-space: nowrap; }
+.ncd-sheet th.c-period { text-align: center !important; background: var(--primary-bg, #e6f4f2) !important; color: var(--primary-dark, #134e4a) !important; }
+.ncd-sheet tbody tr:nth-child(even) td { background: #f7fbf8; }
+.ncd-sheet td.hmis-empty { text-align: center; }
+.ncd-sheet thead tr:last-child th { background: var(--primary-dark, #134e4a) !important; color: #fff !important; white-space: nowrap; }
+.ncd-sheet tbody td:nth-child(2) { font-weight: 400; min-width: 0; }
+.ncd-sheet tbody td:nth-child(3) { font-weight: 600; min-width: 150px; }
+.ncd-sheet tbody td:nth-child(5), .ncd-sheet tbody td:nth-child(6), .ncd-sheet tbody td:nth-child(12) { white-space: nowrap; }
+.res-miss { background: #fff4e5; color: #a15c00; white-space: nowrap; font-size: 11px; }
+@media print { .res-miss { background: none !important; color: #000; } .ncd-sheet table { min-width: 0; font-size: 9.5px; } }
+
+/* PCIME records (manager/pcime_record.php) - shares the NCDs records table style */
+.pcime-sheet table { min-width: 1700px; }
+.pcime-sheet tbody td { vertical-align: top; }
+.pcime-sheet td.c-list { min-width: 150px; font-size: 12px; }
+.pcime-sheet td.c-list > div { padding: 1px 0; }
+.pcime-sheet .exam { border-bottom: 1px solid var(--border); padding: 2px 0; }
+.pcime-sheet .exam:last-child { border-bottom: 0; }
+.pcime-sheet .qty { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.pcime-sheet tbody td:nth-child(7), .pcime-sheet tbody td:nth-child(8), .pcime-sheet tbody td:nth-child(11) { white-space: nowrap; }
+.pcime-sheet th.c-period { text-align: center !important; }
+
+/* Client's records (manager/client_record.php) - shares the PCIME records table style */
+.client-sheet table { min-width: 2100px; }
+.client-sheet tbody td:nth-child(8), .client-sheet tbody td:nth-child(11) { white-space: nowrap; }
+.client-sheet tbody td:nth-child(12) { white-space: nowrap; }
+.client-sheet td.c-outcome { text-align: center; font-weight: 700; }
+.client-sheet tfoot th { background: var(--surface-alt, #eef2f6) !important; color: var(--text, #1f2937) !important; font-size: 12px; text-align: left; white-space: nowrap; vertical-align: top; }
+.client-sheet .rec-link { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #16a34a; color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; }
+.client-sheet .rec-link:hover { background: #15803d; }
+@media print { .client-sheet .no-xls { display: none; } .client-sheet table { min-width: 0; font-size: 9px; } }
+
+/* 25 Nov 2026: the shell's generic .section-title (components.css: display:flex + a rule line after it)
+   turned the form's section title cells into narrow two-line boxes - keep them real table cells, one line */
+.hmis-sheet th.section-title { display: table-cell; margin: 0; letter-spacing: .3px; text-transform: none; white-space: nowrap; }
+.hmis-sheet th.section-title::after { content: none; display: none; }

@@ -45,6 +45,11 @@
 
   /* ---------------------------------------------------- entry point --- */
   async function renderDashboardCharts(force) {
+    /* The HTN / Diabetes / Overdue sub-views this file painted were replaced by the
+       facility dashboard (facility-dashboard.js, disease tabs). When their markup is gone
+       there is nothing to paint, so skip the two heavy requests (dashboard.php scans the
+       whole register) - the modal/keyboard glue below is all this file still provides. */
+    if (!document.getElementById('kpi-htn-enrolled')) return;
     if (loading) return;
     if (loaded && !force) return;
     loading = true;

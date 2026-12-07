@@ -80,14 +80,14 @@
         var textEl = document.getElementById('eyeOtherText');
         var text = textEl ? textEl.value.trim() : '';
         if (otherOn && !text) bad = true;
-        return { rows: rows, text: otherOn ? text : '', bad: bad };
+        return { rows: rows, text: otherOn ? text : '', bad: bad, needsText: otherOn && !text };
     }
     function saveComplaints() {
         if (S.quiet || !S.canWrite) return;
         var c = collectComplaints();
         var st = document.getElementById('eyeComplaintState');
         if (c.bad) {
-            setState(st, 'error', 'NOT saved. Choose the eye for each ticked symptom. Other symptoms needs text.');
+            setState(st, 'hint', 'Not saved yet - choose the eye (Right / Left / Both) for each ticked symptom' + (c.needsText ? ', and describe the other symptoms' : '') + '. It saves as soon as that is done.');
             return;
         }
         setState(st, 'saving', 'Saving…');

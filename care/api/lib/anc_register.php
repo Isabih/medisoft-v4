@@ -102,16 +102,22 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
 
     if ($queueSvc !== null) {
         $stage = "today's queue (clientts)";
-        $q = $dbh->prepare("SELECT client_id, MAX(token_end) AS token_end, MIN(`time`) AS arrived
+        $q = $dbh->prepare("SELECT client_id, MIN(token) AS token, MAX(token_end) AS token_end, MIN(`time`) AS arrived
                             FROM clientts
                             WHERE service_id = ? AND DATE(`date`) = ? AND (deleted IS NULL OR deleted = 0)
-                            GROUP BY client_id");
+                            GROUP BY client_id
+                            ORDER BY MIN(token) IS NULL, MIN(token) ASC, MIN(`time`) ASC, client_id ASC");
         $q->execute([(int) $queueSvc, $today]);
+        $queuePosition = 0;
         foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $pid = (int) $r['client_id'];
             if ($pid <= 0) continue;
             if (!isset($women[$pid])) $women[$pid] = ['det' => null, 'queue' => null];
-            $women[$pid]['queue'] = ['closed' => ($r['token_end'] !== null && $r['token_end'] !== HZ_NEVER && rd_datetime($r['token_end']) !== null), 'arrived' => $r['arrived']];
+            $women[$pid]['queue'] = [
+                'closed' => ($r['token_end'] !== null && $r['token_end'] !== HZ_NEVER && rd_datetime($r['token_end']) !== null),
+                'arrived' => $r['arrived'],
+                'position' => ++$queuePosition,
+            ];
         }
     }
     foreach ($extraIds as $pid) {   /* women known only from another register (e.g. the maternity ward) */
@@ -190,6 +196,24 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
         }
         if (strpos($txt, 'rpr') !== false || strpos($txt, 'syph') !== false || strpos($txt, 'vdrl') !== false) $rapid[$cid]['syph'] = true;
     }
+
+    /* Preventive measures / health-education treatment rows. consultation_id is
+       unreliable in legacy copies of this table (many women share the id of the
+       last consultation), so the register aggregates by patient + row date instead. */
+    $prevRows = [];   // pid => rows oldest first
+    foreach (ad_optional($dbh, "SELECT patient_id, iron_folic, mebendazole, uti_treatment, mms, calcium, mosquito_net, created_at
+                                FROM anc_prevention_education ORDER BY anc_prevention_education_id ASC") as $r) {
+        $pid = (int) ($r['patient_id'] ?? 0);
+        if ($pid > 0) $prevRows[$pid][] = $r;
+    }
+    $prevMeasureMap = [
+        'iron_folic' => 'ironFolic',
+        'mebendazole' => 'mebendazole',
+        'uti_treatment' => 'utiTreatment',
+        'mms' => 'mms',
+        'calcium' => 'calcium',
+        'mosquito_net' => 'mosquitoNet',
+    ];
 
     /* ---- 3. host tables: identity, insurance, location, UPID, provider cadre */
     $stage = 'patients';
@@ -279,6 +303,19 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
         if (!$reg && !empty($consults[$pid])) $reg = rd_date($consults[$pid][0]['visit_date']);
         if (!$reg && $fb) $reg = $fb['reg'] ?? null;
 
+        $prevention = [];
+        foreach ($prevMeasureMap as $jsKey) { $prevention[$jsKey] = ['done' => false, 'date' => null, 'count' => 0]; }
+        foreach ($prevRows[$pid] ?? [] as $pr) {
+            $pd = rd_date($pr['created_at'] ?? null);
+            if ($reg && $pd && $pd < $reg) continue;   /* earlier pregnancy */
+            foreach ($prevMeasureMap as $dbKey => $jsKey) {
+                if (!rd_yes($pr[$dbKey] ?? null)) continue;
+                $prevention[$jsKey]['done'] = true;
+                $prevention[$jsKey]['count']++;
+                if (!$pd || !$prevention[$jsKey]['date'] || $pd > $prevention[$jsKey]['date']) $prevention[$jsKey]['date'] = $pd;
+            }
+        }
+
         $lmp = $det ? rd_date($det['lmp_date']) : ($fb['lmp'] ?? null);
         $edd = $det ? rd_date($det['edd_date']) : ($fb['edd'] ?? null);
         if (!$lmp && !$edd && $det && (int) $det['pregnancy_weeks'] > 0 && (int) $det['pregnancy_weeks'] < 45 && $reg) {
@@ -333,7 +370,7 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
                 'nextVisit' => $f ? rd_date($f['rendezvous']) : null,
                 'partnerPresent' => ($seq === 1 && $det) ? ((int) $det['accompanied_by_partner'] === 1) : false,
             ];
-            $lastContactDate = $d;
+            if ($d <= $today) $lastContactDate = $d;
 
             /* what has been screened / done during this pregnancy */
             if ($l && rd_filled($l['hiv_mother'])) $screen['hiv'] = true;
@@ -384,10 +421,11 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
         /* outcome: delivered / discharged → off the active register */
         $deliveryDate = null;
         foreach ($deliv[$pid] ?? [] as $dd) if ($dd && (!$reg || $dd >= $reg)) $deliveryDate = $dd;
+        $deliveredAsOf = $deliveryDate && $deliveryDate <= $today;
         $closed = false;
         foreach ($disch[$pid] ?? [] as $r) {
             $dd = rd_date($r['discharge_date']);
-            if (in_array((string) $r['status'], ANC_CLOSED_STATUS, true) && (!$reg || !$dd || $dd >= $reg)) $closed = true;
+            if (in_array((string) $r['status'], ANC_CLOSED_STATUS, true) && (!$reg || !$dd || $dd >= $reg) && (!$dd || $dd <= $today)) $closed = true;
         }
         if ($effEdd) {
             $active = rd_days_between($effEdd, $today) <= ANC_ACTIVE_GRACE;
@@ -395,15 +433,17 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
             $ref = $lastContactDate ?: $reg;
             $active = $ref ? rd_days_between($ref, $today) <= ANC_UNDATED_ACTIVE : true;
         }
-        if ($deliveryDate || $closed) $active = false;
-        if ($q && !$deliveryDate && !$closed) $active = true;   // she is here today: she belongs on today's worklist
+        if (($reg && $reg > $today) || $deliveredAsOf || $closed) $active = false;
+        if ($q) $active = true;   // today's CPN queue is authoritative: an old discharge must not hide a current visit
         if ($active) $nActive++;
 
         /* identity */
         $p = $pat[$pid] ?? null;
-        $name = $p ? trim(trim((string) $p['given_name']) . ' ' . trim((string) $p['family_name'])) : '';
-        if ($name === '' && $p) $name = trim((string) $p['beneficiary']);
+        $registeredName = $p ? trim(trim((string) $p['given_name']) . ' ' . trim((string) $p['family_name'])) : '';
+        $name = $p ? trim((string) $p['beneficiary']) : '';
+        if ($name === '') $name = $registeredName;
         if ($name === '') $name = 'Patient #' . $pid;
+        if ($registeredName === $name) $registeredName = '';
         $phone = $p ? trim((string) $p['tel']) : '';
         if ($phone === '' && $det) $phone = trim((string) $det['phone_number']);
         $partnerName = $det ? trim((string) $det['partner_name']) : '';
@@ -417,8 +457,10 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
 
         $out[] = [
             'id' => (string) $pid,
+            'queuePosition' => $q ? (int) $q['position'] : null,
             'upid' => $upid[$pid] ?? ($det && trim((string) $det['upid']) !== '' ? trim((string) $det['upid']) : null),
             'name' => $name,
+            'registeredName' => $registeredName !== '' ? $registeredName : null,
             'dob' => $p ? rd_dob($p['age']) : null,
             'phone' => $phone !== '' ? $phone : null,
             'nid' => ($p && trim((string) $p['nida']) !== '') ? trim((string) $p['nida']) : null,
@@ -437,12 +479,13 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
                 'gravida' => $det ? ($det['gravida'] !== null ? (int) $det['gravida'] : null) : ($fb['gravida'] ?? null),
                 'para' => $det ? ($det['parity_with_alive_births'] !== null ? (int) $det['parity_with_alive_births'] : null) : ($fb['para'] ?? null),
                 'screen' => array_keys($screen),
-                'delivery' => $deliveryDate ? ['date' => $deliveryDate, 'infant' => new stdClass()] : null,
+                'delivery' => $deliveredAsOf ? ['date' => $deliveryDate, 'infant' => new stdClass()] : null,
                 'syphilisTest' => $syph, 'hbv' => $hbv,
                 'hivTest' => $hivT, 'hbvPositive' => !!($hbv && $hbv['positive']),
                 'previousScar' => !empty($scar[$pid]) || !empty($fb['scar']),
                 'ttDoses' => $tt[$pid] ?? [], 'ttComplete' => $ttFull[$pid] ?? null,
                 'ultrasound' => $ultra,
+                'prevention' => $prevention,
             ],
             'visits' => $visits,
         ];

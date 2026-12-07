@@ -1,5 +1,7 @@
 <?php
-require_once __DIR__ . '/../../link.php';
+// DB access is via hiv_pdo() (includes/db_link.php). Do NOT require the module's
+// root link.php here - it opens eager PDO+mysqli connections at include time and
+// turns a transient DB blip into a fatal on every auth request.
 
 class AuthController
 {
@@ -39,6 +41,14 @@ class AuthController
         if (md5($password) !== $user['password']) {
             HivDatabase::fail('Invalid credentials.', 401);
         }
+        try {   // 19 Nov 2026: a deactivated account cannot sign in
+            $act = $db->prepare('SELECT is_active FROM users WHERE id = ?');
+            $act->execute([$user['id']]);
+            $isActive = $act->fetchColumn();
+            if ($isActive !== false && (string) $isActive === '0') {
+                HivDatabase::fail('This account has been deactivated.', 403);
+            }
+        } catch (PDOException $e) { /* column not created yet: nobody is deactivated */ }
 
         if (session_status() === PHP_SESSION_NONE) {
             session_start();

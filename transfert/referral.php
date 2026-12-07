@@ -120,6 +120,12 @@ if ($loggedInUserId > 0) {
                 <div id="referralAlert" class="alert d-none">
                 </div>
 
+                <?php if (!empty($referralEditId)): ?>
+                    <div class="alert alert-info py-2">
+                        Editing transfer #<?= (int) $referralEditId ?>.
+                    </div>
+                <?php endif; ?>
+
                 <div id="referralRequirementsNote" class="alert alert-warning mb-3<?= $referralReady ? ' d-none' : '' ?>">
                     <?php if (!$referralHasPlainte): ?>
                         Please select the patient's complaint before continuing with the referral.
@@ -208,6 +214,7 @@ if ($loggedInUserId > 0) {
                             </select>
                             <input type="hidden" name="client_id" value="<?= $client_id ?>">
                             <input type="hidden" name="service" value="<?= $service ?>">
+                            <input type="hidden" name="referral_id" id="referral_id" value="<?= (int) ($referralEditId ?? 0) ?>">
                             <input type="hidden" name="visit_date" id="referral_visit_date" value="<?= htmlspecialchars($referralVisitDate, ENT_QUOTES, 'UTF-8') ?>">
                         </div>
 
@@ -581,6 +588,17 @@ if ($loggedInUserId > 0) {
                             </div>
                         </div>
                     </div>
+
+                    <?php if (!empty($referralEditId)): ?>
+                        <input type="hidden" name="resync_to_hie_present" value="1">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="resync_to_hie"
+                                id="resync_to_hie" value="1" checked>
+                            <label class="form-check-label" for="resync_to_hie">
+                                Save and resync transfer to HIE (same transfer ID updates on HIE)
+                            </label>
+                        </div>
+                    <?php endif; ?>
 
                 </form>
 

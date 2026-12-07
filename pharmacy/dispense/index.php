@@ -23,7 +23,7 @@ $role = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
 $canDispense = in_array($role, ['pharmacist', 'nurse', 'accountant', 'titulaire', 'admin', 'Verification', 'manager'], true);
 $canOverride = in_array($role, ['admin', 'titulaire'], true);
 $canManage   = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
-$v = '20260928-autosync1';   // cache-buster, bump after every change
+$v = '20261111-dash9O';   // cache-buster, bump after every change
 /* Open one visit straight away. `client` is our own name for it; `code` and a POST body are what the old
    screens send (lib/section/inservice.php posts to pointage.php?code=..&date=.., and so does medecines1x.php),
    so the same links keep working now that they point here. */
@@ -48,6 +48,7 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
 <link rel="stylesheet" href="../assets/css/pages.css?v=<?= $v ?>">
 <link rel="stylesheet" href="../assets/css/print.css?v=<?= $v ?>" media="print">
 <link rel="stylesheet" href="module.css?v=<?= $v ?>">
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 <body>
 
@@ -75,6 +76,7 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
 <div class="shell">
   <aside class="sidebar">
     <div class="nav-section">Dispensing</div>
+    <div class="nav-item" data-page="Dashboard"><span class="nav-icon" data-icon="dashboard"></span><span class="nav-label">Dashboard</span></div>
     <div class="nav-item active" data-page="Queue"><span class="nav-icon" data-icon="list"></span><span class="nav-label">Queue</span><span class="nav-count hot hidden" id="navWaiting">0</span></div>
     <div class="nav-item" data-page="Dispense"><span class="nav-icon" data-icon="pill"></span><span class="nav-label">Dispense</span></div>
     <div class="nav-item" data-page="History"><span class="nav-icon" data-icon="clock"></span><span class="nav-label">History</span></div>
@@ -85,6 +87,23 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
 
   <main class="content">
 
+    <!-- ---------- Dashboard ---------- -->
+    <section class="page hidden" id="page-Dashboard">
+      <div class="page-header">
+        <div class="page-title"><h1>Dispensing dashboard</h1><p><span id="dbDateLabel">Today</span>. The day at a glance. <span class="muted" id="dbStamp">loading</span></p></div>
+        <div class="page-actions">
+          <div class="date-wrap" id="dbDateWrap"><span class="date-label">Day</span><input type="date" id="dbDate"><button type="button" id="dbToday" disabled>Today</button></div>
+          <button class="btn" data-action="refresh-dashboard"><span class="h-icon" data-icon="refresh"></span> Refresh</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="dbKpis"></div>
+      <div class="grid-2 r-charts">
+        <div class="panel"><div class="panel-header"><h2>Last 14 days</h2><span class="sub">patients diagnosed and patients with medicine</span></div><div class="panel-body" id="dbTrend"></div></div>
+        <div class="panel"><div class="panel-header"><h2>Where patients come from</h2><span class="sub">diagnosed that day, by service</span></div><div class="panel-body" id="dbSvc"></div></div>
+      </div>
+      <div class="panel" style="margin-bottom:8px"><div class="panel-header"><h2>Nurses and diagnosed patients</h2><span class="sub" id="dbStaffSub"></span></div>
+        <div class="table-wrap"><table class="tbl" id="dbStaff"><thead><tr><th>Nurse</th><th>Post</th><th class="num">Patients diagnosed</th><th class="num">Patients with medicine</th><th class="num">Medicines ordered</th><th class="num">Units</th></tr></thead><tbody></tbody></table></div></div>
+    </section>
     <!-- ---------- Queue ---------- -->
     <section class="page" id="page-Queue">
       <div class="page-header">
@@ -101,7 +120,8 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
         <div class="panel">
           <div class="panel-header"><h2>Patients</h2>
             <div class="status-tabs ml-auto" data-tabs="qFilter" id="qTabs">
-              <div class="status-tab warning active" data-value="waiting">Waiting <span class="pill-count" id="pc-waiting">0</span></div>
+              <div class="status-tab active" data-value="diagnosed">Diagnosed <span class="pill-count" id="pc-diagnosed">0</span></div>
+              <div class="status-tab warning" data-value="waiting">Waiting <span class="pill-count" id="pc-waiting">0</span></div>
               <div class="status-tab danger" data-value="unpaid">Not paid <span class="pill-count" id="pc-unpaid">0</span></div>
               <div class="status-tab success" data-value="dispensed">Dispensed <span class="pill-count" id="pc-dispensed">0</span></div>
               <div class="status-tab" data-value="all">All <span class="pill-count" id="pc-all">0</span></div>
@@ -131,7 +151,7 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
           <div class="insight">
             <h3><span class="h-icon" data-icon="search"></span> Not in the list?</h3>
             <div class="field typeahead"><input id="pSearch" placeholder="Name, patient code or insurance code" autocomplete="off"></div>
-            <div class="hint" style="margin-top:6px">Use this for a prescription from another day. You can look up any patient here.</div>
+            <div class="hint" style="margin-top:6px">Finds any patient who has a token on the day chosen above, even one without a diagnosis.</div>
             <div id="pResult"></div>
           </div>
         </aside>
@@ -293,9 +313,35 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
       </div>
 
       <div class="r-tab hidden" id="rt-losses">
+        <div class="status-tabs ls-tabs" id="lsTabs">
+          <div class="status-tab active" data-value="record"><span class="h-icon" data-icon="plus"></span>Record losses</div>
+          <div class="status-tab" data-value="history"><span class="h-icon" data-icon="clock"></span>Losses historic</div>
+        </div>
+
+        <div class="panel r-panel ls-pane" id="ls-record">
+          <div class="panel-header"><h2>Record a loss</h2><span class="sub">Medicine lost at the counter (expired, damaged, missing...). The quantity is taken off the counter stock.</span></div>
+          <div class="ls-form">
+            <div class="field ls-wide ls-reason"><label for="lsReason">Reason <span class="req">*</span></label><select id="lsReason"><option value="">Select a reason</option></select></div>
+            <div class="field ls-med"><label for="lsProduct">Medicine <span class="req">*</span></label>
+              <div class="typeahead"><input id="lsProduct" placeholder="Type a medicine name, then pick it from the list" autocomplete="off"><input type="hidden" id="lsProductId"></div>
+              <div class="hint" id="lsProductHint">Search a medicine to see how much is at the counter.</div>
+            </div>
+            <div class="field"><label for="lsQty">Quantity lost <span class="req">*</span></label><input type="number" id="lsQty" min="1" inputmode="numeric" placeholder="Qty"></div>
+            <div class="field"><label for="lsDate">Date of the loss <span class="req">*</span></label><input type="date" id="lsDate"></div>
+            <div class="field ls-comment hidden" id="lsCommentWrap"><label for="lsComment">Comment <span class="req">*</span></label><textarea id="lsComment" rows="1" maxlength="250" placeholder="What happened?"></textarea></div>
+          </div>
+          <div class="ls-summary" id="lsSummary"></div>
+          <div class="ls-actions">
+            <button class="btn" id="lsClear" type="button">Clear</button>
+            <button class="btn btn-primary" id="lsSave" type="button" data-need-dispense><span class="h-icon" data-icon="check"></span> Record loss</button>
+          </div>
+        </div>
+
+        <div class="ls-pane hidden" id="ls-history">
         <div class="panel r-panel">
           <div class="toolbar"><div class="search"><span class="h-icon" data-icon="search"></span><input id="rLossSearch" placeholder="Search a medicine or comment"><button class="clear" aria-label="Clear">×</button></div><span class="result-count ml-auto" id="rLossCount"></span></div>
-          <div class="table-wrap r-scroll"><table class="tbl" id="rLossTable"><thead><tr><th>#</th><th data-sort="description" class="sortable">Medicine <span class="h-icon" data-icon="sort"></span></th><th data-sort="date" class="sortable">Date <span class="h-icon" data-icon="sort"></span></th><th>Comment</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num sortable" data-sort="value">Value (RWF) <span class="h-icon" data-icon="sort"></span></th></tr></thead><tbody></tbody><tfoot id="rLossFoot"></tfoot></table></div>
+          <div class="table-wrap r-scroll"><table class="tbl" id="rLossTable"><thead><tr><th>#</th><th data-sort="description" class="sortable">Medicine <span class="h-icon" data-icon="sort"></span></th><th data-sort="date" class="sortable">Date <span class="h-icon" data-icon="sort"></span></th><th>Comment</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num sortable" data-sort="value">Value (RWF) <span class="h-icon" data-icon="sort"></span></th><th>Recorded by</th></tr></thead><tbody></tbody><tfoot id="rLossFoot"></tfoot></table></div>
+        </div>
         </div>
       </div>
     </section>

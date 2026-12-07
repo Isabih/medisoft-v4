@@ -220,6 +220,23 @@ class NurseFormModel
   }
 
   // Get billing details for the client on the given date
+  /**
+   * posologies.duration as printed on the form (24 Nov 2026). The column is text: usually a number of days ("5"),
+   * sometimes typed with a unit ("5j", "7 days", "2 weeks"). '0', empty or NULL = no duration recorded -> null.
+   */
+  public static function formatDuration($raw): ?string
+  {
+    $d = trim((string) ($raw ?? ''));
+    if ($d === '' || $d === '0' || $d === '0.0') return null;
+    if (is_numeric($d)) {
+      $n = (float) $d;
+      if ($n <= 0) return null;
+      $n = ($n == floor($n)) ? (int) $n : $n;
+      return $n . ($n == 1 ? ' day' : ' days');
+    }
+    return $d;   // already has a unit: print as typed
+  }
+
   public function getBillingDetails($client_id, $date, $service)
   {
     $data = [
@@ -246,7 +263,7 @@ class NurseFormModel
                 WHEN lr.pos_neg_result = 4 THEN 'Not Done'
                 WHEN lr.pos_neg_result = 2 THEN lr.comment
                 ELSE lr.pos_neg_result
-            END AS lab_result, posologie,h.entry_date,h.exit_date
+            END AS lab_result, po.posologie, po.duration AS posologie_duration, h.entry_date, h.exit_date
 
         FROM orders o
 
@@ -270,6 +287,7 @@ class NurseFormModel
         
         LEFT JOIN posologies po 
             ON o.order_id = po.order_id 
+            AND po.deleted = 0          -- 24 Nov 2026: a replaced/removed posology must not show (or repeat the line)
 
         LEFT JOIN hospitals h 
             ON o.order_id = h.order_id
@@ -304,6 +322,8 @@ class NurseFormModel
         "insured" => $row['insured'],
         "lab_result" => $row['lab_result'],
         "posologie" => $row['posologie'],
+        /* 24 Nov 2026: treatment duration from posologies.duration (number of days; '0' or empty = not recorded) */
+        "duration" => self::formatDuration($row['posologie_duration'] ?? null),
         "entry_date" => $row['entry_date'],
         "exit_date" => $row['exit_date']
       ];

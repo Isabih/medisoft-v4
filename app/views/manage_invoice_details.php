@@ -1,3 +1,13 @@
+<?php
+/* 12 Nov 2026: reception cannot delete what the consultation ordered (consultation, exams, medicines, acts,
+   hospitalisation, ambulance): the X buttons are hidden for that role. Consumables (e.g. the FICHE) keep their X.
+   The same rule is enforced on the server by app/api/reception_guard.php, so a hidden button cannot be bypassed. */
+if (session_status() === PHP_SESSION_NONE) { @session_start(); }
+if (strtolower(trim((string) ($_SESSION['post'] ?? ''))) === 'reception'): ?>
+<style>
+	.delete-consult, .delete-exam, .delete-drug, .delete-act, .delete-hosp, .delete-amb { display: none !important; }
+</style>
+<?php endif; ?>
 <table class="table table-bordered table-sm text-center align-middle" style="font-size: 13px;">
 	<thead>
 		<tr bgcolor="#D2E9FF">

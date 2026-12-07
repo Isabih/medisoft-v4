@@ -107,8 +107,8 @@
     return {
       head: [[
         'No', 'Medical condition', 'ICD-11',
-        'New 0-39 M', 'New 0-39 F', 'New ≥40 M', 'New ≥40 F',
-        'Old 0-39 M', 'Old 0-39 F', 'Old ≥40 M', 'Old ≥40 F'
+        'New 0-29 M', 'New 0-29 F', 'New ≥30 M', 'New ≥30 F',
+        'Old 0-29 M', 'Old 0-29 F', 'Old ≥30 M', 'Old ≥30 F'
       ]],
       body
     };
@@ -154,16 +154,58 @@
   });
 })();
 
+/* Loading state of the report. Changing the month or a date refetches the whole report, which takes a moment;
+   until now nothing on the page said so, and the old figures stayed on screen looking current. */
+let reportLoadSeq = 0;   // only the newest request may paint: an earlier, slower answer must not overwrite it
+function setReportLoading(on, outcome) {
+    const page = document.getElementById('page-reports');
+    const status = document.getElementById('report-status');
+    const text = document.getElementById('report-status-text');
+    const spin = document.getElementById('report-status-spin');
+    if (page) page.classList.toggle('report-loading', !!on);
+    if (page) page.setAttribute('aria-busy', on ? 'true' : 'false');
+    /* the PDF / Submit buttons act on the figures on screen: hold them until those are the new ones */
+    document.querySelectorAll('#page-reports [data-action="export-report-pdf"], #page-reports [data-action="submit-hmis"]').forEach(function (b) { b.disabled = !!on; });
+    if (!status || !text) return;
+    status.classList.toggle('is-loading', !!on);
+    status.classList.toggle('is-error', outcome === 'error');
+    if (spin) spin.hidden = !on;
+    if (on) text.textContent = 'Loading report...';
+    else if (outcome === 'error') text.textContent = 'Could not load the report. Check the connection and change the date again to retry.';
+    else {
+        const d = new Date();
+        text.textContent = 'Auto-populated from clinical data - Last refreshed ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+}
+
+function setReportPeriodText(from, to) {
+    const textEl = document.getElementById('report-period-text');
+    if (!textEl || !from || !to) return;
+    const a = new Date(from + 'T00:00:00'), b = new Date(to + 'T00:00:00');
+    if (isNaN(a) || isNaN(b)) return;
+    const wholeMonth = a.getDate() === 1 && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()
+        && new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate() === b.getDate();
+    const day = { day: 'numeric', month: 'short', year: 'numeric' };
+    textEl.textContent = wholeMonth ? a.toLocaleString('en-US', { month: 'long', year: 'numeric' })
+        : a.toLocaleDateString('en-GB', day) + ' - ' + b.toLocaleDateString('en-GB', day);
+}
+
 window.loadHmisReport = async function(yyyymm) {
+    const seq = ++reportLoadSeq;
+    let outcome = 'ok';
     const tbody = document.getElementById('hmis-table-body');
     const tbodyB = document.getElementById('hmis-table-b-body');
     const tbodyC = document.getElementById('hmis-table-c-body');
     if (!tbody) return;
+    setReportLoading(true);
     
     try {
         const fromInput = document.getElementById('report-from');
         const toInput = document.getElementById('report-to');
         const res = await window.fetchHmisReport(yyyymm, fromInput ? fromInput.value : '', toInput ? toInput.value : '');
+        if (seq !== reportLoadSeq) return;                 // the month or dates changed again: that request owns the page
+        if (res && res.from && res.to) setReportPeriodText(res.from, res.to);
+        if (!res || !res.table_vi) outcome = 'error';       // unreachable backend: say so instead of leaving old figures looking current
         if (res && res.table_vi) {
             tbody.innerHTML = '';
             let tNewM=0, tNewF=0, tNew40M=0, tNew40F=0;
@@ -194,13 +236,20 @@ window.loadHmisReport = async function(yyyymm) {
             
             if (res.kpis) {
                 const kpiVals = document.querySelectorAll('#page-reports .kpi-value');
-                if (kpiVals.length >= 5) {
-                    kpiVals[0].textContent = res.kpis.total;
-                    kpiVals[1].textContent = res.kpis.new;
-                    kpiVals[2].textContent = res.kpis.old;
-                    kpiVals[3].textContent = res.kpis.male;
-                    kpiVals[4].textContent = res.kpis.female;
-                }
+                const kpiMap = [
+                    res.kpis.total,
+                    res.kpis.new,
+                    res.kpis.old,
+                    res.kpis.male,
+                    res.kpis.female,
+                    res.kpis.age_0_39  !== undefined ? res.kpis.age_0_39   : (res.kpis['0_39']   || ''),
+                    res.kpis.age_40_plus !== undefined ? res.kpis.age_40_plus : (res.kpis['40_plus'] || '')
+                ];
+                kpiMap.forEach(function (val, i) {
+                    if (kpiVals[i] !== undefined && val !== undefined && val !== '') {
+                        kpiVals[i].textContent = val;
+                    }
+                });
             }
             
             if (res.table_b && tbodyB) {
@@ -246,6 +295,8 @@ window.loadHmisReport = async function(yyyymm) {
         }
     } catch (err) {
         console.error("Error fetching HMIS report:", err);
+        if (seq !== reportLoadSeq) return;
+        outcome = 'error';
         const targets = ['hmis-table-body', 'hmis-table-b-body', 'hmis-table-c-body'];
         targets.forEach(function (id) {
             const target = document.getElementById(id);
@@ -253,6 +304,8 @@ window.loadHmisReport = async function(yyyymm) {
                 target.innerHTML = '<tr><td colspan="11" style="padding:16px;text-align:center;color:#b45309;">Unable to load live report data. Please refresh and try again.</td></tr>';
             }
         });
+    } finally {
+        if (seq === reportLoadSeq) setReportLoading(false, outcome);
     }
 };
 
@@ -323,6 +376,7 @@ function downloadReportDetails(payload, type) {
         periodInput.value = curMonth;
         
         periodInput.addEventListener('change', function() {
+            ['report-from', 'report-to'].forEach(function (id) { const i = document.getElementById(id); if (i) i.value = ''; });
             window.loadHmisReport(this.value);
             const textEl = document.getElementById('report-period-text');
             if (textEl) {

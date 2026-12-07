@@ -406,7 +406,7 @@ function cbhi_fetch_standard_vitals($client_id, $visit_date) {
 }
 
 // Fetch order details
-$detail_sql = "SELECT o.*, p.beneficiary,
+$detail_sql = "SELECT o.*, p.beneficiary, p.nida,
                CASE 
                  WHEN o.type IN ('soins', 'consultation', 'laboratoire', 'hospitalisation') THEN a.act
                  WHEN o.type = 'med' THEN pr.full_desc
@@ -948,7 +948,46 @@ if (isset($_POST['verify_claim'])) {
         
             <!-- Patient Info -->
         <div class="card" style="margin-bottom: 24px;">
-            <div class="card-body">
+            <div class="card-body" style="position: relative;<?= trim((string) ($detail_orders[0]['nida'] ?? '')) !== '' ? ' padding-right: 130px;' : '' ?>">
+                <?php // NIDA citizen photo (National ID Registry) — same lookup as the service pages, top-right of the card
+                      $cbhiNida = trim((string) ($detail_orders[0]['nida'] ?? ''));
+                      $cbhiIni  = strtoupper(substr(trim((string) ($detail_orders[0]['beneficiary'] ?? '')), 0, 1)); ?>
+                <?php if ($cbhiNida): ?>
+                <div id="cbhiCitizenPhoto" data-nida="<?= htmlspecialchars($cbhiNida, ENT_QUOTES) ?>"
+                     style="position:absolute;top:16px;right:16px;width:98px;height:118px;border-radius:10px;overflow:hidden;background:#eef2f7;border:2px solid #dbe3ee;display:flex;align-items:center;justify-content:center;">
+                    <span style="font-size:30px;font-weight:700;color:#94a3b8;"><?= htmlspecialchars($cbhiIni) ?></span>
+                    <img id="cbhiCitizenPhotoImg" alt="Citizen photo" title="Citizen photo (National ID Registry)" hidden
+                         style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;">
+                </div>
+                <script>
+                (function () {
+                    var slot = document.getElementById('cbhiCitizenPhoto');
+                    if (!slot) return;
+                    var rawNida = String(slot.getAttribute('data-nida') || '').trim();
+                    var nid = rawNida.replace(/\D/g, '');
+                    if (nid.length !== 16 || rawNida.toUpperCase().indexOf('TP') === 0) return;
+                    fetch('../app/views/forms/fetch_citizen.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ documentType: 'NID', documentNumber: nid })
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (j) {
+                        var p = '';
+                        if (j && typeof j.photo === 'string') p = j.photo;
+                        else if (j && j.data && typeof j.data.photo === 'string') p = j.data.photo;
+                        else if (j && j.data && j.data.photo && j.data.photo[0] && j.data.photo[0].data) p = j.data.photo[0].data;
+                        p = String(p || '').trim();
+                        if (j && j.status === 'ok' && p) {
+                            var im = document.getElementById('cbhiCitizenPhotoImg');
+                            im.src = p.indexOf('data:') === 0 ? p : 'data:image/jpeg;base64,' + p;
+                            im.hidden = false;
+                        }
+                    })
+                    .catch(function () {});
+                })();
+                </script>
+                <?php endif; ?>
                 <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 0;">
                     <div>
                         <label>Beneficiary</label>

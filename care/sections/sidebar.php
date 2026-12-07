@@ -98,9 +98,13 @@ if ($hz_sb_asrh) {                // 29 Oct 2026: ASRH IEC group + individual co
     ];
 } else {                          // OPD adults (and siblings) or PCIME: worklist + reports.php with the same ?service=
     $hz_sb_link  = $hz_pcmi . ($hz_sb_adult ? 'worklist.php?service=' . (int) $service : 'worklist.php?service=7');
+    /* 7 Nov 2026: the brand names the service on screen (Inter-transfer, OPD Adults, Dentistry...) instead of a fixed "OPD" */
+    $hz_sb_svc = 'OPD';
+    if (isset($hz_svc_pretty) && trim((string) $hz_svc_pretty) !== '') $hz_sb_svc = trim((string) $hz_svc_pretty);
+    elseif (isset($hz_svc_label) && trim((string) $hz_svc_label) !== '') $hz_sb_svc = str_replace('Opd', 'OPD', ucwords(strtolower(trim((string) $hz_svc_label))));
     $hz_sb_title = $hz_sb_adult && isset($hz_wl['title']) ? $hz_wl['title'] : 'IMCI worklist';
     $hz_sb = [
-        'brand'    => $hz_sb_adult ? 'OPD' : 'PCIME',
+        'brand'    => $hz_sb_adult ? $hz_sb_svc : 'PCIME',
         'sections' => [
             ['label' => 'Worklist', 'id' => null, 'items' => [
                 ['href' => $hz_sb_link, 'icon' => 'worklist', 'text' => htmlspecialchars($hz_sb_title), 'active' => $hz_page === 'worklist.php'],
@@ -111,6 +115,14 @@ if ($hz_sb_asrh) {                // 29 Oct 2026: ASRH IEC group + individual co
         ],
         'links' => ['kwivuza'],
     ];
+    /* 28 Nov 2026: the HMIS form II. Outpatient Consultations on an A4 sheet (care/hmis-form.php) */
+    if ($hz_sb_adult) {
+        $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'hmis-form.php?service=' . (int) $service, 'icon' => 'report',
+            'text' => 'HMIS form', 'active' => $hz_page === 'hmis-form.php'];
+    } else {   // PCIME: the HMIS form III. IMCI under 5 (care/hmis-pcime.php)
+        $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'hmis-pcime.php', 'icon' => 'report',
+            'text' => 'HMIS form', 'active' => $hz_page === 'hmis-pcime.php'];
+    }
     /* Dentistry (14 Oct 2026): the read-only tariff gap list for management (PLANS/08-dental §2.2, D1) */
     if ($hz_sb_adult && function_exists('hz_is_dental_service') && hz_is_dental_service($service)) {
         $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'dn-tarif-gap.php?service=' . (int) $service, 'icon' => 'report',
@@ -144,7 +156,7 @@ $hz_sb_links = [   // the host pages every module links out to (paths are from t
 <aside class="hz-sidebar">
     <div class="hz-brand">
         <img src="../img/logo.png" alt="Medisoft">
-        <span><?= htmlspecialchars($hz_sb['brand']) ?></span>
+        <span title="<?= htmlspecialchars($hz_sb['brand']) ?>"><?= htmlspecialchars($hz_sb['brand']) ?></span>
     </div>
 
 <?php foreach ($hz_sb['sections'] as $hz_sb_sec): ?>
@@ -167,5 +179,8 @@ $hz_sb_links = [   // the host pages every module links out to (paths are from t
 <?php endforeach; ?>
     </ul>
 
+    <?php /* 29 Nov 2026: online support chat, as in the Reception sidebar */ $hz_sup_api = '../app/api/support/chat.php'; include __DIR__ . '/../../reception/sections/support-chat.php'; ?>
+    <?php /* 3 Dec 2026: notice when the laboratory sends results back (or rejects a test) for my patients */ ?>
+    <script src="../js/lab-notify.js?v=1" data-api="../app/api/lab/notify.php" data-service="<?= (int) ($service ?? ($_GET['service'] ?? 0)) ?>" data-user="<?= (int) ($_SESSION['user_id'] ?? 0) ?>"></script>
     <div class="hz-sidebar-foot">Medisoft &middot; Dynasoft Ltd.</div>
 </aside>

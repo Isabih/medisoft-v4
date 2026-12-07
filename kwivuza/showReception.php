@@ -9,18 +9,18 @@
   <link rel="stylesheet" href="../dist/css/icons/font-awesome/css/fontawesome-all.css" crossorigin="anonymous">
   <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css">
-  <link rel="stylesheet" href="kwivuza.css">
-  <script src="js/manage_kwivuza.js"></script>
+  <link rel="stylesheet" href="kwivuza.css?v=20261111b">
+  <script src="js/manage_kwivuza.js?v=20261101"></script>
 
 </head>
 
 <body>
   <div class="row">
     <div class="col col-md-12">
-      <hr class="col-md-12" style="padding: 0px; border-top: 2px solid  #02b6ff;">
+      <hr class="col-md-12" style="padding: 0px; margin: 4px 0; border-top: 2px solid  #02b6ff;">
     </div>
 
-    <div class="col-md-12 form-group form-inline">
+    <div class="col-md-12 form-group form-inline" style="margin-bottom: 2px;">
       &emsp;<label class="font-weight-bold" for="">Client Id :&emsp;</label>
       <input type="number" class="form-control" id="by_patient_number" placeholder="Search By CODE / ID" onkeyup="searchDatePatientCode(this.value, 'PATIENT_ID'),searchPatientCode(this.value, 'PATIENT_ID');">
 
@@ -44,10 +44,12 @@
         &emsp; -->
 
       <!-- &emsp;<button class="refresh" onclick="location.reload();"><i class="fa fa-refresh"></i></button> -->
-      <iframe src="../scrape_login/get_error.php" frameborder="0" style="background-color: #ccc;width:800px;height: 35px;border-radius:15px;"></iframe>
+      <!-- 11 Nov 2026: scraper error bar hidden to give the table more room (it only shows the text of scrape_login/error.txt)
+      <iframe src="../scrape_login/get_error.php" frameborder="0" style="background-color: #ccc;width:100%;height: 22px;margin:0;border-radius:11px;display:block;"></iframe>
+      -->
     </div>
     <div class="col col-md-12">
-      <hr class="col-md-12" style="padding: 0px; border-top: 2px solid  #02b6ff;">
+      <hr class="col-md-12" style="padding: 0px; margin: 4px 0; border-top: 2px solid  #02b6ff;">
     </div>
 
     <div class="col col-md-12 table-responsive">
@@ -71,4 +73,4 @@
   </div>
 </body>
 
-</html>
+</html>

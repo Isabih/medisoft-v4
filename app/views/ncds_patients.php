@@ -131,7 +131,7 @@ document.addEventListener("DOMContentLoaded", function() {
             success: function(response) {
                 console.log("API response:", response); // ✅ Debug logging
 
-                const data = Array.isArray(response) ? response : response.data;
+                const data = Array.isArray(response) ? response : (response?.data ?? []);
 
                 if (!Array.isArray(data)) {
                     $("#ncds-patient-table-body").html(

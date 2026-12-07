@@ -44,6 +44,7 @@ function fprCell(v) {
 function renderFpRegistrationsPage() {
   fprWireControls();
   fprLoad();
+  if (typeof fpnLoad === 'function') fpnLoad();
 }
 
 function fprLoad() {
@@ -112,7 +113,8 @@ function fprWireControls() {
   once('fpr-period', 'change', function (e) { FPR_STATE.days = e.target.value; FPR_STATE.page = 1; fprRenderTable(); });
   once('fpr-pagesize', 'change', function (e) { FPR_STATE.pageSize = parseInt(e.target.value, 10) || 10; FPR_STATE.page = 1; fprRenderTable(); });
   once('open-register-client', 'click', function () {
-    if (typeof openEnrollPatientModal === 'function') openEnrollPatientModal({ register: true });
+    var hasId = function () { if (typeof openEnrollPatientModal === 'function') openEnrollPatientModal({ register: true }); };
+    if (typeof fpNoIdChoose === 'function') fpNoIdChoose(hasId); else hasId();
   });
 }
 

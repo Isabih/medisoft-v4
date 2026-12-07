@@ -29,7 +29,8 @@ safe_endpoint(function (): void {
     $medFilter = $medId ? ' AND mc.id = :mid' : '';
 
     $sql =
-                     'SELECT mc.id AS medication_id, mc.code, mc.name AS medication_name, mc.reorder_level, mc.pack_size,
+                     'SELECT mc.id AS medication_id, mc.code, mc.name AS medication_name, mc.reorder_level, mc.pack_size, mc.prod_id,
+                                 p.description AS medisoft_product_name, p.qtty AS medisoft_quantity, p.min_qty AS medisoft_min_qty, p.batchno AS medisoft_batch_no, p.expdate AS medisoft_expiry_date,
                                  CASE
                                      WHEN mc.prod_id IS NOT NULL AND p.qtty IS NOT NULL THEN p.qtty
                                      ELSE COALESCE(s.on_hand, 0)

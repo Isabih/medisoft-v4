@@ -275,7 +275,8 @@ const CONSULT_STAGES = [
   { key: 'client',   label: 'Client & Visit', panes: ['general'] },
   { key: 'clinical', label: 'Clinical',       panes: ['consultation', 'investigation'] },
   { key: 'decision', label: 'Decision',       panes: ['conclusion'] },
-  { key: 'care',     label: 'Care & Close',   panes: ['treatment', 'consumables', 'followups', 'discharge'] }
+  { key: 'care',     label: 'Care & Close',   panes: ['treatment', 'consumables', 'followups', 'discharge'] },
+  { key: 'transfer', label: 'Transfer',       panes: ['transfer'] }
 ];
 
 function stageOfPane(paneKey) {
@@ -599,8 +600,8 @@ function wireFollowupModal() {
 
     const tbody = document.getElementById('fu-list-body');
     if (!tbody) return;
-    /* clear "no data" row */
-    if (tbody.querySelector('.no-data')) tbody.innerHTML = '';
+    /* clear "no data" row (only the placeholder: 7 Dec 2026, the visits already on file stay listed) */
+    tbody.querySelectorAll('tr.no-data').forEach(r => r.remove());
     const idx = tbody.children.length + 1;
     const tr = el('tr');
     tr.innerHTML = `
@@ -616,6 +617,7 @@ function wireFollowupModal() {
       <td><button class="rm-btn" title="Remove">✕</button></td>`;
     tr.querySelector('.rm-btn').addEventListener('click', () => {
       tr.remove();
+      fuRenumber();
       if (tbody.children.length === 0) {
         tbody.innerHTML = `<tr class="no-data"><td colspan="10" class="no-data">No Data - click "Add Row" to schedule a follow-up.</td></tr>`;
       }
@@ -710,6 +712,62 @@ function renderFollowupOnFile(visits, state) {
     '<div class="pof-col"><div class="pof-grp">Follow-up visits</div>' + rows + '</div></div>';
 }
 
+/* 7 Dec 2026: the visits already on file are listed in the Follow-up scheduling table itself (they were only in
+   the small "On file" card, and the table read "No Data"). They are marked "on file", oldest first, above the rows
+   added during this consultation, and they are NOT sent again when the consultation is completed (api.js skips
+   tr.fu-history), so completing a visit never re-links an old follow-up to it. */
+function fuRenumber() {
+  const tbody = document.getElementById('fu-list-body');
+  if (!tbody) return;
+  let i = 0;
+  tbody.querySelectorAll('tr:not(.no-data)').forEach(tr => { const c = tr.querySelector('td'); if (c) c.textContent = String(++i); });
+}
+function renderFollowupTable(visits) {
+  const tbody = document.getElementById('fu-list-body');
+  if (!tbody) return;
+  const esc = (typeof fpRecEsc === 'function') ? fpRecEsc : (x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
+  const day = d => d ? ((typeof fpRecDate === 'function') ? fpRecDate(d) : d) : '-';
+  const savedIds = {};
+  (visits || []).forEach(v => { if (v && v.id) savedIds[String(v.id)] = true; });
+  tbody.querySelectorAll('tr.fu-history, tr.no-data').forEach(r => r.remove());
+  /* a row added in this consultation and already saved is now one of the visits on file: shown once */
+  tbody.querySelectorAll('tr').forEach(r => { if (r.dataset.fuId && savedIds[r.dataset.fuId]) r.remove(); });
+  const first = tbody.firstChild;
+  (visits || []).slice().reverse().forEach(v => {
+    const f = v.fields || {};
+    const bp = (f['fu-bp-sys'] || f['fu-bp-dia']) ? `${f['fu-bp-sys'] || '?'}/${f['fu-bp-dia'] || '?'}` : '-';
+    const gyn = [['Vulva', 'fu-vulva'], ['Cervical', 'fu-cervical'], ['Uterus', 'fu-uterus']]
+      .filter(([, k]) => f[k] && f[k] !== '-').map(([l, k]) => `${l}: ${f[k]}`);
+    if (f['fu-gyn-others']) gyn.push(f['fu-gyn-others']);
+    const obs = [f['fu-observations'], f['fua-conclusion']].filter(Boolean).join(' \u00b7 ');
+    const method = [f['fu-method-prov'], f['fua-method-period']].filter(Boolean).join(' \u00b7 ');
+    const tr = document.createElement('tr');
+    tr.className = 'fu-history';
+    tr.dataset.fuHistoryId = String(v.id || '');
+    tr.innerHTML =
+      `<td></td><td>${esc(day(f['fu-visit-date']))}</td><td>${esc(f['fu-prac-name'] || '-')}</td>` +
+      `<td>${f['fu-weight'] ? esc(f['fu-weight']) + ' kg' : '-'}</td><td>${esc(bp)}</td>` +
+      `<td>${gyn.length ? esc(gyn.join(' \u00b7 ')) : '-'}</td><td>${esc(obs || '-')}</td>` +
+      `<td>${esc(method || '-')}</td><td>${esc(day(f['fu-next-appt']))}</td>` +
+      `<td><span class="fu-onfile-tag" title="Saved in her record">on file</span></td>`;
+    tbody.insertBefore(tr, first);
+  });
+  fuRenumber();
+  if (!tbody.children.length) {
+    tbody.innerHTML = `<tr class="no-data"><td colspan="10" class="no-data">No Data - click "Add Row" to schedule a follow-up.</td></tr>`;
+  }
+}
+(function () {
+  if (document.getElementById('fu-history-style')) return;
+  const st = document.createElement('style');
+  st.id = 'fu-history-style';
+  st.textContent = '#fu-list-body tr.fu-history td{background:var(--primary-light,#eff6ff);color:var(--primary,#2563eb);font-weight:500}' +
+    '#fu-list-table thead th{color:#000;font-weight:700}' +
+    '#fu-list-body .fu-onfile-tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;' +
+    'color:#15803d;background:#e7f6ec;border-radius:999px;padding:1px 8px;white-space:nowrap}';
+  document.head.appendChild(st);
+})();
+
 function loadFollowupVisits() {
   if (!window.FP_API || FP_API.mode === 'static') { renderFollowupOnFile(null); return Promise.resolve(); }
   const pid = window.FP_CURRENT_PATIENT_ID;
@@ -720,6 +778,7 @@ function loadFollowupVisits() {
     .then(res => {
       if (!res || res.ready === false) { renderFollowupOnFile(null, 'notready'); return; }
       renderFollowupOnFile((res && res.visits) || []);
+      renderFollowupTable((res && res.visits) || []);
     })
     .catch(() => renderFollowupOnFile(null, 'failed'));
 }
@@ -1241,6 +1300,10 @@ function setConsultationClient(c) {
   /* Sync the visit phone field with the selected client */
   const phoneInput = document.getElementById('visit-phone');
   if (phoneInput) phoneInput.value = c.contact || c.phone || '';
+  /* Eligibility row C13 follows the client, not the form - fetch it now.
+     Runs after clearAllEligAnswers() in every entry path, so it never
+     resurrects a previous client's answer. */
+  refreshHivStatusPrefill();
 }
 
 /* =============================================================================
@@ -1622,7 +1685,7 @@ function openCompletionSummary() {
   const pregnancy = document.getElementById('pregnancy-status')?.value || '-';
   const nDiag = document.querySelectorAll('#diagnosis-body tr:not(.no-data)').length;
   const nDrugs = document.querySelectorAll('#drug-body tr:not(.no-data)').length;
-  const nFu = document.querySelectorAll('#fu-list-body tr:not(.no-data)').length;
+  const nFu = document.querySelectorAll('#fu-list-body tr:not(.no-data):not(.fu-history)').length;
   const fmtD = (typeof fmtDate === 'function') ? fmtDate : (x => x);
 
   const body =
@@ -1713,6 +1776,11 @@ function requiredControlValue(field) {
   const control = field.querySelector('input, select, textarea');
   if (!control) return '';
   if (control.type === 'checkbox') return control.checked ? 'checked' : '';
+  /* A radio button's value attribute is always set - what matters is whether
+     any button in the group is checked. */
+  if (control.type === 'radio') {
+    return field.querySelector('input[type="radio"]:checked') ? 'checked' : '';
+  }
   return String(control.value || '').trim();
 }
 
@@ -2032,6 +2100,18 @@ function syncMethodProduct(keep) {
 }
 window.syncMethodProduct = syncMethodProduct;
 
+/* Client-category radios travel with the CHOSEN method: they appear once a
+   method is picked and clear when it is un-picked, so a category can never be
+   saved against a consultation that has no method. */
+function syncUserCategory() {
+  const wrap = document.getElementById('user-category-wrap');
+  if (!wrap) return;
+  const hasMethod = !!(document.getElementById('chosen-method')?.value || '');
+  wrap.classList.toggle('hidden', !hasMethod);
+  if (!hasMethod) document.querySelectorAll('input[name="user_category"]').forEach(r => { r.checked = false; });
+}
+window.syncUserCategory = syncUserCategory;
+
 /* ---- Decision section: verdict feedback + pregnancy lock ---- */
 let CONSULT_VERDICTS = null;
 
@@ -2042,7 +2122,7 @@ function wireDecisionSection() {
     sel.dataset.decisionBound = '1';
     sel.addEventListener('change', updateMethodChoiceFeedback);
     if (id === 'chosen-method') {
-      sel.addEventListener('change', () => { syncMethodProduct(); refreshConsultationCompletionState(); });
+      sel.addEventListener('change', () => { syncMethodProduct(); syncUserCategory(); refreshConsultationCompletionState(); });
     }
   });
   const prod = document.getElementById('method-product');
@@ -2051,6 +2131,7 @@ function wireDecisionSection() {
     prod.addEventListener('change', refreshConsultationCompletionState);
   }
   syncMethodProduct();
+  syncUserCategory();
   const eligText = document.getElementById('eligible-methods-text');
   if (eligText && !eligText.dataset.decisionBound) {
     eligText.dataset.decisionBound = '1';
@@ -4284,6 +4365,43 @@ function computeBmi() {
   return rounded;
 }
 
+/* ---- C13 HIV+ -- auto-answered from the HIV Care register ----------------
+   The FP forms capture no HIV field, so the answer is fetched server-side:
+   the shared patient is cross-matched against hiv_patients (medisoft id or
+   NIDA). A match auto-answers "Y" with the register detail as its source,
+   exactly like the vitals and obstetric rows - and exactly like them the
+   nurse can override it manually.
+
+   NO MATCH IS NOT A "N". Absence from the HIV register only means this system
+   does not know the client to be positive - she may be untested or in care
+   elsewhere. Auto-answering "N" would fabricate a negative and quietly unblock
+   the copper/hormonal IUD caution rows, so a non-match only ever CLEARS the
+   auto answer: the row returns to the nurse. */
+let FP_HIV_PREFILL_SEQ = 0;
+function refreshHivStatusPrefill() {
+  if (typeof setEligAnswer !== 'function') return;
+  const seq = ++FP_HIV_PREFILL_SEQ;
+  const pid = window.FP_CURRENT_PATIENT_ID;
+  if (!pid || !window.FP_API || FP_API.mode === 'static') {
+    clearEligAutoAnswer('C13');
+    return;
+  }
+  FP_API.hivStatus(pid).then(res => {
+    if (seq !== FP_HIV_PREFILL_SEQ) return;   /* the client changed mid-flight */
+    if (res && res.found) {
+      const detail = 'HIV Care register' +
+        (res.status ? ': ' + res.status : '') +
+        (res.hivCode ? ' (' + res.hivCode + ')' : '');
+      setEligAnswer('C13', 'Y', { auto: true, source: detail });
+    } else {
+      clearEligAutoAnswer('C13');
+    }
+  }).catch(() => {
+    /* A transient failure must neither fabricate nor retract: the row stays
+       exactly as it is, for the nurse to answer. */
+  });
+}
+
 function refreshEligibilityPrefill() {
   if (typeof setEligAnswer !== 'function') return;
   const auto = (no, val, src) => setEligAnswer(no, val, { auto: true, source: src });
@@ -4391,7 +4509,18 @@ function saveConsultDraft() {
     }
     const fields = {};
     consultDraftFields().forEach((c, i) => {
-      const v = (c.type === 'checkbox' || c.type === 'radio') ? c.checked : c.value;
+      /* Radio groups serialize as one key (their shared name) holding the
+         checked value - positional keys for individual buttons would shift
+         whenever the DOM around them changes. */
+      if (c.type === 'radio') {
+        if (!c.name) return;
+        if (!(c.name in fields)) {
+          const checked = document.querySelector(`input[name="${c.name}"]:checked`);
+          if (checked) fields[c.name] = checked.value;
+        }
+        return;
+      }
+      const v = c.type === 'checkbox' ? c.checked : c.value;
       if (v !== '' && v !== false) fields[consultFieldKey(c, i)] = v;
     });
     /* An empty form is not a draft: saving one would trigger misleading
@@ -4497,11 +4626,18 @@ function applyConsultDraft(draft) {
   }
   const fields = draft.fields || {};
   consultDraftFields().forEach((c, i) => {
+    if (c.type === 'radio') return; /* radio groups restore by name below */
     const key = consultFieldKey(c, i);
     if (!(key in fields)) return;
     if (c.readOnly || c.disabled) return;
-    if (c.type === 'checkbox' || c.type === 'radio') c.checked = !!fields[key];
+    if (c.type === 'checkbox') c.checked = !!fields[key];
     else c.value = fields[key];
+  });
+  /* Radio groups: one key (the shared name) holding the checked value */
+  Object.keys(fields).forEach(key => {
+    const group = document.querySelectorAll(`#page-consultation input[type="radio"][name="${key}"]`);
+    if (!group.length) return;
+    group.forEach(r => { r.checked = (r.value === fields[key]); });
   });
   /* A DRAFT CAN CARRY THE PROTOTYPE'S FROZEN DATE BACK INTO A LIVE FORM.
      The loop above restores every saved field by assignment - no `change`
@@ -4528,6 +4664,7 @@ function applyConsultDraft(draft) {
   /* The product select's options depend on the chosen method, which was only
      just restored - rebuild them, then re-apply the saved product. */
   syncMethodProduct(fields['method-product'] || '');
+  syncUserCategory();
   /* Restore eligibility answers (manual + overrides), then re-run prefill */
   if (typeof restoreEligAnswers === 'function') restoreEligAnswers(draft.elig || {});
   refreshEligibilityPrefill();

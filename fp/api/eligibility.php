@@ -68,7 +68,7 @@ if ($method === 'GET') {
 
     $out = ['patientId' => $pid, 'date' => $date, 'ready' => elig_ready(),
             'answers' => [], 'count' => 0, 'updatedAt' => null];
-    if (!$out['ready']) json_ok($out);
+    if (!$out['ready']) { $out['answers'] = new stdClass(); json_ok($out); }
 
     $st = db()->prepare(
         'SELECT criterion_code, answer, source, auto_source, overridden, updated_at
@@ -89,6 +89,9 @@ if ($method === 'GET') {
     }
     $out['count']     = count($out['answers']);
     $out['updatedAt'] = $latest;
+    /* An empty set must reach the browser as {} - json_encode turns an empty PHP array into [],
+       which the page then had to special-case (an array cannot hold the answers it is given next). */
+    $out['answers']   = (object)$out['answers'];
     json_ok($out);
 }
 
@@ -185,7 +188,7 @@ json_ok([
     'patientId' => $pid,
     'date'      => $date,
     'ready'     => true,
-    'answers'   => $stored,
+    'answers'   => (object)$stored,
     'count'     => count($stored),
     /* Codes the server refused - the caller shows this rather than reporting a
        clean save for answers that were dropped. */

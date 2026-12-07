@@ -111,7 +111,7 @@ class Diagnostic
 
     public function getDiagOrders($client_id, $date = null)
     {
-        $sql = "SELECT d.english, dc.id 
+        $sql = "SELECT d.english, d.french, dc.id
                 FROM diags d 
                 JOIN diag_client dc ON d.id = dc.diag_id 
                 WHERE dc.client_id = :client_id 

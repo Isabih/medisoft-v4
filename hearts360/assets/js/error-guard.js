@@ -107,3 +107,40 @@
     try { e.preventDefault(); } catch (x) {}
   });
 })();
+
+/* =============================================================================
+   Selected visit date on EVERY module request (2026-09-28)
+   -----------------------------------------------------------------------------
+   The worklist can be parked on any day. api.js already adds visit_date to the
+   writes it sends, but several screens call fetch('api/...') directly (acts,
+   consultations, insurance, trends...) and all reads went out without it, so
+   the server filled in its own today. Here every request to this module's
+   api/ folder carries ?visit_date=<selected day>: writes are stored on that
+   day and "today's" lists (acts, labs, POC tests, diagnoses, complaints,
+   consumables) show that day's records. Requests elsewhere are untouched.
+   ========================================================================== */
+(function () {
+  if (!window.fetch || window.__ncdVisitDateFetch) { return; }
+  window.__ncdVisitDateFetch = true;
+  var nativeFetch = window.fetch.bind(window);
+  function selectedDay() {
+    try {
+      var d = (typeof window.getWorklistDate === 'function') ? String(window.getWorklistDate() || '') : '';
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+    } catch (e) { return ''; }
+  }
+  window.fetch = function (input, init) {
+    try {
+      var day = selectedDay();
+      var url = (typeof input === 'string') ? input : (input && input.url) || '';
+      if (day && typeof input === 'string' && /(^|\/)api\/[^?#]*\.php/.test(url) && !/[?&]visit_date=/.test(url)) {
+        var u = new URL(url, window.location.href);
+        if (u.origin === window.location.origin) {
+          u.searchParams.set('visit_date', day);
+          input = u.pathname + u.search + u.hash;
+        }
+      }
+    } catch (e) { /* never block a request because of this */ }
+    return nativeFetch(input, init);
+  };
+})();

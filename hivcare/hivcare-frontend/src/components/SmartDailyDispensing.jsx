@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Download, FileSpreadsheet, FileText, TrendingUp } from 'lucide-react';
+import { FileSpreadsheet, FileText, TrendingUp } from 'lucide-react';
 import { Histogram } from './SmartCharts.jsx';
 import {
   downloadExcelTable,
@@ -95,18 +95,6 @@ export default function SmartDailyDispensing({ stockRows = [], days = [], period
     });
   }
 
-  function exportCsv() {
-    const { header, body } = buildExportRows();
-    const lines = [header, ...body].map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(','));
-    const blob = new Blob([`\uFEFF${lines.join('\n')}`], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `dispensed_drugs_by_day_${period.start || 'period'}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
   return (
     <section className="panel smart-daily-panel">
       <div className="section-title">
@@ -119,7 +107,6 @@ export default function SmartDailyDispensing({ stockRows = [], days = [], period
             <input type="checkbox" checked={onlyActive} onChange={(event) => setOnlyActive(event.target.checked)} />
             Only drugs with dispensing
           </label>
-          <button type="button" className="secondary-btn" onClick={exportCsv}><Download size={16} />CSV</button>
           <button type="button" className="secondary-btn" onClick={exportExcel}><FileSpreadsheet size={16} />Excel</button>
           <button type="button" onClick={exportPdf}><FileText size={16} />PDF</button>
         </div>

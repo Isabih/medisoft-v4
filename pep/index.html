@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Medisoft - PEP Management</title>
+<link href="assets/css/variables.css" rel="stylesheet"/>
+<link href="assets/css/base.css" rel="stylesheet"/>
+<link href="assets/css/layout.css" rel="stylesheet"/>
+<link href="assets/css/components.css" rel="stylesheet"/>
+<link href="assets/css/pages.css" rel="stylesheet"/>
+<link href="assets/css/modals.css" rel="stylesheet"/>
+<link href="assets/css/responsive.css" rel="stylesheet"/>
+<style>
+  .prep-hero{background:linear-gradient(135deg,#0e7490 0%,#0891b2 55%,#22d3ee 100%);color:#fff;border-radius:18px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 14px 30px rgba(8,145,178,.18);margin-bottom:16px;}
+  .prep-hero h2{margin:0;font-size:19px;font-weight:900;letter-spacing:.02em;}
+  .prep-hero p{margin:4px 0 0;font-size:12px;opacity:.92;font-weight:600;}
+  .prep-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;}
+  .prep-guide-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0e7490;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.12);border:1px solid rgba(255,255,255,.6);}
+  .prep-guide-btn:hover{background:#f0fdfa;color:#155e75;}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px;}
+  .stat-card{background:#fff;border:1px solid #dbe7f5;border-radius:16px;padding:14px 16px;box-shadow:0 8px 22px rgba(15,23,42,.05);}
+  .stat-card span{display:block;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin-bottom:4px;}
+  .stat-card b{font-size:24px;color:#0f172a;line-height:1.1;}
+  .stat-card small{display:block;margin-top:3px;font-size:11px;color:#64748b;font-weight:700;}
+  .form-section{border:1px solid #dbe7f5;border-radius:16px;background:#fff;padding:16px;margin-bottom:14px;}
+  .form-section h3{margin:0 0 12px;font-size:13px;font-weight:900;color:#0f172a;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e2e8f0;padding-bottom:8px;}
+  .field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px;}
+  .field-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#334155;}
+  .field-grid input,.field-grid select,.field-grid textarea{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit;}
+  .field-grid textarea{min-height:56px;resize:vertical;}
+  .field-grid .full{grid-column:1/-1;}
+  .multi-check{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;}
+  .multi-check label{flex-direction:row !important;align-items:center;gap:5px !important;font-weight:600 !important;font-size:12px !important;}
+  .tab-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+  .tab-bar button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;color:#334155;cursor:pointer;}
+  .tab-bar button.active{background:var(--primary,#2563eb);color:#fff;border-color:var(--primary,#2563eb);}
+  .data-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .data-table th{position:sticky;top:0;background:#f8fafc;font-size:11px;font-weight:800;color:#475569;text-align:left;padding:9px 10px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+  .data-table td{padding:8px 10px;border-bottom:1px solid #f1f5f9;color:#334155;white-space:nowrap;}
+  .data-table tbody tr:hover{background:#f8fafc;}
+  .table-wrap{overflow:auto;max-height:65vh;border:1px solid #e2e8f0;border-radius:12px;background:#fff;}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+  .toolbar input,.toolbar select{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;}
+  .outcome-chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#ecfdf5;color:#047857;}
+  .outcome-chip.off{background:#fff1f2;color:#be123c;}
+  .empty-state{padding:50px 20px;text-align:center;color:#94a3b8;font-size:13px;}
+  .btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:800;cursor:pointer;border:1px solid transparent;}
+  .btn-primary{background:var(--primary,#2563eb);color:#fff;}
+  .btn-secondary{background:#fff;color:#334155;border-color:#cbd5e1;}
+  .btn-danger{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
+  .toast{position:fixed;bottom:20px;right:20px;background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:700;z-index:99999;box-shadow:0 10px 24px rgba(0,0,0,.25);display:none;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">
+    <img alt="Medisoft - Advanced EMR by Dynasoft" data-fallback="text" src="assets/images/medisoft.jfif" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');"/>
+    <div class="logo-fallback hidden">Medisoft <span class="logo-fallback-tagline">ADVANCED EMR</span></div>
+  </div>
+  <div class="logo-divider"></div>
+  <div class="crumbs">PEP Module - <strong id="crumbPage">Dashboard</strong></div>
+  <nav class="ms-nav" aria-label="Medisoft">
+    <a class="ms-nav-btn" href="../homex.php" title="Medisoft home">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg>
+      <span>Home</span></a>
+    <a class="ms-nav-btn" href="../applicationsx.php" title="Medisoft applications">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>
+      <span>Applications</span></a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button data-lang="en" type="button" class="active">EN</button>
+    <button data-lang="fr" type="button">FR</button>
+    <button data-lang="rw" type="button">RW</button>
+  </div>
+  <div class="user-chip">
+    <div class="avatar" id="currentUserInitials">--</div>
+    <div>
+      <div style="font-size:12px; font-weight:600;" id="currentUserName">Loading...</div>
+      <div style="font-size:10px; color: var(--muted);" id="currentUserRole">---</div>
+    </div>
+    <button id="logoutBtn" class="btn btn-primary" style="margin-left: 15px; padding: 4px 12px; font-size: 11px; height: 28px; line-height: 18px;" onclick="location.href='../logout.php'">Logout</button>
+  </div>
+</div>
+
+<div class="shell">
+<aside class="sidebar">
+  <div class="nav-section">Menu</div>
+  <div class="nav-item active" data-page="dashboard"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="7" rx="1.2" width="7" x="3.5" y="3.5"></rect><rect height="7" rx="1.2" width="7" x="13.5" y="3.5"></rect><rect height="7" rx="1.2" width="7" x="3.5" y="13.5"></rect><rect height="7" rx="1.2" width="7" x="13.5" y="13.5"></rect></svg></span><span>Dashboard</span></div>
+  <div class="nav-item" data-page="worklist"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="14" x="5" y="4.5"></rect><path d="M9 4.5v-1h6v1"></path><path d="M8.5 9h7"></path><path d="M8.5 13h7"></path><path d="M8.5 17h5"></path></svg></span><span>Worklist</span></div>
+  <div class="nav-item" data-page="clients"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"></path><circle cx="9.5" cy="7.5" r="3.2"></circle><path d="M21 20v-1.2a3.3 3.3 0 0 0-2.6-3.2"></path><path d="M16.8 4.8a3.1 3.1 0 0 1 0 5.4"></path></svg></span><span>Clients</span></div>
+  <div class="nav-item" data-page="visit"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M3.5 12.5h4L10 6l4 12 2.5-5.5h4"></path></svg></span><span>PEP Visit</span></div>
+
+  <div class="nav-item" data-page="appointments"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="17" x="3.5" y="5"></rect><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M3.5 10h17"></path><path d="M8 14h3"></path><path d="M13 14h3"></path><path d="M8 18h3"></path></svg></span><span>Appointments</span></div>
+  <div class="nav-item" data-page="labreport"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M9 3.5h6"></path><path d="M10 3.5v5l-5.5 9.5a2.4 2.4 0 0 0 2.1 3.5h10.8a2.4 2.4 0 0 0 2.1-3.5L14 8.5v-5"></path><path d="M7.5 15h9"></path></svg></span><span>Lab Report</span></div>
+  <div class="nav-item" data-page="reports"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M5 20V10"></path><path d="M12 20V5"></path><path d="M19 20v-8"></path><path d="M3.5 20.5h17"></path></svg></span><span>Reports</span></div>
+  <div class="nav-item" data-page="admin"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="3.2"></circle><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95A7 7 0 0 0 14 5.1L13.7 2.6h-3.4L10 5.1a7 7 0 0 0-2.5 1.44l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.5 1.44l.3 2.5h3.4l.3-2.5a7 7 0 0 0 2.5-1.44l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4Z"></path></svg></span><span>Admin</span></div>
+</aside>
+
+<main class="content">
+  <div class="prep-hero">
+    <div>
+      <h2>PEP Management / Prophylaxie Post-Exposition</h2>
+    </div>
+    <span style="display:flex;align-items:center;gap:10px;">
+      <a class="prep-guide-btn" href="user-guide.html" target="_blank" title="Open the PEP module user guide">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+        <span>User guide</span></a>
+      <span class="prep-badge">Standalone module</span>
+    </span>
+  </div>
+
+  <div class="page" id="page-dashboard">
+    <div class="stat-grid" id="statGrid"></div>
+    <div style="display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px;margin-top:14px;">
+      <!-- hero: retention -->
+      <div class="form-section" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><h3 style="margin:0;"><span class="fdot" style="background:#059669;"></span>Testing activity</h3></div>
+        <div style="font-size:38px;font-weight:900;color:#065f46;line-height:1.1;" id="fdRetPct">-</div>
+        <div style="font-size:11.5px;color:#64748b;" id="fdRetSub">&nbsp;</div>
+        <div id="fdRetSplit" style="margin-top:8px;"></div>
+        <div id="fdRetKeys" style="margin-top:6px;"></div>
+        <div style="font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#64748b;margin-top:12px;">Care cascade <span style="font-weight:600;text-transform:none;letter-spacing:0;color:#94a3b8;">clients → initiated → retained</span></div>
+        <div id="fdCasc" style="margin-top:6px;"></div>
+      </div>
+      <!-- middle: visits trend + adherence -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="form-section" style="margin:0;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;"><h3 style="margin:0;"><span class="fdot" style="background:#0891b2;"></span>Visits</h3><small style="color:#94a3b8;">last 6 months</small></div>
+          <div id="fdTrend" style="margin-top:6px;"></div>
+          <div id="fdTrendMonths" style="display:flex;justify-content:space-between;font-size:9.5px;color:#94a3b8;margin-top:2px;"></div>
+        </div>
+        <div class="form-section" style="margin:0;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;"><h3 style="margin:0;"><span class="fdot" style="background:#7c3aed;"></span>Positivity rate</h3></div>
+          <div id="fdAdhSplit" style="margin-top:8px;"></div>
+          <div id="fdAdhKeys" style="margin-top:6px;"></div>
+        </div>
+      </div>
+      <!-- right: attention + options -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="form-section" style="margin:0;">
+          <h3 style="margin:0;">Needs attention</h3>
+          <ul id="fdAtt" style="list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;"></ul>
+        </div>
+        <div class="form-section" style="margin:0;">
+          <h3 style="margin:0;"><span class="fdot" style="background:#d97706;"></span>Test outcomes</h3>
+          <div id="fdOptSplit" style="margin-top:8px;"></div>
+          <div id="fdOptKeys" style="margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;">
+      <div class="form-section" style="margin:0;">
+        <h3 style="margin:0;"><span class="fdot" style="background:#6366f1;"></span>Populations reached</h3>
+        <div id="fdPop" style="margin-top:8px;"></div>
+      </div>
+      <div class="form-section" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><h3 style="margin:0;"><span class="fdot" style="background:#db2777;"></span>Clients by sex</h3><small style="color:#94a3b8;">F / M</small></div>
+        <div id="fdSexSplit" style="margin-top:8px;"></div>
+        <div id="fdSexKeys" style="margin-top:6px;"></div>
+      </div>
+    </div>
+    <style>
+      .fdot{display:inline-block;width:9px;height:9px;border-radius:999px;margin-right:5px;}
+      .fdsplit{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#f1f5f9;}
+      .fdsplit>span{display:block;height:100%;}
+      .fdkeys{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#475569;}
+      .fdkeys b{font-weight:800;}
+      .fdatt-item{display:flex;gap:8px;align-items:flex-start;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:12px;}
+      .fdatt-item b{font-weight:800;}
+      .fdatt-item.warn{background:#fff1f2;border-color:#fecdd3;}
+      .fdcasc{display:flex;flex-direction:column;gap:5px;}
+      .fdcasc>div{display:flex;align-items:center;gap:8px;font-size:11.5px;}
+      .fdcasc .bar{height:14px;border-radius:5px;min-width:2px;}
+      @media (max-width:900px){#page-dashboard>div[style*="grid-template-columns:1.15fr"],#page-dashboard>div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr !important;}}
+    </style>
+  </div>
+
+  <div class="page hidden" id="page-worklist">
+    <div class="stat-grid">
+      <div class="stat-card"><span>Coming today</span><b id="wlTotal">0</b><small>tickets + appointments</small></div>
+      <div class="stat-card"><span>Waiting</span><b id="wlWaiting">0</b><small>not yet served</small></div>
+      <div class="stat-card"><span>Served</span><b id="wlServed">0</b><small>completed visits</small></div>
+      <div class="stat-card"><span>Expected (PEP RV)</span><b id="wlExpected">0</b><small>follow-ups due</small></div>
+    </div>
+    <div class="form-section">
+      <h3>PEP Worklist - daily client queue</h3>
+      <div class="toolbar">
+        <input type="date" id="wlDate" onchange="loadWorklist()"/>
+        <button class="btn btn-secondary" onclick="wlToday()">Today</button>
+        <input type="text" id="wlSearch" placeholder="Search name, phone, NID, client ID..." oninput="renderWorklist()"/>
+        <select id="wlStatus" onchange="renderWorklist()">
+          <option value="">All statuses</option>
+          <option>Waiting</option>
+          <option>Served</option>
+          <option>Expected</option>
+        </select>
+        <button class="btn btn-secondary" onclick="loadWorklist()">Refresh</button>
+      </div>
+      <div class="table-wrap"><table class="data-table" id="worklistTable"></table></div>
+    </div>
+  </div>
+
+  <div class="page hidden" id="page-clients">
+    <div class="form-section">
+      <h3>PEP clients</h3>
+      <div class="toolbar">
+        <input type="text" id="clientSearch" placeholder="Search name, UIC, phone..." oninput="renderClients()"/>
+        <button class="btn btn-primary" onclick="openRegisterModal()">+ Register New Patient</button>
+        <button class="btn btn-secondary" onclick="loadClients()">Refresh</button>
+        <button class="btn btn-secondary" onclick="exportClientsXlsx()">Export Excel</button>
+      </div>
+      <div class="table-wrap"><table class="data-table" id="clientsTable"></table></div>
+    </div>
+  </div>
+
+  <div class="page hidden" id="page-visit">
+    <div class="toolbar">
+      <div style="position:relative;min-width:320px;">
+        <input type="hidden" id="visitClientKey"/>
+        <input type="text" id="visitClientSearch" class="client-search" placeholder="🔍 Search client - names, National ID, UIC, UPID, Client ID…" autocomplete="off" oninput="searchVisitClients()" style="width:100%;padding:8px 10px 8px 32px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;"/>
+        <div id="visitClientResults" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:50;max-height:260px;overflow:auto;background:#fff;border:1px solid #e2e8f0;border-radius:0 0 10px 10px;box-shadow:0 12px 30px rgba(15,23,42,.14);"></div>
+      </div>
+      <input type="hidden" id="editRecordId"/>
+      <button class="btn btn-primary" onclick="openRegisterModal()">+ Register New Patient</button>
+      <button class="btn btn-secondary" id="editPart1Btn" style="display:none;" onclick="editPart1()">✏️ Edit General details</button>
+      <span style="font-size:12px;color:#64748b;font-weight:700;" id="editBanner"></span>
+      <span style="font-size:11.5px;color:#64748b;font-weight:600;" id="autosaveStatus"></span>
+      <span id="autosavePill" style="display:none;position:fixed;bottom:18px;right:18px;z-index:9000;background:#0f172a;color:#fff;font-size:12px;font-weight:700;padding:8px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(15,23,42,.3);"></span>
+    </div>
+    <div id="clientBanner" style="display:none;align-items:center;gap:12px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #bfdbfe;border-radius:12px;padding:9px 14px;margin-bottom:12px;">
+      <div style="width:38px;height:38px;border-radius:999px;background:var(--primary,#2563eb);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;" id="clientBannerInitials">--</div>
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:900;color:#0f172a;" id="clientBannerName">-</div>
+        <div style="font-size:11.5px;color:#475569;font-weight:700;" id="clientBannerMeta">-</div>
+      </div>
+      <button class="btn btn-secondary" type="button" onclick="openClientHistory()" style="font-size:11px;">📋 History / Historique</button>
+      <button class="btn btn-secondary" type="button" onclick="openOrientModal()" style="font-size:11px;">🧭 Orient / Orienter</button>
+      <button class="btn btn-secondary" type="button" onclick="resetForm()" style="font-size:11px;">Change / Effacer</button>
+    </div>
+    <div class="tab-bar">
+      <button class="active" data-tab="expo" onclick="showTab('expo',this)">Exposure &amp; eligibility / Exposition</button>
+      <button data-tab="provision" onclick="showTab('provision',this)">PEP provision / Administration</button>
+      <button data-tab="follow" onclick="showTab('follow',this)">Follow-up &amp; outcome / Suivi</button>
+    </div>
+    <div id="formSections"></div>
+    <div class="toolbar" style="margin-top:14px;">
+      <button class="btn btn-primary" onclick="saveRecord()">Save record / Enregistrer</button>
+      <button class="btn btn-secondary" onclick="resetForm()">Clear / Effacer</button>
+      <span id="saveBlockWarn" style="display:none;font-size:12px;font-weight:700;color:#be123c;align-self:center;"></span>
+    </div>
+  </div>
+
+  <div class="page hidden" id="page-appointments">
+    <div class="form-section">
+      <h3>Upcoming PEP appointments</h3>
+      <div class="toolbar"><button class="btn btn-secondary" onclick="renderAppointments()">Refresh</button>
+        <button class="btn btn-secondary" onclick="exportAppointmentsXlsx()">Export Excel</button></div>
+      <div class="table-wrap"><table class="data-table" id="apptTable"></table></div>
+    </div>
+  </div>
+
+  <div class="page hidden" id="page-labreport">
+    <div class="form-section">
+      <h3>Laboratory - PEP exam orders</h3>
+      <!-- same sub-navigation as medisoft laboratory service -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+        <button class="btn btn-secondary" data-labview="results" onclick="labView('results')">🧪 Results</button>
+        <button class="btn btn-secondary" data-labview="dashboard" onclick="labView('dashboard')">📊 Dashboard</button>
+        <button class="btn btn-secondary" data-labview="listing" onclick="labView('listing')">📋 Line listing</button>
+        <button class="btn btn-secondary" data-labview="exams" onclick="labView('exams')">📄 Lab exams</button>
+        <button class="btn btn-secondary" data-labview="register" onclick="labView('register')">📖 Register report</button>
+        <button class="btn btn-secondary" data-labview="byexam" onclick="labView('byexam')">📈 Report by exam</button>
+        <button class="btn btn-secondary" data-labview="resultsrpt" onclick="labView('resultsrpt')">📉 Results report</button>
+      </div>
+      <div class="toolbar">
+        <input type="date" id="labFrom"/><input type="date" id="labTo"/>
+        <button class="btn btn-secondary" onclick="loadLabReport()">Refresh</button>
+        <button class="btn btn-secondary" onclick="exportLabReportXlsx()">Export Excel</button>
+      </div>
+      <div id="labBody"></div>
+    </div>
+  </div>
+
+
+  <div class="page hidden" id="page-reports">
+    <div class="form-section">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+        <button class="btn btn-primary" data-repview="period" onclick="repView('period')">📊 Period report</button>
+        <button class="btn btn-secondary" data-repview="register" onclick="repView('register')">📖 PEP Register - Enrollment &amp; follow up</button>
+        <button class="btn btn-secondary" data-repview="hmis" onclick="repView('hmis')">🧾 HMIS Report</button>
+      </div>
+      <div id="repPeriodView">
+        <h3>Period report</h3>
+        <div class="toolbar">
+          <input type="date" id="repFrom"/><input type="date" id="repTo"/>
+          <button class="btn btn-secondary" onclick="renderReport()">Run</button>
+          <button class="btn btn-primary" onclick="exportRegisterXlsx()">Export PEP register (.xlsx)</button>
+          <span style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+            <small style="font-size:11px;color:#64748b;font-weight:800;">ADMIN</small>
+            <button class="btn btn-secondary" onclick="seedDemo()">Load demo data</button>
+            <button class="btn btn-danger" onclick="resetDemo()">Reset demo data</button>
+          </span>
+        </div>
+        <div id="reportSummary" class="stat-grid"></div>
+      </div>
+      <div id="repRegisterView" style="display:none;">
+        <h3>PEP Register - Enrollment &amp; follow up</h3>
+        <div class="toolbar">
+          <input type="date" id="regFrom"/><input type="date" id="regTo"/>
+          <input type="text" id="regSearch" placeholder="Search name, UIC..." oninput="renderRegister()"/>
+          <button class="btn btn-secondary" onclick="loadRecords()">Refresh</button>
+          <button class="btn btn-primary" onclick="exportRegisterXlsx()">Export Excel (2 sheets)</button>
+        </div>
+        <div class="table-wrap"><table class="data-table" id="registerTable"></table></div>
+      </div>
+      <div id="repHmisView" style="display:none;">
+        <h3>HMIS Report <small style="font-size:11px;color:#64748b;">MoH / RBC PEP (Post-Exposure Prophylaxis) monthly report</small></h3>
+        <div class="toolbar">
+          <select id="hmisPeriodType" onchange="hmisPeriodChange()">
+            <option value="month">Monthly period</option>
+            <option value="quarter">Quarterly</option>
+            <option value="range">Custom date range</option>
+          </select>
+          <input type="month" id="hmisMonth"/>
+          <span id="hmisQWrap" style="display:none;">
+            <select id="hmisQuarter">
+              <option value="1">Q1 (Jan–Mar)</option><option value="2">Q2 (Apr–Jun)</option>
+              <option value="3">Q3 (Jul–Sep)</option><option value="4">Q4 (Oct–Dec)</option>
+            </select>
+            <input type="number" id="hmisYear" min="2000" max="2100" style="width:76px;"/>
+          </span>
+          <span id="hmisRange" style="display:none;"><input type="date" id="hmisFrom"/> → <input type="date" id="hmisTo"/></span>
+          <button class="btn btn-secondary" onclick="renderHmis()">Run</button>
+          <button class="btn btn-primary" onclick="exportHmisXlsx()">Export Excel</button>
+        </div>
+        <div id="hmisMeta" style="font-size:12px;color:#475569;margin:6px 0 10px;"></div>
+        <div id="hmisTable"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page hidden" id="page-admin">
+    <div class="form-section">
+      <h3>⚙️ Working schedule / Horaire de travail</h3>
+      <p style="font-size:12px;color:#64748b;margin:0 0 12px;">Define the days when the PEP clinic accepts appointments. Non-working days and holidays are skipped automatically - the next visit date snaps back to the previous working day.</p>
+      <h4 style="margin:0 0 8px;font-size:13px;">Working days / Jours ouvrables</h4>
+      <div id="admWorkDays" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+
+      <h4 style="margin:22px 0 6px;font-size:13px;">Custom off days &amp; closure periods</h4>
+      <p style="font-size:12px;color:#64748b;margin:0 0 8px;">One-off closures, date ranges, or recurring monthly periods (e.g. reporting period on the 1st–5th of each month). The clinic is treated as closed on these days.</p>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;" id="admOffTable">
+        <thead><tr style="text-align:left;color:#64748b;border-bottom:1px solid #e2e8f0;">
+          <th style="padding:6px 8px;width:40px;">On</th><th style="padding:6px 8px;">Label</th><th style="padding:6px 8px;width:130px;">Type</th><th style="padding:6px 8px;">When</th><th style="padding:6px 8px;width:40px;"></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="toolbar" style="margin-top:10px;">
+        <input type="text" id="admOffLabel" placeholder="Label / Motif" style="min-width:150px;"/>
+        <select id="admOffKind" onchange="admOffKindChange()">
+          <option value="once">One-off day</option><option value="range">Date range</option><option value="monthly">Monthly period</option>
+        </select>
+        <span id="admOffDates">
+          <input type="date" id="admOffDate"/>
+        </span>
+        <span id="admOffRange" style="display:none;">
+          <input type="date" id="admOffFrom"/> → <input type="date" id="admOffTo"/>
+        </span>
+        <span id="admOffMonthly" style="display:none;">
+          day <input type="number" id="admOffFromDay" min="1" max="31" value="1" style="width:56px;"/> to <input type="number" id="admOffToDay" min="1" max="31" value="5" style="width:56px;"/>
+        </span>
+        <button class="btn btn-secondary" type="button" onclick="admAddOff()">+ Add off period</button>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>🗓️ Public holidays &amp; days off / Jours fériés</h3>
+      <p style="font-size:12px;color:#64748b;margin:0 0 6px;">The clinic is automatically closed on observed holidays - generated from the Rwanda national calendar for <b id="admHolYear"></b>. Toggle, edit dates, or add a holiday.</p>
+      <p style="font-size:11px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px;margin:0 0 10px;">Islamic holiday dates are preloaded as <b>tentative</b> until confirmed by the competent authority - adjust them without changing the rest of the schedule.</p>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;" id="admHolTable">
+        <thead><tr style="text-align:left;color:#64748b;border-bottom:1px solid #e2e8f0;">
+          <th style="padding:6px 8px;width:40px;">On</th><th style="padding:6px 8px;width:130px;">Date</th><th style="padding:6px 8px;">Holiday</th><th style="padding:6px 8px;width:90px;">Day</th><th style="padding:6px 8px;width:80px;">Type</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="toolbar" style="margin-top:10px;">
+        <input type="date" id="admExtraDate"/>
+        <input type="text" id="admExtraName" placeholder="Holiday name / Nom" style="min-width:180px;"/>
+        <button class="btn btn-secondary" type="button" onclick="admAddExtra()">+ Add holiday</button>
+        <button class="btn btn-primary" type="button" onclick="admSave()">💾 Save settings</button>
+      </div>
+      <div id="admMsg" style="font-size:12px;font-weight:700;color:#059669;margin-top:8px;"></div>
+    </div>
+
+    <div class="form-section">
+      <h3>📅 National calendar / Calendrier national <span id="admCalYear" style="font-weight:600;color:#64748b;"></span></h3>
+      <div id="admCalendar" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;"></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- Register New Patient modal (same as hearts360 addPatientModal) -->
+<style>
+  #regModal .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;padding:20px;}
+  #regModal .modal-overlay.open{display:flex;}
+  #regModal .modal{background:#fff;border-radius:18px;width:min(94vw,760px);max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(15,23,42,.25);}
+  #regModal .modal-header{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 22px 14px;background:linear-gradient(135deg,#f8fbff,#eef6ff);border-bottom:1px solid #dbe7f5;position:sticky;top:0;z-index:2;}
+  #regModal .modal-header h2{margin:0;font-size:17px;font-weight:900;color:#0f172a;}
+  #regModal .modal-header p{margin:3px 0 0;font-size:12px;color:#64748b;font-weight:600;}
+  #regModal .modal-close{width:36px;height:36px;border-radius:999px;border:1px solid #d7e2ef;background:#fff;font-size:18px;color:#475569;cursor:pointer;}
+  #regModal .add-patient-form{padding:14px 22px 18px;}
+  #regModal .form-section-title{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#0f172a;margin:14px 0 8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;}
+  #regModal .form-section-title .section-note{font-weight:700;color:#94a3b8;text-transform:none;letter-spacing:0;}
+  #regModal .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
+  #regModal .field{display:flex;flex-direction:column;gap:4px;}
+  #regModal .field-wide{grid-column:1/-1;}
+  #regModal .field label{font-size:12px;font-weight:800;color:#334155;}
+  #regModal .field .required{color:#e11d48;}
+  #regModal .field input,.field select,#regModal .field input,#regModal .field select{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit;}
+  #regModal .field-hint{font-size:11px;color:#64748b;font-weight:600;}
+  #regModal .field-hint a{color:var(--primary,#2563eb);cursor:pointer;text-decoration:underline;}
+  #regModal .chip-select{display:flex;flex-wrap:wrap;gap:8px;}
+  #regModal .chip-select .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:#334155;cursor:pointer;background:#fff;}
+  #regModal .chip-select .chip:has(input:checked){border-color:var(--primary,#2563eb);background:#eff6ff;color:#1d4ed8;}
+  #regModal .chip-onecol{flex-direction:column;flex-wrap:nowrap;gap:6px;}
+  #regModal .chip-onecol .chip{justify-content:flex-start;border-radius:8px;}
+  #regModal .modal-footer{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px;padding-top:12px;border-top:1px solid #e2e8f0;position:sticky;bottom:0;background:#fff;}
+  #regModal .form-progress{margin-right:auto;font-size:11.5px;color:#64748b;font-weight:700;display:flex;align-items:center;gap:6px;}
+  #regModal .form-progress .dot{width:8px;height:8px;border-radius:999px;background:#cbd5e1;}
+  #regModal .form-progress.ok .dot{background:#10b981;}
+  #regModal .form-alert{display:none;padding:10px 12px;border-radius:10px;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;font-size:12.5px;font-weight:700;margin-bottom:8px;}
+  @media (max-width:640px){#regModal .form-grid{grid-template-columns:1fr;}}
+</style>
+<div class="modal-overlay" id="regModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div><h2>Register new PEP patient</h2><p>Capture identity, location and a baseline so the client is ready for follow-up.</p></div>
+      <button class="modal-close" type="button" onclick="closeRegisterModal()">×</button>
+    </div>
+    <div class="add-patient-form" id="regSuccess" style="display:none;">
+      <div style="text-align:center;padding:24px 12px;">
+        <div style="width:64px;height:64px;border-radius:999px;background:#ecfdf5;border:2px solid #10b981;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;">✓</div>
+        <h3 style="margin:0 0 4px;font-size:17px;font-weight:900;color:#065f46;" id="regSuccessTitle">Client registered</h3>
+        <p style="margin:0 0 14px;font-size:13px;color:#475569;" id="regSuccessName">-</p>
+        <div style="display:inline-block;background:#eff6ff;border:2px solid #3b82f6;border-radius:12px;padding:12px 26px;margin-bottom:14px;">
+          <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#1d4ed8;">Medisoft client ID</div>
+          <div style="font-size:26px;font-weight:900;color:#0f172a;letter-spacing:.03em;" id="regSuccessMrn">-</div>
+        </div>
+        <div style="font-size:12px;color:#64748b;font-weight:600;" id="regSuccessSub">Posted to today's PEP worklist.</div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;padding:14px 0 4px;border-top:1px solid #e2e8f0;">
+        <button class="btn btn-secondary" type="button" onclick="regSuccessAnother()">+ Register another</button>
+        <button class="btn btn-primary" type="button" onclick="regSuccessVisit()">Start PEP visit →</button>
+      </div>
+    </div>
+    <form class="add-patient-form" id="regForm" onsubmit="return saveClient(event)" novalidate>
+      <div class="form-alert" id="regError" role="alert"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <b style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#0f172a;">👤 Patient</b>
+        <a id="regSearchToggle" onclick="regToggleSearch()" style="font-size:12px;font-weight:800;color:#1d4ed8;cursor:pointer;">🔍 Search instead</a>
+      </div>
+      <div id="regSearchPane" style="display:none;margin-bottom:10px;">
+        <label style="font-size:12px;font-weight:800;color:#334155;display:block;margin-bottom:4px;">Search by name, code, or phone</label>
+        <div style="position:relative;"><input id="regSearchBox" placeholder="Start typing…" oninput="regSearchType()" style="width:100%;padding:9px 34px 9px 10px;border:1px solid #cbd5e1;border-radius:8px;"/><span style="position:absolute;right:10px;top:8px;">🔍</span></div>
+        <div id="regSearchResults" style="max-height:200px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;margin-top:4px;display:none;background:#fff;"></div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px;">
+        <b style="font-size:13px;color:#0f172a;">🪪 New patient profile</b>
+        <span id="regUpidBadge" style="font-size:11px;color:#64748b;font-weight:700;">PEP identifier: <b id="regUpidBadgeVal">auto</b></span>
+        <span id="regCitizenPhoto" style="display:none;margin-left:auto;text-align:center;">
+          <img id="regCitizenPhotoImg" alt="Citizen photo" style="display:block;width:88px;height:auto;max-height:110px;object-fit:cover;border:1px solid #cbd5e1;border-radius:10px;"/>
+          <small style="font-size:10px;color:#64748b;">Citizen photo (National ID Registry)</small>
+        </span>
+      </div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="field"><label>Insurance / Assurance <span class="required">*</span></label>
+          <select id="regInsurance" onchange="regInsuranceChange()"><option value="">-- Select Insurance --</option><option>musa</option><option>rssb</option><option>mmi</option><option>prive</option><option>sanlam</option><option>radiant</option><option>eden care</option><option>ubf</option><option>MIS.UR</option><option>prime</option><option>indigent</option><option>ALIGHT/UNHCR</option><option>prisoner</option><option>GBV</option></select></div>
+        <div class="field reg-musa-id" style="display:none;"><label id="regIdentifierLabel">Identifier</label>
+          <input id="regIdentifier" autocomplete="off" placeholder="Head of Household / Card ID" oninput="regInsDebounce()" onblur="regInsAuto()"/></div>
+        <div class="field" id="regMemberWrap" style="display:none;"><label>Select member (household)</label>
+          <select id="regInsMember" onchange="regInsMemberPick()"><option value="">-- Select Member --</option></select></div>
+        <div class="field"><label>Identification document <span class="required">*</span></label>
+          <div class="chip-select" id="regIdDoc">
+            <label class="chip"><input type="radio" name="iddoc" value="national_id" checked onchange="regIdDocChange()"/><span>National ID</span></label>
+            <label class="chip"><input type="radio" name="iddoc" value="passport" onchange="regIdDocChange()"/><span>Passport</span></label>
+            <label class="chip"><input type="radio" name="iddoc" value="other" onchange="regIdDocChange()"/><span>Other</span></label>
+          </div></div>
+        <div class="field"><label id="regNidaLabel">National ID (16 digits) <span class="required">*</span></label>
+          <div style="display:flex;gap:6px;"><input id="regNida" inputmode="numeric" maxlength="19" placeholder="1XXXXXXXXXXXXXXX" autocomplete="off" oninput="regNidaTyped()" style="flex:1;"/><button type="button" class="btn btn-secondary" id="regNidaBtn" onclick="regNidaLookup()">NIDA</button></div></div>
+        <div class="field"><label>UPID <span class="required">*</span></label><input id="regUpid" readonly placeholder="From NIDA" style="background:#f8fafc;"/><small class="field-hint" id="regUpidState"></small></div>
+        <div class="field reg-musa" style="display:none;"><label>CBHI NIDA</label><input id="regCbhiNida" inputmode="numeric" maxlength="16" placeholder="16-digit National ID"/></div>
+        <div class="field"><label>Registration date <span class="required">*</span></label><input type="date" id="regEnrollDate" required/></div>
+        <div class="field"><label>Date of birth <span class="required">*</span></label>
+          <div style="display:flex;gap:5px;"><select id="regDobY" onchange="regDobSet()"><option value="">Year</option></select><select id="regDobM" onchange="regDobSet()"><option value="">Month</option></select><select id="regDobD" onchange="regDobSet()"><option value="">Day</option></select></div></div>
+        <div class="field"><label>Family name / Surname <span class="required">*</span></label><input id="regLast" autocomplete="off" required/></div>
+        <div class="field"><label>Given name / Postname <span class="required">*</span></label><input id="regFirst" autocomplete="off" required/></div>
+        <div class="field"><label>Beneficiary</label><input id="regBeneficiary" readonly placeholder="Auto" style="background:#f8fafc;"/></div>
+        <div class="field reg-musa" style="display:none;"><label>Chef of Household</label><input id="regChef" autocomplete="off"/></div>
+        <div class="field reg-musa" style="display:none;"><label>Zone</label>
+          <select id="regZone"><option value="">Select a Zone</option><option value="Z">Zone</option><option value="HZ">Hors Zone</option><option value="HD">Hors District</option></select></div>
+        <div class="field reg-musa" style="display:none;"><label>Disabled / Prisoner</label>
+          <div style="display:flex;gap:14px;padding-top:9px;"><label style="font-weight:600;font-size:12.5px;"><input type="checkbox" id="regDisabilityCb"/> Disability</label><label style="font-weight:600;font-size:12.5px;"><input type="checkbox" id="regPrisonerCb"/> Prisoner</label></div></div>
+        <div class="field"><label>Country of residence <span class="required">*</span></label><input id="regCountry" value="Rwanda"/></div>
+        <div class="field"><label>Nationality <span class="required">*</span></label><input id="regNationality" value="Rwanda"/></div>
+        <div class="field"><label>District <span class="required">*</span></label><select id="regDistrict" onchange="regDistrictChange()"><option value="">Select district</option></select></div>
+        <div class="field"><label>Province (auto)</label><input id="regProvince" readonly style="background:#f8fafc;"/></div>
+        <div class="field"><label>Sector <span class="required">*</span></label><select id="regSector" onchange="regSectorChange()"><option value="">- select district first -</option></select></div>
+        <div class="field"><label>Cell <span class="required">*</span></label><select id="regCell" onchange="regCellChange()"><option value="">- select sector first -</option></select></div>
+        <div class="field"><label>Village <span class="required">*</span></label><select id="regVillage"><option value="">- select cell first -</option></select></div>
+        <div class="field"><label>Sex <span class="required">*</span></label>
+          <div class="chip-select"><label class="chip" style="flex:1;justify-content:center;"><input type="radio" name="regsex" value="Male"/><span>Male</span></label><label class="chip" style="flex:1;justify-content:center;"><input type="radio" name="regsex" value="Female"/><span>Female</span></label></div></div>
+        <div class="field"><label>Phone</label><input id="regPhone" inputmode="tel" placeholder="07…"/></div>
+        <div class="field"><label id="regPercentageLabel">Percentage / Category</label><select id="regPercentage"><option value="">-- Select --</option></select></div>
+        <div class="field reg-prisoner" style="display:none;"><label>Station Police</label><select id="regStation"><option value="">- select sector first -</option></select></div>
+        <div class="field"><label>Insurance / Card number</label><input id="regInsNumber" autocomplete="off" placeholder="Member / card number"/></div>
+        <div class="field reg-ins-extra" style="display:none;"><label>Serie</label><input id="regSerie" autocomplete="off"/></div>
+        <div class="field reg-ins-extra" style="display:none;"><label>Scheme / Adherent name</label><input id="regAdherent" autocomplete="off"/></div>
+        <div class="field reg-rssb" style="display:none;"><label>Departement</label><input id="regDepartement" autocomplete="off"/></div>
+        <div class="field"><label>Marital status</label>
+          <select id="regMarital"><option value="">-- Select --</option><option>Single</option><option>Married</option><option>Divorced</option><option>Separated</option><option>Widowed</option></select></div>
+        <div class="field"><label>Father name</label><input id="regFather" autocomplete="off"/></div>
+        <div class="field"><label>Mother name</label><input id="regMother" autocomplete="off"/></div>
+        <div class="field"><label>Guardian name</label><input id="regGuardian" autocomplete="off"/></div>
+        <div class="field"><label>Spouse name</label><input id="regSpouse" autocomplete="off"/></div>
+                <div class="field field-wide"><label>Disability</label>
+          <div class="chip-select">
+            <label class="chip"><input type="radio" name="regdisability" value="No" checked onchange="regDisabilityChange()"/><span>No</span></label>
+            <label class="chip"><input type="radio" name="regdisability" value="Yes" onchange="regDisabilityChange()"/><span>Yes</span></label>
+          </div>
+          <div id="regDisabilityTypes" style="display:none;margin-top:8px;">
+            <div class="chip-select chip-onecol">
+              <label class="chip"><input type="checkbox" class="regdistype" value="Aveugle/Blind"/><span>Aveugle / Blind</span></label>
+              <label class="chip"><input type="checkbox" class="regdistype" value="Sourd-muet/Hard of hearing"/><span>Sourd-muet / Hard of hearing</span></label>
+              <label class="chip"><input type="checkbox" class="regdistype" value="Handicap physique/Physical disability"/><span>Handicap physique / Physical disability</span></label>
+              <label class="chip"><input type="checkbox" class="regdistype" value="Handicap mental/Mental disability"/><span>Handicap mental / Mental disability</span></label>
+              <label class="chip"><input type="checkbox" class="regdistype" value="Handicap mixte/Mixed handicap"/><span>Handicap mixte / Mixed handicap</span></label>
+              <label class="chip"><input type="checkbox" class="regdistype" value="Autres/Other" onchange="regDisabilityChange()"/><span>Autres / Other (specify)</span></label>
+            </div>
+            <input id="regDisabilityOther" placeholder="Specify other disability / Précisez le handicap…" style="display:none;margin-top:8px;width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit;"/>
+          </div>
+        </div>
+        <div class="field field-wide"><small id="regInsStatus" class="field-hint"></small></div>
+      </div>
+      <!-- Hidden: kept for existing-client detection and the registration payload -->
+      <div style="display:none;">
+        <input id="regCode" autocomplete="off"/><span id="regCodeState"></span>
+        <select id="regFacility"><option value=""></option></select>
+        <input type="date" id="regNextAppt"/>
+        <input id="regProvider"/>
+      </div>
+      <input type="hidden" id="regCareStatus" value="active"/>
+      <div class="modal-footer">
+        <span class="form-progress" id="regProgress"><span class="dot"></span><span id="regProgressText">0 of 8 required completed</span></span>
+        <button class="btn btn-secondary" type="button" onclick="closeRegisterModal()">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save patient → Worklist</button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- Insurance eligibility result - same cards as Reception / Billing -->
+<div class="modal-overlay" id="insEligModal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10001;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:18px;width:min(94vw,760px);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:16px 22px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-bottom:1px solid #bfdbfe;display:flex;justify-content:space-between;align-items:flex-start;">
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#1d4ed8;font-weight:900;">Insurance eligibility / Éligibilité assurance</div>
+      <h3 id="insEligTitle" style="margin:3px 0 0;font-size:16px;font-weight:900;color:#0f172a;">Eligibility result</h3></div>
+      <button onclick="closeInsEligModal()" style="width:34px;height:34px;border-radius:999px;border:1px solid #bfdbfe;background:#fff;font-size:17px;color:#1d4ed8;cursor:pointer;">×</button>
+    </div>
+    <div id="insEligBody" style="padding:14px 22px 16px;overflow:auto;font-size:13px;color:#334155;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:10px 22px 14px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="closeInsEligModal()">Close / Fermer</button>
+    </div>
+  </div>
+</div>
+<!-- HIV positive → transfer to HIV Care enrollment modal -->
+<div class="modal-overlay" id="hivPosModal" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:18px;width:min(94vw,480px);overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:18px 22px 14px;background:linear-gradient(135deg,#fff1f2,#ffe4e6);border-bottom:1px solid #fecdd3;display:flex;justify-content:space-between;align-items:flex-start;">
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#be123c;font-weight:900;">HIV positive result</div>
+      <h3 style="margin:3px 0 0;font-size:17px;font-weight:900;color:#0f172a;">Transfer to HIV Care / Référer au TAR</h3></div>
+      <button onclick="closeHivPosModal()" style="width:36px;height:36px;border-radius:999px;border:1px solid #fecdd3;background:#fff;font-size:18px;color:#be123c;cursor:pointer;">×</button>
+    </div>
+    <div style="padding:16px 22px;font-size:13px;color:#334155;">
+      <p style="margin:0 0 10px;">Client <b id="hivPosName">-</b> tested <b style="color:#be123c;">HIV positive</b>. Per the national algorithm this is the final result - post-test counselling, disclosure and referral to the HIV Care module for ART enrollment are required.</p>
+      <p style="margin:0;font-size:12px;color:#64748b;">Confirming posts the client to the <b>ARV</b> enrollment queue (Worklist) in the HIV Care module.</p>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 22px 16px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="closeHivPosModal()">Cancel</button>
+      <button class="btn btn-primary" style="background:#be123c;" onclick="confirmHivTransfer()">Transfer to HIV Care →</button>
+    </div>
+  </div>
+</div>
+<!-- Eligibility lab order modal -->
+<div class="modal-overlay" id="eligLabModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:min(94vw,560px);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:14px 18px;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-bottom:1px solid #bae6fd;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;font-size:16px;font-weight:900;color:#0c4a6e;">🧪 Order lab tests / Demander des examens</h3>
+      <button onclick="document.getElementById('eligLabModal').style.display='none'" style="border:none;background:none;font-size:20px;cursor:pointer;color:#0369a1;">×</button>
+    </div>
+    <div style="padding:14px 18px;overflow:auto;flex:1;">
+      <div id="eligLabActs"><div class="empty-state">Loading catalog…</div></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="document.getElementById('eligLabModal').style.display='none'">Cancel</button>
+      <button class="btn btn-primary" onclick="sendEligLabOrders()">Send to laboratory →</button>
+    </div>
+  </div>
+</div>
+<!-- Rapid tests modal (nurse-entered, no laboratory order needed - results still reach the Lab Report) -->
+<div class="modal-overlay" id="rapidLabModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:min(94vw,560px);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:14px 18px;background:linear-gradient(135deg,#faf5ff,#ede9fe);border-bottom:1px solid #ddd6fe;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <h3 style="margin:0;font-size:16px;font-weight:900;color:#4c1d95;">⚡ Rapid tests / Tests rapides</h3>
+        <p style="margin:3px 0 0;font-size:11.5px;color:#6d28d9;font-weight:600;">Answered by the nurse at point of care - no laboratory order needed. Saved results still appear in the Lab Report.</p>
+      </div>
+      <button onclick="document.getElementById('rapidLabModal').style.display='none'" style="border:none;background:none;font-size:20px;cursor:pointer;color:#6d28d9;">×</button>
+    </div>
+    <div style="padding:14px 18px;overflow:auto;flex:1;display:grid;gap:14px;">
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+        <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">HIV 1/2 rapid test</div>
+        <select id="rapidHivResult" class="input" style="width:100%;">
+          <option value="">Not done</option><option value="3">Negative</option><option value="1">Positive</option><option value="2">Indeterminate</option>
+        </select>
+      </div>
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+        <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">Hepatitis B virus surface Ag [HBsAg]</div>
+        <select id="rapidHbsagResult" class="input" style="width:100%;">
+          <option value="">Not done</option><option value="3">Negative</option><option value="1">Positive</option><option value="2">Indeterminate</option>
+        </select>
+      </div>
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+        <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">Hepatitis C IgM (units/volume)</div>
+        <div style="display:flex;gap:8px;">
+          <select id="rapidHcvResult" class="input" style="flex:1;">
+            <option value="">Not done</option><option value="3">Negative</option><option value="1">Positive</option><option value="2">Indeterminate</option>
+          </select>
+          <input id="rapidHcvValue" class="input" type="number" step="0.01" min="0" placeholder="Value" style="width:110px;"/>
+        </div>
+      </div>
+      <div id="rapidLabMsg" style="display:none;font-size:12px;font-weight:700;"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="document.getElementById('rapidLabModal').style.display='none'">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRapidLabs()">Save results</button>
+    </div>
+  </div>
+</div>
+<!-- Lab result entry modal (same fields as the laboratory service) -->
+<div class="modal-overlay" id="labResModal" aria-hidden="true" style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:none;align-items:center;justify-content:center;">
+  <div class="modal" role="dialog" style="background:#fff;border-radius:16px;width:min(94vw,480px);padding:22px;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <h3 style="margin:0 0 4px;font-size:16px;font-weight:900;">Enter result - <span id="labResExam"></span></h3>
+    <p style="margin:0 0 14px;font-size:12px;color:#64748b;" id="labResPatient"></p>
+    <input type="hidden" id="labResOrder"/>
+    <div class="field"><label>Result</label>
+      <select id="labResVal"><option>Negative</option><option>Positive</option><option>Indeterminate</option></select></div>
+    <div class="field"><label>Comment / valeur</label><input id="labResNote" placeholder="Optional remark"/></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+      <button class="btn btn-secondary" type="button" onclick="document.getElementById('labResModal').style.display='none'">Cancel</button>
+      <button class="btn btn-primary" type="button" onclick="labResultSave()">Save result</button>
+    </div>
+  </div>
+</div>
+<!-- Lab reject modal (same reasons as the laboratory service) -->
+<div class="modal-overlay" id="labRejModal" aria-hidden="true" style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:none;align-items:center;justify-content:center;">
+  <div class="modal" role="dialog" style="background:#fff;border-radius:16px;width:min(94vw,480px);padding:22px;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <h3 style="margin:0 0 10px;font-size:16px;font-weight:900;">Reject test - <span id="labRejExamName"></span></h3>
+    <input type="hidden" id="labRejClient"/><input type="hidden" id="labRejDate"/><input type="hidden" id="labRejExam"/>
+    <div class="field"><label>Reason</label>
+      <select id="labRejReason"><option value="no_sample">No sample or insufficient sample</option><option value="no_reagents">No reagents</option><option value="no_payment">Payment not made</option><option value="other">Other</option></select></div>
+    <div class="field"><label>Note</label><input id="labRejNote" placeholder="Required if Other"/></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+      <button class="btn btn-secondary" type="button" onclick="document.getElementById('labRejModal').style.display='none'">Cancel</button>
+      <button class="btn btn-danger" type="button" onclick="labRejectSave()">Reject</button>
+    </div>
+  </div>
+</div>
+<!-- Client history modal - the client's visits within this service -->
+<div class="modal-overlay" id="historyModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:min(94vw,860px);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:14px 18px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-bottom:1px solid #bfdbfe;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;font-size:16px;font-weight:900;color:#1e3a8a;">📋 Client history / Historique du client</h3>
+      <button onclick="document.getElementById('historyModal').style.display='none'" style="border:none;background:none;font-size:20px;cursor:pointer;color:#1e40af;">×</button>
+    </div>
+    <div id="historyClientInfo" style="padding:10px 18px 0;font-size:12.5px;color:#334155;font-weight:700;"></div>
+    <div style="padding:12px 18px;overflow:auto;flex:1;">
+      <div id="historyInner"><div class="empty-state">Loading…</div></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="document.getElementById('historyModal').style.display='none'">Close / Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Internal orientation modal - same flow as OPD "Internal Orientation - Transfer Patient":
+     queues the client on the chosen service's worklist, without leaving this module -->
+<div class="modal-overlay" id="orientModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:16px;width:min(94vw,520px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.25);">
+    <div style="padding:14px 18px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-bottom:1px solid #bfdbfe;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;font-size:16px;font-weight:900;color:#1e40af;">Internal Orientation - Transfer Patient</h3>
+      <button onclick="closeOrientModal()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#1e40af;">×</button>
+    </div>
+    <div style="padding:14px 18px;display:grid;gap:10px;font-size:13px;">
+      <div>Client: <b id="orientClientName">-</b></div>
+      <label style="display:flex;flex-direction:column;gap:4px;font-weight:800;color:#334155;">Service to transfer to / Service de destination
+        <select id="orientService" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;"></select>
+      </label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-weight:800;color:#334155;">Reason / Motif
+        <textarea id="orientReason" rows="3" placeholder="Reason for internal orientation…" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;"></textarea>
+      </label>
+      <div id="orientMsg" style="font-size:12px;font-weight:700;color:#be123c;"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #e2e8f0;">
+      <button class="btn btn-secondary" onclick="closeOrientModal()">Cancel</button>
+      <button class="btn btn-primary" id="orientGo" onclick="confirmOrient()">Submit orientation →</button>
+    </div>
+  </div>
+</div>
+<script src="assets/js/xlsx.full.min.js"></script>
+<script src="assets/js/chart.umd.min.js"></script>
+<script src="assets/js/app.js?v=20261118a"></script>
+</body>
+</html>

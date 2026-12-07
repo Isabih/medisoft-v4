@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import axiosClient, { apiRoute } from '../api/axiosClient.js';
+import { exportTableXlsx } from '../utils/xlsxExport.js';
 
 export const today = new Date().toISOString().slice(0, 10);
 export const currentMonth = today.slice(0, 7);
@@ -48,24 +49,12 @@ export function listText(value) {
   return value ?? '';
 }
 
-function csvValue(value) {
-  const text = listText(value).toString();
-  const escaped = text.replaceAll('"', '""');
-  return /[",\n\r]/.test(escaped) ? `"${escaped}"` : escaped;
-}
-
 export function downloadCSV(filename, columns, rows) {
-  const header = columns.map((column) => csvValue(column.header)).join(',');
+  const header = columns.map((column) => column.header);
   const body = rows.map((row) => columns
-    .map((column) => csvValue(typeof column.value === 'function' ? column.value(row) : row[column.value]))
-    .join(','));
-  const blob = new Blob([`\uFEFF${[header, ...body].join('\n')}`], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
+    .map((column) => listText(typeof column.value === 'function' ? column.value(row) : row[column.value])));
+  const sheetName = String(filename || 'export').replace(/\.(csv|xls|xlsx)$/i, '').replace(/[^a-z0-9 _-]/gi, ' ').trim().slice(0, 31) || 'Export';
+  exportTableXlsx(filename, sheetName, header, body);
 }
 
 export function drugMatchesRow(row = {}, drug = '') {
@@ -173,26 +162,8 @@ function escapeHtml(value) {
 }
 
 export function downloadExcelTable(filename, title, headers, rows) {
-  const tableHead = headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('');
-  const tableBody = rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
-  const html = `
-    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-      <head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head>
-      <body>
-        <h2>${escapeHtml(title)}</h2>
-        <table border="1">
-          <thead><tr>${tableHead}</tr></thead>
-          <tbody>${tableBody}</tbody>
-        </table>
-      </body>
-    </html>`;
-  const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename.endsWith('.xls') ? filename : `${filename}.xls`;
-  link.click();
-  URL.revokeObjectURL(url);
+  const sheetName = String(title || filename || 'Export').replace(/[[\]\\/*?:]/g, ' ').trim().slice(0, 31) || 'Export';
+  exportTableXlsx(filename, sheetName, headers, rows);
 }
 
 export function downloadPdfReport({ title, subtitle, headers, rows, filename = 'report.pdf' }) {

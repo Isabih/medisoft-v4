@@ -25,6 +25,8 @@ class EncounterModel
     */
   public function insertMainEncounter($data)
   {
+    // Some production dumps lose AUTO_INCREMENT on encounter_main.id.
+    // Prefer normal insert; if id has no default, supply next id explicitly.
     $sql = "INSERT INTO encounter_main
             (
                 encount_id,
@@ -43,9 +45,37 @@ class EncounterModel
                 rhie_uploaded_at = VALUES(rhie_uploaded_at)
         ";
 
-    $stmt = $this->db->prepare($sql);
+    try {
+      $stmt = $this->db->prepare($sql);
+      return $stmt->execute($data);
+    } catch (PDOException $e) {
+      $msg = $e->getMessage();
+      if (stripos($msg, "Field 'id' doesn't have a default value") === false
+        && stripos($msg, "Field 'id' doesn't have a default value") === false
+        && !preg_match("/Field 'id'/i", $msg)
+      ) {
+        throw $e;
+      }
 
-    return $stmt->execute($data);
+      $nextId = (int) $this->db->query('SELECT COALESCE(MAX(id), 0) + 1 FROM encounter_main')->fetchColumn();
+      $sqlWithId = "INSERT INTO encounter_main
+            (
+                id,
+                encount_id,
+                type,
+                upid,
+                client_id,
+                date,
+                time,
+                rhie_status,
+                rhie_uploaded_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+      $stmt = $this->db->prepare($sqlWithId);
+      $payload = array_values($data);
+      array_unshift($payload, $nextId);
+      return $stmt->execute($payload);
+    }
   }
 
   /*

@@ -41,6 +41,14 @@ final class RhieSyncPriority
         return date('Y-m-d', strtotime($today . ' -' . ($days - 1) . ' days'));
     }
 
+    /**
+     * SQL AND fragment: date column inside the hot window (inclusive).
+     */
+    public static function sqlHotDateFilter(string $dateColumn): string
+    {
+        return ' AND ' . $dateColumn . ' >= ' . self::quote(self::hotSinceDate());
+    }
+
     public static function today(?string $today = null): string
     {
         return $today ?: date('Y-m-d');

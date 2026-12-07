@@ -22,6 +22,96 @@ document.addEventListener("DOMContentLoaded", function () {
   const caregiverPhoneAlert = document.getElementById("caregiverPhoneAlert");
   const saveCaregiverPhoneBtn = document.getElementById("saveCaregiverPhoneBtn");
   const referralTypeSelect = document.getElementById("referral_type");
+  const editTransfer = window.REFERRAL_EDIT_DATA;
+  const editLists = { reasons: false, facilities: false, caregivers: false };
+
+  function applyEditTransfer() {
+    if (!editTransfer || Object.values(editLists).some((loaded) => !loaded)) return;
+
+    const form = referralForm;
+    if (!form || form.dataset.editLoaded === "1") return;
+    form.dataset.editLoaded = "1";
+
+    const ensureOption = (select, value, label) => {
+      if (!select) return;
+      if (value == null || value === "" || Number(value) === 0) {
+        select.value = "";
+        return;
+      }
+      const optionValue = String(value);
+      if (![...select.options].some((option) => option.value === optionValue)) {
+        const option = document.createElement("option");
+        option.value = optionValue;
+        option.textContent = label || optionValue;
+        select.appendChild(option);
+      }
+      select.value = optionValue;
+    };
+    const setValue = (name, value) => {
+      const field = form.elements.namedItem(name);
+      if (!field) return;
+      const fieldValue =
+        value == null || (field.tagName === "SELECT" && Number(value) === 0)
+          ? ""
+          : String(value);
+      if (
+        field.tagName === "SELECT" &&
+        fieldValue !== "" &&
+        ![...field.options].some((option) => option.value === fieldValue)
+      ) {
+        const option = document.createElement("option");
+        option.value = fieldValue;
+        option.textContent = fieldValue;
+        field.appendChild(option);
+      }
+      field.value = fieldValue;
+    };
+    const dateTimeLocal = (value) => String(value || "").replace(" ", "T").slice(0, 16);
+
+    setValue("referral_id", editTransfer.id);
+    setValue("client_id", editTransfer.client_id);
+    setValue("visit_date", String(editTransfer.referral_date || "").slice(0, 10));
+    setValue("referral_type", Number(editTransfer.referral_type) > 0 ? editTransfer.referral_type : "");
+    setValue("referral_date", dateTimeLocal(editTransfer.referral_date));
+    ensureOption(receivingFacilitySelect, editTransfer.receiving_facility_id, editTransfer.destination_facility);
+    ensureOption(referralReasonSelect, editTransfer.referral_reason_id, editTransfer.referral_reason);
+    ensureOption(providerFacilitySelect, editTransfer.provider_facility_id, editTransfer.provider_facility_name);
+    ensureOption(caregiverSelect, editTransfer.caregiver_id, editTransfer.caregiver_name);
+    const caregiverOption = caregiverSelect?.selectedOptions?.[0];
+    if (caregiverOption) {
+      caregiverOption.dataset.contact = editTransfer.caregiver_contact || editTransfer.caregiver_phone || "";
+      caregiverOption.dataset.fullname = editTransfer.caregiver_name || "";
+      caregiverOption.dataset.license = editTransfer.caregiver_license || "";
+      caregiverOption.dataset.qualification = editTransfer.caregiver_qualification || "";
+      caregiverOption.dataset.specialty = editTransfer.caregiver_specialty || "";
+    }
+    setValue("rhie_transfer_type", editTransfer.rhie_transfer_type);
+    setValue("parent_referral_id", editTransfer.parent_referral_id);
+    setValue("transport_type", Number(editTransfer.transport_type) > 0 ? editTransfer.transport_type : "");
+    setValue("ambulance_source", Number(editTransfer.ambulance_source) > 0 ? editTransfer.ambulance_source : "");
+    setValue("private_provider_name", editTransfer.private_provider_name);
+    setValue("provider_phone", editTransfer.provider_phone);
+    setValue("ambulance_id", editTransfer.ambulance_id);
+    setValue("vehicle_registration", editTransfer.vehicle_registration);
+    setValue("transport_comments", editTransfer.transport_comments);
+    setValue("referral_status", Number(editTransfer.referral_status) > 0 ? editTransfer.referral_status : "");
+    setValue("insurance_type", Number(editTransfer.insurance_type) > 0 ? editTransfer.insurance_type : "");
+    setValue("ambulance_call_time", dateTimeLocal(editTransfer.ambulance_call_time));
+    setValue("departure_time", dateTimeLocal(editTransfer.departure_time));
+    setValue("receiving_clinician_name", editTransfer.receiving_clinician_name);
+    setValue("receiving_clinician_contact", editTransfer.receiving_clinician_contact);
+    setValue("receiving_clinician_title", editTransfer.receiving_clinician_title);
+    setValue("service_type", editTransfer.service_type);
+    setValue("receiving_service", editTransfer.receiving_service);
+
+    const transportRequired = form.elements.namedItem("transport_required");
+    if (transportRequired) transportRequired.checked = Number(editTransfer.transport_required) === 1;
+    referralTypeSelect?.dispatchEvent(new Event("change", { bubbles: true }));
+    form.elements.namedItem("rhie_transfer_type")?.dispatchEvent(new Event("change", { bubbles: true }));
+    form.elements.namedItem("transport_type")?.dispatchEvent(new Event("change", { bubbles: true }));
+    caregiverSelect?.dispatchEvent(new Event("change", { bubbles: true }));
+    window.ReferralDirtyGuard?.markClean();
+  }
 
   ensureReferralModalsInBody();
   interceptReferralModalTriggers(referralModalEl);
@@ -62,9 +152,13 @@ document.addEventListener("DOMContentLoaded", function () {
         option.textContent = reason.name;
         referralReasonSelect.appendChild(option);
       });
+      editLists.reasons = true;
+      applyEditTransfer();
     })
     .catch((error) => {
       console.error("Failed to load referral reasons:", error);
+      editLists.reasons = true;
+      applyEditTransfer();
     });
 
   fetch(BASE_URL + "../transfert/api/get_facilities.php")
@@ -90,9 +184,13 @@ document.addEventListener("DOMContentLoaded", function () {
           providerFacilitySelect.appendChild(option);
         });
       }
+      editLists.facilities = true;
+      applyEditTransfer();
     })
     .catch((error) => {
       console.error("Failed to load facilities:", error);
+      editLists.facilities = true;
+      applyEditTransfer();
     });
 
   fetch(BASE_URL + "../transfert/api/get_clinitian_post.php")
@@ -123,9 +221,13 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       syncCaregiverContactUI();
       updateRhiePreview();
+      editLists.caregivers = true;
+      applyEditTransfer();
     })
     .catch((error) => {
       console.error("Failed to load caregivers:", error);
+      editLists.caregivers = true;
+      applyEditTransfer();
     });
 
   caregiverSelect.addEventListener("change", () => {
@@ -1164,6 +1266,9 @@ function initReferralDirtyGuard({ referralForm, referralModalEl, saveBtn }) {
   });
 
   window.ReferralDirtyGuard = {
+    markClean() {
+      markClean();
+    },
     markCleanAndClose() {
       markClean();
       closeReferralModalCleanly();

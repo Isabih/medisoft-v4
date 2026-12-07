@@ -1,0 +1,110 @@
+/* =============================================================================
+   weekly-a4.css - Weekly IDSR report as an A4 portrait sheet (30 Nov 2026)
+   Screen: the form is shown as an A4 page (210 x 297 mm) with its print header.
+   Print: A4 portrait, 10 mm margins, the whole form on one page.
+   ============================================================================= */
+
+/* ---- screen: the sheet ---- */
+@media screen {
+  .panel.report { background: transparent; border: 0; box-shadow: none; }
+  .panel.report > .panel-header { max-width: 210mm; margin: 0 auto; }
+  .panel.report > .panel-body {
+    box-sizing: border-box;
+    width: 210mm; max-width: 100%; min-height: 297mm;
+    margin: 0 auto 24px; padding: 12mm 12mm 14mm;
+    background: #fff; color: #111;
+    border: 1px solid var(--border, #d9dee5); border-radius: 2px;
+    box-shadow: 0 2px 14px rgba(15, 23, 42, .10);
+    font-size: 12px;
+  }
+  .panel.report .print-header.print-only {
+    display: flex !important; justify-content: space-between; align-items: flex-end;
+    border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 10px;
+  }
+  .panel.report .print-header h1 { font-size: 17px; margin: 0; }
+  .panel.report .print-header .meta { font-size: 10.5px; text-align: right; color: #444; }
+  .panel.report .table-wrap { overflow: visible; }
+  .panel.report .idsr-tbl th, .panel.report .idsr-tbl td { padding: 4px 8px; border: 1px solid #c9ced6; }
+  .panel.report .idsr-tbl { border-radius: 0; border-collapse: collapse; width: 100%; }
+  .panel.report .report-meta { border-radius: 0; }
+  .panel.report .sign { grid-template-columns: 200px 1fr 40px 120px; }
+}
+@media screen and (max-width: 820px) {
+  .panel.report > .panel-body { width: 100%; min-height: 0; padding: 16px; }
+}
+
+/* ---- print: A4 portrait, one page ---- */
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  html, body { background: #fff !important; }
+  body { font-size: 10px; }
+  .page, .content { padding: 0 !important; margin: 0 !important; }
+  .panel.report { border: 0 !important; box-shadow: none !important; break-inside: auto !important; page-break-inside: auto !important; margin: 0 !important; }
+  .panel.report > .panel-body { width: auto; min-height: 0; padding: 0 !important; margin: 0; box-shadow: none; border: 0; }
+  .panel.report .table-wrap { overflow: visible !important; }
+  .print-header { margin-bottom: 6px !important; padding-bottom: 4px !important; }
+  .print-header h1 { font-size: 15px !important; margin: 0; }
+  .report-meta { grid-template-columns: repeat(4, 1fr) !important; margin-bottom: 4px; border: 1px solid #999 !important; border-radius: 0 !important; }
+  .report-meta > div { padding: 3px 6px !important; border-right: 1px solid #999 !important; border-bottom: 0 !important; }
+  .report-meta > div:last-child { border-right: 0 !important; }
+  .report-meta dt { font-size: 8px; color: #333; }
+  .report-meta dd { font-size: 10px; margin: 0; }
+  .section-title { margin: 6px 0 3px !important; font-size: 10.5px !important; color: #000 !important; }
+  .idsr-tbl { width: 100% !important; border-collapse: collapse !important; border-radius: 0 !important; font-size: 9.5px; }
+  .idsr-tbl th, .idsr-tbl td { padding: 2px 5px !important; font-size: 10px !important; line-height: 1.25 !important; color: #000 !important; }
+  .idsr-tbl th:first-child, .idsr-tbl td:first-child { width: 8mm !important; }
+  .idsr-tbl th.num, .idsr-tbl td:nth-child(3), .idsr-tbl td:nth-child(4) { width: 24mm !important; }
+  .idsr-tbl tbody tr.alarm td:first-child { box-shadow: none; }
+  .sign-grid { gap: 4px; margin-top: 4px; }
+  .sign { grid-template-columns: 62mm 1fr 12mm 32mm !important; margin-top: 6px !important; font-size: 9.5px; }
+  .sign i { height: 16px; }
+}
+
+/* 30 Nov 2026: compact summary boxes above the sheet */
+@media screen {
+  .stats.cols-4 { gap: 10px; margin-bottom: 12px; }
+  .stats.cols-4 .stat { padding: 8px 12px; min-height: 0; }
+  .stats.cols-4 .stat .label { font-size: 11px; padding-right: 30px; }
+  .stats.cols-4 .stat .value { font-size: 18px; line-height: 1.2; margin-top: 2px; }
+  .stats.cols-4 .stat .stat-sub { font-size: 10.5px; margin-top: 0; }
+  .stats.cols-4 .stat .icon-pill { top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 6px; }
+  .stats.cols-4 .stat .icon-pill .h-icon { width: 13px; height: 13px; }
+}
+
+/* 30 Nov 2026: compact facility / year / week / period box */
+.report-meta > div { padding: 4px 10px; }
+.report-meta dt { font-size: 9.5px; letter-spacing: .3px; }
+.report-meta dd { font-size: 11.5px; margin-top: 0; }
+
+/* 30 Nov 2026: colour scheme - navy (Medisoft top bar) for structure, one colour per summary box,
+   blue for counted cases, red only for immediately reportable diseases with cases */
+.stats.cols-4 .stat { border-left: 3px solid var(--c); }
+.stats.cols-4 .stat.s7 { --c: var(--teal, #0d9488); --c-bg: var(--teal-bg, #e6f6f4); }
+.stats.cols-4 .stat:last-child { --c: var(--purple, #7c3aed); --c-bg: var(--purple-bg, #f1ebfe); }
+
+.panel.report .print-header { border-bottom-color: #1f3b70 !important; }
+.panel.report .print-header h1 { color: #1f3b70; }
+.panel.report .report-meta { background: #f3f6fb; border-color: #c9d3e3 !important; }
+.panel.report .report-meta > div { border-right-color: #c9d3e3 !important; }
+.panel.report .report-meta dt { color: #5b6b85; }
+.panel.report .report-meta dd { color: #1f3b70; }
+.panel.report .section-title { color: #1f3b70 !important; border-left: 3px solid #1f3b70; padding-left: 6px; }
+.panel.report .idsr-tbl thead th { background: #1f3b70 !important; color: #fff !important; border-color: #1f3b70 !important; font-weight: 600; }
+.panel.report .idsr-tbl tbody tr:nth-child(even) td { background: #f7f9fc; }
+.panel.report .idsr-tbl tbody tr.has-cases td:nth-child(3) strong { color: #1d4ed8; }
+.panel.report .idsr-tbl tbody tr.alarm td { background: #fdecec !important; }
+.panel.report .idsr-tbl tbody tr.alarm td:nth-child(2), .panel.report .idsr-tbl tbody tr.alarm strong { color: #b91c1c !important; }
+.panel.report .idsr-tbl tbody tr.is-zero td { color: #6b7280; }
+.panel.report .idsr-tbl td.nr { color: #9ca3af !important; }
+
+@media print {
+  .panel.report, .panel.report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .panel.report .idsr-tbl thead th { background: #dfe6f1 !important; color: #000 !important; border-color: #999 !important; }
+  .panel.report .idsr-tbl tbody tr:nth-child(even) td { background: transparent; }
+  .panel.report .idsr-tbl tbody tr.alarm td { background: transparent !important; }
+  .panel.report .idsr-tbl tbody tr.alarm td:nth-child(2), .panel.report .idsr-tbl tbody tr.alarm strong,
+  .panel.report .idsr-tbl tbody tr.has-cases td:nth-child(3) strong { color: #000 !important; }
+  .panel.report .idsr-tbl td.nr { color: transparent !important; }
+  .panel.report .report-meta { background: transparent; }
+  .panel.report .print-header h1, .panel.report .section-title, .panel.report .report-meta dd { color: #000 !important; }
+}

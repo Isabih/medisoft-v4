@@ -48,6 +48,7 @@ return [
 
   'urine' => [
     'label' => 'Urinalysis',
+    'overall' => true,   // 12 Nov 2026: the row also keeps the Positif / Negatif / Others / Not done selector (like Urea)
     'rhic'  => ['RLTC-BACT-022'],
     'match' => '/urinalysis|urine|urinaire|\becbu\b/i',
     'fields' => [

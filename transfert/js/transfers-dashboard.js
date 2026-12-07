@@ -39,6 +39,12 @@
     detailModal: document.getElementById("transferDetailModal"),
     detailBody: document.getElementById("transferDetailBody"),
     detailPreviewBtn: document.getElementById("detailPreviewBtn"),
+    detailEditBtn: document.getElementById("detailEditBtn"),
+    editModal: document.getElementById("transferEditModal"),
+    editForm: document.getElementById("transferEditForm"),
+    editAlert: document.getElementById("editFormAlert"),
+    clinicalChecks: document.getElementById("editClinicalChecks"),
+    editSaveBtn: document.getElementById("editSaveBtn"),
     previewModal: document.getElementById("transferPreviewModal"),
     previewMeta: document.getElementById("transferPreviewMeta"),
     previewForm: document.getElementById("transferPreviewForm"),
@@ -50,6 +56,7 @@
   const FETCH_CITIZEN = window.FETCH_CITIZEN_URL || "../app/views/forms/fetch_citizen.php";
   const MOH_SEAL = window.MOH_SEAL_URL || "../rhie-local/assets/img/moh.png";
   let lastDetail = null;
+  let clinicalCheckRequest = 0;
 
   function badgeClass(typeId) {
     if (typeId === 1) return "td-badge-normal";
@@ -151,7 +158,7 @@
     }
     els.empty?.classList.add("d-none");
 
-    items.forEach((row) => {
+    items.forEach((row, rowIdx) => {
       const tr = document.createElement("tr");
       const canCollect = !row.transfer_id;
       const actionClass = canCollect
@@ -167,6 +174,7 @@
           "<i class='bi bi-eye'></i> Preview</button>"
         : "";
       tr.innerHTML =
+        "<td class='text-muted'>" + ((page - 1) * PAGE_SIZE + rowIdx + 1) + "</td>" +
         "<td>" + esc(row.referral_date_display) + "</td>" +
         "<td><strong>" + esc(row.transfer_id || "—") + "</strong></td>" +
         "<td>" + esc(row.patient_name) + "</td>" +
@@ -182,12 +190,18 @@
         "<td>" + esc(row.destination_facility) + "</td>" +
         "<td>" + esc(row.caregiver_name) + "</td>" +
         "<td class='text-nowrap'><button type='button' class='" + actionClass + "' data-id='" +
-          row.id + "'>" + actionLabel + "</button>" + previewBtn + "</td>";
+          row.id + "'>" + actionLabel + "</button> " +
+          "<button type='button' class='btn btn-sm btn-outline-info btn-edit-transfer' data-id='" +
+          row.id + "'><i class='bi bi-pencil-square'></i> Edit</button>" +
+          previewBtn + "</td>";
       els.tableBody.appendChild(tr);
     });
 
     document.querySelectorAll(".btn-view-detail").forEach((btn) => {
       btn.addEventListener("click", () => openDetail(btn.dataset.id));
+    });
+    document.querySelectorAll(".btn-edit-transfer").forEach((btn) => {
+      btn.addEventListener("click", () => openTransferEditor(btn.dataset.id));
     });
     document.querySelectorAll(".btn-preview-transfer").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -205,6 +219,8 @@
 
   function openDetail(id) {
     if (!els.detailBody) return;
+    els.detailPreviewBtn?.classList.add("d-none");
+    els.detailEditBtn?.classList.add("d-none");
     els.detailBody.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
     const modal = bootstrap.Modal.getOrCreateInstance(els.detailModal);
     modal.show();
@@ -230,6 +246,10 @@
           } else {
             els.detailPreviewBtn.classList.add("d-none");
           }
+        }
+        if (els.detailEditBtn) {
+          els.detailEditBtn.classList.remove("d-none");
+          els.detailEditBtn.dataset.id = String(d.id || "");
         }
         const collectAlertHtml = showCollectBtn
           ? '<div class="alert alert-warning no-print mt-3">' +
@@ -360,7 +380,349 @@
       });
   }
 
-  function loadTransfers(resetPage) {
+  function setEditAlert(type, message) {
+    if (!els.editAlert) return;
+    if (!message) {
+      els.editAlert.className = "alert d-none py-2";
+      els.editAlert.textContent = "";
+      return;
+    }
+    els.editAlert.className = "alert alert-" + type + " py-2";
+    els.editAlert.textContent = message;
+  }
+
+  function fillSelect(el, rows, selectedId, mapFn, placeholder) {
+    if (!el) return;
+    const list = Array.isArray(rows) ? rows : [];
+    el.innerHTML =
+      '<option value="">' + esc(placeholder || "Select") + "</option>" +
+      list.map((row) => {
+        const mapped = mapFn(row);
+        const selected = String(selectedId || "") === String(mapped.value) ? " selected" : "";
+        return '<option value="' + esc(mapped.value) + '"' + selected + ">" +
+          esc(mapped.label) + "</option>";
+      }).join("");
+  }
+
+  function insuranceOptionLabel(opt) {
+    const name = String(opt.insurance || "");
+    const category = Number(opt.categorie || 0);
+    const percentage = Number(opt.percentage || 0);
+    if (name.toUpperCase() === "MUSA" && category > 0) {
+      return name + " — category " + category;
+    }
+    return name + " — " + percentage + "%";
+  }
+
+  function setEditValue(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const next = value == null ? "" : String(value);
+    if (el.tagName === "SELECT" && next !== "") {
+      const exists = Array.from(el.options).some((option) => option.value === next);
+      if (!exists) {
+        const option = document.createElement("option");
+        option.value = next;
+        option.textContent = next + " (current)";
+        el.appendChild(option);
+      }
+    }
+    el.value = next;
+  }
+
+  function getEditValue(id) {
+    return document.getElementById(id)?.value || "";
+  }
+
+  function setClinicalChecks(checks, date) {
+    if (!els.clinicalChecks) return;
+    const available =
+      checks &&
+      typeof checks.complaint === "boolean" &&
+      typeof checks.diagnostic === "boolean" &&
+      typeof checks.vital_signs === "boolean";
+    if (!available) {
+      els.clinicalChecks.className = "alert alert-danger py-2";
+      els.clinicalChecks.textContent = "Could not verify same-day clinical records.";
+      return;
+    }
+
+    const entries = [
+      ["Complaint", checks.complaint],
+      ["Diagnosis", checks.diagnostic],
+      ["Vital signs", checks.vital_signs],
+    ];
+    const allPresent = entries.every((entry) => entry[1]);
+    els.clinicalChecks.className = "alert alert-" + (allPresent ? "success" : "warning") + " py-2";
+    els.clinicalChecks.textContent =
+      "Clinical records for " + (date || "this visit") + ": " +
+      entries.map((entry) => entry[0] + ": " + (entry[1] ? "Yes" : "No")).join(" · ");
+  }
+
+  function refreshClinicalChecks(referralId, date) {
+    const requestId = ++clinicalCheckRequest;
+    if (!els.clinicalChecks) return;
+    if (!referralId || !date) {
+      setClinicalChecks(null, "");
+      return;
+    }
+    els.clinicalChecks.className = "alert alert-secondary py-2";
+    els.clinicalChecks.textContent = "Checking same-day clinical records…";
+    const params = new URLSearchParams({
+      referral_id: referralId,
+      clinical_date: date,
+      clinical_only: "1",
+    });
+    fetch(BASE + "get_transfer_edit.php?" + params.toString())
+      .then((response) => response.json())
+      .then((response) => {
+        if (requestId !== clinicalCheckRequest) return;
+        if (response.status !== "success" || !response.data) {
+          setClinicalChecks(null, date);
+          return;
+        }
+        setClinicalChecks(response.data.clinical_checks, response.data.clinical_date || date);
+      })
+      .catch(() => {
+        if (requestId === clinicalCheckRequest) setClinicalChecks(null, date);
+      });
+  }
+
+  function openTransferEditor(referralId) {
+    if (!els.editModal || !els.editForm || !referralId) return;
+    const clinicalRequestAtOpen = ++clinicalCheckRequest;
+    setEditAlert("", "");
+    els.editForm.reset();
+    if (els.clinicalChecks) {
+      els.clinicalChecks.className = "alert alert-secondary py-2";
+      els.clinicalChecks.textContent = "Checking same-day clinical records…";
+    }
+    setEditValue("editReferralId", referralId);
+    const resync = document.getElementById("editResync");
+    if (resync) resync.checked = true;
+    if (els.editSaveBtn) {
+      els.editSaveBtn.disabled = true;
+      els.editSaveBtn.innerHTML =
+        '<span class="spinner-border spinner-border-sm me-1"></span>Loading…';
+    }
+    bootstrap.Modal.getOrCreateInstance(els.editModal).show();
+
+    fetch(BASE + "get_transfer_edit.php?referral_id=" + encodeURIComponent(referralId))
+      .then((response) => response.json())
+      .then((response) => {
+        if (els.editSaveBtn) {
+          els.editSaveBtn.disabled = false;
+          els.editSaveBtn.innerHTML = '<i class="bi bi-save me-1"></i>Save transfer';
+        }
+        if (response.status !== "success" || !response.data) {
+          setEditAlert("danger", response.message || "Could not load transfer");
+          if (clinicalRequestAtOpen === clinicalCheckRequest) setClinicalChecks(null, "");
+          return;
+        }
+        const data = response.data;
+        const lookups = data.lookups || {};
+        if (clinicalRequestAtOpen === clinicalCheckRequest) {
+          setClinicalChecks(data.clinical_checks, data.clinical_date || data.visit_date || "");
+        }
+        setEditValue("editReferralId", data.referral_id || "");
+        setEditValue("editPatientName", data.patient_name || "");
+        setEditValue("editUpid", data.upid || "");
+        setEditValue("editTransferId", data.transfer_id || "");
+        setEditValue("editReferralType", data.referral_type || "");
+        setEditValue("editRhieType", data.rhie_transfer_type || "2");
+        setEditValue("editReferralDate", data.referral_date || "");
+        setEditValue("editReferralStatus", data.referral_status || "");
+        setEditValue("editParentReferralId", data.parent_referral_id || "");
+        setEditValue("editServiceType", data.service_type || "");
+        setEditValue("editReceivingService", data.receiving_service || "");
+        setEditValue("editClinicianName", data.receiving_clinician_name || "");
+        setEditValue("editClinicianContact", data.receiving_clinician_contact || "");
+        setEditValue("editClinicianTitle", data.receiving_clinician_title || "");
+        setEditValue("editCaregiverContact", data.caregiver_contact || "");
+        setEditValue("editTransportType", data.transport_type || "");
+        setEditValue("editAmbulanceSource", data.ambulance_source || "");
+        setEditValue("editPrivateProvider", data.private_provider_name || "");
+        setEditValue("editProviderPhone", data.provider_phone || "");
+        setEditValue("editAmbulanceId", data.ambulance_id || "");
+        setEditValue("editVehicleReg", data.vehicle_registration || "");
+        setEditValue("editCallTime", data.ambulance_call_time || "");
+        setEditValue("editDepartureTime", data.departure_time || "");
+        setEditValue("editTransportComments", data.transport_comments || "");
+        setEditValue("editInsuranceCode", data.insurance_code || "");
+        setEditValue("editNida", data.nida || "");
+        setEditValue("editPhone", data.phone || "");
+        setEditValue("editNumAffiliation", data.num_affiliation || "");
+        setEditValue("editChef", data.chef || "");
+        setEditValue("editFamille", data.famille || "");
+        setEditValue("editSerie", data.serie || "");
+        setEditValue("editAdherent", data.adherent || "");
+        setEditValue("editDepartment", data.department_aff || "");
+        const transportRequired = document.getElementById("editTransportRequired");
+        if (transportRequired) {
+          transportRequired.checked = Number(data.transport_required || 0) === 1;
+        }
+
+        fillSelect(
+          document.getElementById("editReasonId"),
+          lookups.reasons,
+          data.referral_reason_id,
+          (row) => ({ value: row.id, label: row.name }),
+          "Select reason"
+        );
+        fillSelect(
+          document.getElementById("editFacilityId"),
+          lookups.facilities,
+          data.receiving_facility_id,
+          (row) => ({
+            value: row.id,
+            label: row.name + (row.ref_fosaid ? " (" + row.ref_fosaid + ")" : ""),
+          }),
+          "Select facility"
+        );
+        fillSelect(
+          document.getElementById("editProviderFacilityId"),
+          lookups.facilities,
+          data.provider_facility_id,
+          (row) => ({
+            value: row.id,
+            label: row.name + (row.ref_fosaid ? " (" + row.ref_fosaid + ")" : ""),
+          }),
+          "Select facility"
+        );
+        const caregiverSelect = document.getElementById("editCaregiverId");
+        const clinicianContacts = {};
+        (lookups.clinicians || []).forEach((row) => {
+          clinicianContacts[String(row.id)] = row.contact || "";
+        });
+        if (caregiverSelect) caregiverSelect._clinicianContacts = clinicianContacts;
+        fillSelect(
+          caregiverSelect,
+          lookups.clinicians,
+          data.caregiver_id,
+          (row) => ({
+            value: row.id,
+            label: (row.fullname || "") + (row.post ? " — " + row.post : ""),
+          }),
+          "Select provider"
+        );
+        fillSelect(
+          document.getElementById("editInsurancePatientId"),
+          lookups.insurance_options,
+          data.insurance_patient_id,
+          (row) => ({ value: row.id, label: insuranceOptionLabel(row) }),
+          "Select insurance"
+        );
+      })
+      .catch(() => {
+        if (els.editSaveBtn) {
+          els.editSaveBtn.disabled = false;
+          els.editSaveBtn.innerHTML = '<i class="bi bi-save me-1"></i>Save transfer';
+        }
+        setEditAlert("danger", "Network error while loading transfer");
+        if (clinicalRequestAtOpen === clinicalCheckRequest) setClinicalChecks(null, "");
+      });
+  }
+
+  function saveTransferEdit(event) {
+    event.preventDefault();
+    if (!els.editForm) return;
+    const referralId = getEditValue("editReferralId");
+    if (!referralId) {
+      setEditAlert("danger", "Missing referral id");
+      return;
+    }
+
+    const payload = {
+      referral_id: Number(referralId),
+      referral_type: getEditValue("editReferralType"),
+      rhie_transfer_type: getEditValue("editRhieType"),
+      referral_date: getEditValue("editReferralDate"),
+      referral_status: getEditValue("editReferralStatus"),
+      referral_reason_id: getEditValue("editReasonId"),
+      receiving_facility_id: getEditValue("editFacilityId"),
+      parent_referral_id: getEditValue("editParentReferralId"),
+      service_type: getEditValue("editServiceType"),
+      receiving_service: getEditValue("editReceivingService"),
+      receiving_clinician_name: getEditValue("editClinicianName"),
+      receiving_clinician_contact: getEditValue("editClinicianContact"),
+      receiving_clinician_title: getEditValue("editClinicianTitle"),
+      caregiver_id: getEditValue("editCaregiverId"),
+      caregiver_contact: getEditValue("editCaregiverContact"),
+      transport_type: getEditValue("editTransportType"),
+      ambulance_source: getEditValue("editAmbulanceSource"),
+      provider_facility_id: getEditValue("editProviderFacilityId"),
+      private_provider_name: getEditValue("editPrivateProvider"),
+      provider_phone: getEditValue("editProviderPhone"),
+      transport_required: document.getElementById("editTransportRequired")?.checked ? 1 : 0,
+      ambulance_id: getEditValue("editAmbulanceId"),
+      vehicle_registration: getEditValue("editVehicleReg"),
+      ambulance_call_time: getEditValue("editCallTime"),
+      departure_time: getEditValue("editDepartureTime"),
+      transport_comments: getEditValue("editTransportComments"),
+      insurance_patient_id: getEditValue("editInsurancePatientId"),
+      insurance_code: getEditValue("editInsuranceCode"),
+      nida: getEditValue("editNida"),
+      phone: getEditValue("editPhone"),
+      num_affiliation: getEditValue("editNumAffiliation"),
+      chef: getEditValue("editChef"),
+      famille: getEditValue("editFamille"),
+      serie: getEditValue("editSerie"),
+      adherent: getEditValue("editAdherent"),
+      department_aff: getEditValue("editDepartment"),
+      resync: document.getElementById("editResync")?.checked ? 1 : 0,
+    };
+
+    if (els.editSaveBtn) {
+      els.editSaveBtn.disabled = true;
+      els.editSaveBtn.innerHTML =
+        '<span class="spinner-border spinner-border-sm me-1"></span>Saving…';
+    }
+    setEditAlert("info", "Saving transfer…");
+
+    fetch(BASE + "update_transfer_edit.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+      .then((response) => response.json())
+      .then((response) => {
+        if (els.editSaveBtn) {
+          els.editSaveBtn.disabled = false;
+          els.editSaveBtn.innerHTML = '<i class="bi bi-save me-1"></i>Save transfer';
+        }
+        if (response.status !== "success") {
+          setEditAlert("danger", response.message || "Save failed");
+          return;
+        }
+        const sync = response.data?.resync || {};
+        let message = "Transfer saved.";
+        if (sync.attempted) {
+          message += sync.success
+            ? " Resent to HIE."
+            : " Marked for resync" + (sync.message ? ": " + sync.message : ".");
+        } else if (sync.message) {
+          message += " " + sync.message;
+        }
+        setEditAlert(sync.attempted && !sync.success ? "warning" : "success", message);
+        loadTransfers(false);
+        window.setTimeout(() => {
+          bootstrap.Modal.getInstance(els.editModal)?.hide();
+          if (lastDetail && String(lastDetail.id) === String(referralId)) {
+            openDetail(referralId);
+          }
+        }, 900);
+      })
+      .catch(() => {
+        if (els.editSaveBtn) {
+          els.editSaveBtn.disabled = false;
+          els.editSaveBtn.innerHTML = '<i class="bi bi-save me-1"></i>Save transfer';
+        }
+        setEditAlert("danger", "Network error while saving transfer");
+      });
+  }
+
+  let loadSeq = 0;
+  function loadTransfers(resetPage, silent) {
     if (resetPage) page = 1;
     const params = new URLSearchParams({
       from: els.from?.value || "",
@@ -373,15 +735,18 @@
     if (els.rhieStatus?.value) params.set("rhie_status", els.rhieStatus.value);
     if (els.upid?.value.trim()) params.set("upid", els.upid.value.trim());
 
-    els.loading?.classList.remove("d-none");
+    if (!silent) els.loading?.classList.remove("d-none");   // the 1-minute background refresh redraws quietly, no spinner
+    const mySeq = ++loadSeq;   // typing searches fast: only the newest answer may draw
     fetch(BASE + "list_transfers.php?" + params.toString())
       .then((r) => r.json())
       .then((res) => {
+        if (mySeq !== loadSeq) return;
         if (res.status === "success") {
           setCards(res.summary || {});
           setMissingCount(res.summary || {});
           renderRows(res.items || []);
           renderPager(res);
+          markRefreshed();
         }
       })
       .catch(console.error)
@@ -703,10 +1068,40 @@
     openTransferPreview(btn.dataset.encount, btn.dataset.nida || "", btn.dataset.upid || "");
   });
 
+  els.detailEditBtn?.addEventListener("click", () => {
+    const referralId = els.detailEditBtn.dataset.id;
+    if (!referralId || !els.detailModal) return;
+    els.detailModal.addEventListener("hidden.bs.modal", () => openTransferEditor(referralId), { once: true });
+    bootstrap.Modal.getOrCreateInstance(els.detailModal).hide();
+  });
+  els.editForm?.addEventListener("submit", saveTransferEdit);
+  document.getElementById("editReferralDate")?.addEventListener("change", (event) => {
+    const referralId = getEditValue("editReferralId");
+    const dateTime = event.currentTarget.value || "";
+    refreshClinicalChecks(referralId, dateTime.slice(0, 10));
+  });
+  document.getElementById("editCaregiverId")?.addEventListener("change", (event) => {
+    const select = event.currentTarget;
+    const contacts = select._clinicianContacts || {};
+    if (Object.prototype.hasOwnProperty.call(contacts, select.value)) {
+      const contactInput = document.getElementById("editCaregiverContact");
+      if (contactInput) contactInput.value = contacts[select.value] || "";
+    }
+  });
+
   els.apply?.addEventListener("click", () => loadTransfers(true));
   els.collectAll?.addEventListener("click", collectAllMissing);
   els.upid?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") loadTransfers(true);
+    if (e.key === "Enter") {
+      window.clearTimeout(upidTimer);
+      loadTransfers(true);
+    }
+  });
+  /* Search as you type: the list is reloaded 0.4 s after the last keystroke (and when the box is cleared). */
+  let upidTimer = null;
+  els.upid?.addEventListener("input", () => {
+    window.clearTimeout(upidTimer);
+    upidTimer = window.setTimeout(() => loadTransfers(true), 400);
   });
   els.btnPrev?.addEventListener("click", () => {
     if (page > 1) {
@@ -717,6 +1112,27 @@
   els.btnNext?.addEventListener("click", () => {
     page += 1;
     loadTransfers(false);
+  });
+  /* Auto-refresh: every minute the list and the tiles are reloaded in place (same filters, same page), without a spinner.
+     Nothing is refreshed while the tab is hidden; coming back to the tab refreshes at once when a minute has passed.
+     These background requests do not count as user activity for the 15-minute idle sign-out. */
+  const REFRESH_MS = 60000;
+  let lastRefresh = 0;
+  function markRefreshed() {
+    lastRefresh = Date.now();
+    const el = document.getElementById("tdUpdated");
+    if (el) {
+      const t = new Date();
+      el.textContent = "Auto-refresh every minute · updated " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") + ":" + String(t.getSeconds()).padStart(2, "0");
+    }
+  }
+  function refreshQuietly() {
+    if (document.hidden) return;
+    loadTransfers(false, true);
+  }
+  window.setInterval(refreshQuietly, REFRESH_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && Date.now() - lastRefresh >= REFRESH_MS) refreshQuietly();
   });
   document.addEventListener("DOMContentLoaded", () => loadTransfers(true));
 })();

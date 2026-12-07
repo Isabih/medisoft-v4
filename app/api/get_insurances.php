@@ -9,7 +9,7 @@ try {
     $db = new Database();
     $conn = $db->connect();
 
-    $stmt = $conn->query("SELECT ip.id, i.insurance,ip.percentage FROM insurances i JOIN insurance_patients ip ON ip.insu_id = i.id ORDER BY i.insurance ASC");
+    $stmt = $conn->query("SELECT ip.id, i.insurance, ip.percentage, ip.categorie FROM insurances i JOIN insurance_patients ip ON ip.insu_id = i.id ORDER BY i.insurance ASC, ip.categorie ASC, ip.percentage ASC");
     $insurances = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     echo json_encode($insurances);

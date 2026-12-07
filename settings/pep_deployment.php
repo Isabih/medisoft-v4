@@ -1,0 +1,398 @@
+<?php
+/**
+ * settings/pep_deployment.php - PEP Management (service 23) deployment.
+ *
+ * Modelled on nutrition_deployment.php but self-contained: the pep module has
+ * no deploy API of its own, so checks and fixes run right here against the
+ * Medisoft database (link2.php).
+ *
+ * What it verifies / fixes:
+ *   1. Module files            - pep/index.html, pep/api/index.php,
+ *                                pep/includes/db.php, pep/assets/js/app.js
+ *   2. Service row             - `services` id 23 'Post-Exposure Prophylaxis (PEP)' (registers it
+ *                                on demand; refuses when id 23 is taken by
+ *                                another service)
+ *   3. Module tables           - pep_settings, lab_visit_status, pep_clients,
+ *                                pep_records (CREATE IF NOT EXISTS, same DDL the
+ *                                module API uses; module-owned, separate from
+ *                                the shared hiv_ HIV Care tables)
+ *   5. Integration tables      - patients, clientts, orders, acts, lab_results,
+ *                                services (read-only check - they belong to the
+ *                                core install)
+ *
+ * Nothing here deletes data. Table creation is one click, never automatic.
+ */
+require_once __DIR__ . '/admin_guard.php';
+medisoft_require_admin();
+$hz_schema_modules = ['pep'];   // 23 Nov 2026: every table and column of this module, checked and auto-migrated on each load
+require __DIR__ . '/sections/schema-autoheal-run.php';
+
+$hz_settings_page  = 'pep';
+$hz_settings_crumb = 'PEP Deployment';
+
+// ---------------------------------------------------------------------------
+// Database handle
+// ---------------------------------------------------------------------------
+$pep_err = null;
+$pep_pdo = null;
+try {
+    require_once __DIR__ . '/../link2.php';
+    $pep_pdo = (new Database())->connect();
+    $pep_pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+} catch (Throwable $e) {
+    $pep_err = 'Cannot open the Medisoft database: ' . $e->getMessage();
+}
+
+// ---------------------------------------------------------------------------
+// What the module needs
+// ---------------------------------------------------------------------------
+$PEP_SERVICE_ID   = 23;
+$PEP_SERVICE_NAME = 'Post-Exposure Prophylaxis (PEP)';
+
+$pep_files = [
+    'pep/index.html'        => 'Module UI',
+    'pep/api/index.php'     => 'Module API',
+    'pep/includes/db.php'   => 'DB binding',
+    'pep/assets/js/app.js'  => 'Module JS',
+];
+
+// Same DDL the module uses (pep/api/index.php) or that hivcare deployed.
+$pep_tables = [
+    'pep_settings' => [
+        'label' => 'Module settings (calendar, PEP options)',
+        'owner' => 'pep',
+        'ddl' => "CREATE TABLE IF NOT EXISTS pep_settings (
+            `key` VARCHAR(64) NOT NULL PRIMARY KEY,
+            `value` TEXT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+    ],
+    'lab_visit_status' => [
+        'label' => 'Lab visit status (pending/progress/completed/rejected)',
+        'owner' => 'pep',
+        'ddl' => "CREATE TABLE IF NOT EXISTS lab_visit_status (
+            id INT AUTO_INCREMENT PRIMARY KEY, client_id INT NOT NULL, date DATE NOT NULL, exam_id INT NULL,
+            status ENUM('pending','progress','completed','rejected') NOT NULL,
+            reason VARCHAR(40) NULL, note VARCHAR(250) NULL, user_id INT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY lab_vs_idx_visit (client_id,date,id), KEY lab_vs_idx_exam (client_id,date,exam_id,id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    ],
+    'pep_clients' => [
+        'label' => 'PEP client registry (module-owned; Medisoft registration stays in patients/upid_patients)',
+        'owner' => 'pep',
+        'ddl' => "CREATE TABLE IF NOT EXISTS pep_clients (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            patient_code VARCHAR(50) NOT NULL,
+            national_id VARCHAR(20) NULL,
+            medisoft_patient_id BIGINT UNSIGNED NULL,
+            openmrs_tracnet_id VARCHAR(100) NULL,
+            full_name VARCHAR(255) NOT NULL,
+            sex VARCHAR(10) NOT NULL,
+            date_of_birth DATE NOT NULL,
+            phone VARCHAR(20) NULL,
+            secondary_phone VARCHAR(20) NULL,
+            relative_name VARCHAR(255) NULL,
+            relative_phone VARCHAR(30) NULL,
+            district VARCHAR(100) NULL,
+            facility VARCHAR(100) NULL,
+            address VARCHAR(255) NULL,
+            entry_point VARCHAR(100) NULL,
+            diagnosis_date DATE NULL,
+            hiv_positive_test_date DATE NULL,
+            enrollment_date DATE NULL,
+            art_start_date DATE NULL,
+            who_stage VARCHAR(50) NULL,
+            tb_status VARCHAR(100) NULL,
+            pregnancy_status VARCHAR(50) NULL,
+            dsdm_group VARCHAR(100) NULL,
+            regimen_line VARCHAR(50) NULL,
+            regimen VARCHAR(100) NULL,
+            adherence VARCHAR(50) NULL,
+            status VARCHAR(50) NOT NULL DEFAULT 'active',
+            next_appointment_date DATE NULL,
+            last_visit_date DATE NULL,
+            last_refill_date DATE NULL,
+            last_viral_load INT NULL,
+            last_viral_load_date DATE NULL,
+            next_viral_load_date DATE NULL,
+            chw VARCHAR(150) NULL,
+            treatment_supporter VARCHAR(150) NULL,
+            notes TEXT NULL,
+            is_active TINYINT(1) NOT NULL DEFAULT 1,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_patient_code (patient_code),
+            UNIQUE KEY uq_pep_openmrs_tracnet_id (openmrs_tracnet_id),
+            KEY idx_patient_fullname (full_name),
+            KEY idx_patient_national_id (national_id),
+            KEY idx_patient_medisoft_id (medisoft_patient_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    ],
+    'pep_records' => [
+        'label' => 'PEP visit / audit records (module-owned)',
+        'owner' => 'pep',
+        'ddl' => "CREATE TABLE IF NOT EXISTS pep_records (
+            id VARCHAR(50) NOT NULL,
+            client_id BIGINT UNSIGNED NULL,
+            workflow_type VARCHAR(80) NOT NULL,
+            record_date DATE NOT NULL,
+            status VARCHAR(30) NOT NULL,
+            patient_name VARCHAR(150) NOT NULL DEFAULT '',
+            summary VARCHAR(255) NOT NULL DEFAULT '',
+            data_json LONGTEXT NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY idx_workflow_type_date (workflow_type, record_date),
+            KEY idx_workflow_client (client_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+    ],
+];
+
+$pep_integration_tables = ['patients', 'clientts', 'orders', 'acts', 'lab_results', 'services'];
+
+// Deployment freshness: features break silently when an old copy of these files
+// is left on the server, so we check the deployed file for the code it must carry.
+$pep_freshness = [
+    'hearts360/api/locations.php' => [
+        'why'     => 'District -> Province auto-fill in registration',
+        'needles' => ['provinces pr', ' AS province'],
+    ],
+    'hearts360/api/citizen-lookup.php' => [
+        'why'     => 'NIDA registry photo + dev-HIE self-signed certificate bypass',
+        'needles' => ["'photo'", 'CURLOPT_SSL_VERIFYPEER'],
+    ],
+    'pep/assets/js/app.js' => [
+        'why'     => 'National algorithm engine + rapid tests modal + autosave',
+        'needles' => ['pepAlgoUpdate', 'pepT1Result', 'pepRestoreRules', 'openRapidLabModal', 'scheduleAutoSave', 'saveBlockReason'],
+    ],
+    'pep/api/index.php' => [
+        'why'     => 'PEP Management workflow + service + worklist statuses + rapid orders',
+        'needles' => ["'pep-management'", 'pepUic', "'In lab'", 'Rapid test answered at point of care'],
+    ],
+    'pep/index.html' => [
+        'why'     => 'PEP Management branding + rapid tests modal markup',
+        'needles' => ['PEP Management', 'rapidLabModal', 'autosaveStatus'],
+    ],
+    'config/hie.php' => [
+        'why'     => 'HIE/NIDA registry connection (UPID + citizen photo lookups)',
+        'needles' => [],
+        'exists_only' => true,
+    ],
+];
+
+// ---------------------------------------------------------------------------
+// Actions (one click, POST to self)
+// ---------------------------------------------------------------------------
+$pep_flash = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$pep_err) {
+    $act = (string) ($_POST['act'] ?? '');
+    try {
+        if ($act === 'create_tables') {
+            foreach ($pep_tables as $t => $def) { $pep_pdo->exec($def['ddl']); }
+            $pep_flash = ['ok', 'Module tables are in place (CREATE IF NOT EXISTS - existing data untouched).'];
+        } elseif ($act === 'register_service') {
+            $holds = $pep_pdo->query("SELECT service FROM services WHERE id = " . (int) $PEP_SERVICE_ID)->fetchColumn();
+            $pepId = $pep_pdo->query("SELECT id FROM services WHERE service LIKE '%Post%Exposure%' LIMIT 1")->fetchColumn();
+            if ($pepId) {
+                $pep_flash = ['ok', 'A PEP Management service already exists (id ' . (int) $pepId . ').'];
+            } elseif ($holds) {
+                $pep_flash = ['err', 'Service id ' . $PEP_SERVICE_ID . ' is already used by "' . $holds . '" - decide which id PEP takes before registering.'];
+            } else {
+                $pep_pdo->prepare('INSERT INTO services (id, service) VALUES (?, ?)')->execute([$PEP_SERVICE_ID, $PEP_SERVICE_NAME]);
+                $pep_flash = ['ok', 'Registered "' . $PEP_SERVICE_NAME . '" in services (id ' . $PEP_SERVICE_ID . ').'];
+            }
+        }
+    } catch (Throwable $e) {
+        $pep_flash = ['err', 'Action failed: ' . $e->getMessage()];
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Current state
+// ---------------------------------------------------------------------------
+$state = [
+    'files' => [], 'svc' => null, 'svc_id' => null,
+    'tables' => [], 'integration' => [], 'counts' => [],
+    'fresh' => [], 'prov' => ['table' => false, 'linked' => 0, 'total' => 0],
+];
+if (!$pep_err) {
+    foreach ($pep_files as $f => $lbl) { $state['files'][$f] = is_file(__DIR__ . '/../' . $f); }
+    foreach ($pep_freshness as $f => $def) {
+        $abs = __DIR__ . '/../' . $f;
+        if (!is_file($abs)) { $state['fresh'][$f] = ['missing file']; continue; }
+        if (!empty($def['exists_only'])) { $state['fresh'][$f] = []; continue; }
+        $src = (string) file_get_contents($abs);
+        $state['fresh'][$f] = array_values(array_filter(
+            $def['needles'], fn ($needle) => strpos($src, $needle) === false
+        ));
+    }
+    $state['svc'] = $pep_pdo->query("SELECT service FROM services WHERE id = " . (int) $PEP_SERVICE_ID)->fetchColumn() ?: null;
+    $state['svc_id'] = (int) ($pep_pdo->query("SELECT id FROM services WHERE service LIKE '%Post%Exposure%' LIMIT 1")->fetchColumn() ?: 0);
+    foreach ($pep_tables as $t => $def) {
+        $state['tables'][$t] = (bool) $pep_pdo->query("SHOW TABLES LIKE " . $pep_pdo->quote($t))->fetchColumn();
+        if ($state['tables'][$t]) { $state['counts'][$t] = (int) $pep_pdo->query('SELECT COUNT(*) FROM ' . $t)->fetchColumn(); }
+    }
+    foreach ($pep_integration_tables as $t) {
+        $state['integration'][$t] = (bool) $pep_pdo->query("SHOW TABLES LIKE " . $pep_pdo->quote($t))->fetchColumn();
+    }
+    // Province auto-fill needs the provinces table AND districts_client.province_id populated.
+    $state['prov']['table'] = (bool) $pep_pdo->query("SHOW TABLES LIKE 'provinces'")->fetchColumn();
+    if ($state['prov']['table'] && (bool) $pep_pdo->query("SHOW TABLES LIKE 'districts_client'")->fetchColumn()) {
+        $r = $pep_pdo->query("SELECT COUNT(*) AS total, SUM(province_id IS NOT NULL AND province_id <> 0) AS linked FROM districts_client")->fetch(PDO::FETCH_ASSOC);
+        $state['prov']['total']  = (int) ($r['total'] ?? 0);
+        $state['prov']['linked'] = (int) ($r['linked'] ?? 0);
+    }
+}
+$pep_missing_tables = array_keys(array_filter($state['tables'], fn ($v) => !$v));
+$pep_missing_files  = array_keys(array_filter($state['files'], fn ($v) => !$v));
+$pep_missing_integ  = array_keys(array_filter($state['integration'], fn ($v) => !$v));
+$pep_stale_files    = array_keys(array_filter($state['fresh'], fn ($v) => !empty($v)));
+$pep_prov_ok        = $state['prov']['table'] && $state['prov']['total'] > 0 && $state['prov']['linked'] >= $state['prov']['total'];
+$pep_ready = !$pep_err && !$pep_missing_files && !$pep_missing_tables && !$pep_missing_integ
+    && !$pep_stale_files && $pep_prov_ok
+    && ($state['svc'] === $PEP_SERVICE_NAME || $state['svc_id'] === $PEP_SERVICE_ID);
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="<?= htmlspecialchars(app_href()) ?>">
+  <title>PEP Deployment &middot; Settings &middot; Medisoft</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+  <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="care/css/hearts.css">
+  <link rel="stylesheet" href="settings/css/settings.css?v=<?= @filemtime(__DIR__ . '/css/settings.css') ?: '1' ?>">
+  <link rel="stylesheet" href="settings/css/deployments.css?v=<?= @filemtime(__DIR__ . '/css/deployments.css') ?: '1' ?>">
+</head>
+<body class="hz-body hz-set-page">
+  <div class="hz-app">
+    <?php include __DIR__ . '/layout/sidebar.php'; ?>
+
+    <div class="hz-main">
+      <?php include __DIR__ . '/layout/topbar.php'; ?>
+
+      <main class="hz-content">
+        <div class="hz-rp-head">
+          <div class="hz-set-head-text">
+            <h1 class="hz-rp-h1">PEP Management deployment</h1>
+            <p class="hz-set-sub">The pep/ module files, its tables and the PEP Management service (<?= $PEP_SERVICE_ID ?>), checked and kept up to date from one screen.</p>
+          </div>
+          <div class="hz-rp-head-a">
+            <a class="hz-btn hz-btn-sm" href="settings/"><i class="fas fa-arrow-left"></i> Back to Settings</a>
+            <a class="hz-btn hz-btn-sm" href="pep/deployment-guide.html" target="_blank" rel="noopener"><i class="fas fa-book"></i> Deployment guide</a>
+            <a class="btn btn-sm btn-primary" href="pep/index.html" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> Open PEP Management</a>
+          </div>
+        </div>
+
+        <div class="hz-dep">
+<?php require __DIR__ . '/sections/schema-autoheal-card.php'; ?>
+
+          <!-- ============ status ============ -->
+          <div class="card shadow mb-3">
+            <div class="card-body">
+              <div class="d-flex flex-wrap align-items-center justify-content-between">
+                <h4 class="mb-2 mr-3"><i class="fas fa-pills text-primary"></i> PEP programme</h4>
+                <form method="post" class="mb-2">
+                  <a class="btn btn-sm btn-outline-secondary" href="settings/pep_deployment.php"><i class="fas fa-sync-alt"></i> Refresh</a>
+                  <?php if ($pep_missing_tables): ?>
+                    <button type="submit" name="act" value="create_tables" class="btn btn-sm btn-primary"
+                      onclick="return confirm('Create the missing PEP tables? Existing data is untouched (CREATE IF NOT EXISTS).');"><i class="fas fa-database"></i> Create missing tables</button>
+                  <?php endif; ?>
+                  <?php if (!$state['svc_id']): ?>
+                    <button type="submit" name="act" value="register_service" class="btn btn-sm btn-primary"
+                      onclick="return confirm('Register &quot;<?= htmlspecialchars($PEP_SERVICE_NAME) ?>&quot; in services (id <?= $PEP_SERVICE_ID ?>)?');"><i class="fas fa-hospital"></i> Register service</button>
+                  <?php endif; ?>
+                </form>
+              </div>
+
+              <?php if ($pep_flash): ?>
+                <div class="alert alert-<?= $pep_flash[0] === 'ok' ? 'success' : 'danger' ?> mb-3"><?= htmlspecialchars($pep_flash[1]) ?></div>
+              <?php endif; ?>
+
+              <?php if ($pep_err): ?>
+                <div class="alert alert-danger mb-0"><i class="fas fa-times-circle"></i> <?= htmlspecialchars($pep_err) ?></div>
+              <?php else: ?>
+                <div class="alert alert-<?= $pep_ready ? 'success' : 'warning' ?> mb-3">
+                  <?php if ($pep_ready): ?>
+                    <i class="fas fa-check-circle"></i> <strong>Ready for PEP Management.</strong> Files, service <?= $PEP_SERVICE_ID ?> and all required tables are in place.
+                  <?php else: ?>
+                    <i class="fas fa-exclamation-triangle"></i> <strong>PEP Management needs attention</strong> - see the checks below.
+                  <?php endif; ?>
+                </div>
+
+                <table class="table table-sm checks mb-0"><tbody>
+                  <tr><td style="width:55%"><i class="fas <?= $pep_missing_files ? 'fa-times-circle text-danger' : 'fa-check-circle text-success' ?>"></i> Module files (pep/)</td>
+                    <td><?= $pep_missing_files ? 'missing: ' . htmlspecialchars(implode(', ', $pep_missing_files)) : 'all ' . count($pep_files) . ' in place' ?></td></tr>
+                  <tr><td><i class="fas <?= $state['svc_id'] ? 'fa-check-circle text-success' : 'fa-times-circle text-danger' ?>"></i> Service in <code>services</code></td>
+                    <td><?= $state['svc_id'] ? '&quot;' . htmlspecialchars($state['svc'] ?? $PEP_SERVICE_NAME) . '&quot; (id ' . $state['svc_id'] . ') - reception can post clients to the PEP Management worklist' : 'not registered - use the Register service button above' ?></td></tr>
+                  <?php foreach ($pep_tables as $t => $def): ?>
+                    <tr><td><i class="fas <?= $state['tables'][$t] ? 'fa-check-circle text-success' : 'fa-times-circle text-danger' ?>"></i> <code><?= $t ?></code> <small class="text-muted">- <?= htmlspecialchars($def['label']) ?></small></td>
+                      <td><?= $state['tables'][$t] ? 'present &middot; ' . number_format($state['counts'][$t]) . ' row(s)' : 'missing' ?></td></tr>
+                  <?php endforeach; ?>
+                  <tr><td><i class="fas <?= $pep_missing_integ ? 'fa-times-circle text-danger' : 'fa-check-circle text-success' ?>"></i> Medisoft integration tables</td>
+                    <td><?= $pep_missing_integ ? 'missing: ' . htmlspecialchars(implode(', ', $pep_missing_integ)) . ' - install/restore the core Medisoft tables' : htmlspecialchars(implode(', ', $pep_integration_tables)) ?></td></tr>
+                  <tr><td><i class="fas <?= $pep_prov_ok ? 'fa-check-circle text-success' : 'fa-times-circle text-danger' ?>"></i> Provinces (district auto-fill)</td>
+                    <td><?php if (!$state['prov']['table']): ?>
+                      <code>provinces</code> table missing - import the Rwanda administrative seed
+                    <?php elseif ($state['prov']['total'] === 0): ?>
+                      <code>districts_client</code> is empty - import the Rwanda administrative seed
+                    <?php elseif ($state['prov']['linked'] < $state['prov']['total']): ?>
+                      <?= $state['prov']['linked'] ?>/<?= $state['prov']['total'] ?> districts have a province_id - backfill <code>districts_client.province_id</code>
+                    <?php else: ?>
+                      <?= $state['prov']['total'] ?> districts linked to provinces
+                    <?php endif; ?></td></tr>
+                  <?php foreach ($pep_freshness as $f => $def): $miss = $state['fresh'][$f] ?? ['not checked']; ?>
+                    <tr><td><i class="fas <?= empty($miss) ? 'fa-check-circle text-success' : 'fa-exclamation-triangle text-warning' ?>"></i> <code><?= $f ?></code> <small class="text-muted">- <?= htmlspecialchars($def['why']) ?></small></td>
+                      <td><?= empty($miss) ? 'deployed file is current' : ('stale: missing ' . htmlspecialchars(implode(', ', $miss))) ?></td></tr>
+                  <?php endforeach; ?>
+                </tbody></table>
+              <?php endif; ?>
+            </div>
+          </div>
+
+          <!-- ============ how to configure ============ -->
+          <div class="card shadow mb-3">
+            <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-list-ol"></i> Configuration instructions</h5></div>
+            <div class="card-body">
+              <ol class="mb-0 pl-3" style="font-size:13px;line-height:1.9;">
+                <li><strong>Module files</strong> - copy <code>pep/</code> into the Medisoft root (all files must show present above).</li>
+                <li><strong>Service</strong> - register <em><?= htmlspecialchars($PEP_SERVICE_NAME) ?></em> in <code>services</code> (id <?= $PEP_SERVICE_ID ?>). This is what makes reception able to post a client to the PEP Management worklist and what lab orders/worklist tickets are tagged with.</li>
+                <li><strong>Tables</strong> - <em>Create missing tables</em> above. <code>pep_settings</code>, <code>lab_visit_status</code>, <code>pep_clients</code> and <code>pep_records</code> belong to this module; Medisoft registration stays in the shared <code>patients</code> / <code>upid_patients</code> / <code>clientts</code> tables.</li>
+                <li><strong>Working calendar</strong> - in the module: Admin &rarr; working days, holidays and off periods; these drive the suggested next-visit dates.</li>
+                <li><strong>PEP options</strong> - Admin &rarr; module options: add custom options there (min age, female-only, follow-up interval).</li>
+                <li><strong>Laboratory</strong> - lab requests post into the shared <code>orders</code>/<code>lab_results</code> flow as service <?= $PEP_SERVICE_ID ?>; results answered by the laboratory come back into the visit.</li>
+                <li><strong>Pharmacy</strong> - prescribing uses the Medisoft pharmacy queue, restricted to the PEP Management service.</li>
+                <li><strong>HIV-positive referrals</strong> - seroconversion exits post the client to the HIV Care (ARV) enrollment queue.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- ============ advanced ============ -->
+          <div class="card shadow mb-3">
+            <div class="card-body adv">
+              <details>
+                <summary>Advanced (for technicians)</summary>
+                <p class="small text-muted mt-2 mb-2">
+                  Module API: <code>pep/api/index.php?route=…</code> &middot;
+                  records carry <code>workflow_type = 'pep-management'</code> in <code>pep_records</code> &middot;
+                  PEP clients live in <code>pep_clients</code> with <code>entry_point = 'PEP'</code> and codes <code>MS-&lt;medisoft id&gt;</code> / <code>PEP-…</code> &middot;
+                  settings are JSON in <code>pep_settings</code> (workDays, disabledHolidays, extraHolidays, offPeriods, options).
+                </p>
+                <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="pep/api/index.php?route=settings">Settings (JSON)</a>
+                <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="pep/api/index.php?route=stats">Stats (JSON)</a>
+                <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="pep/api/index.php?route=clients">Clients (JSON)</a>
+              </details>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

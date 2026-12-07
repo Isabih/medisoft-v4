@@ -11,7 +11,7 @@
    ----------------------------------------------------------------------------- */
 
 (function initialPageState() {
-  const ids = ['consultation', 'worklist', 'fp-list', 'fp-registrations', 'appointments', 'dashboard', 'reports'];
+  const ids = ['consultation', 'worklist', 'fp-list', 'fp-noid', 'fp-registrations', 'appointments', 'dashboard', 'reports'];
   ids.forEach(id => {
     const p = document.getElementById('page-' + id);
     if (p) p.classList.add('hidden');
@@ -40,6 +40,7 @@ function showFpPage(label, navEl) {
     Consultation: { id: 'page-consultation', init: () => typeof initConsultationForm === 'function' && initConsultationForm() },
     Worklist:     { id: 'page-worklist',     init: () => typeof renderWorklist === 'function' && renderWorklist() },
     FpList:       { id: 'page-fp-list',      init: () => typeof renderFpListPage === 'function' && renderFpListPage() },
+    FpNoId:       { id: 'page-fp-noid',       init: () => typeof renderFpNoIdPage === 'function' && renderFpNoIdPage() },
     FpRegistrations: { id: 'page-fp-registrations', init: () => typeof renderFpRegistrationsPage === 'function' && renderFpRegistrationsPage() },
     Appointments: { id: 'page-appointments', init: () => typeof renderAppointmentsPage === 'function' && renderAppointmentsPage() },
     Dashboard:    { id: 'page-dashboard',    init: () => typeof renderDashboard === 'function' && renderDashboard() },
@@ -57,6 +58,7 @@ function showFpPage(label, navEl) {
     const crumbLabels = {
       Consultation: 'New Consultation',
       FpList: 'FP List',
+      FpNoId: 'FP List (No ID)',
       FpRegistrations: 'FP Registrations',
       Appointments: 'Appointments',
       Worklist: 'Worklist',

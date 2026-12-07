@@ -127,7 +127,8 @@
         if (state.filter === 'open' && r.completed) return false;
         if (state.filter === 'completed' && !r.completed) return false;
         if (state.terms.length) {
-            var hay = norm(r.name + ' ' + (r.upid || '') + ' ' + r.client_id);
+            var hay = norm(r.name + ' ' + (r.registered_name || '') + ' ' + (r.beneficiary || '') +
+                           ' ' + (r.upid || '') + ' ' + (r.patient_id || '') + ' ' + r.client_id);
             for (var t = 0; t < state.terms.length; t++) {
                 if (hay.indexOf(state.terms[t]) === -1) return false;   // every word must appear
             }
@@ -268,6 +269,38 @@
             '</select></label>';
     }
 
+
+    /* Open the selected patient's medical history. */
+    document.getElementById('hzWlBody').addEventListener(
+        'click', function (event) {
+            var trigger = event.target.closest(
+                '[data-hz-history-id]'
+            );
+
+            if (!trigger || !this.contains(trigger)) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            var patient = state.rows.find(function (row) {
+                return String(row.client_id) ===
+                    trigger.dataset.hzHistoryId;
+            });
+
+            if (!patient || !window.HzWorklistHistory) return;
+
+            window.HzWorklistHistory.open({
+                client_id: patient.client_id,
+                name: patient.name,
+                insurance: patient.insurance,
+                date: document.getElementById('hzWlDate').value,
+                service: window.HZ_WL.profile.label,
+                triaged: patient.triaged,
+                completed: patient.completed
+            }, trigger);
+        }, true
+    );
+
     function draw() {
         drawBar();
         var all = ordered(state.rows.filter(match));
@@ -317,9 +350,8 @@
                 }
                 return band + '<tr class="hz-wl-r' + (r.severity ? ' is-' + r.severity : '') + (r.completed ? ' is-done' : '') + '">' +
                     '<td class="hz-wl-tok">' + queueCell(r) + '</td>' +
-                    '<td class="hz-wl-p"><b>' + esc(r.name) + '</b>' +
-                        '<em>' + esc(r.upid || ('Code ' + r.client_id)) + (r.sex ? ' · ' + esc(r.sex) : '') +
-                        (r.insurance ? ' · ' + esc(r.insurance) : '') + '</em>' + extraCell(r) + ipdCell(r) + '</td>' +
+                    '<td class="hz-wl-p"><div class="hz-wl-nm"><button type="button" class="hz-history-trigger" data-hz-history-id="' + esc(r.client_id) + '"><b>' + esc(r.name) + '</b></button><span class="hz-wl-id" title="Patient code">Code ' + esc(r.client_id) + '</span></div>' +
+                        '<em>' + [r.upid, r.sex, r.insurance].filter(Boolean).map(esc).join(' · ') + '</em>' + extraCell(r) + ipdCell(r) + '</td>' +
                     '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                         '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
                     '<td>' + vitalsCell(r) + '</td>' +
@@ -344,6 +376,8 @@
     var poll = { ms: 30000, timer: null, sig: null, fails: 0, lastOk: null, pending: false };
 
     function busy() {
+        if (document.getElementById('hzWorklistHistory')?.open)
+            return true;
         return !menu.hidden
             || !xfer.hidden || !done.hidden
             || document.activeElement === search
@@ -556,17 +590,25 @@
                    '&date=' + encodeURIComponent(r.last_visit || dateEl.value);
         return '<tr class="hz-wl-r">' +
             '<td class="hz-wl-tok">' + dash + '</td>' +
-            '<td class="hz-wl-p"><b>' + esc(r.name) + '</b><em>' +
-                esc(r.upid || ('Code ' + r.client_id)) + (r.sex ? ' · ' + esc(r.sex) : '') + '</em></td>' +
+            '<td class="hz-wl-p"><div class="hz-wl-nm"><b>' + esc(r.name) + '</b><span class="hz-wl-id" title="Patient ID / client code">Code ' + esc(r.patient_id || r.client_id) + '</span></div><em>' +
+                [r.upid, r.sex].filter(Boolean).map(esc).join(' · ') + '</em></td>' +
             '<td class="hz-wl-agec">' + ageLabel(r.age_days) +
                 '<span class="hz-wl-grp is-' + esc(r.group).toLowerCase() + '">' + esc(bandLabel(r.group)) + '</span></td>' +
             '<td class="hz-wl-lastseen" colspan="3">' + when + '</td>' +
             '<td class="hz-wl-waitc"></td>' +
             '<td class="hz-wl-go">' + (r.last_visit
-                ? '<a class="hz-btn hz-btn-sm hz-btn-primary" href="' + href + '">Open record</a>'
+                ? '<span class="hz-wl-datehint" style="display:inline-block;white-space:normal;max-width:330px;text-align:right;font-size:12px;line-height:1.35;color:#b45309;">Not on ' + esc(dateEl.value) + ' &ndash; change the date to <a href="#" class="hz-wl-jump" style="font-weight:800;color:#1B3B6F;text-decoration:underline;" data-d="' + esc(r.last_visit) + '">' + esc(r.last_visit) + '</a> to open this patient</span>'
                 : '<span class="hz-wl-ok">not queued</span>') + '</td>' +
             '</tr>';
     }
+
+    /* 18 Nov 2026: a patient who is not on the selected date is not opened from here; the row tells the user which date holds
+       the patient's token and the date in it switches the worklist to that day. */
+    regBox.addEventListener('click', function (e) {
+        var j = e.target.closest('.hz-wl-jump'); if (!j) return;
+        e.preventDefault();
+        dateEl.value = j.dataset.d; load();
+    });
 
     function drawRegister(q, d) {
         if (!q || !d || d.status !== 'success') { regBox.innerHTML = ''; return; }

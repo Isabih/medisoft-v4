@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import axiosClient, { apiRoute } from '../api/axiosClient.js';
+import { exportTableXlsx, exportWorkbookXlsx } from '../utils/xlsxExport.js';
 import { 
   TableProperties, 
   Search, 
@@ -9,8 +10,6 @@ import {
   Activity,
   HeartPulse,
   Scissors,
-  ShieldCheck,
-  Pill,
   Users,
   FlaskConical,
   ClipboardList
@@ -18,17 +17,14 @@ import {
 
 const serviceRegisters = [
   { key: 'client-registration', label: 'Client Registration (HIV Clinic)', icon: Users, subtitle: 'Registre d&apos;enregistrement des clients au programme VIH / Client clinic intake and enrollment register.' },
-  { key: 'hiv-testing', label: 'HIV Testing Services', icon: FlaskConical, subtitle: 'Registre national de dépistage et conseil VIH (HTS) / Voluntary counseling, rapid test, and confirmatory testing register.' },
+  // hiv-testing register removed - the standalone hts/ module is now the HIV Testing Services UI
   { key: 'hiv-enrollment', label: 'HIV Enrollment', icon: Users, subtitle: 'Registre d&apos;enrôlement initial des patients sous TAR / Active patient baseline clinical staging and intake register.' },
   { key: 'art-initiation', label: 'ART Initiation', icon: ClipboardList, subtitle: 'Registre d&apos;initiation du traitement ARV avec bilan rénal / Anti-retroviral therapy initiation and Creatinine Clearance register.' },
   { key: 'hiv-followup', label: 'HIV Follow-up', icon: ClipboardList, subtitle: 'Registre des consultations de suivi clinique et thérapeutique / Monthly clinical follow-up, vitals, and adherence tracking.' },
   { key: 'pmtct', label: 'PMTCT HEI Registry', icon: HeartPulse, subtitle: 'Registre de prévention de la transmission mère-enfant (PTME) / HIV-Exposed Infants (HEI) monitoring and EID registry.' },
   { key: 'family-planning', label: 'Family Planning', icon: Users, subtitle: 'Registre des services de planification familiale (PF) / Contraceptive distribution and counsel register.' },
   { key: 'tb-screening', label: 'TB Screening', icon: Activity, subtitle: 'Registre de dépistage de la TB et traitement préventif (TPT) / Tuberculosis symptom screening and isoniazid prophylaxis.' },
-  { key: 'prep-management', label: 'PrEP Management', icon: ShieldCheck, subtitle: 'Registre de prophylaxie pré-exposition (PrEP) / Pre-Exposure preventative therapy refills and lab monitoring.' },
-  { key: 'pep-management', label: 'PEP Management', icon: Pill, subtitle: 'Registre de prophylaxie post-exposition (PPE) / Emergency 28-day post-exposure prophylaxis tracking.' },
-  { key: 'discordant-couples', label: 'Discordant Couples', icon: Users, subtitle: 'Registre de gestion des couples sérodiscordants / Joint counsel and negative partner protection registry.' },
-  { key: 'kpop-management', label: 'KPOP Management', icon: Users, subtitle: 'Registre de prévention pour les populations clés (KP) / Key populations behavioral intervention package register.' },
+  { key: 'tpt-register', label: 'TPT Register', icon: Activity, subtitle: 'Registre du traitement préventif de la tuberculose / TB preventive therapy enrolment and follow-up register.' },
   { key: 'hiv-cbs', label: 'Case-Based Surveillance', icon: Activity, subtitle: 'Registre de surveillance épidémiologique axée sur les cas / Case-Based Surveillance index cases and notification logs.' }
 ];
 
@@ -231,6 +227,20 @@ export default function Registers({ clients = [] }) {
           });
 
           fetched = synthesized;
+        } else if (selectedRegister === 'tpt-register') {
+          // TPT Register: follow-up records carrying TPT eligibility/regimen data
+          const [resAdult, resPed] = await Promise.all([
+            axiosClient.get('', apiRoute('workflows', { type: 'adult-hiv-followup' })).catch(() => ({ records: [] })),
+            axiosClient.get('', apiRoute('workflows', { type: 'pediatric-hiv-followup' })).catch(() => ({ records: [] }))
+          ]);
+          const all = [...(resAdult.records || resAdult || []), ...(resPed.records || resPed || [])];
+          fetched = all.filter((r) => {
+            const d = r.data || {};
+            const elig = String(d.tptEligibility || '');
+            const regimen = String(d.tptRegimen || '');
+            const excluded = /Non éligible|Not eligible|Non initié|Not initiated/.test(elig + ' ' + regimen);
+            return !excluded && (elig || (regimen && regimen !== 'Aucun / Non initié / None / Not initiated'));
+          });
         } else {
           // Fetch from generic workflows
           let typeParam = selectedRegister;
@@ -292,48 +302,38 @@ export default function Registers({ clients = [] }) {
     });
   }, [records, fromDate, toDate, searchQuery]);
 
-  // 4. Export register table to CSV
-  function exportCSV() {
-    if (filteredRecords.length === 0) {
-      alert('Aucune donnée à exporter / No records to export.');
-      return;
+  // Extract one cell value the same way the table and Excel export do
+  function cellValue(r, c) {
+    let val = '';
+    if (c.key === 'client') {
+      val = r.fullName || r.clientName || r.patientName || 'N/A';
+    } else if (c.key === 'code') {
+      val = r.patientId || r.code || r.clientId || r.id || '';
+    } else if (c.key === 'date') {
+      val = r.parsedDate || '';
+    } else if (typeof c.extractor === 'function') {
+      val = c.extractor(r);
+    } else {
+      val = r.data?.[c.key] ?? r[c.key] ?? '';
     }
+    return Array.isArray(val) ? val.join(' | ') : val;
+  }
 
+  // 4. Export register table to Excel (always exports the full template headers, even with no records)
+  function exportCSV() {
     const activeReg = serviceRegisters.find(r => r.key === selectedRegister);
     const headers = ['No.', ...getColumns(selectedRegister).map(c => c.label)];
-    
-    const rows = filteredRecords.map((r, idx) => {
-      const rowCells = [
-        idx + 1,
-        ...getColumns(selectedRegister).map(c => {
-          let val = '';
-          if (c.key === 'client') {
-            val = r.fullName || r.clientName || r.patientName || 'N/A';
-          } else if (c.key === 'code') {
-            val = r.patientId || r.code || r.clientId || r.id || '';
-          } else if (c.key === 'date') {
-            val = r.parsedDate || '';
-          } else if (typeof c.extractor === 'function') {
-            val = c.extractor(r);
-          } else {
-            val = r.data?.[c.key] || r[c.key] || '';
-          }
-          return val;
-        })
-      ];
-      return rowCells.map(val => `"${String(val).replace(/"/g, '""')}"`);
-    });
+    const rows = filteredRecords.map((r, idx) => [
+      idx + 1,
+      ...getColumns(selectedRegister).map(c => cellValue(r, c))
+    ]);
 
-    const csvContent = "data:text/csv;charset=utf-8," 
-      + [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
-    
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `HIV_${activeReg.key}_Register_${fromDate}_to_${toDate}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportTableXlsx(
+      `HIV_${activeReg.key}_Register_${fromDate}_to_${toDate}`,
+      activeReg?.label || 'Register',
+      headers,
+      rows
+    );
   }
 
   // 5. Define Custom Columns for all 14 registers based on guidelines reference
@@ -444,47 +444,20 @@ export default function Registers({ clients = [] }) {
           { key: 'tpt', label: 'TPT Regimen / Prophylaxie TB', extractor: (r) => r.data?.tptRegimen || '-' }
         ];
 
-      case 'prep-management':
+      case 'tpt-register':
         return [
-          { key: 'date', label: 'Refill Date / Date visite' },
+          { key: 'date', label: 'Visit Date / Date de visite' },
           { key: 'code', label: 'Patient ID / Code' },
           { key: 'client', label: 'Client Name / Patient' },
-          { key: 'riskGroup', label: 'Risk Group / Groupe', extractor: (r) => r.data?.riskGroup || '-' },
-          { key: 'hivStatus', label: 'HIV Test / Dépistage VIH', extractor: (r) => r.data?.hivTestResult || 'Negative / Négatif' },
-          { key: 'creatinine', label: 'Creatinine / Créatininémie', extractor: (r) => r.data?.serumCreatinine ? `${r.data.serumCreatinine} mg/dL` : '-' },
-          { key: 'crcl', label: 'Est. CrCl / Clairance', extractor: (r) => r.data?.calculatedCrCl ? `${r.data.calculatedCrCl} mL/min` : '-' },
-          { key: 'refill', label: 'ARV Dispensed / Quantité', extractor: (r) => r.data?.refillDispensed || '-' }
-        ];
-      case 'pep-management':
-        return [
-          { key: 'date', label: 'Exposure Date / Date Expo.' },
-          { key: 'code', label: 'Patient ID / Code' },
-          { key: 'client', label: 'Client Name / Patient' },
-          { key: 'exposureType', label: 'Exposure Type / Nature', extractor: (r) => r.data?.exposureType || '-' },
-          { key: 'baselineTest', label: 'Baseline HIV / Test Initial', extractor: (r) => r.data?.baselineHivTest || '-' },
-          { key: 'regimen', label: 'PEP Regimen / Schéma ARV', extractor: (r) => r.data?.pepRegimen || '-' },
-          { key: 'followup', label: 'Follow-up Status / Suivi', extractor: (r) => r.data?.followupTest6w || 'Active follow-up' }
-        ];
-      case 'discordant-couples':
-        return [
-          { key: 'date', label: 'Reg. Date / Date Enreg.' },
-          { key: 'code', label: 'Couple Code / Code Couple' },
-          { key: 'positivePartner', label: 'HIV+ Partner ID / Code Index', extractor: (r) => r.data?.positivePartnerId || r.data?.indexCaseCode || '-' },
-          { key: 'negativePartner', label: 'HIV- Partner ID / Code Partenaire', extractor: (r) => r.data?.negativePartnerId || r.data?.contactCode || '-' },
-          { key: 'prepLinked', label: 'Linked to PrEP / Sous PrEP', extractor: (r) => r.data?.prepLinked || 'Yes / Oui' },
-          { key: 'condoms', label: 'Condom Adherence / Préservatifs', extractor: (r) => r.data?.condomAdherence || '-' },
-          { key: 'counsel', label: 'Joint Counsel / Conseil Conjoint', extractor: (r) => r.data?.jointCounsellingDate || '-' }
-        ];
-      case 'kpop-management':
-        return [
-          { key: 'date', label: 'Contact Date / Date Contact' },
-          { key: 'code', label: 'Patient ID / Code' },
-          { key: 'client', label: 'Client Name / Patient' },
-          { key: 'kpopGroup', label: 'KP Group / Population Clé', extractor: (r) => r.data?.kpCategory || r.data?.cohortType || '-' },
-          { key: 'riskScore', label: 'Risk Score / Score Risque', extractor: (r) => r.data?.riskScore || '-' },
-          { key: 'preventionPackage', label: 'Prevention Package / Services', extractor: (r) => r.data?.preventionPackageReceived || 'Standard package' },
-          { key: 'condoms', label: 'Condoms Distributed / Préservatifs', extractor: (r) => r.data?.condomsDistributed || '-' },
-          { key: 'testingLink', label: 'Linked to Testing / Dépisté', extractor: (r) => r.data?.testingLink || 'Yes / Oui' }
+          { key: 'tptEligibility', label: 'Eligibility / Éligibilité', extractor: (r) => r.data?.tptEligibility || '-' },
+          { key: 'tptRegimen', label: 'TPT Regimen / Schéma TPT', extractor: (r) => r.data?.tptRegimen || '-' },
+          { key: 'tptStartDate', label: 'Start Date / Début TPT', extractor: (r) => r.data?.tptStartDate || '-' },
+          { key: 'tptPlannedEndDate', label: 'Planned End / Fin prévue', extractor: (r) => r.data?.tptPlannedEndDate || '-' },
+          { key: 'tptVisits', label: 'TPT Visits / Visites TPT', extractor: (r) => {
+            const rows = Array.isArray(r.data?.tptMonthlyFollowup) ? r.data.tptMonthlyFollowup : Object.values(r.data?.tptMonthlyFollowup || {}).filter((v) => v && typeof v === 'object');
+            return rows.length ? String(rows.length) : '-';
+          } },
+          { key: 'tptConsent', label: 'Consent / Consentement', extractor: (r) => r.data?.tptConsent || '-' }
         ];
       case 'hiv-cbs':
         return [
@@ -625,7 +598,7 @@ export default function Registers({ clients = [] }) {
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '700' }}
             >
               <Download size={14} />
-              Export CSV / Exporter
+              Export Excel / Exporter
             </button>
             <button 
               type="button" 

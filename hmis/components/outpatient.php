@@ -1,4 +1,7 @@
 <?php
+// 25 Nov 2026: B (insured new cases), C1 (referrals) and D (zone / hors zone) are filled from
+// app/models/hmis/HmisFormModel.php::outpatient(); C2 counter-referrals have no record in Medisoft.
+require_once __DIR__ . '/_hmis_counts.php';
 // Pull selected period from the manager form (POST) or allow direct ?month=YYYY-MM usage (GET)
 $month = $_POST['period'] ?? ($_GET['month'] ?? null);
 
@@ -47,7 +50,7 @@ function n($v): int
 		<td align='center' colspan="2" width="110">&lt;5 yr</td>
 		<td align='center' colspan="2">5 year and above</td>
 		<td align='center' rowspan="4"> Insured (Mutuelle or other insurance members)/ Assurés (Mutuelle ou autres assurances) </td>
-		<td align='center' rowspan="4"></td>
+		<td align='center' rowspan="4"><?= hmis_v(hmis_section('outpatient')['insured'] ?? 0) ?></td>
 	</tr>
 	<tr>
 		<td align='center'>M</td>
@@ -83,7 +86,7 @@ function n($v): int
 		</tr>
 		<tr>
 			<td>1. Referred to other levels/ Référés aux autres niveaux</td>
-			<td></td>
+			<td><?= hmis_v(hmis_section('outpatient')['referred'] ?? 0) ?></td>
 		</tr>
 		<tr>
 			<td>2. Counter referrals received/ Contres référés reçues</td>
@@ -98,11 +101,11 @@ function n($v): int
 		</tr>
 		<tr>
 			<td>1. New cases from the catchment area (zone)/ Nouveau cas de la zone de rayonnement (zone)</td>
-			<td></td>
+			<td><?= hmis_v(hmis_section('outpatient')['zone'] ?? 0) ?></td>
 		</tr>
 		<tr>
 			<td>2. New cases (hors zone)/ Nouveau cas (hors zone)</td>
-			<td></td>
+			<td><?= hmis_v(hmis_section('outpatient')['hors_zone'] ?? 0) ?></td>
 		</tr>
 	</table>
 </div>

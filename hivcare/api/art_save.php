@@ -6,19 +6,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $data = hiv_input();
-$store = hiv_read_store();
 $clientId = hiv_text($data, 'clientId');
 
 if ($clientId === '') {
     hiv_fail('Client is required.');
 }
 
-$index = hiv_find_client_index($store, $clientId);
-if ($index < 0) {
+/* Load only this client - hiv_read_store() pulls the whole store and dies
+   on large installs ("save error"). */
+$client = hiv_load_client_record($clientId);
+if (!$client) {
     hiv_fail('Client was not found.', 404);
 }
 
-$client = $store['clients'][$index];
 $client['artStartDate'] = hiv_date($data['artStartDate'] ?? null, $client['artStartDate'] ?? hiv_today());
 $client['regimen'] = hiv_text($data, 'regimen', $client['regimen'] ?? '');
 $client['regimenLine'] = hiv_text($data, 'regimenLine', $client['regimenLine'] ?? 'First line');
@@ -31,9 +31,10 @@ if (!$client['currentMedications'] && $client['regimen'] !== '') {
     $client['currentMedications'] = [$client['regimen']];
 }
 
-$store['clients'][$index] = $client;
-$store['events'][] = [
-    'id' => hiv_next_id('EV', $store['events']),
+hiv_save_client($client);
+
+hiv_save_event([
+    'id' => hiv_next_sql_id('EV', 'hiv_events', 'id', '%'),
     'clientId' => $clientId,
     'type' => 'art_enrollment',
     'date' => $client['artStartDate'],
@@ -46,10 +47,50 @@ $store['events'][] = [
         'tbStatus' => $client['tbStatus'],
         'pregnancyStatus' => $client['pregnancyStatus']
     ]
-];
+]);
 
-hiv_save_client($client);
-hiv_save_event($store['events'][count($store['events']) - 1]);
+/* ART Initiation register reads hiv_program_enrollments (via the
+   'enrollments' API route) - upsert the active ART row so this service
+   appears there. */
+try {
+    $pdo = hiv_get_pdo();
+    if ($pdo instanceof PDO && !empty($client['_rowId'])) {
+        $facilityId = (int) ($pdo->query("SELECT id FROM hiv_facilities WHERE is_active = 1 LIMIT 1")->fetchColumn() ?: 1);
+        $existing = $pdo->prepare("SELECT id FROM hiv_program_enrollments WHERE patient_id = ? AND program = 'hiv' AND care_status = 'active' AND is_active = 1 LIMIT 1");
+        $existing->execute([$client['_rowId']]);
+        if ($rowId = $existing->fetchColumn()) {
+            $pdo->prepare("UPDATE hiv_program_enrollments SET art_start_date = ?, regimen = ?, regimen_line = ?, dsdm_group = ?, who_stage = ?, tb_status = ?, pregnancy_status = ?, updated_at = NOW() WHERE id = ?")
+                ->execute([$client['artStartDate'], $client['regimen'], $client['regimenLine'], $client['dsdmGroup'], $client['whoStage'], $client['tbStatus'], $client['pregnancyStatus'], $rowId]);
+        } else {
+            $pdo->prepare("INSERT INTO hiv_program_enrollments
+                (patient_id, facility_id, program, enrollment_date, art_start_date, regimen, regimen_line, dsdm_group, who_stage, tb_status, pregnancy_status, care_status, is_active, created_at, updated_at)
+                VALUES (?, ?, 'hiv', ?, ?, ?, ?, ?, ?, ?, ?, 'active', 1, NOW(), NOW())")
+                ->execute([$client['_rowId'], $facilityId, $client['enrollmentDate'] ?: $client['artStartDate'], $client['artStartDate'], $client['regimen'], $client['regimenLine'], $client['dsdmGroup'], $client['whoStage'], $client['tbStatus'], $client['pregnancyStatus']]);
+        }
+    }
+} catch (Throwable $e) {
+    error_log('art_save: enrollment upsert failed: ' . $e->getMessage());
+}
+
+hiv_register_workflow_record(
+    'art-initiation',
+    $clientId,
+    $client['artStartDate'] ?: hiv_today(),
+    'completed',
+    'ART Initiation: ' . $client['regimen'],
+    [
+        'artStartDate' => $client['artStartDate'],
+        'regimen' => $client['regimen'],
+        'regimenLine' => $client['regimenLine'],
+        'dsdmGroup' => $client['dsdmGroup'],
+        'whoStage' => $client['whoStage'],
+        'tbStatus' => $client['tbStatus'],
+        'pregnancyStatus' => $client['pregnancyStatus'],
+        'serumCreatinine' => hiv_text($data, 'serumCreatinine'),
+        'calculatedCrCl' => hiv_text($data, 'calculatedCrCl')
+    ],
+    (string) ($client['fullName'] ?? '')
+);
 
 hiv_json([
     'ok' => true,

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import StatCard from '../components/StatCard.jsx';
 import { Histogram, HorizontalBars, MetricGauge, PieChart } from '../components/SmartCharts.jsx';
+import { exportTableXlsx } from '../utils/xlsxExport.js';
 
 /* ─── mini bar chart used for medications / workflow / data-quality ──────── */
 function Bars({ title, subtitle, data = {}, accentColor = '#2C7BE5', onMetricClick }) {
@@ -110,15 +111,12 @@ function DashboardModal({ title, data, onClose }) {
       item.lastViralLoad || '',
       item.phone || ''
     ]);
-    const csvContent = [headers, ...rows].map(e => e.map(f => `"${String(f).replace(/"/g, '""')}"`).join(",")).join("\n");
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_report.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportTableXlsx(
+      `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_report`,
+      title,
+      headers,
+      rows
+    );
   };
 
   return (

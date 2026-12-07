@@ -7,8 +7,10 @@
 </head>
 <body style="text-align: center;background-color:aliceblue;">
 <?php
-$vouch = file_get_contents('error.txt');
-echo $vouch;
+// error.txt only exists after the scraper has written an error; without it there is simply nothing to show
+$errFile = __DIR__ . '/error.txt';
+$vouch = is_readable($errFile) ? @file_get_contents($errFile) : '';
+echo $vouch === false ? '' : $vouch;
 ?>    
 </body>
 </html>

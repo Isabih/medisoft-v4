@@ -138,6 +138,34 @@ var FP_ELIG_SAVE_SEQ   = 0;      /* only the newest reply may paint the status *
 var FP_ELIG_RESTORING  = false;  /* painting stored answers is not answering */
 var FP_ELIG_LAST_SENT  = null;   /* skip a save that would change nothing */
 
+/* NEVER WRITE OVER ANSWERS THIS PAGE HAS NOT READ
+   -----------------------------------------------
+   A save replaces the visit's whole stored set. If one went out while the stored
+   answers were still being fetched (a slow server, or the date set without a
+   change event), it carried only what the clinical form had auto-answered so far,
+   and the answers the nurse had given by hand were deleted from the database
+   while still showing on screen. Seen in live data: a visit completed with 21
+   answers whose working copy was later replaced by just the 2 auto ones.
+
+   So a save only goes out for a (client, date) whose stored answers this page has
+   read (or written). Anything answered before that is kept in FP_ELIG_PENDING and
+   replayed on top of what was read. */
+var FP_ELIG_SYNCED_KEY = null;   /* 'patientId|date' whose stored answers have been read */
+var FP_ELIG_LOAD_SEQ   = 0;      /* only the newest read may paint */
+var FP_ELIG_LOADING    = false;
+var FP_ELIG_PENDING    = {};     /* answered before the stored set was read: code -> answer | null (retracted) */
+
+function eligKey() {
+  var pid = window.FP_CURRENT_PATIENT_ID, date = eligVisitDate();
+  return (pid && date) ? pid + '|' + date : null;
+}
+function eligIsSynced() { return !FP_ELIG_LOADING && FP_ELIG_SYNCED_KEY !== null && FP_ELIG_SYNCED_KEY === eligKey(); }
+function eligNotePending(no) {
+  if (eligIsSynced()) return;
+  var a = FP_ELIG_ANSWERS[no];
+  FP_ELIG_PENDING[no] = a ? { val: a.val, auto: !!a.auto, source: a.source || '' } : null;
+}
+
 function eligVisitDate() {
   var el = document.getElementById('consult-date');
   return (el && el.value) || '';
@@ -160,6 +188,10 @@ function scheduleEligSave() {
   if (!window.FP_CURRENT_PATIENT_ID) return;
   if (!eligVisitDate()) { setEligSaveStatus('Set the consultation date to save answers.', 'warn'); return; }
 
+  /* The read in flight replays what was answered meanwhile; a visit not read yet is read first. */
+  if (FP_ELIG_LOADING) return;
+  if (!eligIsSynced()) { loadEligAnswers(window.FP_CURRENT_PATIENT_ID, eligVisitDate()); return; }
+
   window.clearTimeout(FP_ELIG_SAVE_TIMER);
   /* Long enough that the auto-prefill's burst of setEligAnswer calls becomes
      one request, short enough that a nurse who closes the tab has lost at most
@@ -172,6 +204,7 @@ function persistEligAnswers() {
   var pid  = window.FP_CURRENT_PATIENT_ID;
   var date = eligVisitDate();
   if (!pid || !date) return;
+  if (!eligIsSynced()) return;                    /* stored answers not read: do not replace them */
 
   var payload = JSON.stringify(FP_ELIG_ANSWERS);
   if (payload === FP_ELIG_LAST_SENT) return;      /* nothing changed */
@@ -203,29 +236,55 @@ function persistEligAnswers() {
     });
 }
 
-/** Read this visit's stored answers back onto the matrix. */
+/** Read this visit's stored answers back onto the matrix, then replay anything answered while it was being read. */
+var FP_ELIG_LOAD_PROMISE = null, FP_ELIG_LOAD_KEY = null;
 function loadEligAnswers(patientId, date) {
   if (!window.FP_API || FP_API.mode === 'static') return Promise.resolve();
   if (!patientId || !date) return Promise.resolve();
-  return Promise.resolve()
+  /* Opening a client calls this from several places at once; one read is enough. */
+  var key = patientId + '|' + date;
+  if (FP_ELIG_LOADING && FP_ELIG_LOAD_KEY === key && FP_ELIG_LOAD_PROMISE) return FP_ELIG_LOAD_PROMISE;
+  var seq = ++FP_ELIG_LOAD_SEQ;
+  FP_ELIG_LOADING = true;
+  FP_ELIG_LOAD_KEY = key;
+  window.clearTimeout(FP_ELIG_SAVE_TIMER);       /* nothing may be written until this read is back */
+  return (FP_ELIG_LOAD_PROMISE = Promise.resolve()
     .then(function () { return FP_API.getEligibility(patientId, date); })
     .then(function (res) {
+      if (seq !== FP_ELIG_LOAD_SEQ) return;       /* the client or date changed again: a newer read owns the screen */
+      FP_ELIG_LOADING = false;
       if (!res || res.ready === false) {
+        FP_ELIG_SYNCED_KEY = null;
         setEligSaveStatus('Not storable yet - this database has not run migration 013.', 'bad');
         return;
       }
-      var answers = (res && res.answers) || {};
+      /* An empty set arrives from PHP as [] and not {}. Kept as an array it cannot carry the
+         answers given afterwards (JSON.stringify drops them), so every save looked like "nothing
+         changed" and was skipped: the answers showed on screen and never reached the database. */
+      var answers = (res && res.answers && !Array.isArray(res.answers)) ? res.answers : {};
+      var pending = FP_ELIG_PENDING; FP_ELIG_PENDING = {};
       FP_ELIG_RESTORING = true;
       try { window.restoreEligAnswers(answers); } finally { FP_ELIG_RESTORING = false; }
+      FP_ELIG_SYNCED_KEY = patientId + '|' + date;
       /* What we just painted IS what is stored, so the next real change is the
          first thing worth sending. */
       FP_ELIG_LAST_SENT = JSON.stringify(FP_ELIG_ANSWERS);
       var n = Object.keys(answers).length;
       setEligSaveStatus(n ? 'Saved - ' + n + ' answer' + (n === 1 ? '' : 's') + ' on file.' : '', n ? 'ok' : '');
+      /* Answered while the stored set was not yet read (auto answers from the clinical
+         form, or a click): put them on top. They schedule a save of stored + these. */
+      Object.keys(pending).forEach(function (no) {
+        var p = pending[no];
+        if (p === null) clearEligAutoAnswer(no);
+        else setEligAnswer(no, p.val, p.auto ? { auto: true, source: p.source } : { auto: false });
+      });
     })
     .catch(function () {
-      setEligSaveStatus('Could not read this visit\'s answers. Nothing has been lost.', 'bad');
-    });
+      if (seq !== FP_ELIG_LOAD_SEQ) return;
+      FP_ELIG_LOADING = false;
+      FP_ELIG_SYNCED_KEY = null;                  /* the next change tries the read again before saving */
+      setEligSaveStatus('Could not read this visit\'s saved answers, so new answers are held back (not saved over them). They are still sent when you complete the consultation.', 'bad');
+    }));
 }
 
 function setEligAnswer(no, val, meta) {
@@ -242,6 +301,7 @@ function setEligAnswer(no, val, meta) {
   }
   renderEligRow(no);
   recomputeEligibility(FP_ELIG_HOST_ID);
+  eligNotePending(no);
   scheduleEligSave();
 }
 
@@ -251,11 +311,15 @@ function clearEligAutoAnswer(no) {
   delete FP_ELIG_ANSWERS[no];
   renderEligRow(no);
   recomputeEligibility(FP_ELIG_HOST_ID);
+  eligNotePending(no);
   scheduleEligSave();
 }
 
 function clearAllEligAnswers() {
   FP_ELIG_ANSWERS = {};
+  /* A new client: the old client's pending read, held answers and sync state must not leak into this one. */
+  FP_ELIG_LOAD_SEQ++; FP_ELIG_LOADING = false; FP_ELIG_SYNCED_KEY = null; FP_ELIG_PENDING = {};
+  window.clearTimeout(FP_ELIG_SAVE_TIMER);
   if (FP_ELIG_HOST_ID) buildEligibilityMatrix(FP_ELIG_HOST_ID, { interactive: true });
 }
 
@@ -479,7 +543,8 @@ window.getEligAnswers = function(){ return FP_ELIG_ANSWERS; };
 window.loadEligAnswers = loadEligAnswers;
 window.persistEligAnswers = persistEligAnswers;
 window.restoreEligAnswers = function(saved) {
-  FP_ELIG_ANSWERS = saved || {};
+  FP_ELIG_ANSWERS = (saved && !Array.isArray(saved)) ? saved : {};
+  if (!FP_ELIG_RESTORING) Object.keys(FP_ELIG_ANSWERS).forEach(eligNotePending);   /* from the local draft */
   /* Painting saved answers back must not look like the nurse answering them:
      renderEligRow/recompute below touch nothing that saves, but a caller other
      than loadEligAnswers() may reach here from the local draft. */

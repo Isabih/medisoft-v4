@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../lib/RhieReferralScope.php';
 require_once __DIR__ . '/../lib/RhieProcessingBaseline.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
+require_once __DIR__ . '/../lib/RhieSyncPriority.php';
 require_once __DIR__ . '/../lib/RhieVitalSignLoincMapper.php';
 require_once __DIR__ . '/../config/upid_filter.php';
 
@@ -21,10 +22,18 @@ final class GetFullTransferEncounterModel
         $this->db = $db;
     }
 
+    public function getPdo(): PDO
+    {
+        return $this->db;
+    }
+
     /**
+     * Pending FULL_E_TRANSFER rows. Includes transfers whose same-day visit is still
+     * PENDING/ERROR — UploadFullTransferEncounterController auto-uploads the visit first.
+     *
      * @return list<array<string, mixed>>
      */
-    public function getPendingFullTransfers(int $limit = 0): array
+    public function getPendingFullTransfers(int $limit = 0, bool $hotOnly = false): array
     {
         $sql = "SELECT ft.encount_id
                 FROM encounter_main ft
@@ -32,17 +41,26 @@ final class GetFullTransferEncounterModel
                     ON ve.client_id = ft.client_id
                    AND ve.date = ft.date
                    AND ve.type = 'VISIT_ENCOUNTER'
-                   AND ve.rhie_status = " . RhieStatus::UPLOADED . "
+                   AND ve.rhie_status IN ("
+                       . RhieStatus::UPLOADED . ', '
+                       . RhieStatus::PENDING . ', '
+                       . RhieStatus::ERROR . ")
                 INNER JOIN upid_patients up
                     ON up.patient_id = ft.client_id
                    AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 WHERE ft.type = 'FULL_E_TRANSFER'
-                  AND ft.rhie_status = " . RhieStatus::PENDING . "
+                  AND ft.rhie_status IN (" . RhieStatus::PENDING . ', ' . RhieStatus::ERROR . ")
                   AND " . RhieReferralScope::existsReferral('ft.client_id') . "
                   AND up.upid NOT LIKE 'UP%'
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   " . RhieProcessingBaseline::onOrAfter('ft.date') . "
-                ORDER BY ft.date ASC, ft.client_id ASC";
+                  " . ($hotOnly ? RhieSyncPriority::sqlHotDateFilter('ft.date') : '') . "
+                ORDER BY
+                  CASE WHEN ve.rhie_status = " . RhieStatus::UPLOADED . " THEN 0 ELSE 1 END,
+                  (ft.date < " . "'" . RhieSyncPriority::hotSinceDate() . "'" . ") ASC,
+                  CASE WHEN ft.date >= '" . RhieSyncPriority::hotSinceDate() . "' THEN ft.date END DESC,
+                  CASE WHEN ft.date < '" . RhieSyncPriority::hotSinceDate() . "' THEN ft.date END ASC,
+                  ft.client_id ASC";
 
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit;
@@ -974,6 +992,51 @@ final class GetFullTransferEncounterModel
                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                   " . RhieProcessingBaseline::onOrAfter('ft.date');
 
+        return (int) $this->db->query($sql)->fetchColumn();
+    }
+
+
+    public function countPendingReady(?string $onOrAfterDate = null): int
+    {
+        $dateFloor = '';
+        if ($onOrAfterDate !== null && $onOrAfterDate !== '') {
+            $safe = preg_replace('/[^0-9\-]/', '', $onOrAfterDate) ?: '';
+            if ($safe !== '') {
+                $dateFloor = " AND ft.date >= '" . $safe . "'";
+            }
+        }
+        $sql = "SELECT COUNT(*)
+                FROM encounter_main ft
+                INNER JOIN upid_patients up
+                    ON up.patient_id = ft.client_id
+                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
+                WHERE ft.type = 'FULL_E_TRANSFER'
+                  AND ft.rhie_status IN (" . RhieStatus::PENDING . ', ' . RhieStatus::ERROR . ")
+                  AND " . RhieReferralScope::existsReferral('ft.client_id') . "
+                  AND up.upid NOT LIKE 'UP%'
+                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  " . RhieProcessingBaseline::onOrAfter('ft.date') . "
+                  {$dateFloor}";
+        return (int) $this->db->query($sql)->fetchColumn();
+    }
+
+    public function countUnstagedHotReferrals(?string $onOrAfterDate = null): int
+    {
+        $from = $onOrAfterDate;
+        if ($from === null || $from === '') {
+            $from = RhieSyncPriority::hotSinceDate();
+        }
+        $safe = preg_replace('/[^0-9\-]/', '', (string) $from) ?: date('Y-m-d');
+        $sql = "SELECT COUNT(*)
+                FROM referral r
+                WHERE r.deleted = 0
+                  AND r.referral_date >= '{$safe} 00:00:00'
+                  AND NOT EXISTS (
+                    SELECT 1 FROM encounter_main ft
+                    WHERE ft.client_id = r.client_id
+                      AND ft.date = DATE(r.referral_date)
+                      AND ft.type = 'FULL_E_TRANSFER'
+                  )";
         return (int) $this->db->query($sql)->fetchColumn();
     }
 

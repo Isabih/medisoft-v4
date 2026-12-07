@@ -33,7 +33,7 @@
     return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   }
   function reportLabel(section) {
-    return section === 'next' ? 'Next scheduled' : section === 'missed' ? 'Missed client' : 'Drop out';
+    return section === 'next' ? 'Next scheduled' : section === 'missed' ? 'Missed client' : 'No reading 3+ months';
   }
   function statusBadge(row) {
     var status = clean(row.appointment_status || row.care_status || '');
@@ -143,7 +143,7 @@
     var payload = {
       patient_id: patientId,
       appointment_id: apptId || null,
-      issue_type: section === 'dropout' ? 'dropout' : 'missed',
+      issue_type: section === 'dropout' ? 'no_reading' : 'missed',
       due_date: todayIso(0),
       feedback: 'Created from Appointment Report.'
     };

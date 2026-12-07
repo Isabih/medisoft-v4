@@ -2159,6 +2159,14 @@ tr.elig-row-hidden { display: none; }
 .mstrip-chip.mstrip-unfinished { border-color: #FDE68A; background: #FFFBEB; color: #92400E; }
 .mstrip-chip.mstrip-unfinished .mstrip-count { background: #FDE68A; color: #92400E; }
 .mstrip-chip.mstrip-unfinished.active { border-color: #D97706; box-shadow: 0 0 0 2px #FDE68A; }
+/* "No method yet": sent to PF, no FP method - rose, apart from the amber Unfinished */
+.mstrip-chip.mstrip-nomethod { border-color: #FBCFE8; background: #FDF2F8; color: #9D174D; }
+.mstrip-chip.mstrip-nomethod .mstrip-icon { color: #DB2777; }
+.mstrip-chip.mstrip-nomethod .mstrip-count { background: #FBCFE8; color: #9D174D; }
+.mstrip-chip.mstrip-nomethod:hover { border-color: #DB2777; color: #9D174D; }
+.mstrip-chip.mstrip-nomethod.active { background: #DB2777; border-color: #DB2777; color: #fff; box-shadow: 0 0 0 2px #FBCFE8; }
+.mstrip-chip.mstrip-nomethod.active .mstrip-icon { color: #fff; }
+.mstrip-chip.mstrip-nomethod.active .mstrip-count { background: rgba(255,255,255,0.25); color: #fff; }
 
 .unfinished-note {
   padding: 8px 16px 0; font-size: 13.5px; color: var(--muted); line-height: 1.45;
@@ -2998,3 +3006,104 @@ tr.elig-row-hidden { display: none; }
   #page-consultation .client-context-bar .meta { gap: 6px; }
   #page-consultation .client-context-bar .meta .item { padding: 2px 8px 2px 9px; }
 }
+
+/* =============================================================================
+   16 Nov 2026 - the consultation header organised like the OPD care window, then the page's text smaller.
+   Navy bar: avatar | the client's NAME large over one line of facts (client no., patient ID, sex / age, phone, visit date,
+   no coloured chips) | autosave state and the three actions on the right. Only the look changes: same ids, same data.
+   ============================================================================= */
+#page-consultation { zoom: .9; }
+#page-consultation .client-context-bar {
+  background: linear-gradient(135deg, #1B3B6F 0%, #122C56 100%);
+  border: 0; border-radius: 12px; padding: 10px 18px; gap: 14px; min-height: 66px;
+  box-shadow: 0 6px 18px rgba(18, 44, 86, .22); color: #fff;
+}
+/* the header is as tall as its facts need (they wrap on a narrow window), so it no longer sticks; the stepper sticks on its own */
+#page-consultation .client-context-bar { position: relative; }
+#page-consultation .consult-stepper { top: 0; }
+#page-consultation .client-context-bar .ava-lg {
+  width: 46px; height: 46px; font-size: 16px; flex: none;
+  background: #fff; color: #1B3B6F; box-shadow: 0 0 0 3px rgba(255, 255, 255, .22);
+}
+#page-consultation .client-context-bar .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 0; flex: 1 1 320px; min-width: 0; }
+#page-consultation .client-context-bar .meta .item {
+  background: transparent; border-radius: 0; padding: 0 16px 0 0; margin: 0; border: 0;
+  display: inline-flex; align-items: baseline; gap: 6px; min-width: 0;
+}
+#page-consultation .client-context-bar .meta .item + .item { padding-left: 16px; border-left: 1px solid rgba(255, 255, 255, .22); }
+#page-consultation .client-context-bar .meta .item.hidden + .item { padding-left: 0; border-left: 0; }
+#page-consultation .client-context-bar .meta .item::before { display: none; }
+#page-consultation .client-context-bar .meta .item span { color: rgba(255, 255, 255, .7); opacity: 1; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+#page-consultation .client-context-bar .meta .item b { color: #fff; font-size: 13px; }
+#page-consultation .client-context-bar .meta .item[data-k="name"] { order: -1; flex: 0 0 100%; padding: 0; border: 0; margin-bottom: 1px; }
+#page-consultation .client-context-bar .meta .item[data-k="name"] span { display: none; }
+#page-consultation .client-context-bar #consult-client-name { color: #fff; font-size: 19px; font-weight: 800; letter-spacing: 0; }
+#page-consultation .client-context-bar #consult-client-pid { color: #fff; }
+#page-consultation .client-context-bar .btn { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .3); color: #fff; box-shadow: none; }
+#page-consultation .client-context-bar .btn:hover { background: rgba(255, 255, 255, .24); border-color: rgba(255, 255, 255, .6); }
+#page-consultation .client-context-bar .btn.btn-blue { background: #fff; border-color: #fff; color: #1B3B6F; font-weight: 700; }
+#page-consultation .client-context-bar .btn.btn-blue:hover { background: #E4EAF4; }
+#page-consultation .client-context-bar .autosave-chip { background: rgba(34, 197, 94, .22); color: #bbf7d0; font-size: 12px; padding: 3px 10px; }
+
+/* 16 Nov 2026: smaller stage buttons (Vitals & Trends ... Care & Close) so all five fit in the row without sideways scrolling */
+#page-consultation .consult-stepper { padding: 8px 14px; gap: 6px; overflow-x: auto; }
+#page-consultation .consult-stepper .stage { padding: 5px 11px; gap: 8px; border-radius: 10px; flex: 1 1 0; min-width: 0; }
+#page-consultation .consult-stepper .stage-num { width: 22px; height: 22px; flex: 0 0 22px; font-size: 12px; border-width: 1.5px; }
+#page-consultation .consult-stepper .stage-info b { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+#page-consultation .consult-stepper .stage-sub { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+#page-consultation .consult-stepper .stage-badge { min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; font-size: 11px; }
+#page-consultation .consult-stepper .stage-connector { flex: 0 0 8px; }
+
+/* 16 Nov 2026: the heading and its sentence are not needed above the client bar; only Today's Visits stays, on the right */
+#page-consultation > .page-header { justify-content: flex-end; margin: 0 0 8px; padding: 0; }
+#page-consultation > .page-header .page-title { display: none; }
+
+/* 16 Nov 2026: Today's Visits sits in the client bar (where Change client was); the page header above is empty now */
+#page-consultation > .page-header { display: none; }
+#page-consultation .client-context-bar .todays-visits-launch { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+#page-consultation .client-context-bar .todays-visits-launch .btn-count { background: #FFC857; color: #122C56; }
+
+/* 16 Nov 2026: the Transfer stage (internal transfer + e-transfer) */
+#page-consultation .fpx-who { font-weight: 700; color: #122C56; margin: 2px 0 10px; font-size: 13px; }
+#page-consultation .fpx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+#page-consultation .fpx-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+#page-consultation .fpx-card-t { font-weight: 800; font-size: 14px; color: #1B3B6F; }
+#page-consultation .fpx-card .field select, #page-consultation .fpx-card .field textarea { width: 100%; }
+#page-consultation .fpx-msg { font-size: 13px; font-weight: 600; }
+#page-consultation .fpx-msg.ok { color: #15803d; }
+#page-consultation .fpx-msg.err { color: #b91c1c; }
+
+
+/* FP Client List - search box (28 Nov 2026): one clean field - icon, input, clear button - instead of an
+   input with its own border sitting inside a grey pill */
+#fpl-registry-panel .toolbar { gap: 10px; padding: 12px 16px; }
+.fpl-searchbox {
+  flex: 1 1 320px; max-width: 480px; min-width: 240px; position: relative; display: flex; align-items: center; gap: 8px;
+  height: 38px; padding: 0 10px 0 12px; margin: 0; cursor: text;
+  background: var(--surface, #fff); border: 1px solid var(--border, #d9dee5); border-radius: 10px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.fpl-searchbox:hover { border-color: #b9c3cf; }
+.fpl-searchbox:focus-within { border-color: var(--primary, #2563eb); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+.fpl-searchbox .icon { color: var(--muted, #6b7280); display: inline-flex; flex: none; }
+.fpl-searchbox input {
+  flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0; box-shadow: none !important;
+  background: transparent !important; padding: 0 !important; font-size: 14.5px; color: var(--text, #111827);
+}
+.fpl-searchbox input::placeholder { color: #9aa3ae; }
+.fpl-searchbox input::-webkit-search-cancel-button { display: none; }
+.fpl-search-clear {
+  flex: none; width: 22px; height: 22px; border: 0; border-radius: 50%; padding: 0; line-height: 22px;
+  background: var(--gray-bg, #eef1f5); color: var(--muted, #6b7280); font-size: 16px; cursor: pointer;
+}
+.fpl-search-clear:hover { background: #dfe4ea; color: var(--text, #111827); }
+.fpl-search-clear[hidden] { display: none; }
+#fpl-registry-panel .toolbar .filter-chip { height: 38px; border-radius: 10px; }
+@media (max-width: 720px) { .fpl-searchbox { max-width: none; flex-basis: 100%; } }
+
+/* the same search box on the "No method yet" and "Unfinished" panels */
+.fpl-panel-toolbar { padding: 10px 16px; border-bottom: 1px solid var(--border, #e5e7eb); }
+.fpl-panel-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fpl-panel-toolbar .filter-chip { height: 38px; border-radius: 10px; }
+.fpl-range { font-size: 13px; color: var(--muted, #6b7280); }
+.pager .pager-gap { padding: 0 4px; color: var(--muted, #6b7280); align-self: center; }

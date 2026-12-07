@@ -42,7 +42,7 @@
   }).catch(function () {});
 
   /* ============================================================== Queue */
-  var qTable = null, qRows = [], qFilter = 'waiting', qDate = H.today(), qTimer = null;
+  var qLook = false, qTable = null, qRows = [], qFilter = 'diagnosed', qDate = H.today(), qTimer = null;
   Nav.register('Queue', loadQueue);
   function loadQueue(silent) {
     Api.get('queue', { date: qDate }, { silent: !!silent }).then(function (r) {
@@ -50,8 +50,9 @@
       qRows = r.data || []; var s = r.stats;
       document.getElementById('qDateLabel').textContent = qDate === H.today() ? 'Today, ' + H.fmtDate(qDate) : H.fmtDate(qDate);
       document.getElementById('qStamp').textContent = 'updated ' + r.generated_at;
-      var counts = { waiting: 0, unpaid: 0, dispensed: 0 };
-      qRows.forEach(function (x) { if (x.status === 'unpaid') { counts.unpaid++; counts.waiting++; } else counts[x.status]++; });
+      var counts = { waiting: 0, unpaid: 0, dispensed: 0, diagnosed: 0 };
+      qRows.forEach(function (x) { if (x.diagnosed) counts.diagnosed++; if (x.status === 'unpaid') { counts.unpaid++; counts.waiting++; } else if (x.status === 'waiting' || x.status === 'dispensed') counts[x.status]++; });
+      document.getElementById('pc-diagnosed').textContent = counts.diagnosed;
       document.getElementById('pc-waiting').textContent = counts.waiting; document.getElementById('pc-unpaid').textContent = counts.unpaid; document.getElementById('pc-dispensed').textContent = counts.dispensed; document.getElementById('pc-all').textContent = qRows.length;
       var nw = document.getElementById('navWaiting'); nw.textContent = s.waiting; nw.classList.toggle('hidden', !s.waiting);
       renderNextUp(s);
@@ -61,15 +62,34 @@
           rows: [], pageSize: 15, pager: '#qPager', empty: 'Nobody in this list',
           rowAttrs: function (x) { return 'data-client="' + esc(x.client_id) + '" data-date="' + esc(qDate) + '"'; },
           columns: [
-            { key: 'since', cls: 'nowrap', render: function (x) { return (x.since ? '<b>' + esc(x.since) + '</b> ' : '') + (x.status !== 'dispensed' ? waitBadge(x.wait_minutes) : ''); } },
+            { key: 'since', cls: 'nowrap', render: function (x) { return (x.since ? '<b>' + esc(x.since) + '</b> ' : '') + (x.status === 'waiting' || x.status === 'unpaid' ? waitBadge(x.wait_minutes) : ''); } },
             { key: 'name', render: function (x) { return personCell(x, true); }, search: function (x) { return x.name + ' ' + x.client_id; } },
             { key: 'insurance_label', render: function (x) { return '<span class="ins-chip' + (x.is_musa ? ' musa' : '') + '">' + esc(x.insurance_label) + '</span>'; } },
             { key: 'service', cls: 'nowrap' },
-            { key: 'lines', cls: 'num ordered', render: function (x) { var l = x.status === 'dispensed' ? x.done_lines : x.waiting_lines, u = x.status === 'dispensed' ? x.done_units : x.waiting_units; return '<b>' + fmt(l) + '</b> medicine' + (l === 1 ? '' : 's') + ' <span class="muted small">, ' + fmt(u) + ' units</span>' + (x.cons_waiting ? '<div class="muted small">plus ' + x.cons_waiting + ' consumable' + (x.cons_waiting === 1 ? '' : 's') + '</div>' : ''); } },
-            { key: 'a', cls: 'no-print', render: function (x) { return '<div class="row-actions"><button class="care-btn' + (x.status === 'dispensed' ? ' ghost' : x.status === 'unpaid' ? ' outline' : '') + '" data-open-visit="' + esc(x.client_id) + '" data-visit-date="' + esc(qDate) + '">' + (x.status === 'dispensed' ? 'View' : x.status === 'unpaid' ? 'Open' : 'Dispense') + '</button></div>'; } }
+            { key: 'lines', cls: 'num ordered', render: function (x) { if (x.status === 'token') return '<span class="small text-danger bold">No diagnosis yet</span>'; if (x.status === 'nomed') return '<span class="muted small">No medicine ordered</span>'; var l = x.status === 'dispensed' ? x.done_lines : x.waiting_lines, u = x.status === 'dispensed' ? x.done_units : x.waiting_units; return '<b>' + fmt(l) + '</b> medicine' + (l === 1 ? '' : 's') + ' <span class="muted small">, ' + fmt(u) + ' units</span>' + (x.cons_waiting ? '<div class="muted small">plus ' + x.cons_waiting + ' consumable' + (x.cons_waiting === 1 ? '' : 's') + '</div>' : ''); } },
+            { key: 'a', cls: 'no-print', render: function (x) { return '<div class="row-actions"><button class="care-btn' + (x.status === 'dispensed' || x.status === 'nomed' || x.status === 'token' ? ' ghost' : x.status === 'unpaid' ? ' outline' : '') + '" data-open-visit="' + esc(x.client_id) + '" data-visit-date="' + esc(qDate) + '">' + (x.status === 'dispensed' || x.status === 'nomed' || x.status === 'token' ? 'View' : x.status === 'unpaid' ? 'Open' : 'Dispense') + '</button></div>'; } }
           ]
         });
-        document.getElementById('qSearch').addEventListener('input', H.debounce(function (e) { qTable.search(e.target.value); }, 200));
+        document.getElementById('qSearch').addEventListener('input', H.debounce(function (e) {
+          var q = e.target.value.trim();
+          qTable.search(e.target.value);
+          /* the queue lists only diagnosed patients; typing here also looks for anyone who has a token on the selected day */
+          if (q.length < 2) { if (qLook) { qLook = false; applyQFilter(); } return; }
+          var asked = q;
+          Api.get('patients', { q: q, date: qDate }, { silent: true }).then(function (r) {
+            if (document.getElementById('qSearch').value.trim() !== asked) return;
+            var list = r.data || [], inQ = {};
+            qRows.forEach(function (x) { inQ[String(x.client_id)] = 1; });
+            var extra = list.filter(function (p) { return !inQ[String(p.patient_id)]; });
+            if (!extra.length) { if (qLook) { qLook = false; applyQFilter(); qTable.search(e.target.value); } return; }
+            qLook = true;
+            var rows = qRows.filter(function (x) { return inQ[String(x.client_id)] && list.some(function (p) { return String(p.patient_id) === String(x.client_id); }); }).concat(extra.map(function (p) {
+              return { client_id: String(p.patient_id), name: p.name, sex: p.sex, age: p.age, insurance_label: p.insurance_label, is_musa: p.is_musa, service: p.token_service || '', status: 'token', since: p.token_time };
+            }));
+            qTable.setRows(rows); qTable.search('');
+            Icons.hydrate(document.getElementById('page-Queue'));
+          });
+        }, 250));
         document.getElementById('qTabs').addEventListener('tab:change', function (e) { qFilter = e.detail.value; applyQFilter(); });
         document.getElementById('qTable').addEventListener('click', function (e) { if (e.target.closest('[data-open-visit]')) return; var tr = e.target.closest('tr[data-client]'); if (tr) openVisit(tr.dataset.client, tr.dataset.date); });
       }
@@ -78,7 +98,8 @@
     });
   }
   function applyQFilter() {
-    qTable.setRows(qRows.filter(function (x) { return qFilter === 'all' ? true : qFilter === 'waiting' ? x.status !== 'dispensed' : x.status === qFilter; }));
+    qLook = false;
+    qTable.setRows(qRows.filter(function (x) { return qFilter === 'all' ? true : qFilter === 'diagnosed' ? !!x.diagnosed : qFilter === 'waiting' ? (x.status === 'waiting' || x.status === 'unpaid') : x.status === qFilter; }));
     kbRow(-1);
   }
   /* the one patient to serve next: waiting, paid, oldest first (unpaid ones cannot be served yet) */
@@ -135,12 +156,12 @@
     var ps = document.getElementById('pSearch'), pr = document.getElementById('pResult');
     ps.addEventListener('input', H.debounce(function () {
       var q = ps.value.trim(); if (q.length < 2) { pr.innerHTML = ''; return; }
-      Api.get('patients', { q: q }, { silent: true }).then(function (r) {
+      Api.get('patients', { q: q, date: qDate }, { silent: true }).then(function (r) {
         var list = r.data || [];
         pr.innerHTML = list.length ? list.map(function (p) {
           var when = p.waiting_date ? '<span class="text-warning bold">waiting since ' + esc(H.fmtDate(p.waiting_date)) + '</span>' : p.last_done ? 'last served ' + esc(H.fmtDate(p.last_done)) : 'no medicine orders';
-          return '<div class="alert-row p-row" data-open-visit="' + esc(p.patient_id) + '" data-visit-date="' + esc(p.waiting_date || p.last_done || H.today()) + '"><span class="ico ' + (p.waiting_date ? 'warning' : '') + '"><span class="h-icon" data-icon="user"></span></span><div><strong>' + esc(p.name) + ' <span class="muted">' + esc(p.patient_id) + '</span></strong><span class="meta">' + esc(p.insurance_label) + (p.age ? ', ' + esc(p.age) : '') + ', ' + when + '</span></div></div>';
-        }).join('') : '<div class="empty-state-small"><span class="h-icon" data-icon="search"></span> No patient found with that name or code</div>';
+          return '<div class="alert-row p-row" data-open-visit="' + esc(p.patient_id) + '" data-visit-date="' + esc(qDate) + '"><span class="ico ' + (p.waiting_date ? 'warning' : '') + '"><span class="h-icon" data-icon="user"></span></span><div><strong>' + esc(p.name) + ' <span class="muted">' + esc(p.patient_id) + '</span></strong><span class="meta">' + esc(p.insurance_label) + (p.age ? ', ' + esc(p.age) : '') + ', ' + when + '</span></div></div>';
+        }).join('') : '<div class="empty-state-small"><span class="h-icon" data-icon="search"></span> No patient with a token on ' + esc(H.fmtDate(qDate)) + ' matches that name or code</div>';
         Icons.hydrate(pr);
       });
     }, 250));
@@ -649,6 +670,42 @@
   var rMonth = H.today().slice(0, 7), rTab = 'overview', rFrom = H.today().slice(0, 8) + '01', rTo = H.today();
   var rTables = {}, rLoaded = {};
   Nav.register('Reports', function () { loadReport(rTab); });
+
+  /* ============================================================== Dashboard */
+  var dbDate = H.today();
+  Nav.register('Dashboard', loadDashboard);
+  function loadDashboard(silent) {
+    Api.get('dashboard', { date: dbDate }, { silent: !!silent }).then(function (r) {
+      if (!r.ok) return fail(r, 'Could not load the dashboard');
+      var d = r.data, t = d.today, isToday = dbDate === H.today();
+      document.getElementById('dbDateLabel').textContent = isToday ? 'Today, ' + H.fmtDate(dbDate) : H.fmtDate(dbDate);
+      document.getElementById('dbStamp').textContent = 'updated ' + d.generated_at;
+      document.getElementById('dbKpis').innerHTML =
+        tile('--primary', 'list', 'Diagnosed', fmt(t.diagnosed) + ' <small>patients</small>', '<b>' + fmt(t.no_medicine) + '</b> with no medicine ordered') +
+        tile('--warning', 'clock', 'Waiting', fmt(t.waiting) + ' <small>patients</small>', '<b>' + fmt(t.unpaid) + '</b> still to pay at reception') +
+        tile('--success', 'check', 'Dispensed', fmt(t.dispensed) + ' <small>patients</small>', '<b>' + fmt(t.units_handed) + '</b> units handed over') +
+        tile('--purple', 'pill', 'Units ordered', fmt(t.units_ordered) + ' <small>units</small>', '<b>' + fmt(Math.max(0, t.units_ordered - t.units_handed)) + '</b> still to hand over') +
+        tile('--danger', 'alert', 'Out of stock', fmt(d.stock_out) + ' <small>medicines</small>', d.stock_out ? 'at zero or below' : 'nothing at zero');
+      var tr = d.trend || [], any = tr.some(function (x) { return x.diagnosed || x.medicine; });
+      var tb = document.getElementById('dbTrend');
+      tb.innerHTML = any ? '<div id="dbTrendChart"></div><div class="chart-legend"><span><i style="background:var(--primary)"></i> Diagnosed</span><span><i style="background:var(--success)"></i> With medicine</span></div>' : '<div class="empty-state-small"><span class="h-icon" data-icon="inbox"></span> No diagnosis or medicine in these 14 days</div>';
+      if (any) Charts.line('#dbTrendChart', { labels: tr.map(function (x) { return x.date.slice(8); }), series: [{ name: 'Diagnosed', values: tr.map(function (x) { return x.diagnosed; }) }, { name: 'With medicine', values: tr.map(function (x) { return x.medicine; }), color: getComputedStyle(document.documentElement).getPropertyValue('--success').trim() }], height: 120 });
+      var sv = document.getElementById('dbSvc');
+      sv.innerHTML = d.services.length ? '' : '<div class="empty-state-small"><span class="h-icon" data-icon="inbox"></span> Nobody diagnosed this day</div>';
+      if (d.services.length) Charts.hbars('#dbSvc', { rows: d.services.map(function (s) { return { label: s.service, value: s.patients }; }) });
+      var sf = d.staff || [], sTot = sf.reduce(function (a, x) { return a + x.patients; }, 0);
+      document.getElementById('dbStaffSub').textContent = sf.length ? sf.length + ' staff, ' + fmt(sTot) + ' diagnoses recorded' : '';
+      document.querySelector('#dbStaff tbody').innerHTML = sf.length ? sf.map(function (x) { return '<tr><td><b>' + esc(x.name) + '</b></td><td>' + (x.post ? esc(x.post) : '<span class="muted">-</span>') + '</td><td class="num"><b>' + fmt(x.patients) + '</b></td><td class="num"><b>' + fmt(x.drug_patients) + '</b></td><td class="num">' + fmt(x.drug_lines) + '</td><td class="num">' + fmt(x.drug_units) + '</td></tr>'; }).join('')
+        : '<tr><td colspan="6"><div class="table-empty">' + Icons.svg('inbox') + '<span>Nobody diagnosed this day</span></div></td></tr>';
+      Icons.hydrate(document.getElementById('page-Dashboard'));
+    });
+  }
+  (function () {
+    var di = document.getElementById('dbDate'); if (!di) return;
+    di.value = dbDate;
+    di.addEventListener('change', function () { if (di.value) { dbDate = di.value; document.getElementById('dbToday').disabled = dbDate === H.today(); loadDashboard(); } });
+    document.getElementById('dbToday').addEventListener('click', function () { dbDate = H.today(); di.value = dbDate; this.disabled = true; loadDashboard(); });
+  })();
   function money(v) { v = +v || 0; return v >= 1e9 ? (v / 1e9).toFixed(2) + ' B' : v >= 1e6 ? (v / 1e6).toFixed(1) + ' M' : fmt(Math.round(v)); }
   function tile(tok, icon, label, value, desc) {
     return '<div class="kpi-card kpi-rich" style="--c:var(' + tok + ')"><span class="kpi-top"><span class="kpi-ico">' + Icons.svg(icon) + '</span></span>' +
@@ -967,10 +1024,80 @@
       { key: 'comment', render: function (x) { return x.comment ? esc(x.comment) : '<span class="muted">none</span>'; }, search: function (x) { return x.comment; } },
       { key: 'qty', cls: 'num', render: function (x) { return fmt(x.qty); } },
       { key: 'unit_price', cls: 'num', render: function (x) { return fmt(x.unit_price, x.unit_price % 1 ? 2 : 0); } },
-      { key: 'value', cls: 'num', render: function (x) { return fmt(x.value); } }
+      { key: 'value', cls: 'num', render: function (x) { return fmt(x.value); } },
+      { key: 'by', render: function (x) { return x.by ? esc(x.by) : '<span class="muted">-</span>'; }, search: function (x) { return x.by; } }
     ] }).setRows(rows);
-    foot('rLossFoot', [{ html: '' }, { html: 'Total' }, { html: '' }, { html: '' }, { html: '' }, { html: '' }, { html: fmt(r.total_value), cls: 'num' }]);
+    foot('rLossFoot', [{ html: '' }, { html: 'Total' }, { html: '' }, { html: '' }, { html: '' }, { html: '' }, { html: fmt(r.total_value), cls: 'num' }, { html: '' }]);
   }
+
+  /* ---- Losses: Record losses / Losses historic ---- */
+  var lsProduct = null, lsReady = false;
+  function lsEl(id) { return document.getElementById(id); }
+  function lsShow(which) {
+    document.querySelectorAll('#rt-losses .ls-pane').forEach(function (el) { el.classList.toggle('hidden', el.id !== 'ls-' + which); });
+    if (which === 'record') lsLoadReasons(); else loadReport('losses');
+  }
+  function lsLoadReasons() {
+    if (lsReady) return;
+    Api.get('losses', { action: 'products', q: '' }, { silent: true }).then(function (r) {
+      if (!r.ok) return;
+      lsReady = true;
+      lsEl('lsReason').innerHTML = '<option value="">Select a reason</option>' + (r.reasons || []).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+    });
+  }
+  function lsUpdateSummary() {
+    var qty = parseInt(lsEl('lsQty').value, 10) || 0, box = lsEl('lsSummary');
+    if (!lsProduct || !qty) { box.innerHTML = ''; return; }
+    var after = lsProduct.counter_qty - qty, value = qty * lsProduct.unit_price;
+    box.innerHTML = '<div class="alert-box' + (after < 0 ? ' danger' : '') + '"><div><b>' + esc(lsProduct.description) + '</b>: ' + fmt(lsProduct.counter_qty) + ' at the counter now, ' +
+      (after < 0 ? '<b>not enough stock for this loss.</b>' : '<b>' + fmt(after) + '</b> after the loss') + '<span>Value lost: ' + fmt(Math.round(value)) + ' RWF</span></div></div>';
+  }
+  /* the comment box only appears when the reason is Other; any other reason is explained by itself */
+  function lsToggleComment() {
+    var other = lsEl('lsReason').value === 'Other';
+    lsEl('lsCommentWrap').classList.toggle('hidden', !other);
+    if (!other) lsEl('lsComment').value = '';
+  }
+  function lsReset() {
+    lsProduct = null;
+    ['lsProduct', 'lsProductId', 'lsQty', 'lsComment'].forEach(function (id) { lsEl(id).value = ''; });
+    lsEl('lsReason').value = ''; lsToggleComment(); lsEl('lsDate').value = H.today(); lsEl('lsDate').max = H.today();
+    lsEl('lsProductHint').textContent = 'Search a medicine to see how much is at the counter.'; lsEl('lsSummary').innerHTML = '';
+  }
+  function lsSave() {
+    var qty = parseInt(lsEl('lsQty').value, 10) || 0, reason = lsEl('lsReason').value, comment = lsEl('lsComment').value.trim();
+    if (!lsProduct) { UI.toast('Pick a medicine', 'Choose one from the list', { type: 'warning' }); lsEl('lsProduct').focus(); return; }
+    if (qty <= 0) { UI.toast('Enter the quantity lost', 'It must be greater than zero', { type: 'warning' }); lsEl('lsQty').focus(); return; }
+    if (qty > lsProduct.counter_qty) { UI.toast('Not enough stock', 'Only ' + fmt(lsProduct.counter_qty) + ' at the counter', { type: 'warning' }); return; }
+    if (!reason) { UI.toast('Choose a reason', '', { type: 'warning' }); lsEl('lsReason').focus(); return; }
+    if (reason === 'Other' && !comment) { UI.toast('Write a comment', 'Explain the loss when the reason is Other', { type: 'warning' }); lsEl('lsComment').focus(); return; }
+    var btn = lsEl('lsSave'); btn.disabled = true;
+    Api.post('losses', { product: lsProduct.prod_id, qtty: qty, date: lsEl('lsDate').value, reason: reason, comment: comment }, { action: 'record' }).then(function (r) {
+      btn.disabled = !CAN;
+      if (!r.ok) return fail(r, 'Could not record the loss');
+      UI.toast('Loss recorded', fmt(qty) + ' x ' + r.data.description + '. ' + fmt(r.data.counter_qty) + ' left at the counter.', { type: 'success', ms: 3500 });
+      lsReset();
+      delete rLoaded.losses; rLoaded.inventory = null; rLoaded.overview = null;   // the history, inventory and overview now differ
+      lsEl('lsProduct').focus();
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    lsEl('lsTabs').addEventListener('tab:change', function (e) { e.stopPropagation(); lsShow(e.detail.value); });
+    UI.typeahead(lsEl('lsProduct'), {
+      source: function (q) { return Api.get('losses', { action: 'products', q: q }, { silent: true }).then(function (r) { return (r.data || []).map(function (p) { return { code: fmt(p.counter_qty), label: p.description, p: p }; }); }); },
+      onPick: function (it) {
+        lsProduct = it.p; lsEl('lsProductId').value = it.p.prod_id;
+        lsEl('lsProductHint').innerHTML = '<b>' + esc(it.p.description) + '</b>: ' + fmt(it.p.counter_qty) + ' at the counter now. Type the quantity lost.';
+        lsEl('lsQty').focus(); lsUpdateSummary();
+      }
+    });
+    lsEl('lsProduct').addEventListener('input', function () { lsProduct = null; lsEl('lsProductId').value = ''; lsUpdateSummary(); });
+    lsEl('lsQty').addEventListener('input', lsUpdateSummary);
+    lsEl('lsReason').addEventListener('change', function () { lsToggleComment(); if (lsEl('lsReason').value === 'Other') lsEl('lsComment').focus(); });
+    lsEl('lsSave').addEventListener('click', lsSave);
+    lsEl('lsClear').addEventListener('click', lsReset);
+    lsReset(); lsLoadReasons();
+  });
   document.addEventListener('DOMContentLoaded', function () {
     var mi = document.getElementById('rMonth'); mi.value = rMonth; mi.max = rMonth;
     mi.addEventListener('change', function () { if (mi.value) { rMonth = mi.value; document.getElementById('rThisMonth').disabled = rMonth === H.today().slice(0, 7); loadReport(rTab); } });
@@ -1006,6 +1133,7 @@
       if ((t = e.target.closest('[data-action]'))) {
         switch (t.dataset.action) {
           case 'refresh-queue': loadQueue(); break;
+          case 'refresh-dashboard': loadDashboard(); break;
           case 'reload-visit': if (cur) loadVisit(cur.client, cur.date); break;
           case 'print': window.print(); break;
           case 'refresh-count': loadCount(); break;

@@ -1,5 +1,12 @@
 <?php
 header('Content-Type: application/json');
+// 25 Nov 2026: logged-in users only (patient-level data), and only valid YYYY-MM-DD dates.
+if (session_status() === PHP_SESSION_NONE) session_start();
+if (empty($_SESSION['valid_user'])) { http_response_code(401); echo json_encode(['status' => 'error', 'message' => 'Your session has ended. Log in again.']); exit; }
+session_write_close();
+foreach (['from_date', 'to_date'] as $hzK) {
+    if (isset($_GET[$hzK]) && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $_GET[$hzK])) { http_response_code(400); echo json_encode(['status' => 'error', 'message' => 'Invalid date']); exit; }
+}
 include '../../link2.php';
 
 $pdo  = (new Database())->connect();
@@ -10,7 +17,7 @@ $to   = isset($_GET['to_date'])   ? $_GET['to_date']   : date('Y-m-d');
 // admission_date is the date filter; date_time_delivery for delivery-specific indicators
 // Coded values observed:
 //   mode_delivery:        1=SVD, 2=C/S
-//   maternal_outcome:     1=Alive, 2=Death
+//   maternal_outcome:     1=Good, 4=Relatively good, 2=Bad, 3=Death  (labour-guide/delivery-hearts.php; fixed 25 Nov 2026 - was read as 2=Death)
 //   postpartum_hemorrhage:1=Yes, 2=No
 //   hypertensive_disorder:3=Pre-eclampsia, 6=Eclampsia (others exist)
 //   prolonged_labor:      1=Yes, 2=No
@@ -30,6 +37,37 @@ $base = "
           AND DATE(m2.admission_date) = DATE(m.admission_date)
     )
 ";
+
+// 25 Nov 2026: this report reads the maternity record (maternity, newborn_details, maternity_transfer,
+// surveillance). On a database where the maternity migrations never ran, install them once - the same
+// repair as Settings > Database Migrations (backup first, CREATE / ADD only, nothing deleted) - instead of
+// failing with "Base table or view not found".
+try {
+    $hzNeed = ['maternity', 'newborn_details', 'maternity_transfer', 'surveillance'];
+    $hzIn = implode(',', array_fill(0, count($hzNeed), '?'));
+    $hzQ = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ($hzIn)");
+    $hzQ->execute($hzNeed);
+    if ((int) $hzQ->fetchColumn() < count($hzNeed)) {
+        require_once __DIR__ . '/../../app/models/care/ModuleAutoInstall.php';
+        ModuleAutoInstall::ensure($pdo, ['maternity'], 'auto-install (ANC & maternity report)');
+    }
+} catch (Throwable $e) {
+    error_log('[mat_report] maternity tables check: ' . $e->getMessage());
+}
+
+// Women transferred to a higher level in the period (maternity_transfer, migration 060). 0 if the
+// table is not there yet (maternity migrations not run on this database).
+function mat_transfers(PDO $pdo, string $from, string $to): int
+{
+    try {
+        $s = $pdo->prepare("SELECT COUNT(DISTINCT patient_id) FROM maternity_transfer
+                             WHERE transfer_datetime >= :f AND transfer_datetime < DATE_ADD(:t, INTERVAL 1 DAY)");
+        $s->execute([':f' => $from, ':t' => $to]);
+        return (int) $s->fetchColumn();
+    } catch (Throwable $e) {
+        return 0;
+    }
+}
 
 try {
 
@@ -69,7 +107,7 @@ try {
 
     // 5. PPH — postpartum_hemorrhage = 1
     $obs[5]['cases']  = q($pdo, "m.postpartum_hemorrhage = 1", $from, $to);
-    $obs[5]['deaths'] = q($pdo, "m.postpartum_hemorrhage = 1 AND m.maternal_outcome = 2", $from, $to);
+    $obs[5]['deaths'] = q($pdo, "m.postpartum_hemorrhage = 1 AND m.maternal_outcome = 3", $from, $to);
 
     // 6. Other postpartum infection — no specific field, 0
     $obs[6]['cases']  = 0;
@@ -77,15 +115,15 @@ try {
 
     // 7. Prolonged/Obstructed labor — prolonged_labor = 1
     $obs[7]['cases']  = q($pdo, "m.prolonged_labor = 1", $from, $to);
-    $obs[7]['deaths'] = q($pdo, "m.prolonged_labor = 1 AND m.maternal_outcome = 2", $from, $to);
+    $obs[7]['deaths'] = q($pdo, "m.prolonged_labor = 1 AND m.maternal_outcome = 3", $from, $to);
 
     // 8. Eclampsia — hypertensive_disorder = 6
     $obs[8]['cases']  = q($pdo, "m.hypertensive_disorder = 6", $from, $to);
-    $obs[8]['deaths'] = q($pdo, "m.hypertensive_disorder = 6 AND m.maternal_outcome = 2", $from, $to);
+    $obs[8]['deaths'] = q($pdo, "m.hypertensive_disorder = 6 AND m.maternal_outcome = 3", $from, $to);
 
     // 9. Severe Pre-Eclampsia — hypertensive_disorder = 3
     $obs[9]['cases']  = q($pdo, "m.hypertensive_disorder = 3", $from, $to);
-    $obs[9]['deaths'] = q($pdo, "m.hypertensive_disorder = 3 AND m.maternal_outcome = 2", $from, $to);
+    $obs[9]['deaths'] = q($pdo, "m.hypertensive_disorder = 3 AND m.maternal_outcome = 3", $from, $to);
 
     // 10. Other direct obstetrical complications
     $obs[10]['cases']  = 0;
@@ -130,125 +168,77 @@ try {
     // 6. Magnesium sulfate for pre/eclampsia — hyper_management_given = 1
     $obs['b6'] = q($pdo, "m.hyper_management_given = 1", $from, $to);
 
-    // C. Referrals — maternal_outcome = 3 (referred)
-    $obs['c'] = q($pdo, "m.maternal_outcome = 3", $from, $to);
+    // C. Referrals to a higher level — the transfer note (maternity_transfer, migration 060).
+    //    (Was maternal_outcome = 3, which is a maternal DEATH, not a referral.)
+    $obs['c'] = mat_transfers($pdo, $from, $to);
 
 
     // ════════════════════════════════════════════════════════
     // XIV. DELIVERIES
     // ════════════════════════════════════════════════════════
 
-    // Use labour_care_entries as primary source (has richer delivery data)
-    // Fall back to maternity for fields not in labour_care_entries
+    /* 25 Nov 2026: rebuilt on the live delivery record. This section used to read `labour_care_entries`,
+       a table retired on 6 Oct 2026 (maternity migration 030 renames it to _legacy_labour_care_entries), so
+       on every centre the whole report failed with "Table ... labour_care_entries doesn't exist".
+       Mothers: `maternity` (one delivery = patient + delivery day, dated by date_time_delivery).
+       Babies:  `newborn_details` (one row per newborn), codes from labour-guide/newborn-hearts.php:
+                state_newborn 1 Alive / 2 Stillborn · condition_birth 1 Fresh / 2 Macerated ·
+                yes/no fields 1 Yes / 2 No · weight in grams.  */
+    $dEnd = date('Y-m-d', strtotime($to . ' +1 day'));
+    $dp = [':f' => $from, ':t' => $dEnd];
+    // deliveries (mothers) matching a condition
+    $dq = function ($where, $join = '') use ($pdo, $dp) {
+        $s = $pdo->prepare("SELECT COUNT(DISTINCT m.patient_id, DATE(m.date_time_delivery)) FROM maternity m $join
+                             WHERE m.date_time_delivery >= :f AND m.date_time_delivery < :t AND ($where)");
+        $s->execute($dp);
+        return (int) $s->fetchColumn();
+    };
+    // newborns matching a condition; ga = the mother's gestational age at that delivery
+    $nq = function ($where) use ($pdo, $dp) {
+        $s = $pdo->prepare("SELECT COUNT(*) FROM (
+                                SELECT n.*, (SELECT MAX(m.gestational_age_weeks) FROM maternity m
+                                              WHERE m.patient_id = n.patient_id AND DATE(m.date_time_delivery) = DATE(n.date_time_delivery)) AS ga
+                                  FROM newborn_details n
+                                 WHERE n.date_time_delivery >= :f AND n.date_time_delivery < :t) x
+                             WHERE ($where)");
+        $s->execute($dp);
+        return (int) $s->fetchColumn();
+    };
 
-    function lq($pdo, $where, $from, $to) {
-        $sql = "SELECT COUNT(DISTINCT patient_id) FROM labour_care_entries
-                WHERE DATE(labour_date) BETWEEN :f AND :t AND ($where)";
-        $s = $pdo->prepare($sql);
-        $s->execute([':f' => $from, ':t' => $to]);
-        return (int)$s->fetchColumn();
-    }
-
-    // 1. Deliveries at health facility
-    $s = $pdo->prepare("SELECT COUNT(DISTINCT patient_id) FROM labour_care_entries
-                        WHERE DATE(labour_date) BETWEEN :f AND :t");
-    $s->execute([':f' => $from, ':t' => $to]);
-    $del[1] = (int)$s->fetchColumn();
-
-    // 2. Perineal tear — perineum field not null/not intact
-    $del[2] = lq($pdo, "perineum IS NOT NULL AND perineum NOT IN ('','Intact')", $from, $to);
-
-    // 3. Cleft palate/lip — congenital_malformations contains cleft
-    $del[3] = lq($pdo, "congenital_malformations LIKE '%cleft%'", $from, $to);
-
-    // 4. Other congenital malformation
-    $del[4] = lq($pdo, "congenital_malformations IS NOT NULL AND congenital_malformations != '' AND congenital_malformations NOT LIKE '%cleft%'", $from, $to);
-
-    // 5,6,7. Deliveries by age — join to patients via maternity
-    $ageDelivery = $pdo->prepare("
-        SELECT
-          SUM(CASE WHEN TIMESTAMPDIFF(YEAR, STR_TO_DATE(p.age,'%Y-%m-%d'), l.labour_date) < 14 THEN 1 ELSE 0 END) AS u14,
-          SUM(CASE WHEN TIMESTAMPDIFF(YEAR, STR_TO_DATE(p.age,'%Y-%m-%d'), l.labour_date) BETWEEN 14 AND 17 THEN 1 ELSE 0 END) AS a1417,
-          SUM(CASE WHEN TIMESTAMPDIFF(YEAR, STR_TO_DATE(p.age,'%Y-%m-%d'), l.labour_date) BETWEEN 18 AND 19 THEN 1 ELSE 0 END) AS a1819
-        FROM labour_care_entries l
-        JOIN patients p ON CAST(l.patient_id AS UNSIGNED) = p.patient_id
-        WHERE DATE(l.labour_date) BETWEEN :f AND :t
-          AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
-    ");
-    $ageDelivery->execute([':f' => $from, ':t' => $to]);
-    $ad = $ageDelivery->fetch(PDO::FETCH_ASSOC);
-    $del[5] = (int)($ad['u14']   ?? 0);
-    $del[6] = (int)($ad['a1417'] ?? 0);
-    $del[7] = (int)($ad['a1819'] ?? 0);
-
-    // 8. Multiple pregnancies — gravida > 1 in labour_care_entries
-    $del[8] = lq($pdo, "gravida > 1", $from, $to);
-
-    // 9. Premature delivery risk 24-34 weeks — ga_weeks BETWEEN 24 AND 34
-    $del[9] = lq($pdo, "ga_weeks BETWEEN 24 AND 34", $from, $to);
-
-    // 10. Received corticosteroid (no specific field — 0 for now)
-    $del[10] = 0;
-
-    // 11. PPROM — ruptured_membranes_date IS NOT NULL
-    $del[11] = lq($pdo, "ruptured_membranes_date IS NOT NULL", $from, $to);
-
-    // 12. PPROM with prophylactic antibiotics (no specific field — 0)
-    $del[12] = 0;
-
-    // 13. Oxytocin immediately after birth — uterotonics IS NOT NULL
-    $del[13] = lq($pdo, "uterotonics IS NOT NULL AND uterotonics != ''", $from, $to);
-
-    // 14. Maternal deaths during/after delivery — maternal_outcome = 2 in maternity
-    $del[14] = q($pdo, "m.maternal_outcome = 2", $from, $to);
-
-    // 15. Mothers referred to higher level — maternal_outcome = 3
-    $del[15] = q($pdo, "m.maternal_outcome = 3", $from, $to);
-
-    // 16. Live births — newborn_outcome = 'Live'
-    $del[16] = lq($pdo, "newborn_outcome = 'Live'", $from, $to);
-
-    // 17. Birth weight < 2500g (alive)
-    $del[17] = lq($pdo, "weight_kg < 2.5 AND newborn_outcome = 'Live'", $from, $to);
-
-    // 18. Premature newborn alive 22-37 weeks
-    $del[18] = lq($pdo, "ga_weeks BETWEEN 22 AND 37 AND newborn_outcome = 'Live'", $from, $to);
-
-    // 19. Birth weight <= 2000g alive
-    $del[19] = lq($pdo, "weight_kg <= 2.0 AND newborn_outcome = 'Live'", $from, $to);
-
-    // 20. Stillbirths fresh >= 28 weeks
-    $del[20] = lq($pdo, "newborn_outcome = 'Stillbirth' AND ga_weeks >= 28", $from, $to);
-
-    // 21. Stillbirths macerated — no specific field, 0
-    $del[21] = 0;
-
-    // 22. Stillbirths fresh >= 2500g
-    $del[22] = lq($pdo, "newborn_outcome = 'Stillbirth' AND weight_kg >= 2.5", $from, $to);
-
-    // 23. Deaths at birth within 30 min — apgar_1min = 0
-    $del[23] = lq($pdo, "apgar_1min = 0 AND newborn_outcome = 'Live'", $from, $to);
-
-    // 24. Newborns breastfed within 1 hour
-    $del[24] = lq($pdo, "bf_within_1h = 'Y'", $from, $to);
-
-    // 25. Live newborns who didn't cry/breathe at birth
-    $del[25] = lq($pdo, "resuscitation IS NOT NULL AND resuscitation != 'None'", $from, $to);
-
-    // 26. Resuscitated successfully
-    $del[26] = lq($pdo, "resuscitation IS NOT NULL AND resuscitation != 'None' AND newborn_outcome = 'Live'", $from, $to);
-
-    // 27. Women accompanied by partner during delivery
-    $del[27] = lq($pdo, "companions = 1", $from, $to);
-
-    // 28. Person with disabilities
-    $s = $pdo->prepare("
-        SELECT COUNT(DISTINCT l.patient_id) FROM labour_care_entries l
-        JOIN patients p ON CAST(l.patient_id AS UNSIGNED) = p.patient_id
-        WHERE DATE(l.labour_date) BETWEEN :f AND :t AND p.disability = 1
-    ");
-    $s->execute([':f' => $from, ':t' => $to]);
-    $del[28] = (int)$s->fetchColumn();
+    $del[1]  = $dq("1=1");                                                         // deliveries at the facility
+    $del[2]  = $dq("m.perineum IN (3, 4, 5)");                                    // 2nd, 3rd, 4th degree tear
+    $del[3]  = $nq("x.cleft_palate = 1");                                         // cleft palate / lip
+    $del[4]  = $nq("x.congenital_malformation = 1 AND (x.cleft_palate IS NULL OR x.cleft_palate <> 1)");
+    $age = "JOIN patients p ON p.patient_id = m.patient_id AND p.age REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'";
+    $del[5]  = $dq("TIMESTAMPDIFF(YEAR, p.age, m.date_time_delivery) < 14", $age);
+    $del[6]  = $dq("TIMESTAMPDIFF(YEAR, p.age, m.date_time_delivery) BETWEEN 14 AND 17", $age);
+    $del[7]  = $dq("TIMESTAMPDIFF(YEAR, p.age, m.date_time_delivery) BETWEEN 18 AND 19", $age);
+    // multiple pregnancies: deliveries with more than one newborn recorded
+    $s = $pdo->prepare("SELECT COUNT(*) FROM (SELECT n.patient_id FROM newborn_details n
+                         WHERE n.date_time_delivery >= :f AND n.date_time_delivery < :t
+                         GROUP BY n.patient_id, DATE(n.date_time_delivery) HAVING COUNT(*) > 1) x");
+    $s->execute($dp);
+    $del[8]  = (int) $s->fetchColumn();
+    $del[9]  = $dq("m.gestational_age_weeks BETWEEN 24 AND 34");                  // delivered at 24-34 weeks
+    $del[10] = 0;                                                                 // corticosteroid: not recorded
+    $del[11] = 0;                                                                 // PPROM: not recorded
+    $del[12] = 0;                                                                 // PPROM + antibiotics: not recorded
+    $del[13] = $dq("m.immidiate_oxytocin = 1 OR m.uterotonic_3stage = 1");        // oxytocin, 3rd stage
+    $del[14] = $dq("m.maternal_outcome = 3");                                     // maternal death (3 = Death)
+    $del[15] = mat_transfers($pdo, $from, $to);                                   // referred (transfer note)
+    $del[16] = $nq("x.state_newborn = 1");                                        // live births
+    $del[17] = $nq("x.state_newborn = 1 AND x.weight > 0 AND x.weight < 2500");
+    $del[18] = $nq("x.state_newborn = 1 AND x.ga BETWEEN 22 AND 36");             // premature: before 37 weeks
+    $del[19] = $nq("x.state_newborn = 1 AND x.weight > 0 AND x.weight <= 2000");
+    $del[20] = $nq("x.state_newborn = 2 AND x.condition_birth = 1 AND (x.ga >= 28 OR x.weight >= 1000)");
+    $del[21] = $nq("x.state_newborn = 2 AND x.condition_birth = 2 AND (x.ga >= 28 OR x.weight >= 1000)");
+    $del[22] = $nq("x.state_newborn = 2 AND x.condition_birth = 1 AND x.weight >= 2500");
+    $del[23] = $nq("x.death_within_30 = 1");                                      // died within 30 min
+    $del[24] = $nq("x.breast_fed_1hour = 1");
+    $del[25] = $nq("x.state_newborn = 1 AND x.cry_birth = 2");                    // did not cry/breathe
+    $del[26] = $nq("x.state_newborn = 1 AND x.cry_birth = 2 AND x.resuscitation_action = 1 AND x.resuscitation_cry_5 = 1");
+    $del[27] = $dq("m.compainion_choice = 1");                                    // companion of choice present
+    $del[28] = $dq("p.disability = 1", "JOIN patients p ON p.patient_id = m.patient_id");
 
 
     // ════════════════════════════════════════════════════════

@@ -61,6 +61,7 @@ session_start();
         margin: 0.5em 0.5em 0.5em;
     }
     </style>
+<?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 
 <body>

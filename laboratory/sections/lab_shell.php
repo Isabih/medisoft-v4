@@ -45,6 +45,7 @@ if (!function_exists('lab_shell_nav')) {
             ['key' => 'register', 'href' => 'reporting/manage_exam_report.php',     'icon' => 'file',      'label' => 'Register report'],
             ['key' => 'byexam',   'href' => 'reporting/manage_other_report.php',    'icon' => 'activity',  'label' => 'Report by exam'],
             ['key' => 'testreport','href' => 'reporting/manage_test_report.php',    'icon' => 'chart',     'label' => 'Results report'],
+            ['key' => 'hmislab',  'href' => 'reporting/hmis_lab_report.php',       'icon' => 'file',      'label' => 'HMIS Laboratory'],
             ['section' => 'Medisoft'],
             ['key' => 'home',     'href' => '../homex.php',                         'icon' => 'home',      'label' => 'Home'],
             ['key' => 'apps',     'href' => '../applicationsx.php',                 'icon' => 'dashboard', 'label' => 'Applications'],
@@ -77,7 +78,7 @@ if (!function_exists('lab_shell_head')) {
         $active   = (string) ($o['active'] ?? '');
         $actions  = (string) ($o['actions'] ?? '');
         $count    = array_key_exists('queueCount', $o) ? $o['queueCount'] : null;
-        $ver      = '20261011a';
+        $ver  = '20261117a';
         $userName = (string) ($_SESSION['name'] ?? '');
         $userRole = (string) ($_SESSION['post'] ?? '');
         $css = ['variables', 'base', 'layout', 'components', 'forms', 'modals', 'pages'];
@@ -140,7 +141,7 @@ if (!function_exists('lab_shell_foot')) {
     function lab_shell_foot(array $o = [])
     {
         $base = $o['base'] ?? '';
-        $ver  = '20261011a';
+        $ver  = '20261117a';
 ?>
     </section>
   </main>

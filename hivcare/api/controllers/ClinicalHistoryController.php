@@ -177,11 +177,182 @@ class ClinicalHistoryController
         // Sort biology descending by date
         usort($biology, fn($a, $b) => strcmp((string) ($b['date'] ?? ''), (string) ($a['date'] ?? '')));
 
+        // ---------------------------------------------------------------
+        // 4. Client identity + clinical summary block - hiv_patients holds
+        //    the identifiers, contacts, address and current clinical status
+        // ---------------------------------------------------------------
+        $summary = [];
+        $regimenRows = [];
+        $vitalsRows  = [];
+        $labRows     = [];
+        try {
+            $pdo = HivDatabase::pdo();
+            $st = $pdo->prepare('SELECT * FROM hiv_patients WHERE patient_code = ? LIMIT 1');
+            $st->execute([$clientId]);
+            $hp = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+
+            $addr = array_values(array_filter([
+                $hp['village'] ?? '', $hp['cell'] ?? '', $hp['sector'] ?? '', $hp['district'] ?? '',
+            ], fn ($p) => trim((string) $p) !== ''));
+            if (!$addr && trim((string) ($hp['address'] ?? '')) !== '') $addr = [trim((string) $hp['address'])];
+
+            /* UPID lives on the enrollment record, not the patient row */
+            $upid = trim((string) ($client['upid'] ?? ''));
+            if ($upid === '') {
+                foreach ($workflows as $wf) {
+                    if (($wf['clientId'] ?? '') !== $clientId) continue;
+                    $u = trim((string) (($wf['data']['upid'] ?? '') ?: ''));
+                    if ($u !== '') { $upid = $u; break; }
+                }
+            }
+
+            $summary = [
+                'fullName'     => $hp['full_name'] ?? ($client['fullName'] ?? ''),
+                'patientCode'  => $hp['patient_code'] ?? $clientId,
+                'upid'         => $upid,
+                'tracnet'      => $hp['openmrs_tracnet_id'] ?? '',
+                'nationalId'   => $hp['national_id'] ?? '',
+                'medisoftId'   => $hp['medisoft_patient_id'] ?? '',
+                'sex'          => $hp['sex'] ?? '',
+                'dateOfBirth'  => $hp['date_of_birth'] ?? '',
+                'phone'        => $hp['phone'] ?? '',
+                'secondaryPhone' => $hp['secondary_phone'] ?? '',
+                'relativeName'  => $hp['relative_name'] ?? '',
+                'relativePhone' => $hp['relative_phone'] ?? '',
+                'address'      => implode(' / ', $addr),
+                'facility'     => $hp['facility'] ?? '',
+                'chw'          => $hp['chw'] ?? '',
+                'treatmentSupporter' => $hp['treatment_supporter'] ?? '',
+                'regimen'      => $hp['regimen'] ?? '',
+                'regimenLine'  => $hp['regimen_line'] ?? '',
+                'dsdmGroup'    => $hp['dsdm_group'] ?? '',
+                'whoStage'     => $hp['who_stage'] ?? '',
+                'artStartDate' => $hp['art_start_date'] ?? '',
+                'enrollmentDate' => $hp['enrollment_date'] ?? '',
+                'lastViralLoad' => $hp['last_viral_load'] ?? '',
+                'lastViralLoadDate' => $hp['last_viral_load_date'] ?? '',
+            ];
+
+            // -----------------------------------------------------------
+            // 5. Regimen / treatment-line / DSDM history - every follow-up
+            //    or enrollment record carrying these answers, oldest first
+            // -----------------------------------------------------------
+            foreach ($workflows as $wf) {
+                if (($wf['clientId'] ?? '') !== $clientId) continue;
+                $data = $wf['data'] ?? [];
+                $reg  = trim((string) ($data['regimen'] ?? ''));
+                $line = trim((string) ($data['line'] ?? ''));
+                $dsdm = trim((string) ($data['dsdmGroup'] ?? ''));
+                if ($reg === '' && $line === '' && $dsdm === '') continue;
+                $regimenRows[] = [
+                    'date'    => $wf['recordDate'] ?? '',
+                    'regimen' => $reg,
+                    'line'    => $line,
+                    'dsdm'    => $dsdm,
+                    'source'  => $this->workflowLabel((string) ($wf['type'] ?? '')),
+                ];
+            }
+            usort($regimenRows, fn ($a, $b) => strcmp((string) ($a['date'] ?? ''), (string) ($b['date'] ?? '')));
+
+            // -----------------------------------------------------------
+            // 6. Weight / height / BMI history per visit, oldest first
+            // -----------------------------------------------------------
+            foreach ($workflows as $wf) {
+                if (($wf['clientId'] ?? '') !== $clientId) continue;
+                $data = $wf['data'] ?? [];
+                $w = trim((string) ($data['weight'] ?? ''));
+                $h = trim((string) ($data['height'] ?? ''));
+                $b = trim((string) ($data['bmi'] ?? ''));
+                if ($w === '' && $h === '' && $b === '') continue;
+                if ($b === '' && is_numeric($w) && is_numeric($h) && (float) $h > 0) {
+                    $b = number_format((float) $w / pow((float) $h / 100, 2), 1);
+                }
+                $vitalsRows[] = [
+                    'date'   => $wf['recordDate'] ?? '',
+                    'weight' => $w,
+                    'height' => $h,
+                    'bmi'    => $b,
+                ];
+            }
+            foreach ($consultations as $con) {
+                if (($con['clientId'] ?? '') !== $clientId) continue;
+                $w = trim((string) ($con['weight'] ?? ''));
+                $h = trim((string) ($con['height'] ?? ''));
+                $b = trim((string) ($con['bmi'] ?? ''));
+                if ($w === '' && $h === '' && $b === '') continue;
+                $vitalsRows[] = [
+                    'date'   => $con['visitDate'] ?? $con['date'] ?? '',
+                    'weight' => $w, 'height' => $h, 'bmi' => $b,
+                ];
+            }
+            usort($vitalsRows, fn ($a, $b) => strcmp((string) ($a['date'] ?? ''), (string) ($b['date'] ?? '')));
+
+            // -----------------------------------------------------------
+            // 7. Laboratory exams with results - the SHARED medisoft lab
+            //    system (lab_results on the medisoft patient id), merged
+            //    with the module's own hiv_labs tracking rows.
+            // -----------------------------------------------------------
+            $mid = (int) ($hp['medisoft_patient_id'] ?? 0);
+            if ($mid > 0) {
+                try {
+                    $stLab = $pdo->prepare("SELECT r.exam, r.pos_neg_result, r.comment, r.date
+                        FROM lab_results r
+                        WHERE r.client_id = ? AND COALESCE(r.deleted, 0) = 0
+                        ORDER BY r.date DESC, r.time DESC LIMIT 120");
+                    $stLab->execute([$mid]);
+                    foreach ($stLab->fetchAll() as $lr) {
+                        $v = trim((string) ($lr['pos_neg_result'] ?? ''));
+                        $c = trim((string) ($lr['comment'] ?? ''));
+                        if ($v === '1') $label = 'Positive';
+                        elseif ($v === '3') $label = 'Negative';
+                        elseif ($v === '2') $label = ($c !== '' && strcasecmp($c, '2') !== 0) ? $c : 'Indeterminate';
+                        elseif ($v === '' || $v === '0') $label = $c !== '' ? $c : 'Recorded';
+                        elseif (is_numeric($v)) $label = (ctype_digit($v) && strlen($v) === 1) ? 'Not done' : $v;
+                        else $label = $v;
+                        if ($c !== '' && strcasecmp($c, $label) !== 0 && $c !== $v) $label .= ' - ' . $c;
+                        $labRows[] = [
+                            'date'   => (string) ($lr['date'] ?? ''),
+                            'test'   => (string) ($lr['exam'] ?? ''),
+                            'result' => $label,
+                        ];
+                    }
+                } catch (\Throwable $e) { /* shared lab read is best-effort */ }
+            }
+            try {
+                $stHl = $pdo->prepare("SELECT l.test_name, l.request_date, l.result_date, l.result_value, l.status
+                    FROM hiv_labs l JOIN hiv_patients p2 ON p2.id = l.patient_id
+                    WHERE p2.patient_code = ? ORDER BY l.request_date DESC LIMIT 60");
+                $stHl->execute([$clientId]);
+                foreach ($stHl->fetchAll() as $hl) {
+                    $res = trim((string) ($hl['result_value'] ?? ''));
+                    // skip rows already represented by a shared lab_results row
+                    $dup = false;
+                    foreach ($labRows as $existing) {
+                        if ($existing['date'] === (string) ($hl['result_date'] ?: $hl['request_date'])
+                            && stripos($existing['test'], (string) $hl['test_name']) !== false) { $dup = true; break; }
+                    }
+                    if ($dup) continue;
+                    $labRows[] = [
+                        'date'   => (string) ($hl['result_date'] ?: $hl['request_date']),
+                        'test'   => (string) $hl['test_name'],
+                        'result' => $res !== '' ? $res : (($hl['status'] ?? '') === 'Requested' ? 'Requested (pending)' : (string) ($hl['status'] ?? 'Pending')),
+                    ];
+                }
+            } catch (\Throwable $e) { /* hiv_labs read is best-effort */ }
+            usort($labRows, fn ($a, $b) => strcmp((string) ($b['date'] ?? ''), (string) ($a['date'] ?? '')));
+        } catch (\Throwable $e) {
+            error_log('clinical-history summary failed: ' . $e->getMessage());
+        }
+
         HivDatabase::json([
             'ok'      => true,
             'history' => $history,
             'bmiData' => $bmiPoints,
             'biology' => $biology,
+            'summary' => $summary,
+            'regimenHistory' => $regimenRows,
+            'vitalsHistory'  => $vitalsRows,
+            'labs'    => $labRows,
         ]);
     }
 

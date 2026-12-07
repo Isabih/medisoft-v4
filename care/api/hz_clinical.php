@@ -255,7 +255,7 @@ const HZ_IITT_ADULT_MIN_YEARS = 12;   // IITT's own split between its two tools
  * Nutrition (18), ASRH (19), Inter-transfer (20, 6 Nov 2026). One definition,
  * so the worklist, the search and the page agree on which queues are "adult".
  */
-const HZ_ADULT_PAGE_SERVICES = [1, 3, 9, 11, 13, 15, 18, 19, 20];
+const HZ_ADULT_PAGE_SERVICES = [1, 3, 9, 11, 13, 14, 15, 18, 19, 20, 27];   // 14 Ecography / Ultra-sound added 24 Nov 2026 (was the old vitals/triage-consult.php)
 
 /**
  * Inter-transfer (service 20, 6 Nov 2026): the queue of patients another service sent here through
@@ -267,7 +267,9 @@ const HZ_INTER_TRANSFER_SERVICE = 20;
 
 function hz_is_adult_service($service)
 {
-    return in_array((int) $service, HZ_ADULT_PAGE_SERVICES, true) || hz_is_surgery_service($service);
+    return in_array((int) $service, HZ_ADULT_PAGE_SERVICES, true)
+        || hz_is_surgery_service($service)
+        || hz_is_cancer_service($service);
 }
 
 /**
@@ -311,10 +313,42 @@ function hz_is_eye_service($service)
     return in_array((int) $service, HZ_EYE_SERVICES, true);
 }
 
-/** The name a screen shows: the host's own, except Eye-care. Display only. */
+/**
+ * Cancer Screening (Breast + Cervical). Preferred id 27; resolved by name from services
+ * (app/models/cancer/CancerService.php). Opens cancer/cancer-care.php via worklist profile.
+ */
+function hz_cancer_service_id($db = null): ?int
+{
+    require_once __DIR__ . '/../../app/models/cancer/CancerService.php';
+    $db = $db ?: ($GLOBALS['dbh'] ?? null);
+    if (!$db instanceof PDO) {
+        return null;
+    }
+    try {
+        return CancerService::id($db);
+    } catch (Throwable $e) {
+        return null;
+    }
+}
+
+function hz_is_cancer_service($service, $db = null): bool
+{
+    $id = hz_cancer_service_id($db);
+
+    return $id !== null && (int) $service === $id;
+}
+
+/** The name a screen shows: the host's own, except Eye-care / Cancer Screening. Display only. */
 function hz_service_label($serviceId, $hostName)
 {
-    return hz_is_eye_service($serviceId) ? 'Eye-care' : (string) $hostName;
+    if (hz_is_eye_service($serviceId)) {
+        return 'Eye-care';
+    }
+    if (hz_is_cancer_service($serviceId)) {
+        return 'Cancer Screening';
+    }
+
+    return (string) $hostName;
 }
 
 /**

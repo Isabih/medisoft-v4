@@ -62,6 +62,22 @@ try {
             ], JSON_UNESCAPED_SLASHES);
             break;
 
+        case 'unstaged_fix':
+            $referralId = (int) ($_GET['referral_id'] ?? $input['referral_id'] ?? 0);
+            if ($referralId <= 0) {
+                $raw = trim((string) ($_GET['encount_id'] ?? $input['encount_id'] ?? ''));
+                if (str_starts_with($raw, 'unstaged:')) {
+                    $referralId = (int) substr($raw, strlen('unstaged:'));
+                }
+            }
+            if ($referralId <= 0) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'error' => 'referral_id required']);
+                break;
+            }
+            echo json_encode(['ok' => true, 'data' => $controller->unstagedFix($referralId)], JSON_UNESCAPED_SLASHES);
+            break;
+
         case 'preview':
             $encountId = trim((string) ($_GET['encount_id'] ?? $input['encount_id'] ?? ''));
             if ($encountId === '') {

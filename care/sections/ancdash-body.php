@@ -97,11 +97,25 @@ $hz_anc_tabs = [
           <h1>ANC Worklist</h1>
           <p><span id="wl-date">Today</span></p>
         </div>
+        <?php if ($hz_anc_view === 'worklist'): ?>
+        <div class="hz-wl-tools anc-worklist-tools" aria-label="Worklist controls">
+          <label class="hz-wl-date">
+            <span>Date</span>
+            <input type="date" id="hzWlDate" value="<?= htmlspecialchars($date ?? date('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>">
+          </label>
+          <div class="hz-wl-seg" id="hzWlSort" role="group" aria-label="Order">
+            <button type="button" data-s="triage" class="is-on"><svg class="hz-wl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M5.6 10h8.8M8 15h4"/></svg><span>Sickest first</span></button>
+            <button type="button" data-s="queue"><svg class="hz-wl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5.4h9.4M7 10h9.4M7 14.6h9.4M3.6 5.4h.01M3.6 10h.01M3.6 14.6h.01"/></svg><span>Queue order</span></button>
+          </div>
+          <button type="button" class="hz-btn" id="hzWlToday">Today</button>
+          <button type="button" class="hz-btn hz-btn-primary" id="hzWlRefresh"><i class="fas fa-sync-alt"></i> Refresh</button>
+        </div>
+        <?php endif; ?>
       </div>
 
       <!-- Scope: today vs whole register -->
       <div class="disease-tabs" id="wl-scope-tabs">
-        <div class="disease-tab active" data-wlscope="today"><span data-ic="clipboard"></span> Today's queue <span class="count" id="wls-today">0</span></div>
+        <div class="disease-tab active" data-wlscope="today"><span data-ic="clipboard"></span> <span id="wl-queue-label">Today's queue</span> <span class="count" id="wls-today">0</span></div>
         <div class="disease-tab risk" data-wlscope="actions"><span data-ic="alert"></span> Needs attention <span class="count" id="wls-actions">0</span></div>
       </div>
 
@@ -119,7 +133,7 @@ $hz_anc_tabs = [
         <!-- Worklist panel -->
         <div class="panel">
           <div class="panel-header">
-            <h2>Today's queue</h2>
+            <h2 id="wl-queue-title">Today's queue</h2>
             <div class="status-tabs" style="margin-left:auto;" id="wl-cohorts">
               <div class="status-tab active" data-cohort="all">All <span class="pill-count">0</span></div>
               <div class="status-tab danger" data-cohort="anemia">Anemia <span class="pill-count">0</span></div>
@@ -130,7 +144,7 @@ $hz_anc_tabs = [
             </div>
           </div>
           <div class="toolbar">
-            <div class="search"><span data-ic="search"></span><input id="wl-search" placeholder="Search by name, phone, or ANC ID..."/></div>
+            <div class="search"><span data-ic="search"></span><input id="wl-search" placeholder="Search by name, patient/client ID, UPID, or phone..."/></div>
             <select class="filter-chip" id="wl-status">
               <option value="all">Status: All</option>
               <option value="booked">Booked</option>
@@ -188,7 +202,7 @@ $hz_anc_tabs = [
             <div class="status-tabs" style="margin-left:auto;" id="wl-action-pills"></div>
           </div>
           <div class="toolbar">
-            <div class="search"><span data-ic="search"></span><input id="wl-act-search" placeholder="Search by name, phone, or ANC ID..."/></div>
+            <div class="search"><span data-ic="search"></span><input id="wl-act-search" placeholder="Search by name, patient/client ID, UPID, or phone..."/></div>
             <select class="filter-chip" id="wl-act-tri"></select>
             <div class="drop-wrap" id="wl-act-risk-wrap">
               <button class="filter-chip" id="wl-act-risk-btn"><span data-ic="scale"></span> Risk: <b id="wl-act-risk-label">All</b> ▾</button>
@@ -251,7 +265,7 @@ $hz_anc_tabs = [
           </div>
         </div>
         <div class="toolbar">
-          <div class="search"><span data-ic="search"></span><input id="ap-search" placeholder="Search by name, phone, or ANC ID..."/></div>
+          <div class="search"><span data-ic="search"></span><input id="ap-search" placeholder="Search by name, patient/client ID, UPID, or phone..."/></div>
           <select class="filter-chip" id="ap-risk"></select>
         </div>
         <div class="ap-split">
@@ -296,7 +310,11 @@ $hz_anc_tabs = [
       <div class="rr-pane active" id="rrtab-hmis">
         <div class="panel">
           <div class="toolbar">
-            <select class="filter-chip" id="hm-month"></select>
+            <select class="filter-chip" id="hm-period" title="Filter HMIS by period"></select>
+            <select class="filter-chip" id="hm-month" title="HMIS month"></select>
+            <input type="date" class="filter-chip" id="hm-from" title="HMIS from" style="width:135px;display:none;">
+            <input type="date" class="filter-chip" id="hm-to" title="HMIS to" style="width:135px;display:none;">
+            <button type="button" class="btn" id="hm-apply" style="display:none;">Apply</button>
             <span class="hm-note"><span class="ic" data-ic="shield"></span> Every value is computed from the ANC register</span>
             <div style="margin-left:auto;display:flex;gap:8px;">
               <button class="btn" id="hm-print"><span class="ic" data-ic="file"></span> Print</button>
@@ -318,11 +336,15 @@ $hz_anc_tabs = [
             </div>
           </div>
           <div class="toolbar">
-            <div class="search"><span class="ic" data-ic="search"></span><input id="reg-search" placeholder="Search name, ANC ID, phone, national ID, village..."/></div>
+            <div class="search"><span class="ic" data-ic="search"></span><input id="reg-search" placeholder="Search name, patient/client ID, UPID, phone, national ID, village..."/></div>
             <select class="filter-chip" id="reg-tri"></select>
             <select class="filter-chip" id="reg-risk"></select>
             <select class="filter-chip" id="reg-sort"></select>
             <select class="filter-chip" id="reg-per" title="Rows per page"></select>
+            <select class="filter-chip" id="reg-period" title="Filter by registration period"></select>
+            <input type="date" class="filter-chip" id="reg-from" title="Registered from" style="width:135px;display:none;">
+            <input type="date" class="filter-chip" id="reg-to" title="Registered to" style="width:135px;display:none;">
+            <button type="button" class="btn" id="reg-apply" style="display:none;">Apply</button>
           </div>
           <div class="reg-scroll">
             <table class="reg-table">
@@ -331,7 +353,7 @@ $hz_anc_tabs = [
                   <th>Patient</th><th>Age</th><th>Phone</th><th>National ID</th><th>Insurance</th>
                   <th>Village / cell</th><th>G/P</th><th>LMP</th><th>EDD</th>
                   <th>GA</th><th>Registered</th><th>Contact</th><th>Last visit</th><th>Next visit</th>
-                  <th>Latest vitals</th><th>Screening</th><th>Risk</th>
+                  <th>Latest vitals</th><th>Screening</th><th>Iron Folic</th><th>Mebendazole</th><th>MMS</th><th>Calcium</th><th>Mosquito Net</th><th>UTI Treatment</th><th>Risk</th>
                 </tr>
               </thead>
               <tbody id="reg-body"></tbody>

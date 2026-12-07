@@ -84,7 +84,7 @@ function it_summary(PDO $pdo): array
         $b = $s->fetchColumn();
         $svc['by_name'] = $b === false ? null : (int) $b;
         $svc['catalogue'] = (int) $pdo->query('SELECT COUNT(*) FROM services')->fetchColumn();
-        if ($svc['name'] !== null && strtoupper(trim($svc['name'])) === IT_SERVICE_NAME) $svc['state'] = 'ok';
+        if ($svc['name'] !== null && in_array(strtoupper(trim($svc['name'])), [IT_SERVICE_NAME, 'DOCTORS&SPECIALIST'], true)) $svc['state'] = 'ok';
         elseif ($svc['name'] !== null) $svc['state'] = 'id_taken';          // id 20 holds another service
         elseif ($svc['by_name'] !== null) $svc['state'] = 'other_id';       // the name exists under another id: the code routes by id 20
     } catch (Throwable $e) { $svc['state'] = 'error'; $svc['error'] = 'services table not readable'; }
@@ -143,7 +143,7 @@ if ($method === 'POST') {
             $s = $pdo->prepare('SELECT service FROM services WHERE id = ?'); $s->execute([IT_SERVICE_ID]);
             $n = $s->fetchColumn();
             if ($n !== false) {
-                if (strtoupper(trim((string) $n)) === IT_SERVICE_NAME) it_out(['ok' => true, 'message' => 'Service 20 is already INTER-TRANSFER. Nothing was changed.', 'summary' => it_summary($pdo)]);
+                if (in_array(strtoupper(trim((string) $n)), [IT_SERVICE_NAME, 'DOCTORS&SPECIALIST'], true)) it_out(['ok' => true, 'message' => 'Service 20 is already INTER-TRANSFER. Nothing was changed.', 'summary' => it_summary($pdo)]);
                 it_out(['ok' => false, 'error' => 'Service id 20 is already used by "' . $n . '". Nothing was written: the code routes Inter-transfer by id 20, so this centre needs a decision (see the page).'], 409);
             }
             $s = $pdo->prepare('SELECT id FROM services WHERE UPPER(TRIM(service)) = ? LIMIT 1'); $s->execute([IT_SERVICE_NAME]);

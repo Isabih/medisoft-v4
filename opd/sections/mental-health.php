@@ -9,8 +9,8 @@ $mh = $hz_mh_catalogue;
 $mh_seg = function (string $store, string $field, array $opts, string $extra = '') {
     $name = 'mh_' . $store . '_' . $field . ($extra !== '' ? '_' . preg_replace('/\W/', '', $extra) : '');
     echo '<div class="hz-seg hz-mh-seg" role="radiogroup">';
-    foreach ($opts as $code => $label) {
-        echo '<label class="hz-seg-opt"><input type="radio" name="' . htmlspecialchars($name) . '" value="' . htmlspecialchars((string) $code) . '" data-mh-store="' . $store . '" data-mh-field="' . $field . '"' . $extra . '>'
+    foreach ($opts as $mhCode => $label) {
+        echo '<label class="hz-seg-opt"><input type="radio" name="' . htmlspecialchars($name) . '" value="' . htmlspecialchars((string) $mhCode) . '" data-mh-store="' . $store . '" data-mh-field="' . $field . '"' . $extra . '>'
            . '<b>' . htmlspecialchars((string) $label) . '</b></label>';
     }
     echo '</div><span class="hz-mh-state" aria-live="polite"></span>';
@@ -183,8 +183,8 @@ $mh_dep = function (string $when, callable $inner) {
         <div class="hz-rx-f hz-mh-f"><label for="mh_visit_classification">Diagnostic classification <small>in addition to the visit diagnosis</small></label>
             <select id="mh_visit_classification" class="form-control" data-mh-store="visit" data-mh-field="classification">
                 <option value=""></option>
-                <?php foreach ($mh['classification'] as $code => $label): ?>
-                <option value="<?= (int) $code ?>"><?= htmlspecialchars($label) ?></option>
+                <?php foreach ($mh['classification'] as $mhCode => $label): ?>
+                <option value="<?= (int) $mhCode ?>"><?= htmlspecialchars($label) ?></option>
                 <?php endforeach; ?>
             </select>
             <span class="hz-mh-state" aria-live="polite"></span>
@@ -202,8 +202,8 @@ $mh_dep = function (string $when, callable $inner) {
         <div class="hz-rx-f hz-mh-f">
             <label><?= (int) $q['no'] ?>. <?= htmlspecialchars($q['text']) ?></label>
             <div class="hz-seg hz-mh-seg" role="radiogroup">
-                <?php foreach ($mh['phq_score'] as $code => $label): ?>
-                <label class="hz-seg-opt"><input type="radio" name="mh_phq_<?= (int) $q['no'] ?>" value="<?= (int) $code ?>" data-mh-store="phq" data-mh-item="<?= (int) $q['no'] ?>" data-mh-field="score"><b><?= (int) $code ?></b><span><?= htmlspecialchars($label) ?></span></label>
+                <?php foreach ($mh['phq_score'] as $mhCode => $label): ?>
+                <label class="hz-seg-opt"><input type="radio" name="mh_phq_<?= (int) $q['no'] ?>" value="<?= (int) $mhCode ?>" data-mh-store="phq" data-mh-item="<?= (int) $q['no'] ?>" data-mh-field="score"><b><?= (int) $mhCode ?></b><span><?= htmlspecialchars($label) ?></span></label>
                 <?php endforeach; ?>
             </div>
             <span class="hz-mh-state" aria-live="polite"></span>
@@ -243,8 +243,8 @@ $mh_dep = function (string $when, callable $inner) {
             <div class="hz-rx-f hz-mh-f"><label for="mhDischargeStatus">Discharge status</label>
                 <select id="mhDischargeStatus" class="form-control">
                     <option value=""></option>
-                    <?php foreach ($mh['discharge_status'] as $code => $label): ?>
-                    <option value="<?= (int) $code ?>"><?= htmlspecialchars($label) ?></option>
+                    <?php foreach ($mh['discharge_status'] as $mhCode => $label): ?>
+                    <option value="<?= (int) $mhCode ?>"><?= htmlspecialchars($label) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

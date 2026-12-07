@@ -156,6 +156,17 @@ if (!in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), $FP_NO_AUTH, true)
     exit;
 }
 
+/* Release the session lock NOW. PHP holds an exclusive flock() on the session
+   file for the whole request by default, so the worklist's five parallel API
+   calls (kpis/postpartum/upcoming/missed/stock) would otherwise queue behind
+   each other - each one waiting seconds while the previous holds the lock.
+   Everything the API needs (user_id, name, post) is already in $_SESSION and
+   stays readable in memory after the close; the idle-timer refresh already
+   happened in link.php before this point. Nothing below writes the session. */
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 /* ---- role rules (Phase 6, "simple clinical rule") --------------------------
    $_SESSION['post'] comes from the Medisoft users table:
      full access  : nurse, midwife, doctor, admin, titulaire
@@ -184,6 +195,7 @@ function fp_role(): string {
                 || ($script === 'worklist.php' && ($_GET['view'] ?? '') === 'stock');
     } elseif ($role === 'reports') {
         $allowed = $script === 'hmis.php'
+                || $script === 'hiv-positive.php'
                 || ($script === 'worklist.php' && ($_GET['view'] ?? '') === 'kpis');
     }
     if ($allowed) return;

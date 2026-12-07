@@ -148,6 +148,7 @@ class Consult
       17 => 'td',
       18 => 'td',
       19 => 'td',
+      20 => 'td',   // GBV (23 Nov 2026) - was already 'td' through the default; now explicit, matching fp/api/site-constants.php
     ];
 
     return $map[strtoupper(trim($insuranceName))] ?? 'td'; // default to 'te' safely

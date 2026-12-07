@@ -27,7 +27,8 @@ if (is_file($__override) && !defined('DB_NAME')) {
     $__o = (array) (include $__override);
     $__txt = is_file($__hostLink) ? (string) file_get_contents($__hostLink) : '';
     $__get = static function (string $k, string $default) use ($__txt): string {
-        return preg_match('/define\s*\(\s*["\']' . $k . '["\']\s*,\s*["\']([^"\']*)["\']/', $__txt, $m) ? $m[1] : $default;
+        // line-initial define only - skips commented-out "// define(...)" lines
+        return preg_match('/^[ \t]*define\s*\(\s*["\']' . $k . '["\']\s*,\s*["\']([^"\']*)["\']/m', $__txt, $m) ? $m[1] : $default;
     };
     define('DB_HOST', (string) ($__o['host'] ?? $__get('DB_HOST', 'localhost')));
     define('DB_USER', (string) ($__o['username'] ?? $__get('DB_USER', 'root')));
@@ -37,9 +38,23 @@ if (is_file($__override) && !defined('DB_NAME')) {
     unset($__o, $__txt, $__get);
 } elseif (is_file($__hostLink)) {
     if (!defined('DB_NAME')) {
-        // Medisoft's link.php also opens a mysqli handle ($link) and a PDO ($dbh);
-        // it dies on a bad connection - which is the right behaviour here too.
-        require_once $__hostLink;
+        // link.php only needed for its DB_* constants - read them without executing
+        // it, so the API does not pay for its eager mysqli + PDO handshakes on every
+        // request (remote host: ~0.3s). The module connects itself via hiv_pdo().
+        $__txt = (string) file_get_contents($__hostLink);
+        $__get = static function (string $k) use ($__txt): ?string {
+            // line-initial define only - skips commented-out "// define(...)" lines
+            return preg_match('/^[ \t]*define\s*\(\s*["\']' . $k . '["\']\s*,\s*["\']([^"\']*)["\']/m', $__txt, $m) ? $m[1] : null;
+        };
+        if (!defined('DB_HOST')) { define('DB_HOST', (string) $__get('DB_HOST')); }
+        if (!defined('DB_USER')) { define('DB_USER', (string) $__get('DB_USER')); }
+        if (!defined('DB_PASS')) { define('DB_PASS', (string) $__get('DB_PASS')); }
+        if (!defined('DB_NAME')) { define('DB_NAME', (string) $__get('DB_NAME')); }
+        if (DB_NAME === '') {
+            // Unusual link.php layout - fall back to executing it as before.
+            require_once $__hostLink;
+        }
+        unset($__txt, $__get);
     }
 } else {
     if (!defined('DB_HOST')) { define('DB_HOST', getenv('DB_HOST') ?: 'localhost'); }

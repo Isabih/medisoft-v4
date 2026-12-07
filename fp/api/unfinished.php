@@ -153,9 +153,14 @@ $in  = implode(',', array_fill(0, count($ids), '?'));
 $st = db()->prepare(
     "SELECT p.patient_id, p.given_name, p.family_name, p.beneficiary,
             p.age AS raw_age, p.sex AS raw_sex, p.tel,
-            up.upid
+            up.upid,
+            dc.district AS res_district, sc.sector AS res_sector, cc.cell AS res_cell, vg.village AS res_village
        FROM patients p
        LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
+       LEFT JOIN districts_client dc ON dc.district_id = p.district
+       LEFT JOIN sectors_client sc   ON sc.sector_id   = p.sector
+       LEFT JOIN cells_client cc     ON cc.cell_id     = p.cellule
+       LEFT JOIN villages vg         ON vg.village_id  = p.village
       WHERE p.patient_id IN ($in)");
 $st->execute($ids);
 
@@ -176,6 +181,13 @@ foreach ($st->fetchAll() as $r) {
         /* The day the abandoned consultation belongs to - "continue" reopens on
            this date, not on today. */
         'visitDate'    => $o['visitDate'],
+        /* 7 Dec 2026: residence, for the FP List Excel export (same lookup tables as api/clients.php) */
+        'residence' => [
+            'district' => trim((string)($r['res_district'] ?? '')) ?: null,
+            'sector'   => trim((string)($r['res_sector']   ?? '')) ?: null,
+            'cell'     => trim((string)($r['res_cell']     ?? '')) ?: null,
+            'village'  => trim((string)($r['res_village']  ?? '')) ?: null,
+        ],
     ];
 }
 

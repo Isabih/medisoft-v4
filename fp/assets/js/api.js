@@ -186,6 +186,18 @@ var FP_API = {
     return this._get('hmis.php?month=' + encodeURIComponent(month));
   },
 
+  /* ---- HIV care status of one client, for eligibility row C13 (api/hiv-status.php) ---- */
+  async hivStatus(patientId) {
+    if (this.mode === 'static') return { found: false };
+    return this._get('hiv-status.php?patient_id=' + encodeURIComponent(patientId));
+  },
+
+  /* ---- HIV positive FP clients report (api/hiv-positive.php) ---- */
+  async hivPositive(month) {
+    if (this.mode === 'static') return { rows: [], summary: { totalClients: 0, totalConsultations: 0, byMethod: {}, byCategory: {} }, monthLabel: month };
+    return this._get('hiv-positive.php?month=' + encodeURIComponent(month));
+  },
+
   /* ---- appointment book (api/appointments.php) ---- */
   async getAppointments(month) {
     /* Static/demo mode has no appointment book - the page says so rather than
@@ -374,6 +386,12 @@ var FP_API = {
     return this._get('unfinished.php?limit=100');
   },
 
+  /* ---- sent to the PF service, no method yet (api/no-method.php) ---- */
+  async getNoMethod() {
+    if (this.mode === 'static') return { clients: [], count: 0 };
+    return this._get('no-method.php?limit=300');
+  },
+
   async getFollowupVisits(patientId) {
     if (this.mode === 'static') return { ready: false, visits: [] };
     return this._get('followup-visit.php?patient_id=' + encodeURIComponent(patientId));
@@ -502,6 +520,7 @@ var FP_API = {
         breastfeeding:   val('breastfeeding') || null,
         chosenMethod:    val('chosen-method'),
         methodOffered:   val('method-offered'),
+        userCategory:    (document.querySelector('input[name="user_category"]:checked') || {}).value || null,
         methodInitDate:  val('method-init-date'),
         firstApptDate:   val('first-appt-date'),
         cautionNote:     val('method-caution-note'),
@@ -523,7 +542,7 @@ var FP_API = {
          and the named fields so nothing depends on re-parsing the display text
          ("62 kg" back into a weight). A row with neither - an older draft - is
          still sent as the nine text cells the server has always understood. */
-      followups: [...document.querySelectorAll('#fu-list-body tr:not(.no-data)')].map(tr => {
+      followups: [...document.querySelectorAll('#fu-list-body tr:not(.no-data):not(.fu-history)')]   /* 7 Dec 2026: visits on file are listed, not re-sent */.map(tr => {
         let saved = null;
         try { saved = tr.dataset.fu ? JSON.parse(tr.dataset.fu) : null; } catch (e) { saved = null; }
         const cells = [...tr.querySelectorAll('td')].slice(0, 9).map(td => td.textContent.trim());

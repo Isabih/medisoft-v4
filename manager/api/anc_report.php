@@ -1,5 +1,12 @@
 <?php
 header('Content-Type: application/json');
+// 25 Nov 2026: logged-in users only (patient-level data), and only valid YYYY-MM-DD dates.
+if (session_status() === PHP_SESSION_NONE) session_start();
+if (empty($_SESSION['valid_user'])) { http_response_code(401); echo json_encode(['status' => 'error', 'message' => 'Your session has ended. Log in again.']); exit; }
+session_write_close();
+foreach (['from_date', 'to_date'] as $hzK) {
+    if (isset($_GET[$hzK]) && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $_GET[$hzK])) { http_response_code(400); echo json_encode(['status' => 'error', 'message' => 'Invalid date']); exit; }
+}
 include '../../link2.php';
 
 $pdo = (new Database())->connect();

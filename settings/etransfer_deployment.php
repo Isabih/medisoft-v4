@@ -9,6 +9,8 @@
  */
 require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
+$hz_schema_modules = ['core'];   // 23 Nov 2026: every table and column of this module, checked and auto-migrated on each load
+require __DIR__ . '/sections/schema-autoheal-run.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['boot_action'])) {
     $bootRoot = dirname(__DIR__);
@@ -157,6 +159,7 @@ $bootErrorText = [
         </div>
 
         <div class="hz-dep">
+<?php require __DIR__ . '/sections/schema-autoheal-card.php'; ?>
   <style>
     #et .way-card { border: 1px solid var(--hz-border, #e5e7eb); border-radius: 12px; padding: 1rem 1.1rem; height: 100%; background: #fff; }
     #et .way-card.primary { border-color: #2563eb; background: #f8fbff; }

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import axiosClient, { apiRoute } from '../api/axiosClient.js';
-import { mergeSystemSettings } from '../data/hivSystemDefaults.js';
+import { mergeSystemSettings, mergeSystemSettingsSnapshot } from '../data/hivSystemDefaults.js';
 import { isAdminUser } from './auth.js';
 import {
   LANGUAGE_CHANGE_EVENT,
@@ -38,7 +38,7 @@ export function I18nProvider({ children }) {
   const reloadLanguageFromSettings = useCallback(async () => {
     try {
       const data = await axiosClient.get('', apiRoute('system-settings'));
-      const settings = mergeSystemSettings(data.settings || {});
+      const settings = mergeSystemSettingsSnapshot(data.settings || {});
       localStorage.setItem('medisoft.hiv.systemSettings', JSON.stringify(settings));
       applyLanguage(settings.languages?.uiLanguage || 'en');
       return settings.languages?.uiLanguage || 'en';

@@ -5,13 +5,26 @@ session_start();
 
 require_once __DIR__ . '/link2.php';
 
+// 25 Nov 2026: link2.php does not run the database auto migration (link.php does), so this screen runs it itself:
+// any pending db/migrations/*.sql - e.g. 2026_11_25_users_columns.sql (every users column this screen needs) - is applied
+// once, silently, before the users are listed. Cheap when nothing is pending (one small state-file read).
+if (!defined('MEDISOFT_NO_AUTO_MIGRATE') && is_file(__DIR__ . '/db/auto_migrate.php')) {
+    try {
+        require_once __DIR__ . '/db/auto_migrate.php';
+        $ucDb = (new Database())->connect();
+        if ($ucDb instanceof PDO) medisoft_auto_migrate($ucDb);
+    } catch (Throwable $e) {
+        error_log('[usercontrolx auto migrate] ' . $e->getMessage());
+    }
+}
+
 if (empty($_SESSION['name'])) {
     header('Location: login.php');
     exit;
 }
 
 $post = $_SESSION['post'] ?? '';
-if (!in_array($post, ['accountant', 'titulaire', 'admin'], true)) {
+if (!in_array($post, ['accountant', 'titulaire', 'admin', 'manager'], true)) {
     header('Location: no.php');
     exit;
 }
@@ -28,7 +41,7 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="users/css/user-control.css?v=20261014b">
+  <link rel="stylesheet" href="users/css/user-control.css?v=20261119a">
 <?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 <body class="uc-standalone">
@@ -86,6 +99,10 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
           <div class="uc-card-label">With Email</div>
           <div class="uc-card-value" id="ucEmail">0</div>
         </div>
+        <div class="uc-card uc-card-off" style="--card-accent:#dc3545" title="Accounts that cannot sign in">
+          <div class="uc-card-label">Deactivated</div>
+          <div class="uc-card-value" id="ucInactive">0</div>
+        </div>
       </div>
 
       <ul class="nav nav-tabs uc-tabs" id="userControlTabs" role="tablist">
@@ -96,8 +113,13 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
           <button class="nav-link" id="tab-existing-btn" data-bs-toggle="tab" data-bs-target="#tabExisting" type="button" role="tab">Existing Users</button>
         </li>
         <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-inactive-btn" data-bs-toggle="tab" data-bs-target="#tabInactive" type="button" role="tab">Deactivated Users <span class="badge text-bg-secondary ms-1" id="inactiveCount">0</span></button>
+        </li>
+        <?php /* 19 Nov 2026: Verification Access tab hidden (kept for later)
+        <li class="nav-item" role="presentation">
           <button class="nav-link" id="tab-verify-btn" data-bs-toggle="tab" data-bs-target="#tabVerification" type="button" role="tab">Verification Access</button>
         </li>
+        */ ?>
       </ul>
 
       <div class="tab-content uc-body" id="userControlTabContent">
@@ -177,6 +199,7 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
         </div>
 
         <div class="tab-pane fade" id="tabExisting" role="tabpanel">
+          <div id="existingAlert" class="alert d-none"></div>
           <div class="uc-search-bar">
             <input type="search" id="userSearch" class="form-control" placeholder="Search by name, username or role...">
             <button type="button" id="userSearchBtn" class="btn btn-primary"><i class="bi bi-search me-1"></i> Search</button>
@@ -206,9 +229,26 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
           </div>
         </div>
 
+        <div class="tab-pane fade" id="tabInactive" role="tabpanel">
+          <div id="inactiveAlert" class="alert d-none"></div>
+          <p class="text-muted small mb-2">Deactivated accounts cannot sign in. Reactivate one to let the person work again.</p>
+          <div class="uc-table-wrap">
+            <table class="table table-striped table-hover uc-table mb-0">
+              <thead>
+                <tr><th>#</th><th>Name</th><th>Role</th><th>Username</th><th>Phone</th><th>Deactivated on</th><th>Action</th></tr>
+              </thead>
+              <tbody id="inactiveTableBody">
+                <tr><td colspan="7" class="text-center text-muted py-4">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <?php /* 19 Nov 2026: Verification Access hidden
         <div class="tab-pane fade" id="tabVerification" role="tabpanel">
           <iframe src="veraccess.php" title="Verification Access" class="uc-verify-frame"></iframe>
         </div>
+        */ ?>
       </div>
     </div>
   </div>
@@ -293,6 +333,6 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="users/js/user-control.js?v=20261014b"></script>
+<script src="users/js/user-control.js?v=20261119e"></script>
 </body>
 </html>

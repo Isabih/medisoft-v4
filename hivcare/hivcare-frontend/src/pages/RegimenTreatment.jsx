@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { exportTableXlsx } from '../utils/xlsxExport.js';
 
 function DashboardModal({ title, data, onClose }) {
   const exportToCsv = () => {
@@ -22,15 +23,12 @@ function DashboardModal({ title, data, onClose }) {
       `${item.lastViralLoad || ''} ${item.viralLoadStatus || ''}`.trim() || '',
       item.phone || item.phoneNumber || ''
     ]);
-    const csvContent = [headers, ...rows].map(e => e.map(f => `"${String(f).replace(/"/g, '""')}"`).join(",")).join("\n");
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_report.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportTableXlsx(
+      `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_report`,
+      title,
+      headers,
+      rows
+    );
   };
 
   return (
@@ -55,7 +53,7 @@ function DashboardModal({ title, data, onClose }) {
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
             <button className="btn btn-secondary" onClick={exportToCsv} style={{ padding: '6px 12px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <i className="fas fa-download"></i> Export CSV
+              <i className="fas fa-download"></i> Export Excel
             </button>
             <button onClick={onClose} style={{
               background: 'none', border: 'none', fontSize: '24px', color: '#94a3b8',

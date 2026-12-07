@@ -78,8 +78,13 @@ final class TransferDashboardModel
                     FROM encounter_main
                     WHERE type = 'FULL_E_TRANSFER'
                       AND `date` BETWEEN :enc_from AND :enc_to
+                      AND client_id IN (SELECT rr.client_id FROM referral rr
+                                         WHERE rr.deleted = 0 AND rr.referral_date >= :ref_from AND rr.referral_date < :ref_to)
                     GROUP BY client_id, `date`
                 ) ft ON ft.client_id = r.client_id AND ft.visit_date = DATE(r.referral_date)";
+        /* 25 Nov 2026: the encounters are read only for the patients referred in the period (indexed client_id + date
+           + type lookups). Before, every FULL_E_TRANSFER of the period in encounter_main was grouped first - a full
+           scan of the biggest table on every load and on every 1-minute auto-refresh, even with 0 transfers. */
 
         $durationExpr = "CASE
             WHEN ft.rhie_status = 1
@@ -119,12 +124,21 @@ final class TransferDashboardModel
             ':to_exclusive' => $toExclusive . ' 00:00:00',
             ':enc_from' => $from,
             ':enc_to' => $to,
+            ':ref_from' => $from . ' 00:00:00',
+            ':ref_to' => $toExclusive . ' 00:00:00',
         ];
         $this->applyListFilters($sql, $params, $type, $status, $rhieStatus, $upid);
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute($params);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        // no referral in the period: nothing to aggregate (answer at once)
+        $cnt = $this->conn->prepare('SELECT COUNT(*) FROM referral WHERE deleted = 0 AND referral_date >= ? AND referral_date < ?');
+        $cnt->execute([$from . ' 00:00:00', $toExclusive . ' 00:00:00']);
+        if ((int) $cnt->fetchColumn() === 0) {
+            $row = [];
+        } else {
+            $stmt = $this->conn->prepare($sql);
+            $stmt->execute($params);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        }
 
         $timing = RhieUploadDuration::summarizeStats([
             'avg' => $row['avg_upload_minutes'] ?? null,
@@ -292,18 +306,10 @@ final class TransferDashboardModel
                     rf.comments AS feedback_comments,
                     rf.recommendation AS feedback_recommendation,
                     rf.follow_up_date AS feedback_follow_up,
-                    up.status AS upid_status,
-                    ft.encount_id AS ft_encount_id,
-                    ft.rhie_status AS ft_rhie_status,
-                    ft.rhie_uploaded_at AS ft_rhie_uploaded_at,
-                    et.encount_id AS et_encount_id,
-                    et.rhie_status AS et_rhie_status,
-                    ve.encount_id AS visit_encount_id,
-                    ve.rhie_status AS visit_rhie_status
+                    up.status AS upid_status
                 FROM referral r
                 LEFT JOIN patients p ON p.patient_id = r.client_id
                 LEFT JOIN upid_patients up ON up.patient_id = r.client_id
-                {$this->encounterJoinSql()}
                 LEFT JOIN reference_hospital rh ON rh.id = r.reference_hospital_id
                 LEFT JOIN reference_hospital pf ON pf.id = r.provider_facility_id
                 LEFT JOIN users u ON u.id = r.caregiver_id
@@ -318,6 +324,10 @@ final class TransferDashboardModel
         if ($row === false) {
             return null;
         }
+        /* 24 Nov 2026: the FULL_E_TRANSFER / E_TRANSFER / visit encounters come from ONE indexed query (the same
+           helper the list uses) instead of three correlated sub-selects in the JOIN, which re-scanned
+           encounter_main and made the Transfer Details popup spin for a long time. */
+        $row = $this->attachEncounterStatuses([$row])[0];
 
         return $this->formatDetailRow($row);
     }
@@ -565,6 +575,7 @@ final class TransferDashboardModel
     private function explainMissingFullTransfer(int $clientId, string $referralDate): array
     {
         $date = date('Y-m-d', strtotime($referralDate));
+        $next = date('Y-m-d', strtotime($date . ' +1 day'));   // 24 Nov 2026: date >= day AND date < next day (index-friendly; DATE(col) = ? scanned the whole table)
         if ($clientId <= 0 || $date === '1970-01-01') {
             return [
                 'cause' => 'Transfer encounter not created yet — run generate-encounters batch',
@@ -573,43 +584,65 @@ final class TransferDashboardModel
         }
 
         try {
+            $visitStmt = $this->conn->prepare(
+                'SELECT COUNT(*) FROM clientts
+                 WHERE client_id = ?
+                   AND `date` >= ? AND `date` < ?
+                   AND deleted = 0'
+            );
+            try {
+                $visitStmt->execute([$clientId, $date, $next]);
+            } catch (Throwable $e) {
+                // Older schemas may lack clientts.deleted
+                $visitStmt = $this->conn->prepare(
+                    'SELECT COUNT(*) FROM clientts WHERE client_id = ? AND `date` >= ? AND `date` < ?'
+                );
+                $visitStmt->execute([$clientId, $date, $next]);
+            }
+            $hasVisit = (int) $visitStmt->fetchColumn() > 0;
+            if (!$hasVisit) {
+                return [
+                    'cause' => 'Transfer not queued — no same-day clinic visit (open a visit on the referral date)',
+                    'code' => 'no_same_day_visit',
+                ];
+            }
+
             $diagStmt = $this->conn->prepare(
                 "SELECT COUNT(*) FROM diag_client dc
                  INNER JOIN diags d ON d.id = dc.diag_id
                  WHERE dc.client_id = ?
-                   AND DATE(dc.date) = ?
-                   AND dc.deleted = 0
+                   AND dc.date >= ? AND dc.date < ?
                    AND dc.diag_id > 0
                    AND d.english IS NOT NULL
                    AND TRIM(d.english) != ''"
             );
-            $diagStmt->execute([$clientId, $date]);
+            $diagStmt->execute([$clientId, $date, $next]);
             $hasDiag = (int) $diagStmt->fetchColumn() > 0;
 
             $vitalStmt = $this->conn->prepare(
                 "SELECT COUNT(*) FROM vital_sign
                  WHERE patient_id = ?
-                   AND DATE(date) = ?
+                   AND `date` >= ? AND `date` < ?
                    AND vital_id IN (2, 3, 5, 8, 9, 11, 12, 20, 27, 29, 30)"
             );
-            $vitalStmt->execute([$clientId, $date]);
+            $vitalStmt->execute([$clientId, $date, $next]);
             $hasVitals = (int) $vitalStmt->fetchColumn() > 0;
 
             if (!$hasDiag && !$hasVitals) {
                 return [
-                    'cause' => 'Transfer not queued — add same-day diagnosis and vitals/complaint, then save again',
+                    'cause' => 'Transfer not queued — add same-day diagnosis and vitals/complaint, then run generate',
                     'code' => 'missing_diag_and_vitals',
                 ];
             }
             if (!$hasDiag) {
                 return [
-                    'cause' => 'Transfer not queued — same-day diagnosis missing',
+                    'cause' => 'Transfer not queued — same-day diagnosis missing (required for Upload Manager staging)',
                     'code' => 'missing_diagnosis',
                 ];
             }
             if (!$hasVitals) {
                 return [
-                    'cause' => 'Transfer not queued — same-day vitals or complaint missing',
+                    'cause' => 'Transfer not queued — same-day vitals or complaint missing (required for Upload Manager staging)',
                     'code' => 'missing_vitals',
                 ];
             }
@@ -617,7 +650,7 @@ final class TransferDashboardModel
         }
 
         return [
-            'cause' => 'Transfer encounter not created yet — waiting for generate-encounters (will retry ASAP)',
+            'cause' => 'Transfer encounter not created yet — clinical data looks ready; wait for generate-encounters / Run generate now',
             'code' => 'no_encounter',
         ];
     }
@@ -809,6 +842,15 @@ final class TransferDashboardModel
 
         return $base + [
             'qr_code'                  => $row['qr_code'] ?? null,
+            'referral_type'            => $row['referral_type'] ?? null,
+            'referral_reason_id'       => $row['referral_reason_id'] ?? null,
+            'receiving_facility_id'    => $row['reference_hospital_id'] ?? null,
+            'caregiver_id'             => $row['caregiver_id'] ?? null,
+            'caregiver_contact'        => $row['caregiver_contact'] ?? null,
+            'receiving_clinician_name' => $row['receiving_clinician_name'] ?? null,
+            'receiving_clinician_title'=> $row['receiving_clinician_title'] ?? null,
+            'receiving_service'        => $row['receiving_service'] ?? null,
+            'provider_facility_id'     => $row['provider_facility_id'] ?? null,
             'parent_referral_id'       => $row['parent_referral_id'] ?? null,
             'ambulance_call_time'      => $row['ambulance_call_time'] ?? null,
             'departure_time'           => $row['departure_time'] ?? null,

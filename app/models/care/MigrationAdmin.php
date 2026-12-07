@@ -69,6 +69,50 @@ class MigrationAdmin
         ];
     }
 
+    /**
+     * 23 Nov 2026: every table and column of every module, checked on each load of Settings → Database Migrations
+     * and repaired at once when even one is missing (ModuleSchemaHealer: pending migrations through the module's own
+     * runner, then any table / column the migration files define but the database lacks; CREATE and ADD only).
+     * Modules run in registry order; a module whose prerequisite (Care) is still incomplete waits. Every repair is
+     * written to the attempt history with action "auto".
+     * @return array<string,array{after:array,heal:?array}>
+     */
+    public function autoHealAll(): array
+    {
+        $this->assertAdmin();
+        require_once __DIR__ . '/ModuleSchemaHealer.php';
+        $healer = new ModuleSchemaHealer($this->db, $this->backupDir);
+        $out = [];
+        foreach (array_merge($this->order(), ['maternity'], array_keys(ModuleSchemaHealer::EXTERNAL)) as $id) {
+            try {
+                $c = $healer->check($id);
+            } catch (Throwable $e) {
+                $out[$id] = ['after' => ['ok' => false, 'tables' => [], 'columns' => 0, 'errors' => [MigrationAudit::redact($e->getMessage())]], 'heal' => null];
+                continue;
+            }
+            $heal = null;
+            if (!$c['ok']) {
+                $wait = array_values(array_filter(ModuleMigrationModel::MODULES[$id]['requires'] ?? [], fn($r) => empty($out[$r]['after']['ok'])));
+                if ($wait) {
+                    $heal = ['log' => [], 'errors' => ['waiting for ' . implode(', ', array_map(fn($r) => ModuleSchemaHealer::label($r), $wait)) . ' to be complete first']];
+                } else {
+                    $started = date('Y-m-d H:i:s');
+                    try {
+                        $heal = $healer->heal($id, $this->actor());
+                    } catch (Throwable $e) {
+                        $heal = ['log' => [], 'errors' => [MigrationAudit::redact($e->getMessage())]];
+                    }
+                    if ($heal['log'] || $heal['errors']) {
+                        $this->safeAudit($id, 'auto', $heal['errors'] ? 'failed' : 'success', [], implode("\n", array_merge($heal['log'], $heal['errors'])), $started);
+                    }
+                    try { $c = $healer->check($id); } catch (Throwable $e) { $c['errors'][] = MigrationAudit::redact($e->getMessage()); $c['ok'] = false; }
+                }
+            }
+            $out[$id] = ['after' => $c, 'heal' => $heal];
+        }
+        return $out;
+    }
+
     public function apply(string $module, array $versions, bool $confirmed): array
     {
         return $this->mutate($module, 'up', $versions, $confirmed);

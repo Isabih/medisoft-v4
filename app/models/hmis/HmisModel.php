@@ -4,6 +4,7 @@
 // Uses link2.php for DB configuration (Databasee PDO wrapper).
 
 require_once __DIR__ . '/../../../link2.php';
+require_once __DIR__ . '/OutpatientCaseVisits.php';
 
 class HmisModel
 {
@@ -216,85 +217,14 @@ class HmisModel
 	}
 
 	/**
-	 * Returns:
-	 *  - u5_m, u5_f from (evaluations + evaluations_yellow + evaluations_red) where pcmid=$indicatorId
-	 *  - o5_m, o5_f from evaluations_old where indicator_id=$indicatorId
-	 * Dedup: counts distinct visits by (client_id|date) to avoid double-counting.
+	 * NC ($indicatorId 2) or AC (3) consultations of the month by <5 / 5+ and sex.
+	 * All NC/AC records (PCIME evaluations* and evaluations_old) plus diagnosed consultations with no
+	 * flag, classified and age-banded on the visit day - see OutpatientCaseVisits.php.
 	 */
 	private function getOutpatientCaseAgeSexBreakdown($indicatorId, $month = null)
 	{
-		$indicatorId = (int)$indicatorId;
-		$month_like = ($month === null || $month === '') ? '%' : "%$month%";
-
-		$dobExpr = $this->dobExpr('patients.age');
-
-		// -------- Under 5: evaluations + yellow + red (pcmid) --------
-		$sqlU5 = "SELECT
-			COUNT(DISTINCT CASE
-				WHEN $dobExpr IS NOT NULL
-					AND DATEDIFF(e.date, $dobExpr) < 1826
-					AND patients.sex = 1
-				THEN CONCAT(e.client_id,'|',e.date) END
-			) AS u5_m,
-			COUNT(DISTINCT CASE
-				WHEN $dobExpr IS NOT NULL
-					AND DATEDIFF(e.date, $dobExpr) < 1826
-					AND patients.sex = 2
-				THEN CONCAT(e.client_id,'|',e.date) END
-			) AS u5_f
-		FROM (
-			SELECT client_id, date FROM evaluations WHERE pcmid = ? AND date LIKE ?
-			UNION ALL
-			SELECT client_id, date FROM evaluations_yellow WHERE pcmid = ? AND date LIKE ?
-			UNION ALL
-			SELECT client_id, date FROM evaluations_red WHERE pcmid = ? AND date LIKE ?
-		) e
-		JOIN patients ON patients.patient_id = e.client_id";
-
-		$stmt = $this->db->prepare($sqlU5);
-		$stmt->execute([
-			$indicatorId, $month_like,
-			$indicatorId, $month_like,
-			$indicatorId, $month_like,
-		]);
-
-		$u5 = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-		$u5_m = isset($u5['u5_m']) ? (int)$u5['u5_m'] : 0;
-		$u5_f = isset($u5['u5_f']) ? (int)$u5['u5_f'] : 0;
-
-		// -------- 5+ : evaluations_old (indicator_id) --------
-		$sqlO5 = "SELECT
-			COUNT(DISTINCT CASE
-				WHEN $dobExpr IS NOT NULL
-					AND DATEDIFF(e.date, $dobExpr) >= 1826
-					AND patients.sex = 1
-				THEN CONCAT(e.client_id,'|',e.date) END
-			) AS o5_m,
-			COUNT(DISTINCT CASE
-				WHEN $dobExpr IS NOT NULL
-					AND DATEDIFF(e.date, $dobExpr) >= 1826
-					AND patients.sex = 2
-				THEN CONCAT(e.client_id,'|',e.date) END
-			) AS o5_f
-		FROM evaluations_old e
-		JOIN patients ON patients.patient_id = e.client_id
-		WHERE e.indicator_id = ?
-		AND e.date LIKE ?";
-
-		$stmt = $this->db->prepare($sqlO5);
-		$stmt->execute([$indicatorId, $month_like]);
-
-		$o5 = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-		$o5_m = isset($o5['o5_m']) ? (int)$o5['o5_m'] : 0;
-		$o5_f = isset($o5['o5_f']) ? (int)$o5['o5_f'] : 0;
-
-		return [
-			'u5_m' => $u5_m,
-			'u5_f' => $u5_f,
-			'o5_m' => $o5_m,
-			'o5_f' => $o5_f,
-			'total' => ($u5_m + $u5_f + $o5_m + $o5_f),
-		];
+		require_once __DIR__ . '/OutpatientCaseVisits.php';
+		return OutpatientCaseVisits::breakdown($this->db, $month, ((int)$indicatorId === 2) ? 'nc' : 'ac');
 	}
 
 	private function countOrdersCase($caseId, $month_like)

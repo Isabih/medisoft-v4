@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Construction, ExternalLink, FileSpreadsheet, TableProperties } from 'lucide-react';
 import axiosClient, { apiRoute } from '../api/axiosClient.js';
 import { Histogram, HorizontalBars, MetricGauge, PieChart } from '../components/SmartCharts.jsx';
+import { exportTableXlsx } from '../utils/xlsxExport.js';
 
 const formatDateInput = (date) => {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -40,7 +41,7 @@ const reportTypes = [
   { key: 'moh', label: 'HIV Clinic Summary Report', icon: TableProperties },
   { key: 'cdc', label: 'CDC TA Report', icon: FileSpreadsheet },
   { key: 'ahf', label: 'AHF Report', icon: Construction },
-  { key: 'exit-movement', label: 'HIV+ Client Movement (Exit from Care)', icon: TableProperties }
+  { key: 'exit-movement', label: 'HIV+ Client Movement', icon: TableProperties }
 ];
 
 function tone(code, index) {
@@ -70,6 +71,15 @@ function displayDate(value) {
 
 function indicatorValue(indicators = [], code) {
   return indicators.find((indicator) => indicator.code === code)?.value ?? 0;
+}
+
+// API indicator values can be scalars, empty arrays or full client lists.
+// Rendering an array of objects crashes React ("Objects are not valid as a
+// React child") and blanks the whole page - collapse them to a count instead.
+function renderValue(value) {
+  if (Array.isArray(value)) return value.length;
+  if (value && typeof value === 'object') return JSON.stringify(value);
+  return value ?? 0;
 }
 
 function numberValue(value) {
@@ -154,7 +164,7 @@ function IndicatorCards({ indicators = [] }) {
       {indicators.map((card, index) => (
         <article className={`stat-card ${tone(card.code, index)}`} key={card.code}>
           <span>{card.label}</span>
-          <strong>{card.value}</strong>
+          <strong>{renderValue(card.value)}</strong>
           <small>{card.code}</small>
         </article>
       ))}
@@ -174,7 +184,7 @@ function IndicatorSection({ section }) {
             <tr key={indicator.code}>
               <td>{indicator.code}</td>
               <td>{indicator.label}</td>
-              <td><strong>{indicator.value}</strong></td>
+              <td><strong>{renderValue(indicator.value)}</strong></td>
               <td>{indicator.description || indicator.note || '-'}</td>
             </tr>
           ))}
@@ -312,7 +322,7 @@ function CdcReport({ report }) {
                 <tr key={indicator.code}>
                   <td>{indicator.code}</td>
                   <td>{indicator.label}</td>
-                  <td><strong>{indicator.value}</strong></td>
+                  <td><strong>{renderValue(indicator.value)}</strong></td>
                   <td>{indicator.description || '-'}</td>
                 </tr>
               ))}
@@ -427,29 +437,51 @@ export default function Reports() {
 
 function ClientMovementReport({ report }) {
   const exits = report?.exits || [];
+  const ins = report?.ins || [];
+  const [movementTab, setMovementTab] = useState('in');
 
   const exportToExcel = () => {
-    const csvRows = [];
+    if (movementTab === 'in') {
+      const headers = [
+        'No', 'TRACnet ID', 'Names', 'Age (DOB)', 'Sex',
+        'Movement Type', 'Movement Date', 'Enrollment Date', 'ART Initiation Date',
+        'ART Regimen', 'DSDM Groups', 'From Facility', 'Observation'
+      ];
+      const rows = ins.map((m, i) => [
+        i + 1,
+        m.clientNationalId || '',
+        m.clientName || '',
+        m.clientAge ? `${m.clientAge} (${m.clientDob || 'N/A'})` : (m.clientDob || ''),
+        m.clientSex || '',
+        m.movementType || '',
+        m.movementDate || '',
+        m.enrollmentDate || '',
+        m.artStartDate || '',
+        m.artRegimen || '',
+        m.dsdmGroup || '',
+        m.fromFacility || '',
+        m.notes || ''
+      ]);
+      exportTableXlsx('HIV_Client_Movement_In', 'Client Movement In', headers, rows);
+      return;
+    }
+
     const headers = [
-      'No', 'TRACnet ID', 'Names', 'Age (DOB)', 'Sex', 
+      'No', 'TRACnet ID', 'Names', 'Age (DOB)', 'Sex',
       'Enrollment Date', 'ART Initiation Date', 'ART Regimen', 'DSDM Groups',
-      'Transfer Out Date', 'Lost to follow up Date', 'Death Date',
+      'Transfer Out Date', 'Lost to follow up Date', 'Death Date', 'Refused Date',
       'If Transfer Out (To which Health Facility)', 'Observation'
     ];
-    csvRows.push(headers.join(','));
 
-    for (let i = 0; i < exits.length; i++) {
-      const exit = exits[i];
+    const rows = exits.map((exit, i) => {
       const isTransfer = String(exit.reason || '').toLowerCase().includes('transfer');
       const isLost = String(exit.reason || '').toLowerCase().includes('lost');
       const isDeath = String(exit.reason || '').toLowerCase().includes('died') || String(exit.reason || '').toLowerCase().includes('death');
+      const isRefused = String(exit.reason || '').toLowerCase().includes('refus');
 
-      const transferDate = isTransfer ? exit.exitDate : '';
-      const lostDate = isLost ? exit.exitDate : '';
-      const deathDate = isDeath ? exit.exitDate : '';
       const dobStr = exit.clientAge ? `${exit.clientAge} (${exit.clientDob || 'N/A'})` : (exit.clientDob || '');
 
-      const row = [
+      return [
         i + 1,
         exit.clientNationalId || '',
         exit.clientName || '',
@@ -459,96 +491,154 @@ function ClientMovementReport({ report }) {
         exit.artStartDate || '',
         exit.artRegimen || '',
         exit.dsdmGroup || '',
-        transferDate,
-        lostDate,
-        deathDate,
+        isTransfer ? exit.exitDate : '',
+        isLost ? exit.exitDate : '',
+        isDeath ? exit.exitDate : '',
+        isRefused ? exit.exitDate : '',
         exit.receivingFacility || '',
         exit.notes || ''
       ];
-      csvRows.push(row.map(val => '"' + String(val).replace(/"/g, '""') + '"').join(','));
-    }
+    });
 
-    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'HIV_Client_Movement.csv');
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportTableXlsx('HIV_Client_Movement_Out', 'Client Movement Out', headers, rows);
   };
+
+  const activeCount = movementTab === 'in' ? ins.length : exits.length;
 
   return (
     <div className="stack">
       <section className="panel">
         <div className="report-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <h2>HIV+ Client Movement (Exit from Care)</h2>
-            <p>Clients who exited care during the selected period.</p>
+            <h2>HIV+ Client Movement</h2>
+            <p>Client movements into and out of HIV care during the selected period.</p>
           </div>
-          <button type="button" className="primary" onClick={exportToExcel} disabled={exits.length === 0}>
-            <FileSpreadsheet size={16} /> Export to CSV
+          <button type="button" className="primary" onClick={exportToExcel} disabled={activeCount === 0}>
+            <FileSpreadsheet size={16} /> Export to Excel
           </button>
         </div>
-        <div className="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>TRACnet ID</th>
-                <th>Names</th>
-                <th>Age</th>
-                <th>DOB</th>
-                <th>Sex</th>
-                <th>Enrollment Date</th>
-                <th>ART Initiation Date</th>
-                <th>ART Regimen</th>
-                <th>DSDM Groups</th>
-                <th>Transfer Out Date</th>
-                <th>LTFU Date</th>
-                <th>Death Date</th>
-                <th>Transfer Facility</th>
-                <th>Observation</th>
-              </tr>
-            </thead>
-            <tbody>
-              {exits.length === 0 ? (
-                <tr>
-                  <td colSpan="14" style={{ textAlign: 'center' }}>No client movements found for this period.</td>
-                </tr>
-              ) : (
-                exits.map((exit, idx) => {
-                  const isTransfer = String(exit.reason || '').toLowerCase().includes('transfer');
-                  const isLost = String(exit.reason || '').toLowerCase().includes('lost');
-                  const isDeath = String(exit.reason || '').toLowerCase().includes('died') || String(exit.reason || '').toLowerCase().includes('death');
 
-                  return (
+        <div className="report-type-switch" style={{ marginBottom: '1rem' }}>
+          <button type="button" className={movementTab === 'in' ? 'active' : ''} onClick={() => setMovementTab('in')}>
+            In patients ({ins.length})
+          </button>
+          <button type="button" className={movementTab === 'out' ? 'active' : ''} onClick={() => setMovementTab('out')}>
+            Out patients ({exits.length})
+          </button>
+        </div>
+
+        {movementTab === 'in' ? (
+          <div className="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>TRACnet ID</th>
+                  <th>Names</th>
+                  <th>Age</th>
+                  <th>DOB</th>
+                  <th>Sex</th>
+                  <th>Movement Type</th>
+                  <th>Movement Date</th>
+                  <th>Enrollment Date</th>
+                  <th>ART Initiation Date</th>
+                  <th>ART Regimen</th>
+                  <th>DSDM Groups</th>
+                  <th>From Facility</th>
+                  <th>Observation</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ins.length === 0 ? (
+                  <tr>
+                    <td colSpan="14" style={{ textAlign: 'center' }}>No client movements into care found for this period.</td>
+                  </tr>
+                ) : (
+                  ins.map((m, idx) => (
                     <tr key={idx}>
                       <td>{idx + 1}</td>
-                      <td>
-                        <div>{exit.clientNationalId || 'N/A'}</div>
-                      </td>
-                      <td>{exit.clientName}</td>
-                      <td>{exit.clientAge || '-'}</td>
-                      <td>{exit.clientDob || '-'}</td>
-                      <td>{exit.clientSex}</td>
-                      <td>{exit.enrollmentDate || '-'}</td>
-                      <td>{exit.artStartDate || '-'}</td>
-                      <td>{exit.artRegimen || '-'}</td>
-                      <td>{exit.dsdmGroup || '-'}</td>
-                      <td>{isTransfer ? exit.exitDate : '-'}</td>
-                      <td>{isLost ? exit.exitDate : '-'}</td>
-                      <td>{isDeath ? exit.exitDate : '-'}</td>
-                      <td>{isTransfer ? (exit.receivingFacility || '-') : '-'}</td>
-                      <td>{exit.notes || '-'}</td>
+                      <td><div>{m.clientNationalId || 'N/A'}</div></td>
+                      <td>{m.clientName}</td>
+                      <td>{m.clientAge || '-'}</td>
+                      <td>{m.clientDob || '-'}</td>
+                      <td>{m.clientSex}</td>
+                      <td>{m.movementType || '-'}</td>
+                      <td>{m.movementDate || '-'}</td>
+                      <td>{m.enrollmentDate || '-'}</td>
+                      <td>{m.artStartDate || '-'}</td>
+                      <td>{m.artRegimen || '-'}</td>
+                      <td>{m.dsdmGroup || '-'}</td>
+                      <td>{m.fromFacility || '-'}</td>
+                      <td>{m.notes || '-'}</td>
                     </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>TRACnet ID</th>
+                  <th>Names</th>
+                  <th>Age</th>
+                  <th>DOB</th>
+                  <th>Sex</th>
+                  <th>Enrollment Date</th>
+                  <th>ART Initiation Date</th>
+                  <th>ART Regimen</th>
+                  <th>DSDM Groups</th>
+                  <th>Transfer Out Date</th>
+                  <th>LTFU Date</th>
+                  <th>Death Date</th>
+                  <th>Refused Date</th>
+                  <th>Transfer Facility</th>
+                  <th>Observation</th>
+                </tr>
+              </thead>
+              <tbody>
+                {exits.length === 0 ? (
+                  <tr>
+                    <td colSpan="16" style={{ textAlign: 'center' }}>No client movements found for this period.</td>
+                  </tr>
+                ) : (
+                  exits.map((exit, idx) => {
+                    const isTransfer = String(exit.reason || '').toLowerCase().includes('transfer');
+                    const isLost = String(exit.reason || '').toLowerCase().includes('lost');
+                    const isDeath = String(exit.reason || '').toLowerCase().includes('died') || String(exit.reason || '').toLowerCase().includes('death');
+                    const isRefused = String(exit.reason || '').toLowerCase().includes('refus');
+
+                    return (
+                      <tr key={idx}>
+                        <td>{idx + 1}</td>
+                        <td>
+                          <div>{exit.clientNationalId || 'N/A'}</div>
+                        </td>
+                        <td>{exit.clientName}</td>
+                        <td>{exit.clientAge || '-'}</td>
+                        <td>{exit.clientDob || '-'}</td>
+                        <td>{exit.clientSex}</td>
+                        <td>{exit.enrollmentDate || '-'}</td>
+                        <td>{exit.artStartDate || '-'}</td>
+                        <td>{exit.artRegimen || '-'}</td>
+                        <td>{exit.dsdmGroup || '-'}</td>
+                        <td>{isTransfer ? exit.exitDate : '-'}</td>
+                        <td>{isLost ? exit.exitDate : '-'}</td>
+                        <td>{isDeath ? exit.exitDate : '-'}</td>
+                        <td>{isRefused ? exit.exitDate : '-'}</td>
+                        <td>{isTransfer ? (exit.receivingFacility || '-') : '-'}</td>
+                        <td>{exit.notes || '-'}</td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

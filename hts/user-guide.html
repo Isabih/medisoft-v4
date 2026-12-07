@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>HTS Module - User Guide (Navigation)</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.55;}
+  .guide-hero{background:linear-gradient(135deg,#0e7490 0%,#0891b2 55%,#22d3ee 100%);color:#fff;padding:30px 40px;box-shadow:0 14px 30px rgba(8,145,178,.18);}
+  .guide-hero h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.02em;}
+  .guide-hero p{margin:6px 0 0;font-size:14px;opacity:.92;font-weight:600;}
+  .guide-hero .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;color:#fff;text-decoration:none;font-size:13px;font-weight:800;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;}
+  .guide-hero .back:hover{background:rgba(255,255,255,.28);}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 20px 60px;}
+  .card{background:#fff;border:1px solid #dbe7f5;border-radius:16px;padding:22px 26px;margin-bottom:18px;box-shadow:0 8px 22px rgba(15,23,42,.05);}
+  .card h2{margin:0 0 12px;font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#0e7490;border-bottom:1px solid #e2e8f0;padding-bottom:10px;}
+  .card h3{margin:18px 0 6px;font-size:14px;font-weight:800;color:#0f172a;}
+  .card p{margin:6px 0;font-size:13.5px;color:#334155;}
+  .card ul,.card ol{margin:8px 0 8px 20px;padding:0;font-size:13.5px;color:#334155;}
+  .card li{margin:4px 0;}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;}
+  th{background:#f8fafc;font-size:11.5px;font-weight:800;color:#475569;text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+  td{padding:8px 10px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:top;}
+  .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;white-space:nowrap;}
+  .chip.warn{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
+  .chip.ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0;}
+  .tip{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 14px;font-size:13px;color:#0c4a6e;margin:10px 0;}
+  .warnbox{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 14px;font-size:13px;color:#9a3412;margin:10px 0;}
+  .toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+  .toc a{display:block;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;color:#0f172a;text-decoration:none;}
+  .toc a:hover{border-color:#0891b2;color:#0e7490;background:#ecfeff;}
+  .stepnum{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:#0891b2;color:#fff;font-size:12px;font-weight:900;margin-right:6px;flex-shrink:0;}
+  .flowstep{display:flex;gap:10px;align-items:flex-start;margin:10px 0;}
+  @media print{.guide-hero .back{display:none;}body{background:#fff;}.card{box-shadow:none;page-break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="guide-hero">
+  <a class="back" href="index.html">&larr; Back to HTS module</a>
+  <h1>HIV Testing Services (HTS) Module - User Guide</h1>
+  <p>How to navigate the HTS module / Comment naviguer dans le module de d&eacute;pistage VIH</p>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>Contents</h2>
+    <div class="toc">
+      <a href="#screen">1. Screen layout</a>
+      <a href="#topbar">2. Top bar</a>
+      <a href="#sidebar">3. Sidebar menu</a>
+      <a href="#visit">4. The visit form</a>
+      <a href="#workflows">5. Common workflows</a>
+      <a href="#modals">6. Pop-up windows</a>
+      <a href="#reports">7. Reports &amp; registers</a>
+      <a href="#tips">8. Tips &amp; shortcuts</a>
+    </div>
+  </div>
+
+  <div class="card" id="screen">
+    <h2>1. Screen layout</h2>
+    <p>The module is divided into three areas:</p>
+    <ul>
+      <li><b>Top bar</b> - breadcrumb, links back to Medisoft, language switcher, your user account and Logout.</li>
+      <li><b>Left sidebar (Menu)</b> - the main navigation. Click a menu item to open its page. The active page is highlighted.</li>
+      <li><b>Content area</b> - the working area, headed by the cyan <b>HTS banner</b> which contains the <b>User guide</b> button (this page).</li>
+    </ul>
+    <div class="tip">Only one page is visible at a time. The visit form auto-saves as you type - an unsaved form is only cleared when you pick a different client or press "Clear / Effacer".</div>
+  </div>
+  <div class="card" id="topbar">
+    <h2>2. Top bar</h2>
+    <table>
+      <tr><th style="width:190px;">Item</th><th>What it does</th></tr>
+      <tr><td><b>HTS Module - &lt;page&gt;</b></td><td>Breadcrumb showing the page you are on.</td></tr>
+      <tr><td><b>Home</b></td><td>Returns to the Medisoft home screen.</td></tr>
+      <tr><td><b>Applications</b></td><td>Opens the Medisoft applications list (switch modules).</td></tr>
+      <tr><td><b>EN / FR / RW</b></td><td>Switches the display language (English, Fran&ccedil;ais, Kinyarwanda).</td></tr>
+      <tr><td><b>User chip + Logout</b></td><td>Shows your name and role. <b>Logout</b> ends the session.</td></tr>
+      <tr><td><b>User guide</b> (cyan banner)</td><td>Opens this guide in a new tab.</td></tr>
+    </table>
+  </div>
+  <div class="card" id="sidebar">
+    <h2>3. Sidebar menu</h2>
+    <table>
+      <tr><th style="width:150px;">Menu item</th><th>Purpose</th></tr>
+      <tr><td><b>Dashboard</b></td><td>Program indicators at a glance: clients tested, positivity, linkage and items needing attention.</td></tr>
+      <tr><td><b>Worklist</b></td><td>Today's queue: clients sent from reception, booked appointments and expected retests.</td></tr>
+      <tr><td><b>Clients</b></td><td>Searchable list of all clients registered for HTS. Register new patients (NIDA/UPI lookup) and export the list to Excel.</td></tr>
+      <tr><td><b>HIV Testing</b></td><td>The visit form: HIV Testing (RBC rapid-test algorithm) and Result &amp; linkage (final result, referrals, outcome, next appointment).</td></tr>
+      <tr><td><b>Appointments</b></td><td>Upcoming return visits generated from each visit's next-appointment date.</td></tr>
+      <tr><td><b>Lab Report</b></td><td>Laboratory views: HIV confirmatory results, dashboards and line listings.</td></tr>
+      <tr><td><b>Reports</b></td><td>Period report, the HTS Register (Excel export) and the MoH/RBC HMIS Report.</td></tr>
+      <tr><td><b>Admin</b></td><td>Clinic setup: working days, closures &amp; holidays and the national calendar.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="visit">
+    <h2>4. The visit form (HIV Testing)</h2>
+    <p>Pick a client from the Worklist or the Clients page (or register a new one). The visit form opens with its tabs - only one tab shows at a time.</p>
+    <h3>HIV Testing / Test VIH</h3>
+    <p>Visit date &amp; type, entry point, test reason, key population, pregnancy status, then the <b>RBC rapid-test algorithm</b>: T1 (Determine) &rarr; T2 (Stat-Pak) &rarr; T3 (Uni-Gold, tie-breaker) with kit lot numbers, expiry dates and second-operator verification for reactive chains.</p>
+    <h3>Result &amp; linkage / R&eacute;sultat</h3>
+    <p>Final result (auto-computed from the algorithm), latest lab results for today, rapid test entry, HIV confirmatory lab orders, referral / linkage, client outcome and next appointment.</p>
+    <div class="tip">The form <b>auto-saves</b> as you type - watch the status line under the banner. Use <b>History / Historique</b> in the client banner to reopen an earlier visit.</div>
+  </div>
+
+  <div class="card" id="workflows">
+    <h2>5. Common workflows</h2>
+    <div class="flowstep"><span class="stepnum">1</span><div><b>Test a client</b><br/>Worklist &rarr; open the client &rarr; HIV Testing tab &rarr; record T1 result. If T1 is Non-reactive the algorithm ends: final result = Negative. If Reactive, record T2; if T2 also Reactive record the second operator's verification &rarr; final result = Positive. If T1+/T2- record T3 as tie-breaker.</div></div>
+    <div class="flowstep"><span class="stepnum">2</span><div><b>Reactive result</b><br/>On a confirmed Positive the module prompts referral to HIV Care / ART and offers a laboratory confirmatory order (Result &amp; linkage &rarr; "Order lab tests" - HIV tests only).</div></div>
+    <div class="flowstep"><span class="stepnum">3</span><div><b>Inconclusive</b><br/>A discordant/unresolved chain marks the result Inconclusive - the client is referred to the National Reference Laboratory (NRL) and a retest is booked in 14-30 days.</div></div>
+    <div class="flowstep"><span class="stepnum">4</span><div><b>Client history</b><br/>After picking a client, click "History / Historique" in the blue banner to see every previous HTS visit and reopen any record.</div></div>
+    <div class="flowstep"><span class="stepnum">5</span><div><b>Register &amp; HMIS</b><br/>Reports page &rarr; "HTS Register" for the enrollment &amp; follow-up Excel export, or "HMIS Report" for the monthly/quarterly/custom indicator report disaggregated by sex and HMIS age bands.</div></div>
+  </div>
+
+  <div class="card" id="modals">
+    <h2>6. Pop-up windows</h2>
+    <table>
+      <tr><th style="width:190px;">Pop-up</th><th>Purpose</th></tr>
+      <tr><td><b>Client registration</b></td><td>Opened from "+ Register New Patient" or the client search. Type the 16-digit NIDA to auto-fill names, photo, sex and year of birth from the registry; Month and Day of Birth complete from the registry when available.</td></tr>
+      <tr><td><b>History / Historique</b></td><td>In the client banner after picking a client - lists every visit of that client in this service with an "Open" button per row.</td></tr>
+      <tr><td><b>Rapid tests</b></td><td>Result &amp; linkage tab - captures the HIV 1/2 rapid test result and feeds it into the algorithm (T1).</td></tr>
+      <tr><td><b>Order lab tests</b></td><td>Sends an HIV confirmatory test order to the laboratory (e.g. to confirm a reactive rapid result).</td></tr>
+      <tr><td><b>Latest lab results</b></td><td>Panel showing today's laboratory results for the client plus pending orders.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="reports">
+    <h2>7. Reports &amp; registers</h2>
+    <table>
+      <tr><th style="width:210px;">Report</th><th>What it contains</th></tr>
+      <tr><td><b>Period report</b></td><td>Indicator summary for a chosen period (Reports page).</td></tr>
+      <tr><td><b>Register (Excel)</b></td><td>Two-sheet workbook: client enrollment, then enrollment &amp; follow-up visit details.</td></tr>
+      <tr><td><b>HMIS Report</b></td><td>MoH/RBC-format report filtered by <b>monthly period, quarter or custom date range</b>; every indicator is disaggregated by Male / Female / Total and the HMIS age bands (&lt;15, 15-19, 20-24, 25-49, 50+). Export to Excel.</td></tr>
+    </table>
+    <h3>Built-in validation rules (MoH/RBC)</h3>
+    <ul>
+      <li>Test 1 (Determine) is mandatory - no result can be saved without it.</li>
+      <li>Reactive chains require the second operator's verification before a Positive final result is accepted.</li>
+      <li>Kit lot number and expiry date are locked once a kit is selected; expired kits cannot be used.</li>
+      <li>Inconclusive results must be retested within 14-30 days (NRL referral).</li>
+      <li>A confirmed Positive result blocks saving without a referral - linkage to HIV Care/ART is expected.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="tips">
+    <h2>8. Tips &amp; shortcuts</h2>
+    <ul>
+      <li><b>NIDA lookup</b> - type all 16 digits; year of birth and sex fill instantly from the number itself, the registry completes the rest.</li>
+      <li><b>History / Historique</b> - always check it before a follow-up visit to see the client's last result and next appointment.</li>
+      <li><b>Auto-save</b> - fields save as you move through the form; the pill at the bottom-right confirms each save.</li>
+      <li><b>Excel exports</b> - every register and the HMIS report export to .xlsx (needs an internet-free SheetJS bundle already shipped with the module).</li>
+      <li><b>Appointments</b> - next-visit dates automatically land on a working day (clinic calendar is set in Admin).</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

@@ -153,3 +153,34 @@
   margin-left: 6px;
 }
 
+
+/* ===== Blue topbar (module blue: --navy / --primary) + Home button ===== */
+.topbar {
+  background: linear-gradient(90deg, var(--navy) 0%, var(--primary-dark) 55%, var(--primary) 100%);
+  border-bottom: 1px solid var(--navy-dark);
+  box-shadow: 0 2px 8px rgba(18, 44, 86, 0.25);
+}
+.topbar .logo { background: #fff; border-radius: 10px; padding: 2px 10px; }
+.topbar .logo-divider { background: rgba(255,255,255,0.35); }
+.topbar .crumbs { color: rgba(255,255,255,0.75); }
+.topbar .crumbs strong { color: #fff; }
+.topbar .brand-kicker { background: rgba(255,255,255,0.2); color: #fff; }
+.topbar .lang-switch { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); }
+.topbar .lang-switch button { color: rgba(255,255,255,0.85); }
+.topbar .lang-switch button + button { border-left-color: rgba(255,255,255,0.3); }
+.topbar .lang-switch button:hover { background: rgba(255,255,255,0.18); }
+.topbar .lang-switch button.active { background: #fff; color: var(--primary-dark); }
+.topbar .user-chip { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: #fff; }
+.topbar .user-chip div div { color: #fff !important; }
+.topbar .user-chip div div + div { color: rgba(255,255,255,0.75) !important; }
+.topbar .avatar { background: #fff; color: var(--primary-dark); }
+.topbar-nav { display: inline-flex; align-items: center; gap: 10px; }
+.topbar-nav a {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: 8px; text-decoration: none;
+  background: #2f3b47; color: #fff; border: 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  transition: background .15s, transform .15s;
+}
+.topbar-nav a:hover { background: #1f2933; transform: translateY(-1px); }
+.topbar-nav svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

@@ -32,13 +32,26 @@ class ReferralModel
       $this->conn->beginTransaction();
 
       $calendarDate = date('Y-m-d', strtotime((string) $data['referral_date']));
-      $existingId = $this->findActiveReferralIdForClientOnDate((int) $data['client_id'], $calendarDate);
-      $isUpdate = $existingId !== null;
-
-      if ($isUpdate) {
+      $requestedReferralId = (int) ($data['referral_id'] ?? 0);
+      if ($requestedReferralId > 0) {
+        $existingId = $this->findActiveReferralIdById(
+          $requestedReferralId,
+          (int) $data['client_id']
+        );
+        if ($existingId === null) {
+          throw new RuntimeException('The transfer to edit was not found for this patient.');
+        }
         $referralId = $this->updateReferralRow($existingId, $data);
+        $isUpdate = true;
       } else {
-        $referralId = $this->insertReferralRow($data);
+        $existingId = $this->findActiveReferralIdForClientOnDate((int) $data['client_id'], $calendarDate);
+        $isUpdate = $existingId !== null;
+
+        if ($isUpdate) {
+          $referralId = $this->updateReferralRow($existingId, $data);
+        } else {
+          $referralId = $this->insertReferralRow($data);
+        }
       }
 
       if ($referralId <= 0) {
@@ -65,6 +78,13 @@ class ReferralModel
       // Race: another insert won — treat as update of that row.
       if ($this->conn->inTransaction()) {
         $this->conn->rollBack();
+      }
+
+      if ((int) ($data['referral_id'] ?? 0) > 0) {
+        return [
+          'success' => false,
+          'message' => 'This transfer conflicts with another transfer for the same patient and date.',
+        ];
       }
 
       try {
@@ -128,6 +148,25 @@ class ReferralModel
     $stmt->execute([
       ':client_id' => $clientId,
       ':referral_date' => $calendarDate,
+    ]);
+    $id = $stmt->fetchColumn();
+
+    return $id === false ? null : (int) $id;
+  }
+
+  private function findActiveReferralIdById(int $referralId, int $clientId): ?int
+  {
+    $stmt = $this->conn->prepare(
+      'SELECT id FROM referral
+       WHERE id = :id
+         AND client_id = :client_id
+         AND deleted = 0
+       LIMIT 1
+       FOR UPDATE'
+    );
+    $stmt->execute([
+      ':id' => $referralId,
+      ':client_id' => $clientId,
     ]);
     $id = $stmt->fetchColumn();
 

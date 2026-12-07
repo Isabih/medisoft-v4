@@ -97,6 +97,12 @@ if (!function_exists('lab_reg_presets')) {
     function lab_reg_parse(string $comment): array
     {
         $out = ['fields' => [], 'note' => ''];
+        /* 17 Nov 2026: a remark stored alone has no "Note " word and no value ("P++++", "Few parasites seen"); a single part
+           that is not "KEY <number>" is the remark */
+        if (strpos($comment, ';') === false && trim($comment) !== '' && !preg_match('/^Note\s/i', trim($comment)) && !preg_match('/^\S+\s+[-+]?\d/', trim($comment))) {
+            $out['note'] = trim($comment);
+            return $out;
+        }
         foreach (explode(';', $comment) as $part) {
             $part = trim($part);
             if ($part === '') continue;

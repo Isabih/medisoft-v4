@@ -105,7 +105,7 @@ $hz_mat_view = $hz_mat_view ?? 'dash';
         <div class="disease-tabs" id="wle-risk-cards" style="margin-bottom:12px;"></div>
         <div class="panel">
           <div class="toolbar">
-            <div class="search"><span data-ic="search"></span><input id="wle-search" placeholder="Search by name, UPID, phone, or village…"/></div>
+            <div class="search"><span data-ic="search"></span><input id="wle-search" placeholder="Search by name, patient/client ID, UPID, phone, or village..."/></div>
             <select class="filter-chip" id="wle-month" title="Delivery month (EDD)"></select>
             <select class="filter-chip" id="wle-risk">
               <option value="all">Risk: All</option>
@@ -150,7 +150,7 @@ $hz_mat_view = $hz_mat_view ?? 'dash';
         <div class="disease-tabs" id="wlp-risk-cards" style="margin-bottom:12px;"></div>
         <div class="panel">
           <div class="toolbar">
-            <div class="search"><span data-ic="search"></span><input id="wlp-search" placeholder="Search by name, UPID, phone, or village…"/></div>
+            <div class="search"><span data-ic="search"></span><input id="wlp-search" placeholder="Search by name, patient/client ID, UPID, phone, or village..."/></div>
             <select class="filter-chip" id="wlp-window">
               <option value="active">Cohort: Active (56 days)</option>
               <option value="month">Delivered this month</option>
@@ -232,7 +232,7 @@ $hz_mat_view = $hz_mat_view ?? 'dash';
             </div>
           </div>
           <div class="toolbar">
-            <div class="search"><span class="ic" data-ic="search"></span><input id="reg-search" placeholder="Search name, UPID, phone, national ID, village…"/></div>
+            <div class="search"><span class="ic" data-ic="search"></span><input id="reg-search" placeholder="Search name, patient/client ID, UPID, phone, national ID, village..."/></div>
             <select class="filter-chip" id="reg-month"></select>
             <select class="filter-chip" id="reg-place"></select>
             <select class="filter-chip" id="reg-outcome"></select>

@@ -1,0 +1,62 @@
+/* manager/assets/css/hmis-send.css - "Send to HMIS" dialog on Manager > HMIS reports (29 Nov 2026).
+   Uses the Manager design tokens (variables.css) only. */
+body.hs-lock { overflow: hidden; }
+.hs-overlay {
+  position: fixed; inset: 0; z-index: 1000; background: rgba(17, 24, 39, .45);
+  display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto;
+}
+.hs-overlay[hidden] { display: none; }
+.hs-dialog {
+  background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--shadow-lg);
+  width: 100%; max-width: 760px; font-size: var(--fs-base); color: var(--text);
+}
+.hs-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.hs-head h2 { margin: 0; font-size: var(--fs-lg); }
+.hs-head .sub { color: var(--muted); font-size: var(--fs-sm); }
+.hs-head .hs-close { margin-left: auto; }
+.hs-step { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.hs-step:last-child { border-bottom: 0; }
+.hs-step > h3 { margin: 0 0 10px; font-size: var(--fs-md); display: flex; align-items: center; gap: 8px; }
+.hs-step > h3 .n {
+  width: 20px; height: 20px; border-radius: 50%; background: var(--primary-light); color: var(--primary-dark);
+  display: inline-grid; place-items: center; font-size: var(--fs-sm); font-weight: 700;
+}
+.hs-muted { color: var(--muted); font-size: var(--fs-sm); }
+.hs-lead { margin: 0 0 8px; }
+.hs-acct { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hs-acct .spacer { flex: 1; }
+.hs-token p { margin: 0 0 10px; }
+.hs-fac { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+.hs-fac .hs-field select { margin-bottom: 0; min-width: 260px; }
+.hs-fac > .hs-muted { flex-basis: 100%; }
+.hs-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 10px; }
+.hs-field { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); color: var(--muted); }
+.hs-field.hs-grow { flex: 1; min-width: 240px; }
+.hs-field input, .hs-field select {
+  height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-sm);
+  font: inherit; font-size: var(--fs-base); color: var(--text); background: var(--surface);
+}
+.hs-field input:focus, .hs-field select:focus { outline: 0; border-color: var(--primary); box-shadow: var(--focus-ring); }
+.hs-field select { margin-bottom: 10px; }
+.hs-ds { border: 1px solid var(--border); border-radius: var(--r-md); }
+.hs-dsrow { border-bottom: 1px solid var(--border); }
+.hs-dsrow:last-child { border-bottom: 0; }
+.hs-dsrow > summary { padding: 8px 12px; cursor: pointer; }
+.hs-dsrow[open] > summary { background: var(--surface-alt); }
+.hs-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.hs-table td, .hs-table th { padding: 5px 12px; border-top: 1px solid var(--border); text-align: left; }
+.hs-table th { background: var(--surface-alt); font-weight: 600; }
+.hs-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hs-res { border: 1px solid var(--border); margin-top: 10px; }
+.hs-conf td { background: var(--warning-bg); color: var(--text); }
+.hs-notes { margin-top: 10px; font-size: var(--fs-sm); }
+.hs-notes > summary { cursor: pointer; color: var(--muted); }
+.hs-notes ul { margin: 6px 0; padding-left: 18px; }
+.hs-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hs-actions label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
+.hs-actions + div .alert-box, #hsActMsg .alert-box { margin: 10px 0 0; }
+#hsAccMsg .alert-box, #hsFigMsg .alert-box { margin: 10px 0 0; }
+.badge.hs-ok   { background: var(--success-bg); color: var(--success); }
+.badge.hs-warn { background: var(--warning-bg); color: var(--warning); }
+.badge.hs-bad  { background: var(--danger-bg);  color: var(--danger); }
+@media print { .hs-overlay { display: none !important; } }

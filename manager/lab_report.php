@@ -1,385 +1,187 @@
 <?php
+/* manager/lab_report.php - Lab reports (25 Nov 2026: the original page, organised on the Manager shell).
+   Same form (Service = lab test, From, To, OK), same heading ("<TEST> REPORT OF THE ... TO THE ..."), results
+   grouped by day, and the same columns: Nº · Names · Client ID · D.O.B · Age · Sex · Order Time · Results ·
+   Result Time · Lab Tech. · Clinician (consultant).
+   Fixes only: the test and dates were pasted into SQL (injection) - now prepared; ~7 queries per row - now one;
+   deleted lab results were listed - now left out; the clinician was the last lab order the patient ever had -
+   now the order of that test that day; age is on the day of the test; the login redirect pointed to
+   manager/login.php and the header said "NCDs records". */
 session_start();
-if (!$_SESSION['valid_user']) {
-  header("Location: login.php");
-  exit;
+if (empty($_SESSION['valid_user'])) {
+    header('Location: ../login.php');
+    exit;
 }
-ini_set('memory_limit', '5000M');
-ini_set('max_execution_time', 0);
+require '../link.php';   // $link (mysqli)
+require __DIR__ . '/sections/shell.php';
+mysqli_report(MYSQLI_REPORT_OFF);
 
+$h = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); };
+$valid = function ($d) { return is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d); };
+$date1 = $valid($_GET['p1'] ?? null) ? $_GET['p1'] : date('Y-m-d');
+$date2 = $valid($_GET['p2'] ?? null) ? $_GET['p2'] : date('Y-m-d');
+if ($date1 > $date2) { [$date1, $date2] = [$date2, $date1]; }
+
+$facilityName = '';
+if ($r = mysqli_query($link, 'SELECT hc FROM address LIMIT 1')) {
+    $hc = (string) (mysqli_fetch_row($r)[0] ?? '');
+    if (trim($hc) !== '') $facilityName = trim($hc) . ' Health Center';
+}
+
+/* The "Service" list: lab tests that have results (same list as before) */
+$tests = [];
+if ($r = mysqli_query($link, "SELECT DISTINCT a.act_id, TRIM(a.act) AS act FROM acts a JOIN lab_results lr ON lr.exam_id = a.act_id
+                                WHERE a.type = 'laboratoire' ORDER BY act")) {
+    while ($row = mysqli_fetch_assoc($r)) $tests[(string) $row['act_id']] = $row['act'];
+}
+/* as before: the chosen test, or test 1 when the page first opens */
+$choice = isset($_GET['item_id']) && ctype_digit((string) $_GET['item_id']) ? (string) $_GET['item_id'] : '1';
+$ex = $tests[$choice] ?? '';
+if ($ex === '' && ($r = mysqli_query($link, "SELECT TRIM(act) FROM acts WHERE act_id = " . (int) $choice . " AND type = 'laboratoire'"))) {
+    $ex = (string) (mysqli_fetch_row($r)[0] ?? '');
+}
+
+$rows = []; $err = '';
+$st = mysqli_prepare($link, "
+    SELECT lr.test_id, lr.client_id, lr.date, lr.time AS result_time, lr.pos_neg_result, lr.comment,
+           p.beneficiary, p.sex, p.age, ut.fullname AS lab_tech,
+           (SELECT o.time FROM orders o
+             WHERE o.client_id = lr.client_id AND o.item = lr.exam_id AND o.date = lr.date AND (o.deleted IS NULL OR o.deleted = 0)
+             ORDER BY o.time LIMIT 1) AS order_time,
+           (SELECT uc.fullname FROM orders o2 JOIN users uc ON uc.id = o2.user
+             WHERE o2.client_id = lr.client_id AND o2.item = lr.exam_id AND o2.date = lr.date AND (o2.deleted IS NULL OR o2.deleted = 0)
+             ORDER BY o2.order_id DESC LIMIT 1) AS clinician
+      FROM lab_results lr
+      JOIN patients p ON p.patient_id = lr.client_id
+      LEFT JOIN users ut ON ut.id = lr.lab_tech
+     WHERE lr.exam_id = ? AND lr.date BETWEEN ? AND ? AND (lr.deleted IS NULL OR lr.deleted = 0)
+     ORDER BY lr.date, lr.time, lr.test_id");
+if ($st) {
+    mysqli_stmt_bind_param($st, 'sss', $choice, $date1, $date2);
+    if (mysqli_stmt_execute($st)) {
+        $res = mysqli_stmt_get_result($st);
+        while ($res && ($row = mysqli_fetch_assoc($res))) $rows[] = $row;
+    } else $err = mysqli_stmt_error($st);
+} else $err = mysqli_error($link);
+if ($err !== '') error_log('[manager/lab_report] ' . $err);
+
+ms_shell_open([
+    'title'    => 'Lab reports',
+    'active'   => 'lab_report.php',
+    'facility' => $facilityName,
+    'css'      => ['assets/css/weekly.css', 'assets/css/hmis.css'],
+]);
 ?>
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
+            <section class="page" id="reportArea">
 
-<head>
-    <meta charset="utf-8">
-    <title>Dashboard - Home</title>
-    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-    <script src="../bootstrap/js/jquery.min.js"></script>
-    <script src="../bootstrap/js/bootstrap.min.js"></script>
-    <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-    <link href="../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-    <link href="../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-    <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="../css/sidenav-home.css">
-    <link rel="stylesheet" href="../css/sidemenu.css">
-    <link rel="stylesheet" href="../css/reporting.css">
-
-    <style>
-    body {
-        margin: 0;
-        padding: 0;
-        background-image: url('../img/31.jpg');
-        background-size: cover;
-        background-attachment: fixed;
-        font-family: 'Arial', sans-serif;
-    }
-    </style>
-<?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
-</head>
-
-<body>
-    <?php include "sections/sidenav.html"; ?>
-    <div class="container-fluid">
-        <div class="container">
-            <!-- header section -->
-            <?php
-      require "../link.php";
-      require "../php/reports-header.php";
-      require "php/manage_weekly.php";
-      require "sections/manage_weekly.php";
-      createHeaderDash('home', 'NCDs records', '');
-      $hc = hc($link);
-      ?>
-            <!-- header section end -->
-
-            <!-- form content -->
-            <div class="row">
-                <div class="col-md-9 p-3">
-                    <fieldset>
-                        <legend>Period</legend>
-                        <form action="" method="post">
-                            <div class="d-flex">
-                                <div class="mx-2">
-                                    <label for="start_date">Service</label>
-                                    <?php
-                  $products = "SELECT DISTINCT act,act_id FROM acts,lab_results WHERE acts.act_id=lab_results.exam_id AND acts.type='laboratoire' ORDER BY act ASC  ";
-                  echo '<select class="form-control" name="item_id">';
-                  echo '<option  value=""></option>';
-                  $retval = mysqli_query($link, $products);
-                  if (! $retval) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                    echo '<option  value="' . $row['act_id'] . '">' . $row['act'] . '</option>';
-                  }
-                  echo '</select>';
-                  ?>
-                                </div>
-                                <div>
-                                    <label for="from">From</label>
-                                    <input class="form-control" type="date" id="from" name="p1"
-                                        value="<?= date('Y-m-d') ?>">
-                                </div>
-                                <div>
-                                    <label for="to">To</label>
-                                    <input class="form-control mx-2" type="date" id="to" name="p2"
-                                        value="<?= date('Y-m-d') ?>">
-                                </div>
-                                <div>
-                                    <label for="btn">&nbsp;</label>
-                                    <button id="btn" class="form-control mx-4 btn btn-info">OK</button>
-                                </div>
-                            </div>
-                        </form>
-                    </fieldset>
+                <div class="page-header no-print">
+                    <div class="page-title">
+                        <h1>Lab reports</h1>
+                        <p>Laboratory results by test<?= $facilityName !== '' ? ' · ' . $h($facilityName) : '' ?></p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn" id="btnExcel" type="button"><span class="h-icon" data-icon="download"></span> Export Excel</button>
+                        <button class="btn" id="btnPrint" type="button"><span class="h-icon" data-icon="print"></span> Print / PDF</button>
+                    </div>
                 </div>
-            </div>
-            <div class="row" style="overflow: auto;">
-                <div class="col-md-12">
-                    <center>
-                        <h2>
-                            <?php
-              if (isset($_POST['item_id'])) {
-                $choice = $_POST['item_id'];
-                $date1 = $_POST['p1'];
-                $date2 = $_POST['p2'];
-              } else {
-                $choice = 1;
-                $date1 = date('Y-m-d');
-                $date2 = date('Y-m-d');
-              }
 
-              $prod = "SELECT act FROM acts WHERE act_id='$choice' AND type='laboratoire'";
-              $retal = mysqli_query($link, $prod);
-              if (!$retal) {
-                die('Could not get data: ' . mysqli_error($link));
-              }
-              while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-                $ex = $rod['act'];
-                echo strtoupper($ex);
-              }
-              ?>
-                            REPORT OF THE <u><i><?php echo date('dS-m-Y', strtotime($date1)) ?></i></u> TO THE
-                            <u><i><?php echo date('dS-m-Y', strtotime($date2)) ?></i></u>
-                        </h2>
-                        <table style="font-size:13px; border-collapse: collapse;" width="0" border="1"
-                            bordercolor="#999999" cellspacing="0" cellpadding="0">
-                            <tr bgcolor="#CCCCCC">
-                                <td colspan=""><strong>
-                                        <center>N<sup><u>o</u></sup></center>
-                                    </strong></td>
-                                <td><strong>
-                                        <center>Names</center>
-                                    </strong></td>
-                                <td><strong>
-                                        <center>Client ID</center>
-                                    </strong></td>
-                                <td><strong>D.O.B</strong></td>
-                                <td><strong>Age</strong></td>
-                                <td><strong>Sex</strong></td>
-                                <td><strong>Order Time</strong></td>
-                                <td colspan="">
-                                    <center><strong>Results</strong></center>
-                                </td>
-                                <td><strong>Result Time</strong></td>
-                                <td><strong>Lab Tech.</strong></td>
-                                <td><strong>Clinician (consultant)</strong></td>
-                            </tr>
-                            <!-- <td><strong><center>Insurance</center></strong></td> -->
-                            <!-- <td><strong><center>CAT</center></strong></td> -->
-                            <!-- <td><strong><center>Cellule</center></strong></td> -->
-                            <!-- <td><strong>District</strong></td> -->
-                            <!-- <td ><strong>Sector</strong></td> -->
-                            <!-- <td ><strong>Reg N<sup><u>o</u></sup></strong></td> -->
-                            <!-- <tr bgcolor="#EFEFEF">
-      <td><strong>Ann</strong></td>
-      <td><strong>Mens</strong></td>
-      <td><strong>Jr</strong></td>
-      <td colspan="12"></td>
-      <td>TDR</td>
-      <td>LAME</td>      
-      <td colspan="2"></td>   
-    </tr>       -->
+                <form class="period-bar mb-4 no-print" method="get" action="lab_report.php" autocomplete="off">
+                    <span class="bar-title">Period</span>
+                    <div class="date-wrap">
+                        <span class="date-label">Select Exam</span>
+                        <select name="item_id" class="hmis-month hmis-ind" aria-label="Select Exam">
+                            <option value="">Select Exam...</option>
+<?php foreach ($tests as $id => $name): ?>
+                            <option value="<?= $h($id) ?>"<?= (string) $id === $choice ? ' selected' : '' ?>><?= $h($name) ?></option>
+<?php endforeach; ?>
+                        </select>
+                        <span class="date-label">From</span>
+                        <input type="date" name="p1" value="<?= $h($date1) ?>">
+                        <span class="date-label">To</span>
+                        <input type="date" name="p2" value="<?= $h($date2) ?>">
+                    </div>
+                    <button type="submit" class="btn btn-primary small">OK</button>
+                </form>
 
-                            <?php
-              $ja = 1;
-              $fe = 1;
-              $ma = 1;
-              $ap = 1;
-              $may = 1;
-              $jun = 1;
-              $jul = 1;
-              $aug = 1;
-              $sep = 1;
-              $oct = 1;
-              $nov = 1;
-              $dec = 1;
-              $ja1 = 1;
-              $fe1 = 1;
-              $ma1 = 1;
-              $ap1 = 1;
-              $may1 = 1;
-              $jun1 = 1;
-              $jul1 = 1;
-              $aug1 = 1;
-              $sep1 = 1;
-              $oct1 = 1;
-              $nov1 = 1;
-              $dec1 = 1;
-              $ja2 = 1;
-              $fe2 = 1;
-              $ma2 = 1;
-              $ap2 = 1;
-              $may2 = 1;
-              $jun2 = 1;
-              $jul2 = 1;
-              $aug2 = 1;
-              $sep2 = 1;
-              $oct2 = 1;
-              $nov2 = 1;
-              $dec2 = 1;
-              $ja3 = 1;
-              $fe3 = 1;
-              $ma3 = 1;
-              $ap3 = 1;
-              $may3 = 1;
-              $jun3 = 1;
-              $jul3 = 1;
-              $aug3 = 1;
-              $sep3 = 1;
-              $oct3 = 1;
-              $nov3 = 1;
-              $dec3 = 1;
+<?php if ($err !== ''): ?>
+                <div class="alert-box warn no-print" role="alert">The report could not be loaded. The details are in the PHP error log.</div>
+<?php endif; ?>
 
-              $a = 1;
-              $b = 1;
-              $c = 1;
-              $d = 1;
-              $e = 1;
-              $i = 0;
-              $prod = "SELECT DISTINCT lab_results.date FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date BETWEEN '$date1' AND '$date2' ORDER BY lab_results.date ASC";
-              $ret = mysqli_query($link, $prod);
-              if (!$ret) {
-                die('Could not get data: ' . mysqli_error($link));
-              }
-              while ($ro = mysqli_fetch_array($ret, MYSQLI_ASSOC)) {
-                echo '<tr><td colspan="15" style="text-align:center;"><b><i><font size="+1">' . $dat = $ro['date'] . '</font></i></b></td></tr>';
-                // $i=0;	
-                $products = "SELECT lr.exam_id,
-                  lr.client_id,lr.date,lr.time,p.beneficiary,p.sex,p.age,lr.lab_tech,lr.test_id,i.insurance,
-                  ip.categorie,p.cellule,p.village
-              FROM lab_results lr
-              INNER JOIN patients p ON lr.client_id = p.patient_id
-              LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-              LEFT JOIN insurances i ON ip.insu_id = i.id
-              WHERE lr.exam_id = $choice  AND lr.date = '$dat' ORDER BY lr.date ASC";
-                $retval = mysqli_query($link, $products);
-                if (!$retval) {
-                  die('Could not get data: ' . mysqli_error($link));
-                }
-                while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                  $client_id = $row['client_id'];
-                  $date = $row['date'];
-                  $time = $row['time'];
-                  $agedate = $row['age'];
-                  $age = strtotime($agedate);
-                  $today = date('Y-m-d');
-                  $years = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30 / 12, 0);
-                  $months = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
-                  $days = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24, 0);
-                  $insu = $row['insurance'];
-                  $cat = $row['categorie'];
-                  $cell = $row['cellule'];
-                  $village = $row['village'];
-                  $benef = $row['beneficiary'];
-                  $sex = $row['sex'];
-                  $lab_tech = $row['lab_tech'];
-                  $test_id = $row['test_id'];
-                  $i++;
-                  $period = date('F', strtotime($date));
-                  $year = date('Y', strtotime($date));
-                  $day = date('d', strtotime($date));
-
-                  echo '<tr bgcolor="#FFF"> ';
-                  echo '<td>' . $i . '</td>';
-                  echo '<td>' . $benef . '</td>';
-                  echo '<td>' . $client_id . '</td>';
-                  echo '<!--<td>' . $insu . '</td>';
-                  echo '<td>' . $cat . '</td>';
-                  echo '<td>' . $cell . '</td>';
-                  echo '<td>' . $village . '</td>-->';
-                  echo '<td>' . $agedate . '</td>';
-                  echo '<td>' . $years . '</td>';
-                  // 1 is Male , 2 is Female
-                  if ($sex == 1) {
-                    echo '<td>Male</td>';
-                  } else {
-                    echo '<td>Female</td>';
-                  }
-                  echo '<td width="150px;" style="text-align:right;padding-right:5px;">&nbsp;';
-
-                  $prod = "SELECT orders.time FROM orders,lab_results WHERE orders.client_id='$client_id' AND orders.item=lab_results.exam_id AND orders.client_id=lab_results.client_id AND orders.date='$dat' AND lab_results.test_id=$test_id";
-                  $retal = mysqli_query($link, $prod);
-                  if (!$retal) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-                    echo $district = $rod['time'];
-                  }
-
-                  echo '</td>';
-                  echo '<!--<td>';
-                  $prod = "SELECT DISTINCT sector.district FROM patients,sector WHERE patients.patient_id='$client_id' AND patients.district=sector.distrcode";
-                  $retal = mysqli_query($link, $prod);
-                  if (!$retal) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-                    echo $district = $rod['district'];
-                  }
-                  echo '</td>-->';
-
-                  echo '<!--<td>';
-                  $prod = "SELECT DISTINCT * FROM patients,sector WHERE patients.patient_id='$client_id' AND patients.sector=sector.sector_code";
-                  $retal = mysqli_query($link, $prod);
-                  if (!$retal) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-                    echo $section = $rod['section'];
-                  }
-                  echo '</td>-->					';
-
-                  echo '<td style="text-align:center;">';
-
-                  $prod = "SELECT DISTINCT * FROM lab_results WHERE lab_results.client_id='$client_id' AND lab_results.test_id='$test_id' AND lab_results.exam_id=$choice AND lab_results.date = '$date' ORDER BY lab_results.date ASC";
-                  $retal = mysqli_query($link, $prod);
-                  if (!$retal) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-                    $result = $rod['pos_neg_result'];
-                    $comment = $rod['comment'];
-
-                    if ($result == '3') {
-                      echo '<font color="#00CC00">Negatif</font>';
-                    } elseif ($result == '1') {
-                      echo '<font color="#FF0000">Positif</font>';
-                    } elseif ($result == '2') {
-                      echo '<font color="#0033FF">' . $comment . '</font>';
-                    } else {
-                      echo '<font color="#3033FF">' . $result . '</font>';
-                    }
-                  }
-
-                  echo '</td>';
-                  echo '<td width="150px;" style="text-align:center;padding-right:5px;">';
-                  $prod = "SELECT DISTINCT * FROM lab_results WHERE lab_results.client_id='$client_id' AND lab_results.test_id='$test_id' AND lab_results.exam_id=$choice AND lab_results.date = '$date' ORDER BY lab_results.date ASC";
-                  $retal = mysqli_query($link, $prod);
-                  if (!$retal) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-                    $labtime = $rod['time'];
-                    echo '<font color="">&nbsp;' . $labtime . '</font>';
-                  }
-                  echo '</td><td>';
-                  $prod = "SELECT * FROM users WHERE id='$lab_tech'";
-                  $retal = mysqli_query($link, $prod);
-                  if (!$retal) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-                    echo $lab_tec = $rod['fullname'];
-                  }
-                  echo '</td><td>';
-                  $prod = "SELECT DISTINCT * FROM lab_results,orders WHERE lab_results.client_id=orders.client_id AND lab_results.client_id='$client_id' AND lab_results.test_id='$test_id' AND lab_results.exam_id=$choice AND lab_results.date = '$date' AND orders.type='laboratoire' ORDER BY lab_results.date ASC";
-                  $retal = mysqli_query($link, $prod);
-                  if (!$retal) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-                    $user = $rod['user'];
-                  }
-                  $prod = "SELECT * FROM users WHERE id='$user'";
-                  $retal = mysqli_query($link, $prod);
-                  if (!$retal) {
-                    die('Could not get data: ' . mysqli_error($link));
-                  }
-                  while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-                    echo $use = $rod['fullname'];
-                  }
-                  echo '</td></tr>';
-                }
-              }
-              ?>
-                        </table>
-                    </center>
+                <div class="panel report">
+                    <div class="panel-header lab-title">
+                        <h2><?= $h(strtoupper($ex)) ?> REPORT OF THE <u><i><?= $h(date('dS-m-Y', strtotime($date1))) ?></i></u> TO THE <u><i><?= $h(date('dS-m-Y', strtotime($date2))) ?></i></u></h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="hmis-sheet hmis-ind-sheet lab-sheet lab-orig">
+                            <table id="labTbl">
+                                <thead>
+                                    <tr>
+                                        <th class="c-n">N<sup><u>o</u></sup></th><th>Names</th><th>Client ID</th><th>D.O.B</th><th>Age</th><th>Sex</th>
+                                        <th>Order Time</th><th>Results</th><th>Result Time</th><th>Lab Tech.</th><th>Clinician (consultant)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+<?php if (!$rows): ?>
+                                    <tr><td colspan="11" class="hmis-empty">No results for this test in this period.</td></tr>
+<?php endif;
+$i = 0; $lastDay = null;
+foreach ($rows as $row):
+    if ($row['date'] !== $lastDay): $lastDay = $row['date']; ?>
+                                    <tr class="day-row"><td colspan="11"><?= $h($row['date']) ?></td></tr>
+<?php endif;
+    $i++;
+    $dob = substr((string) $row['age'], 0, 10);
+    $years = preg_match('/^\d{4}-\d{2}-\d{2}$/', $dob) ? date_diff(date_create($dob), date_create($row['date']))->y : '';
+    $v = trim((string) $row['pos_neg_result']);
+    if ($v === '3')     $result = '<span class="lr-neg">Negatif</span>';
+    elseif ($v === '1') $result = '<span class="lr-pos">Positif</span>';
+    elseif ($v === '2') $result = '<span class="lr-val">' . $h($row['comment']) . '</span>';
+    else                $result = '<span class="lr-val">' . $h($v) . '</span>'; ?>
+                                    <tr>
+                                        <td class="c-n"><?= $i ?></td>
+                                        <td><?= $h($row['beneficiary']) ?></td>
+                                        <td><?= $h($row['client_id']) ?></td>
+                                        <td><?= $h($dob) ?></td>
+                                        <td><?= $h($years) ?></td>
+                                        <td><?= (int) $row['sex'] === 1 ? 'Male' : 'Female' ?></td>
+                                        <td class="c-time"><?= $h($row['order_time']) ?></td>
+                                        <td class="c-res"><?= $result ?></td>
+                                        <td class="c-time"><?= $h($row['result_time']) ?></td>
+                                        <td><?= $h($row['lab_tech']) ?></td>
+                                        <td><?= $h($row['clinician']) ?></td>
+                                    </tr>
+<?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-    </div>
+            </section>
+<?php ms_shell_close(); ?>
+    <script>
+    document.getElementById('btnPrint').addEventListener('click', function () { window.print(); });
+    /* 30 Nov 2026: Export Excel - the report as shown (title, then one line per result with its day), opens in Excel */
+    document.getElementById('btnExcel').addEventListener('click', function () {
+        var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+        var title = document.querySelector('.lab-title h2').textContent.replace(/\s+/g, ' ').trim();
+        var lines = [[title], [<?= json_encode($facilityName, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>], [],
+                     ['No', 'Date', 'Names', 'Client ID', 'D.O.B', 'Age', 'Sex', 'Order Time', 'Results', 'Result Time', 'Lab Tech.', 'Clinician (consultant)']];
+        var day = '';
+        document.querySelectorAll('#labTbl tbody tr').forEach(function (tr) {
+            if (tr.classList.contains('day-row')) { day = tr.textContent.trim(); return; }
+            var td = tr.querySelectorAll('td');
+            if (td.length < 11) return;
+            var c = Array.prototype.map.call(td, function (x) { return x.textContent.trim(); });
+            lines.push([c[0], day].concat(c.slice(1)));
+        });
+        var csv = '\uFEFF' + lines.map(function (l) { return l.map(q).join(','); }).join('\r\n');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = <?= json_encode(preg_replace('/[^A-Za-z0-9]+/', '_', $ex !== '' ? $ex : 'lab') . '_' . $date1 . '_' . $date2 . '.csv', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+    </script>
 </body>
 
 </html>

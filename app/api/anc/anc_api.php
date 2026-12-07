@@ -231,6 +231,11 @@ if ($action === 'list') {
     } catch (PDOException $e) {
       err("DB update failed: " . $e->getMessage());
     }
+    /* 16 Nov 2026: ANC vitals are also written to vital_sign, so the visit shows in the hospital-wide vital history */
+    if ($resource === 'anc_vitals') {
+      require_once __DIR__ . '/../../models/VitalSignMirror.php';
+      VitalSignMirror::fromAnc($pdo, $id);
+    }
     ok(["updated" => $id]);
   } else {
     // INSERT
@@ -302,6 +307,11 @@ if ($action === 'list') {
       $newId = (int)$pdo->lastInsertId();
     } catch (PDOException $e) {
       err("DB insert failed: " . $e->getMessage());
+    }
+    /* 16 Nov 2026: ANC vitals are also written to vital_sign (same moment, same reading) */
+    if ($resource === 'anc_vitals') {
+      require_once __DIR__ . '/../../models/VitalSignMirror.php';
+      VitalSignMirror::fromAnc($pdo, $newId);
     }
     ok(["inserted" => $newId, "pk" => $pk]);
   }

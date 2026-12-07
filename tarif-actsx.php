@@ -16,54 +16,81 @@ if (!$_SESSION['valid_user']) {
 
 include(__DIR__ . '/link.php');
 
-// ================= OLD LOGIC (UNCHANGED) =================
+// ================= SAVE / DELETE / ADD =================
+// 24 Nov 2026: the price update failed for EVERY act ("Not saved — the server refused the change") because it set
+// acts.verified, a column the acts table does not have (products and consommables have it). PHP 8 turns the SQL
+// error into a fatal error, which pricingx.php reports as refused. Now: prepared statements, numbers validated,
+// `verified` set only when the column exists (db/migrations/2026_11_24_acts_verified.sql adds it), and a clear
+// "Error: ..." text on failure (pricingx.php shows that as Not saved).
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-// UPDATE
-if (isset($_POST['tta'])) {
-  $id = $_POST['pid'];
-  $ta = $_POST['tta'];
-  $tb = $_POST['tb'];
-  $tc = $_POST['tc'];
-  $td = $_POST['td'];
-  $te = $_POST['te'];
-  $date = date('Y-m-d');
-
-  mysqli_query($link, "UPDATE acts 
-    SET ta=$ta, tb=$tb, tc=$tc, td=$td, te=$te, date='$date', verified=0 
-    WHERE act_id =$id");
-
-//   exit;
+/** A price from the form: a number >= 0 ("1,350" and spaces accepted), or null when it is not one. */
+function hz_act_price($v): ?float
+{
+  $v = str_replace([',', ' '], '', trim((string) $v));
+  if ($v === '' || !is_numeric($v) || (float) $v < 0) return null;
+  return round((float) $v, 2);
+}
+function hz_act_has_verified(mysqli $link): bool
+{
+  $r = mysqli_query($link, "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'acts' AND column_name = 'verified'");
+  return (int) mysqli_fetch_row($r)[0] > 0;
+}
+function hz_act_fail(string $msg): void
+{
+  http_response_code(422);
+  exit('Error: ' . $msg);
 }
 
-// DELETE
-if (isset($_POST['mid'])) {
-  // Delete is limited to admin / accountant / titulaire (pricingx.php hides the button for others)
-  $__role = strtolower(trim((string)($_SESSION['post'] ?? '')));
-  if (!in_array($__role, ['admin', 'accountant', 'titulaire'], true)) { exit('Forbidden'); }
-  $mid = $_POST['mid'];
+try {
+  // UPDATE (the price cells of pricingx.php; MUSA is posted as "tta")
+  if (isset($_POST['tta'])) {
+    $id = (int) ($_POST['pid'] ?? 0);
+    if ($id <= 0) hz_act_fail('act id missing');
+    $p = [];
+    foreach (['ta' => 'tta', 'tb' => 'tb', 'tc' => 'tc', 'td' => 'td', 'te' => 'te'] as $col => $field) {
+      $p[$col] = hz_act_price($_POST[$field] ?? '');
+      if ($p[$col] === null) hz_act_fail(strtoupper($col) . ' price must be a number, 0 or more');
+    }
+    $date = date('Y-m-d');
+    $sql = 'UPDATE acts SET ta = ?, tb = ?, tc = ?, td = ?, te = ?, date = ?' . (hz_act_has_verified($link) ? ', verified = 0' : '') . ' WHERE act_id = ?';
+    $st = mysqli_prepare($link, $sql);
+    mysqli_stmt_bind_param($st, 'dddddsi', $p['ta'], $p['tb'], $p['tc'], $p['td'], $p['te'], $date, $id);
+    mysqli_stmt_execute($st);
+  }
 
-  mysqli_query($link, "DELETE FROM acts WHERE act_id='$mid'");
+  // DELETE
+  if (isset($_POST['mid'])) {
+    // Delete is limited to admin / accountant / titulaire (pricingx.php hides the button for others)
+    $__role = strtolower(trim((string)($_SESSION['post'] ?? '')));
+    if (!in_array($__role, ['admin', 'accountant', 'titulaire'], true)) { exit('Forbidden'); }
+    $mid = (int) $_POST['mid'];
+    $st = mysqli_prepare($link, 'DELETE FROM acts WHERE act_id = ?');
+    mysqli_stmt_bind_param($st, 'i', $mid);
+    mysqli_stmt_execute($st);
+  }
 
-//   exit;
-}
-
-// ADD
-if (isset($_POST['cat']) && ($_POST['ta'])) {
-  $item = $_POST['act'];
-  $category = $_POST['cat'];
-  $assure = $_POST['insured'];
-  $ta = $_POST['ta'];
-  $tb = $_POST['tb'];
-  $tc = $_POST['tc'];
-  $td = $_POST['td'];
-  $te = $_POST['te'];
-  $date = date('Y-m-d');
-
-  mysqli_query($link, "INSERT INTO acts 
-    (act_old, act, type, ta, tb, tc, td, te, insured, date) 
-    VALUES ('$item','$item','$category',$ta,$tb,$tc,$td,$te,'$assure','$date')");
-
-//   exit;
+  // ADD
+  if (isset($_POST['cat']) && isset($_POST['ta']) && $_POST['ta'] !== '') {
+    $item = trim((string) ($_POST['act'] ?? ''));
+    if ($item === '') hz_act_fail('the act name is required');
+    $category = trim((string) $_POST['cat']);
+    $assure = ((string) ($_POST['insured'] ?? '1')) === '0' ? 0 : 1;
+    $p = [];
+    foreach (['ta', 'tb', 'tc', 'td', 'te'] as $col) {
+      $raw = $_POST[$col] ?? '';
+      $p[$col] = ($col !== 'ta' && trim((string) $raw) === '') ? 0.0 : hz_act_price($raw);   // only MUSA is required on the form
+      if ($p[$col] === null) hz_act_fail(strtoupper($col) . ' price must be a number, 0 or more');
+    }
+    $date = date('Y-m-d');
+    $st = mysqli_prepare($link, 'INSERT INTO acts (act_old, act, type, ta, tb, tc, td, te, insured, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    mysqli_stmt_bind_param($st, 'sssdddddis', $item, $item, $category, $p['ta'], $p['tb'], $p['tc'], $p['td'], $p['te'], $assure, $date);
+    mysqli_stmt_execute($st);
+  }
+} catch (mysqli_sql_exception $e) {
+  error_log('[tarif-actsx] ' . $e->getMessage());
+  http_response_code(500);
+  exit('Error: the database refused the change (' . $e->getMessage() . ')');
 }
 ?>
 

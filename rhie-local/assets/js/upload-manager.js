@@ -32,7 +32,6 @@
     queuePageLabel: document.getElementById('queuePageLabel'),
     btnPagePrev: document.getElementById('btnPagePrev'),
     btnPageNext: document.getElementById('btnPageNext'),
-    logBody: document.getElementById('logBody'),
     filterFrom: document.getElementById('filterFrom'),
     filterTo: document.getElementById('filterTo'),
     filterStatus: document.getElementById('filterStatus'),
@@ -45,7 +44,18 @@
     previewFormWrap: document.getElementById('previewFormWrap'),
     btnTabForm: document.getElementById('btnTabForm'),
     btnTabJson: document.getElementById('btnTabJson'),
+    fixModal: document.getElementById('fixModal'),
+    fixTitle: document.getElementById('fixTitle'),
+    fixMeta: document.getElementById('fixMeta'),
+    fixNext: document.getElementById('fixNext'),
+    fixChecks: document.getElementById('fixChecks'),
+    fixLinks: document.getElementById('fixLinks'),
+    btnCloseFix: document.getElementById('btnCloseFix'),
+    btnFixRefresh: document.getElementById('btnFixRefresh'),
+    btnFixGenerate: document.getElementById('btnFixGenerate'),
   };
+
+  let currentFixReferralId = null;
 
   function esc(s) {
     return String(s ?? '')
@@ -63,7 +73,10 @@
         if (v !== '' && v != null) url += `&${encodeURIComponent(k)}=${encodeURIComponent(v)}`;
       });
     }
-    const init = { method, headers: {} };
+    const timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 20000;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    const init = { method, headers: {}, signal: ctrl ? ctrl.signal : undefined };
     if (method === 'POST') {
       init.headers['Content-Type'] = 'application/json';
       init.body = JSON.stringify({ action, ...(opts.body || {}) });
@@ -72,8 +85,13 @@
     try {
       res = await fetch(url, init);
     } catch (e) {
+      if (timer) clearTimeout(timer);
+      if (e && e.name === 'AbortError') {
+        throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s (${action}) — click Refresh`);
+      }
       throw new Error('Network error: ' + (e && e.message ? e.message : e));
     }
+    if (timer) clearTimeout(timer);
     const text = await res.text();
     let data;
     try {
@@ -100,6 +118,7 @@
 
   function statusClass(label) {
     const l = (label || '').toLowerCase();
+    if (l.includes('not staged')) return 'not-staged';
     if (l.includes('resync')) return 'needs-resync';
     if (l.includes('upload')) return 'uploaded';
     if (l.includes('pending')) return 'pending';
@@ -136,7 +155,7 @@
       els.bridgeAlert.classList.remove('hidden');
       els.bridgeAlert.innerHTML = esc(
         `Transfers Dashboard has ${referrals} EMR referral(s) in this date range, but ${notStaged} are not staged as FULL_E_TRANSFER yet`
-      ) + '. If services are running, wait for rhie-sync generate (or click <strong>Run generate now</strong>), then Refresh. Use <strong>All pending</strong> to see older queued transfers.';
+      ) + '. Those rows appear below as <strong>Not staged</strong> with the Cause column. Fix gaps (visit + diagnosis + vitals/complaint + real UPID + referral reason), then <strong>Run generate now</strong> / wait for rhie-sync, then Refresh.';
     } else if (referrals > 0 && staged > 0 && notStaged === 0) {
       els.bridgeAlert.classList.remove('hidden');
       els.bridgeAlert.textContent = `All ${referrals} EMR referral(s) in range are staged for HIE. Queue cards below are the upload status.`;
@@ -151,19 +170,25 @@
   function renderGapReasons(why, notStaged) {
     if (!els.gapReasons) return;
     const labels = {
-      ready_to_stage: 'Ready — will stage on generate',
-      no_visit_encounter: 'Missing VISIT_ENCOUNTER (run generate / sync first)',
-      no_same_day_visit: 'No same-day clinic visit (clientts)',
-      no_same_day_diagnosis: 'No same-day diagnosis',
-      no_same_day_vitals: 'No same-day vital signs',
-      missing_upid: 'Patient not in upid_patients',
+      ready_to_stage: 'Ready — will stage on next generate',
+      no_visit_encounter: 'Missing VISIT_ENCOUNTER — run generate / sync first',
+      no_same_day_visit: 'No same-day clinic visit (clientts) — open a visit on the referral date',
+      no_same_day_diagnosis: 'No same-day diagnosis — add diagnostic before transfer can stage',
+      no_same_day_vitals: 'No same-day vitals/complaint — add vitals (and complaint) on the referral date',
+      missing_upid: 'Patient not in upid_patients — register / link UPID',
       placeholder_upid: 'Placeholder UPID (UP…) — register patient on HIE first',
-      missing_referral_reason: 'Missing referral reason',
+      missing_referral_reason: 'Missing referral reason on the transfer form',
     };
     const parts = [];
     Object.keys(labels).forEach((key) => {
       const n = Number(why[key] || 0);
       if (n > 0) parts.push(`<li><strong>${n}</strong> — ${esc(labels[key])}</li>`);
+    });
+    // Surface unknown keys from the API so new gap codes still show.
+    Object.keys(why || {}).forEach((key) => {
+      if (labels[key]) return;
+      const n = Number(why[key] || 0);
+      if (n > 0) parts.push(`<li><strong>${n}</strong> — ${esc(key)}</li>`);
     });
     if (!parts.length || notStaged <= 0) {
       els.gapReasons.classList.add('hidden');
@@ -171,7 +196,9 @@
       return;
     }
     els.gapReasons.classList.remove('hidden');
-    els.gapReasons.innerHTML = `<h3>Why not staged (${notStaged})</h3><ul>${parts.join('')}</ul>`;
+    els.gapReasons.innerHTML = `<h3>Why not staged (${notStaged})</h3>`
+      + `<p class="muted">Same patients are listed in the queue as <strong>Not staged</strong> with the Cause column so staff can collect matching clinical gaps.</p>`
+      + `<ul>${parts.join('')}</ul>`;
   }
 
   function formatWhen(iso) {
@@ -280,7 +307,9 @@
         <div class="muted">${esc(svc.message || '')}</div>
       </div>`;
     }).join('') || '<div class="muted">No service status yet</div>')
-      + `<div class="muted" style="margin-top:6px">${aliveCount}/${services.length || 4} services running — transfer needs rhie-sync at minimum</div>`;
+      + (aliveCount === 0
+        ? `<div class="um-alert um-alert-warn" style="margin-top:8px">All RHIE services are STOPPED — Not staged rows stay on “Missing VISIT_ENCOUNTER” until you click <strong>Start / restart all services</strong>, then <strong>Run generate now</strong>.</div>`
+        : `<div class="muted" style="margin-top:6px">${aliveCount}/${services.length || 4} services running — transfer needs rhie-sync at minimum</div>`);
   }
 
   function todayYmd() {
@@ -308,45 +337,37 @@
       return;
     }
     els.queueBody.innerHTML = items.map((row) => {
+      const unstaged = row.row_kind === 'unstaged_referral' || String(row.encount_id || '').startsWith('unstaged:');
       const id = esc(row.encount_id);
       const chip = statusClass(row.status_label);
       const durState = esc(row.upload_duration_state || '');
-      return `<tr>
+      const refId = esc(row.referral_id || '');
+      const primaryFix = (row.fix_links || []).find((l) => l.primary) || (row.fix_links || [])[0];
+      const actions = unstaged
+        ? `<button type="button" class="um-btn sm primary" data-act="fix" data-id="${id}" data-ref="${refId}">View / Fix</button>
+          ${primaryFix && primaryFix.url
+            ? `<a class="um-btn sm" href="${esc(primaryFix.url)}" target="_blank" rel="noopener">Open to fix</a>`
+            : ''}`
+        : `<button type="button" class="um-btn sm" data-act="preview" data-id="${id}">Preview</button>
+          <button type="button" class="um-btn sm primary" data-act="upload" data-id="${id}">Upload</button>
+          <button type="button" class="um-btn sm" data-act="reset" data-id="${id}">Resync</button>
+          <button type="button" class="um-btn sm" data-act="verify" data-id="${id}">Verify HIE</button>`;
+      return `<tr class="${unstaged ? 'um-row-unstaged' : ''}">
         <td>${esc(row.visit_date)}</td>
         <td>
           <div>${esc(row.patient_name || '—')}</div>
-          <div class="muted" style="color:var(--muted);font-size:0.75rem">${esc(row.upid || '')}</div>
+          <div class="muted" style="color:var(--muted);font-size:0.75rem">${esc(row.upid || '')}${unstaged && row.referral_id ? ` · ref #${esc(row.referral_id)}` : ''}</div>
         </td>
         <td><code style="font-size:0.75rem">${esc(row.transfer_id || '—')}</code></td>
         <td><span class="status-chip ${chip}">${esc(row.status_label)}</span></td>
         <td><span class="um-duration ${durState}">${esc(row.upload_duration_label || '—')}</span></td>
-        <td>${esc(row.rhie_last_sync_action || '—')}
-          ${row.rhie_last_http_status != null ? `<div class="muted" style="color:var(--muted);font-size:0.72rem">HTTP ${esc(row.rhie_last_http_status)}</div>` : ''}
+        <td>${unstaged ? '—' : esc(row.rhie_last_sync_action || '—')}
+          ${!unstaged && row.rhie_last_http_status != null ? `<div class="muted" style="color:var(--muted);font-size:0.72rem">HTTP ${esc(row.rhie_last_http_status)}</div>` : ''}
         </td>
         <td class="cause">${esc(row.cause || '')}</td>
-        <td class="um-actions">
-          <button type="button" class="um-btn sm" data-act="preview" data-id="${id}">Preview</button>
-          <button type="button" class="um-btn sm primary" data-act="upload" data-id="${id}">Upload</button>
-          <button type="button" class="um-btn sm" data-act="reset" data-id="${id}">Resync</button>
-          <button type="button" class="um-btn sm" data-act="verify" data-id="${id}">Verify HIE</button>
-        </td>
+        <td class="um-actions">${actions}</td>
       </tr>`;
     }).join('');
-  }
-
-  function renderLog(rows) {
-    if (!rows.length) {
-      els.logBody.innerHTML = '<tr><td colspan="6">No sync log yet (run migration + upload)</td></tr>';
-      return;
-    }
-    els.logBody.innerHTML = rows.map((r) => `<tr>
-      <td>${esc(r.created_at)}</td>
-      <td><code style="font-size:0.7rem">${esc((r.encount_id || '').slice(0, 8))}…</code></td>
-      <td>${esc(r.sync_action)}</td>
-      <td>${esc(r.http_status ?? '—')}</td>
-      <td>${Number(r.success) === 1 ? '✓' : '✗'}</td>
-      <td class="cause">${esc(r.error_message || '')}</td>
-    </tr>`).join('');
   }
 
   let queuePage = 1;
@@ -371,7 +392,9 @@
     return loadAll();
   }
 
+  let loadAllSeq = 0;   // typing searches fast: only the newest answer may draw
   async function loadAll() {
+    const mySeq = ++loadAllSeq;
     const listParams = {
       status: els.filterStatus.value,
       from: els.filterFrom.value,
@@ -382,6 +405,7 @@
     };
 
     const list = await api('list', { params: listParams });
+    if (mySeq !== loadAllSeq) return;
     renderSummary(list.summary || {});
     renderQueue(list.items || [], list.referral_bridge || {});
     renderPager(list);
@@ -394,14 +418,10 @@
       })
       .catch(() => {});
 
-    Promise.all([
-      api('overview'),
-      api('sync_log', { params: { limit: 40 } }),
-    ]).then(([overview, log]) => {
+    api('overview').then((overview) => {
       renderUploadHealth(overview.upload_health || {});
       renderServices(overview);
       renderLiveAndLogs(overview);
-      renderLog(log || []);
       return api('hie_ping').then((data) => {
         if (data && data.hie) {
           overview.hie = data.hie;
@@ -701,6 +721,58 @@
     }
   }
 
+  function renderFixDetail(data) {
+    if (!els.fixModal) return;
+    currentFixReferralId = Number(data.referral_id || 0) || null;
+    if (els.fixTitle) {
+      els.fixTitle.textContent = `View / Fix · ${data.patient_name || 'Referral'} #${data.referral_id || ''}`;
+    }
+    if (els.fixMeta) {
+      els.fixMeta.innerHTML = [
+        `<strong>${esc(data.transfer_id || '—')}</strong>`,
+        `UPID ${esc(data.upid || '—')}`,
+        `visit ${esc(data.visit_date || '—')}`,
+        `<span class="status-chip ${statusClass(data.status_label)}">${esc(data.status_label || 'Not staged')}</span>`,
+      ].join(' · ');
+    }
+    if (els.fixNext) {
+      els.fixNext.textContent = data.next_step || data.cause || '';
+    }
+    if (els.fixChecks) {
+      const checks = data.checks || [];
+      els.fixChecks.innerHTML = checks.map((c) => `
+        <li class="${c.ok ? 'ok' : 'fail'}">
+          <span class="um-fix-mark">${c.ok ? '✓' : '!'}</span>
+          <div>
+            <strong>${esc(c.label)}</strong>
+            <div class="muted">${esc(c.detail || '')}</div>
+            ${c.ok ? '' : `<div class="um-fix-hint">${esc(c.fix_hint || '')}</div>`}
+          </div>
+        </li>`).join('') || '<li class="muted">No checklist</li>';
+    }
+    if (els.fixLinks) {
+      const links = data.fix_links || [];
+      els.fixLinks.innerHTML = links.map((l) => `
+        <a class="um-btn sm ${l.primary ? 'primary' : ''}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>
+      `).join('');
+    }
+    els.fixModal.hidden = false;
+  }
+
+  async function openFix(referralId, encountId) {
+    let id = Number(referralId || 0);
+    if (!id && String(encountId || '').startsWith('unstaged:')) {
+      id = Number(String(encountId).slice('unstaged:'.length));
+    }
+    if (!id) throw new Error('referral_id required');
+    if (els.fixMeta) els.fixMeta.textContent = 'Loading checklist…';
+    if (els.fixChecks) els.fixChecks.innerHTML = '';
+    if (els.fixLinks) els.fixLinks.innerHTML = '';
+    if (els.fixModal) els.fixModal.hidden = false;
+    const data = await api('unstaged_fix', { params: { referral_id: id } });
+    renderFixDetail(data);
+  }
+
   els.queueBody.addEventListener('click', async (ev) => {
     const btn = ev.target.closest('button[data-act]');
     if (!btn) return;
@@ -708,7 +780,9 @@
     const act = btn.getAttribute('data-act');
     btn.disabled = true;
     try {
-      if (act === 'preview') {
+      if (act === 'fix') {
+        await openFix(btn.getAttribute('data-ref'), id);
+      } else if (act === 'preview') {
         await openPreview(id);
       } else if (act === 'upload') {
         const data = await api('upload', { method: 'POST', body: { encount_id: id } });
@@ -732,6 +806,45 @@
       btn.disabled = false;
     }
   });
+
+  if (els.btnCloseFix) {
+    els.btnCloseFix.addEventListener('click', () => {
+      if (els.fixModal) els.fixModal.hidden = true;
+    });
+  }
+  if (els.fixModal) {
+    els.fixModal.addEventListener('click', (ev) => {
+      if (ev.target === els.fixModal) els.fixModal.hidden = true;
+    });
+  }
+  if (els.btnFixRefresh) {
+    els.btnFixRefresh.addEventListener('click', async () => {
+      if (!currentFixReferralId) return;
+      els.btnFixRefresh.disabled = true;
+      try {
+        await openFix(currentFixReferralId);
+        await loadAll();
+      } catch (e) {
+        showConsole('Error: ' + e.message);
+      } finally {
+        els.btnFixRefresh.disabled = false;
+      }
+    });
+  }
+  if (els.btnFixGenerate) {
+    els.btnFixGenerate.addEventListener('click', async () => {
+      els.btnFixGenerate.disabled = true;
+      try {
+        await serviceAction('run_generate');
+        if (currentFixReferralId) await openFix(currentFixReferralId);
+        await loadAll();
+      } catch (e) {
+        showConsole('Error: ' + e.message);
+      } finally {
+        els.btnFixGenerate.disabled = false;
+      }
+    });
+  }
 
   function formatServiceResult(data) {
     if (!data || typeof data !== 'object') return String(data);
@@ -806,6 +919,18 @@
 
   document.getElementById('btnRefresh').addEventListener('click', () => loadAll().catch((e) => showConsole(e.message)));
   document.getElementById('btnFilter').addEventListener('click', () => reloadFromPageOne().catch((e) => showConsole(e.message)));
+  /* Search as you type: the queue is reloaded 0.4 s after the last keystroke (also when the box is cleared); Enter searches at once. */
+  let filterQTimer = null;
+  els.filterQ.addEventListener('input', () => {
+    window.clearTimeout(filterQTimer);
+    filterQTimer = window.setTimeout(() => reloadFromPageOne().catch((e) => showConsole(e.message)), 400);
+  });
+  els.filterQ.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      window.clearTimeout(filterQTimer);
+      reloadFromPageOne().catch((er) => showConsole(er.message));
+    }
+  });
   if (els.btnPagePrev) {
     els.btnPagePrev.addEventListener('click', () => {
       if (queuePage > 1) {
@@ -847,6 +972,15 @@
     els.filterStatus.value = '';
     reloadFromPageOne().catch((e) => showConsole(e.message));
   });
+  const notStagedCard = els.cNotStaged && els.cNotStaged.closest('.um-card');
+  if (notStagedCard) {
+    notStagedCard.style.cursor = 'pointer';
+    notStagedCard.title = 'Show Not staged referrals with causes';
+    notStagedCard.addEventListener('click', () => {
+      els.filterStatus.value = 'not_staged';
+      reloadFromPageOne().catch((e) => showConsole(e.message));
+    });
+  }
   document.getElementById('btnCheckStatus').addEventListener('click', () => serviceAction('status').catch((e) => showConsole(e.message)));
   document.getElementById('btnRestart').addEventListener('click', () => {
     if (confirm('Start / restart ALL RHIE services (sync + health + monitor + dashboard)?')) {

@@ -1,686 +1,122 @@
+<?php
+/* Section XI: Laboratory. 25 Nov 2026: filled from the lab results of the month (lab_results x acts,
+   deleted and "not done" results out), each exam put on its form line by its name - the rules are in
+   app/models/hmis/HmisFormModel::labRules(). Positive = result "Positive"; species and stool parasites
+   are read from the result comment; a swab is a vaginal swab for a woman and a urethral swab for a man.
+   The old markup repeated every label and its header did not match its cells, so the section is drawn
+   again with the same lines in the same order. */
+require_once __DIR__ . '/_hmis_counts.php';
+$lab = hmis_section('laboratory');
+$labRow = function (string $label, ?string $key, bool $posOnly = false) use ($lab) {
+    $e = $key === null ? null : ($key === '_total' ? ($lab['total'] ?? []) + ['pos' => null, 'neg' => null] : ($lab['exams'][$key] ?? ['u5' => 0, 'o5' => 0, 'all' => 0, 'pos' => 0, 'neg' => 0]));
+    $c = function ($v) { return $v === null ? '' : (string) (int) $v; };
+    $h = '<tr><td align="left">' . $label . '</td>';
+    if ($e === null) return $h . '<td></td><td></td><td></td><td></td><td></td></tr>';
+    if ($posOnly) return $h . '<td></td><td></td><td></td><td>' . $c($e['pos'] ?? 0) . '</td><td></td></tr>';
+    return $h . '<td>' . $c($e['u5'] ?? 0) . '</td><td>' . $c($e['o5'] ?? 0) . '</td><td><b>' . $c($e['all'] ?? 0) . '</b></td><td>' . $c($e['pos'] ?? null) . '</td><td>' . $c($e['neg'] ?? null) . '</td></tr>';
+};
+$labHead = function (string $label) { return '<tr><td align="left" colspan="6"><b>' . $label . '</b></td></tr>'; };
+$para = $lab['para'] ?? [];
+$paraRow = function (string $label, string $key) use ($para) {
+    $p = $para[$key] ?? ['a0_4' => 0, 'a5_15' => 0, 'a16' => 0];
+    return '<tr><td align="left">' . $label . '</td><td>' . (int) $p['a0_4'] . '</td><td>' . (int) $p['a5_15'] . '</td><td>' . (int) $p['a16'] . '</td><td><b>' . ((int) $p['a0_4'] + (int) $p['a5_15'] + (int) $p['a16']) . '</b></td></tr>';
+};
+?>
 <!-- Laboratory Services -->
 <table>
   <tr>
     <th colspan="6" class="section-title">XI. Laboratory /Laboratoire</th>
-    <th colspan="6" class="section-title">XI. Laboratory /Laboratoire</th>
-  </tr>
-
-  <th></th>
-  <th></th>
-  <th colspan="2">total</th>
-  <th colspan="2">total</th>
-  <th></th>
-  <th></th>
   </tr>
   <tr>
-
-    <th>A.Exams/ Examens</th>
-    <th>Positives</th>
-
-    <th>A.Exams/ Examens</th>
-    <th>Positives</th>
-    <th>Negatives</th>
-    <th>
-      <5yrs </th>
-    <th>5yrs+ </th>
-      <5yrs </th>
-    <th>5yrs+ </th>
+    <th rowspan="2">A.Exams/ Examens</th>
+    <th colspan="3">Exams done / Examens faits</th>
+    <th rowspan="2">Positives</th>
+    <th rowspan="2">Negatives</th>
+  </tr>
+  <tr>
+    <th>&lt;5yrs</th>
+    <th>5yrs+</th>
     <th>total</th>
   </tr>
+  <?= $labRow('1. Blood Smears Plasmodium', 'smear') ?>
+  <?= $labRow('a. Blood Smears Plasmodium Falciparum', 'smear_pf', true) ?>
+  <?= $labRow('b. Blood Smears Plasmodium Malaria', 'smear_pm', true) ?>
+  <?= $labRow('c. Blood Smears Plasmodium Vivax', 'smear_pv', true) ?>
+  <?= $labRow('d. Smears plasmodium knowlesi', 'smear_pk', true) ?>
+  <?= $labRow('e. Blood Smears Plasmodium Ovale', 'smear_po', true) ?>
+  <?= $labRow('2. Rapid Diagnostic Tests for Malaria/ Test rapide du paludisme', 'rdt') ?>
+  <?= $labRow('3. Stools Samples TOTAL/. Examens de selles (nombre d’échantillons analysés)', 'stool') ?>
+</table>
+
+<table>
   <tr>
-
-    <td>1. Blood Smears Plasmodium</td>
-
-    <td>1. Blood Smears Plasmodium</td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
+    <th rowspan="2">Of which</th>
+    <th colspan="4">Positif / Age group</th>
   </tr>
   <tr>
-    <td>a. Blood Smears Plasmodium Falciparum</td>
-    <td>a. Blood Smears Plasmodium Falciparum</td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
+    <th>0–4 Yrs</th>
+    <th>5–15 Yrs</th>
+    <th>16+ Yrs</th>
+    <th>total</th>
+  </tr>
+  <?= $paraRow('3.1 Ascaris', 'ascaris') ?>
+  <?= $paraRow('3.2 Trichuris (Tricocephale)', 'trichuris') ?>
+  <?= $paraRow('3.3 Ankylostoma (hookworms)', 'hookworm') ?>
+  <?= $paraRow('3.4 Schistosoma in stool Positive', 'schisto') ?>
+  <?= $paraRow('3.5 Taenia (solium and saginata)', 'taenia') ?>
+  <?= $paraRow('3.6 Entamoeba histolytica', 'entamoeba') ?>
+  <?= $paraRow('3.7 Giardia lamblia or intestinalis', 'giardia') ?>
+  <?= $paraRow('3.8 Enterobius vermicularis (Oxyure)', 'enterobius') ?>
+  <?= $paraRow('3.9 Strongyloides stercolaris (Angillule)', 'strongy') ?>
+  <?= $paraRow('3.10 Trichomonas intestinalis', 'trichomonas') ?>
+  <?= $paraRow('3.11 Other parasites in stools/ Autres parasites intestinaux', 'other') ?>
+</table>
+
+<table>
+  <tr>
+    <th rowspan="2">Exams/ Examens</th>
+    <th colspan="3">Exams done / Examens faits</th>
+    <th rowspan="2">Positives</th>
+    <th rowspan="2">Negatives</th>
   </tr>
   <tr>
-
-    <td>b. Blood Smears Plasmodium Malaria</td>
-
-    <td>b. Blood Smears Plasmodium Malaria</td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
+    <th>&lt;5yrs</th>
+    <th>5yrs+</th>
+    <th>total</th>
   </tr>
-  <tr>
-
-    <td>c. Blood Smears Plasmodium Vivax</td>
-
-    <td>c. Blood Smears Plasmodium Vivax</td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-  </tr>
-  <tr>
-
-    <td>d. Smears plasmodium knowlesi</td>
-
-    <td>d. Smears plasmodium knowlesi</td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-  </tr>
-  <tr>
-
-    <td>2. Rapid Diagnostic Tests for Malaria/ Test rapide du paludisme</td>
-
-    <td>2. Rapid Diagnostic Tests for Malaria/ Test rapide du paludisme</td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-  </tr>
-  <tr>
-
-    <td>3. Stools Samples TOTAL/. Examens de selles (nombre d’échantillons analysés)</td>
-
-    <td>3. Stools Samples TOTAL/. Examens de selles (nombre d’échantillons analysés)</td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td></td>
-  </tr>
-
-
-  <table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse; width:100%; text-align:left;">
-    <tr>
-      <td style="width:90px;text-align:left;" rowspan="14"><strong>Of which</strong></td>
-      <td><strong></strong></td>
-      <td colspan="3"><strong>Positif / Age group</strong></td>
-      <td ></td>
-      <td ></td>
-    </tr>
-    <tr>
-      <td><strong></strong></td>
-      <td>0–4 Yrs</td>
-      <td>5–15 Yrs</td>
-      <td>16+ Yrs</td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>3.1 Ascaris</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>3.2 Trichuris (Tricocephale)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>3.3 Ankylostoma (hookworms)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>3.4 Schistosoma in stool</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td style="background-color:#090909FF;font-size: 16px;"></td>
-      <td colspan="3"> <center>Positive</center></td>
-      <td style="background-color:#E5E5E5FF;font-size: 16px;"></td>
-      <td style="background-color:#E4E7E7FF;font-size: 16px;"></td>
-     
-    </tr>
-    <tr>
-      <td>3.5 Taenia (solium and saginata)</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.6 Entamoeba histolytica</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.7 Giardia lamblia or intestinalis</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.8 Enterobius vermicularis (Oxyure)</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.9 Strongyloides stercolaris (Angillule)</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.10 Trichomonas intestinalis</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.11 Other parasites in stools/ Autres parasites intestinaux</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="7"><strong>4. urine</strong></td>
-    </tr>
-    <tr>
-      <td rowspan="3">Of which</td>
-      <td>4.1. Sugar/ Sucre</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>4.2. Albumin/ Albumine</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>4.3. Pregnancy test/ Test de grossesse</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="7"><strong>5. Bacteriology/ Bactériologie</strong></td>
-    </tr>
-    <tr>
-      <td rowspan="4">5.1.Vaginal swab/ Ecouvillon vaginal</td>
-      <td>5.1.a Fresh/ Frais</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.1.b Gram/ Gram</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.1.c Of which diplococcus gram (-)/don’t diplococcus gram (-)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="7">5.2.Urethral swab/ Ecouvillon urétral
-      </td>
-    </tr>
-    <tr>
-      <td rowspan="3">5.2.
-        Urethral swab/ Ecouvillon urétral
-      </td>
-      <td>5.2.a Fresh/ Frais</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.2.b Gram/ Gram</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.2.c Of which diplococcus gram (-)/don’t diplococcus gram (-)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td rowspan="3">5.3 Urine</td>
-      <td>5.3.a Fresh/ Frais</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.3.b Gram/ Gram</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.3.c Of which diplococcus gram (-)/don’t diplococcus gram (-)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="7"><strong>6. Blood/ Sang</strong></td>
-    </tr>
-    <tr>
-      <td rowspan="9"></td>
-      <td>6.1. RPR</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.2. HIV final result/ HIV résultat final</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.3. ESR/VS</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-     </tr>
-      <tr>
-      <td>6.4. Full Blood Count (FBC/NFS)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.5. ALAT(GPT)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.6. Creatinine</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-      </tr>
-    <tr>
-      <td>6.7. Blood glucose</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.8. Amylase</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.9. CD4</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-      </tr>
-      <tr>
-      <td></td>
-      <td>6.10. Pregnancy test/ Test de grossesse</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>6.11. CRAG (Serum Cryptococcal Antigen)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>6.12. HBV (Hepatitis B Virus)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>6.13. HCV (Hepatitis C Virus)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="2">7. Cerebro Spinal fluid / Liquide cérebro spinale</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="2">8. Other Lab tests/ Autres tests de laboratoires</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="2">9. Total Test Conducted in Laboratory</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="2" style="color:#E93706FF;">10.Total Test Conducted in laboratory specific to an outbreak</td>
-      <td></td>
-      <td></td>
-      <td colspan="3" style="background-color:#060606FF;font-size: 16px;"></td>
-    </tr>
-  </table>
-
-
-  <table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse; width:100%; text-align:left;">
-    <tr>
-      <td style="width:90px;text-align:left;" rowspan="14"><strong>Of which</strong></td>
-      <td><strong></strong></td>
-      <td colspan="3"><strong>Positif / Age group</strong></td>
-      <td ></td>
-      <td ></td>
-    </tr>
-    <tr>
-      <td><strong></strong></td>
-      <td>0–4 Yrs</td>
-      <td>5–15 Yrs</td>
-      <td>16+ Yrs</td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>3.1 Ascaris</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>3.2 Trichuris (Tricocephale)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>3.3 Ankylostoma (hookworms)</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>3.4 Schistosoma in stool</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td style="background-color:#090909FF;font-size: 16px;"></td>
-      <td colspan="3"> <center>Positive</center></td>
-      <td style="background-color:#E5E5E5FF;font-size: 16px;"></td>
-      <td style="background-color:#E4E7E7FF;font-size: 16px;"></td>
-     
-    </tr>
-    <tr>
-      <td>3.5 Taenia (solium and saginata)</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.6 Entamoeba histolytica</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.7 Giardia lamblia or intestinalis</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.8 Enterobius vermicularis (Oxyure)</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.9 Strongyloides stercolaris (Angillule)</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.10 Trichomonas intestinalis</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>3.11 Other parasites in stools/ Autres parasites intestinaux</td>
-      <td colspan="2"></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="7"><strong>4. urine</strong></td>
-    </tr>
-    <tr>
-      <td rowspan="3">Of which</td>
-      <td>4.1. Sugar/ Sucre</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>4.2. Albumin/ Albumine</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>4.3. Pregnancy test/ Test de grossesse</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="7"><strong>5. Bacteriology/ Bactériologie</strong></td>
-    </tr>
-    <tr>
-      <td rowspan="4">5.1.Vaginal swab/ Ecouvillon vaginal</td>
-      <td>5.1.a Fresh/ Frais</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.1.b Gram/ Gram</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.1.c Of which diplococcus gram (-)/don’t diplococcus gram (-)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="7">5.2.Urethral swab/ Ecouvillon urétral
-      </td>
-    </tr>
-    <tr>
-      <td rowspan="3">5.2.
-        Urethral swab/ Ecouvillon urétral
-      </td>
-      <td>5.2.a Fresh/ Frais</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.2.b Gram/ Gram</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.2.c Of which diplococcus gram (-)/don’t diplococcus gram (-)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td rowspan="3">5.3 Urine</td>
-      <td>5.3.a Fresh/ Frais</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.3.b Gram/ Gram</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>5.3.c Of which diplococcus gram (-)/don’t diplococcus gram (-)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="7"><strong>6. Blood/ Sang</strong></td>
-    </tr>
-    <tr>
-      <td rowspan="9"></td>
-      <td>6.1. RPR</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.2. HIV final result/ HIV résultat final</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.3. ESR/VS</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-     </tr>
-      <tr>
-      <td>6.4. Full Blood Count (FBC/NFS)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.5. ALAT(GPT)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.6. Creatinine</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-      </tr>
-    <tr>
-      <td>6.7. Blood glucose</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.8. Amylase</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td>6.9. CD4</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-      </tr>
-      <tr>
-      <td></td>
-      <td>6.10. Pregnancy test/ Test de grossesse</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>6.11. CRAG (Serum Cryptococcal Antigen)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>6.12. HBV (Hepatitis B Virus)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td></td>
-      <td>6.13. HCV (Hepatitis C Virus)</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="2">7. Cerebro Spinal fluid / Liquide cérebro spinale</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="2">8. Other Lab tests/ Autres tests de laboratoires</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="2">9. Total Test Conducted in Laboratory</td>
-      <td></td>
-      <td></td>
-      <td colspan="3"></td>
-    </tr>
-    <tr>
-      <td colspan="2" style="color:#E93706FF;">10.Total Test Conducted in laboratory specific to an outbreak</td>
-      <td></td>
-      <td></td>
-      <td colspan="3" style="background-color:#060606FF;font-size: 16px;"></td>
-    </tr>
-  </table>
+  <?= $labHead('4. urine') ?>
+  <?= $labRow('4.1. Sugar/ Sucre', 'urine_sug') ?>
+  <?= $labRow('4.2. Albumin/ Albumine', 'urine_alb') ?>
+  <?= $labRow('4.3. Pregnancy test/ Test de grossesse', 'urine_preg') ?>
+  <?= $labHead('5. Bacteriology/ Bactériologie') ?>
+  <?= $labHead('5.1.Vaginal swab/ Ecouvillon vaginal') ?>
+  <?= $labRow('5.1.a Fresh/ Frais', 'swab_fresh_vag') ?>
+  <?= $labRow('5.1.b Gram/ Gram', 'swab_gram_vag') ?>
+  <?= $labRow('5.1.c Of which diplococcus gram (-)/don’t diplococcus gram (-)', 'diplo_vag', true) ?>
+  <?= $labHead('5.2. Urethral swab/ Ecouvillon urétral') ?>
+  <?= $labRow('5.2.a Fresh/ Frais', 'swab_fresh_ureth') ?>
+  <?= $labRow('5.2.b Gram/ Gram', 'swab_gram_ureth') ?>
+  <?= $labRow('5.2.c Of which diplococcus gram (-)/don’t diplococcus gram (-)', 'diplo_ureth', true) ?>
+  <?= $labHead('5.3 Urine') ?>
+  <?= $labRow('5.3.a Fresh/ Frais', 'urine_fresh') ?>
+  <?= $labRow('5.3.b Gram/ Gram', 'urine_gram') ?>
+  <?= $labRow('5.3.c Of which diplococcus gram (-)/don’t diplococcus gram (-)', 'diplo_urine', true) ?>
+  <?= $labHead('6. Blood/ Sang') ?>
+  <?= $labRow('6.1. RPR', 'rpr') ?>
+  <?= $labRow('6.2. HIV final result/ HIV résultat final', 'hiv') ?>
+  <?= $labRow('6.3. ESR/VS', 'esr') ?>
+  <?= $labRow('6.4. Full Blood Count (FBC/NFS)', 'fbc') ?>
+  <?= $labRow('6.5. ALAT(GPT)', 'alat') ?>
+  <?= $labRow('6.6. Creatinine', 'creat') ?>
+  <?= $labRow('6.7. Blood glucose', 'glucose') ?>
+  <?= $labRow('6.8. Amylase', 'amylase') ?>
+  <?= $labRow('6.9. CD4', 'cd4') ?>
+  <?= $labRow('6.10. Pregnancy test/ Test de grossesse', 'blood_preg') ?>
+  <?= $labRow('6.11. CRAG (Serum Cryptococcal Antigen)', 'crag') ?>
+  <?= $labRow('6.12. HBV (Hepatitis B Virus)', 'hbv') ?>
+  <?= $labRow('6.13. HCV (Hepatitis C Virus)', 'hcv') ?>
+  <?= $labRow('7. Cerebro Spinal fluid / Liquide cérebro spinale', 'csf') ?>
+  <?= $labRow('8. Other Lab tests/ Autres tests de laboratoires', 'other') ?>
+  <?= $labRow('<b>9. Total Test Conducted in Laboratory</b>', '_total') ?>
+  <?= $labRow('10.Total Test Conducted in laboratory specific to an outbreak', 'outbreak') ?>
+</table>

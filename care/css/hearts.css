@@ -61,12 +61,12 @@ html, body.hz-body {
 }
 .hz-sidebar .hz-brand {
   height: var(--hz-topbar-h);
-  display: flex; align-items: center; gap: 10px;
-  padding: 0 16px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 12px;
   background: var(--hz-navy-dark);
 }
 .hz-sidebar .hz-brand img { height: 36px; width: auto; background: #fff; border-radius: 6px; padding: 2px 6px; }
-.hz-sidebar .hz-brand span { font-weight: 700; letter-spacing: .3px; font-size: 15px; }
+.hz-sidebar .hz-brand span { font-weight: 700; text-transform: uppercase; color: #FFC857; letter-spacing: .2px; font-size: 12px; line-height: 1.15; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; }
 .hz-sidebar .hz-menu-label {
   font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase;
   color: rgba(255,255,255,.55); padding: 18px 20px 6px;
@@ -139,6 +139,9 @@ html, body.hz-body {
 .hz-btn-danger { background: var(--hz-danger-bg); border-color: #f5b5bb; color: var(--hz-danger); }
 .hz-btn-ghost { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); color: #fff; }
 .hz-btn-ghost:hover { background: rgba(255,255,255,.22); color: #fff; }
+/* Internal transfer button in the care header (moved out of the stepper, 7 Nov 2026) */
+.hz-patient-side .hz-xfer-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+.hz-patient-side .hz-xfer-btn .hz-ico { width: 15px; height: 15px; flex: none; }
 .hz-btn-sm { padding: 5px 9px; font-size: 12px; }
 
 .hz-app .hz-actions .btn-warning { background: var(--hz-accent) !important; border-color: var(--hz-accent) !important; color: #fff !important; }
@@ -2200,3 +2203,14 @@ body.hz-acctmodal-open { overflow: hidden; }
   .hz-acctmodal { padding: 10px; }
   .hz-acctmodal-box { height: min(92vh, 100%); }
 }
+
+/* 9 Nov 2026: patient name = link to the editable profile (overlay with an iframe) */
+.hz-patient-name .hz-name-link { color: inherit; text-decoration: none; border-bottom: 1px dashed rgba(255,255,255,.55); cursor: pointer; }
+.hz-patient-name .hz-name-link:hover { border-bottom-style: solid; text-decoration: none; color: #fff; }
+.hz-profile-ov { position: fixed; inset: 0; z-index: 2000; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.hz-profile-box { width: min(1020px, 100%); height: min(780px, 100%); background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.hz-profile-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* 11 Nov 2026: patient ID on the same line as the name (worklist rows) */
+.hz-wl-p .hz-wl-nm { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.hz-wl-p .hz-wl-id { display: inline-block; padding: 0 7px; border-radius: 999px; background: #E4EAF4; color: #1B3B6F; font-size: 10.5px; font-weight: 700; line-height: 17px; white-space: nowrap; }

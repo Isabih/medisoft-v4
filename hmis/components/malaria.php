@@ -2,39 +2,21 @@
 
 /**
  * Section III: Malaria
- * Uses /app/api/hmis/malaria.php to populate Under 5 yrs and >=5 yrs columns.
+ * Under 5 yrs / >= 5 yrs from the HMIS indicator mapping (see _hmis_counts.php).
  */
 
-// Get selected month from POST (form) or GET (direct URL)
-$selectedMonth = $_POST['period'] ?? $_GET['month'] ?? null;
-$selectedMonth = trim($selectedMonth, "\"' ");
-
-// Build API URL
-$apiUrl = BASE_URL . "app/api/hmis/malaria.php";
-if ($selectedMonth) {
-    $apiUrl .= "?month=" . urlencode($selectedMonth);
-}
-
-// Fetch API
-$apiResponse = @file_get_contents($apiUrl);
-$malariaData = [];
-
-if ($apiResponse !== false) {
-    $json = json_decode($apiResponse, true);
-    if (
-        is_array($json)
-        && isset($json['status']) && $json['status'] === 'success'
-        && isset($json['malaria']) && is_array($json['malaria'])
-    ) {
-        $malariaData = $json['malaria'];
-    }
-}
-
-// Helper to get a specific field for a given ID
-function malaria_val(array $data, string $id, string $field): int
-{
-    return isset($data[$id][$field]) ? (int)$data[$id][$field] : 0;
-}
+// 25 Nov 2026: counted like "HMIS indicators by diagnosis" - each row = the diagnoses mapped to its
+// indicator in app/models/hmis/HmisIndicatorModel.php (see _hmis_counts.php). Rows 6 and 7 used to show
+// each other's diagnosis (pregnancy / post-partum crossed); severe malaria and the summary were blank.
+require_once __DIR__ . '/_hmis_counts.php';
+$hmisSevere = 'Severe Malaria Referred to Hospital/ Paludisme severe référés à l’hopital';
+$hmisMalariaAll = [
+    'Simple Malaria not in Pregnancy (exclude post-partum)', 'Simple Malaria in Pregnancy',
+    'Simple Malaria in post-partum (42 days after delivery)', 'Simple Malaria with Minor Digestive Symptoms (not in Pregnancy)',
+    'Simple Malaria with Minor Digestive Symptoms in Pregnancy',
+    'Simple Malaria with Minor Digestive Symptoms in post-partum (within 42 days after delivery)',
+    'Simple malaria', $hmisSevere,
+];
 ?>
 
 <!-- Section III: Malaria -->
@@ -61,8 +43,8 @@ function malaria_val(array $data, string $id, string $field): int
     <tr>
         <td>1</td>
         <td>All fever cases received / Tous les cas de fièvre reçus</td>
-        <td><?php echo malaria_val($malariaData, '16', 'u5'); ?></td>
-        <td><?php echo malaria_val($malariaData, '16', 'o5'); ?></td>
+        <td><?php echo hmis_n('All fever cases received/ tous les cas de fièvre reçus', 'u5'); ?></td>
+        <td><?php echo hmis_n('All fever cases received/ tous les cas de fièvre reçus', 'o5'); ?></td>
     </tr>
 
     <!-- 2. Simple Malaria not in Pregnancy (ID: 343) -->
@@ -72,16 +54,16 @@ function malaria_val(array $data, string $id, string $field): int
             Simple Malaria not in Pregnancy (exclude post-partum) /
             Paludisme simple hormis les femmes enceintes et après l'accouchement
         </td>
-        <td><?php echo malaria_val($malariaData, '343', 'u5'); ?></td>
-        <td><?php echo malaria_val($malariaData, '343', 'o5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria not in Pregnancy (exclude post-partum)', 'u5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria not in Pregnancy (exclude post-partum)', 'o5'); ?></td>
     </tr>
 
     <!-- 3. Simple Malaria in Pregnancy (ID: 342) -->
     <tr>
         <td>3</td>
         <td>Simple Malaria in Pregnancy / Paludisme simple sur la grossesse</td>
-        <td><?php echo malaria_val($malariaData, '342', 'u5'); ?></td>
-        <td><?php echo malaria_val($malariaData, '342', 'o5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria in Pregnancy', 'u5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria in Pregnancy', 'o5'); ?></td>
     </tr>
 
     <!-- 4. Simple Malaria in post-partum (ID: 341) -->
@@ -91,8 +73,8 @@ function malaria_val(array $data, string $id, string $field): int
             Simple Malaria in post-partum (within 42 days after delivery) /
             Paludisme simple durant la période du postpartum dans les 42 jours après accouchement
         </td>
-        <td><?php echo malaria_val($malariaData, '341', 'u5'); ?></td>
-        <td><?php echo malaria_val($malariaData, '341', 'o5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria in post-partum (42 days after delivery)', 'u5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria in post-partum (42 days after delivery)', 'o5'); ?></td>
     </tr>
 
     <!-- 5. Simple Malaria with Minor Digestive Symptoms, not in Pregnancy (ID: 344) -->
@@ -102,22 +84,22 @@ function malaria_val(array $data, string $id, string $field): int
             Simple Malaria with Minor Digestive Symptoms (not in Pregnancy) /
             Paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)
         </td>
-        <td><?php echo malaria_val($malariaData, '344', 'u5'); ?></td>
-        <td><?php echo malaria_val($malariaData, '344', 'o5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria with Minor Digestive Symptoms (not in Pregnancy)', 'u5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria with Minor Digestive Symptoms (not in Pregnancy)', 'o5'); ?></td>
     </tr>
 
-    <!-- 6. Simple Malaria with Minor Digestive Symptoms in Pregnancy (ID: 345) -->
+    <!-- 6. Simple Malaria with Minor Digestive Symptoms in Pregnancy (diag 346) -->
     <tr>
         <td>6</td>
         <td>
             Simple Malaria with Minor Digestive Symptoms in Pregnancy /
             Paludisme simple avec troubles digestifs mineurs sur la grossesse
         </td>
-        <td><?php echo malaria_val($malariaData, '345', 'u5'); ?></td>
-        <td><?php echo malaria_val($malariaData, '345', 'o5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria with Minor Digestive Symptoms in Pregnancy', 'u5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria with Minor Digestive Symptoms in Pregnancy', 'o5'); ?></td>
     </tr>
 
-    <!-- 7. Simple Malaria with Minor Digestive Symptoms in post-partum (ID: 346) -->
+    <!-- 7. Simple Malaria with Minor Digestive Symptoms in post-partum (diag 345) -->
     <tr>
         <td>7</td>
         <td>
@@ -126,8 +108,8 @@ function malaria_val(array $data, string $id, string $field): int
             Paludisme simple avec troubles digestifs mineurs en postpartum
             (dans les 42 jours après accouchement)
         </td>
-        <td><?php echo malaria_val($malariaData, '346', 'u5'); ?></td>
-        <td><?php echo malaria_val($malariaData, '346', 'o5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria with Minor Digestive Symptoms in post-partum (within 42 days after delivery)', 'u5'); ?></td>
+        <td><?php echo hmis_n('Simple Malaria with Minor Digestive Symptoms in post-partum (within 42 days after delivery)', 'o5'); ?></td>
     </tr>
 
     <!-- b) Severe Malaria (header – left for later mapping) -->
@@ -138,12 +120,12 @@ function malaria_val(array $data, string $id, string $field): int
         <td></td>
     </tr>
 
-    <!-- 8. Severe Malaria Referred to upper level (no ID mapped yet) -->
+    <!-- 8. Severe Malaria Referred to upper level (severe malaria diagnoses) -->
     <tr>
         <td>8</td>
         <td>Severe Malaria Referred to upper level / Paludisme sévère référés au niveau supérieur</td>
-        <td></td>
-        <td></td>
+        <td><?= hmis_n($hmisSevere, 'u5') ?></td>
+        <td><?= hmis_n($hmisSevere, 'o5') ?></td>
     </tr>
 
     <!-- c) Treatment (headers – to be mapped to treatment indicators later if needed) -->
@@ -173,7 +155,7 @@ function malaria_val(array $data, string $id, string $field): int
     </tr>
 </table>
 
-<!-- Malaria Cases Summary (still placeholder – to be wired to a dedicated endpoint later) -->
+<!-- Malaria Cases Summary: all simple + severe malaria diagnoses of the month, by age and sex -->
 <table>
     <tr>
         <th rowspan="2">d</th>
@@ -190,9 +172,9 @@ function malaria_val(array $data, string $id, string $field): int
     <tr>
         <td rowspan="2">1</td>
         <td rowspan="2" align="left">Malaria cases received in OPD</td>
-        <td></td>
-        <td></td>
-        <td></td>
-        <td></td>
+        <td><?= hmis_sum($hmisMalariaAll, 'u5_m') ?></td>
+        <td><?= hmis_sum($hmisMalariaAll, 'u5_f') ?></td>
+        <td><?= hmis_sum($hmisMalariaAll, 'o5_m') ?></td>
+        <td><?= hmis_sum($hmisMalariaAll, 'o5_f') ?></td>
     </tr>
 </table>

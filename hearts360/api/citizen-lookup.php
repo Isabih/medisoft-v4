@@ -81,6 +81,11 @@ safe_endpoint(function (): void {
     // Bounded, so a slow registry cannot hang the registration screen.
     curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 8);
     curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+    // The HIE gateway presents a self-signed certificate this host cannot verify -
+    // same bypass the rest of Medisoft uses for internal HIE calls (fetch_citizen.php,
+    // generate_imported_upids.php, FhirApi.php …). Without it every lookup fails.
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
     if ($payload !== null) {
         curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
@@ -127,6 +132,7 @@ safe_endpoint(function (): void {
                 'post_names'      => $res['name'][0]['given'][0] ?? '',
                 'sex'             => $res['gender'] ?? '',
                 'date_of_birth'   => $res['birthDate'] ?? '',
+                'photo'           => (string) ($res['photo'][0]['data'] ?? ''),
                 'district'        => $res['address'][0]['city'] ?? '',
                 'sector'          => '',
                 'cell'            => '',
@@ -137,7 +143,28 @@ safe_endpoint(function (): void {
         }
     } elseif (($result['status'] ?? '') === 'ok' && !empty($result['data'])) {
         $c = $result['data'];
-        $dob = !empty($c['dateOfBirth']) ? date('Y-m-d', strtotime($c['dateOfBirth'])) : '';
+        // Explicit multi-format parse - strtotime() fails on DD/MM/YYYY and on
+        // failure date('Y-m-d', false) silently yields 1970-01-01. Never emit an
+        // epoch date: unparsable input passes through raw so callers can decide.
+        $dob = '';
+        $rawDob = trim((string) ($c['dateOfBirth'] ?? ''));
+        if ($rawDob !== '') {
+            $dob = null;
+            if (preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})/', $rawDob, $mm) && checkdate((int) $mm[2], (int) $mm[3], (int) $mm[1])) {
+                $dob = sprintf('%04d-%02d-%02d', $mm[1], $mm[2], $mm[3]);                       // YYYY-MM-DD (ISO / FHIR birthDate)
+            } elseif (preg_match('/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/', $rawDob, $mm)) {
+                // Rwanda uses day-first; try DD/MM/YYYY then MM/DD/YYYY
+                if (checkdate((int) $mm[2], (int) $mm[1], (int) $mm[3]))      $dob = sprintf('%04d-%02d-%02d', $mm[3], $mm[2], $mm[1]);
+                elseif (checkdate((int) $mm[1], (int) $mm[2], (int) $mm[3]))  $dob = sprintf('%04d-%02d-%02d', $mm[3], $mm[1], $mm[2]);
+            } elseif (preg_match('/^\d{10,13}$/', $rawDob)) {
+                $ts = (int) substr($rawDob, 0, 10);                                            // unix / ms timestamp
+                $dob = date('Y-m-d', $ts);
+            } else {
+                $ts = strtotime($rawDob);                                                      // last resort, only if valid
+                if ($ts !== false && $ts > 0) $dob = date('Y-m-d', $ts);
+            }
+            if ($dob === null) $dob = $rawDob;                                                 // unknown format: keep raw
+        }
         $out = [
             'upid'            => $c['upi'] ?? null,
             'surname'         => $c['surName'] ?? '',
@@ -148,6 +175,7 @@ safe_endpoint(function (): void {
             'sector'          => $c['domicileSector'] ?? '',
             'cell'            => $c['domicileCell'] ?? '',
             'father_name'     => $c['fatherName'] ?? '',
+            'photo'           => is_string($c['photo'] ?? null) ? $c['photo'] : '',
             'document_type'   => $docType,
             'document_number' => $c['documentNumber'] ?? $docNum,
         ];

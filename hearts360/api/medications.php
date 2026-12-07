@@ -43,15 +43,7 @@ function rx_ensure_encounter(PDO $pdo, int $patientId, $given): int
         $ok->execute(['id' => $given]);
         if ($ok->fetchColumn()) { return (int) $given; }
     }
-    $open = $pdo->prepare("SELECT id FROM ncd_encounters WHERE patient_id = :p AND voided_at IS NULL ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1");
-    $open->execute(['p' => $patientId]);
-    $eid = $open->fetchColumn();
-    if ($eid) { return (int) $eid; }
-    // encounter_date follows the visit date the user is working on.
-    $pdo->prepare("INSERT INTO ncd_encounters (patient_id, facility_id, clinician_id, encounter_type, status, encounter_date, created_at, updated_at)
-        VALUES (:p, :f, :c, 'ncd_followup', 'open', COALESCE(:vd,NOW()), NOW(), NOW())")
-        ->execute(['p' => $patientId, 'f' => current_facility_id(), 'c' => current_user_id(), 'vd' => visit_now()]);
-    return (int) $pdo->lastInsertId();
+        return visit_encounter_ensure($pdo, $patientId);   // the encounter of the selected visit date
 }
 
 /** v2: prescriptions + medication_catalog. Response shapes preserved/extended with readable names. */
@@ -91,8 +83,7 @@ safe_endpoint(function (): void {
             if ($given && is_numeric($given)) {
                 $eid = (int) $given;
             } elseif ($pid) {
-                $row = run_select("SELECT id FROM ncd_encounters WHERE patient_id = :p AND voided_at IS NULL ORDER BY (status IN ('draft','open')) DESC, encounter_date DESC, id DESC LIMIT 1", ['p' => $pid]);
-                $eid = isset($row[0]['id']) ? (int) $row[0]['id'] : null;
+                $eid = visit_encounter_id(db(), (int) $pid);   // selected visit date
             }
             if ($eid) {
                 $r = run_select('SELECT counselling_note FROM ncd_encounters WHERE id = :e LIMIT 1', ['e' => $eid]);
@@ -142,6 +133,13 @@ safe_endpoint(function (): void {
                 if (column_exists('users', $roleCol)) { $roleCols[] = 'mu.' . $roleCol; }
             }
             $nurseOnly = $nurseOnly && $roleCols;   // unenforceable -> do not filter
+            /* 24 Nov 2026: never filter. ncd_prescriptions only holds prescriptions made in THIS module (other
+               departments' medicines live in Medisoft orders, not here), so the role test could only hide the module's
+               own work: anything prescribed by a user whose post is not "nurse" (an admin, a titulaire, a doctor
+               covering the NCD clinic) vanished from the Medication tab on reload - although it was saved and sent to
+               the pharmacy - and could then be prescribed and sent a second time. nurse_only is still accepted from
+               the client and simply has no effect. */
+            $nurseOnly = false;
             $roleExpr = $roleCols ? 'LOWER(COALESCE(' . implode(', ', $roleCols) . ', ""))' : '""';
             $nurseJoin = $nurseOnly ? ' LEFT JOIN users mu ON mu.id = p.prescriber_id ' : '';
             $nurseWhere = $nurseOnly ? ' AND (p.prescriber_id IS NULL OR ' . $roleExpr . ' = "nurse") ' : '';

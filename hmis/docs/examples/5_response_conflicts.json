@@ -1,0 +1,31 @@
+{
+  "$comment": "Trimmed from real dry-run responses (25 Nov 2026). HTTP 409 = some values rejected; the rest of the payload is still processed. 'indexes' point into the dataValues array you sent.",
+  "httpStatus": "Conflict",
+  "httpStatusCode": 409,
+  "status": "WARNING",
+  "message": "One more conflicts encountered, please check import summary.",
+  "response": {
+    "responseType": "ImportSummary",
+    "status": "WARNING",
+    "importOptions": { "dryRun": true },
+    "importCount": { "imported": 0, "updated": 12, "ignored": 6, "deleted": 0 },
+    "conflicts": [
+      {
+        "errorCode": "E7641",
+        "indexes": [0, 1, 2, 3],
+        "value": "Period: `null` is after latest open future period: `202610` for data element: `T6H8cO1Tr5t` and data set: `Qx2g5JtPbJP`"
+      },
+      {
+        "errorCode": "E7640",
+        "indexes": [8, 9, 10],
+        "value": "Current date is past expiry days for period: `null`  and data set: `IjOSsTCZA7y`"
+      },
+      {
+        "object": "T6H8cO1Tr5t",
+        "errorCode": "E7619",
+        "indexes": [17],
+        "value": "Value must match value type of data element `T6H8cO1Tr5t`: `value_not_zero_or_positive_integer`"
+      }
+    ]
+  }
+}

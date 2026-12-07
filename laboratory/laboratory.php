@@ -107,10 +107,37 @@ lab_shell_head([
 	'queueCount' => $queueTotal,
 	'actions'    => '<button class="btn" type="button" data-open="#findModal"><span class="h-icon" data-icon="search"></span> Find patient</button>'
 	              . '<a class="btn" href="reporting/dashboard.php"><span class="h-icon" data-icon="chart"></span> Reports</a>',
-	'head'       => '<script>const base_url = "' . BASE_URL . '"; window.LABORATORY_ANSWERS_LOCKED = ' . ($laboratoryLocked ? 'true' : 'false') . ';'
+	'head'       => '<link rel="stylesheet" href="assets/css/lab-results.css?v=20261201b">'   // 1 Dec 2026: page layout
+	              . '<script>const base_url = "' . BASE_URL . '"; window.LABORATORY_ANSWERS_LOCKED = ' . ($laboratoryLocked ? 'true' : 'false') . ';'
 	              . ' window.LAB_PANELS = ' . json_encode(require __DIR__ . '/php/lab_panels.php', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ';</script>',
 ]);
 ?>
+      <?php
+      /* 1 Dec 2026: status counters for the listed day (same numbers as the queue tabs; a click opens that tab) */
+      $kpiCounts = isset($counts) && is_array($counts) ? $counts : ['pending' => 0, 'progress' => 0, 'completed' => 0, 'rejected' => 0];
+      $kpiAll = isset($queueAll) ? (int) $queueAll : array_sum($kpiCounts);
+      $kpiDay = $queueDay === date('Y-m-d') ? 'today' : date('j M Y', strtotime($queueDay));
+      $kpis = [
+        'pending'   => ['Pending', 'Ordered, not yet received', 'clock'],
+        'progress'  => ['In progress', 'Samples taken / results being entered', 'flask'],
+        'completed' => ['Completed', 'Visit completed', 'check'],
+        'rejected'  => ['Rejected', 'Rejected by the lab', 'alert'],
+        'all'       => ['All patients', 'With a lab order ' . ($kpiDay === 'today' ? 'today' : 'on ' . $kpiDay), 'users'],
+      ];
+      ?>
+      <div class="lab-kpis no-print" id="labKpis">
+        <?php foreach ($kpis as $k => [$lbl, $sub, $ic]): ?>
+        <button type="button" class="lab-kpi" data-tab="<?= $k ?>">
+          <span class="lab-kpi-ic"><span class="h-icon" data-icon="<?= $ic ?>"></span></span>
+          <span class="lab-kpi-body">
+            <span class="lab-kpi-lbl"><?= lab_h($lbl) ?></span>
+            <b class="lab-kpi-val tnum" data-count="<?= $k ?>"><?= $k === 'all' ? $kpiAll : (int) ($kpiCounts[$k] ?? 0) ?></b>
+            <span class="lab-kpi-sub"><?= lab_h($sub) ?></span>
+          </span>
+        </button>
+        <?php endforeach; ?>
+      </div>
+
       <div class="lab-grid">
         <!-- Queue -->
         <div class="panel lab-queue">
@@ -124,6 +151,12 @@ lab_shell_head([
               <span class="h-icon" data-icon="flask"></span>
               <h4>No patient selected</h4>
               <p>Open a patient from the queue to see the examinations requested and enter their results.</p>
+              <ol class="lab-steps">
+                <li><b>1</b><span>Open a patient from the queue</span></li>
+                <li><b>2</b><span>Receive the patient and collect the samples</span></li>
+                <li><b>3</b><span>Enter the result of each examination</span></li>
+                <li><b>4</b><span>Complete the visit</span></li>
+              </ol>
             </div>
           <?php else: ?>
             <?php require_once __DIR__ . '/sections/patient.php'; ?>
@@ -187,4 +220,28 @@ lab_shell_head([
           </div>
         </div>
       </div>
+      <script>
+      /* 1 Dec 2026: the counters follow the queue tabs (numbers and the active one); a click opens that tab */
+      (function () {
+        var kpis = document.getElementById('labKpis'), tabs = document.getElementById('queueTabs');
+        if (!kpis || !tabs) return;
+        function sync() {
+          tabs.querySelectorAll('.status-tab').forEach(function (t) {
+            var v = t.getAttribute('data-value'), n = t.querySelector('.pill-count');
+            var b = kpis.querySelector('.lab-kpi[data-tab="' + v + '"]');
+            if (!b) return;
+            if (n) b.querySelector('.lab-kpi-val').textContent = n.textContent.trim();
+            b.classList.toggle('active', t.classList.contains('active'));
+            b.classList.toggle('is-zero', n && n.textContent.trim() === '0');
+          });
+        }
+        kpis.addEventListener('click', function (e) {
+          var b = e.target.closest('.lab-kpi'); if (!b) return;
+          var t = tabs.querySelector('.status-tab[data-value="' + b.getAttribute('data-tab') + '"]');
+          if (t) t.click();
+        });
+        new MutationObserver(sync).observe(tabs, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+        sync();
+      })();
+      </script>
 <?php lab_shell_foot(['base' => '']); ?>

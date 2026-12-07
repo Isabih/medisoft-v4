@@ -84,5 +84,5 @@
 
 		const base_url = "<?= BASE_URL ?>";
 	</script>
-	<?php require_once __DIR__ . '/../../../lang/i18n_tag.php'; ?>
+        <?php require_once __DIR__ . '/../../../lang/i18n_tag.php'; ?>
 </head>

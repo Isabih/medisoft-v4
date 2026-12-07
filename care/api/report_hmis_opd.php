@@ -38,6 +38,11 @@ if (!preg_match('/^\d{4}-\d{2}$/', $month)) hz_fail('Month must be YYYY-MM');
 if ($service < 1) hz_fail('Unknown service');
 $from = $month . '-01';
 $to   = date('Y-m-t', strtotime($from));
+/* 28 Nov 2026: optional date range (care/hmis-form.php From / To) instead of the whole month */
+$isDay = fn($d) => is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false;
+if ($isDay($_GET['from'] ?? null) && $isDay($_GET['to'] ?? null)) {
+    [$from, $to] = $_GET['from'] <= $_GET['to'] ? [$_GET['from'], $_GET['to']] : [$_GET['to'], $_GET['from']];
+}
 
 /* Section E rows, in the order and wording of the form. ids are diags.id.
    They follow the host's HmisIndicatorModel mapping (the by-diagnosis tab
@@ -47,29 +52,32 @@ $to   = date('Y-m-t', strtotime($from));
    mapping lacks. Row 23 has no Medisoft diagnosis: the host maps Filariasis,
    Edema and Other skin diseases to it, which is not podoconiasis, so it is
    left uncounted rather than guessed. */
+/* 28 Nov 2026 audit: rows widened with the Medisoft diagnoses of the same ICD group that clinicians actually
+   record (e.g. arthritis / low back pain -> 17, vaginal discharge / vaginitis -> 22, eye problems -> eye other,
+   gingivitis / periodontitis -> periodontal), so the form counts the real cases and not one code per row. */
 $E_ROWS = [
-    [1,  'Diarrhea diseases', 'Maladies diarrhéiques', [101, 416, 506]],
+    [1,  'Diarrhea diseases', 'Maladies diarrhéiques', [101, 416, 506, 580, 21, 183]],
     [2,  'Intestinal parasites', 'Parasitose intestinale', [218]],
     [3,  'Snake bite', 'Morsure de serpent', [348]],
     [4,  'Pneumonia', 'Pneumonie', [394]],
     [5,  'Bronchitis', null, [54]],
-    [6,  'Acute respiratory diseases, other', 'Maladies aiguës des voies respiratoires autres', [12]],
-    [7,  'Acute malnutrition', 'Malnutrition aiguë', [10]],
+    [6,  'Acute respiratory diseases, other', 'Maladies aiguës des voies respiratoires autres', [12, 381, 226]],
+    [7,  'Acute malnutrition', 'Malnutrition aiguë', [10, 220, 232]],
     [8,  'HIV/AIDS related opportunistic infection', 'Infection opportuniste du VIH', [202]],
     [9,  'Gastritis and duodenitis', 'Gastrite et duodénite', [178]],
     [10, 'Scabies (crusted or classic)', null, [332]],
     [11, 'Tungiasis / jigger disease (amavunja)', null, [374]],
-    [12, 'Skin diseases', 'Maladies de la peau', [83, 154, 162, 275, 347, 380, 555, 556, 575, 577]],
-    [13, 'Abscesses', 'Abcès', [6]],
+    [12, 'Skin diseases', 'Maladies de la peau', [83, 154, 162, 275, 347, 380, 555, 556, 575, 577, 94, 579, 245]],
+    [13, 'Abscesses', 'Abcès', [6, 4, 24]],
     [14, 'Anemia (confirmed)', 'Anémie (confirmée)', [30, 336]],
-    [15, 'Viral hepatitis B, C chronic', 'Hépatite B, C chronique', [391, 452]],
-    [16, 'Diseases of urinary tract system', 'Maladies du système urinaire', [103, 384, 551]],
-    [17, 'Bone and joint diseases, other than fractures', 'Maladies des os et des articulations, autres que les traumatismes', [48, 401]],
-    [18, 'Bone and joint fractures', 'Fracture osseuse et articulaire', [49]],
-    [19, 'Physical traumas, other than fractures', 'Traumatismes physiques, autres que les fractures', [293, 429]],
+    [15, 'Viral hepatitis B, C chronic', 'Hépatite B, C chronique', [391, 452, 198, 199]],
+    [16, 'Diseases of urinary tract system', 'Maladies du système urinaire', [103, 384, 551, 85, 383, 266]],
+    [17, 'Bone and joint diseases, other than fractures', 'Maladies des os et des articulations, autres que les traumatismes', [48, 401, 36, 261, 225, 227, 243, 473]],
+    [18, 'Bone and joint fractures', 'Fracture osseuse et articulaire', [49, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 612]],
+    [19, 'Physical traumas, other than fractures', 'Traumatismes physiques, autres que les fractures', [293, 429, 258, 111, 114, 492]],
     [20, 'Sepsis', 'Septicémie', [335, 607]],
     [21, 'Goitre', null, [186]],
-    [22, 'Gynecological problems', 'Problèmes gynécologiques', [189]],
+    [22, 'Gynecological problems', 'Problèmes gynécologiques', [189, 388, 554, 553, 2, 397, 239, 237, 127, 20, 223, 513, 428]],
     [23, 'Podoconiasis (Imidido)', null, []],
 ];
 /* Section F: new cases by 0-19 / 20-39 / 40+ and sex. Same source of ids. */
@@ -77,24 +85,27 @@ $F_ROWS = [
     ['a', 1, 'Refractive errors', 'Erreurs de réfraction', [324]],
     ['a', 2, 'Allergic conjunctivitis', 'Conjonctivite allergique', [17]],
     ['a', 3, 'Infectious conjunctivitis', 'Infection conjonctivale', [213]],
-    ['a', 4, 'Eye problem, other', 'Affection oculaire, autres', [142]],
+    ['a', 4, 'Eye problem, other', 'Affection oculaire, autres', [142, 143, 530, 144]],
     ['b', 1, 'Otitis externa, unspecified', 'Otite externe, non spécifiée', [278, 427]],
-    ['b', 2, 'Disorders of external ear, unspecified', 'Troubles de l\'oreille externe', [122, 412]],
+    ['b', 2, 'Disorders of external ear, unspecified', 'Troubles de l\'oreille externe', [122, 412, 157]],
     ['b', 3, 'Suppurative otitis media, unspecified', 'Otite moyenne suppurée', [64, 360, 447]],
     ['b', 4, 'Hearing impairment / deafness', 'Déficience auditive / surdité', [191]],
-    ['b', 5, 'Other ear diseases', 'Autres maladies de l\'oreille', [271]],
-    ['c', 1, 'Dental caries', 'Caries dentaires', [91]],
-    ['c', 2, 'Periodontal disease', 'Maladies périodontales', [290]],
-    ['c', 3, 'Other teeth and oro-buccal cavity diseases', 'Autres infections des dents et de la cavité buccale', [276]],
+    ['b', 5, 'Other ear diseases', 'Autres maladies de l\'oreille', [271, 263, 11]],
+    ['c', 1, 'Dental caries', 'Caries dentaires', [91, 570]],
+    ['c', 2, 'Periodontal disease', 'Maladies périodontales', [290, 9, 184, 637, 560, 561, 601, 270, 568]],
+    ['c', 3, 'Other teeth and oro-buccal cavity diseases', 'Autres infections des dents et de la cavité buccale', [276, 259, 326, 123, 133, 557, 565, 566, 567, 574, 603, 604, 636, 559, 562, 269, 642, 643, 176, 635, 531]],
 ];
 
 try {
     $dob = hz_dob_sql('p.age');
-    $svcSql = $scope === 'svc' ? 'AND c.service_id = :svc' : '';
+    /* whole facility = the consultation services: ANC (CPN), family planning, maternity and reception visits
+       are not outpatient consultations of section II (28 Nov 2026) */
+    $svcSql = $scope === 'svc' ? 'AND c.service_id = :svc'
+        : "AND c.service_id NOT IN (SELECT s.id FROM services s WHERE UPPER(s.service) REGEXP '^(CPN|ANC|PF|RECEPTION)\$|ANTENAT|FAMILY PLANNING|MATERN|LABORATOR|PHARMAC|VACCIN')";
 
     /* ---- every visit of the month, with age at the visit and sex ---------- */
     $vq = $dbh->prepare("
-        SELECT v.client_id, v.d, p.sex, p.insurance_id, p.disability,
+        SELECT v.client_id, v.d, p.sex, p.insurance_id, p.disability, p.department_aff,
                DATEDIFF(v.d, $dob) AS age_days
         FROM (
             SELECT DISTINCT c.client_id, DATE(c.`date`) AS d
@@ -113,7 +124,7 @@ try {
     while ($r = $vq->fetch(PDO::FETCH_ASSOC)) {
         $sex = ((int) $r['sex'] === 1) ? 'M' : (((int) $r['sex'] === 2) ? 'F' : null);
         $o5 = ($r['age_days'] === null || (int) $r['age_days'] < 0) ? null : ((int) $r['age_days'] >= 1826);
-        $visit[$r['client_id'] . '|' . $r['d']] = [$sex, $o5, (int) $r['insurance_id'], (int) $r['disability'] === 1, (int) $r['client_id'], $r['d']];
+        $visit[$r['client_id'] . '|' . $r['d']] = [$sex, $o5, (int) $r['insurance_id'], (int) $r['disability'] === 1, (int) $r['client_id'], $r['d'], strtoupper(trim((string) $r['department_aff']))];
     }
 
     $cell = function () { return ['u5_m' => 0, 'u5_f' => 0, 'o5_m' => 0, 'o5_f' => 0, 'unknown' => 0]; };
@@ -145,19 +156,73 @@ try {
             if ($i === 2 || $i === 3) $caseOf[$k] = $i;   // last click wins, as on the page
             else $outOf[$k] = $i;
         }
+        /* children: NC / AC ticked in the PCIME assessment (evaluations*, pcmid 2 / 214 = NC, 3 / 213 = AC) */
+        foreach (['evaluations', 'evaluations_yellow', 'evaluations_red'] as $pt) {
+            try {
+                $pq2 = $dbh->prepare("SELECT client_id, DATE(`date`) AS d, pcmid FROM `$pt`
+                                       WHERE `date` >= :f AND `date` < :n AND pcmid IN (2, 3, 213, 214)");
+                $pq2->execute([':f' => $from, ':n' => date('Y-m-d', strtotime($to . ' +1 day'))]);
+                while ($r = $pq2->fetch(PDO::FETCH_ASSOC)) {
+                    $k = $r['client_id'] . '|' . $r['d'];
+                    if (!isset($visit[$k]) || isset($caseOf[$k])) continue;
+                    $caseOf[$k] = in_array((int) $r['pcmid'], [2, 214], true) ? 2 : 3;
+                }
+            } catch (Throwable $e) { /* table not in this database */ }
+        }
+        /* a referral recorded in the transfer module (RHIE type 2 = Referral) on the visit day also counts as
+           referred to hospital; type 1 (normal transfer = sharing the record) does not */
+        $refDay = [];
+        try {
+            $rq = $dbh->prepare("SELECT client_id, DATE(referral_date) AS d FROM referral
+                                  WHERE deleted = 0 AND COALESCE(rhie_transfer_type, 2) = 2 AND referral_date >= :f AND referral_date < :n");
+            $rq->execute([':f' => $from, ':n' => date('Y-m-d', strtotime($to . ' +1 day'))]);
+            while ($r = $rq->fetch(PDO::FETCH_ASSOC)) $refDay[$r['client_id'] . '|' . $r['d']] = true;
+        } catch (Throwable $e) { /* no transfer module */ }
         foreach ($visit as $k => $v) {
             $c = $caseOf[$k] ?? 0;
             $put($cases[$c === 2 ? 'nc' : ($c === 3 ? 'ac' : 'unset')], $v);
             $o = $outOf[$k] ?? 0;
-            if ($o === 23) $referrals['referred']++;
+            if ($o === 23 || isset($refDay[$k])) $referrals['referred']++;
             elseif ($o === 24) $referrals['counter']++;
             elseif ($o === 0) $referrals['outcome_unset']++;
         }
     }
 
+    /* ---- the HMIS form's NC / AC (28 Nov 2026, care/hmis-form.php) --------
+       A visit with NC or AC ticked keeps it. A visit with neither (most of them) is classified with the
+       usual HMIS rule: old case if the patient had a visit in scope in the 30 days before, new case
+       otherwise. 'cases' above stays as it was (ticked only), for the HMIS tab. */
+    $formCase = [];
+    $casesForm = ['nc' => $cell(), 'ac' => $cell()];
+    if ($visit) {
+        $pq = $dbh->prepare("
+            SELECT DISTINCT c.client_id, DATE(c.`date`) AS d
+            FROM clientts c
+            WHERE DATE(c.`date`) BETWEEN :f AND :t
+              AND (c.deleted IS NULL OR c.deleted = 0)
+              $svcSql
+        ");
+        $pp = [':f' => date('Y-m-d', strtotime($from . ' -30 days')), ':t' => $to];
+        if ($scope === 'svc') $pp[':svc'] = $service;
+        $pq->execute($pp);
+        $seenOn = [];
+        while ($r = $pq->fetch(PDO::FETCH_ASSOC)) $seenOn[(int) $r['client_id']][] = $r['d'];
+        foreach ($visit as $k => $v) {
+            $c = $caseOf[$k] ?? 0;
+            if ($c !== 2 && $c !== 3) {
+                $c = 2;
+                $lim = date('Y-m-d', strtotime($v[5] . ' -30 days'));
+                foreach ($seenOn[$v[4]] ?? [] as $d) if ($d >= $lim && $d < $v[5]) { $c = 3; break; }
+            }
+            $formCase[$k] = $c;
+            $put($casesForm[$c === 2 ? 'nc' : 'ac'], $v);
+        }
+    }
+
     /* ---- origin (zone, vital 8) and SpO2 (vital 20) ---------------------- */
     $origin = ['all' => ['zone' => 0, 'hors_zone' => 0, 'hors_district' => 0, 'unset' => 0],
-               'nc'  => ['zone' => 0, 'hors_zone' => 0, 'hors_district' => 0, 'unset' => 0]];
+               'nc'  => ['zone' => 0, 'hors_zone' => 0, 'hors_district' => 0, 'unset' => 0],
+               'nc_form' => ['zone' => 0, 'hors_zone' => 0, 'hors_district' => 0, 'unset' => 0]];
     $oxygen = ['screened' => 0, 'hypoxemia' => 0];
     if ($visit) {
         $zq = $dbh->prepare("
@@ -176,9 +241,10 @@ try {
         }
         $Z = ['1' => 'zone', '2' => 'hors_zone', '3' => 'hors_district'];
         foreach ($visit as $k => $v) {
-            $z = $Z[$zoneOf[$k] ?? ''] ?? 'unset';
+            $z = $Z[$zoneOf[$k] ?? ''] ?? (['Z' => 'zone', 'HZ' => 'hors_zone', 'HD' => 'hors_district'][$v[6]] ?? 'unset');
             $origin['all'][$z]++;
             if (($caseOf[$k] ?? 0) === 2) $origin['nc'][$z]++;
+            if (($formCase[$k] ?? 0) === 2) $origin['nc_form'][$z]++;
             if (isset($spo2Of[$k])) { $oxygen['screened']++; if ($spo2Of[$k] < 90) $oxygen['hypoxemia']++; }
         }
     }
@@ -261,7 +327,7 @@ try {
     echo json_encode([
         'status' => 'success', 'month' => $month, 'date_from' => $from, 'date_to' => $to,
         'scope' => $scope, 'service' => $scope === 'svc' ? $service : null,
-        'visits' => $visits, 'disability' => $disab, 'cases' => $cases,
+        'visits' => $visits, 'disability' => $disab, 'cases' => $cases, 'cases_form' => $casesForm,
         'referrals' => $referrals, 'origin' => $origin, 'insurance' => $insurance,
         'oxygen' => $oxygen, 'e_rows' => $eRows, 'f_rows' => $fRows,
     ], JSON_UNESCAPED_UNICODE);

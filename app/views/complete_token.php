@@ -81,7 +81,7 @@ if (isset($_POST['completed'])) {
       else if ($service == 13)
         $redirect = "../../opd/opd-adult.php?service=13&client_id=$client_id&date=$date";
       else if ($service == 14)
-        $redirect = "../../consultation/consultation.php?service=14&client_id=$client_id&date=$date";
+        $redirect = "../../opd/opd-adult.php?service=14&client_id=$client_id&date=$date";   // Ecography: same page as the other services (24 Nov 2026)
       else if ($service == 15)
         $redirect = "../../opd/opd-adult.php?service=15&client_id=$client_id&date=$date";
       else if ($service == 18)

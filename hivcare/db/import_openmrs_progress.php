@@ -70,8 +70,8 @@ try {
             person.dead,
             person.death_date,
             person.uuid as person_uuid,
-            pn.given_name,
-            pn.family_name,
+            COALESCE(pn.given_name, fn2.given_name)   AS given_name,
+            COALESCE(pn.family_name, fn2.family_name) AS family_name,
             pi.identifier,
             pp.date_enrolled,
             pp.uuid as enrollment_uuid
@@ -79,8 +79,19 @@ try {
         JOIN program prog ON pp.program_id = prog.program_id
         JOIN patient p ON pp.patient_id = p.patient_id
         JOIN person ON p.patient_id = person.person_id
-        JOIN person_name pn ON person.person_id = pn.person_id AND pn.preferred = 1
-        LEFT JOIN patient_identifier pi ON p.patient_id = pi.patient_id
+        LEFT JOIN person_name pn
+               ON person.person_id = pn.person_id AND pn.preferred = 1 AND pn.voided = 0
+        LEFT JOIN person_name fn2
+               ON pn.person_name_id IS NULL
+              AND fn2.person_id = person.person_id
+              AND fn2.voided = 0
+              AND fn2.person_name_id = (
+                  SELECT MIN(fn3.person_name_id) FROM person_name fn3
+                   WHERE fn3.person_id = person.person_id AND fn3.voided = 0)
+        LEFT JOIN patient_identifier pi ON p.patient_id = pi.patient_id AND pi.voided = 0
+            AND pi.patient_identifier_id = (
+                SELECT MIN(pi2.patient_identifier_id) FROM patient_identifier pi2
+                 WHERE pi2.patient_id = p.patient_id AND pi2.voided = 0)
         WHERE prog.uuid = ?
         AND pp.voided = 0
         AND pp.date_completed IS NULL
@@ -91,6 +102,15 @@ try {
     $stmt = $openmrsPdo->prepare($query);
     $stmt->execute([$hivProgramUuid]);
     $patients = $stmt->fetchAll();
+
+    // One row per patient — duplicate open enrolments must not inflate the count
+    $seen = [];
+    $patients = array_values(array_filter($patients, function ($r) use (&$seen) {
+        $k = (string) ($r['patient_id'] ?? $r['person_id'] ?? '');
+        if ($k !== '' && isset($seen[$k])) return false;
+        $seen[$k] = true;
+        return true;
+    }));
 
     $totalPatients = count($patients);
     sendEvent('progress', ['message' => "Found $totalPatients active HIV patients", 'percent' => 15]);

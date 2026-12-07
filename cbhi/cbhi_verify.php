@@ -326,13 +326,64 @@ if (isset($_GET['get_order_details']) && $_GET['get_order_details'] == '1') {
     
     $detail_res = mysqli_query($link, $detail_sql);
     $orders = [];
-    
+
     while ($row = mysqli_fetch_assoc($detail_res)) {
         $orders[] = $row;
     }
-    
+
+    // complaints (vital_id 9 = plaintes, joined back to their text)
+    $plaints = [];
+    $plaint_res = mysqli_query($link, "SELECT p.plainte
+                   FROM vital_sign vs
+                   JOIN plaintes p ON vs.value = p.id
+                   WHERE vs.vital_id = 9
+                     AND vs.patient_id = '$client_id'
+                     AND vs.date = '$date'");
+    if ($plaint_res) {
+        while ($row = mysqli_fetch_assoc($plaint_res)) {
+            if (!empty($row['plainte'])) $plaints[] = $row['plainte'];
+        }
+    }
+
+    // diagnostics
+    $diagnostics = [];
+    $diag_res = mysqli_query($link, "SELECT d.french
+                 FROM diag_client dc
+                 JOIN diags d ON dc.diag_id = d.id
+                 WHERE dc.client_id = '$client_id'
+                   AND dc.date = '$date'");
+    if ($diag_res) {
+        while ($row = mysqli_fetch_assoc($diag_res)) {
+            if (!empty($row['french'])) $diagnostics[] = $row['french'];
+        }
+    }
+
+    // lab results — same join as the server-rendered detail view
+    $lab_results = [];
+    $lab_res = mysqli_query($link, "SELECT a.act, lr.pos_neg_result, lr.comment
+            FROM orders o
+            JOIN acts a ON o.item = a.act_id
+            LEFT JOIN lab_results lr
+                ON lr.exam_id = o.item AND lr.client_id = o.client_id
+            WHERE o.type='laboratoire'
+              AND o.client_id = '$client_id'
+              AND o.date = '$date'
+              AND o.deleted = 0");
+    $lab_seen = [];
+    if ($lab_res) {
+        while ($row = mysqli_fetch_assoc($lab_res)) {
+            if (isset($lab_seen[$row['act']])) continue;
+            $lab_seen[$row['act']] = true;
+            if ($row['pos_neg_result'] == 1)     $result = 'Positive';
+            elseif ($row['pos_neg_result'] == 3) $result = 'Negative';
+            elseif (!empty($row['comment']))     $result = $row['comment'];
+            else                                 $result = 'No results';
+            $lab_results[] = ['act' => $row['act'], 'result' => $result, 'pos_neg' => $row['pos_neg_result']];
+        }
+    }
+
     header('Content-Type: application/json');
-    echo json_encode(['success' => true, 'orders' => $orders]);
+    echo json_encode(['success' => true, 'orders' => $orders, 'plaints' => $plaints, 'diagnostics' => $diagnostics, 'lab_results' => $lab_results]);
     exit;
 }
 
@@ -1575,6 +1626,42 @@ if (empty($detail_orders)) {
                         
                         html += '</tbody></table>';
                         document.getElementById('orderDetails').innerHTML = html;
+
+                        // complaints
+                        const plaintsBox = document.getElementById('plaintsTable');
+                        if (plaintsBox) {
+                            if (data.plaints && data.plaints.length) {
+                                plaintsBox.innerHTML = '<div style="background:#f8fafc;border-radius:8px;padding:16px;">' +
+                                    data.plaints.map(p => `<div style="padding:8px 0;border-bottom:1px solid #e2e8f0;color:#475569;">${p.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`).join('') + '</div>';
+                            } else {
+                                plaintsBox.innerHTML = '<div style="color: var(--text-muted); font-style: italic;">No complaints recorded</div>';
+                            }
+                        }
+
+                        // diagnostics
+                        const diagBox = document.getElementById('diagnosticsTable');
+                        if (diagBox) {
+                            if (data.diagnostics && data.diagnostics.length) {
+                                diagBox.innerHTML = '<div style="background:#f8fafc;border-radius:8px;padding:16px;">' +
+                                    data.diagnostics.map(d => `<div style="padding:8px 0;border-bottom:1px solid #e2e8f0;color:#475569;">${d.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`).join('') + '</div>';
+                            } else {
+                                diagBox.innerHTML = '<div style="color: var(--text-muted); font-style: italic;">No diagnostics recorded</div>';
+                            }
+                        }
+
+                        // lab results
+                        const labBox = document.getElementById('labResultsTable');
+                        if (labBox) {
+                            if (data.lab_results && data.lab_results.length) {
+                                labBox.innerHTML = '<div style="background:#f8fafc;border-radius:8px;padding:16px;">' +
+                                    data.lab_results.map(l => {
+                                        const col = l.pos_neg == 1 ? 'green' : (l.pos_neg == 3 ? 'red' : 'inherit');
+                                        return `<div style="padding:12px 0;border-bottom:1px solid #e2e8f0;color:#475569;display:flex;justify-content:space-between;"><span style="font-weight:500;">${(l.act||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span><span style="color:${col};">${(l.result||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span></div>`;
+                                    }).join('') + '</div>';
+                            } else {
+                                labBox.innerHTML = '<div style="color: var(--text-muted); font-style: italic;">No lab results recorded</div>';
+                            }
+                        }
                     }
                 })
                 .catch(error => console.error('Error fetching order details:', error));

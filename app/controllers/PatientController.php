@@ -8,6 +8,37 @@ error_reporting(E_ALL);
 
 require_once __DIR__ . '/../models/Patient.php';
 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+if (
+    empty($_SESSION['name']) ||
+    empty($_SESSION['user_id']) ||
+    (int) $_SESSION['user_id'] <= 0
+) {
+    http_response_code(401);
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Medisoft login required.'
+    ]);
+    exit;
+}
+
+if (
+    isset($_SESSION['timeout']) &&
+    time() - (int) $_SESSION['timeout'] > 900
+) {
+    http_response_code(401);
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Session expired. Log in again.'
+    ]);
+    exit;
+}
+
+$_SESSION['timeout'] = time();
+
 class PatientController
 {
   private Patient $patientModel;
@@ -135,13 +166,139 @@ class PatientController
 
         'service_id' => (int)($post['service_id'] ?? 1),
         'date' => $post['date'] ?? date('Y-m-d'),
-        'user_id' => (int)($post['user_id'] ?? 1),
+        'user_id' => (int) $_SESSION['user_id'],
       ];
+
+      /* =============================
+         EDEN CARE AUTHORIZATION CHECK
+      ============================== */
+      $isEdenCare = strtolower(
+        trim((string) ($post['insurance'] ?? ''))
+      ) === 'eden care';
+
+      /*
+       * A prior Eden Care patient binding must not survive
+       * a different registration attempt.
+       */
+      if (!$isEdenCare) {
+        unset($_SESSION['edencare_registered_visit']);
+      }
+
+
+      if ($isEdenCare) {
+        $authCode = (string) (
+          $_SESSION['edencare_authorization_code'] ?? ''
+        );
+
+        $eligibleCode = (string) (
+          $_SESSION['edencare_eligibility_checked'] ?? ''
+        );
+
+        $verifiedMember = (string) (
+          $_SESSION['edencare_verified_member_number'] ?? ''
+        );
+
+        $submittedMember = trim(
+          (string) ($post['insuranceNumber'] ?? '')
+        );
+
+        if (
+          $authCode === '' ||
+          $eligibleCode === '' ||
+          $verifiedMember === '' ||
+          $submittedMember === '' ||
+          !hash_equals($authCode, $eligibleCode) ||
+          !hash_equals($verifiedMember, $submittedMember)
+        ) {
+          http_response_code(403);
+          echo json_encode([
+            'status' => 'error',
+            'message' => 'Eden Care authorization or eligibility is not verified.'
+          ]);
+          exit;
+        }
+      }
+
+      /* =============================
+         EDEN CARE PRE-INSERT SAFETY GUARD
+      ============================== */
+      if ($isEdenCare) {
+
+        /*
+         * A previously saved patient must never be
+         * inserted again through this registration flow.
+         */
+        if (!empty($_SESSION['edencare_registered_visit'])) {
+          http_response_code(409);
+          echo json_encode([
+            'status' => 'error',
+            'message' => 'An Eden Care patient is already registered in this session. Check the existing visit status instead.'
+          ]);
+          exit;
+        }
+
+        /*
+         * Fail closed if the integration configuration
+         * is missing or cannot be read.
+         */
+        $edenEnvFile = dirname(__DIR__, 2) . '/.env';
+        $edenWritesEnabled = false;
+
+        if (is_readable($edenEnvFile)) {
+          $edenConfig = file_get_contents($edenEnvFile);
+
+          if ($edenConfig !== false) {
+            $edenMatches = [];
+
+            preg_match_all(
+              '/^\\s*EDENCARE_ENABLE_WRITE\\s*=\\s*([^\\r\\n]*)$/m',
+              $edenConfig,
+              $edenMatches
+            );
+
+            if (count($edenMatches[1]) === 1) {
+              $edenWritesEnabled = in_array(
+                trim(trim($edenMatches[1][0]), chr(34) . chr(39) . ' '),
+                ['1'],
+                true
+              );
+            }
+          }
+        }
+
+        /*
+         * Local registration remains possible while Ginja writes
+         * are disabled. The visit must remain pending/reserved.
+         */
+        $edenStartVisitPending = !$edenWritesEnabled;
+      }
+
+      /*
+       * Eden Care registration transaction.
+       * All local database writes use the same connection.
+       */
+      $edenAtomicPdo = null;
+      $registrationModel = $this->patientModel;
+
+      if ($isEdenCare) {
+        require_once __DIR__ . '/../../link2.php';
+
+        $edenAtomicDb = new Database(true);
+        $edenAtomicPdo = $edenAtomicDb->connect();
+
+        $edenAtomicPdo->setAttribute(
+          PDO::ATTR_ERRMODE,
+          PDO::ERRMODE_EXCEPTION
+        );
+
+        $edenAtomicPdo->beginTransaction();
+        $registrationModel = new Patient($edenAtomicPdo);
+      }
 
       /* =============================
          INSERT PATIENT
       ============================== */
-      $patient_id = $this->patientModel->insertPatient($data);
+      $patient_id = $registrationModel->insertPatient($data);
 
       if (!$patient_id) {
         echo json_encode([
@@ -154,18 +311,113 @@ class PatientController
       /* =============================
          INSERT SERVICE
       ============================== */
-      $serviceResult = $this->patientModel->insertService(
+      $serviceResult = $registrationModel->insertService(
         $patient_id,
         $data['service_id'],
         $data['date'],
         $data['user_id']
       );
 
+      /* =============================
+         PERSIST EDEN CARE VISIT RESERVATION
+      ============================== */
+      if ($isEdenCare) {
+        require_once __DIR__ . '/../eden/VisitStartReservation.php';
+        require_once __DIR__ . '/../../link2.php';
+
+        $facilityCode = trim((string) (
+          $_SESSION['edencare_verified_facility_id'] ?? ''
+        ));
+
+        if (
+          $facilityCode === '' ||
+          (int) $patient_id <= 0 ||
+          (int) $_SESSION['user_id'] <= 0
+        ) {
+          throw new RuntimeException(
+            'Eden Care visit reservation identity is incomplete.'
+          );
+        }
+
+        if (
+          !($edenAtomicPdo instanceof PDO) ||
+          !$edenAtomicPdo->inTransaction()
+        ) {
+          throw new RuntimeException(
+            'Eden Care registration transaction unavailable.'
+          );
+        }
+
+        $reservationService = new VisitStartReservation(
+          $edenAtomicPdo
+        );
+
+        $edenReservedVisit = $reservationService->reserve(
+          $facilityCode,
+          $authCode,
+          (int) $patient_id,
+          (int) $_SESSION['user_id']
+        );
+
+        if (
+          empty($edenReservedVisit['id']) ||
+          empty($edenReservedVisit['provider_visit_code'])
+        ) {
+          throw new RuntimeException(
+            'Eden Care visit reservation failed.'
+          );
+        }
+      }
+
+      if ($isEdenCare) {
+        if (
+          !($edenAtomicPdo instanceof PDO) ||
+          !$edenAtomicPdo->inTransaction()
+        ) {
+          throw new RuntimeException(
+            'Eden Care registration transaction was lost.'
+          );
+        }
+
+        $edenAtomicPdo->commit();
+      }
+
+      /* =============================
+         EDEN CARE PATIENT BINDING
+      ============================== */
+      if ($isEdenCare) {
+        if (
+          (int) $patient_id <= 0 ||
+          (int) $data['service_id'] <= 0 ||
+          empty($data['date'])
+        ) {
+          throw new RuntimeException(
+            'Invalid Eden Care patient or service registration.'
+          );
+        }
+
+        $_SESSION['edencare_registered_visit'] = [
+          'patient_id' => (int) $patient_id,
+          'service_id' => (int) $data['service_id'],
+          'service_date' => (string) $data['date'],
+          'user_id' => (int) $_SESSION['user_id'],
+          'authorization_code' => (string) $authCode,
+          'member_number' => (string) $verifiedMember,
+          'facility_id' => (string) (
+            $_SESSION['edencare_verified_facility_id'] ?? ''
+          ),
+          'bound_at' => time(),
+        ];
+      }
+
       if (!empty($serviceResult['already_exists'])) {
         echo json_encode([
           'status' => 'success',
           'patient_id' => $patient_id,
-          'service_exists' => true
+          'service_exists' => true,
+          'service_id' => $data['service_id'],
+          'date' => $data['date'],
+          'eden_start_visit_pending' => $isEdenCare && !empty($edenStartVisitPending)
         ]);
         exit;
       }
@@ -174,10 +426,19 @@ class PatientController
         'status' => 'success',
         'patient_id' => $patient_id,
         'service_id' => $data['service_id'],
-        'date' => $data['date']
+        'date' => $data['date'],
+        'eden_start_visit_pending' => $isEdenCare && !empty($edenStartVisitPending)
       ]);
       exit;
-    } catch (Exception $e) {
+    } catch (Throwable $e) {
+      if (
+        isset($edenAtomicPdo) &&
+        $edenAtomicPdo instanceof PDO &&
+        $edenAtomicPdo->inTransaction()
+      ) {
+        $edenAtomicPdo->rollBack();
+      }
+
       echo json_encode([
         'status' => 'error',
         'message' => $e->getMessage()

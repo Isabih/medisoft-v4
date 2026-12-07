@@ -71,6 +71,8 @@ function overview_build(int $pid): void {
                 v." . $vncGenderCol . " AS sex, " . $vncDobExpr . " AS date_of_birth,
                 COALESCE(NULLIF(TRIM(v." . $vncPhoneCol . "), ''), NULLIF(TRIM(mp.tel), '')) AS phone,
                 v.patient_id AS medisoft_patient_id,
+                NULLIF(TRIM(mp.nida), '') AS nida,
+                (SELECT MAX(up.upid) FROM " . MEDISOFT_DB . ".upid_patients up WHERE up.patient_id = v.patient_id) AS upid,
                 COALESCE(p.is_active, 1) AS is_active,
                 (" . $vncAgeExpr . ") AS age,
                 COALESCE(e.care_status, 'active') AS care_status,

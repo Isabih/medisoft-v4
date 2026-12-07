@@ -64,23 +64,27 @@ class SettingsController
         $stored = $store['systemSettings'] ?? [];
         $user = hiv_require_auth();
 
-        // Load DSDM models from database if table exists
-        require_once __DIR__ . '/../common.php';
-        $pdo = hiv_pdo();
-        try {
-            $stmt = $pdo->query("SELECT name, enabled FROM hiv_dsdm_models ORDER BY id");
-            $dbModels = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            if (!empty($dbModels)) {
-                $stored['dsdmModels'] = array_map(function($row, $index) {
-                    return [
-                        'id' => 'dsdm-' . $index,
-                        'name' => $row['name'],
-                        'enabled' => (bool) $row['enabled']
-                    ];
-                }, $dbModels, array_keys($dbModels));
+        // Load DSDM models from database as fallback only — stored settings
+        // are canonical (written in the same request as the table), so a stale
+        // table must never resurrect models the admin disabled.
+        if (empty($stored['dsdmModels']) || !is_array($stored['dsdmModels'])) {
+            require_once __DIR__ . '/../common.php';
+            $pdo = hiv_pdo();
+            try {
+                $stmt = $pdo->query("SELECT name, enabled FROM hiv_dsdm_models ORDER BY id");
+                $dbModels = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                if (!empty($dbModels)) {
+                    $stored['dsdmModels'] = array_map(function($row, $index) {
+                        return [
+                            'id' => 'dsdm-' . $index,
+                            'name' => $row['name'],
+                            'enabled' => (bool) $row['enabled']
+                        ];
+                    }, $dbModels, array_keys($dbModels));
+                }
+            } catch (PDOException $e) {
+                // Table doesn't exist yet, use stored values
             }
-        } catch (PDOException $e) {
-            // Table doesn't exist yet, use stored values
         }
 
         HivDatabase::json([

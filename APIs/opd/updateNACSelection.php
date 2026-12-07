@@ -49,8 +49,9 @@ if (isset($_GET['action']) && $_GET['action'] === 'get') {
     $query = "SELECT indicator_id FROM evaluations_old 
               WHERE client_id = $client 
                 AND date = '$date' 
-                AND user_id = $user_id 
+                AND service = $service
                 AND indicator_id IN (2,3)
+              ORDER BY id DESC
               LIMIT 1";
     $qry = mysqli_query($link, $query);
     if (!$qry) {
@@ -82,7 +83,7 @@ if (!in_array($selectedValue, [2, 3])) {
 $query = "SELECT * FROM evaluations_old 
           WHERE client_id = $client 
             AND date = '$date' 
-            AND user_id = $user_id 
+            AND service = $service
             AND indicator_id IN (2,3)";
 $qry = mysqli_query($link, $query);
 if (!$qry) {
@@ -96,7 +97,7 @@ if (mysqli_num_rows($qry) > 0) {
                     SET indicator_id = $selectedValue 
                     WHERE client_id = $client 
                       AND date = '$date' 
-                      AND user_id = $user_id 
+                      AND service = $service
                       AND indicator_id IN (2,3)";
     $update = mysqli_query($link, $updateQuery);
     if (!$update) {

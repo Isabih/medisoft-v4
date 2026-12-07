@@ -62,7 +62,7 @@ $use_id = getNurseByDiagnosticID($client_id);
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/pcmi.js"></script>
     <link rel="stylesheet" href="../css/consultation.css">
-    <link rel="stylesheet" href="../care/css/hearts.css?v=130"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="../care/css/hearts.css?v=132"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
 
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft PCMI<?= $client['age_group'] ?></title>
@@ -3021,7 +3021,7 @@ $use_id = getNurseByDiagnosticID($client_id);
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
                 <script src="../care/js/care-rules.js?v=1"></script>
                 <script src="../care/js/care-profiles.js?v=7"></script>
-                <script src="../care/js/care-modal.js?v=49"></script>
+                <script src="../care/js/care-modal.js?v=58"></script>
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
     </div><!-- /.hz-app -->

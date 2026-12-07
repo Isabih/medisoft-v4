@@ -4,18 +4,14 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 // Live search function
 document.addEventListener("DOMContentLoaded", function () {
-  fetchPatients(); // Load patients on page load
-  let searchTimer = null;
-  const later = (fn) => { clearTimeout(searchTimer); searchTimer = setTimeout(fn, 250); };
+  // loadData() already loads patients after services are ready.
   document.getElementById("searchInput").addEventListener("keyup", function () {
-    const v = this.value.trim();
-    later(() => fetchPatients(v));
+    fetchPatients(this.value.trim());
   });
   document
     .getElementById("searchInputCode")
     .addEventListener("keyup", function () {
-      const v = this.value.trim();
-      later(() => fetchPatientsCode(v));
+      fetchPatientsCode(this.value.trim());
     });
 });
 $(document).ready(function () {
@@ -57,6 +53,8 @@ $(document).ready(function () {
         if (data.status === "success") {
           window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
         } else if (data.status === "updated") {
+        alert("Response: " + data.status + " - " + (data.service_id) + " - " + (data.date) + " - " + (data.client_id));
+
           window.location.href = `detail/details.php?client_id=${data.client_id}&date=${data.date}&service=${data.service_id}`;
         } else {
           alert("Failed: " + (data.message || "Unknown error"));
@@ -113,10 +111,17 @@ async function loadPatientPage() {
     ? base_url + `app/api/get_client_by_client_id.php?code=${q}&page=${patientList.page}&limit=${patientList.size}`
     : base_url + `app/api/get_client_by_any.php?any=${q}&page=${patientList.page}&limit=${patientList.size}`;
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Patient API HTTP " + response.status);
+    }
     const data = await response.json();
     if (mine !== patientList.seq) return;               // a newer request is on its way
-    if (data.status === "success") {
+    if (data?.status === "success" && Array.isArray(data.data)) {
       const pg = data.pagination || {};
       patientList.total = parseInt(pg.total_records, 10) || data.data.length;
       patientList.pages = Math.max(1, parseInt(pg.total_pages, 10) || 1);
@@ -127,11 +132,24 @@ async function loadPatientPage() {
       displayPatients(data.data);
       renderPatientPager(data.data.length);
     } else {
+      patientList.total = 0;
+      patientList.pages = 1;
+      patientList.page = 1;
       showNoPatientsMessage();
       renderPatientPager(0);
     }
   } catch (error) {
-    if (mine === patientList.seq) console.error("Error fetching patients:", error);
+    if (mine !== patientList.seq) return;
+
+    const tbody = document.getElementById("patientsTableBody");
+
+    if (tbody) {
+      tbody.innerHTML =
+        '<tr><td colspan="11" class="text-danger text-center">' +
+        'Unable to load patients. Please retry.</td></tr>';
+    }
+
+    renderPatientPager(0);
   }
 }
 
@@ -219,7 +237,7 @@ document.addEventListener("click", function (ev) {
   patientList.page = Math.min(Math.max(1, target), patientList.pages);
   loadPatientPage();
   const table = document.getElementById("patientsTableBody");
-  if (table && table.scrollIntoView) table.closest(".table-responsive").scrollIntoView({ block: "start", behavior: "smooth" });
+  if (table && table.scrollIntoView) table.closest(".table-responsive")?.scrollIntoView({ block: "start", behavior: "smooth" });
 });
 document.addEventListener("change", function (ev) {
   if (!ev.target || ev.target.id !== "patientsPageSize") return;
@@ -281,6 +299,13 @@ function displayPatients(patients) {
         
         <a href='#' class='btn btn-primary btn-sm go-btn h6' data-id='${patient.patient_id}'>Ok</a>
 
+        ${/eden[\\s_-]*care/i.test(String(patient.insurance || "")) ?
+          `<button type="button" class="btn btn-success btn-sm eden-existing-btn"
+             data-patient="${patient.patient_id}"
+             data-name="${String(patient.beneficiary || "").replace(/"/g, "&quot;")}"
+             data-gender="${String(patient.sex || "").replace(/"/g, "&quot;")}">
+             Verify Eden Care / Start Visit
+           </button>` : ""}
         <button class="btn btn-warning btn-sm h6" onclick="updatePatient('${patient.patient_id}')">Update</button>
       </td>
     `;
@@ -361,7 +386,22 @@ async function fetchPatientDetails(patientId) {
     const data = JSON.parse(text); // Try to parse the raw response into JSON
 
     if (data.status === "success") {
+      for (const id of ["updateInsurance", "updateInsuranceCode", "updateNida"]) {
+        const input = document.getElementById(id);
+        if (input) input.disabled = false;
+      }
+      const updateSubmit = document.querySelector(
+        "#updatePatientForm button[type='submit']"
+      );
+      if (updateSubmit) updateSubmit.disabled = true;
+
       populateUpdateModal(data.data); // Populate modal with data
+      await loadEdenUpdateVisitStatus(patientId);
+      if (updateSubmit) {
+        updateSubmit.disabled =
+          document.getElementById("edenUpdateVisitStatus")
+            ?.textContent?.includes("Patient update is blocked.") === true;
+      }
       const modal = new bootstrap.Modal(
         document.getElementById("patientUpdateModal")
       );
@@ -412,7 +452,8 @@ function populateUpdateModal(patient) {
   document.getElementById("updatePhone").value = patient.tel || "";
 }
 // Submit the update form
-document.getElementById("updatePatientForm").onsubmit = async function (e) {
+const updatePatientForm = document.getElementById("updatePatientForm");
+if (updatePatientForm) updatePatientForm.onsubmit = async function (e) {
   e.preventDefault();
 
   const formData = new FormData(this);
@@ -523,6 +564,12 @@ function injectUpdatePatientModal() {
           </div>
 
 
+          
+            <div id="edenUpdateVisitStatus"
+                 class="alert alert-info mx-3 d-none"
+                 role="status" aria-live="polite">
+              Checking Eden Care visit...
+            </div>
           <div class="modal-footer">
             <button type="submit" class="btn btn-success">Save Changes</button>
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -538,34 +585,52 @@ function injectUpdatePatientModal() {
   updateForm.onsubmit = async function (e) {
     e.preventDefault();
 
-    const formData = new FormData(this);
-    const sexValue = formData.get("sex");
-    if (sexValue === "Male") formData.set("sex", 1);
-    else if (sexValue === "Female") formData.set("sex", 2);
+    const submitBtn = this.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
     try {
-      const response = await fetch(base_url + "app/api/update_patient.php", {
-        method: "POST",
-        body: formData,
-      });
-      const msg = await response.text();
-      alert(msg);
-      location.reload();
+      const formData = new FormData(this);
 
-      const text = await response.text(); // read as text
-      console.log("Raw response from server:", text);
+      const sex = formData.get("sex");
+      if (sex === "Male") formData.set("sex", "1");
+      if (sex === "Female") formData.set("sex", "2");
 
-      const data = JSON.parse(text); // then try to parse
-      if (data.status === "success") {
-        alert("Patient updated successfully!");
-        $("#patientUpdateModal").modal("hide");
-        fetchPatients();
-      } else {
-        alert("Failed to update patient: " + (data.message || "Unknown error"));
+      const tokenResponse = await fetch(
+        base_url + "app/api/update_patient.php?action=csrf",
+        {credentials: "same-origin", cache: "no-store"}
+      );
+      const tokenData = await tokenResponse.json();
+
+      if (!tokenResponse.ok || !tokenData.success) {
+        throw new Error(tokenData.message || "Unable to verify session.");
       }
+
+      const response = await fetch(
+        base_url + "app/api/update_patient.php",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {"X-CSRF-Token": tokenData.csrf_token},
+          body: formData
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || result.status !== "success") {
+        throw new Error(result.message || "Patient update failed.");
+      }
+
+      bootstrap.Modal.getInstance(
+        document.getElementById("patientUpdateModal")
+      )?.hide();
+
+      fetchPatients();
+
     } catch (error) {
-      console.error("Error updating patient:", error);
-      // alert("Error updating patient.");
+      alert(error.message || "Patient update failed.");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   };
 
@@ -681,4 +746,83 @@ function getUrlParam(key) {
 function getQueryParam(key) {
   const urlParams = new URLSearchParams(window.location.search);
   return urlParams.get(key);
+}
+
+
+async function loadEdenUpdateVisitStatus(patientId) {
+  const panel = document.getElementById("edenUpdateVisitStatus");
+  if (!panel) return;
+
+  panel.classList.add("d-none");
+  panel.textContent = "";
+
+  try {
+    const url = base_url + "app/api/update_patient.php?" +
+      new URLSearchParams({
+        action: "eden_status",
+        patient_id: String(patientId)
+      });
+
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.success !== true) {
+      throw new Error(result.message || "Status unavailable.");
+    }
+
+    if (!result.has_reservation) return;
+
+    const status = String(result.status || "unknown");
+    const descriptions = {
+      reserved: "Start Visit pending",
+      sending: "Submission in progress — do not retry",
+      uncertain: "Ginja outcome uncertain — reconciliation required",
+      confirmed: "Ginja visit confirmed",
+      rejected: "Visit rejected — administrator review required"
+    };
+
+    panel.classList.remove("d-none");
+    panel.replaceChildren();
+
+    const title = document.createElement("strong");
+    title.textContent = "Eden Care Visit";
+
+    const details = document.createElement("div");
+    details.textContent =
+      "Reservation #" + result.reservation_id +
+      " — " + (descriptions[status] || status);
+
+    const note = document.createElement("small");
+    note.textContent = status === "reserved"
+      ? "Existing registration preserved. Fresh verification is required before Ginja submission."
+      : "The patient record is linked to this existing Eden Care reservation.";
+
+    panel.append(title, details, note);
+
+    panel.classList.toggle("alert-success", status === "confirmed");
+    panel.classList.toggle("alert-warning", status !== "confirmed");
+    panel.classList.remove("alert-info");
+
+    // Lock fields that identify the Eden Care authorization.
+    for (const id of ["updateInsurance", "updateInsuranceCode", "updateNida"]) {
+      const input = document.getElementById(id);
+      if (input) input.disabled = true;
+    }
+
+  } catch (error) {
+    panel.classList.remove("d-none");
+    panel.classList.remove("alert-success");
+    panel.classList.add("alert-warning");
+    panel.textContent =
+      "Unable to verify Eden Care visit status. Patient update is blocked.";
+
+    const submit = document.querySelector(
+      "#updatePatientForm button[type='submit']"
+    );
+    if (submit) submit.disabled = true;
+  }
 }

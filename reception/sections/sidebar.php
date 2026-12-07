@@ -67,5 +67,6 @@
     ----- end original code ----- */ ?>
   </ul>
 
+  <?php /* 29 Nov 2026: online support chat (messages e-mailed to the Medisoft support team) */ include __DIR__ . '/support-chat.php'; ?>
   <div class="hz-sidebar-foot">Medisoft &middot; Reception</div>
 </aside>

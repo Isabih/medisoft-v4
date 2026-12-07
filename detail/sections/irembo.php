@@ -15,12 +15,6 @@ $date      = htmlspecialchars($_GET['date'] ?? date('Y-m-d'));
 $user      = $_SESSION['user_id'] ?? '';
 $paid      = isset($_POST['paid']) ? 1 : 0;
 
-// Settings > Insurance Billing: in Percentage mode (address.musa_patient_percentage) a MUSA
-// receipt keeps the TOTAL -> TOTAL DUE lines (make_receipt.php puts the patient share in TM).
-require_once __DIR__ . '/../../app/logics/musa_insurance_billing.php';
-$musaAddress  = $pdo->query("SELECT * FROM address WHERE address_id = 1")->fetch(PDO::FETCH_ASSOC) ?: ['percentage' => 0];
-$musa_billing = musa_insurance_billing($pdo, $musaAddress, $client_id, $insu);
-
 // Fallbacks
 $district    = $district ?? ($ds ?? '');
 $hc          = $hc ?? '';
@@ -93,35 +87,6 @@ $borderColor = $borderColor ?? '#22c55e';
             <hr>
 
             <div class="mini" style="text-align:left;">
-                <?php if ($musa_billing['percentage_mode']) : ?>
-                <!-- MUSA Percentage mode: TOTAL (100%) split RSSB-CBHI / Copayment.
-                     Ids tm-amount / tm-ambulance-amount / tot-due-amount are what payment posts. -->
-                <div class="line-row">
-                    <strong>TOTAL:</strong>
-                    <span class="money" id="total-amount">0 RWF</span>
-                </div>
-                <div class="line-row">
-                    <strong>Amount paid by RSSB-CBHI:</strong>
-                    <span class="money" id="insurer-amount">0 RWF</span>
-                </div>
-                <div class="line-row">
-                    <strong>Copayment (Patient) <?= (int) $musa_billing['patient_share'] ?>%:</strong>
-                    <span class="money" id="tm-amount">0 RWF</span>
-                </div>
-                <div class="line-row musa-optional">
-                    <strong>TM-Ambulance:</strong>
-                    <span class="money" id="tm-ambulance-amount">0 RWF</span>
-                </div>
-                <div class="line-row musa-optional">
-                    <strong>Total (not insured):</strong>
-                    <span class="money" id="total-not-insured">0 RWF</span>
-                </div>
-                <hr>
-                <div class="line-row">
-                    <strong>TOTAL DUE:</strong>
-                    <span class="money" id="tot-due-amount">0 RWF</span>
-                </div>
-                <?php else : ?>
                 <div class="line-row">
                     <strong>TOTAL:</strong>
                     <span class="money" id="total-amount">0 RWF</span>
@@ -152,7 +117,6 @@ $borderColor = $borderColor ?? '#22c55e';
                     <span class="money" id="tot-due-amount">0 RWF</span>
                 </div>
                 <?php endif; ?>
-                <?php endif; ?>
             </div>
 
             <hr>
@@ -164,20 +128,8 @@ $borderColor = $borderColor ?? '#22c55e';
         </div>
     </div>
 
-    <script src="../../app/views/js/manage_orders_bill.js?v=20261013b"></script>
+    <script src="../js/irembo_invoice_loader.js"></script>
     <script src="../js/irembo.js"></script>
-    <script>
-    // Load the lines here too, as bill.php does, so the receipt fills even when
-    // detail/js/irembo.js (untracked, per-facility keys) is missing.
-    document.addEventListener("DOMContentLoaded", () => {
-        fetchOrders(
-            document.getElementById("code")?.value?.trim(),
-            document.getElementById("date")?.value?.trim(),
-            document.getElementById("insu")?.value?.trim(),
-            document.getElementById("categorie")?.value?.trim()
-        );
-    });
-    </script>
 </body>
 
 </html>

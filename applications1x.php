@@ -51,6 +51,39 @@ session_start();
         .hzl-profile-nudge i {
             font-size: 12px;
         }
+
+        /* 13 Nov 2026: a count that is not a queue (E-TRANSFERS pending) - slate, never amber (amber means someone is waiting) */
+        .hzl-etr-up, .hzl-etr-not { margin-right: 4px; }
+        .hzl-etr-up { background: #dcfce7 !important; color: #166534 !important; }
+        .hzl-etr-not { background: #fee2e2 !important; color: #991b1b !important; }
+        .hzl-count {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 700;
+            color: #334155;
+            background: #E2E8F0;
+            border: 1px solid #CBD5E1;
+        }
+
+        /* 23 Nov 2026: "completed today" - green, so it never reads as a queue (amber = waiting) */
+        .hzl-pills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+        .hzl-done {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 700;
+            color: #166534;
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+        }
+        .hzl-sum-figure .hzl-sum-done { margin-left: 14px; color: #166534; }
     </style>
     <?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
@@ -62,6 +95,8 @@ session_start();
 
     $db  = new Database(); // Medisoft standard
     $pdo = $db->connect(); // PDO instance
+    require_once __DIR__ . '/lib/services_names.php';
+    medisoft_sync_service_names($pdo);   // INTER-TRANSFER -> DOCTORS&SPECIALIST, OPHTALMOLOGY -> EYE CARE, each time this page opens
 
     if (!$pdo) {
         die('Database connection failed');
@@ -106,6 +141,29 @@ session_start();
         return (int) $stmt->fetchColumn();
     }
 
+    /* 23 Nov 2026: patients already seen today. The exact complement of the waiting count above:
+       same table, service and day, but the consultation has ended (token_end set). A zero date in
+       token_end is not a real end time, so it is not counted (same rule as care/api/worklist.php). */
+    function get_completed_patients_count(?int $serviceId): int
+    {
+        if (!$serviceId) {
+            return 0;
+        }
+
+        global $pdo;
+
+        $stmt = $pdo->prepare("SELECT COUNT(*)
+        FROM clientts
+        WHERE service_id = :service_id
+        AND `date` = CURDATE()
+        AND token_end IS NOT NULL
+        AND CAST(token_end AS CHAR) NOT LIKE '0000%'
+    ");
+        $stmt->execute([':service_id' => $serviceId]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
     /**
      * Service icons, as inline SVG.
      *
@@ -129,6 +187,18 @@ session_start();
             'MATERNITY'        => 'M7.6 2.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8M13 5.3a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7M4.4 16.6v-1.4a3.2 3.2 0 0 1 3.2-3.2h.4a3.2 3.2 0 0 1 2.9 1.9M11.3 16.6v-.8a2.1 2.1 0 0 1 2.1-2.1h.2a2.1 2.1 0 0 1 2 1.5',
             'PCIME KIDS'       => 'M10 2.6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8M5.4 8.6h9.2M10 6.4v6.2M10 12.6 7.6 17.4M10 12.6l2.4 4.8',
             'ARV'              => 'M4.4 9.2 9.2 4.4a3.4 3.4 0 0 1 4.8 4.8l-4.8 4.8a3.4 3.4 0 0 1-4.8-4.8M6.8 6.8l4.8 4.8',
+            // Shield -- protection / HIV prevention (PrEP).
+            'PrEP MANAGEMENT'  => 'M10 2.4 4.4 4.7v4.5c0 3.7 2.4 7 5.6 8.4 3.2-1.4 5.6-4.7 5.6-8.4V4.7Z',
+            // Test tube with a droplet -- HIV testing services (HTS).
+            'HIV TESTING SERVICES' => 'M6.4 2.4h7.2M7.4 2.4v5.6l-3.2 7a2.4 2.4 0 0 0 2.2 3.6h7.2a2.4 2.4 0 0 0 2.2-3.6l-3.2-7V2.4M7 12.6h6',
+            // Shield with clock hands -- post-exposure prophylaxis, 72-hour window (PEP).
+            'PEP MANAGEMENT'  => 'M10 2.6 3.8 5v4.6c0 3.6 2.6 6.4 6.2 7.8 3.6-1.4 6.2-4.2 6.2-7.8V5ZM10 6.8v3.6l2.2 1.4',
+            // Two people side by side -- discordant couples.
+            'DISCORDANT COUPLES' => 'M6.4 3.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4M13.6 3.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4M2.8 16.4v-1.6a3.4 3.4 0 0 1 3.4-3.4h.4a3.4 3.4 0 0 1 3.4 3.4v1.6M10 16.4v-1.6a3.4 3.4 0 0 1 3.4-3.4h.4a3.4 3.4 0 0 1 3.4 3.4v1.6',
+            // Three heads -- key populations.
+            'KEY POPULATION'   => 'M10 3.4a2 2 0 1 0 0 4 2 2 0 0 0 0-4M4.4 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M15.6 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M6.6 16.4v-1.8A3.4 3.4 0 0 1 10 11.2a3.4 3.4 0 0 1 3.4 3.4v1.8M2.4 15v-1.2a2.4 2.4 0 0 1 2.4-2.4M17.6 15v-1.2a2.4 2.4 0 0 0-2.4-2.4',
+            // Scissors -- voluntary medical male circumcision (VMMC).
+            'VMMC'             => 'M5.6 3.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5.6 12.4a2 2 0 1 0 0 4 2 2 0 0 0 0-4M7.2 7l9.2 7.4M7.2 13l9.2-7.4',
             'FAMILY PLANNING'  => 'M10 2.8a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6M10 10.4v6.8M7.4 14.6h5.2',
             'SURGERY'          => 'M3.2 13.6 12.4 4.4c1-1 2.6-1.2 3.6-.4l-8.8 9.6ZM3.2 13.6l1.4 1.4M6.6 13.6l3 3.2',
             'DENTISTRY'        => 'M6 2.8c1.1 0 1.6.6 4 .6s2.9-.6 4-.6c1.4 0 2.2 1.2 2.2 3 0 2.6-1.1 4-1.6 6-.4 1.6-.5 5.2-2 5.2-1.4 0-1.2-4.4-2.6-4.4s-1.2 4.4-2.6 4.4c-1.5 0-1.6-3.6-2-5.2-.5-2-1.6-3.4-1.6-6 0-1.8.8-3 2.2-3',
@@ -142,8 +212,11 @@ session_start();
             'EMERGENCY'        => 'M2.4 6.2h8.2v7.6H2.4ZM10.6 8.6h3.2l2.8 2.6v2.6h-6ZM5.4 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M13.6 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2M6.5 8.2v2.6M5.2 9.5h2.6',
             'ULTRA-SOUND'      => 'M1.8 12.8V7.2M5.4 15V5M9 12.8V7.2M12.6 15V5M16.2 12.8V7.2',
             'PHYSIOTHERAPY'    => 'M2.6 8v4M5 6.4v7.2M15 6.4v7.2M17.4 8v4M5 10h10',
-            'INTER-TRANSFER'   => 'M3 7.2h11.4l-2.6-2.6M17 12.8H5.6l2.6 2.6',
+            // Stethoscope -- doctors and specialists (7 Nov 2026; the tile used to show two transfer arrows).
+            'INTER-TRANSFER'   => 'M5 3v4.5a3.8 3.8 0 0 0 7.6 0V3M3.8 3h2.4M11.4 3h2.4M8.8 11.3v1.9a3.4 3.4 0 0 0 6.8 0V12M15.6 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3',
             'TRANSFERS'        => 'M3 7.2h11.4l-2.6-2.6M17 12.8H5.6l2.6 2.6',
+            // Awareness ribbon (loop + two crossed tails) -- cancer screening (17 Nov 2026).
+            'CANCER SCREENING' => 'M10 2.4c-2.4 0-3.6 1.6-3.6 3.4 0 2.8 3.6 5.6 3.6 5.6s3.6-2.8 3.6-5.6c0-1.8-1.2-3.4-3.6-3.4M10 11.4 6.2 17.6M10 11.4l3.8 6.2',
         ];
         $d = $paths[$title] ?? 'M10 3.6v12.8M3.6 10h12.8';   // generic medical mark
         return '<svg class="hzl-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="' . $d . '"/></svg>';
@@ -158,6 +231,12 @@ session_start();
             'MATERNITY'       => 'Maternity and delivery care',
             'PCIME KIDS'      => 'Paediatric care for children',
             'ARV'             => 'Antiretroviral therapy',
+            'PrEP MANAGEMENT' => 'Pre-exposure prophylaxis (PrEP)',
+            'HIV TESTING SERVICES' => 'HIV testing & counselling (HTS)',
+            'PEP MANAGEMENT' => 'Post-exposure prophylaxis (PEP)',
+            'DISCORDANT COUPLES' => 'Care for couples with one HIV-positive partner',
+            'KEY POPULATION' => 'Key population prevention services',
+            'VMMC' => 'Voluntary medical male circumcision',
             'PF'              => 'Family planning services',
             'FAMILY PLANNING' => 'FP consultations, worklists and stock',
             'SURGERY'         => 'Surgical procedures',
@@ -195,6 +274,12 @@ session_start();
             'MATERNITY'       => '#9D174D', // rose    -- maternity
             'PCIME KIDS'      => '#C2410C', // orange  -- paediatrics
             'ARV'             => '#6D28D9', // violet  -- ARV
+            'PrEP MANAGEMENT' => '#7E22CE', // purple  -- HIV prevention (PrEP)
+            'HIV TESTING SERVICES' => '#0E7490', // cyan    -- HIV testing services
+            'PEP MANAGEMENT' => '#0F766E', // teal    -- post-exposure prophylaxis
+            'DISCORDANT COUPLES' => '#BE123C', // crimson -- discordant couples
+            'KEY POPULATION' => '#A16207', // amber   -- key populations
+            'VMMC' => '#4D7C0F', // olive   -- male circumcision
             'FAMILY PLANNING' => '#831843', // wine    -- family planning
             'SURGERY'         => '#B91C1C', // red     -- surgery
             'DENTISTRY'       => '#0F766E', // teal    -- dental
@@ -207,6 +292,7 @@ session_start();
             'PHYSIOTHERAPY'   => '#4D7C0F', // olive   -- physiotherapy
             'INTER-TRANSFER'  => '#334155', // slate   -- transfers
             'TRANSFERS'       => '#334155', // slate   -- transfers
+            'CANCER SCREENING' => '#DB2777', // pink    -- cancer awareness ribbon
         ];
         return $colors[$title] ?? '#2C7BE5';
     }
@@ -234,20 +320,23 @@ session_start();
      * report a total across every service before drawing any of them.
      */
     $hzl_cards = [];
-    function hzl_service_card(string $title, string $link, string $group, string $description = ''): void
+    function hzl_service_card(string $title, string $link, string $group, string $description = '', string $label = '', ?int $countId = null): void
     {
         global $hzl_cards;
         if (!$title || $link === '#') {
             return;
         }
+        $sid = $countId ?: extract_service_id($link);   // 10 Nov 2026: tiles that open by direct link (ARV, FP, NCDs) pass the id of their queue so they show "n waiting" too
         $color = hzl_service_color($title);
         $hzl_cards[] = [
             'title'   => $title,
+            'label'   => $label !== '' ? $label : $title,   // what the tile shows; $title stays the key for icon, colour and description
             'link'    => $link,
             'group'   => $group,
             'desc'    => $description ?: hzl_service_description($title),
-            'waiting' => get_waiting_patients_count(extract_service_id($link)),
-            'counted' => extract_service_id($link) !== null,   // a link with no service id has nothing to count
+            'waiting' => get_waiting_patients_count($sid),
+            'completed' => get_completed_patients_count($sid),   // 23 Nov 2026: seen today
+            'counted' => $sid !== null,   // a link with no service id has nothing to count
             'color'   => $color,
             'tint'    => hzl_tint($color, 0.06),               // faint card wash on hover
             'border'  => hzl_tint($color, 0.24),               // hover border on the card
@@ -274,23 +363,46 @@ session_start();
     // made for OPD Adults stopped at OPD Adults. Service 1 is the one that has
     // been write-tested end to end; the others share its page and its queue.
     hzl_service_card('OPD ADULTS',       'care/worklist.php?service=1',           'clinic');
-    hzl_service_card('OPHTHALMOLOGY',    'care/worklist.php?service=3',           'clinic');
+    hzl_service_card('EYE-CARE',         'care/worklist.php?service=3',           'clinic', '', 'EYE CARE');   // 7 Nov 2026: was OPHTHALMOLOGY (plus icon, "Medical service"); EYE-CARE carries the eye icon and description
     hzl_service_card('CPN',              'care/worklist.php?service=2',            'clinic');   // straight to the ANC worklist (13 Sep 2026)
     hzl_service_card('MATERNITY',        'care/worklist.php?service=5',           'clinic');   // straight to the maternity worklist (6 Oct 2026, module promoted)
     hzl_service_card('PCIME KIDS',       'care/worklist.php?service=7',           'clinic');
     // ARV triage card (old entry) replaced 2026-10-11 -- the ARV tile now opens the HIV Care module (hivcare/).
     // hzl_service_card('ARV',              'vitals/triage-consult.php?service=6',   'clinic');
-    hzl_service_card('ARV',              'hivcare/sso_bridge.php',                'clinic');
+    hzl_service_card('ARV',              'hivcare/sso_bridge.php',                'clinic', '', '', 6);
+    // 15 Nov 2026: HIV prevention & care suite. Each tile opens its module and counts its queue by service name
+    // (a centre without the service row, db/migrations/2026_11_15_services_hiv_prevention.sql, still gets the tile, uncounted).
+    foreach ([['PrEP MANAGEMENT', 'prep/index.html', '%PrEP%'], ['HIV TESTING SERVICES', 'hts/index.html', '%HIV Testing%'], ['PEP MANAGEMENT', 'pep/index.html', '%Post%Exposure%'],
+              ['DISCORDANT COUPLES', 'disco/index.html', '%Discordant%'], ['KEY POPULATION', 'kpop/index.html', '%Key Population%'],
+              ['VMMC', 'vmmc/index.html', '%Circumcision%']] as $hzl_hp) {
+        $hzl_hp_id = null;
+        try {
+            $hzl_hp_q = $pdo->prepare('SELECT id FROM services WHERE service LIKE ? LIMIT 1');
+            $hzl_hp_q->execute([$hzl_hp[2]]);
+            $hzl_hp_id = (int) $hzl_hp_q->fetchColumn() ?: null;
+        } catch (Throwable $e) { /* uncounted tile */ }
+        hzl_service_card($hzl_hp[0], $hzl_hp[1], 'clinic', '', '', $hzl_hp_id);
+    }
     // PF triage card hidden 2026-09-05 — the FAMILY PLANNING tile below is the entry point.
     // hzl_service_card('PF',               'vitals/triage-consult.php?service=4',   'clinic');
-    hzl_service_card('FAMILY PLANNING',  'fp/index.html',                         'clinic');
+    hzl_service_card('FAMILY PLANNING',  'fp/index.html',                         'clinic', '', '', 4);
     hzl_service_card('SURGERY',          'care/worklist.php?service=8',           'clinic');   // 2 Nov 2026: OPD-style worklist + opd/surgery.php (PLANS/12-surgery)
     hzl_service_card('DENTISTRY',        'care/worklist.php?service=9',           'clinic');
     // NCDs triage card hidden 22 Sep 2026 -- the HEARTS360 module (hearts360/) is the NCD
     // entry point now. It opens by direct link and signs in with this session.
     // hzl_service_card('NCDs',             'vitals/triage-consult.php?service=10',  'clinic');
-    hzl_service_card('NCDs',             'hearts360/sso_bridge.php',              'clinic');
+    hzl_service_card('NCDs',             'hearts360/sso_bridge.php',              'clinic', '', '', 10);
     hzl_service_card('MENTAL HEALTH',    'care/worklist.php?service=11',          'clinic');
+    // 17 Nov 2026: Breast & Cervical Cancer Screening — worklist → cancer/cancer-care.php
+    require_once __DIR__ . '/app/models/cancer/CancerService.php';
+    $hzl_cancer_id = null;
+    try {
+        $hzl_cancer_id = CancerService::id($pdo);
+    } catch (Throwable $e) { /* tile still shown when id known; register may fail if 27 taken */
+    }
+    if ($hzl_cancer_id) {
+        hzl_service_card('CANCER SCREENING', 'care/worklist.php?service=' . $hzl_cancer_id, 'clinic', 'Breast & Cervical Cancer Screening', 'CANCER SCREENING');
+    }
     // 16 Oct 2026 (PLANS/09-nutrition D1): Nutrition is a queue service. Its id is read BY NAME from `services`
     // (app/models/nutrition/NutritionService.php), so the tile opens its worklist and counts who is waiting. A centre
     // whose catalogue has no NUTRITION row yet (app/api/nutrition/register_service.php adds it) gets the programme page.
@@ -312,21 +424,52 @@ session_start();
     }
     hzl_service_card('ASRH', $hzl_asrh_id ? 'care/asrh.php?service=' . $hzl_asrh_id : 'care/asrh.php', 'clinic');
     hzl_service_card('EMERGENCY',        'care/worklist.php?service=13',          'clinic');
-    hzl_service_card('ULTRA-SOUND',      'vitals/triage-consult.php?service=14',  'other');
+    hzl_service_card('ULTRA-SOUND',      'care/worklist.php?service=14',          'other');   // 24 Nov 2026: same worklist + consultation page as the other services (was vitals/triage-consult.php)
     hzl_service_card('PHYSIOTHERAPY',    'care/worklist.php?service=15',          'other');
     // INTER-TRANSFER: hidden 16 Oct 2026 because it pointed at service id 18 (now NUTRITION). Back 6 Nov 2026 with its
     // own id, 20 (db/migrations/2026_11_06_service_inter_transfer.sql): the queue of patients another service sent
     // here through the "Internal transfer" tab. It opens the same OPD-style worklist as OPD ADULTS. (Not the TRANSFERS
     // tile below, which is the RHIE e-transfer / referral module.)
-    hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=20',          'other');
-    hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers');
+    hzl_service_card('INTER-TRANSFER',   'care/worklist.php?service=18',          'other', '', 'DOCTORS&SPECIALIST');   // 7 Nov 2026: shown as DOCTORS&SPECIALIST
+    hzl_service_card('TRANSFERS',        'transfert/transfers_dashboard.php',     'other', 'View and analyse RHIE transfers', 'E-TRANSFERS');   // 7 Nov 2026: shown as E-TRANSFERS
+
+    /* 13 Nov 2026: the E-TRANSFERS tile shows how many e-transfers (RHIE referrals) were made TODAY, whatever their status
+       (referral.referral_date is today, deleted ones ignored). It is a count of activity, not a queue, so it is kept apart
+       from "waiting" (amber, and not part of the "waiting now" total above). */
+    $hzl_etr_pending = null;
+    try {
+        $hzl_etr_pending = (int) $pdo->query('SELECT COUNT(*) FROM referral WHERE deleted = 0 AND referral_date >= CURDATE() AND referral_date < CURDATE() + INTERVAL 1 DAY')->fetchColumn();
+    } catch (Throwable $e) {
+        $hzl_etr_pending = null;   // table missing on this centre: no number rather than a wrong one
+    }
+    /* 17 Nov 2026: the same tile also says how many of today's e-transfers reached RHIE (uploaded) and how many did not,
+       counted exactly as the Transfers Dashboard does (TransferDashboardModel::getSummary: rhie_uploaded of total). */
+    $hzl_etr_up = null; $hzl_etr_not = null;
+    if ($hzl_etr_pending !== null) {
+        try {
+            require_once __DIR__ . '/transfert/models/TransferDashboardModel.php';
+            $hzl_sum = (new TransferDashboardModel())->getSummary(date('Y-m-d'), date('Y-m-d'));
+            $hzl_etr_up  = (int) ($hzl_sum['rhie_uploaded'] ?? 0);
+            $hzl_etr_not = max(0, (int) ($hzl_sum['total'] ?? 0) - $hzl_etr_up);
+        } catch (Throwable $e) {
+            $hzl_etr_up = $hzl_etr_not = null;   // no split rather than a wrong one
+        }
+    }
+    if ($hzl_etr_pending !== null) {
+        foreach ($hzl_cards as &$hzl_c) {
+            if ($hzl_c['title'] === 'TRANSFERS') { $hzl_c['badge'] = $hzl_etr_pending . ' today'; $hzl_c['etr_up'] = $hzl_etr_up; $hzl_c['etr_not'] = $hzl_etr_not; }
+        }
+        unset($hzl_c);
+    }
 
     /* Summary across the whole board, so the first thing on screen answers
    "where are people waiting right now?" without reading 16 tiles. */
     $hzl_waiting_total = 0;
+    $hzl_completed_total = 0;   // 23 Nov 2026
     $hzl_busy = [];
     foreach ($hzl_cards as $c) {
         $hzl_waiting_total += $c['waiting'];
+        $hzl_completed_total += $c['completed'];
         if ($c['waiting'] > 0) $hzl_busy[] = $c;
     }
     usort($hzl_busy, function ($a, $b) {
@@ -466,12 +609,15 @@ session_start();
             <div class="hzl-sum-figure">
                 <b><?= $hzl_waiting_total ?></b>
                 <span>waiting now<?= $hzl_waiting_total ? ' across ' . count($hzl_busy) . ' service' . (count($hzl_busy) === 1 ? '' : 's') : '' ?></span>
+                <?php /* 23 Nov 2026: how many have already been seen today, beside the waiting figure */ ?>
+                <b class="hzl-sum-done"><?= $hzl_completed_total ?></b>
+                <span>completed today</span>
             </div>
             <div class="hzl-sum-list">
                 <?php if ($hzl_busy): ?>
                     <?php foreach ($hzl_busy as $b): ?>
                         <a class="hzl-sum-chip" href="<?= htmlspecialchars($b['link']) ?>">
-                            <?= htmlspecialchars($b['title']) ?><b><?= $b['waiting'] ?></b>
+                            <?= htmlspecialchars($b['label']) ?><b><?= $b['waiting'] ?></b>
                         </a>
                     <?php endforeach; ?>
                 <?php else: ?>
@@ -510,7 +656,7 @@ session_start();
                                 false claim is made; the tooltip is there for anyone
                                 who wonders why this one never shows a number. */ ?>
                                 <?php if (!$c['counted']): ?>title="Opens by direct link &mdash; no queue count here" <?php endif; ?>
-                                data-find="<?= htmlspecialchars(strtolower($c['title'] . ' ' . $c['desc'])) ?>">
+                                data-find="<?= htmlspecialchars(strtolower($c['title'] . ' ' . $c['label'] . ' ' . $c['desc'])) ?>">
                                 <span class="hzl-card-top">
                                     <span class="hzl-chip"><?= hzl_service_icon($c['title']) ?></span>
                                     <?php /* Nobody waiting prints nothing at all. A "0 waiting"
@@ -520,11 +666,19 @@ session_start();
                                      Showing nothing says the same thing for both, which
                                      is the only statement that holds. The footer names
                                      which services those are. */ ?>
+                                    <span class="hzl-pills"><?php /* 23 Nov 2026: groups the pills on the right of the tile */ ?>
                                     <?php if ($c['waiting'] > 0): ?>
                                         <span class="hzl-wait"><i></i><?= $c['waiting'] ?> waiting</span>
+                                    <?php elseif (!empty($c['badge'])): ?>
+                                        <?php if (isset($c['etr_up']) && $c['etr_up'] !== null): ?><span class="hzl-count hzl-etr-up" title="Uploaded to RHIE today: <?= (int) $c['etr_up'] ?>">&#10003; <?= (int) $c['etr_up'] ?></span><span class="hzl-count hzl-etr-not" title="Not uploaded to RHIE today: <?= (int) $c['etr_not'] ?>">&#10007; <?= (int) $c['etr_not'] ?></span><?php endif; ?>
+                                        <span class="hzl-count" title="E-transfers made today"><?= htmlspecialchars($c['badge']) ?></span>
                                     <?php endif; ?>
+                                    <?php if ($c['completed'] > 0): ?>
+                                        <span class="hzl-done" title="Seen and completed today: <?= (int) $c['completed'] ?>">&#10003; <?= (int) $c['completed'] ?> done</span>
+                                    <?php endif; ?>
+                                    </span>
                                 </span>
-                                <span class="hzl-name"><?= htmlspecialchars($c['title']) ?></span>
+                                <span class="hzl-name"><?= htmlspecialchars($c['label']) ?></span>
                                 <span class="hzl-desc" title="<?= htmlspecialchars($c['desc']) ?>"><?= htmlspecialchars($c['desc']) ?></span>
                             </a>
                         <?php endforeach; ?>
@@ -544,7 +698,7 @@ session_start();
    cards, so it stays correct if a service moves between the two kinds. */
     $hzl_direct = array_map(
         function ($c) {
-            return ucwords(strtolower($c['title']));
+            return ucwords(strtolower($c['label']));
         },
         array_values(array_filter($hzl_cards, function ($c) {
             return !$c['counted'];

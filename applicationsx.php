@@ -38,6 +38,8 @@ session_start();
 <?php
 include(__DIR__ . '/lib/library.php');
 require_once __DIR__ . '/settings/admin_guard.php'; // medisoft_is_admin(): gates the Medisoft Admin tile
+require_once __DIR__ . '/lib/services_names.php';
+medisoft_sync_service_names();   // INTER-TRANSFER -> DOCTORS&SPECIALIST, OPHTALMOLOGY -> EYE CARE, each time this page opens
 
 $hzx_post = isset($_SESSION['post']) ? $_SESSION['post'] : '';
 
@@ -206,7 +208,7 @@ if ($hzx_post == 'nurse' || $hzx_post == 'pharmacist' || $hzx_post == 'midwife' 
 } elseif ($hzx_post == 'reception' || $hzx_post == 'caissiere' || $hzx_post == 'other') {
     hzx_card('CASHIER',        'journalx.php');
     hzx_card('INVOICES',       'reports/dashboard.php');
-    hzx_card('DATA MANAGER',   'manager/dashboard.php');
+    hzx_card('DATA MANAGER',   'manager/dashboard_metrics.php');
     hzx_card('PHARMACY',       'applications0x.php', '', HZX_PHARMACY_WAYS_IN);
     hzx_card('LABORATORY',     'laboratory/laboratory.php');
     hzx_card('PRICING',        'pricingx.php');
@@ -219,7 +221,7 @@ if ($hzx_post == 'nurse' || $hzx_post == 'pharmacist' || $hzx_post == 'midwife' 
 } else if ($hzx_post == 'admin') {
     hzx_card('CASHIER',        'journalx.php');
     hzx_card('INVOICES',       'reports/dashboard.php');
-    hzx_card('DATA MANAGER',   'manager/dashboard.php');
+    hzx_card('DATA MANAGER',   'manager/dashboard_metrics.php');
     hzx_card('PHARMACY',       'applications0x.php', '', HZX_PHARMACY_WAYS_IN);
     hzx_card('LABORATORY',     'laboratory/laboratory.php');
     hzx_card('PRICING',        'pricingx.php');
@@ -233,7 +235,7 @@ if ($hzx_post == 'nurse' || $hzx_post == 'pharmacist' || $hzx_post == 'midwife' 
 } else {
     hzx_card('CASHIER',        'journalx.php');
     hzx_card('INVOICES',       'reports/dashboard.php');
-    hzx_card('DATA MANAGER',   'manager/dashboard.php');
+    hzx_card('DATA MANAGER',   'manager/dashboard_metrics.php');
     hzx_card('PHARMACY',       'applications0x.php', '', HZX_PHARMACY_WAYS_IN);
     hzx_card('LABORATORY',     'laboratory/laboratory.php');
     hzx_card('PRICING',        'pricingx.php');

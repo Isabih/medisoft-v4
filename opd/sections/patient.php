@@ -1,21 +1,56 @@
 <?php
-// Patient banner. Same file as pcmi/sections/patient.php apart from the age badge:
-// the adult page shows which triage limits apply instead of the IMCI band.
-function fetchAPIOPDNew($url)
-{
-  $ch = curl_init();
-  curl_setopt($ch, CURLOPT_URL, $url);
-  curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-  curl_setopt($ch, CURLOPT_TIMEOUT, 5); // Set timeout to 5 seconds
-  $response = curl_exec($ch);
-  curl_close($ch);
-  return $response;
-}
-
+// Patient banner. Read from this page's database connection so the name and
+// identifiers match the registry used by Reception, without an HTTP lookup.
 if ($code):
-  $response = fetchAPIOPDNew(BASE_URL . "../app/api/all_patients.php?code=" . $code);
-  $data = json_decode($response, true);
-  if (isset($data['error']) && $data['error'] === "Client not found"):
+  $hz_code_keep = trim((string) $code);
+  $date = $_GET['date'] ?? date('Y-m-d');
+  $hz_patient_sql = "
+    SELECT
+      p.nida,
+      p.patient_id AS client_id,
+      p.beneficiary,
+      p.insurance_code,
+      p.age,
+      CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex,
+      p.tel,
+      i.id AS insu_id,
+      i.insurance,
+      u.upid,
+      s.service,
+      ip.categorie,
+      ip.percentage,
+      CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'No' END AS prisoner,
+      CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,
+      c.service_id,
+      dc.district,
+      cc.cell,
+      sc.sector,
+      v.village,
+      c.user_id
+    FROM patients p
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id
+    LEFT JOIN districts_client dc ON p.district = dc.district_id
+    LEFT JOIN sectors_client sc ON p.sector = sc.sector_id
+    LEFT JOIN cells_client cc ON p.cellule = cc.cell_id
+    LEFT JOIN villages v ON p.village = v.village_id
+    LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
+    LEFT JOIN clientts c ON c.client_id = p.patient_id AND c.date = :visit_date
+      " . ($service > 0 ? "AND c.service_id = :service_id" : "") . "
+    LEFT JOIN services s ON c.service_id = s.id
+    WHERE p.patient_id = :patient_id
+    ORDER BY c.time DESC
+    LIMIT 1
+  ";
+  $hz_patient_stmt = $dbh->prepare($hz_patient_sql);
+  $hz_patient_stmt->bindValue(':visit_date', $date, PDO::PARAM_STR);
+  $hz_patient_stmt->bindValue(':patient_id', $hz_code_keep, PDO::PARAM_STR);
+  if ($service > 0) {
+    $hz_patient_stmt->bindValue(':service_id', $service, PDO::PARAM_INT);
+  }
+  $hz_patient_stmt->execute();
+  $data = $hz_patient_stmt->fetch(PDO::FETCH_ASSOC);
+  if (!is_array($data) || empty($data['beneficiary'])):
     echo '<div class="hz-patient-name">Client not found</div><div class="hz-patient-meta">Please check the patient came from reception.</div>';
     // exit; // Stop further execution
     $district = 'none';
@@ -23,6 +58,7 @@ if ($code):
     $cell = 'none';
     $vill = 'none';
     $service_name = 'none';
+    $code = $hz_code_keep;
   else:
 
     $dobDateTime = new DateTime(htmlspecialchars($data['age']));
@@ -48,7 +84,7 @@ if ($code):
     $service_name = $data['service'];
     $service_id = $data['service_id'];
     $date = $_GET['date'] ?? date('Y-m-d');
-    $code = htmlspecialchars($data['client_id']);
+    $code = htmlspecialchars((string) ($data['client_id'] !== '' && $data['client_id'] !== null ? $data['client_id'] : $hz_code_keep));
     $period = date('F-Y', strtotime($date));
     $use_id = htmlspecialchars($data['user_id']);
     $categorie = 0;
@@ -101,6 +137,8 @@ if ($code):
         <button type="button" class="hz-btn hz-btn-ghost" onclick="openPopup()"><i class="fas fa-history"></i> Patient History (RHIE)</button>
       </div>
     </div>
+    <?php require __DIR__ . '/../../care/sections/citizen-photo.php'; ?>
+
     <div class="hz-patient-strip">
       <div class="hz-kv"><div class="hz-k">Age</div><div class="hz-v"><?= $hz_age ?></div></div>
       <div class="hz-kv"><div class="hz-k">Sex</div><div class="hz-v"><?= $gender ?></div></div>

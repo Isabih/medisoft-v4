@@ -12,10 +12,11 @@
 $hz_anc_view = 'worklist';
 ?>
 <link rel="stylesheet" href="css/anc-dash.css?v=2">
+<link rel="stylesheet" href="css/anc-worklist.css?v=1">
 <script>window.ANC_VIEW = "worklist"; window.HZ_USER = <?= json_encode((string) ($_SESSION['name'] ?? '')) ?>;</script>
 <?php include __DIR__ . '/ancdash-body.php'; ?>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/jspdf.plugin.autotable.min.js"></script>
 <script src="js/anc-logic.js?v=1"></script>
-<script src="js/anc-api.js?v=3"></script>
-<script src="js/anc-dash.js?v=9"></script>
+<script src="js/anc-api.js?v=4"></script>
+<script src="js/anc-dash.js?v=10"></script>

@@ -17,22 +17,20 @@ export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavi
     if (stored) systemSettings = JSON.parse(stored);
   } catch (e) {}
 
-  const activeSystemDsdm = systemSettings?.dsdmModels?.filter(m => m.enabled !== false).map(m => m.name);
-  let dsdmOptions = [];
-  if (activeSystemDsdm?.length > 0) {
-    dsdmOptions = activeSystemDsdm;
-  } else if (systemSettings?.dsdmModels && systemSettings.dsdmModels.length > 0) {
-    // If they explicitly configured models but none are active, or we read it, respect that!
-    dsdmOptions = activeSystemDsdm;
-  } else {
-    dsdmOptions = systemSettings?.dsdmGroups?.length > 0 ? systemSettings.dsdmGroups : (systemSettings?.defaultDsdmGroups?.length > 0 ? systemSettings.defaultDsdmGroups : defaultDsdmGroups);
-  }  
+  const activeSystemDsdm = (systemSettings?.dsdmModels || []).filter(m => m.enabled !== false).map(m => m.name).filter(Boolean);
+  const dsdmOptions = activeSystemDsdm.length > 0
+    ? activeSystemDsdm
+    : (systemSettings?.dsdmGroups?.length > 0 ? systemSettings.dsdmGroups : (systemSettings?.defaultDsdmGroups?.length > 0 ? systemSettings.defaultDsdmGroups : defaultDsdmGroups));
   let medicationOptions = [];
   if (systemSettings?.regimens?.length > 0) {
     medicationOptions = systemSettings.regimens.map(r => r.name || r);
   } else {
     medicationOptions = Array.from(new Set([client?.regimen, ...defaultRegimens].filter(Boolean)));
   }
+
+  // TDF (Tenofovir) is contraindicated below 30 kg - TDF options can't be added.
+  const tdfLocked = Number.isFinite(parseFloat(client?.weight)) && parseFloat(client.weight) > 0 && parseFloat(client.weight) < 30;
+  const isTdf = (m) => /\b(tdf|tenofovir)\b/i.test(String(m || ''));
 
   const [formData, setFormData] = useState({
     enrollmentDate: '',
@@ -85,6 +83,11 @@ export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavi
   const handleSave = async () => {
     setSaving(true);
     setError(null);
+    if (tdfLocked && formData.currentMedications.some((m) => isTdf(m) && !(client?.currentMedications || []).includes(m))) {
+      setError('TDF/Tenofovir-containing regimens are not allowed when the client weighs less than 30 kg. / Les schémas contenant du TDF sont interdits si le poids est < 30 kg.');
+      setSaving(false);
+      return;
+    }
     const payload = {
       ...client,
       enrollmentDate: formData.enrollmentDate,
@@ -207,17 +210,27 @@ export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavi
 
           <div style={{ marginBottom: '16px' }}>
             <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', color: '#334155', marginBottom: '6px' }}>Medications</label>
+            {tdfLocked && (
+              <small style={{ display: 'block', marginBottom: '6px', color: '#b91c1c', fontWeight: 600 }}>
+                TDF/Tenofovir not allowed when weight &lt; 30 kg / TDF interdit si poids &lt; 30 kg
+              </small>
+            )}
             <div style={{ border: '1px solid #e2e8f0', borderRadius: '6px', padding: '12px', maxHeight: '200px', overflowY: 'auto' }}>
-              {medicationOptions.map((med, i) => (
-                <label key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', cursor: 'pointer', fontSize: '14px' }}>
+              {medicationOptions.map((med, i) => {
+                const checked = formData.currentMedications.includes(med);
+                const tdfBlocked = tdfLocked && isTdf(med) && !checked;
+                return (
+                <label key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', cursor: tdfBlocked ? 'not-allowed' : 'pointer', fontSize: '14px', opacity: tdfBlocked ? 0.45 : 1 }}>
                   <input 
                     type="checkbox" 
-                    checked={formData.currentMedications.includes(med)}
+                    checked={checked}
+                    disabled={tdfBlocked}
                     onChange={() => handleMedicationToggle(med)}
                   />
                   {med}
                 </label>
-              ))}
+                );
+              })}
               {medicationOptions.length === 0 && (
                 <div style={{ fontSize: '14px', color: '#64748b' }}>No medications found.</div>
               )}

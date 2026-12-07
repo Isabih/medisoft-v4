@@ -37,13 +37,24 @@ $hz_svc_pretty = $hz_svc_name !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(
 
 require_once __DIR__ . '/config/worklist-profiles.php';   // hz_worklist_profile(): wording, care page, age groups, vitals per queue
 $hz_nutrition_q = hz_is_nutrition_service($service, $dbh);   // Nutrition (PLANS/09-nutrition): id read by name
-$hz_wl = hz_worklist_profile($hz_maternity, $hz_anc, $hz_adult, $hz_svc_pretty, hz_is_dental_service($service), $hz_nutrition_q, hz_is_mental_service($service), hz_is_eye_service($service));
+$hz_cancer_q = hz_is_cancer_service($service, $dbh);
+$hz_wl = hz_worklist_profile(
+    $hz_maternity,
+    $hz_anc,
+    $hz_adult,
+    $hz_svc_pretty,
+    hz_is_dental_service($service),
+    $hz_nutrition_q,
+    hz_is_mental_service($service),
+    hz_is_eye_service($service),
+    $hz_cancer_q
+);
 if (hz_is_surgery_service($service)) {   // Surgery (PLANS/12-surgery): its own page, same look as opd-adult.php; a child under 5 stays in Surgery (S9)
     $hz_wl['care'] = '../opd/surgery.php';
     foreach ($hz_wl['groups'] as &$hz_g) if ($hz_g['k'] === 'Under5') $hz_g['hint'] = 'Under 5: IITT limits do not apply';
     unset($hz_g);
 }
-$hz_module = $hz_maternity ? 'Maternity Module' : ($hz_anc ? 'CPN Module' : ($hz_nutrition_q ? 'Nutrition' : ($hz_adult ? 'OPD Module' : 'PCIME Module')));   // read by sections/navbar.php and sidebar.php
+$hz_module = $hz_maternity ? 'Maternity Module' : ($hz_anc ? 'CPN Module' : ($hz_nutrition_q ? 'Nutrition' : ($hz_cancer_q ? 'Cancer Screening' : ($hz_adult ? $hz_svc_pretty . ' Module' : 'PCIME Module'))));   // read by sections/navbar.php and sidebar.php
 
 $hz_services = [];
 try {
@@ -60,7 +71,7 @@ try {
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link rel="stylesheet" href="css/hearts.css?v=122"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
+    <link rel="stylesheet" href="css/hearts.css?v=128"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <?php if (hz_is_dental_service($service)): ?><link rel="stylesheet" href="css/dental.css?v=1"><?php endif; ?>
     <?php if (hz_is_eye_service($service)): ?><link rel="stylesheet" href="css/eye.css?v=1"><?php endif; ?>
 
@@ -68,6 +79,7 @@ try {
     <script>
     const base_url = "<?= BASE_URL ?>";
     </script>
+    <link rel="stylesheet" href="css/worklist-history.css?v=0724fe19e099">
 </head>
 
 <body class="hz-body">
@@ -113,7 +125,7 @@ try {
                             </svg>
                             <input type="search" id="hzWlSearch" class="hz-wl-search"
                                    autocomplete="off" spellcheck="false"
-                                   placeholder="Search this list or the whole register">
+                                   placeholder="Search by name, patient ID / client code, or UPID">
                             <kbd class="hz-wl-kbd" id="hzWlKbd">/</kbd>
                             <button type="button" class="hz-wl-clear" id="hzWlClear" hidden aria-label="Clear search">&times;</button>
                         </div>
@@ -177,7 +189,9 @@ try {
     </div>
 
     <script>window.HZ_WL = { service: <?= (int) $service ?>, profile: <?= json_encode($hz_wl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, hasServices: <?= count($hz_services) ? 'true' : 'false' ?> };</script>
-    <script src="js/worklist.js?v=4"></script>
+    <script src="js/worklist-history.js?v=bd605d17adc1"></script>
+    <script src="js/worklist.js?v=516c0bb4524d"></script>
+    <script src="js/worklist-labs.js?v=2"></script><!-- 3 Dec 2026: the Labs chip opens the laboratory detail -->
     <?php endif; ?>
 
 </body>

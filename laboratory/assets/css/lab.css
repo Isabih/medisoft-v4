@@ -402,3 +402,24 @@ a.nav-item, a.nav-item:hover { text-decoration: none; }
 .lab-row.is-rejected .lab-row-input, .lab-row.is-rejected .lab-row-ref { display: none; }
 .lab-row.is-rejected .lab-row-saved { grid-column: 2 / 5; justify-content: flex-start; }
 .lab-row.is-rejected .lab-row-act .btn.small { white-space: nowrap; }
+/* 11 Nov 2026: patient banner rearranged -- name + code on top, one line of facts under it, then one row of details
+   (visit date, service, category, family head, phone, address) with the address given the rest of the width. */
+.lab-patient { padding: 12px 20px 12px; gap: 14px; align-items: center; }
+.lab-patient .ava-lg { width: 48px; height: 48px; font-size: 17px; flex: 0 0 auto; }
+.lab-patient .pat-name-row { gap: 10px; }
+.lab-patient .pat-name { font-size: 17px; }
+.lab-patient .pat-sub { margin-top: 1px; }
+.lab-patient .header-meta { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.18); gap: 6px 28px; align-items: flex-start; }
+.lab-patient .header-meta .mt span { font-size: 10px; letter-spacing: .05em; text-transform: uppercase; opacity: .7; }
+.lab-patient .header-meta .mt b { font-size: 13px; }
+.lab-patient .header-meta .mt-address { flex: 1 1 230px; margin: 0; min-width: 0; }
+.lab-patient .header-meta .mt-address b { white-space: normal; }
+/* 12 Nov 2026: panel exams that keep the overall result selector (urinalysis): selector + values button on one row */
+.lab-row.has-panel.has-overall .lab-row-input { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lab-row.has-panel.has-overall .lab-row-input > select.lab-select { display: block; order: -1; width: 150px; flex: 0 0 auto; }
+.lab-row.has-panel.has-overall .lab-row-input > .lp-row { flex: 1 1 220px; }
+/* 12 Nov 2026: on every panel exam: selector, the "Others" comment box and the values button */
+.lab-row.has-panel.has-overall .lab-row-input > select.lab-select { order: -2; }
+.lab-row.has-panel.has-overall .lab-row-input > input.lp-other { display: none; order: -1; flex: 1 1 170px; min-width: 130px; }
+.lab-row.has-panel.has-overall.is-other .lab-row-input > input.lp-other { display: block; }
+.lab-row.has-panel.has-overall .lab-row-input > .lp-row { order: 0; flex: 1 1 100%; }

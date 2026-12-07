@@ -30,6 +30,8 @@
 
   function patientRowHTML(r) {
     const [ava, name, sexAge, phone, dx, badgeCls, badgeTxt, lastVisit] = r;
+    const enrolledRaw = String(r[14] || '').slice(0, 10);
+    const enrolled = enrolledRaw ? ((typeof shortDate === 'function' ? (shortDate(enrolledRaw) || '') : '') || enrolledRaw) : '—';
     const code = String(r[8] || stablePatientId(name, phone)).replace(/^MS-/i, '');
     // Carry the real backend identity so opening Care from the Patients page (not
     // just the worklist) sets currentCarePatient correctly — without these,
@@ -53,6 +55,7 @@
         <td>${dx}</td>
         <td><span class="badge ${badgeCls}">${badgeTxt}</span></td>
         <td>${lastVisit}</td>
+        <td>${enrolled}</td>
         <td class="pt-row-actions">
           <button type="button" class="btn btn-blue pt-edit-dx-btn">Change diagnostics</button>
           ${/deceased/i.test(badgeTxt || '') ? '' : '<button type="button" class="btn btn-ghost btn-deceased pt-deceased-btn" title="Record this patient\u2019s death">Mark deceased</button>'}
@@ -74,15 +77,19 @@
   function metricLabel(metricKey) {
     return {
       all: 'All patients',
-      active: 'Active in care',
+      active: 'Under care',
       controlled: 'Controlled',
       uncontrolled: 'Uncontrolled',
       lost_to_follow_up: 'Lost to follow-up',
-      dropped_out: 'Dropped out',
+      dropped_out: 'Lost to follow-up',
       transferred: 'Transferred',
       deceased: 'Deceased',
-      under_confirmation: 'Under confirmation',
+      under_confirmation: 'Not yet assessed',
+      no_recent_reading: 'No reading 3+ months',
+      recently_enrolled: 'Newly enrolled',
       missed_appointment: 'Missed appointment',
+      not_seen_6_months: 'Not seen 6+ months',
+      crisis: 'Crisis-range reading',
       high_risk: 'High-risk'
     }[metricKey] || 'Filtered patients';
   }
@@ -104,14 +111,14 @@
       r.patient_name || '',
       sexAge,
       r.phone || '',
-      r.condition || '',
+      r.condition || '—',
       badgeCls,
       statusText || '—',
       visit,
       code,
       facilityDistrict || '',
-      s.includes('controlled') && !s.includes('uncontrolled') ? 'controlled' : (s.includes('uncontrolled') ? 'uncontrolled' : 'unknown'),
-      s.includes('active') ? 'active' : (s.includes('lost') ? 'lost_to_follow_up' : (s.includes('dropped') ? 'dropped_out' : (s.includes('transferred') ? 'transferred' : (s.includes('deceased') ? 'deceased' : '')))),
+      s.includes('uncontrolled') ? 'uncontrolled' : (s.includes('controlled') ? 'controlled' : (s.includes('no reading') ? 'no_recent_reading' : (s.includes('newly') ? 'new' : 'unknown'))),
+      (s.includes('active') || s.includes('under care')) ? 'active' : ((s.includes('lost') || s.includes('dropped')) ? 'lost_to_follow_up' : (s.includes('transferred') ? 'transferred' : (s.includes('deceased') ? 'deceased' : ''))),
       r.patient_id || '',
       '',
       String(r.registered_on || '').slice(0, 10)
@@ -329,10 +336,10 @@
       'ps-controlled': 'controlled',
       'ps-uncontrolled': 'uncontrolled',
       'ps-lost': 'lost_to_follow_up',
-      'ps-inactive': 'dropped_out',
+      'ps-noreading': 'no_recent_reading',
       'ps-transferred': 'transferred',
       'ps-deceased': 'deceased',
-      'ps-confirm': 'under_confirmation',
+      'ps-confirm': 'recently_enrolled',
       'ps-missed': 'missed_appointment',
       'ps-highrisk': 'high_risk'
     };
@@ -545,8 +552,8 @@
   }
 
   function percent(part, whole) {
-    if (!whole) return '0.0%';
-    return ((part / whole) * 100).toFixed(1) + '%';
+    if (!whole) return '0%';
+    return Math.round((part / whole) * 100) + '%';   /* whole percent, the same rounding as the dashboard */
   }
 
   function getPatientTotal(stats) {
@@ -586,10 +593,16 @@
     }).length;
   }
 
-  // The tab number is the larger of what the backend reports and what the
-  // loaded register shows: the backend wins when the list is capped at
-  // PT_LIST_CAP, the local count wins when the backend's word match misses.
+  // The tab number is the cohort's registered count from the backend
+  // (cohort_counts, computed by the shared cohort rule - the same `total`
+  // the cards show once that tab is opened, and the same number the facility
+  // dashboard's tabs show). The word match over the loaded rows is only a
+  // fallback for an older server that does not send cohort_counts: it missed
+  // patients who are in a cohort by prescription or by a Medisoft diagnosis
+  // code alone (380 vs 384 at Zaza).
   function patientTabCount(key) {
+    const all = LIVE_PATIENTS.all;
+    if (all && all.cohort_counts && all.cohort_counts[key] != null) return Number(all.cohort_counts[key]) || 0;
     const data = patientData(key);
     const backend = (data && data.stats) ? getPatientTotal(data.stats) : 0;
     const local = countLoadedByDx(key);
@@ -603,21 +616,20 @@
   function statsFromRows(rows) {
     const s = { active: 0, inactive: 0, lost: 0, transferred: 0, deceased: 0,
                 controlled: 0, uncontrolled: 0, under_confirmation: 0,
-                recently_enrolled: 0, // rows carry no enrolment date; 0 keeps the % denominator honest-ish offline
-                missed_appt: 0, high_risk: 0, total: rows.length };
+                recently_enrolled: 0, no_recent_reading: 0,
+                missed_appt: 0, not_seen_6m: 0, high_risk: 0, total: rows.length };
     rows.forEach(function (r) {
       const care = String(r[11] || 'active').toLowerCase();
       const ctrl = String(r[10] || 'unknown').toLowerCase();
       if (care === 'transferred') { s.transferred++; return; }
       if (care === 'deceased') { s.deceased++; return; }
-      if (care === 'lost_to_follow_up') s.lost++;
-      else if (care === 'dropped_out') s.inactive++;
+      if (care === 'lost_to_follow_up' || care === 'dropped_out') s.lost++;
       else s.active++;
 
       if (care !== 'lost_to_follow_up' && care !== 'dropped_out') {
         if (ctrl === 'controlled') s.controlled++;
         else if (ctrl === 'uncontrolled') s.uncontrolled++;
-        else s.under_confirmation++;
+        else { s.under_confirmation++; if (ctrl === 'new') s.recently_enrolled++; else s.no_recent_reading++; }
         const multi = String(r[4] || '').split(',').filter(function (x) { return x.trim(); }).length >= 2;
         if (ctrl === 'uncontrolled' || multi) s.high_risk++;
       }
@@ -668,40 +680,45 @@
 
     const data = patientData(activePatientsKey);
     const active = numberFromStat(data.stats.active);
-    const inactive = numberFromStat(data.stats.inactive);
-    const lost = numberFromStat(data.stats.lost);
+    const inactive = numberFromStat(data.stats.inactive);   /* always 0 since 2026-09-30: "dropped out" is lost to follow-up */
+    const lost = numberFromStat(data.stats.lost) + inactive;
     const controlled = numberFromStat(data.stats.controlled);
     const uncontrolled = numberFromStat(data.stats.uncontrolled);
-    const total = active + lost + inactive;
+    const total = numberFromStat(data.stats.total) || (active + lost + numberFromStat(data.stats.transferred) + numberFromStat(data.stats.deceased));
 
     document.getElementById('patientsPanelTitle').textContent = data.title;
     const headerSummary = document.getElementById('patientsHeaderSummary');
     if (headerSummary && activePatientsKey === 'all') headerSummary.textContent = `${formatStat(total)} registered patients · categorized by diagnosis`;
 
     document.getElementById('ps-active').textContent = formatStat(active);
-    document.getElementById('ps-inactive').textContent = formatStat(inactive);
+    var elNoRead = document.getElementById('ps-noreading');
+    if (elNoRead) elNoRead.textContent = formatStat(data.stats.no_recent_reading);
     document.getElementById('ps-controlled').textContent = formatStat(controlled);
     document.getElementById('ps-uncontrolled').textContent = formatStat(uncontrolled);
-    document.getElementById('ps-lost').textContent = formatStat(data.stats.lost);
+    document.getElementById('ps-lost').textContent = formatStat(lost);
     document.getElementById('ps-transferred').textContent = formatStat(data.stats.transferred);
     document.getElementById('ps-deceased').textContent = formatStat(data.stats.deceased);
     var elConfirm = document.getElementById('ps-confirm');
     var elMissed = document.getElementById('ps-missed');
     var elHigh = document.getElementById('ps-highrisk');
-    if (elConfirm) elConfirm.textContent = formatStat(data.stats.under_confirmation);
+    if (elConfirm) elConfirm.textContent = formatStat(data.stats.recently_enrolled);
     if (elMissed) elMissed.textContent = formatStat(data.stats.missed_appt);
     if (elHigh) elHigh.textContent = formatStat(data.stats.high_risk);
 
     const activeDelta = document.getElementById('ps-active-delta');
     const controlledDelta = document.getElementById('ps-controlled-delta');
     const uncontrolledDelta = document.getElementById('ps-uncontrolled-delta');
-    if (activeDelta) activeDelta.textContent = `${percent(active, total)} of total`;
+    if (activeDelta) activeDelta.textContent = `${percent(active, total)} of registered · seen in the last 12 months`;
+    // Early warning under the LTFU card: under care, but 6-12 months since the last contact.
+    const lostDelta = document.getElementById('ps-lost-delta');
+    const stale = numberFromStat(data.stats.not_seen_6m);
+    if (lostDelta) lostDelta.textContent = 'No contact in 12 months' + (stale ? ` · ${formatStat(stale)} not seen for 6+ months` : '');
     // Same denominator rule as the HTN facility dashboard: patients enrolled
     // less than 3 months ago are in care but not yet assessable for control,
     // so they stay out of the percentage (they sit in Under confirmation).
     const assessable = Math.max(0, active - numberFromStat(data.stats.recently_enrolled));
-    if (controlledDelta) controlledDelta.textContent = `${percent(controlled, assessable)} of active, 3+ mo in care`;
-    if (uncontrolledDelta) uncontrolledDelta.textContent = `${percent(uncontrolled, assessable)} of active, 3+ mo in care`;
+    if (controlledDelta) controlledDelta.textContent = `${percent(controlled, assessable)} of under care, 3+ mo enrolled`;
+    if (uncontrolledDelta) uncontrolledDelta.textContent = `${percent(uncontrolled, assessable)} of under care, 3+ mo enrolled`;
 
     wirePatientFilters();
     populateFacilityFilter(data.rows || []);
@@ -724,7 +741,7 @@
     if (body) {
       body.innerHTML = total
         ? pageRows.map(patientRowHTML).join('')
-        : '<tr><td colspan="8" style="padding:20px;text-align:center;color:var(--muted);"><div class="table-empty">' + (typeof H360Icons !== 'undefined' ? H360Icons.svg('users', {size: 28}) : '') + '<div>No patients found.</div></div></td></tr>';
+        : '<tr><td colspan="9" style="padding:20px;text-align:center;color:var(--muted);"><div class="table-empty">' + (typeof H360Icons !== 'undefined' ? H360Icons.svg('users', {size: 28}) : '') + '<div>No patients found.</div></div></td></tr>';
     }
     const summary = document.getElementById('patientsSummary');
     if (summary) {
@@ -833,7 +850,7 @@
     key = key || 'all';
     if (typeof backendEnabled === 'function' && backendEnabled()) {
       const body = document.getElementById('patientsBody');
-      if (body) body.innerHTML = `<tr><td colspan="8" style="padding:22px; text-align:center; color:var(--muted);">Loading patients…</td></tr>`;
+      if (body) body.innerHTML = `<tr><td colspan="9" style="padding:22px; text-align:center; color:var(--muted);">Loading patients…</td></tr>`;
       try {
         LIVE_PATIENTS[key] = await fetchPatientsView(key, { force: !!force });
         // The backend matches one exact catalog word per diagnosis key, so a
@@ -846,11 +863,12 @@
           if (local) LIVE_PATIENTS[key] = local;
         }
       } catch (err) {
-        if (body) body.innerHTML = `<tr><td colspan="8" style="padding:22px; text-align:center; color:#dc2626;">Could not load patients. ${String(err && err.message || err)}</td></tr>`;
+        if (body) body.innerHTML = `<tr><td colspan="9" style="padding:22px; text-align:center; color:#dc2626;">Could not load patients. ${String(err && err.message || err)}</td></tr>`;
         return;
       }
     }
     renderPatientsByDx(key);
+    refreshPatientTabCounts();
   }
 
   // Diagnosis tab clicks (within Patients page)

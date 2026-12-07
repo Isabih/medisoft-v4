@@ -151,19 +151,14 @@ function appointment_report_base_select(string $where, array $params, string $or
 
 function appointment_report_dropout_rows(): array
 {
-    $db = MEDISOFT_DB;
-    // Optional last-visit column on the Medisoft NCD clients view (name varies
-    // by deployment) — used as one more attendance source when present.
-    $vncCols = run_select(
-        "SELECT column_name FROM information_schema.columns WHERE table_schema = :db AND table_name = 'view_ncd_clients'",
-        ['db' => MEDISOFT_DB]
-    );
-    $vncColSet = array_flip(array_filter(array_map(static fn($r) => (string) ($r['column_name'] ?? $r['COLUMN_NAME'] ?? ''), $vncCols)));
-    $vncLastVisitCol = isset($vncColSet['last_ncd_visit']) ? 'last_ncd_visit' : (isset($vncColSet['last_visit_date']) ? 'last_visit_date' : null);
-    $vncLastVisitSel = $vncLastVisitCol
-        ? "COALESCE((SELECT MAX(DATE(vv." . $vncLastVisitCol . ")) FROM {$db}.view_ncd_clients vv WHERE vv.patient_id = p.medisoft_patient_id), '1000-01-01'),"
-        : '';
-
+    /* 2026-09-30, one rule set (includes/cohort_rules.php): this tab is the same group the
+       dashboard calls "no recent visit" and the register calls "No reading 3+ months" -
+       under care (contact within 12 months), enrolled more than 3 months ago, no BP or
+       glucose reading in the last 3 months. It used to be "no attendance for 3 months",
+       a third definition nobody else used. */
+    ncd_materialise_readings();
+    $careExpr = ncd_care_status_expr('pe.care_status', 'lc.last_contact');
+    $readingExpr = ncd_reading_status_expr('enr2.enrolled_on', 'lr.measured_at', 'lr.systolic_bp', 'lr.diastolic_bp', 'lr.blood_glucose', true);
     $rows = run_select("
         SELECT
           NULL AS appointment_id,
@@ -171,7 +166,7 @@ function appointment_report_dropout_rows(): array
           NULL AS appointment_time,
           'dropout' AS visit_type,
           'dropout' AS appointment_status,
-          'No attendance for at least 3 successive months' AS reason,
+          'No BP / glucose reading in the last 3 months' AS reason,
           NULL AS reminder_status,
           p.id AS patient_id,
           p.patient_code,
@@ -182,43 +177,33 @@ function appointment_report_dropout_rows(): array
           (SELECT pi.id_value FROM ncd_patient_identifiers pi
             WHERE pi.patient_id = p.id AND pi.id_type = 'national_id'
             ORDER BY pi.is_primary DESC LIMIT 1) AS national_id,
-          COALESCE((SELECT pe.care_status FROM ncd_program_enrollments pe
-                    WHERE pe.patient_id = p.id AND pe.program = 'ncd'
-                    ORDER BY pe.is_active DESC, pe.updated_at DESC LIMIT 1), 'active') AS care_status,
-          (SELECT f.name FROM ncd_program_enrollments pe LEFT JOIN ncd_facilities f ON f.id = pe.facility_id
-            WHERE pe.patient_id = p.id AND pe.program = 'ncd'
-            ORDER BY pe.is_active DESC, pe.updated_at DESC LIMIT 1) AS facility_name,
+          ($careExpr) AS care_status,
+          (SELECT f.name FROM ncd_facilities f WHERE f.id = pe.facility_id) AS facility_name,
           '' AS district,
           (SELECT GROUP_CONCAT(cc.name ORDER BY cc.name SEPARATOR ', ')
              FROM ncd_patient_conditions pc
              JOIN ncd_condition_catalog cc ON cc.id = pc.condition_id
             WHERE pc.patient_id = p.id AND pc.status = 'active') AS conditions_text,
-          NULLIF(GREATEST(
-              -- Attendance recorded in Medisoft (the source of truth for visits):
-              COALESCE((SELECT MAX(DATE(att.date)) FROM {$db}.clientts att
-                         WHERE att.client_id = p.medisoft_patient_id AND att.service_id = 10
-                           AND (att.deleted IS NULL OR att.deleted = 0)), '1000-01-01'),
-              $vncLastVisitSel
-              -- Attendance recorded locally in HEARTS360:
-              COALESCE((SELECT MAX(DATE(e.encounter_date)) FROM ncd_encounters e WHERE e.patient_id = p.id AND e.voided_at IS NULL AND e.status = 'closed'), '1000-01-01'),
-              COALESCE((SELECT MAX(DATE(v.measured_at)) FROM ncd_vitals v WHERE v.patient_id = p.id AND v.voided_at IS NULL), '1000-01-01'),
-              COALESCE((SELECT MAX(a2.appointment_date) FROM ncd_appointments a2 WHERE a2.patient_id = p.id AND a2.status = 'completed'), '1000-01-01')
-          ), '1000-01-01') AS last_attendance,
+          lc.last_contact AS last_attendance,
+          lr.measured_at AS last_reading_at,
           (SELECT fe.outreach_status FROM ncd_followup_events fe
-            WHERE fe.patient_id = p.id AND fe.issue_type IN ('dropout','ltfu')
+            WHERE fe.patient_id = p.id AND fe.issue_type IN ('no_reading','dropout','ltfu')
             ORDER BY fe.updated_at DESC LIMIT 1) AS followup_status,
-          NULL AS planned_labs
+          NULL AS planned_labs,
+          ($readingExpr) AS reading_status
         FROM ncd_patients p
-        WHERE p.deleted_at IS NULL
-          AND EXISTS (SELECT 1 FROM ncd_program_enrollments pe WHERE pe.patient_id = p.id AND pe.program = 'ncd')
-        HAVING (last_attendance IS NULL OR last_attendance < DATE_SUB(CURDATE(), INTERVAL 3 MONTH))
-           AND care_status NOT IN ('deceased', 'transferred')
-        ORDER BY last_attendance IS NULL DESC, last_attendance ASC, full_name
+        JOIN ncd_program_enrollments pe ON pe.patient_id = p.id AND pe.program = 'ncd'
+        LEFT JOIN (" . ncd_last_contact_sql() . ") lc ON lc.pid = p.medisoft_patient_id
+        LEFT JOIN (" . ncd_latest_reading_sql() . ") lr ON lr.pid = p.medisoft_patient_id
+        LEFT JOIN (" . ncd_enrolment_sql() . ") enr2 ON enr2.pid = p.medisoft_patient_id
+        WHERE p.deleted_at IS NULL AND p.medisoft_patient_id IS NOT NULL
+        HAVING care_status = 'active' AND reading_status = 'no_recent_reading'
+        ORDER BY last_reading_at IS NULL DESC, last_reading_at ASC, full_name
         LIMIT 2000");
 
     foreach ($rows as &$r) {
-        $r['visit_type_label'] = 'Drop out';
-        $r['days_since_due'] = $r['last_attendance'] ? (int) floor((strtotime(date('Y-m-d')) - strtotime((string) $r['last_attendance'])) / 86400) : null;
+        $r['visit_type_label'] = 'No reading 3+ months';
+        $r['days_since_due'] = $r['last_reading_at'] ? (int) floor((strtotime(date('Y-m-d')) - strtotime((string) $r['last_reading_at'])) / 86400) : null;
     }
     return $rows;
 }
@@ -229,7 +214,7 @@ safe_endpoint(function (): void {
         $patientId = resolve_patient_id($body);
         if (!$patientId) { json_error('patient_id or patient_code is required', 422); }
         $issue = $body['issue_type'] ?? 'missed';
-        if (!in_array($issue, ['missed', 'dropout', 'ltfu'], true)) { $issue = 'missed'; }
+        if (!in_array($issue, ['missed', 'dropout', 'ltfu', 'no_reading'], true)) { $issue = 'missed'; }
         $payload = [
             'patient_id' => $patientId,
             'appointment_id' => $body['appointment_id'] ?? null,

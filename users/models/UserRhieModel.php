@@ -34,9 +34,12 @@ final class UserRhieModel
                     {$licenseExpr} AS with_license,
                     {$emailExpr} AS with_email,
                     SUM(CASE WHEN contact IS NOT NULL AND TRIM(contact) != '' THEN 1 ELSE 0 END) AS with_phone
-                FROM users";
+                FROM users" . ($this->ensureActiveColumn() ? ' WHERE is_active = 1' : '');
 
         $row = $this->conn->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
+        $deactivated = $this->ensureActiveColumn()
+            ? (int) $this->conn->query('SELECT COUNT(*) FROM users WHERE is_active = 0')->fetchColumn()
+            : 0;
 
         return [
             'total_users'  => (int) ($row['total_users'] ?? 0),
@@ -45,14 +48,16 @@ final class UserRhieModel
             'with_license' => (int) ($row['with_license'] ?? 0),
             'with_email'   => (int) ($row['with_email'] ?? 0),
             'with_phone'   => (int) ($row['with_phone'] ?? 0),
+            'deactivated'  => $deactivated,
         ];
     }
 
     /**
      * @return list<array<string, mixed>>
      */
-    public function listUsers(?string $search = null): array
+    public function listUsers(?string $search = null, string $status = 'active'): array
     {
+        $hasActive = $this->ensureActiveColumn();
         $cols = [
             'id', 'fullname', 'post', 'username', 'contact', 'levels',
         ];
@@ -67,8 +72,16 @@ final class UserRhieModel
         if ($this->columnExists('signature')) {
             $select .= ", (signature IS NOT NULL AND signature <> '') AS has_signature";
         }
+        if ($hasActive) {
+            $select .= ', is_active, deactivated_at';
+        }
         $sql = "SELECT {$select} FROM users WHERE 1";
         $params = [];
+        if ($hasActive) {
+            $sql .= $status === 'inactive' ? ' AND is_active = 0' : ' AND is_active = 1';
+        } elseif ($status === 'inactive') {
+            return [];   // the column is not there, so no one has been deactivated
+        }
 
         if ($search !== null && trim($search) !== '') {
             $sql .= " AND (fullname LIKE :q OR username LIKE :q OR post LIKE :q)";
@@ -95,6 +108,8 @@ final class UserRhieModel
                 'specialty_code'      => $row['specialty_code'] ?? '',
                 'levels'              => (int) ($row['levels'] ?? 0),
                 'has_signature'       => !empty($row['has_signature']),
+                'is_active'           => !isset($row['is_active']) || (int) $row['is_active'] === 1,
+                'deactivated_at'      => $row['deactivated_at'] ?? null,
             ];
         }, $rows);
     }
@@ -231,6 +246,44 @@ final class UserRhieModel
         $chk = $this->conn->prepare('SELECT COUNT(*) FROM users WHERE id = ?');
         $chk->execute([$userId]);
         return (int) $chk->fetchColumn() > 0;
+    }
+
+    /** users.is_active exists. The column is added by db/migrations/2026_11_19_users_is_active.sql (auto migration, runs by itself on the first request). */
+    public function ensureActiveColumn(): bool
+    {
+        return $this->columnExists('is_active');
+    }
+
+    /**
+     * Deactivate (false) or reactivate (true) an account. Returns the user row's name/post, or throws DomainException with a
+     * message the screen can show.
+     * @return array{fullname: string, post: string}
+     */
+    public function setActive(int $userId, bool $active, int $byUserId, string $byPost): array
+    {
+        if (!$this->ensureActiveColumn()) {
+            throw new DomainException('The users table could not be prepared for deactivation.');
+        }
+        $st = $this->conn->prepare('SELECT id, fullname, post FROM users WHERE id = ? LIMIT 1');
+        $st->execute([$userId]);
+        $u = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$u) {
+            throw new DomainException('That user does not exist.');
+        }
+        if (!$active) {
+            if ($userId === $byUserId) {
+                throw new DomainException('You cannot deactivate your own account.');
+            }
+            if ($userId === 1) {
+                throw new DomainException('The director account cannot be deactivated.');
+            }
+            if (strtolower((string) $u['post']) === 'admin' && $byPost !== 'admin') {
+                throw new DomainException('Only an admin can deactivate an admin account.');
+            }
+        }
+        $up = $this->conn->prepare('UPDATE users SET is_active = ?, deactivated_at = ?, deactivated_by = ? WHERE id = ?');
+        $up->execute([$active ? 1 : 0, $active ? null : date('Y-m-d H:i:s'), $active ? null : $byUserId, $userId]);
+        return ['fullname' => (string) $u['fullname'], 'post' => (string) $u['post']];
     }
 
     private function columnExists(string $column): bool

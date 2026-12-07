@@ -22,7 +22,9 @@ $dbName = DB_NAME;
 
 function tables_like(PDO $pdo, string $prefix): array
 {
-    $st = $pdo->prepare('SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE ? ORDER BY table_name');
+    /* TABLE_TYPE = BASE TABLE: views are listed in information_schema.tables
+       too and would inflate the present count (hiv_worklist is a view). */
+    $st = $pdo->prepare("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name LIKE ? ORDER BY table_name");
     $st->execute([str_replace('_', '\\_', $prefix) . '%']);
     return $st->fetchAll(PDO::FETCH_COLUMN);
 }
@@ -36,6 +38,12 @@ function views_like(PDO $pdo, string $prefix): array
 
 $prefix = 'hiv_';
 $presentTables = tables_like($pdo, $prefix);
+/* prep, hts, disco, pep, kpop and vmmc are sibling modules that own their own
+   hiv_* tables - excluding them keeps present/expected about the core module
+   schema only (this was the "Tables 19 / 17" discrepancy). */
+$presentTables = array_values(array_filter($presentTables, static function (string $t): bool {
+    return !preg_match('/^hiv_(prep|hts|disco|pep|kpop|vmmc)(_|$)/i', $t);
+}));
 $presentViews = views_like($pdo, $prefix);
 
 // Expected tables from migrations

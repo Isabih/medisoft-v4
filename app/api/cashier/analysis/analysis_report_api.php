@@ -25,6 +25,30 @@ try {
 
     $response = $controller->handle($_GET);
 
+    /* 28 Nov 2026: each patient's debts still open (dettes2, remaining > 0, any date), so the list can warn
+       the cashier the same way the billing page does */
+    if (!empty($response['data']['patients']) && is_array($response['data']['patients'])) {
+        $ids = [];
+        foreach ($response['data']['patients'] as $p) if (!empty($p['patient_id'])) $ids[(int) $p['patient_id']] = true;
+        $debts = [];
+        if ($ids) {
+            try {
+                $in = implode(',', array_fill(0, count($ids), '?'));
+                $st = $db->prepare("SELECT client_id, `date`, total, paid, reste FROM dettes2 WHERE reste > 0 AND client_id IN ($in) ORDER BY `date`");
+                $st->execute(array_keys($ids));
+                foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $d) {
+                    $debts[(int) $d['client_id']][] = ['date' => $d['date'], 'total' => (float) $d['total'], 'paid' => (float) $d['paid'], 'reste' => (float) $d['reste']];
+                }
+            } catch (Throwable $e) { /* no debt table: no warning */ }
+        }
+        foreach ($response['data']['patients'] as &$p) {
+            $list = $debts[(int) ($p['patient_id'] ?? 0)] ?? [];
+            $p['debts'] = $list;
+            $p['debt'] = array_sum(array_column($list, 'reste'));
+        }
+        unset($p);
+    }
+
     http_response_code(($response['ok'] ?? false) ? 200 : 400);
     echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 } catch (Throwable $e) {

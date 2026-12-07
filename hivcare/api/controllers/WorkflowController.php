@@ -4,7 +4,25 @@ class WorkflowController
 {
     public function index()
     {
-        $store = HivDatabase::read();
+        /* Records live in hivcare_workflow_records; enrich only needs a light
+           client map - loading the full store (labs/events) per request was
+           the main cost for Registers and the workflow lists. */
+        $store = ['clients' => []];
+        try {
+            foreach (HivDatabase::pdo()->query(
+                "SELECT patient_code, full_name, sex, date_of_birth, openmrs_tracnet_id, national_id, medisoft_patient_id FROM hiv_patients WHERE is_active = 1"
+            )->fetchAll(PDO::FETCH_ASSOC) as $c) {
+                $store['clients'][] = [
+                    'id' => $c['patient_code'], 'code' => $c['patient_code'],
+                    'patientId' => $c['patient_code'], 'fullName' => $c['full_name'],
+                    'sex' => $c['sex'], 'dob' => $c['date_of_birth'],
+                    'openmrsTracnetId' => $c['openmrs_tracnet_id'], 'nationalId' => $c['national_id'],
+                    'medisoftPatientId' => $c['medisoft_patient_id'],
+                ];
+            }
+        } catch (Throwable $e) {
+            error_log('Workflow client map failed: ' . $e->getMessage());
+        }
         $type = hiv_text($_GET, 'type');
         if ($type !== '' && !hiv_workflow_definition($type)) {
             HivDatabase::fail('Unsupported workflow type.', 404);
@@ -56,7 +74,6 @@ class WorkflowController
     public function store()
     {
         $data = HivDatabase::input();
-        $store = HivDatabase::read();
         $type = hiv_text($data, 'type');
         $definition = hiv_workflow_definition($type);
         if (!$definition) {
@@ -64,16 +81,50 @@ class WorkflowController
         }
 
         $id = hiv_text($data, 'id');
-        $index = $this->findRecordIndex($store['workflowRecords'], $id);
-        $existing = $index >= 0 ? $store['workflowRecords'][$index] : [];
         $payload = $data['data'] ?? [];
         if (!is_array($payload)) {
             $payload = [];
         }
 
+        /* Minimal store: only the records this save touches. The previous
+           HivDatabase::read()+write() round-trip loaded and re-serialized the
+           entire store (clients+labs+events) on every autosave - that was the
+           "save error" timeout/memory failure users hit while editing. */
+        $existing = [];
+        if ($id !== '') {
+            try {
+                $r = HivDatabase::pdo()->prepare(
+                    'SELECT w.*, p.patient_code AS linked_patient_code FROM hivcare_workflow_records w
+                     LEFT JOIN hiv_patients p ON p.id = w.client_id WHERE w.id = ? LIMIT 1');
+                $r->execute([$id]);
+                if ($row = $r->fetch(PDO::FETCH_ASSOC)) {
+                    $existing = [
+                        'id' => $row['id'],
+                        'clientId' => $row['linked_patient_code'] ?: (string) $row['client_id'],
+                        'type' => $row['workflow_type'],
+                        'recordDate' => $row['record_date'],
+                        'status' => $row['status'],
+                        'patientName' => $row['patient_name'],
+                        'summary' => $row['summary'],
+                        'data' => json_decode($row['data_json'], true) ?: [],
+                        'createdAt' => $row['created_at'],
+                        'updatedAt' => $row['updated_at']
+                    ];
+                }
+            } catch (Throwable $e) {
+                error_log('Workflow existing-record load failed: ' . $e->getMessage());
+            }
+        }
+
         $clientId = hiv_text($data, 'clientId', (string) ($existing['clientId'] ?? ''));
-        $clientIndex = $clientId !== '' ? HivDatabase::findClientIndex($store, $clientId) : -1;
-        $client = $clientIndex >= 0 ? $store['clients'][$clientIndex] : null;
+        $client = $clientId !== '' ? hiv_load_client_record($clientId) : null;
+        $clientIndex = $client !== null ? 0 : -1;
+        $store = [
+            'clients' => $client !== null ? [$client] : [],
+            'workflowRecords' => $existing ? [$existing] : [],
+            'events' => [], 'waitingList' => [], 'appointments' => [], 'labs' => [], 'audits' => []
+        ];
+        $index = $existing ? 0 : -1;
 
         $record = array_merge($existing, [
             'type' => $type,
@@ -88,7 +139,7 @@ class WorkflowController
             'updatedAt' => date('c')
         ]);
 
-        $record['id'] = $id !== '' ? $id : hiv_next_id('WF', $store['workflowRecords']);
+        $record['id'] = $id !== '' ? $id : $this->nextWorkflowId($store);
         $this->saveWorkflowToMedisoft($record, $client ?? []);
 
         if ($index >= 0) {
@@ -116,12 +167,44 @@ class WorkflowController
         ];
         hiv_save_event($store['events'][count($store['events']) - 1]);
 
+        /* syncAppointmentsFromWorkflow / createLabOrderFromWorkflow collect
+           rows in the in-memory store - persist them to their SQL tables or
+           they are lost now that the whole-store JSON write is gone. */
+        try {
+            $pdoS = HivDatabase::pdo();
+            $pid = null;
+            if ($pdoS && $clientId !== '') {
+                $pq = $pdoS->prepare('SELECT id FROM hiv_patients WHERE patient_code = ? LIMIT 1');
+                $pq->execute([$clientId]);
+                $pid = $pq->fetchColumn() ?: null;
+            }
+            if ($pdoS && $pid) {
+                foreach (($store['appointments'] ?? []) as $apt) {
+                    if (($apt['clientId'] ?? '') !== $clientId || empty($apt['scheduledDate'])) continue;
+                    $pdoS->prepare("INSERT INTO hiv_appointments (patient_id, scheduled_date, visit_type, status, notes, created_at, updated_at)
+                        VALUES (?, ?, ?, ?, ?, NOW(), NOW())")->execute([
+                        $pid, $apt['scheduledDate'], $apt['visitType'] ?? 'Clinical follow-up',
+                        $apt['status'] ?? 'Scheduled', $apt['notes'] ?? 'Scheduled from HIV Follow-up Outcome'
+                    ]);
+                }
+                foreach (($store['labs'] ?? []) as $labRow) {
+                    if (($labRow['clientId'] ?? '') !== $clientId) continue;
+                    foreach (hiv_list($labRow['tests'] ?? []) as $tname) {
+                        $pdoS->prepare("INSERT INTO hiv_labs (patient_id, test_name, request_date, status, created_at, updated_at)
+                            VALUES (?, ?, ?, 'Requested', NOW(), NOW())")->execute([
+                            $pid, mb_substr($tname, 0, 150), $labRow['requestDate'] ?: hiv_today()
+                        ]);
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('Workflow appointment/lab persist failed: ' . $e->getMessage());
+        }
+
         HivDatabase::audit($store, 'Save ' . $definition['label'], [
             'recordId' => $record['id'],
             'status' => $record['status']
         ], $clientId ?: null);
-
-        HivDatabase::write($store);
         HivDatabase::json([
             'ok' => true,
             'message' => $definition['label'] . ' saved.',
@@ -208,6 +291,20 @@ class WorkflowController
             'summary' => $record['summary'] ?? '',
             'data_json' => json_encode($record['data'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
         ]);
+    }
+
+    /* Next WF id over store AND SQL ids - the JSON store can lag the canonical
+     * hivcare_workflow_records table, and a colliding id would silently UPDATE
+     * the previous row instead of inserting a new one. */
+    private function nextWorkflowId($store)
+    {
+        $ids = $store['workflowRecords'] ?? [];
+        try {
+            foreach (HivDatabase::pdo()->query('SELECT id FROM hivcare_workflow_records')->fetchAll(PDO::FETCH_COLUMN) as $rid) {
+                $ids[] = ['id' => $rid];
+            }
+        } catch (Throwable $e) { /* fall back to store-only ids */ }
+        return hiv_next_id('WF', $ids);
     }
 
     private function findRecordIndex($records, $id)
@@ -323,36 +420,66 @@ class WorkflowController
         $store['appointments'] = array_values(array_filter($store['appointments'], function ($apt) use ($workflowRecordId) {
             return ($apt['workflowRecordId'] ?? '') !== $workflowRecordId;
         }));
+        // Same for lab orders this record created — re-saving replaces them
+        if (!empty($store['labs'])) {
+            $store['labs'] = array_values(array_filter($store['labs'], function ($lab) use ($workflowRecordId) {
+                return ($lab['workflowRecordId'] ?? '') !== $workflowRecordId;
+            }));
+        }
+        // Pending hiv_labs rows from this record too — released results survive
+        try {
+            $pdo = HivDatabase::pdo();
+            if ($pdo instanceof PDO) {
+                $pdo->prepare("DELETE FROM hiv_labs WHERE workflow_record_id = ? AND result_value IS NULL AND result_date IS NULL")
+                    ->execute([$workflowRecordId]);
+            }
+        } catch (Throwable $e) { /* column may predate migration 009 */ }
 
         $appointmentsToSync = [];
+        $yes = function ($key) use ($payload) {
+            return (bool) preg_match('/oui|yes/i', hiv_text($payload, $key));
+        };
 
         // Appointment 1
         if (!empty($payload['nextAppointmentDate'])) {
             $appointmentsToSync[] = [
                 'date' => hiv_date($payload['nextAppointmentDate']),
-                'type' => hiv_text($payload, 'nextAppointmentType', 'Clinical follow-up')
+                'type' => hiv_text($payload, 'nextAppointmentType', 'Clinical follow-up'),
+                'tests' => hiv_list($payload['nextAppointmentLabTests'] ?? [])
             ];
         }
 
         // Appointment 2
-        if (!empty($payload['nextAppointmentDate2']) && hiv_text($payload, 'addAnotherAppointment') === 'Yes') {
+        if (!empty($payload['nextAppointmentDate2']) && $yes('addAnotherAppointment')) {
             $appointmentsToSync[] = [
                 'date' => hiv_date($payload['nextAppointmentDate2']),
-                'type' => hiv_text($payload, 'nextAppointmentType2', 'Clinical follow-up')
+                'type' => hiv_text($payload, 'nextAppointmentType2', 'Clinical follow-up'),
+                'tests' => hiv_list($payload['nextAppointmentLabTests2'] ?? [])
             ];
         }
 
         // Appointment 3
-        if (!empty($payload['nextAppointmentDate3']) && hiv_text($payload, 'addAnotherAppointment') === 'Yes' && hiv_text($payload, 'addAnotherAppointment2') === 'Yes') {
+        if (!empty($payload['nextAppointmentDate3']) && $yes('addAnotherAppointment') && $yes('addAnotherAppointment2')) {
             $appointmentsToSync[] = [
                 'date' => hiv_date($payload['nextAppointmentDate3']),
-                'type' => hiv_text($payload, 'nextAppointmentType3', 'Clinical follow-up')
+                'type' => hiv_text($payload, 'nextAppointmentType3', 'Clinical follow-up'),
+                'tests' => hiv_list($payload['nextAppointmentLabTests3'] ?? [])
+            ];
+        }
+
+        // Appointment 4
+        if (!empty($payload['nextAppointmentDate4']) && $yes('addAnotherAppointment') && $yes('addAnotherAppointment2') && $yes('addAnotherAppointment3')) {
+            $appointmentsToSync[] = [
+                'date' => hiv_date($payload['nextAppointmentDate4']),
+                'type' => hiv_text($payload, 'nextAppointmentType4', 'Clinical follow-up'),
+                'tests' => hiv_list($payload['nextAppointmentLabTests4'] ?? [])
             ];
         }
 
         foreach ($appointmentsToSync as $sync) {
+            $aptId = hiv_next_id('APT', $store['appointments']);
             $store['appointments'][] = [
-                'id' => hiv_next_id('APT', $store['appointments']),
+                'id' => $aptId,
                 'clientId' => $clientId,
                 'scheduledDate' => $sync['date'],
                 'visitType' => $sync['type'],
@@ -362,7 +489,172 @@ class WorkflowController
                 'notes' => 'Scheduled from HIV Follow-up Outcome',
                 'workflowRecordId' => $workflowRecordId
             ];
+
+            // Laboratory Exams appointments can carry picked tests — order them
+            // like a Lab Request (lab queue + examens rows on the visit date).
+            if (!empty($sync['tests']) && preg_match('/laboratoire|laboratory/i', (string) $sync['type'])) {
+                $this->createLabOrderFromWorkflow($store, $clientId, $sync, $workflowRecordId);
+            }
         }
+    }
+
+    /**
+     * Create a lab request for a "Laboratory Exams" appointment scheduled from
+     * the follow-up Outcome tab — same shape as LabController::store(), except
+     * the request/lab_results rows carry the APPOINTMENT date so they surface in
+     * the lab worklist on the morning the client returns (not today).
+     */
+    private function createLabOrderFromWorkflow(&$store, $clientId, $sync, $workflowRecordId)
+    {
+        $tests = $sync['tests'];
+        if (!$tests) return;
+
+        $store['labs'] = $store['labs'] ?? [];
+        $lab = [
+            'id' => hiv_next_id('LAB', $store['labs']),
+            'clientId' => $clientId,
+            'requestDate' => $sync['date'],
+            'tests' => $tests,
+            'priority' => 'Routine',
+            'status' => 'Requested',
+            'requestCategory' => 'scheduled',
+            'clinicalIndication' => 'Ordered with ' . $sync['type'] . ' appointment',
+            'notes' => '',
+            'workflowRecordId' => $workflowRecordId
+        ];
+        $store['labs'][] = $lab;
+        $store['events'][] = [
+            'id' => hiv_next_id('EV', $store['events']),
+            'clientId' => $clientId,
+            'type' => 'lab_request',
+            'date' => hiv_today(),
+            'summary' => 'Lab order for ' . $sync['date'] . ': ' . implode(', ', $tests),
+            'details' => $lab
+        ];
+
+        /* hiv_labs rows — this is the table LabController::index() reads, so
+           the requested tests map into Biological Monitoring / Outcome and
+           flip to Released once lab_results are done on that date. Independent
+           of medisoftPatientId — hiv_labs keys on hiv_patients.patient_code. */
+        try {
+            $pdo = HivDatabase::pdo();
+            $stmtPid = $pdo->prepare('SELECT id FROM hiv_patients WHERE patient_code = ? LIMIT 1');
+            $stmtPid->execute([$clientId]);
+            $patientRowId = (int) ($stmtPid->fetchColumn() ?: 0);
+            if ($patientRowId) {
+                $stmtDone = $pdo->prepare("SELECT 1 FROM hiv_labs WHERE workflow_record_id = ? AND test_name = ? AND (result_value IS NOT NULL OR result_date IS NOT NULL) LIMIT 1");
+                $insHivLab = $pdo->prepare("INSERT INTO hiv_labs (patient_id, test_name, request_date, status, workflow_record_id, created_at, updated_at) VALUES (?, ?, ?, 'Requested', ?, NOW(), NOW())");
+                foreach ($tests as $testName) {
+                    $stmtDone->execute([$workflowRecordId, mb_substr($testName, 0, 150)]);
+                    if ($stmtDone->fetchColumn()) continue;
+                    $insHivLab->execute([$patientRowId, mb_substr($testName, 0, 150), $sync['date'], $workflowRecordId]);
+                }
+            }
+        } catch (\Throwable $e) { /* hiv_labs write is best-effort */ }
+
+        /* Medisoft integration - mirror an OPD service-1 lab order:
+           orders(type='laboratoire', item=acts.act_id) is what the lab worklist
+           lists, and lab_results.exam_id must be the same act_id for the lab's
+           own join (orders.item = acts.act_id = lab_results.exam_id). */
+        try {
+            $pdo = HivDatabase::pdo();
+            /* medisoft_patient_id comes from hiv_patients - parsing digits out
+               of the patient code ('0023-000277') produced a wrong client_id. */
+            $medisoftId = 0;
+            try {
+                $stmtMid = $pdo->prepare('SELECT medisoft_patient_id FROM hiv_patients WHERE patient_code = ? LIMIT 1');
+                $stmtMid->execute([$clientId]);
+                $medisoftId = (int) ($stmtMid->fetchColumn() ?: 0);
+            } catch (Throwable $e) { /* fall through */ }
+            if ($medisoftId <= 0) {
+                $medisoftId = (int) str_replace('HIV-', '', $clientId);
+            }
+            if ($medisoftId <= 0) return;
+
+            $clientIndex = HivDatabase::findClientIndex($store, $clientId);
+            $clientObj = $clientIndex >= 0 ? $store['clients'][$clientIndex] : [];
+            $requestingServiceName = $clientObj['service'] ?? 'HIV Follow-up';
+            $stmtSrv = $pdo->prepare('SELECT id FROM services WHERE service = ? LIMIT 1');
+            $stmtSrv->execute([$requestingServiceName]);
+            $requestingServiceId = ($stmtSrv->fetch()['id'] ?? null) ?: 1;
+
+            $stmtLab = $pdo->prepare('SELECT id FROM services WHERE service = "LABORATORY" LIMIT 1');
+            $stmtLab->execute();
+            $labServiceId = ($stmtLab->fetch()['id'] ?? null) ?: 16;
+
+            // Client insurance drives the order tariff - same mapping as
+            // APIs/opd/exam/addExamService.php.
+            $insurance = '';
+            try {
+                $stmtIns = $pdo->prepare('SELECT insurance FROM clients WHERE client_id = ? LIMIT 1');
+                $stmtIns->execute([$medisoftId]);
+                $insurance = strtoupper(trim((string) ($stmtIns->fetchColumn() ?: '')));
+            } catch (Throwable $e) { /* default tariff */ }
+
+            $orderUser = (int) ($_SESSION['user_id'] ?? 1) ?: 1;
+            $period = date('F-Y', strtotime($sync['date']));
+
+            $sent = 0;
+            foreach ($tests as $testName) {
+                /* resolve the picked test to an acts row first (the OPD
+                   catalog), then fall back to examens.ex_id */
+                $act = null;
+                try {
+                    $stmtAct = $pdo->prepare("SELECT act_id, act, type, ta, tb, tc, td, te, insured FROM acts WHERE act = ? AND type = 'laboratoire' LIMIT 1");
+                    $stmtAct->execute([$testName]);
+                    $act = $stmtAct->fetch(PDO::FETCH_ASSOC);
+                    if (!$act) {
+                        $stmtAct = $pdo->prepare("SELECT act_id, act, type, ta, tb, tc, td, te, insured FROM acts WHERE act LIKE ? AND type = 'laboratoire' LIMIT 1");
+                        $stmtAct->execute(['%' . $testName . '%']);
+                        $act = $stmtAct->fetch(PDO::FETCH_ASSOC);
+                    }
+                } catch (Throwable $e) { /* acts missing */ }
+
+                $examId = null;
+                if ($act) {
+                    $examId = (int) $act['act_id'];
+                } else {
+                    try {
+                        $stmtEx = $pdo->prepare('SELECT ex_id FROM examens WHERE exam = ? LIMIT 1');
+                        $stmtEx->execute([$testName]);
+                        $examId = (int) ($stmtEx->fetchColumn() ?: 0);
+                    } catch (Throwable $e) { /* no catalog */ }
+                }
+                if (!$examId) continue;
+
+                /* the lab order itself - identical to what the OPD picker
+                   writes, with a duplicate guard so re-saving the visit does
+                   not stack orders */
+                if ($act) {
+                    $tariff = match (true) {
+                        in_array($insurance, ['MEDIPLAN', 'SANLAM', 'RADIANT', 'PRIME', 'UBF', 'EDEN CARE'], true) => $act['td'],
+                        in_array($insurance, ['RSSB'], true) => $act['tc'],
+                        in_array($insurance, ['MMI', 'UR'], true) => $act['tb'],
+                        in_array($insurance, ['INDIGENT', 'COMPASSION', 'PRIVE', 'PRISONER'], true) => $act['te'],
+                        default => $act['ta'],
+                    };
+                    $stmtDup = $pdo->prepare("SELECT order_id FROM orders WHERE client_id = ? AND item = ? AND type = 'laboratoire' AND date = ? AND COALESCE(deleted,0) = 0 LIMIT 1");
+                    $stmtDup->execute([$medisoftId, $examId, $sync['date']]);
+                    if (!$stmtDup->fetchColumn()) {
+                        $pdo->prepare("INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, date, status, insured, user, done)
+                                       VALUES (?, ?, 'laboratoire', 1, ?, ?, ?, ?, 'finished', ?, ?, 0)")
+                            ->execute([$medisoftId, $examId, $tariff, $requestingServiceId, $period, $sync['date'], (int) $act['insured'], $orderUser]);
+                    }
+                }
+
+                $insertRes = $pdo->prepare('INSERT INTO lab_results (client_id, exam_id, exam, service, date, time, done, lab_tech) VALUES (?, ?, ?, ?, ?, NOW(), 0, \'\')');
+                $insertRes->execute([$medisoftId, $examId, $testName, $requestingServiceId, $sync['date']]);
+                $sent++;
+            }
+
+            if ($sent && $sync['date'] === hiv_today()) {
+                $stmtToken = $pdo->prepare('SELECT MAX(token) AS max_t FROM clientts WHERE date = CURDATE() AND service_id = ?');
+                $stmtToken->execute([$labServiceId]);
+                $nextToken = ((int) ($stmtToken->fetch()['max_t'] ?? 0)) + 1;
+                $stmtTs = $pdo->prepare('INSERT INTO clientts (client_id, service_id, token, date, time, user_id, discharge) VALUES (?, ?, ?, CURDATE(), NOW(), 1, 0)');
+                $stmtTs->execute([$medisoftId, $labServiceId, $nextToken]);
+            }
+        } catch (\Throwable $e) { /* Medisoft db integration is best-effort */ }
     }
 
     private function resolveWaitingListItem(&$store, $clientId, $type)
@@ -441,24 +733,38 @@ class WorkflowController
     public function getExams()
     {
         try {
-            require_once __DIR__ . '/../../link2.php';
-            $db = DBConnection::connect();
-            
-            // Query all distinct exams
-            $res = $db->query("SELECT ex_id, exam, type FROM examens ORDER BY exam ASC");
+            require_once __DIR__ . '/../common.php';
+            $pdo = hiv_pdo();
+
+            /* The OPD lab picker (find_lab.php / labsearch.php) searches
+               acts.type='laboratoire' - the same catalog the lab worklist joins
+               orders.item on. Serve that so picked tests resolve to act_id
+               exactly like an OPD service-1 lab order. */
             $labExams = [];
-            while ($row = $res->fetch_assoc()) {
-                $labExams[] = [
-                    'id' => $row['ex_id'],
-                    'exam' => $row['exam'],
-                    'type' => $row['type']
-                ];
+            try {
+                $rows = $pdo->query("SELECT act_id, act, type FROM acts WHERE type = 'laboratoire' ORDER BY act ASC")
+                    ->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $row) {
+                    $labExams[] = ['id' => $row['act_id'], 'exam' => $row['act'], 'type' => 'Blood/ Sang'];
+                }
+            } catch (Throwable $e) {
+                /* acts missing on this install - fall back to the examens
+                   catalog the module used before */
             }
-            
+            if (!$labExams) {
+                try {
+                    $rows = $pdo->query("SELECT ex_id, exam, type FROM examens ORDER BY exam ASC")
+                        ->fetchAll(PDO::FETCH_ASSOC);
+                    foreach ($rows as $row) {
+                        $labExams[] = ['id' => $row['ex_id'], 'exam' => $row['exam'], 'type' => $row['type']];
+                    }
+                } catch (Throwable $e) { /* leave empty */ }
+            }
+
             $biologicalExams = array_values(array_filter($labExams, function ($e) {
                 return $e['type'] === 'Blood/ Sang';
             }));
-            
+
             HivDatabase::json([
                 'ok' => true,
                 'labExams' => $labExams,

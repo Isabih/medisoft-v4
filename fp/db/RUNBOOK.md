@@ -254,8 +254,40 @@ one place the module writes the host tables `patients`, `upid_patients` and `cli
   billing / labs). Entries never linked (`patient_id` NULL) answer "Start consultation" with a
   clear message; registering the same National ID again completes the old row instead of
   duplicating it.
-- Apply the columns with `db/migrate.php?action=up` (017 + 018, idempotent, add patient_id,
+- Apply the columns with `db/migrate.php?action=up` (017 + 018 + 019 - see the No ID section below; idempotent, add patient_id,
   insurance, insurance_number ...); the API also creates / upgrades the table on first use.
 - Entries registered with placeholders: `SELECT client_code, full_name, patient_id FROM fp_registry_clients WHERE patient_id IS NOT NULL AND profile_complete = 0;`
 - Entries never linked: `... WHERE patient_id IS NULL;`
 
+## FP List (No ID) = clients registered without an ID (migration 019)
+
+FP Registrations > Register new client first asks "Does the client have an ID?". **Yes** = the full
+registration above. **No** = the short form (names, sex, date of birth as day / month / year, phone,
+why no ID, current FP method, address) saved in the module's own table `fp_no_id_clients`, managed on
+the sidebar page **FP List (No ID)** (cards, method tags, search, filters, Edit, Start consultation,
+Reactivate).
+
+- **Table / migration.** `fp_no_id_clients` is defined once, in `api/_noid_schema.php`
+  (`fp_noid_ddl()` + `fp_noid_added_columns()`), and used by BOTH `db/migrations/019_no_id_clients.php`
+  and `api/noid.php` (which creates / upgrades the table on first use). The migration is idempotent:
+  creates the table, or only adds what an earlier release lacked (`method` column, `patient_id`
+  index); existing rows are never touched. `verify()` makes `?action=adopt` work for a centre that
+  already has the table.
+- **Deployment (every centre, in this order):** `git pull` -> `db/migrate.php?action=up` (019 must show
+  as applied) -> `db/selftest.php`. A centre that skips the migration still works - the API creates the
+  table the first time FP List (No ID) or the "No ID" form is opened - but the ledger and the daily
+  health check will show 019 as pending until `?action=up` is run. Hard-reload (Ctrl+F5) after
+  deploying: the page scripts are versioned (`fp-noid.js`, `fp-noid-list.js`).
+- **Both folders.** Like every module file: deploy to `hie\medisoft\fp\` and the standalone
+  `htdocs\fp\` copy (see "Two synced copies"). The standalone copy runs in demo mode and never touches
+  the database, so 019 is needed only where the live module runs.
+- **Never edit 019 after release** - add 020 for any further column; put the new column in
+  `fp_noid_added_columns()` as well as `fp_noid_ddl()`.
+- **What Start consultation writes (host tables).** The FIRST start for a client creates a Medisoft
+  `patients` row (insurance PRIVE, temporary UPID in the YYMMDD-NNNN-NNNN format) and `upid_patients`
+  (document type `TEMPID`), and links it (`fp_no_id_clients.patient_id`); every start enrols the
+  client in `fp_enrollments` and queues today's FP entry in `clientts` (service 4) when not queued.
+  This is the same write set as `api/registry-link.php`; code in `api/noid.php` (action `start`).
+- **Checks.** `SELECT client_code, full_name, patient_id FROM fp_no_id_clients;` - rows with a
+  `patient_id` have been started at least once. `SELECT version, name FROM fp_schema_migrations
+  WHERE version = '019';` confirms the migration ran.

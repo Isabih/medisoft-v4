@@ -973,9 +973,11 @@ window.cvdCholToMmol = cvdCholToMmol;
         }
       }
       document.getElementById('c-ava').textContent = ava;
+      ovClearCitizenPhoto();
+      ovPhotoFromRow();
       document.getElementById('c-name').textContent = nameWithAge;
       ovUpdateVisitDateBadge(tr);
-      document.getElementById('c-sub').textContent = [id, condition || 'NCD', phone, 'CBHI Active'].filter(Boolean).join(' · ');
+      document.getElementById('c-sub').textContent = [id, condition || 'NCD', phone, (window.careInsuranceLabel ? window.careInsuranceLabel() : '')].filter(Boolean).join(' · ');
       var clientIdEl = document.getElementById('c-client-id');
       if (clientIdEl) {
         var fallbackClientId = ovCleanClientCode(window.currentCarePatient.code || id || '');
@@ -1198,9 +1200,73 @@ window.cvdCholToMmol = cvdCholToMmol;
         if (!phone) phone = parts[2];
       }
     }
-    cSub.textContent = [pid, sexAge, cond, phone || '—', 'CBHI Active'].filter(Boolean).join(' · ');
+    cSub.textContent = [pid, sexAge, cond, phone || '—', (window.careInsuranceLabel ? window.careInsuranceLabel() : '')].filter(Boolean).join(' · ');
   }
   window.updateCareConditionHeader = ovUpdateConditionHeader;
+
+  /* Citizen photo (National ID Registry) in the care header avatar, same lookup the Medisoft pages use
+     (app/views/forms/fetch_citizen.php: NIDA first, else UPID). Falls back to the initials when there is none. */
+  var ovPhotoCache = {};
+  function ovClearCitizenPhoto() {
+    var box = document.getElementById('c-photo'), head = document.querySelector('.care-modal .modal-header');
+    if (box) { box.hidden = true; var im = box.querySelector('img'); if (im) im.removeAttribute('src'); }
+    if (head) head.classList.remove('has-citizen-photo');
+    window.ovPhotoKey = '';
+  }
+  function ovShowCitizenPhoto(src) {
+    var box = document.getElementById('c-photo'), head = document.querySelector('.care-modal .modal-header');
+    if (!box || !src) return;
+    box.querySelector('img').src = src; box.hidden = false;
+    if (head) head.classList.add('has-citizen-photo');
+  }
+  /* The overview API can be unavailable (its backend is down or still loading), so the photo does not wait for it:
+     the worklist row already carries the Medisoft patient id, and Medisoft itself knows the NIDA / UPID. */
+  function ovPhotoFromRow() {
+    var cp = window.currentCarePatient || {};
+    var mid = String(cp.medisoftPatientId || '').replace(/\D/g, '') || String(ovCleanClientCode(cp.code || cp.id || '')).replace(/\D/g, '');
+    if (!mid) return;
+    fetch('../app/api/patient_ids.php?client_id=' + encodeURIComponent(mid), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var cur = window.currentCarePatient || {};
+        var now = String(cur.medisoftPatientId || '').replace(/\D/g, '') || String(ovCleanClientCode(cur.code || cur.id || '')).replace(/\D/g, '');
+        if (j && j.status === 'ok' && now === mid) ovLoadCitizenPhoto(j.nida, j.upid);   /* still the same patient on screen */
+      })
+      .catch(function () { /* no photo: the initials stay */ });
+  }
+  function ovLoadCitizenPhoto(nida, upid) {
+    var raw = String(nida || '').trim(), nid = raw.replace(/\D/g, ''), upi = String(upid || '').trim();
+    var attempts = [];
+    if (nid.length === 16 && raw.toUpperCase().indexOf('TP') !== 0) attempts.push({ documentType: 'NID', documentNumber: nid });
+    if (upi && upi.toUpperCase().indexOf('TP') !== 0 && upi.length >= 8) attempts.push({ documentType: 'UPI', documentNumber: upi });
+    var key = attempts.map(function (x) { return x.documentNumber; }).join('|');
+    if (!key || window.ovPhotoKey === key) return;
+    window.ovPhotoKey = key;
+    if (ovPhotoCache[key]) { ovShowCitizenPhoto(ovPhotoCache[key]); return; }
+    function photoFrom(j) {
+      var p = '';
+      if (j && typeof j.photo === 'string') p = j.photo;
+      else if (j && j.data && typeof j.data.photo === 'string') p = j.data.photo;
+      else if (j && j.data && j.data.photo && j.data.photo[0] && j.data.photo[0].data) p = j.data.photo[0].data;
+      return String(p || '').trim();
+    }
+    (function pull(i) {
+      if (i >= attempts.length) return;
+      fetch('../app/views/forms/fetch_citizen.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(attempts[i]) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var p = photoFrom(j);
+          if (j && j.status === 'ok' && p) {
+            var src = p.indexOf('data:') === 0 ? p : 'data:image/jpeg;base64,' + p;
+            ovPhotoCache[key] = src;
+            if (window.ovPhotoKey === key) ovShowCitizenPhoto(src);   /* the modal may have moved on to another patient */
+            return;
+          }
+          pull(i + 1);
+        })
+        .catch(function () { pull(i + 1); });
+    })(0);
+  }
 
   function renderCareOverview(d) {
     if (!d || !d.patient) return;
@@ -1229,6 +1295,7 @@ window.cvdCholToMmol = cvdCholToMmol;
     if (window.currentCarePatient) {
       window.currentCarePatient.medisoftPatientId = p.medisoft_patient_id || window.currentCarePatient.medisoftPatientId || null;
     }
+    ovLoadCitizenPhoto(p.nida, p.upid);
     var clientIdEl = document.getElementById('c-client-id');
     if (clientIdEl) {
       var fallbackClientId = ovCleanClientCode(p.patient_code || (window.currentCarePatient && window.currentCarePatient.code) || '');
@@ -1236,7 +1303,7 @@ window.cvdCholToMmol = cvdCholToMmol;
       clientIdEl.textContent = shownClientId ? ('Patient ID: ' + shownClientId) : 'Patient ID:';
     }
     if (cSub && !cSub.textContent) {
-      cSub.textContent = [pid, sexAge, condTxt, phone, 'CBHI Active'].filter(Boolean).join(' · ');
+      cSub.textContent = [pid, sexAge, condTxt, phone, (window.careInsuranceLabel ? window.careInsuranceLabel() : '')].filter(Boolean).join(' · ');
     }
     
     // Auto-fill main complaint with current condition
@@ -1809,6 +1876,7 @@ window.cvdCholToMmol = cvdCholToMmol;
         onHand: Number(r.on_hand || 0),
         min: (r.reorder_level != null) ? Number(r.reorder_level) : null,
         status: r.status || 'unknown',
+        source: r.stock_source || null,   // 'medisoft' = pharmacy products.qtty (what sending deducts)
         batch: r.batch_no || null,
         expiry: r.expiry_date || null
       };
@@ -1965,6 +2033,14 @@ window.cvdCholToMmol = cvdCholToMmol;
       return { perDose: posoAmount(poso[1]), perDay: Number(poso[2]) };
     }
 
+    // 24 Nov 2026: Medisoft schedule form "1-0-1" (morning-midday-evening[-night]); the day's total counts.
+    const sched = f.match(/^\s*(\d+(?:\/\d+)?|[¼½¾])\s*-\s*(\d+(?:\/\d+)?|[¼½¾])\s*-\s*(\d+(?:\/\d+)?|[¼½¾])(?:\s*-\s*(\d+(?:\/\d+)?|[¼½¾]))?/);
+    if (sched) {
+      const parts = [sched[1], sched[2], sched[3], sched[4]].filter(function (x) { return x != null; }).map(posoAmount);
+      const total = parts.reduce(function (a, b) { return a + b; }, 0);
+      if (total > 0) return { perDose: total, perDay: 1 };
+    }
+
     // Hourly forms (q8h / every 8 hours).
     const qh = f.match(/q\s*(\d+)\s*h|every\s*(\d+)\s*(?:h|hour)/);
     if (qh) {
@@ -2024,7 +2100,7 @@ window.cvdCholToMmol = cvdCholToMmol;
       return;
     }
     preview.classList.remove('empty');
-    preview.textContent = (actionSelect?.value || 'Start new') + ': ' + name + ' · ' + (doseInput?.value || 'dose not set') + ' · ' + (formInput?.value || 'form not set') + ' · ' + (routeInput?.value || 'route not set') + ' · ' + (frequencyInput?.value || 'frequency not set') + ' · Posologie: ' + (instructionInput?.value || 'free text not set') + ' · ' + (durationInput?.value || 'duration not set') + ' · Qty: ' + (quantityInput?.value || 'quantity not set');
+    preview.textContent = (actionSelect?.value || 'Start new') + ': ' + name + ' · ' + (doseInput?.value || 'dose not set') + ' · ' + (formInput?.value || 'form not set') + ' · ' + (routeInput?.value || 'route not set') + ' · ' + (frequencyInput?.value || 'frequency not set') + ' · Posologie: ' + (instructionInput?.value ? instructionInput.value + ((explainPosologie(instructionInput.value) || {}).text ? ' (' + explainPosologie(instructionInput.value).text + ')' : '') : 'not set') + ' · ' + (durationInput?.value || 'duration not set') + ' · Qty: ' + (quantityInput?.value || 'quantity not set');
   }
 
   function selectMedication(med) {
@@ -2241,13 +2317,18 @@ window.cvdCholToMmol = cvdCholToMmol;
     ['2x1', '2 once a day'],
     ['2x2', '2 twice a day'],
     ['2x3', '2 three times a day'],
+    ['1x4', '1 four times a day'],
     ['1/2x1', 'Half once a day'],
     ['1/2x2', 'Half twice a day'],
     ['1x1 nocte', '1 at night'],
     ['5ml x2', '5 ml twice a day']
   ];
   // Chips are the fast path: the patterns that cover almost every NCD script.
-  var POSOLOGIE_CHIPS = ['1x1', '1x2', '1x3', '2x1', '2x2', '1/2x1', '1/2x2'];
+  var POSOLOGIE_CHIPS = ['1x1', '1x2', '1x3', '1x4', '2x1', '2x2', '1/2x1', '1/2x2', '1x1 nocte'];
+  // 24 Nov 2026: the short line under each chip (what the code means at a glance).
+  var POSOLOGIE_CHIP_HINT = { '1x1': 'once a day', '1x2': '2× a day', '1x3': '3× a day', '1x4': '4× a day',
+    '2x1': '2, once a day', '2x2': '2, 2× a day', '1/2x1': 'half, once', '1/2x2': 'half, 2× a day', '1x1 nocte': 'at night' };
+  var FREQ_FOR_COUNT = { 1: 'Once daily', 2: 'Twice daily', 3: 'Three times daily', 4: 'Four times daily' };
   var FREQUENCY_PRESETS = [
     'Once daily', 'Twice daily', 'Three times daily', 'Four times daily',
     'Every 6 hours', 'Every 8 hours', 'Every 12 hours',
@@ -2280,8 +2361,9 @@ window.cvdCholToMmol = cvdCholToMmol;
     html += '<option value=""' + (value ? '' : ' selected') + '>\u2014</option>';
     opts.forEach(function (o) {
       var label = (POSOLOGIE_PRESETS.filter(function (x) { return x[0] === o; })[0] || [o, o])[1];
+      // 24 Nov 2026: the option reads "1x2 — 1 twice a day", not the bare code
       html += '<option value="' + escapeHtml(o) + '"' + (o === value ? ' selected' : '')
-            + ' title="' + escapeHtml(label) + '">' + escapeHtml(o) + '</option>';
+            + ' title="' + escapeHtml(label) + '">' + escapeHtml(o === label ? o : o + ' \u2014 ' + label) + '</option>';
     });
     return html + '</select>';
   }
@@ -2327,6 +2409,9 @@ window.cvdCholToMmol = cvdCholToMmol;
     ensureFrequencyOptions();
     if (!instructionInput) return;
     instructionInput.setAttribute('list', 'posologieOptions');
+    // 24 Nov 2026: no browser autofill here - it offered values typed in other boxes (a BMI "28.7" appeared as the
+    // posologie). The posologie suggestions above (datalist) still show.
+    instructionInput.setAttribute('autocomplete', 'off');
     if (frequencyInput) frequencyInput.setAttribute('list', 'medFrequencyOptions');
 
     var host = pane.querySelector('#medPosologieChips');
@@ -2338,9 +2423,11 @@ window.cvdCholToMmol = cvdCholToMmol;
       (instructionInput.parentNode || pane).appendChild(host);
     }
     if (!host.dataset.built) {
+      ensurePosologieStyles();
       host.innerHTML = POSOLOGIE_CHIPS.map(function (v) {
         var label = (POSOLOGIE_PRESETS.filter(function (o) { return o[0] === v; })[0] || [v, v])[1];
-        return '<button type="button" class="pos-chip" data-pos="' + v + '" title="' + label + '">' + v + '</button>';
+        return '<button type="button" class="pos-chip" data-pos="' + v + '" title="' + label + '"><b>' + v + '</b>'
+             + (POSOLOGIE_CHIP_HINT[v] ? '<small>' + POSOLOGIE_CHIP_HINT[v] + '</small>' : '') + '</button>';
       }).join('');
       host.dataset.built = '1';
       host.addEventListener('click', function (ev) {
@@ -2377,7 +2464,135 @@ window.cvdCholToMmol = cvdCholToMmol;
       frequencyInput.addEventListener('input', applyFreqSuggestion);
       frequencyInput.addEventListener('change', applyFreqSuggestion);
     }
+    // 24 Nov 2026: the plain-language line follows every field it depends on.
+    [frequencyInput, durationInput, formInput].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('input', renderPosologieExplain);
+      el.addEventListener('change', renderPosologieExplain);
+    });
+    var hint = instructionInput.parentNode ? instructionInput.parentNode.querySelector('.field-hint') : null;
+    if (hint) hint.innerHTML = 'Write it as <b>amount × times a day</b>: 1x2 = 1 twice a day, 1/2x1 = half once a day, 5ml x3, or 1-0-1 (morning-midday-evening). Tap a choice or type your own.';
     syncPosologieChips();
+  }
+
+  /* ---------- 24 Nov 2026: posologie in plain words ----------
+     "1x3" is clear to the nurse who typed it, not always to the next reader, and nothing showed when the posologie and
+     the frequency disagreed (Once daily + 1x3 billed 90 tablets for 30 days). The line under the field now says what
+     the posologie means for THIS medicine (form, duration, total), warns when it contradicts the frequency (one tap
+     to align it) and when it cannot be read. What is saved does not change (still "1x3"). */
+  function parsePosologie(value) {
+    var v = String(value || '').trim().toLowerCase().replace(/,/g, '.');
+    if (!v) return null;
+    var m = v.match(/^(\d+(?:\.\d+)?|\d+\s*\/\s*\d+|[¼½¾])\s*(ml)?\s*[x×*]\s*(\d+)\s*(nocte|night|at night|morning|mane)?\s*$/);
+    if (m) {
+      return { perDose: posoAmount(m[1].replace(/\s+/g, '')), perDay: Number(m[3]), ml: !!m[2],
+               when: m[4] ? (/morning|mane/.test(m[4]) ? 'morning' : 'night') : null };
+    }
+    m = v.match(/^(\d+(?:\/\d+)?|[¼½¾])\s*-\s*(\d+(?:\/\d+)?|[¼½¾])\s*-\s*(\d+(?:\/\d+)?|[¼½¾])(?:\s*-\s*(\d+(?:\/\d+)?|[¼½¾]))?$/);
+    if (m) {
+      var names = ['morning', 'midday', 'evening', 'night'], slots = [];
+      [m[1], m[2], m[3], m[4]].forEach(function (x, i) { if (x != null && posoAmount(x) > 0) slots.push({ when: names[i], n: posoAmount(x) }); });
+      if (!slots.length) return null;
+      return { schedule: slots, perDay: slots.length, perDose: null, ml: false,
+               total: slots.reduce(function (a, b) { return a + b.n; }, 0) };
+    }
+    return null;
+  }
+  function amountWords(n, one, many) {
+    var frac = { 0.25: 'a quarter', 0.5: 'half', 0.75: 'three quarters' }[n];
+    if (frac) return frac + ' ' + (n === 0.5 ? 'a ' + one : one);
+    var whole = Math.floor(n), rest = n - whole;
+    var txt = rest === 0.5 ? whole + '\u00bd' : (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100));
+    return txt + ' ' + (n > 1 ? many : one);
+  }
+  function timesWords(k) { return k === 1 ? 'once a day' : k === 2 ? 'twice a day' : k + ' times a day'; }
+  function explainPosologie(value) {
+    var p = parsePosologie(value);
+    if (!p) return null;
+    var unit = unitForForm(formInput?.value || '');
+    var one = { tablets: 'tablet', capsules: 'capsule', doses: 'dose', bottle: 'dose', inhaler: 'puff' }[unit] || 'tablet';
+    var many = { tablets: 'tablets', capsules: 'capsules', doses: 'doses', bottle: 'doses', inhaler: 'puffs' }[unit] || 'tablets';
+    if (p.ml) { one = 'ml'; many = 'ml'; }
+    var text;
+    if (p.schedule) {
+      var AT = { morning: 'in the morning', midday: 'at midday', evening: 'in the evening', night: 'at night' };
+      text = p.schedule.map(function (s) { return amountWords(s.n, one, many) + ' ' + AT[s.when]; }).join(', ');
+    } else {
+      var dose = p.ml ? (p.perDose + ' ml') : amountWords(p.perDose, one, many);
+      var when = p.when === 'night' ? 'at night' : p.when === 'morning' ? 'in the morning'
+        : p.perDay === 2 ? 'twice a day (morning and evening)'
+        : p.perDay === 3 ? '3 times a day (morning, midday and evening)'
+        : p.perDay === 4 ? '4 times a day (about every 6 hours)'
+        : timesWords(p.perDay);
+      text = dose + ', ' + when;
+    }
+    var perDay = p.schedule ? p.total : p.perDose * p.perDay;
+    var days = durationDays(durationInput?.value);
+    var total = '';
+    if (days && perDay > 0 && (p.ml || unit === 'tablets' || unit === 'capsules' || unit === 'doses')) {
+      var t = Math.ceil(days * perDay);
+      total = ' \u00b7 for ' + days + ' day' + (days === 1 ? '' : 's') + ' = ' + t + ' ' + (t === 1 ? one : many);
+    }
+    return { p: p, text: text, total: total };
+  }
+  function renderPosologieExplain() {
+    if (!instructionInput) return;
+    var box = pane.querySelector('#medPosologieExplain');
+    if (!box) {
+      ensurePosologieStyles();
+      box = document.createElement('div');
+      box.id = 'medPosologieExplain';
+      box.className = 'pos-explain';
+      box.setAttribute('aria-live', 'polite');
+      var chips = pane.querySelector('#medPosologieChips');
+      (chips && chips.parentNode ? chips.parentNode : instructionInput.parentNode).insertBefore(box, chips ? chips.nextSibling : null);
+    }
+    var v = String(instructionInput.value || '').trim();
+    if (!v) { box.className = 'pos-explain'; box.innerHTML = ''; return; }
+    var ex = explainPosologie(v);
+    if (!ex) {
+      box.className = 'pos-explain is-warn';
+      box.innerHTML = '<b>Not a posologie the pharmacy can read.</b> Write amount \u00d7 times a day, e.g. <code>1x2</code>, <code>1/2x1</code>, <code>5ml x3</code> or <code>1-0-1</code>.';
+      return;
+    }
+    var html = '<span class="pos-ex-code">' + escapeHtml(v) + '</span> \u2192 <b>' + escapeHtml(ex.text) + '</b>' + escapeHtml(ex.total);
+    var fN = timesPerDayFromFreq(frequencyInput?.value);
+    var pN = ex.p.perDay;
+    var cls = 'pos-explain is-ok';
+    if (fN && pN && fN !== pN) {
+      var target = (ex.p.when === 'night' && pN === 1) ? 'At night' : (FREQ_FOR_COUNT[pN] || null);
+      cls = 'pos-explain is-warn';
+      html += '<div class="pos-ex-conflict">Frequency says <b>' + escapeHtml(frequencyInput.value) + '</b> but this posologie is <b>' + timesWords(pN) + '</b>. The quantity follows the posologie.'
+            + (target ? ' <button type="button" class="pos-ex-fix" data-freq="' + escapeHtml(target) + '">Set frequency to ' + escapeHtml(target) + '</button>' : '') + '</div>';
+    }
+    box.className = cls;
+    box.innerHTML = html;
+    var fix = box.querySelector('.pos-ex-fix');
+    if (fix) fix.addEventListener('click', function () {
+      frequencyInput.value = fix.dataset.freq;
+      frequencyInput.dispatchEvent(new Event('input', { bubbles: true }));
+      frequencyInput.dispatchEvent(new Event('change', { bubbles: true }));
+      calculateQuantity();
+      updatePreview();
+      renderPosologieExplain();
+    });
+  }
+  function ensurePosologieStyles() {
+    if (document.getElementById('posologieAssistStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'posologieAssistStyles';
+    st.textContent =
+      '.posologie-chips .pos-chip{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;padding:4px 10px;min-width:52px}' +
+      '.posologie-chips .pos-chip small{font-size:9.5px;font-weight:500;opacity:.75;margin-top:1px;white-space:nowrap}' +
+      '.pos-explain{margin-top:6px;font-size:12px;line-height:1.45;border-radius:8px;padding:0}' +
+      '.pos-explain.is-ok,.pos-explain.is-warn{padding:7px 10px;border:1px solid}' +
+      '.pos-explain.is-ok{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}' +
+      '.pos-explain.is-warn{background:#fffbeb;border-color:#fcd34d;color:#78350f}' +
+      '.pos-explain .pos-ex-code{font-family:ui-monospace,Consolas,monospace;font-weight:700}' +
+      '.pos-explain code{background:rgba(0,0,0,.06);padding:0 4px;border-radius:4px}' +
+      '.pos-explain .pos-ex-conflict{margin-top:4px}' +
+      '.pos-explain .pos-ex-fix{margin-left:6px;border:1px solid #d97706;background:#fff;color:#92400e;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:600;cursor:pointer}';
+    document.head.appendChild(st);
   }
   function syncPosologieChips() {
     var host = pane.querySelector('#medPosologieChips');
@@ -2390,6 +2605,7 @@ window.cvdCholToMmol = cvdCholToMmol;
     // reads as "you did something wrong" before the nurse has typed anything.
     // Only flag it once the field has actually been used.
     instructionInput.classList.toggle('is-missing', !v && instructionInput.dataset.touched === '1');
+    renderPosologieExplain();
   }
 
   // How many medicines are really in today's plan (the protocol prompt is not one).
@@ -2804,7 +3020,7 @@ window.cvdCholToMmol = cvdCholToMmol;
       return '';
     }
     function statusHint(key) {
-      if (key === 'pending_dispensing') return 'Sent to pharmacy but not yet dispensed';
+      if (key === 'pending_dispensing') return 'Not dispensed yet';
       if (key === 'partially_dispensed') return 'Only part of this order was dispensed';
       if (key === 'dispensed') return 'Fully dispensed';
       return '';
@@ -2814,7 +3030,9 @@ window.cvdCholToMmol = cvdCholToMmol;
       const form = r.form_name || '';
       const route = r.route_name || '';
       const details = [dose, form, route].filter(Boolean).join(' · ') || (r.drug_name || '—');
-      const statusLabel = ({pending_dispensing:'Pending dispensing', dispensed:'Dispensed', partially_dispensed:'Partially dispensed', cancelled:'Cancelled', draft:'Draft'})[r.status] || (r.status || '—');
+      var statusLabel = ({pending_dispensing:'Pending dispensing', dispensed:'Dispensed', partially_dispensed:'Partially dispensed', cancelled:'Cancelled', draft:'Draft'})[r.status] || (r.status || '—');
+      // 24 Nov 2026: on the pharmacy fiche already (Medisoft order) = sent, whatever the dispensing step
+      if (r.status === 'pending_dispensing' && Number(r.medisoft_order_id) > 0) statusLabel = 'Sent to pharmacy';
       return {
         id: r.id != null ? r.id : null,
         statusKey: r.status || '',
@@ -2926,10 +3144,29 @@ window.cvdCholToMmol = cvdCholToMmol;
             st.className = 'dispense-status pending';
             st.setAttribute('data-dispense-status', 'partially_dispensed');
             st.textContent = 'Partially dispensed';
+          } else if (Number(r.medisoft_order_id) > 0) {
+            // 24 Nov 2026: posted to the pharmacy fiche (it has a Medisoft order) but not dispensed yet. It used to read
+            // "Pending dispensing" after a reload, as if it had never been sent; it now reads like right after sending.
+            st.className = 'dispense-status dispensed';
+            st.setAttribute('data-dispense-status', 'sent');
+            st.textContent = 'Sent to Pharmacy';
+            st.title = 'On the pharmacy fiche (order ' + r.medisoft_order_id + '), waiting to be dispensed';
           } else {
-            st.className = 'dispense-status pending';
+            // saved here but it did not reach the pharmacy fiche: Send to pharmacy will try again
+            st.className = 'dispense-status not-sent';
             st.setAttribute('data-dispense-status', 'pending_dispensing');
-            st.textContent = 'Pending dispensing';
+            st.textContent = 'Not sent';
+            st.title = r.medisoft_note ? ('Not on the pharmacy fiche yet: ' + r.medisoft_note) : 'Not on the pharmacy fiche yet - press Send to pharmacy';
+          }
+          // Already at the pharmacy: its posologie is on the pharmacy fiche and is
+          // not asked for again - no red "required" box on a dispensed medicine.
+          if (key === 'dispensed' || key === 'partially_dispensed') {
+            var pz = row.querySelector('.med-posologie-input');
+            if (pz) {
+              pz.disabled = true;
+              pz.style.borderColor = '#cbd5e1'; pz.style.background = '#f8fafc';
+              pz.title = 'Already at the pharmacy - not sent again';
+            }
           }
         }
       });
@@ -3187,6 +3424,20 @@ window.cvdCholToMmol = cvdCholToMmol;
   function intOrNull(v) { const n = parseInt(String(v || ''), 10); return Number.isNaN(n) ? null : n; }
 
   // Build the POST body for one today-plan row from its structured data attributes.
+  // 24 Nov 2026: a medicine refused for stock keeps its row (the nurse can change the quantity or
+  // swap the medicine) but is clearly labelled and is not sent.
+  function markOutOfStock(row, why) {
+    const st = row.querySelector('[data-dispense-status]');
+    if (st) {
+      st.className = 'dispense-status not-sent';
+      st.setAttribute('data-dispense-status', 'not-sent');
+      st.textContent = 'Out of stock';
+      st.title = '\u26a0 ' + why + '. Not sent to pharmacy.';
+    }
+    row.style.borderColor = '#fca5a5';
+    row.style.background = '#fef2f2';
+  }
+
   function rowToRxPayload(row) {
     const patient = window.currentCarePatient || {};
     return {
@@ -3278,7 +3529,30 @@ window.cvdCholToMmol = cvdCholToMmol;
 
     const patient = window.currentCarePatient || {};
     const canSave = typeof savePrescription === 'function' && (patient.id || patient.code);
-    const rows = Array.from(visitList.querySelectorAll('.med-row'));
+    // 2026-09-28: a medicine the pharmacy already has (dispensed, partly
+    // dispensed, or sent in this session) is not sent again - and it is not
+    // checked for a posologie either. A prescription reloaded from an earlier
+    // send can come back without one (Medisoft keeps it on its own fiche), and
+    // its empty box used to block the new medicines that DID have a posologie.
+    const alreadyAtPharmacy = function (row) {
+      const st = row.querySelector('[data-dispense-status]');
+      const key = st ? String(st.getAttribute('data-dispense-status') || '') : '';
+      if (!row.dataset.rxId || ['dispensed', 'partially_dispensed', 'sent'].indexOf(key) === -1) return false;
+      // 24 Nov 2026: a sent (not yet dispensed) medicine whose posologie was changed IS sent again, so the pharmacy's
+      // posologies line is updated (ncd_orders_bridge.php updates the existing order; no second order is created).
+      if (key === 'sent') {
+        const pz = row.querySelector('.med-posologie-input');
+        if (pz && String(pz.value || '').trim() !== String(row.dataset.posologie || '').trim()) return false;
+      }
+      return true;
+    };
+    const rows = Array.from(visitList.querySelectorAll('.med-row')).filter(function (row) { return !alreadyAtPharmacy(row); });
+    if (!rows.length) {
+      const msg = 'Nothing new to send — every medicine in today\u2019s plan is already at the pharmacy.';
+      if (preview) { preview.classList.remove('empty'); preview.textContent = msg; }
+      window.alert(msg);
+      return;
+    }
 
     // Posologie is required. This used to fail QUIETLY: the send stopped and a
     // single line appeared in the preview box, which is easy to miss — the nurse
@@ -3314,6 +3588,36 @@ window.cvdCholToMmol = cvdCholToMmol;
       if (posInput) { posInput.focus(); posInput.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       return;
     }
+
+    // 24 Nov 2026: do not send a medicine the pharmacy cannot give - out of stock, zero, or a
+    // quantity that would take the pharmacy stock below 0. Checked here against the live stock
+    // (only where it comes from the pharmacy itself) and again on the server, which has the last word.
+    const stockBlocked = [];
+    const stockNeed = {};
+    const stockRows = rows.filter(function (row) {
+      const name = row.dataset.drugName || (row.querySelector('.med-main b') || {}).textContent || '';
+      const r = realStock(name);
+      if (!r || r.source !== 'medisoft') return true;            // stock unknown here: the server decides
+      const qty = intOrNull(row.dataset.qty) || intOrNull(row.dataset.duration) || 0;
+      const key = String(name).toLowerCase();
+      const need = (stockNeed[key] || 0) + qty;                   // same medicine twice in the plan adds up
+      const onHand = Number(r.onHand || 0);
+      if (onHand > 0 && onHand - need >= 0) { stockNeed[key] = need; return true; }
+      const why = onHand <= 0
+        ? (name + ' \u2014 out of stock (' + onHand + ' in stock)')
+        : (name + ' \u2014 only ' + onHand + ' in stock, ' + qty + ' prescribed');
+      stockBlocked.push(why);
+      markOutOfStock(row, why);
+      return false;
+    });
+    if (stockBlocked.length && !stockRows.length) {
+      const msg = 'Not sent to pharmacy \u2014 not enough stock:\n\u2022 ' + stockBlocked.join('\n\u2022 ')
+        + '\n\nLower the quantity, choose another medicine, or ask the pharmacy to restock.';
+      if (preview) { preview.classList.remove('empty'); preview.textContent = msg; }
+      window.alert(msg);
+      return;
+    }
+    rows.length = 0; Array.prototype.push.apply(rows, stockRows);
 
     // Only send rows not already persisted (prevents duplicates + lets close skip them).
     if (!canSave) {
@@ -3376,6 +3680,12 @@ window.cvdCholToMmol = cvdCholToMmol;
             statusClass = 'dispense-status not-sent';
             hint = '⚠ ' + (mMsg || 'Complete the prescription before sending.');
             incomplete.push(drugName + ' — ' + (mMsg || 'incomplete'));
+          } else if (mStatus === 'out_of_stock') {
+            statusText = 'Out of stock';
+            statusKey = 'not-sent';
+            statusClass = 'dispense-status not-sent';
+            hint = '\u26a0 ' + (mMsg || 'Not enough stock in the pharmacy.');
+            stockBlocked.push(drugName + ' \u2014 ' + (mMsg || 'not enough stock'));
           } else if (mStatus === 'error') {
             statusText = 'Send failed';
             statusKey = 'not-sent';
@@ -3411,7 +3721,16 @@ window.cvdCholToMmol = cvdCholToMmol;
       const saved = results.filter(Boolean).length;
       const failed = results.length - saved;
       var previewText = '';
-      if (incomplete.length) {
+      var stockText = stockBlocked.length
+        ? ('Not sent \u2014 not enough stock:\n\u2022 ' + stockBlocked.join('\n\u2022 ')
+           + '\nLower the quantity, choose another medicine, or ask the pharmacy to restock.')
+        : '';
+      if (stockText) {
+        previewText = stockText;
+        if (incomplete.length) previewText += '\n\nAlso please complete:\n\u2022 ' + incomplete.join('\n\u2022 ');
+        if (failures.length) previewText += '\n\nAlso not posted to Medisoft:\n\u2022 ' + failures.join('\n\u2022 ');
+        window.alert(previewText);
+      } else if (incomplete.length) {
         // Clearest, most actionable message first: what the nurse must complete.
         previewText = 'Not sent — please complete:\n• ' + incomplete.join('\n• ');
         if (failures.length) previewText += '\n\nAlso not posted to Medisoft:\n• ' + failures.join('\n• ');
@@ -4371,9 +4690,16 @@ window.renderTrendChart = function (svg, cfg) {
     const d = new Date(String(s).replace(' ', 'T'));
     return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
+  // "Today" for the care modal is the VISIT DATE chosen on the worklist
+  // (2026-09-28): a nurse working on 26 Sept sees and edits 26 Sept's vitals.
+  function careVisitDay() {
+    var d = (typeof window.getWorklistDate === 'function') ? String(window.getWorklistDate() || '') : '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : localTodayIso();
+  }
+  window.careVisitDay = careVisitDay;
   function isToday(s) {
     var day = serverDateOnly(s);
-    return /^\d{4}-\d{2}-\d{2}$/.test(day) && day === localTodayIso();
+    return /^\d{4}-\d{2}-\d{2}$/.test(day) && day === careVisitDay();
   }
 
   // Update a chart card's header stat: latest value + delta vs previous.
@@ -4470,11 +4796,14 @@ window.renderTrendChart = function (svg, cfg) {
 
      Unlocking is sticky for the visit: once a step is satisfied its dependants
      stay open, so clearing a field mid-consultation never yanks a tab away. */
+  // 2026-09-28: vitals ON THE SELECTED VISIT DATE open every consultation tab
+  // (asked by the facility). Complaints / diagnosis are no longer gates; the
+  // close-encounter checklist still reports what is missing.
   const CARE_GATE_RULES = {
     'c-complaints': ['vitals'],
     'c-acts':       ['vitals'],
-    'c-diagnosis':  ['complaints'],
-    'c-medication': ['diagnosis'],
+    'c-diagnosis':  ['vitals'],
+    'c-medication': ['vitals'],
     'c-transfer':   ['vitals']
   };
   // Never gated, and never a prerequisite for anything:
@@ -4482,9 +4811,9 @@ window.renderTrendChart = function (svg, cfg) {
   //  - Lab Tests: most patients never go to the lab, so the step is optional —
   //    it must not sit in the path to Diagnosis, nor require complaints first.
   //  - Next Appointment: booking must be possible at any moment.
-  const CARE_NEVER_GATED = ['c-overview', 'c-vitals-trend', 'c-labs', 'c-appointment'];
+  const CARE_NEVER_GATED = ['c-overview', 'c-vitals-trend', 'c-labs', 'c-appointment', 'c-history'];   // Historic is read-only
   const CARE_STEP_HINT = {
-    vitals:     "Record today's vitals first",
+    vitals:     "Record the vitals of this visit date first",
     complaints: 'Record complaints first (or tick "No complaints today")',
     diagnosis:  'Add a diagnosis first'
   };
@@ -4633,18 +4962,24 @@ window.renderTrendChart = function (svg, cfg) {
         // from an earlier visit loaded that old reading and labelled it "today's",
         // and saving overwrote the older record. A stale encounter id is dropped
         // here too, so the save creates today's encounter instead of reusing it.
-        if (isToday(latest.measured_at)) {
-          window.__careCurrentVitalId = latest.id;
-          if (patient) patient.encounterId = latest.encounter_id;
-          prefillFromRow(latest);
-          if (status) { status.textContent = "Editing today's vitals"; status.classList.add('saved'); status.classList.remove('invalid'); }
+        // The row of the selected visit date (not simply the newest row: on a
+        // back-dated visit, later readings exist). Found => that visit is open:
+        // every consultation tab unlocks and edits go to that reading.
+        var dayRow = null;
+        for (var r = 0; r < rows.length; r++) { if (isToday(rows[r].measured_at)) { dayRow = rows[r]; break; } }
+        var dayIsToday = careVisitDay() === localTodayIso();
+        if (dayRow) {
+          window.__careCurrentVitalId = dayRow.id;
+          if (patient) patient.encounterId = dayRow.encounter_id || null;
+          prefillFromRow(dayRow);
+          if (status) { status.textContent = dayIsToday ? "Editing today's vitals" : ('Editing vitals of ' + shortDate(dayRow.measured_at)); status.classList.add('saved'); status.classList.remove('invalid'); }
           evaluateCareGates();
         } else {
           window.__careCurrentVitalId = null;
           if (patient && patient.encounterId && latest.encounter_id == patient.encounterId) {
             patient.encounterId = null;
           }
-          if (status) { status.textContent = 'No vitals recorded today'; status.classList.remove('saved'); status.classList.remove('invalid'); }
+          if (status) { status.textContent = dayIsToday ? 'No vitals recorded today' : 'No vitals recorded on this visit date'; status.classList.remove('saved'); status.classList.remove('invalid'); }
           evaluateCareGates();
         }
         
@@ -4689,7 +5024,7 @@ window.renderTrendChart = function (svg, cfg) {
         // No vitals on record at all — nothing for today either.
         window.__careCurrentVitalId = null;
         if (lastChip) lastChip.textContent = 'No previous vitals';
-        if (status) { status.textContent = 'No vitals recorded today'; status.classList.remove('saved'); status.classList.remove('invalid'); }
+        if (status) { status.textContent = careVisitDay() === localTodayIso() ? 'No vitals recorded today' : 'No vitals recorded on this visit date'; status.classList.remove('saved'); status.classList.remove('invalid'); }
         evaluateCareGates();
       }
       renderWarnings();
@@ -6295,6 +6630,55 @@ document.addEventListener('DOMContentLoaded', function() {
         ? '<span style="font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe;padding:1px 6px;border-radius:999px;margin-left:6px;">Consultation</span>'
         : '<span style="font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:#0369a1;background:#f0f9ff;border:1px solid #bae6fd;padding:1px 6px;border-radius:999px;margin-left:6px;">Nursing act</span>';
     const patientId = () => (window.currentCarePatient && window.currentCarePatient.id) || '';
+    const insBanner = document.getElementById('actInsuranceBanner');
+
+    /* 2026-09-28: the patient's insurance as Medisoft records it
+       (patients.insurance_id -> insurances), shown in the care-modal header and
+       above the acts list. The header used to say "CBHI Active" for everybody. */
+    window.careInsuranceLabel = function () {
+        const ci = window.currentCareInsurance, cp = window.currentCarePatient;
+        return (ci && cp && String(ci.pid) === String(cp.id) && ci.name) ? ci.name : '';
+    };
+    function paintInsurance(ins, pid) {
+        const prev = window.currentCareInsurance && window.currentCareInsurance.name;
+        window.currentCareInsurance = ins ? Object.assign({ pid: pid }, ins) : null;
+        const name = (ins && ins.name) || '–';
+        const h = document.getElementById('c-insurance-header');
+        if (h) {
+            h.textContent = name + (ins && ins.card ? ' · ' + ins.card : '');
+            h.title = ins ? ('Priced with the ' + ins.tariff) : '';
+        }
+        const sub = document.getElementById('c-sub');
+        if (sub) {
+            const parts = String(sub.textContent || '').split(' · ').filter(p => p && p !== 'CBHI Active' && p !== prev && p !== (ins && ins.name));
+            if (ins && ins.name) parts.push(ins.name);
+            sub.textContent = parts.join(' · ');
+        }
+        if (insBanner) {
+            if (!ins) { insBanner.style.display = 'none'; insBanner.innerHTML = ''; return; }
+            const warn = !ins.known;
+            insBanner.style.display = 'block';
+            insBanner.style.background = warn ? '#fffbeb' : '#eff6ff';
+            insBanner.style.borderColor = warn ? '#fcd34d' : '#bfdbfe';
+            insBanner.style.color = warn ? '#92400e' : '#1e3a8a';
+            insBanner.innerHTML = '<b>Insurance: ' + esc(ins.name) + '</b>' + (ins.card ? ' &middot; card ' + esc(ins.card) : '') +
+                '<br><span style="font-size:12px;">' + (warn
+                    ? 'This insurance has no tariff rule - acts and consultations are priced at the cash tariff. Check the patient\'s insurance in Medisoft.'
+                    : 'Nursing acts and consultations are priced with the ' + esc(ins.tariff) + '.') + '</span>';
+        }
+    }
+    window.loadCareInsurance = function (patient) {
+        const pid = (patient && patient.id) || patientId();
+        paintInsurance(null, pid);
+        if (!pid) return;
+        fetch('api/get-patient-insurance.php?patient_id=' + encodeURIComponent(pid), { headers: { Accept: 'application/json' } })
+            .then(res => res.json())
+            .then(data => {
+                if (pid !== patientId()) return;   // another patient was opened meanwhile
+                if (data && data.ok && data.insurance) paintInsurance(data.insurance, pid);
+            })
+            .catch(() => {});
+    };
 
     function orderedRowHtml(o) {
         const orderId = Number(o.order_id || 0);
@@ -6324,6 +6708,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.loadCareActs = function (patient) {
         const pid = (patient && patient.id) || patientId();
         actList.innerHTML = '';
+        if (typeof window.loadCareInsurance === 'function') window.loadCareInsurance(patient);
         if (!pid) return;
         fetch('api/sync-order.php?patient_id=' + encodeURIComponent(pid), { headers: { Accept: 'application/json' } })
             .then(res => res.json())
@@ -6344,6 +6729,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(res => res.json())
             .then(data => {
                 if (my !== actSearchSeq) return;
+                if (data && data.ok && data.insurance && !window.careInsuranceLabel()) paintInsurance(data.insurance, patientId());
                 if (!data || !data.ok || !Array.isArray(data.data) || !data.data.length) {
                     actResults.innerHTML = '<div style="padding:8px 12px;color:#666;">' +
                         (data && data.ok === false ? esc(data.error || 'Search failed') : 'No acts or consultations found.') + '</div>';
@@ -6358,7 +6744,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="act-result-item" data-id="${esc(act.act_id)}" data-name="${esc(act.act)}" data-type="${esc(act.type)}" style="padding:12px 16px; cursor:pointer; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; transition:background 0.1s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
                           <div>
                             <div style="font-weight:500; color:#0f172a; font-size:14px;">${esc(act.act)}${typeBadge(act.type)}</div>
-                            <div style="font-size:11px; color:#64748b; margin-top:2px;">${esc(act.insurance || 'Cash/other')} · ${Number(act.price || 0).toLocaleString()} RWF</div>
+                            <div style="font-size:11px; color:#64748b; margin-top:2px;">${esc(act.insurance || 'Cash')} · <b style="color:#0f172a;">${Number(act.price || 0).toLocaleString()} RWF</b></div>
                           </div>
                           <span style="font-size:12px; font-weight:600; color:#3b82f6; background:#eff6ff; padding:4px 8px; border-radius:6px;">Add +</span>
                         </div>`;
@@ -6545,20 +6931,68 @@ setInterval(function() {
   });
 }, 1000);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* 16 Nov 2026: "Internal transfer" in the care header works like the OPD pages: the same dialog (service to send the patient
+   to + a reason) and the same endpoint, APIs/opd/internal_transfer.php, which puts the patient in the destination service's
+   queue for the visit date and logs the transfer. The patient is the Medisoft patient of the care window; the sender is NCDs (10). */
+(function () {
+  var FROM_SERVICE = 10, EXCLUDED = [12, 16, 17];
+  var loaded = false, busy = false;
+  function G(id) { return document.getElementById(id); }
+  function msg(text, kind) {
+    var m = G('xferMsg'); if (!m) return;
+    m.hidden = !text; m.textContent = text || '';
+    m.style.color = kind === 'err' ? '#b91c1c' : '#15803d';
+  }
+  function close() { var o = G('xferModal'); if (o) o.classList.remove('open'); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function loadServices() {
+    if (loaded) return Promise.resolve();
+    return fetch('../app/api/get_services.php', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (res) {
+      var rows = (res && res.data || []).filter(function (s) { return EXCLUDED.indexOf(Number(s.id)) < 0; })
+        .sort(function (a, b) { return String(a.service).localeCompare(String(b.service)); });
+      G('xferTo').innerHTML = '<option value="">Select Service</option>' + rows.map(function (s) {
+        return '<option value="' + Number(s.id) + '">' + String(s.service).replace(/[&<>"]/g, '') + '</option>';
+      }).join('');
+      loaded = true;
+    });
+  }
+  function open() {
+    var p = window.currentCarePatient || {};
+    var o = G('xferModal'); if (!o) return;
+    var who = G('xferPatient'); if (who) who.textContent = [p.name, p.medisoftPatientId ? 'Patient ID ' + p.medisoftPatientId : ''].filter(Boolean).join(' · ') || '\u00a0';
+    G('xferReason').value = ''; msg('');
+    o.classList.add('open');
+    loadServices().catch(function () { msg('The list of services could not be loaded.', 'err'); });
+  }
+  function submit() {
+    if (busy) return;
+    var p = window.currentCarePatient || {};
+    var client = p.medisoftPatientId || '';
+    var to = G('xferTo').value, reason = G('xferReason').value.trim();
+    if (!client) { msg('This patient is not linked to Medisoft, so he or she cannot be sent to another service.', 'err'); return; }
+    if (!to) { msg('Choose the service to send this patient to.', 'err'); return; }
+    if (!reason) { msg('A reason is required for every transfer.', 'err'); return; }
+    var date = (typeof window.getWorklistDate === 'function' && window.getWorklistDate()) || today();
+    var body = new URLSearchParams({ client_id: String(client), from_service_id: String(FROM_SERVICE), to_service_id: to, transfer_date: date, reason: reason });
+    var go = G('xferGo'); busy = true; go.disabled = true; msg('Saving...', 'ok');
+    fetch('../APIs/opd/internal_transfer.php', { method: 'POST', credentials: 'same-origin', body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        busy = false; go.disabled = false;
+        if (res && res.status === 'success') {
+          msg(res.message || 'The patient was sent to the other service.', 'ok');
+          setTimeout(close, 1400);
+        } else {
+          msg('Transfer NOT done: ' + ((res && res.message) || 'the server refused it.'), 'err');
+        }
+      })
+      .catch(function () { busy = false; go.disabled = false; msg('Transfer NOT done: the server could not be reached.', 'err'); });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#btn-care-internal-transfer')) { open(); return; }
+    if (t.closest('#xferClose') || t.closest('#xferCancel')) { close(); return; }
+    if (t.closest('#xferGo')) { submit(); return; }
+    if (t === G('xferModal')) close();
+  });
+})();

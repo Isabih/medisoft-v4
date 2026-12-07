@@ -18,9 +18,32 @@ $conn = $database->connect();
 
 if ($username != NULL && $password != NULL) {
 
-	$stmt = $conn->prepare("SELECT * FROM users WHERE username = ? AND password = ?");
-	$stmt->execute([$username, $hash]);
-	$result = $stmt->fetch(PDO::FETCH_ASSOC);
+	$stmt = $conn->prepare("SELECT * FROM users WHERE username = ? LIMIT 1");
+        $stmt->execute([$username]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($result) {
+            $storedPassword = $result['password'];
+
+            $validPassword = password_verify($password, $storedPassword);
+
+            if (!$validPassword && preg_match('/^[a-f0-9]{32}$/i', $storedPassword)) {
+                $validPassword = hash_equals(
+                    strtolower($storedPassword),
+                    md5($password)
+                );
+            }
+
+            if (!$validPassword) {
+                $result = false;
+            }
+        }
+
+	// 19 Nov 2026: a deactivated account cannot sign in
+	if ($result && isset($result['is_active']) && (int) $result['is_active'] === 0) {
+		header("Location: login.php?disabled=1");
+		exit;
+	}
 	
 	if ($result) {
 		$user_id = $result['id'];
@@ -60,17 +83,19 @@ if ($username != NULL && $password != NULL) {
 
 		if ($_SESSION['post'] == 'admin') {
 			$_SESSION['adm'] = 'admin';
-			header("Location: homex.php"); // Modify to go to the page you would like
+			header("Location: reception/index.php");
 			exit;
 		}
 
 		if ($_SESSION['post'] == 'accountant') {
 			$_SESSION['acc'] = 'accountant';
+			header("Location: reception/index.php"); // accountants and titulaires start at reception (11 Nov 2026)
+			exit;
 		}
 
 		if ($_SESSION['post'] == 'titulaire') {
 			$_SESSION['titu'] = 'titulaire';
-			header("Location: dashboard.php"); // Modify to go to the page you would like
+			header("Location: reception/index.php"); // titulaires start at reception (11 Nov 2026); old landing page: dashboard.php
 			exit;
 		}
 		if ($_SESSION['post'] == 'pharmacist') {
@@ -117,7 +142,7 @@ if ($username != NULL && $password != NULL) {
 
 
 
-		header("Location: homex.php"); // Modify to go to the page you would like
+		header("Location: reception/index.php");
 		exit;
 	}
 } else {

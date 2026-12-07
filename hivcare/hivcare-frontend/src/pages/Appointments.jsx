@@ -15,6 +15,7 @@ import {
 import axiosClient, { apiRoute } from '../api/axiosClient.js';
 import ClientSearchInput from '../components/ClientSearchInput.jsx';
 import { Histogram, HorizontalBars, MetricGauge, PieChart } from '../components/SmartCharts.jsx';
+import { exportTableXlsx } from '../utils/xlsxExport.js';
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -86,7 +87,8 @@ export default function Appointments({ clients = [], onSaved }) {
   const [editingId, setEditingId] = useState('');
   
   // Scheduled Appointment View Filters & Form Toggle
-  const [scheduledFromDate, setScheduledFromDate] = useState(`${today.slice(0, 4)}-01-01`);
+  // Default range spans the full imported history; users can narrow it.
+  const [scheduledFromDate, setScheduledFromDate] = useState('2000-01-01');
   const [scheduledToDate, setScheduledToDate] = useState(`${today.slice(0, 4)}-12-31`);
   const [scheduledTypeFilter, setScheduledTypeFilter] = useState('all');
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -96,7 +98,7 @@ export default function Appointments({ clients = [], onSaved }) {
   const [statusFilter, setStatusFilter] = useState('all');
   
   // Period reporting states
-  const [reportFromDate, setReportFromDate] = useState(`${today.slice(0, 7)}-01`);
+  const [reportFromDate, setReportFromDate] = useState('2000-01-01');
   const [reportToDate, setReportToDate] = useState(today);
   const [reportStatus, setReportStatus] = useState('all');
 
@@ -304,15 +306,12 @@ export default function Appointments({ clients = [], onSaved }) {
       r.notes || ''
     ]);
 
-    const csvContent = [headers, ...body].map((e) => e.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `medisoft_appointments_report_${reportFromDate}_to_${reportToDate}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportTableXlsx(
+      `medisoft_appointments_report_${reportFromDate}_to_${reportToDate}`,
+      'Appointments Report',
+      headers,
+      body
+    );
   }
 
   function exportToCSV() {
@@ -337,60 +336,16 @@ export default function Appointments({ clients = [], onSaved }) {
       r.scheduledDate ? formatDate(r.scheduledDate) : '-',
       r.visitType || '-'
     ]);
-    const csvContent = [headers, ...body].map((e) => e.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `scheduled_appointments_${scheduledFromDate}_to_${scheduledToDate}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportTableXlsx(
+      `scheduled_appointments_${scheduledFromDate}_to_${scheduledToDate}`,
+      'Scheduled Appointments',
+      headers,
+      body
+    );
   }
 
   function exportToExcel() {
-    if (managedRows.length === 0) return;
-    const headers = ['Appointment ID', 'Patient ID', 'Client Name', 'Sex / Gender', 'Age', 'DOB', 'Medication', 'DSDM', 'Line', 'Enrollment Date', 'Recent Visit', 'Next Appt', 'Recent VL Date', 'Recent VL', 'Phone', 'Scheduled Date', 'Visit Type'];
-    const body = managedRows.map((r) => [
-      r.id || '-',
-      r.patientId || '-',
-      r.clientName || '-',
-      r.sex || '-',
-      r.age || '-',
-      r.dob || '-',
-      r.medicationText || r.currentMedications?.join(', ') || r.regimen || '-',
-      r.dsdmGroup || '-',
-      r.regimenLine || '-',
-      r.enrollmentDate || r.artStartDate || '-',
-      r.lastVisitDate || '-',
-      r.nextAppointmentDate || '-',
-      r.lastViralLoadDate || '-',
-      r.lastViralLoad || '-',
-      r.phone || '-',
-      r.scheduledDate ? formatDate(r.scheduledDate) : '-',
-      r.visitType || '-'
-    ]);
-    
-    let excelTemplate = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">`;
-    excelTemplate += `<head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Appointments</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>`;
-    excelTemplate += `<table border="1"><thead><tr style="background-color: #2563eb; color: white; font-weight: bold;">`;
-    headers.forEach(h => { excelTemplate += `<th>${h}</th>`; });
-    excelTemplate += `</tr></thead><tbody>`;
-    body.forEach(row => {
-      excelTemplate += `<tr>`;
-      row.forEach(cell => { excelTemplate += `<td>${cell}</td>`; });
-      excelTemplate += `</tr>`;
-    });
-    excelTemplate += `</tbody></table></body></html>`;
-
-    const blob = new Blob([excelTemplate], { type: 'application/vnd.ms-excel' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `scheduled_appointments_${scheduledFromDate}_to_${scheduledToDate}.xls`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportToCSV();
   }
 
   function exportToPDF() {
@@ -745,7 +700,7 @@ export default function Appointments({ clients = [], onSaved }) {
             disabled={managedRows.length === 0}
             style={{ borderColor: '#cbd5e1', color: '#334155', minHeight: '34px', padding: '4px 12px' }}
           >
-            Export CSV
+            Export Excel
           </button>
           <button 
             type="button" 
@@ -1073,7 +1028,7 @@ export default function Appointments({ clients = [], onSaved }) {
               <span>{reportRows.length} appointments scheduled from {formatDate(reportFromDate)} to {formatDate(reportToDate)}</span>
             </div>
             <button type="button" className="primary-btn" onClick={exportReportToCSV} disabled={reportRows.length === 0}>
-              Export Report (CSV)
+              Export Report (Excel)
             </button>
           </div>
           <div className="table-scroll">

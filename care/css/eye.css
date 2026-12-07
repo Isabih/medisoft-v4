@@ -42,3 +42,65 @@
     .hz-eye-row, .hz-eye-sides { grid-template-columns: 1fr; }
     .hz-eye-seg .hz-seg-opt { flex: 1 1 46%; }
 }
+
+/* 17 Nov 2026: the eye assessment reads as a compact checklist - one card per item, the question and its status on the left,
+   the Right eye and Left eye answers side by side on the right (they used to be stacked far apart). */
+#eyeAssess .hz-eye-item {
+    display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 1.7fr);
+    grid-template-areas: "q sides" "na sides";
+    gap: 2px 20px; align-items: center;
+    padding: 10px 14px; margin: 0 0 8px;
+    border: 1px solid var(--hz-border); border-left: 4px solid var(--hz-border); border-radius: 10px; background: #fff;
+}
+#eyeAssess .hz-eye-item.is-set { border-left-color: var(--hz-primary); background: #f8fbff; }
+#eyeAssess .hz-eye-q { grid-area: q; margin: 0; font-size: 14px; line-height: 1.3; }
+#eyeAssess .hz-eye-na { grid-area: na; margin: 0; font-size: 11.5px; }
+#eyeAssess .hz-eye-sides, #eyeAssess .hz-eye-both { grid-area: sides; }
+#eyeAssess .hz-eye-sides { gap: 10px; }
+#eyeAssess .hz-eye-side { margin-bottom: 3px; font-size: 10.5px; }
+#eyeAssess .hz-eye-seg { flex-wrap: nowrap; }
+#eyeAssess .hz-eye-seg .hz-seg-opt { min-width: 0; flex: 1 1 0; padding: 5px 8px; }
+#eyeAssess .hz-eye-seg .hz-seg-opt b { font-size: 13px; white-space: nowrap; }
+#eyeAssess .hz-eye-note { margin-top: 4px; font-size: 11.5px; color: var(--hz-muted); }
+#eyeAssess .hz-eye-hint { margin-bottom: 12px; }
+#eyeScreenSlot { margin-bottom: 12px; }
+#eyeScreenSlot > * { max-width: 520px; }
+@media (max-width: 900px) {
+    #eyeAssess .hz-eye-item { grid-template-columns: 1fr; grid-template-areas: "q" "na" "sides"; }
+}
+
+/* 17 Nov 2026: the Dépistage Œil answer and its note are on the Screening tab already; not repeated here (kept in the page, only hidden) */
+#eyeAssess #eyeScreenHint, #eyeAssess #eyeScreenSlot { display: none !important; }
+
+/* 17 Nov 2026: items 1 to 6 are laid out in two halves, left and right (1|2, 3|4, 5|6); everything else keeps the full width */
+#eyeAssess { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; }
+#eyeAssess > * { grid-column: 1 / -1; }
+#eyeAssess > .hz-eye-item:is([data-eye-item="1"], [data-eye-item="2"], [data-eye-item="3"], [data-eye-item="4"], [data-eye-item="5"], [data-eye-item="6"]) {
+    grid-column: auto;
+    grid-template-columns: 1fr; grid-template-areas: "q" "na" "sides"; gap: 3px 0; align-content: start;
+}
+#eyeAssess > .hz-eye-item:is([data-eye-item="1"], [data-eye-item="2"], [data-eye-item="3"], [data-eye-item="4"], [data-eye-item="5"], [data-eye-item="6"]) .hz-eye-sides { margin-top: 4px; }
+@media (max-width: 900px) { #eyeAssess { grid-template-columns: 1fr; } }
+
+/* 17 Nov 2026: items 7 to 11 - the question column is narrow so the answers get the free space; long answers wrap inside
+   their button instead of running out of the card (item 9 used to overflow to the right) */
+#eyeAssess > .hz-eye-item:not(:is([data-eye-item="1"], [data-eye-item="2"], [data-eye-item="3"], [data-eye-item="4"], [data-eye-item="5"], [data-eye-item="6"])) {
+    grid-template-columns: minmax(170px, 230px) minmax(0, 1fr);
+}
+#eyeAssess .hz-eye-sides > div { min-width: 0; }
+#eyeAssess .hz-eye-seg .hz-seg-opt { min-width: 0; }
+#eyeAssess .hz-eye-seg .hz-seg-opt b { white-space: normal; text-align: center; line-height: 1.25; overflow-wrap: anywhere; }
+
+/* 17 Nov 2026: Presenting eye complaint - the groups sit side by side and the symptoms of a group run on the same line(s),
+   so the whole list fits on one screen. A ticked symptom opens its Right / Left / Both choice under it, across the group. */
+#eyeComplaints { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 10px 12px; align-items: start; }
+#eyeComplaints > .hz-cs-head, #eyeComplaints > .hz-eye-state { grid-column: 1 / -1; }
+#eyeComplaints .hz-eye-group { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; padding: 4px 12px 8px; min-width: 0; }
+#eyeComplaints .hz-eye-group legend { float: none; width: auto; margin: 0; padding: 0 6px; }
+#eyeComplaints .hz-eye-row { display: block; flex: 0 1 auto; padding: 5px 0; border-top: 0 !important; }
+#eyeComplaints .hz-eye-row.is-on { flex: 1 1 100%; }
+#eyeComplaints .hz-eye-row.is-on .hz-eye-aff { margin: 4px 0 2px 22px; }
+#eyeComplaints .hz-eye-tick { font-size: 13.5px; }
+
+/* 17 Nov 2026: the group titles (Redness, Pain, ...) are bold and blue */
+#eyeComplaints .hz-eye-group legend { color: #1B3B6F; font-weight: 800; font-size: 12.5px; }

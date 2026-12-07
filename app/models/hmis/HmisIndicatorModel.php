@@ -17,7 +17,8 @@ final class HmisIndicatorModel
         'Snake bite' => [348],
         'Pneumonia' => [394],
         'Bronchitis' => [54],
-        'Acute Respiratory diseases other' => [10],
+        'Acute Respiratory diseases other' => [12],          // 25 Nov 2026: was [10] = Acute malnutrition
+        'Malnutrition' => [10, 220, 232],                     // acute malnutrition, kwashiorkor, marasmus
         'HIV/AIDS related opportunistic Infection' => [202],
         'Gastritis and duodenitis' => [178],
         'Scabies (Crusted or classic scabies)' => [332],
@@ -38,7 +39,8 @@ final class HmisIndicatorModel
         'Allergic Conjunctivitis' => [17],
         'Infectious Conjunctivitis' => [213],
         'Eye problem other' => [142],
-        'Otitis externa, unspecified' => [64, 360, 447],
+        'Otitis externa, unspecified' => [427],               // 25 Nov 2026: was [64, 360, 447] = suppurative otitis media
+        'Suppurative otitis media, unspecified' => [64, 360, 447],
         'Disorders of external ear, unspecified' => [122, 412],
         'Hearing impairment/ deafness' => [191],
         'Other ear diseases' => [271],
@@ -69,6 +71,8 @@ final class HmisIndicatorModel
         'Diabetes gestational' => [98],
         'Hypertension' => [207],
         'burns' => [55],
+        'Road traffic injuries' => [331],
+        'Other injuries' => [359, 492, 488, 144],             // superficial injury, brain / spinal cord injury, eye trauma
         'Sexual transmitted Infections (STI)' => [340, 545, 187, 503, 552],
         'Diseases of the stomach or the duodenum' => [178, 287, 7],
         'Diseases of intestine' => [219, 50, 416],
@@ -82,7 +86,7 @@ final class HmisIndicatorModel
         'Simple Malaria with Minor Digestive Symptoms (not in Pregnancy)' => [344],
         'Simple Malaria with Minor Digestive Symptoms in Pregnancy' => [346],
         'Simple Malaria with Minor Digestive Symptoms in post-partum (within 42 days after delivery)' => [345],
-        'Severe Malaria Referred to Hospital/ Paludisme severe référés à l’hopital' => [425, 438],
+        'Severe Malaria Referred to Hospital/ Paludisme severe référés à l’hopital' => [425, 438, 337, 338, 339],
         'Simple malaria' => [443],
     ];
 
@@ -233,21 +237,24 @@ public function getIndicatorAgeSexSummary(string $indicator, string $dateFrom, s
             d.code,
             TRIM(d.english) AS english_diagnosis_name,
 
-            SUM(CASE WHEN p.sex=1 AND DATEDIFF(dc.date,p.age) BETWEEN 0 AND 1769 THEN 1 ELSE 0 END) AS m_0_4,
-           SUM(CASE WHEN p.sex=1 AND DATEDIFF(dc.date,p.age) BETWEEN 1770 AND 6939 THEN 1 ELSE 0 END) AS m_5_19,
-            SUM(CASE WHEN p.sex=1 AND DATEDIFF(dc.date,p.age) BETWEEN 6940 AND 14244 THEN 1 ELSE 0 END) AS m_20_39,
-            SUM(CASE WHEN p.sex=1 AND DATEDIFF(dc.date,p.age) >= 14245 THEN 1 ELSE 0 END) AS m_40,
+            /* 25 Nov 2026: exact age in whole years at the visit. The old day cut-offs (1769 / 6939 / 14244 days)
+               put a child of 4.9 years in 5-19, a 19.5-year-old in 20-39 and a 39.5-year-old in 40+. */
+            SUM(CASE WHEN p.sex=1 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 0 AND 4   THEN 1 ELSE 0 END) AS m_0_4,
+            SUM(CASE WHEN p.sex=1 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 5 AND 19  THEN 1 ELSE 0 END) AS m_5_19,
+            SUM(CASE WHEN p.sex=1 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 20 AND 39 THEN 1 ELSE 0 END) AS m_20_39,
+            SUM(CASE WHEN p.sex=1 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) >= 40             THEN 1 ELSE 0 END) AS m_40,
 
-            SUM(CASE WHEN p.sex=2 AND DATEDIFF(dc.date,p.age) BETWEEN 0 AND 1769 THEN 1 ELSE 0 END) AS f_0_4,
-            SUM(CASE WHEN p.sex=2 AND DATEDIFF(dc.date,p.age) BETWEEN 1770 AND 6939 THEN 1 ELSE 0 END) AS f_5_19,
-            SUM(CASE WHEN p.sex=2 AND DATEDIFF(dc.date,p.age) BETWEEN 6940 AND 14244 THEN 1 ELSE 0 END) AS f_20_39,
-            SUM(CASE WHEN p.sex=2 AND DATEDIFF(dc.date,p.age) >= 14245 THEN 1 ELSE 0 END) AS f_40
+            SUM(CASE WHEN p.sex=2 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 0 AND 4   THEN 1 ELSE 0 END) AS f_0_4,
+            SUM(CASE WHEN p.sex=2 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 5 AND 19  THEN 1 ELSE 0 END) AS f_5_19,
+            SUM(CASE WHEN p.sex=2 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 20 AND 39 THEN 1 ELSE 0 END) AS f_20_39,
+            SUM(CASE WHEN p.sex=2 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) >= 40             THEN 1 ELSE 0 END) AS f_40
 
         FROM diags d
 
         LEFT JOIN diag_client dc
             ON dc.diag_id = d.id
-           AND DATE(dc.date) BETWEEN ? AND ?
+           AND dc.date >= ? AND dc.date < DATE_ADD(?, INTERVAL 1 DAY)   -- index-friendly (was DATE(dc.date) BETWEEN)
+           {$this->notDeleted('dc')}
 
         LEFT JOIN patients p
             ON p.patient_id = dc.client_id
@@ -265,4 +272,97 @@ public function getIndicatorAgeSexSummary(string $indicator, string $dateFrom, s
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 }
+
+    /* ------------------------------------------------------------------------------------------------
+       25 Nov 2026 - the HMIS monthly form (manager/hmis.php) is filled with the same rule as this page:
+       an HMIS row = the diagnoses mapped to its indicator above; every recorded diagnosis (diag_client
+       row, not deleted) in the period counts once; age = whole years on the day of the diagnosis;
+       sex 1 = M, 2 = F. One query for the whole month, then each indicator adds up its diagnoses.
+       ------------------------------------------------------------------------------------------------ */
+
+    private ?bool $hasDeleted = null;
+
+    /** " AND (dc.deleted IS NULL OR dc.deleted = 0)" when diag_client has the soft-delete column */
+    private function notDeleted(string $alias): string
+    {
+        if ($this->hasDeleted === null) {
+            try {
+                $this->hasDeleted = (bool) $this->db->query("SHOW COLUMNS FROM diag_client LIKE 'deleted'")->fetch();
+            } catch (Throwable $e) {
+                $this->hasDeleted = false;
+            }
+        }
+        return $this->hasDeleted ? " AND ({$alias}.deleted IS NULL OR {$alias}.deleted = 0)" : '';
+    }
+
+    /** Cases per diagnosis id in the period: [diag_id => [m_0_4, m_5_19, m_20_39, m_40, f_0_4, ...]] */
+    public function getCasesByDiagnosis(string $dateFrom, string $dateTo): array
+    {
+        $ids = [];
+        foreach ($this->hmisMap as $list) foreach ($list as $id) $ids[(int) $id] = true;
+        if (!$ids) return [];
+        $in = implode(',', array_keys($ids));   // integers from the map above
+
+        $sql = "
+            SELECT dc.diag_id,
+                SUM(CASE WHEN p.sex=1 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 0 AND 4   THEN 1 ELSE 0 END) AS m_0_4,
+                SUM(CASE WHEN p.sex=1 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 5 AND 19  THEN 1 ELSE 0 END) AS m_5_19,
+                SUM(CASE WHEN p.sex=1 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 20 AND 39 THEN 1 ELSE 0 END) AS m_20_39,
+                SUM(CASE WHEN p.sex=1 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) >= 40             THEN 1 ELSE 0 END) AS m_40,
+                SUM(CASE WHEN p.sex=2 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 0 AND 4   THEN 1 ELSE 0 END) AS f_0_4,
+                SUM(CASE WHEN p.sex=2 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 5 AND 19  THEN 1 ELSE 0 END) AS f_5_19,
+                SUM(CASE WHEN p.sex=2 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) BETWEEN 20 AND 39 THEN 1 ELSE 0 END) AS f_20_39,
+                SUM(CASE WHEN p.sex=2 AND TIMESTAMPDIFF(YEAR, p.age, dc.date) >= 40             THEN 1 ELSE 0 END) AS f_40
+              FROM diag_client dc
+              JOIN patients p ON p.patient_id = dc.client_id
+             WHERE dc.diag_id IN ($in)
+               AND dc.date >= ? AND dc.date < DATE_ADD(?, INTERVAL 1 DAY)
+               {$this->notDeleted('dc')}
+             GROUP BY dc.diag_id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$dateFrom, $dateTo]);
+
+        $out = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $r) {
+            $id = (int) $r['diag_id'];
+            unset($r['diag_id']);
+            $out[$id] = array_map('intval', $r);
+        }
+        return $out;
+    }
+
+    /**
+     * Every indicator of the map with its cases in the period, ready for the HMIS form:
+     * the 8 bands above plus u5_m/u5_f/o5_m/o5_f (under 5 / 5 and over), u5/o5, a0_19_m/a0_19_f,
+     * a20_39_m/f, a40_m/f, m, f and total.
+     */
+    public function getFormCounts(string $dateFrom, string $dateTo): array
+    {
+        $byDiag = $this->getCasesByDiagnosis($dateFrom, $dateTo);
+        $keys = ['m_0_4', 'm_5_19', 'm_20_39', 'm_40', 'f_0_4', 'f_5_19', 'f_20_39', 'f_40'];
+        $out = [];
+        foreach ($this->hmisMap as $name => $ids) {
+            $c = array_fill_keys($keys, 0);
+            foreach (array_values(array_unique(array_map('intval', $ids))) as $id) {
+                foreach ($keys as $k) $c[$k] += $byDiag[$id][$k] ?? 0;
+            }
+            $c['u5_m'] = $c['m_0_4'];
+            $c['u5_f'] = $c['f_0_4'];
+            $c['o5_m'] = $c['m_5_19'] + $c['m_20_39'] + $c['m_40'];
+            $c['o5_f'] = $c['f_5_19'] + $c['f_20_39'] + $c['f_40'];
+            $c['u5'] = $c['u5_m'] + $c['u5_f'];
+            $c['o5'] = $c['o5_m'] + $c['o5_f'];
+            $c['a0_19_m'] = $c['m_0_4'] + $c['m_5_19'];
+            $c['a0_19_f'] = $c['f_0_4'] + $c['f_5_19'];
+            $c['a20_39_m'] = $c['m_20_39'];
+            $c['a20_39_f'] = $c['f_20_39'];
+            $c['a40_m'] = $c['m_40'];
+            $c['a40_f'] = $c['f_40'];
+            $c['m'] = $c['u5_m'] + $c['o5_m'];
+            $c['f'] = $c['u5_f'] + $c['o5_f'];
+            $c['total'] = $c['m'] + $c['f'];
+            $out[trim($name)] = $c;
+        }
+        return $out;
+    }
 }

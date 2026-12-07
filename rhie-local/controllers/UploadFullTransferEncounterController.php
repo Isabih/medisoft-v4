@@ -80,6 +80,7 @@ final class UploadFullTransferEncounterController
             'referral_id'     => null,
             'client_id'       => null,
             'warnings'        => [],
+            'steps'           => [],
         ];
 
         $aggregate = $this->readModel->getAggregateByEncountId($encountId);
@@ -107,17 +108,36 @@ final class UploadFullTransferEncounterController
             }
         }
 
-        if (RhieTransferUploadPolicy::requireVisitForUpload()) {
+        // Auto-upload same-day visit when missing locally (visit-first gate, or partOf payload).
+        $needVisitUploaded = RhieTransferUploadPolicy::requireVisitForUpload()
+            || RhieTransferUploadPolicy::includePartOfInPayload();
+        if ($needVisitUploaded) {
             $visitStatus = (int) ($aggregate['visit_encounter']['visit_rhie_status'] ?? 0);
             if ($visitStatus !== RhieStatus::UPLOADED) {
                 if ($this->dryRun) {
                     $result['warnings'][] = 'Visit encounter not uploaded yet';
                 } else {
-                    $result['stage'] = 'visit_check';
-                    $result['errors'] = ['Parent visit encounter is not uploaded locally'];
-                    $this->logInfo('full_transfer_visit_not_uploaded', $result, $started);
+                    $visitHeal = $this->autoUploadParentVisit($aggregate);
+                    $result['steps'][] = ['step' => 'auto_upload_visit', 'response' => $visitHeal];
+                    if (!empty($visitHeal['success'])) {
+                        $aggregate = $this->readModel->getAggregateByEncountId($encountId) ?? $aggregate;
+                        $result['parent_visit_id'] = $aggregate['parent_visit_id']
+                            ?? $aggregate['visit_encounter']['encount_id']
+                            ?? $result['parent_visit_id'];
+                        $result['warnings'][] = 'Parent visit auto-uploaded before transfer';
+                    } elseif (RhieTransferUploadPolicy::requireVisitForUpload()) {
+                        $result['stage'] = 'visit_check';
+                        $result['errors'] = [
+                            $visitHeal['errors'][0]
+                                ?? 'Parent visit encounter is not uploaded locally',
+                        ];
+                        $this->logInfo('full_transfer_visit_not_uploaded', $result, $started);
 
-                    return $result;
+                        return $result;
+                    } else {
+                        $result['warnings'][] = $visitHeal['errors'][0]
+                            ?? 'Visit auto-upload failed — transfer continues (independent mode)';
+                    }
                 }
             }
         }
@@ -130,22 +150,33 @@ final class UploadFullTransferEncounterController
             return $result;
         }
 
-        // Hard guard: never upload FULL_E_TRANSFER payloads without a transfer-id.
-        // If transfer-id is missing, the receiving HIE side cannot route/track the transfer correctly.
+        // Auto-collect transfer_id/qr_code — no manual Collect click required.
         $transferId = trim((string) ($aggregate['referral']['transfer_id'] ?? ''));
         $qrCode = trim((string) ($aggregate['referral']['qr_code'] ?? ''));
         if ($transferId === '' || $qrCode === '') {
-            $msg = 'Missing transfer_id/qr_code on referral. Collect transfer ID before retrying RHIE upload.';
-            if ($this->dryRun) {
-                $result['warnings'][] = $msg;
-            } else {
-                $result['stage'] = 'transfer_id_check';
-                $result['errors'] = [$msg];
-                $this->writeModel->markError($encountId, $msg);
-                $result['status_after'] = $this->readModel->getRhieStatus($encountId);
-                $this->logInfo('full_transfer_missing_transfer_id', $result, $started);
+            if (!$this->dryRun) {
+                $autoCollected = $this->autoCollectTransferIdentity($aggregate);
+                if ($autoCollected) {
+                    $aggregate = $this->readModel->getAggregateByEncountId($encountId) ?? $aggregate;
+                    $result['referral_id'] = $aggregate['referral']['referral_id'] ?? $result['referral_id'];
+                    $transferId = trim((string) ($aggregate['referral']['transfer_id'] ?? ''));
+                    $qrCode = trim((string) ($aggregate['referral']['qr_code'] ?? ''));
+                    $result['warnings'][] = 'transfer_id/qr_code auto-collected before upload';
+                }
+            }
+            if ($transferId === '' || $qrCode === '') {
+                $msg = 'Missing transfer_id/qr_code on referral. Collect transfer ID before retrying RHIE upload.';
+                if ($this->dryRun) {
+                    $result['warnings'][] = $msg;
+                } else {
+                    $result['stage'] = 'transfer_id_check';
+                    $result['errors'] = [$msg];
+                    $this->writeModel->markError($encountId, $msg);
+                    $result['status_after'] = $this->readModel->getRhieStatus($encountId);
+                    $this->logInfo('full_transfer_missing_transfer_id', $result, $started);
 
-                return $result;
+                    return $result;
+                }
             }
         }
 
@@ -365,6 +396,70 @@ final class UploadFullTransferEncounterController
 
         return ($response['resourceType'] ?? '') === 'Encounter'
             && ($response['id'] ?? '') === $expectedId;
+    }
+
+    /**
+     * Assign transfer_id + qr_code when missing so sync can send without a manual Collect click.
+     *
+     * @param array<string, mixed> $aggregate
+     */
+    private function autoCollectTransferIdentity(array $aggregate): bool
+    {
+        $referralId = (int) ($aggregate['referral']['referral_id'] ?? 0);
+        if ($referralId <= 0) {
+            return false;
+        }
+
+        try {
+            $modelPath = dirname(__DIR__, 2) . '/transfert/models/ReferralModel.php';
+            if (!is_file($modelPath)) {
+                return false;
+            }
+            require_once $modelPath;
+            $result = (new ReferralModel())->collectTransferIdentityAndResetFullETransfer($referralId);
+
+            return !empty($result['collected'])
+                || (trim((string) ($result['transfer_id'] ?? '')) !== ''
+                    && trim((string) ($result['qr_code'] ?? '')) !== '');
+        } catch (Throwable $e) {
+            $this->logger->info('full_transfer_auto_collect_failed', [
+                'referral_id' => $referralId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+    }
+
+    /**
+     * Auto-heal: upload same-day VISIT_ENCOUNTER when FULL_E is blocked on it.
+     * Avoids transfers sitting "Visit encounter not uploaded yet" until a manual retry.
+     *
+     * @param array<string, mixed> $aggregate
+     * @return array<string, mixed>
+     */
+    private function autoUploadParentVisit(array $aggregate): array
+    {
+        $visitId = trim((string) ($aggregate['parent_visit_id']
+            ?? $aggregate['visit_encounter']['encount_id']
+            ?? ''));
+        if ($visitId === '') {
+            return ['success' => false, 'errors' => ['No same-day VISIT_ENCOUNTER to auto-upload']];
+        }
+
+        require_once __DIR__ . '/UploadVisitEncounterController.php';
+        require_once __DIR__ . '/../models/GetVisitEncounterModel.php';
+        require_once __DIR__ . '/../models/VisitEncounterUploadModel.php';
+
+        $visitController = new UploadVisitEncounterController(
+            new GetVisitEncounterModel($this->readModel->getPdo()),
+            new VisitEncounterUploadModel($this->readModel->getPdo()),
+            $this->hieClient,
+            new RhieLogger('visit_encounter_autofix'),
+            false
+        );
+
+        return $visitController->processVisit($visitId);
     }
 
     private function isEmptyCreateResponse(array $http): bool

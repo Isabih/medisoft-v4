@@ -58,7 +58,10 @@ function load_migrations(): array
     $out = [];
     foreach (glob(__DIR__ . '/migrations/*.php') ?: [] as $file) {
         if (!preg_match('/^(\d{3,})_([a-z0-9_]+)\.php$/i', basename($file), $m)) { continue; }
-        $out[$m[1]] = ['version' => $m[1], 'file' => $file, 'checksum' => sha1_file($file), 'name' => $m[2]];
+        /* Keyed by filename, not version - two files once shared "002"/"003"
+           and keying by version silently dropped them, which is why the
+           deployment page showed "Migrations 6 / 8". */
+        $out[basename($file)] = ['version' => $m[1], 'file' => $file, 'checksum' => sha1_file($file), 'name' => $m[2]];
     }
     ksort($out, SORT_STRING);
     return $out;
@@ -89,11 +92,11 @@ $who = (string) ($_SESSION['valid_user'] ?? ($isLocal ? 'localhost' : 'unknown')
 say($report, 'INFO', 'database ' . DB_NAME . ' on ' . DB_HOST . ' - prefix hiv_');
 say($report, 'INFO', 'ledger ' . ($hasLedger ? 'present (' . count($applied) . ' recorded)' : 'absent') . ' - ' . count($present) . ' hiv_* tables present');
 
-foreach ($migrations as $v => $mig) {
-    if (isset($applied[$v])) {
-        say($report, 'PASS', "$v {$mig['name']} - applied");
+foreach ($migrations as $mig) {
+    if (isset($applied[$mig['version']])) {
+        say($report, 'PASS', "{$mig['version']} {$mig['name']} - applied");
     } else {
-        say($report, 'PEND', "$v {$mig['name']} - pending");
+        say($report, 'PEND', "{$mig['version']} {$mig['name']} - pending");
     }
 }
 
@@ -102,18 +105,19 @@ try {
         if (!$hasLedger) { ledger_create($pdo); say($report, 'DONE', 'ledger created'); }
         $applied = applied_versions($pdo);
         $ranAny = false;
-        foreach ($migrations as $v => $mig) {
-            if (isset($applied[$v])) { continue; }
+        foreach ($migrations as $mig) {
+            if (isset($applied[$mig['version']])) { continue; }
             $t0 = microtime(true);
             include $mig['file'];
             $pdo->prepare('INSERT INTO `' . HIV_LEDGER . '` (version, applied_at) VALUES (?, NOW())')
-                ->execute([$v]);
-            say($report, 'DONE', "$v {$mig['name']} applied in " . round(microtime(true) - $t0, 2) . 's');
+                ->execute([$mig['version']]);
+            say($report, 'DONE', "{$mig['version']} {$mig['name']} applied in " . round(microtime(true) - $t0, 2) . 's');
             $ranAny = true;
         }
         if (!$ranAny) { say($report, 'PASS', 'nothing pending - database is at the code\'s schema version'); }
     } elseif ($action === 'heal') {
-        $mig = $migrations['001'] ?? null;
+        $mig = null;
+        foreach ($migrations as $m) { if ($m['version'] === '001') { $mig = $m; break; } }
         if (!$mig || !isset($applied['001'])) { throw new RuntimeException('001 is not applied here - use ?action=up'); }
         $before = count(tables_like($pdo, 'hiv_'));
         include $mig['file'];
@@ -122,18 +126,18 @@ try {
     } elseif ($action === 'adopt') {
         if (!$hasLedger) { ledger_create($pdo); say($report, 'DONE', 'ledger created'); }
         $applied = applied_versions($pdo);
-        foreach ($migrations as $v => $mig) {
-            if (isset($applied[$v])) { continue; }
+        foreach ($migrations as $mig) {
+            if (isset($applied[$mig['version']])) { continue; }
             // Check if the migration's objects exist
             $file = $mig['file'];
             if (is_file($file)) {
                 try {
                     include $file;
                     $pdo->prepare('INSERT INTO `' . HIV_LEDGER . '` (version, applied_at) VALUES (?, NOW())')
-                        ->execute([$v]);
-                    say($report, 'DONE', "$v {$mig['name']} adopted");
+                        ->execute([$mig['version']]);
+                    say($report, 'DONE', "{$mig['version']} {$mig['name']} adopted");
                 } catch (Throwable $e) {
-                    say($report, 'FAIL', "$v {$mig['name']} cannot be adopted: " . $e->getMessage());
+                    say($report, 'FAIL', "{$mig['version']} {$mig['name']} cannot be adopted: " . $e->getMessage());
                 }
             }
         }

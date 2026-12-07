@@ -1,0 +1,76 @@
+/* =============================================================================
+   hmis-a4.css - the HMIS monthly reporting form as an A4 portrait sheet (manager/hmis.php only).
+   25 Nov 2026. On screen the form sits on a grey desk as a 210 mm page with the same margins (5 mm top, 10 mm sides and bottom)
+   it gets on paper, so what you see is what prints. Printing uses the @page rule below
+   (this file is loaded by hmis.php only), so the other Manager reports keep A4 landscape.
+   ============================================================================= */
+.a4-desk { background: #e9edf2; padding: 24px 12px; overflow-x: auto; }
+.a4-page {
+    width: 210mm; min-height: 297mm; margin: 0 auto; padding: 5mm 10mm 10mm; box-sizing: border-box;
+    background: #fff; color: #000; box-shadow: 0 2px 4px rgba(15, 23, 42, .08), 0 8px 28px rgba(15, 23, 42, .12);
+    font-family: Arial, Helvetica, sans-serif;
+}
+.a4-head { text-align: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
+.a4-head h1 { margin: 0 0 1px; line-height: 1.15; font-size: 15px; text-transform: uppercase; letter-spacing: .4px; }
+.a4-head div { font-size: 11px; }
+.a4-page .report-meta { margin: 0 0 10px; }
+.a4-page .report-meta dt { font-size: 9px; }
+.a4-page .report-meta dd { font-size: 11px; }
+
+/* the form inside the sheet: 190 mm of text width, compact like the national paper form */
+.a4-page .hmis-sheet { margin-top: 0; line-height: 1.25; }
+.a4-page .hmis-sheet table { table-layout: auto; margin-bottom: 10px; scroll-margin-top: 90px; }
+.a4-page .hmis-sheet table, .a4-page .hmis-sheet th, .a4-page .hmis-sheet td { font-size: 10px; }
+.a4-page .hmis-sheet th, .a4-page .hmis-sheet td { padding: 3px 5px; border-color: #9aa3ad; overflow-wrap: break-word; }
+.a4-page .hmis-sheet tr.header-row th, .a4-page .hmis-sheet th.section-title { font-size: 10.5px; padding: 5px 6px; }
+.a4-page .hmis-sheet tbody tr:hover td { background: inherit; }
+.a4-page .hmis-sheet table.a4-tight th, .a4-page .hmis-sheet table.a4-tight td { overflow-wrap: anywhere; }
+
+@media print {
+    @page { size: A4 portrait; margin: 5mm 10mm 10mm; }
+    .a4-desk { background: none !important; padding: 0 !important; overflow: visible !important; }
+    #reportArea > :not(.panel), .panel.report > .panel-header { display: none !important; }
+    .panel.report { border: 0 !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; }
+    .panel.report > .panel-body { padding: 0 !important; }
+    .a4-page { width: auto; min-height: 0; padding: 0; margin: 0; box-shadow: none; }
+    .a4-page .hmis-sheet table, .a4-page .hmis-sheet th, .a4-page .hmis-sheet td { font-size: 9.5px !important; }
+    .a4-page .hmis-sheet table { break-inside: auto; width: 100% !important; }
+    .a4-page .hmis-sheet tr { break-inside: avoid; }
+    .a4-page .hmis-sheet tr.header-row, .a4-page .hmis-sheet tr:has(th.section-title) { break-after: avoid; }
+    .a4-page .hmis-sheet th, .a4-page .hmis-sheet td { border: 1px solid #777 !important; padding: 2px 4px !important; }
+    .a4-head, .a4-page .report-meta { break-after: avoid; }
+}
+
+/* compact top of the HMIS page (title, period bar, summary cards, form header) - 25 Nov 2026 */
+#reportArea > .page-header { margin-bottom: 8px; gap: 8px; }
+#reportArea > .page-header h1 { font-size: 18px; line-height: 1.2; }
+#reportArea > .page-header p { font-size: 11px; margin: 0; }
+#reportArea > .page-header .btn { height: 30px; padding: 0 10px; font-size: 12px; }
+#reportArea > .period-bar { margin-bottom: 8px !important; padding: 4px 8px; gap: 6px; }
+#reportArea > .period-bar .btn, #reportArea > .period-bar .btn-group .btn { height: 28px; font-size: 12px; padding: 0 10px; }
+#reportArea > .period-bar .hmis-month { height: 28px; min-width: 160px; font-size: 12px; }
+#reportArea > .period-bar .range-label { font-size: 11px; }
+#reportArea > .stats { gap: 8px; margin-bottom: 8px; }
+#reportArea > .stats .stat { padding: 8px 12px; min-height: 0; }
+#reportArea > .stats .stat .label { font-size: 11px; }
+#reportArea > .stats .stat .value { font-size: 20px; margin-top: 2px; line-height: 1.15; }
+#reportArea > .stats .stat .value.hmis-month-val { font-size: 16px; }
+#reportArea > .stats .stat .stat-sub { font-size: 10.5px; margin-top: 1px; }
+#reportArea > .stats .stat .icon-pill { top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 6px; }
+#reportArea > .stats .stat .icon-pill .h-icon { width: 13px; height: 13px; }
+#reportArea .panel.report > .panel-header { padding: 8px 14px; }
+#reportArea .panel.report > .panel-header h2 { font-size: 14px; }
+#reportArea .panel.report > .panel-header .sub { font-size: 11px; }
+#reportArea .hmis-jump select { height: 28px; }
+#reportArea .hmis-jump label { font-size: 12px; }
+#reportArea > .period-bar .date-wrap { padding: 2px 6px; }
+
+/* new / old / total consultations in one card, next to the reporting month */
+#reportArea > .stats.hmis-stats { grid-template-columns: 3fr 1fr; }
+.hmis-cons-row { display: flex; gap: 0; margin-top: 2px; }
+.hmis-cons-item { flex: 1 1 0; padding: 0 14px; border-left: 1px solid var(--border); }
+.hmis-cons-item:first-child { padding-left: 0; border-left: 0; }
+.hmis-cons-item.is-old .value { color: var(--muted); }
+.hmis-cons-item.is-total .value { color: var(--danger); }
+.hmis-cons-item .stat-sub b { color: var(--text); font-weight: 600; }
+@media (max-width: 900px) { #reportArea > .stats.hmis-stats { grid-template-columns: 1fr; } }
