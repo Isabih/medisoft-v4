@@ -50,16 +50,17 @@ and run the tests. Next candidates: obstetric/deliveries, postnatal care, vaccin
 
 ## Setup per centre
 
-Nothing to do by hand on XAMPP:
+Nothing to do by hand, on any OS or install folder (paths are worked out from where Medisoft is installed):
 - the tables create themselves (auto migration);
-- the token encryption key is created on first use in `C:\xampp\secrets\hmis_token_key.txt` (outside htdocs; keep a
-  copy, losing it only means users save their tokens again). On Ubuntu create `/etc/medisoft/hmis_token_key.txt`
-  once (`php -r "echo base64_encode(random_bytes(32));"`, owner root, group www-data, mode 640);
-- the facility is set when the first token is saved.
-
-Check that `C:\xampp\php\extras\ssl\cacert.pem` exists (XAMPP ships it). If HMIS calls fail with an SSL certificate
-error, download https://curl.se/ca/cacert.pem there or set `HMIS_CA_BUNDLE` in `hmis/api/hmis_config.php`.
-Who may send: `HMIS_SEND_ROLES` in the same file (`users.post`, lower-case).
+- the token encryption key is created on first use in `<server root>/secrets/hmis_token_key.txt`, outside the web
+  root: `C:\xampp\secrets\` (Windows XAMPP), `/opt/lampp/secrets/` (Linux XAMPP), `/var/www/secrets/` (Ubuntu
+  Apache). If the web server cannot create it (Linux folder owned by root), the dialog says so: create the file once
+  with `php -r "echo base64_encode(random_bytes(32));"`, readable by the web server user. Keep a copy; losing it only
+  means users save their tokens again. Override: environment variable `HMIS_TOKEN_KEY_FILE`;
+- the CA bundle for HTTPS is found automatically (XAMPP's own on Windows/Linux/macOS, else the OS bundle);
+  set `HMIS_CA_BUNDLE` in `hmis/api/hmis_config.php` only if HMIS calls fail with an SSL certificate error;
+- the facility is chosen when the first token is saved.
+Who may send: `HMIS_SEND_ROLES` in `hmis/api/hmis_config.php` (`users.post`, lower-case).
 
 ## Kit review: fixes made
 

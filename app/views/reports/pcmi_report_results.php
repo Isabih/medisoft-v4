@@ -369,16 +369,42 @@ $dateTo = trim($_GET['date_to'] ?? '');
             renderTable(filteredRows);
         }
 
+        /* 7 Dec 2026: Excel - the old button opened app/pdf-excel/pcmi_excel.php, an older export with other columns
+           that did not follow the chosen PCIME group. It now downloads the report on screen: same 21 columns, the rows
+           after the search box, lists in one cell separated by ";". CSV with BOM: opens in Excel with accents intact. */
         function exportToExcel() {
-            if (!PRESET_COLOR || !PRESET_DATE_FROM || !PRESET_DATE_TO) {
-                showStatus('error', 'Missing report parameters.');
+            if (/Loading/.test(statusArea.textContent)) {
+                showStatus('info', 'Loading report... Excel will be ready when the table is filled.');
                 return;
             }
-
-            window.open(
-                `../../pdf-excel/pcmi_excel.php?color=${encodeURIComponent(PRESET_COLOR)}&date_from=${encodeURIComponent(PRESET_DATE_FROM)}&date_to=${encodeURIComponent(PRESET_DATE_TO)}`,
-                '_blank'
-            );
+            if (!allRows.length) {
+                showStatus('error', 'Nothing to export: load a report with data first.');
+                return;
+            }
+            const rows = filteredRows.length ? filteredRows : allRows;
+            const list = v => Array.isArray(v) ? v.filter(x => x !== null && x !== '').join('; ') : (v ?? '');
+            const meds = v => Array.isArray(v) ? v.map(m => `${m.description ?? ''}${m.quantity ? ` (${m.quantity})` : ''}`).join('; ') : '';
+            const exams = v => Array.isArray(v) ? v.map(e => `${e.exam ?? ''}${e.result ? `: ${e.result}` : ''}`).join('; ') : '';
+            const acts = v => Array.isArray(v) ? v.map(a => `${a.act ?? ''}${a.quantity ? ` (${a.quantity})` : ''}`).join('; ') : '';
+            const cell = v => {
+                v = String(v ?? '').replace(/\s+/g, ' ').trim();
+                if (/^0\d+$/.test(v)) v = '="' + v + '"';
+                return '"' + v.replace(/"/g, '""') + '"';
+            };
+            const head = ['No', 'Client Code', 'Child Name', 'Sex', 'Age', 'Date', 'Service', 'District / Sector / Cell / Village',
+                'Department', 'Insurance', 'Temperature', 'MUAC', 'Fever Status', 'Case Type', 'Complaints', 'Diagnosis',
+                'Medicines', 'Laboratory Exams', 'Acts / Soins', 'Outcomes', 'Consultants'];
+            const lines = [[`PCMI Report Results of ${colorLabel(PRESET_COLOR)} - ${PRESET_DATE_FROM} to ${PRESET_DATE_TO}`], [], head];
+            rows.forEach(r => lines.push([r.no, r.client_id, r.beneficiary, r.sex, r.age_label, r.date, r.service,
+                [r.district, r.sector, r.cell, r.village].filter(Boolean).join(' / '), r.department, r.insurance,
+                list(r.temperature), list(r.muac), r.fever_status, list(r.case_type), list(r.complaints), list(r.diagnosis),
+                meds(r.medicines), exams(r.exams), acts(r.acts), list(r.outcomes), list(r.consultants)]));
+            const csv = '\uFEFF' + lines.map(l => l.map(cell).join(',')).join('\r\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+            a.download = `PCIME_${PRESET_COLOR}_${PRESET_DATE_FROM}_${PRESET_DATE_TO}.csv`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         }
 
         function exportToPdf() {

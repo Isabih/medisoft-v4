@@ -24,6 +24,13 @@
  * To change the delay: MS_IDLE_SECONDS below (and data-minutes follows it). To skip a script: define('MS_IDLE_OFF', true)
  * before including the link file. Command-line scripts (cron, tests) are never affected.
  */
+// 5 Dec 2026: this file is loaded by every link file (link.php, link1.php, link2.php), so it also keeps the Medisoft
+// .htaccess pointing at THIS machine's config/session_nolock.php (any OS / install folder). Never prints anything.
+if (PHP_SAPI !== 'cli' && is_file(__DIR__ . '/session_nolock_setup.php')) {
+    require_once __DIR__ . '/session_nolock_setup.php';
+    medisoft_session_nolock_htaccess();
+}
+
 if (defined('MS_IDLE_LOADED')) {
     return;
 }

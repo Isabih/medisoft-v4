@@ -40,4 +40,5 @@ if (PHP_SAPI !== 'cli'
         }
     }
     session_set_save_handler(new MsSessionNoLock(), true);
+    if (!headers_sent()) header('X-Medisoft-Session-Nolock: 1');   // 5 Dec 2026: shows it is active (browser dev tools > Network)
 }

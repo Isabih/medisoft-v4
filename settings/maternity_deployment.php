@@ -121,7 +121,7 @@ if ($dbErr !== '') {
 
 /* ---------- 23 Nov 2026: every table AND column of the module, with automatic migration ----------
    app/models/maternity/SchemaHealModel.php compares the live database with what the module needs: the base layout of
-   the 17 tables it writes or reads (MaternitySchemaReference), the versioned migrations of db/migrations/maternity/,
+   the 20 tables it writes or reads (MaternitySchemaReference), the versioned migrations of db/migrations/maternity/,
    and every field the code saves (MaternityRecordModel + the child-table models). When even one table or column is
    missing it repairs it right away on this page load: creates the table / adds the column (after a backup of that
    table in db/), adopts the ledger if needed, applies pending migrations and re-applies any whose changes are gone.

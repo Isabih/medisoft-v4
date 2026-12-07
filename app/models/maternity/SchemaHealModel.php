@@ -8,7 +8,7 @@ require_once __DIR__ . '/MaternitySchemaReference.php';
  * (23 Nov 2026). Used by settings/maternity_deployment.php on every load.
  *
  * What "needed" means, column by column:
- *   1. the base layout of the 17 tables the module writes or reads (MaternitySchemaReference::TABLES);
+ *   1. the base layout of the 20 tables the module writes or reads (MaternitySchemaReference::TABLES);
  *   2. what the versioned migrations in db/migrations/maternity/ add (each migration's own verify());
  *   3. every field the code saves: MaternityRecordModel::FIELDS and the child-table lists of SelftestModel.
  *
@@ -17,7 +17,8 @@ require_once __DIR__ . '/MaternitySchemaReference.php';
  *   b. a missing column of the reference        -> backup of that table, then ALTER TABLE ... ADD COLUMN
  *   c. the migration ledger missing             -> adopt (records what is already in place)
  *   d. pending migrations                       -> MigrationModel::up() (which backs up each table first)
- *   e. an applied migration whose verify() now fails (a column dropped since) -> its up() again (all are idempotent)
+ *   e. an applied migration whose verify() now fails (a column dropped since) -> its up() again (all are
+ *      idempotent); a pending one the batch never reached -> applied individually and recorded
  * It only ever CREATEs and ADDs: no column is modified, renamed or dropped, no row is changed.
  * The four core tables (patients, upid_patients, orders, clientts) are checked, never created.
  */
@@ -131,16 +132,27 @@ class SchemaHealModel
                 $errors[] = 'migrations: ' . $e->getMessage();
             }
 
-            /* e: applied migrations whose changes are no longer in the database */
+            /* e: every migration whose verify() still fails — applied ones get their changes
+               back, and pending ones the batch up() never reached (it stops on the first
+               failure, so one refusing migration used to starve all later ones: this is how
+               newborn_disability could stay missing forever) are applied individually. */
             try {
                 foreach ($this->mig->available() as $v => $m) {
                     if (($m['def']['verify'])($this->db, $this->mig)) continue;
-                    if (!isset($this->mig->applied()[$v])) continue;            // pending ones were handled by up()
+                    $wasApplied = isset($this->mig->applied()[$v]);
                     try {
                         $this->mig->backup($m['def']['tables'] ?? [], 'reapply_' . $v);
                         ($m['def']['up'])($this->db, $this->mig);
-                        $ok = ($m['def']['verify'])($this->db, $this->mig);
-                        $ok ? $log[] = "re-applied migration $v ({$m['name']}): its changes were missing" : $errors[] = "migration $v: still not in place after re-applying";
+                        if (!($m['def']['verify'])($this->db, $this->mig)) {
+                            $errors[] = "migration $v: still not in place after " . ($wasApplied ? 're-applying' : 'applying');
+                            continue;
+                        }
+                        if ($wasApplied) $log[] = "re-applied migration $v ({$m['name']}): its changes were missing";
+                        else {
+                            $log[] = "applied migration $v ({$m['name']}): the batch run had stopped before reaching it";
+                            try { $this->mig->recordApplied($v, $m, $by); }
+                            catch (Throwable $e) { $errors[] = "migration $v applied but could not be recorded in the ledger: " . $e->getMessage(); }
+                        }
                     } catch (Throwable $e) {
                         $errors[] = "migration $v: " . $e->getMessage();
                     }
