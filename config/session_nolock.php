@@ -28,14 +28,40 @@ if (PHP_SAPI !== 'cli'
         public function read($id)
         {
             if (!preg_match('/^[A-Za-z0-9,-]{1,256}$/', (string) $id)) return '';
-            $d = @file_get_contents($this->file($id));
+            $f = $this->file($id);
+            $d = @file_get_contents($f);
+            if (($d === false || $d === '') && is_file($f)) {
+                /* 7 Dec 2026: on Windows a locked file cannot be read at all. While another request of the same user
+                   holds the session (a save, a page that is loading) the read above returns nothing, which looked
+                   like "not signed in" and showed the FP "session expired" box. In that case wait for that request
+                   to finish, exactly as before this file existed, and read the session then. */
+                $d = '';
+                $h = @fopen($f, 'rb');
+                if ($h) {
+                    if (@flock($h, LOCK_SH)) {
+                        $r = stream_get_contents($h);
+                        $d = $r === false ? '' : $r;
+                        @flock($h, LOCK_UN);
+                    }
+                    fclose($h);
+                }
+            }
             $this->orig = $d === false ? '' : $d;
             return $this->orig;
         }
         #[\ReturnTypeWillChange]
         public function write($id, $data)
         {
-            if ($data === $this->orig) return true;   // nothing changed: no write, no lock
+            if ($data === $this->orig) {
+                /* 7 Dec 2026: nothing changed, so no write and no lock - but still mark the session as in use.
+                   PHP deletes session files not modified for session.gc_maxlifetime (24 min here); skipping the
+                   write left the file untouched while the user worked only in pages that call these endpoints
+                   (the FP module), so the session was deleted under them and they got "session expired". */
+                $f = $this->file((string) $id);
+                $m = @filemtime($f);
+                if ($m !== false && time() - $m > 60) @touch($f);
+                return true;
+            }
             return parent::write($id, $data);
         }
     }

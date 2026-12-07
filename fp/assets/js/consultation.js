@@ -600,8 +600,8 @@ function wireFollowupModal() {
 
     const tbody = document.getElementById('fu-list-body');
     if (!tbody) return;
-    /* clear "no data" row */
-    if (tbody.querySelector('.no-data')) tbody.innerHTML = '';
+    /* clear "no data" row (only the placeholder: 7 Dec 2026, the visits already on file stay listed) */
+    tbody.querySelectorAll('tr.no-data').forEach(r => r.remove());
     const idx = tbody.children.length + 1;
     const tr = el('tr');
     tr.innerHTML = `
@@ -617,6 +617,7 @@ function wireFollowupModal() {
       <td><button class="rm-btn" title="Remove">✕</button></td>`;
     tr.querySelector('.rm-btn').addEventListener('click', () => {
       tr.remove();
+      fuRenumber();
       if (tbody.children.length === 0) {
         tbody.innerHTML = `<tr class="no-data"><td colspan="10" class="no-data">No Data - click "Add Row" to schedule a follow-up.</td></tr>`;
       }
@@ -711,6 +712,62 @@ function renderFollowupOnFile(visits, state) {
     '<div class="pof-col"><div class="pof-grp">Follow-up visits</div>' + rows + '</div></div>';
 }
 
+/* 7 Dec 2026: the visits already on file are listed in the Follow-up scheduling table itself (they were only in
+   the small "On file" card, and the table read "No Data"). They are marked "on file", oldest first, above the rows
+   added during this consultation, and they are NOT sent again when the consultation is completed (api.js skips
+   tr.fu-history), so completing a visit never re-links an old follow-up to it. */
+function fuRenumber() {
+  const tbody = document.getElementById('fu-list-body');
+  if (!tbody) return;
+  let i = 0;
+  tbody.querySelectorAll('tr:not(.no-data)').forEach(tr => { const c = tr.querySelector('td'); if (c) c.textContent = String(++i); });
+}
+function renderFollowupTable(visits) {
+  const tbody = document.getElementById('fu-list-body');
+  if (!tbody) return;
+  const esc = (typeof fpRecEsc === 'function') ? fpRecEsc : (x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
+  const day = d => d ? ((typeof fpRecDate === 'function') ? fpRecDate(d) : d) : '-';
+  const savedIds = {};
+  (visits || []).forEach(v => { if (v && v.id) savedIds[String(v.id)] = true; });
+  tbody.querySelectorAll('tr.fu-history, tr.no-data').forEach(r => r.remove());
+  /* a row added in this consultation and already saved is now one of the visits on file: shown once */
+  tbody.querySelectorAll('tr').forEach(r => { if (r.dataset.fuId && savedIds[r.dataset.fuId]) r.remove(); });
+  const first = tbody.firstChild;
+  (visits || []).slice().reverse().forEach(v => {
+    const f = v.fields || {};
+    const bp = (f['fu-bp-sys'] || f['fu-bp-dia']) ? `${f['fu-bp-sys'] || '?'}/${f['fu-bp-dia'] || '?'}` : '-';
+    const gyn = [['Vulva', 'fu-vulva'], ['Cervical', 'fu-cervical'], ['Uterus', 'fu-uterus']]
+      .filter(([, k]) => f[k] && f[k] !== '-').map(([l, k]) => `${l}: ${f[k]}`);
+    if (f['fu-gyn-others']) gyn.push(f['fu-gyn-others']);
+    const obs = [f['fu-observations'], f['fua-conclusion']].filter(Boolean).join(' \u00b7 ');
+    const method = [f['fu-method-prov'], f['fua-method-period']].filter(Boolean).join(' \u00b7 ');
+    const tr = document.createElement('tr');
+    tr.className = 'fu-history';
+    tr.dataset.fuHistoryId = String(v.id || '');
+    tr.innerHTML =
+      `<td></td><td>${esc(day(f['fu-visit-date']))}</td><td>${esc(f['fu-prac-name'] || '-')}</td>` +
+      `<td>${f['fu-weight'] ? esc(f['fu-weight']) + ' kg' : '-'}</td><td>${esc(bp)}</td>` +
+      `<td>${gyn.length ? esc(gyn.join(' \u00b7 ')) : '-'}</td><td>${esc(obs || '-')}</td>` +
+      `<td>${esc(method || '-')}</td><td>${esc(day(f['fu-next-appt']))}</td>` +
+      `<td><span class="fu-onfile-tag" title="Saved in her record">on file</span></td>`;
+    tbody.insertBefore(tr, first);
+  });
+  fuRenumber();
+  if (!tbody.children.length) {
+    tbody.innerHTML = `<tr class="no-data"><td colspan="10" class="no-data">No Data - click "Add Row" to schedule a follow-up.</td></tr>`;
+  }
+}
+(function () {
+  if (document.getElementById('fu-history-style')) return;
+  const st = document.createElement('style');
+  st.id = 'fu-history-style';
+  st.textContent = '#fu-list-body tr.fu-history td{background:var(--primary-light,#eff6ff);color:var(--primary,#2563eb);font-weight:500}' +
+    '#fu-list-table thead th{color:#000;font-weight:700}' +
+    '#fu-list-body .fu-onfile-tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;' +
+    'color:#15803d;background:#e7f6ec;border-radius:999px;padding:1px 8px;white-space:nowrap}';
+  document.head.appendChild(st);
+})();
+
 function loadFollowupVisits() {
   if (!window.FP_API || FP_API.mode === 'static') { renderFollowupOnFile(null); return Promise.resolve(); }
   const pid = window.FP_CURRENT_PATIENT_ID;
@@ -721,6 +778,7 @@ function loadFollowupVisits() {
     .then(res => {
       if (!res || res.ready === false) { renderFollowupOnFile(null, 'notready'); return; }
       renderFollowupOnFile((res && res.visits) || []);
+      renderFollowupTable((res && res.visits) || []);
     })
     .catch(() => renderFollowupOnFile(null, 'failed'));
 }
@@ -1627,7 +1685,7 @@ function openCompletionSummary() {
   const pregnancy = document.getElementById('pregnancy-status')?.value || '-';
   const nDiag = document.querySelectorAll('#diagnosis-body tr:not(.no-data)').length;
   const nDrugs = document.querySelectorAll('#drug-body tr:not(.no-data)').length;
-  const nFu = document.querySelectorAll('#fu-list-body tr:not(.no-data)').length;
+  const nFu = document.querySelectorAll('#fu-list-body tr:not(.no-data):not(.fu-history)').length;
   const fmtD = (typeof fmtDate === 'function') ? fmtDate : (x => x);
 
   const body =

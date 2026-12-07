@@ -542,7 +542,7 @@ var FP_API = {
          and the named fields so nothing depends on re-parsing the display text
          ("62 kg" back into a weight). A row with neither - an older draft - is
          still sent as the nine text cells the server has always understood. */
-      followups: [...document.querySelectorAll('#fu-list-body tr:not(.no-data)')].map(tr => {
+      followups: [...document.querySelectorAll('#fu-list-body tr:not(.no-data):not(.fu-history)')]   /* 7 Dec 2026: visits on file are listed, not re-sent */.map(tr => {
         let saved = null;
         try { saved = tr.dataset.fu ? JSON.parse(tr.dataset.fu) : null; } catch (e) { saved = null; }
         const cells = [...tr.querySelectorAll('td')].slice(0, 9).map(td => td.textContent.trim());
