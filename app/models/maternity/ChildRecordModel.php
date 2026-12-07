@@ -87,6 +87,15 @@ abstract class ChildRecordModel
         return $s->rowCount() > 0;
     }
 
+    /** Same information_schema lookup as MigrationModel::tableExists — for cascade deletes
+     *  into tables a migration may not have created on this site yet. */
+    protected function tableExists(string $t): bool
+    {
+        $s = $this->db->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?");
+        $s->execute([$t]);
+        return (int) $s->fetchColumn() > 0;
+    }
+
     private function bind(array $params): array
     {
         $out = [];

@@ -65,11 +65,15 @@ class NewbornModel extends ChildRecordModel
      * Deleting a baby deletes its disability screen with it. There is no FK cascade on
      * `newborn_disability` (the host's tables carry no foreign keys), so without this the
      * screen would survive its newborn and the selftest would start reporting orphans.
+     * The screen table is created by migration 040 / the deployment page's repair; on a
+     * site where it does not exist yet the baby must still delete — the unconditional
+     * DELETE used to throw AFTER the newborn row was already gone, so the UI reported a
+     * failure for a record that had in fact been deleted (and "Record not found" on retry).
      */
     public function delete(int $id, int $patientId): bool
     {
         $gone = parent::delete($id, $patientId);
-        if ($gone) {
+        if ($gone && $this->tableExists('newborn_disability')) {
             $s = $this->db->prepare('DELETE FROM `newborn_disability` WHERE newborn_id = ?');
             $s->execute([$id]);
         }

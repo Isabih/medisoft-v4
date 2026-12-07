@@ -669,8 +669,8 @@ $dtxt = function ($field, $label, $ph = '') {
                         method: 'POST', headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ patient_id: patientId, id })
                     })).json();
-                    if (data.ok) await loadNewbornList();
-                    else alert('Failed to delete: ' + (data.error || 'Unknown error'));
+                    if (!data.ok) alert('Failed to delete: ' + (data.error || 'Unknown error'));
+                    await loadNewbornList();   // reload either way: a failed delete may still have removed the row server-side
                 } catch (err) { console.error('Delete failed:', err); alert('Error deleting record.'); }
             }
         });
