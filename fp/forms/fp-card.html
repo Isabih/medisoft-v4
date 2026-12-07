@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Follow-up form - Checking and Follow-up</title>
+<!--
+  Family Planning client card, sections 10 (Conclusion) and 11 (Checking and Follow-up),
+  rebuilt from the paper card (scan of 7 Dec 2026).
+  - Fill in on screen; Print gives an A4 landscape page like the paper card (buttons hidden).
+  - Field names (name="...") are ready for a form POST once the page is placed in Medisoft.
+  - 7 Dec 2026: placed in the FP module (fp/forms/fp-card.html). Opened from the "FP card" button of Follow-up
+    scheduling, inside a window of the consultation: the consultation fills it in (fpCardFill below) from what is
+    recorded - the method decision, the provider and her follow-up visits - and the nurse can still edit or print it.
+  - Method choices use the FP module's own method list (Pills, Injectables, Implants, IUD,
+    Condoms, Natural methods, Permanent).
+-->
+<style>
+  :root { --ink:#111827; --line:#374151; --soft:#e5e7eb; --muted:#6b7280; --blue:#1f3b70; --bg:#f4f6f9; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); font-family:"Segoe UI", Arial, sans-serif; color:var(--ink); font-size:13px; }
+  .sheet { width:297mm; min-height:210mm; margin:16px auto; background:#fff; padding:10mm 11mm; box-shadow:0 2px 14px rgba(15,23,42,.12); }
+  .bar { width:297mm; margin:16px auto 0; display:flex; gap:8px; justify-content:flex-end; }
+  .bar button { font:inherit; font-weight:600; border:1px solid #cbd5e1; background:#fff; border-radius:6px; padding:7px 14px; cursor:pointer; }
+  .bar button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  h2 { font-size:14px; margin:0 0 6px; letter-spacing:.3px; text-transform:uppercase; }
+  h2 .n { display:inline-block; min-width:22px; }
+  table { width:100%; border-collapse:collapse; }
+  td, th { border:1px solid var(--line); padding:0; vertical-align:middle; }
+  input[type=text], input[type=date], textarea, select {
+    width:100%; border:0; background:transparent; font:inherit; color:var(--ink); padding:5px 6px; outline:none;
+  }
+  input:focus, textarea:focus, select:focus { background:#eef4ff; }
+  textarea { resize:vertical; min-height:30px; display:block; }
+
+  /* 10 Conclusion */
+  .concl th { width:30%; text-align:left; font-weight:600; padding:6px 8px; background:#fafafa; }
+  .methods { display:flex; flex-wrap:wrap; }
+  .methods label { flex:1 1 0; min-width:92px; display:flex; align-items:center; gap:5px; padding:6px 8px; border-left:1px solid var(--line); white-space:nowrap; cursor:pointer; }
+  .methods label:first-child { border-left:0; }
+  .meta { display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:10px 22px; margin:12px 2px 16px; align-items:end; }
+  .meta .f { display:flex; align-items:flex-end; gap:6px; }
+  .meta .f span { white-space:nowrap; font-weight:600; }
+  .meta .f input { border-bottom:1px dotted var(--line); padding:3px 4px; }
+  .meta .sig { grid-row:span 2; align-self:stretch; border:1px dashed #9ca3af; border-radius:6px; padding:6px 8px; display:flex; flex-direction:column; }
+  .meta .sig span { font-weight:600; }
+  .meta .sig .box { flex:1; min-height:44px; display:flex; align-items:center; }
+  .meta .sig .signote { color:var(--muted); font-size:11px; }
+
+  /* 11 Checking and follow-up */
+  .fu th { font-weight:600; font-size:12px; text-align:center; padding:4px 3px; background:#fafafa; line-height:1.2; }
+  .fu th.sub { font-weight:500; font-size:11.5px; }
+  .fu td { height:34px; }
+  .fu td input { padding:4px 4px; font-size:12.5px; }
+  .fu td textarea { min-height:32px; font-size:12.5px; padding:4px; }
+  .fu .num { width:22px; text-align:center; color:var(--muted); font-size:11px; }
+  .rowtools { margin-top:6px; display:flex; gap:8px; }
+  .rowtools button { font:inherit; font-size:12px; border:1px solid #cbd5e1; background:#fff; border-radius:6px; padding:4px 10px; cursor:pointer; }
+
+  body.embed { background:#fff; }
+  body.embed .bar { display:none; }
+  body.embed .sheet { margin:0 auto; box-shadow:none; }
+  .who { font-size:12px; color:var(--muted); margin:-2px 0 10px; }
+  @media print {
+    @page { size:A4 landscape; margin:8mm; }
+    body { background:#fff; }
+    .bar, .rowtools { display:none !important; }
+    .sheet { width:auto; min-height:0; margin:0; padding:0; box-shadow:none; }
+    input:focus, textarea:focus, select:focus { background:transparent; }
+    select { appearance:none; -webkit-appearance:none; }
+    textarea { resize:none; overflow:hidden; }
+    .fu tr { break-inside:avoid; }
+    .meta .sig .signote { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button type="button" onclick="clearForm()">Clear</button>
+  <button type="button" class="primary" onclick="window.print()">Print</button>
+</div>
+
+<form class="sheet" id="fpCardForm" method="post" autocomplete="off">
+
+  <!-- ===================== 10 CONCLUSION ===================== -->
+  <div class="who" id="cardWho"></div>
+  <!-- 7 Dec 2026: section 10 (chosen method, eligible methods, method offered) removed at the user's request:
+       those answers are in the consultation itself. The provider / dates block below is kept. -->
+
+  <div class="meta">
+    <label class="f"><span>Prescription date :</span><input type="date" name="prescription_date"></label>
+    <label class="f"><span>Name of service provider :</span><input type="text" name="provider_name"></label>
+    <div class="sig"><span>Signature</span><div class="box"><img id="cardSig" alt="" style="display:none;max-height:58px;max-width:100%;object-fit:contain"></div><small id="cardSigNote" class="signote"></small></div>
+    <label class="f"><span>1st appointment Date:</span><input type="date" name="first_appointment_date"></label>
+    <label class="f"><span>Qualification of service provider :</span><input type="text" name="provider_qualification"></label>
+  </div>
+
+  <!-- ============ 11 CHECKING AND FOLLOW-UP ============ -->
+  <h2><span class="n">11</span> Checking and Follow-up</h2>
+  <table class="fu">
+    <thead>
+      <tr>
+        <th rowspan="2" class="num">#</th>
+        <th rowspan="2" style="width:8.5%">Visiting<br>date</th>
+        <th rowspan="2" style="width:12%">Complaints</th>
+        <th colspan="5">General exam</th>
+        <th colspan="4">Gynecological exams<br><span style="font-weight:500">(if required)</span></th>
+        <th rowspan="2" style="width:15%">Observations<br>and treatments</th>
+        <th rowspan="2" style="width:8%">Method</th>
+        <th rowspan="2" style="width:8.5%">Next<br>appointment</th>
+      </tr>
+      <tr>
+        <th class="sub">Weight</th>
+        <th class="sub">BP</th>
+        <th class="sub">Liver</th>
+        <th class="sub">Breast</th>
+        <th class="sub">Legs</th>
+        <th class="sub">Vulva</th>
+        <th class="sub">Cervical</th>
+        <th class="sub">Uterus</th>
+        <th class="sub">Others</th>
+      </tr>
+    </thead>
+    <tbody id="fuBody"></tbody>
+  </table>
+  <div class="rowtools">
+    <button type="button" onclick="addRow()">+ Add a visit line</button>
+    <button type="button" onclick="removeRow()">- Remove last empty line</button>
+  </div>
+</form>
+
+<script>
+  /* 11 Checking and Follow-up: one line per visit (12 lines like the paper card; more can be added). */
+  var FU_FIELDS = [
+    ['visit_date', 'date'], ['complaints', 'area'],
+    ['weight', 'text'], ['bp', 'text'], ['liver', 'text'], ['breast', 'text'], ['legs', 'text'],
+    ['vulva', 'text'], ['cervical', 'text'], ['uterus', 'text'], ['others', 'text'],
+    ['observations', 'area'], ['method', 'text'], ['next_appointment', 'date']
+  ];
+  function addRow() {
+    var body = document.getElementById('fuBody');
+    var i = body.rows.length;
+    var tr = document.createElement('tr');
+    var html = '<td class="num">' + (i + 1) + '</td>';
+    FU_FIELDS.forEach(function (f) {
+      var name = 'followup[' + i + '][' + f[0] + ']';
+      html += '<td>' + (f[1] === 'area'
+        ? '<textarea name="' + name + '" rows="1"></textarea>'
+        : '<input type="' + f[1] + '" name="' + name + '">') + '</td>';
+    });
+    tr.innerHTML = html;
+    body.appendChild(tr);
+  }
+  function removeRow() {
+    var body = document.getElementById('fuBody');
+    var last = body.rows[body.rows.length - 1];
+    if (!last || body.rows.length <= 1) return;
+    var filled = Array.prototype.some.call(last.querySelectorAll('input, textarea'), function (el) { return el.value.trim() !== ''; });
+    if (filled) { alert('The last line has data: clear it first.'); return; }
+    body.removeChild(last);
+  }
+  function clearForm() {
+    if (confirm('Clear every field of this form?')) document.getElementById('fpCardForm').reset();
+  }
+  for (var r = 0; r < 12; r++) addRow();
+
+  /* Filled in by the FP consultation when the card is opened from it (same site, so the parent calls this). */
+  function setVal(name, v) {
+    var el = document.querySelector('[name="' + name + '"]');
+    if (el && v !== undefined && v !== null) el.value = v;
+  }
+  function fpCardFill(d) {
+    d = d || {};
+    document.getElementById('fpCardForm').reset();
+    document.getElementById('cardWho').textContent = d.who || '';
+    setVal('chosen_method', d.chosen || '');
+    (d.eligible || []).forEach(function (k) {
+      var c = document.querySelector('input[name="eligible_methods[]"][value="' + k + '"]');
+      if (c) c.checked = true;
+    });
+    setVal('method_offered', d.offered || '');
+    setVal('prescription_date', d.prescriptionDate || '');
+    setVal('provider_name', d.provider || '');
+    setVal('provider_qualification', d.qualification || '');
+    setVal('first_appointment_date', d.firstAppt || '');
+    var sig = document.getElementById('cardSig'), note = document.getElementById('cardSigNote');
+    if (sig) {
+      if (d.signature) { sig.src = d.signature; sig.style.display = ''; }
+      else { sig.removeAttribute('src'); sig.style.display = 'none'; }
+    }
+    if (note) note.textContent = d.signature ? '' : (d.signatureNote || '');
+    var visits = d.visits || [];
+    var body = document.getElementById('fuBody');
+    while (body.rows.length < visits.length) addRow();
+    visits.forEach(function (v, i) {
+      FU_FIELDS.forEach(function (f) { setVal('followup[' + i + '][' + f[0] + ']', v[f[0]] || ''); });
+    });
+  }
+  window.fpCardFill = fpCardFill;
+  if (window.parent && window.parent !== window) document.body.classList.add('embed');
+</script>
+</body>
+</html>

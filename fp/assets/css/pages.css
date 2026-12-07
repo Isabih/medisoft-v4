@@ -3124,3 +3124,15 @@ tr.elig-row-hidden { display: none; }
 #page-consultation .fp-seg input:checked + span::before { border-color: #fff; background: radial-gradient(circle, #fff 0 3px, transparent 3.5px); }
 #page-consultation .fp-seg input:focus-visible + span { outline: 2px solid var(--primary, #2c7be5); outline-offset: -3px; }
 #page-consultation .has-validation-error .fp-seg { border-color: #dc2626; }
+
+/* 7 Dec 2026 - focus view shows one section at a time, so the dashed separator (and its 50px of spacing) between two
+   panes of the same stage only left an empty band above the section on screen (e.g. above Follow-up scheduling). */
+#page-consultation.focus-mode .fp-form-pane.active + .fp-form-pane.active { border-top: 0; margin-top: 0; padding-top: 0; }
+/* FP card button on the Follow-up scheduling title row, and its window */
+#page-consultation .section-body { position: relative; }
+#page-consultation .fp-card-btn { position: absolute; right: 12px; top: -37px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+  background: var(--primary, #2c7be5); color: #fff; border-color: var(--primary, #2c7be5); font-weight: 600; }
+#page-consultation .fp-card-btn:hover { filter: brightness(1.06); }
+.fp-card-modal { width: min(1240px, 96vw); max-width: none; }
+.fp-card-modal .fp-card-body { padding: 0; background: #eef1f5; }
+.fp-card-modal iframe { display: block; width: 100%; height: 72vh; border: 0; background: #fff; }

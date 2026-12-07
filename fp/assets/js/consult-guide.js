@@ -164,6 +164,57 @@
     }).observe(stepper, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   }
 
+  /* ---- Next button (7 Dec 2026) ------------------------------------------
+     "Next" used to walk every stage in order, including the ones already
+     checked. Within a stage it still pages through the sections (focus view);
+     when it leaves the stage it now jumps to the next stage WITHOUT a check
+     mark (the optional Transfer excepted), at its first empty required field.
+     With nothing left unchecked it says so and points at Complete
+     Consultation instead of moving on. */
+  function nextUnchecked() {
+    var order = stages();
+    var active = (document.querySelector('#consult-stepper .stage.active') || {}).dataset;
+    var ai = order.findIndex(function (b) { return active && b.dataset.stage === active.stage; });
+    var open = function (b) { return !b.classList.contains('completed') && !OPTIONAL[b.dataset.stage]; };
+    var after = order.slice(ai + 1).filter(open);
+    var before = order.slice(0, Math.max(ai, 0)).filter(open);
+    var hit = after[0] || before[0];
+    return hit ? hit.dataset.stage : null;
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-tab-next]');
+    if (!btn || typeof activateStage !== 'function') return;
+    var stage = (document.querySelector('#consult-stepper .stage.active') || {}).dataset;
+    stage = stage ? stage.stage : null;
+    if (!stage) return;
+    /* still sections left in this stage: let the normal Next page to the next one */
+    try {
+      if (typeof CONSULT_VIEW_MODE !== 'undefined' && CONSULT_VIEW_MODE === 'focus' && typeof stageSectionPairs === 'function') {
+        var idx = (typeof CONSULT_FOCUS !== 'undefined' && CONSULT_FOCUS[stage]) || 0;
+        if (idx < stageSectionPairs(stage).length - 1) return;
+      }
+    } catch (err) { return; }
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var target = nextUnchecked();
+    if (!target || target === stage) {
+      if (target === stage) { goTo(stage); return; }        /* only this one is left: to its first empty field */
+      if (typeof showConsultationToast === 'function') {
+        showConsultationToast('Every step is checked - press Complete Consultation to finish.', 'success');
+      }
+      var cb = document.getElementById('consult-complete-btn');
+      if (cb) {
+        cb.classList.remove('fcg-pulse'); void cb.offsetWidth; cb.classList.add('fcg-pulse');
+        cb.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (typeof CONSULT_FOCUS !== 'undefined') CONSULT_FOCUS[target] = 0;
+    goTo(target);
+  }, true);
+
   document.addEventListener('fp:vitals-saved', function () {
     watch();
     show();
@@ -195,6 +246,8 @@
     '#fp-consult-guide .fcg-go{border:0;border-radius:8px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;' +
       'background:var(--primary,#2c7be5);color:#fff;white-space:nowrap}' +
     '#fp-consult-guide .fcg-go.done{background:#16a34a}' +
+    '@keyframes fcgPulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}100%{box-shadow:0 0 0 14px rgba(22,163,74,0)}}' +
+    '#consult-complete-btn.fcg-pulse{animation:fcgPulse .9s ease-out 3}' +
     '#fp-consult-guide .fcg-x{border:0;background:transparent;font-size:20px;line-height:1;color:#64748b;cursor:pointer;padding:2px 6px}';
   document.head.appendChild(st);
 

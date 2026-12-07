@@ -1741,6 +1741,14 @@ function openCompletionSummary() {
                here on, and re-reading it is also the cheapest honest proof to
                the nurse that the save landed. */
             if (typeof loadMethodOnFile === 'function') loadMethodOnFile(true);
+            /* 7 Dec 2026: done - back to the FP List (refreshed, so she shows her new status), after a moment to
+               read the confirmation. Only on a confirmed save: a failed one stays here with the work kept. */
+            if (typeof showFpPage === 'function') {
+              window.setTimeout(() => {
+                showFpPage('FpList');
+                if (typeof showToast === 'function') showToast('Consultation completed and recorded.', 'success');
+              }, 1200);
+            }
           })
           .catch(err => {
             showConsultationToast('NOT saved: ' + (err && err.message ? err.message : 'the server rejected it') +

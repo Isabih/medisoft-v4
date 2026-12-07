@@ -15,7 +15,7 @@
 <link href="assets/css/base.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/layout.css?v=20261106b" rel="stylesheet"/>
 <link href="assets/css/components.css?v=20261106a" rel="stylesheet"/>
-<link href="assets/css/pages.css?v=20261207b" rel="stylesheet"/>
+<link href="assets/css/pages.css?v=20261207d" rel="stylesheet"/>
 <link href="assets/css/modals.css?v=20261207a" rel="stylesheet"/>
 <link href="assets/css/vitals-trends.css?v=20260915c" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260907i" rel="stylesheet"/>
@@ -1859,7 +1859,7 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 </div>
 <!-- 7. FOLLOW-UPS -->
 <div class="fp-form-pane" data-tab="followups">
-<div class="form-section-title">Follow-up scheduling</div><div class="section-helper">Add the next planned visit where follow-up is required.</div>
+<div class="form-section-title">Follow-up scheduling</div><button class="btn btn-sm fp-card-btn" id="fp-card-btn" type="button" title="Follow-up form: provider, dates and Checking and Follow-up, filled in from this consultation"><span class="icon" data-icon="clipboard"></span> Follow-up form</button><div class="section-helper">Add the next planned visit where follow-up is required.</div>
 <table class="repeater-table" id="fu-list-table">
 <thead><tr>
 <th style="width:36px;">No.</th><th>Visit date</th><th>Practitioner</th><th>Weight</th><th>BP</th><th>Gyn. exam</th><th>Observations &amp; treatments</th><th>Method provided</th><th>Next appointment</th><th></th>
@@ -2074,6 +2074,27 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 </div>
 </div>
 </div>
+<!-- ===== FP card (10 Conclusion / 11 Checking and Follow-up) - 7 Dec 2026 =====
+     The paper card rebuilt as fp/forms/fp-card.html, shown here and filled in from the consultation
+     (assets/js/fu-modal.js). Editable and printable; it saves nothing by itself. -->
+<div class="modal-overlay" id="fpCardModal">
+<div class="modal xwide fp-card-modal">
+<div class="modal-header">
+<div class="today-modal-icon"><span class="icon" data-icon="clipboard"></span></div>
+<div>
+<div class="pat-name">Follow-up form <span class="orders-modal-client" id="fp-card-client"></span></div>
+<div class="pat-sub">Provider, dates and 11 Checking and Follow-up, filled in from this consultation - check, complete and print.</div>
+</div>
+<button class="close-btn" id="fp-card-close" type="button">✕</button>
+</div>
+<div class="modal-body fp-card-body"><iframe id="fp-card-frame" title="Follow-up form" src="about:blank"></iframe></div>
+<div class="modal-footer">
+<span class="orders-footer-note" id="fp-card-note"></span>
+<button class="btn" id="fp-card-close2" type="button">Close</button>
+<button class="btn btn-blue" id="fp-card-print" type="button">Print</button>
+</div>
+</div>
+</div>
 <!-- ===== Orders & billing modal (billing panel + lab panel live here in the DOM) ===== -->
 <div class="modal-overlay" id="ordersModal">
 <div class="modal xwide orders-modal">
@@ -2240,9 +2261,9 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <script src="assets/js/eligibility.js?v=20261103b"></script>
 <script src="assets/js/vitals-trends.js?v=20261207a"></script>
 <script src="assets/js/prescription.js?v=20260914b"></script>
-<script src="assets/js/consultation.js?v=20261207f"></script>
-<script src="assets/js/consult-guide.js?v=20261207a"></script>
-<script src="assets/js/fu-modal.js?v=20261207a"></script>
+<script src="assets/js/consultation.js?v=20261207g"></script>
+<script src="assets/js/consult-guide.js?v=20261207b"></script>
+<script src="assets/js/fu-modal.js?v=20261207e"></script>
 <script src="assets/js/billing.js?v=20260914f"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/diagnoses.js?v=20260906q"></script>
