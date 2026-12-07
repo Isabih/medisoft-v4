@@ -4,8 +4,14 @@
  * so the menu and the overview can never disagree. Real separate pages share this include (the
  * billing/sections/sidebar.php convention); clicking a link is a normal navigation.
  *
- * Expects $hz_settings_page (set by the including page) to be one of the registry ids, or 'overview';
- * used only to highlight the current item. Links are relative to the page's <base> (the Medisoft root).
+ * Lives in settings/layout/ rather than settings/sections/ because that
+ * folder holds unrelated legacy files (sidenav.html, reports-header.php)
+ * from an older, never-finished settings screen.
+ *
+ * Expects $hz_settings_page (set by the including page) to be 'overview',
+ * 'insurance-billing', 'pf', 'ncd', 'etransfer', 'hiv', 'nutrition', 'asrh', 'eye', 'pharmacy', 'internal-transfer' or 'tables', used only to highlight
+ * the current item.
+ * Links are relative to the page's <base> (the Medisoft root).
  */
 require_once __DIR__ . '/registry.php';
 $hz_settings_page = $hz_settings_page ?? 'overview';
