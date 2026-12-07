@@ -173,13 +173,13 @@ input, select {
     <!-- Date From -->
     <div class="col-lg-2 col-md-6">
         <label class="label-text">Date From</label>
-        <input type="date" name="p1" value="<?= date('Y-m-d') ?>" required>
+        <input type="date" name="p1" value="<?= htmlspecialchars(preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['p1'] ?? '') ? $_GET['p1'] : date('Y-m-d')) ?>" required>
     </div>
 
     <!-- Date To -->
     <div class="col-lg-2 col-md-6">
         <label class="label-text">Date To</label>
-        <input type="date" name="p2" value="<?= date('Y-m-d') ?>" required>
+        <input type="date" name="p2" value="<?= htmlspecialchars(preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['p2'] ?? '') ? $_GET['p2'] : date('Y-m-d')) ?>" required>
     </div>
 
 <!-- Buttons (OK + Excel) -->
@@ -290,14 +290,21 @@ function calculateAge(dob) {
     return Math.abs(ageDate.getUTCFullYear() - 1970);
 }
 
+let csRows = [];          // 7 Dec 2026: the rows on screen, for Export Excel
+let csLoaded = null;      // the filters those rows belong to
+
 function fetchData() {
     const f = getFilters();
+    if (!f.service || !f.p1 || !f.p2) return;
 
-    fetch(`${API_URL}?service=${f.service}&p1=${f.p1}&p2=${f.p2}`)
+    fetch(`${API_URL}?service=${encodeURIComponent(f.service)}&p1=${encodeURIComponent(f.p1)}&p2=${encodeURIComponent(f.p2)}`)
         .then(res => res.json())
         .then(data => {
+            if (window.jQuery && $.fn.DataTable && $.fn.DataTable.isDataTable('#serviceTable')) $('#serviceTable').DataTable().destroy();
             const tbody = document.querySelector('#serviceTable tbody');
             tbody.innerHTML = '';
+            csRows = (data && data.data) || [];
+            csLoaded = f;
 
             if (!data.data || data.data.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="25">No data found</td></tr>';
@@ -338,9 +345,74 @@ function fetchData() {
                 `;
                 tbody.appendChild(tr);
             });
+            initTable();   // 7 Dec 2026: build the search / paging once the rows are there (it was built on an empty table)
         })
         .catch(err => console.error(err));
 }
+
+function initTable() {
+    if (!window.jQuery || !$.fn.DataTable) return;
+    if ($.fn.DataTable.isDataTable('#serviceTable')) $('#serviceTable').DataTable().destroy();
+    $('#serviceTable').DataTable({ scrollX: true, pageLength: 25, lengthMenu: [10, 25, 50, 100] });
+}
+
+/* 7 Dec 2026: Export Excel - the button had no action. It now downloads the report for the service and dates
+   chosen in the form (the rows already on screen when they match, otherwise it reads them first), one line per
+   visit with every column of the table; lists (complaints, diagnoses, medicines ...) go in one cell, separated by ";".
+   CSV with BOM: opens in Excel with accents intact; numbers starting with 0 keep their 0. */
+function plain(field) {
+    if (field == null || field === '') return '';
+    if (Array.isArray(field)) return field.map(it => {
+        if (it && typeof it === 'object') return (it.description && it.quantity) ? `${it.description} (${it.quantity})` : Object.values(it).join(' ');
+        return String(it);
+    }).join('; ');
+    if (typeof field === 'object') return Object.values(field).join(' ');
+    return String(field).split(',').map(x => x.trim()).filter(Boolean).join('; ');
+}
+function csvCell(v) {
+    v = v == null ? '' : String(v).replace(/<br\s*\/?>/gi, '; ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^0\d+$/.test(v)) v = '="' + v + '"';
+    return '"' + v.replace(/"/g, '""') + '"';
+}
+function downloadCsv(rows, f) {
+    const svcSel = document.querySelector('#filterForm select[name="service"]');
+    const opt = svcSel ? [...svcSel.options].find(o => o.value === String(f.service)) : null;
+    const svcName = opt ? opt.text.trim() : ('Service ' + f.service);
+    const head = ['No', 'CLIENT ID', 'BENEFICIARY', 'DISTRICT', 'SECTOR', 'CELL', 'VILLAGE', 'SEX', 'D.O.B', 'AGE', 'Z/HZ/HD',
+        'Resultats outcome [A,H,R,C,D]', 'INSURANCE', 'DATE', 'SERVICE', 'TEMPERATURE', 'COMPLAINTS', 'DIAGNOSTICS', 'MEDICINES',
+        'EXAMS', 'ACTS', 'HISTORY OF FEVER', 'New/Old Case', 'CONSULTANT'];
+    const lines = [[`Client Services Report - ${svcName} - ${f.p1} to ${f.p2}`], [], head];
+    rows.forEach((r, i) => lines.push([i + 1, r.client_id, r.beneficiary, r.district, r.sector, r.cell, r.village, r.sex, r.dob || '',
+        calculateAge(r.dob), r.zone || '', plain(r.outcome), r.insurance, r.date, r.service, plain(r.temperature), plain(r.complaints),
+        plain(r.diagnostics), plain(r.medicines), plain(r.exams), plain(r.acts), plain(r.fever), plain(r.case), plain(r.consultant)]));
+    const csv = '\uFEFF' + lines.map(l => l.map(csvCell).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `Client_services_${svcName.replace(/[^A-Za-z0-9]+/g, '_')}_${f.p1}_${f.p2}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+document.getElementById('exportExcel').addEventListener('click', function () {
+    const form = document.getElementById('filterForm');
+    const f = { service: form.service.value, p1: form.p1.value, p2: form.p2.value };
+    if (!f.service || !f.p1 || !f.p2) { alert('Choose a service and the dates first.'); return; }
+    if (csLoaded && csLoaded.service === f.service && csLoaded.p1 === f.p1 && csLoaded.p2 === f.p2) {
+        if (!csRows.length) { alert('No data for this service and period.'); return; }
+        downloadCsv(csRows, f);
+        return;
+    }
+    const btn = this, label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Preparing...';
+    fetch(`${API_URL}?service=${encodeURIComponent(f.service)}&p1=${encodeURIComponent(f.p1)}&p2=${encodeURIComponent(f.p2)}`)
+        .then(res => res.json())
+        .then(data => {
+            const rows = (data && data.data) || [];
+            if (!rows.length) { alert('No data for this service and period.'); return; }
+            downloadCsv(rows, f);
+        })
+        .catch(() => alert('The report could not be read. Please try again.'))
+        .finally(() => { btn.disabled = false; btn.textContent = label; });
+});
 
 /* IMPORTANT FIX:
    - Only OPEN new page
@@ -356,15 +428,15 @@ document.querySelector('#filterForm').addEventListener('submit', function(e) {
     window.open(`client_servicesx.php?${params}`, '_blank');
 });
 
-/* Auto-load ONLY when page opens with params */
+/* Auto-load ONLY when page opens with params (it was loaded twice) */
 window.addEventListener('load', () => {
     const f = getFilters();
+    const sel = document.querySelector('#filterForm select[name="service"]');
+    if (sel && f.service) sel.value = f.service;
     if (f.service && f.p1 && f.p2) {
         fetchData();
     }
 });
-
-fetchData();
 </script>
 
 <script src="js/jquery-3.6.0.min.js"></script>
@@ -372,11 +444,7 @@ fetchData();
 
 <script>
 $(document).ready(function() {
-    $('#serviceTable').DataTable({
-        scrollX: true,
-        pageLength: 25,
-        lengthMenu: [10, 25, 50, 100],
-    });
+    if (!getFilters().service) initTable();   // empty page: the table still gets its search / paging
 });
 </script>
 
