@@ -1638,6 +1638,15 @@ function wireConsultationActions() {
     resetConsultationEditableFields();
     clearConsultDraft();
     if (typeof clearAllEligAnswers === 'function') clearAllEligAnswers();
+    /* 7 Dec 2026: the reset fires `change` on every field, which scheduled the method and plan autosaves - and
+       those then sent the EMPTY form, wiping her saved method and plan from her record. Cancel them: a reset
+       clears the screen, never her file. */
+    window.clearTimeout(CONSULT_METHOD_SAVE_TIMER);
+    window.clearTimeout(CONSULT_PLAN_SAVE_TIMER);
+    /* 7 Dec 2026: what is saved on her record stays on screen - the reset clears what was typed, not her file */
+    if (typeof applyMethodPlan === 'function' && window.FP_CURRENT_PATIENT_ID) {
+      setTimeout(() => { applyMethodPlan(); if (typeof renderMethodPlanOnFile === 'function') renderMethodPlanOnFile(); refreshConsultationCompletionState(); }, 0);
+    }
     showConsultationToast('Consultation form reset - the saved draft was discarded.', 'info');
     refreshConsultationCompletionState();
   });
@@ -2758,6 +2767,8 @@ function collectMethodPlan() {
     const el = document.getElementById(id);
     out[CONSULT_PLAN_FIELDS[id]] = el ? String(el.value || '').trim() : '';
   });
+  /* 7 Dec 2026: Client category travels with the plan (radios, so not in the id map above) */
+  out.userCategory = (document.querySelector('input[name="user_category"]:checked') || {}).value || '';
   return out;
 }
 
@@ -2801,6 +2812,15 @@ function wireMethodPlanSave() {
     el.addEventListener('input', touch);
     el.addEventListener('change', touch);
   });
+  /* 7 Dec 2026: Client category radios save with the plan, at once */
+  document.querySelectorAll('input[name="user_category"]').forEach(r => {
+    if (r.dataset.planSaveBound) return;
+    r.dataset.planSaveBound = '1';
+    r.addEventListener('change', () => {
+      window.clearTimeout(CONSULT_PLAN_SAVE_TIMER);
+      CONSULT_PLAN_SAVE_TIMER = window.setTimeout(persistMethodPlan, 150);
+    });
+  });
 }
 
 /* Every answer of this section, read back from the server rather than from the
@@ -2810,6 +2830,7 @@ const CONSULT_PLAN_ROWS = [
   ['Method offered',     c => c.methodOfferedLabel || c.methodOffered || null],
   ['Initiation date',    c => c.methodInitDate ? fpRecDate(c.methodInitDate) : null],
   ['First appointment',  c => c.nextVisit ? fpRecDate(c.nextVisit) : null],
+  ['Client category',    c => ({ new_user: 'New User', new_accepter: 'New Accepter', active_user: 'Active User' })[c.userCategory] || null],
   ['Period it will last', c => c.methodPeriod || null],
   ['Caution justification', c => c.cautionNote || null],
   ['Eligible methods',   c => c.eligibleMethods || null]
@@ -2870,7 +2891,9 @@ function applyMethodPlan() {
   const c = CONSULT_CLIENT_RECORD;
   if (!c) return;
   const from = {
-    'method-offered':        c.methodOffered || '',
+    /* 7 Dec 2026: the select's own key (inj), not the stored family (inject) - that never matched an option, so
+       the saved Method offered silently stayed empty */
+    'method-offered':        c.methodOfferedKey || '',
     'method-init-date':      c.methodInitDate || '',
     'first-appt-date':       c.nextVisit || '',
     'method-period':         c.methodPeriod || '',
@@ -2889,6 +2912,19 @@ function applyMethodPlan() {
     return id === 'method-init-date' && v === today;
   };
 
+  /* 7 Dec 2026: the saved Chosen method (and its product) back into the form - it was never restored, so a reopened
+     client showed an empty select while the On file card said what she is on. Set through `change` so the product
+     list, the eligibility note and the Client category follow, but the save that `change` schedules is cancelled:
+     this is what is already on file, not a new choice. */
+  const chosenSel = document.getElementById('chosen-method');
+  if (chosenSel && !chosenSel.value && c.methodKey && [...chosenSel.options].some(o => o.value === c.methodKey)) {
+    chosenSel.value = c.methodKey;
+    chosenSel.dispatchEvent(new Event('change', { bubbles: true }));
+    window.clearTimeout(CONSULT_METHOD_SAVE_TIMER);
+    if (typeof syncMethodProduct === 'function') syncMethodProduct(c.methodProduct || '');
+    if (typeof syncUserCategory === 'function') syncUserCategory();
+  }
+
   Object.keys(from).forEach(id => {
     const el = document.getElementById(id);
     if (!el || !from[id]) return;
@@ -2896,6 +2932,13 @@ function applyMethodPlan() {
     el.value = from[id];
     el.dispatchEvent(new Event('change', { bubbles: true }));
   });
+  /* 7 Dec 2026: her stored Client category, unless the nurse has already picked one. The radios only show once a
+     method is chosen (syncUserCategory), and the chosen method is restored before this runs. */
+  if (c.userCategory && !document.querySelector('input[name="user_category"]:checked')) {
+    const r = document.querySelector('input[name="user_category"][value="' + c.userCategory + '"]');
+    if (r) r.checked = true;
+    if (typeof refreshConsultationCompletionState === 'function') refreshConsultationCompletionState();
+  }
   CONSULT_PLAN_LAST_SENT = JSON.stringify(collectMethodPlan());
 }
 

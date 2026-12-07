@@ -91,6 +91,9 @@ function with_partner(array $out, int $patientId): array {
     if ($out['pathwayColumns'])    $map += FP_PATHWAY_COLUMNS;
     $out['planColumns'] = fp_plan_columns_exist();
     if ($out['planColumns'])       $map += FP_PLAN_COLUMNS;
+    /* 7 Dec 2026: Client category (New User / New Accepter / Active User), filed with the plan. */
+    $out['userCategoryColumn'] = fp_table_has_column('fp_enrollments', 'user_category');
+    if ($out['userCategoryColumn']) $map['user_category'] = 'userCategory';
     if (!$map) return $out;
 
     $st = db()->prepare('SELECT ' . implode(', ', array_keys($map)) .
@@ -101,7 +104,30 @@ function with_partner(array $out, int $patientId): array {
         $v = trim((string)($r[$col] ?? ''));
         $out[$key] = $v !== '' ? $v : null;
     }
+    /* 7 Dec 2026: the form's method selects use the matrix keys (pp, inj, imp ...), but the record keeps the
+       canonical family (pill, inject ...), which cannot tell Combined from Progestin-only pills. The stored LABEL
+       can ("Progestin-only Pills", "Implants - Jadelle"), so the exact keys are read back from it and the form can
+       show the saved choice again. */
+    [$out['methodKey'], $out['methodProduct']] = fp_matrix_from_label($out['methodLabel'] ?? null);
+    [$out['methodOfferedKey']] = fp_matrix_from_label($out['methodOfferedLabel'] ?? null);
     return $out;
+}
+
+/** "Implants - Jadelle" -> ['imp', 'jadelle']; unknown -> [null, null]. */
+function fp_matrix_from_label(?string $label): array {
+    $label = trim((string)$label);
+    if ($label === '') return [null, null];
+    foreach (FP_MATRIX_LABELS as $key => $name) {
+        if (strcasecmp($label, $name) === 0) return [$key, null];
+        if (stripos($label, $name . ' - ') === 0) {
+            $prod = trim(substr($label, strlen($name) + 3));
+            foreach ((FP_METHOD_PRODUCTS[$key] ?? []) as $pk => $pn) {
+                if (strcasecmp($prod, $pn) === 0) return [$key, $pk];
+            }
+            return [$key, null];
+        }
+    }
+    return [null, null];
 }
 
 function client_row(array $r): array {
@@ -378,6 +404,8 @@ if ($method === 'PATCH') {
     $planReady = fp_plan_columns_exist();
     if ($planReady) $PARTNER_IN += array_flip(FP_PLAN_COLUMNS);
     $PARTNER_IN['nextVisit'] = 'next_visit';
+    /* 7 Dec 2026: Client category, saved as soon as it is picked (db/migrations/2026_12_07_fp_user_category.sql). */
+    if (fp_table_has_column('fp_enrollments', 'user_category')) $PARTNER_IN['userCategory'] = 'user_category';
     {
         foreach ($PARTNER_IN as $key => $col) {
             if (!array_key_exists($key, $b)) continue;
@@ -415,6 +443,9 @@ if ($method === 'PATCH') {
                     $fields['method_offered']       = $canon;
                     $fields['method_offered_label'] = fp_method_label($v, null);
                 }
+            } elseif ($col === 'user_category') {
+                /* the same three values consultations.php accepts on completion */
+                if (in_array($v, ['new_user', 'new_accepter', 'active_user'], true)) $fields[$col] = $v;
             } elseif ($col === 'method_offered_label') {
                 /* Derived from method_offered above - never taken from the
                    request, or the label could contradict the key. */

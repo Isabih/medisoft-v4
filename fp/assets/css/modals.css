@@ -399,3 +399,30 @@
   .paper-form-body { padding: 10px 4px; }
   .paper-form-body .fp-sheet { transform: scale(0.72); transform-origin: top left; width: 210mm; }
 }
+
+/* 7 Dec 2026 - Add follow-up visit, reorganised: four short sections, the exam folded away */
+.followup-row-modal .fu-sec { margin-bottom: 14px; }
+.followup-row-modal .fu-sec-title { font-size: 13px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase;
+  color: #0f172a; padding-bottom: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 10px; }
+.followup-row-modal .fu-sec-hint { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--primary, #2c7be5); }
+.followup-row-modal .form-grid { gap: 10px 14px; }
+.followup-row-modal .fu-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.followup-row-modal .field label { font-size: 13px; }
+.followup-row-modal textarea { min-height: 64px; }
+.followup-row-modal .fu-prac-field { margin-top: 10px; max-width: 340px; }
+.followup-row-modal .pat-sub b { color: #0f172a; }
+.followup-row-modal .fu-exam { border: 1px solid var(--border); border-radius: 10px; background: #fafbfd; }
+.followup-row-modal .fu-exam > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; font-size: 13px; }
+.followup-row-modal .fu-exam > summary::-webkit-details-marker { display: none; }
+.followup-row-modal .fu-exam > summary::before { content: '\25B8'; color: var(--muted); transition: transform .15s; }
+.followup-row-modal .fu-exam[open] > summary::before { transform: rotate(90deg); }
+.followup-row-modal .fu-exam-title { font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: #0f172a; }
+.followup-row-modal .fu-exam-sum { color: #15803d; font-weight: 600; }
+.followup-row-modal .fu-exam-sum.bad { color: #b45309; }
+.followup-row-modal .fu-exam-body { padding: 4px 14px 14px; }
+.followup-row-modal .fu-sub { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 8px 0 6px; }
+.followup-row-modal .field.has-validation-error input,
+.followup-row-modal .field.has-validation-error select { border-color: #dc2626; box-shadow: 0 0 0 2px rgba(220, 38, 38, .12); }
+.followup-row-modal .modal-footer .fu-modal-err { margin-right: auto; color: #b91c1c; font-size: 13px; font-weight: 600; }
+@media (max-width: 800px) { .followup-row-modal .fu-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
