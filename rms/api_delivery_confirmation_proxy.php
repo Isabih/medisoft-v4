@@ -178,6 +178,12 @@ if (!$input || !is_array($input)) {
 $baseUrl = 'https://api.rms.rw/emr';
 $url = $baseUrl . '/api/integration/delivery-confirmation';
 
+// Use cacert.pem for SSL verification
+$caBundle = __DIR__ . '/../pharmacy/stock/api/cacert.pem';
+if (!file_exists($caBundle)) {
+    $caBundle = 'C:\\xampp\\apache\\bin\\curl-ca-bundle.crt';
+}
+
 $options = [
     'http' => [
         'method' => 'POST',
@@ -189,8 +195,17 @@ $options = [
         'content' => json_encode($input),
         'ignore_errors' => true,
         'timeout' => 10
+    ],
+    'ssl' => [
+        'verify_peer' => true,
+        'verify_peer_name' => true,
+        'cafile' => file_exists($caBundle) ? $caBundle : null,
     ]
 ];
+
+if (!file_exists($caBundle)) {
+    unset($options['ssl']['cafile']);
+}
 
 $context = stream_context_create($options);
 $response = @file_get_contents($url, false, $context);
