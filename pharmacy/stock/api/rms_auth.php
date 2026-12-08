@@ -55,14 +55,27 @@ function put_setting(PDO $pdo, $k, $v)
 function rms_sign_in($url, $username, $password)
 {
     $ch = curl_init($url);
-    curl_setopt_array($ch, [
+    $caBundle = __DIR__ . '/cacert.pem';
+    if (!file_exists($caBundle)) {
+        $caBundle = 'C:\\xampp\\apache\\bin\\curl-ca-bundle.crt';
+    }
+
+    $opts = [
         CURLOPT_POST => true,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
         CURLOPT_POSTFIELDS => json_encode(['username' => $username, 'password' => $password]),
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 8,
         CURLOPT_TIMEOUT => 15,
-    ]);
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+    ];
+
+    if (file_exists($caBundle)) {
+        $opts[CURLOPT_CAINFO] = $caBundle;
+    }
+
+    curl_setopt_array($ch, $opts);
     $body = curl_exec($ch);
     $err = curl_error($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
