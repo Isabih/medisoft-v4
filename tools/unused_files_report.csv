@@ -1,0 +1,1390 @@
+﻿File,Kind,Why it is listed,Folder,Size (KB),Last changed,In git
+.htaccess.2026-12-05.bak,backup copy,backup / copy of another file,(root),0.5,2026-12-05,no
+.htaccess.2026-12-08.bak,backup copy,backup / copy of another file,(root),0.8,2026-12-08,no
+applications1x.php.2026-09-13.bak,backup copy,backup / copy of another file,(root),17.1,2026-10-17,yes
+applications1x.php.2026-09-25.bak,backup copy,backup / copy of another file,(root),23.9,2026-11-19,yes
+applications1x.php.2026-09-26.bak,backup copy,backup / copy of another file,(root),23.9,2026-11-19,yes
+applications1x.php.2026-11-23.bak,backup copy,backup / copy of another file,(root),44.1,2026-11-23,no
+applications1x.php.2026-11-24.bak,backup copy,backup / copy of another file,(root),46.4,2026-11-24,no
+applications1x.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,(root),35.7,2026-12-07,yes
+applicationsx.php.2026-09-25.bak,backup copy,backup / copy of another file,(root),25.5,2026-11-19,yes
+applicationsx.php.2026-09-26.bak,backup copy,backup / copy of another file,(root),30.5,2026-11-19,yes
+applicationsx.php.2026-11-25.bak,backup copy,backup / copy of another file,(root),33.3,2026-11-25,no
+authentificating.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,(root),3.6,2026-11-19,yes
+clid copy.php,backup copy,backup / copy of another file,(root),3.1,2026-11-01,yes
+client_servicesx.php.2026-12-07.bak,backup copy,backup / copy of another file,(root),9.8,2026-12-07,no
+form_copy.php,backup copy,backup / copy of another file,(root),55.7,2026-11-01,yes
+homex copy.php,backup copy,backup / copy of another file,(root),24.0,2026-11-01,yes
+idle_ping.php.2026-12-07.bak,backup copy,backup / copy of another file,(root),0.6,2026-12-07,no
+journalx copy.php,backup copy,backup / copy of another file,(root),0.8,2026-11-01,yes
+journalx.php.2026-11-28.bak,backup copy,backup / copy of another file,(root),15.9,2026-11-28,no
+link.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,(root),1.2,2026-11-19,yes
+link2.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,(root),3.0,2026-11-19,yes
+login.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,(root),4.5,2026-11-19,yes
+logout.php.2026-11-25.bak,backup copy,backup / copy of another file,(root),0.5,2026-11-25,no
+no.php.bak-2026-11-19-before-redesign,backup copy,backup / copy of another file,(root),0.4,2026-11-19,yes
+pcmdata_old.php,backup copy,backup / copy of another file,(root),31.4,2026-11-01,yes
+receipt_copy.php,backup copy,backup / copy of another file,(root),5.4,2026-11-01,yes
+staff-data-completeness.php.2026-09-26.bak,backup copy,backup / copy of another file,(root),4.8,2026-11-19,yes
+tarif-actsx.php.2026-11-24.bak,backup copy,backup / copy of another file,(root),7.0,2026-11-24,no
+usercontrolx.php.2026-11-25.bak,backup copy,backup / copy of another file,(root),15.5,2026-11-25,no
+usercontrolx.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,(root),14.3,2026-11-19,yes
+anc/assets/css/anc.css.2026-09-13.bak,backup copy,backup / copy of another file,anc,0.3,2026-11-19,yes
+anc/diagnostic.php.2026-12-08.bak,backup copy,backup / copy of another file,anc,3.3,2026-12-08,no
+anc/js/followup.js.2026-09-13.bak,backup copy,backup / copy of another file,anc,27.7,2026-11-19,yes
+anc/sections/consultation.php.2026-09-13.bak,backup copy,backup / copy of another file,anc,72.6,2026-11-19,yes
+anc/sections/consumables.php.2026-09-13.bak,backup copy,backup / copy of another file,anc,12.1,2026-11-19,yes
+anc/sections/discharge.php.2026-09-13.bak,backup copy,backup / copy of another file,anc,2.1,2026-11-19,yes
+anc/sections/followup.php.2026-09-13.bak,backup copy,backup / copy of another file,anc,60.5,2026-11-19,yes
+anc/sections/investigation.php.2026-09-13.bak,backup copy,backup / copy of another file,anc,5.4,2026-11-19,yes
+anc/sections/patient_details.php.2026-09-13.bak,backup copy,backup / copy of another file,anc,31.4,2026-11-19,yes
+anc/sections/treatment.php.2026-09-13.bak,backup copy,backup / copy of another file,anc,4.9,2026-11-19,yes
+anc/sections/vaccination.php.2026-09-13.bak,backup copy,backup / copy of another file,anc,8.4,2026-11-19,yes
+app/api/care/history.php.2026-11-24.bak,backup copy,backup / copy of another file,app,1.4,2026-11-24,no
+app/api/cashier/analysis/analysis_report_api.php.2026-11-28.bak,backup copy,backup / copy of another file,app,1.5,2026-11-28,no
+app/api/get_client_by_any.php.2026-12-08.bak,backup copy,backup / copy of another file,app,6.2,2026-12-08,no
+app/api/hmis/hmis_indicator_api.php.2026-11-25.bak,backup copy,backup / copy of another file,app,1.0,2026-11-25,no
+app/api/mental_health/_api.php.2026-11-24.bak,backup copy,backup / copy of another file,app,1.9,2026-11-24,no
+app/api/opd/save_input_vitals copy 2.php,backup copy,backup / copy of another file,app,2.8,2026-11-01,yes
+app/api/opd/save_input_vitals copy.php,backup copy,backup / copy of another file,app,2.4,2026-11-01,yes
+app/api/payments/irembo_checkout.php.bak-20261022224554,backup copy,backup / copy of another file,app,6.4,2026-11-19,yes
+app/api/payments/irembo_checkout.php.bak-20261022224955,backup copy,backup / copy of another file,app,7.1,2026-11-19,yes
+app/api/payments/irembo_checkout.php.bak-20261022230057,backup copy,backup / copy of another file,app,7.9,2026-11-19,yes
+app/logics/IremboPaymentService.php.bak-20261022223838,backup copy,backup / copy of another file,app,21.6,2026-11-19,yes
+app/logics/IremboPaymentService.php.bak-20261022225835,backup copy,backup / copy of another file,app,21.7,2026-11-19,yes
+app/logics/IremboPaymentService.php.bak-20261023004402,backup copy,backup / copy of another file,app,18.1,2026-11-19,yes
+app/logics/MedisoftCentralPaymentClient.php.bak-20261022234925,backup copy,backup / copy of another file,app,4.9,2026-11-19,yes
+app/models/Consult.php.2026-11-23.bak,backup copy,backup / copy of another file,app,4.9,2026-11-23,no
+app/models/Orders copy.php,backup copy,backup / copy of another file,app,31.4,2026-11-01,yes
+app/models/PaymentStatusModel.php.2026-12-08.bak,backup copy,backup / copy of another file,app,6.5,2026-12-08,no
+app/models/care/MigrationAdmin.php.2026-11-23.bak,backup copy,backup / copy of another file,app,18.1,2026-11-23,no
+app/models/care/ModuleMigrationModel.php.2026-11-23.bak,backup copy,backup / copy of another file,app,15.5,2026-11-23,no
+app/models/cashier/DeletedReportModel.php.2026-09-27.bak,backup copy,backup / copy of another file,app,3.6,2026-10-19,yes
+app/models/cashier/InvoicefinderReceiptModel.php.bak-20261023005945,backup copy,backup / copy of another file,app,6.6,2026-11-19,yes
+app/models/cashier/SoucheFactureModel.php.2026-09-26.bak,backup copy,backup / copy of another file,app,2.7,2026-10-19,yes
+app/models/forms/NurseFormModel.php.2026-11-24.bak,backup copy,backup / copy of another file,app,12.5,2026-11-24,no
+app/models/hmis/HmisFormModel.php.2026-11-28.bak,backup copy,backup / copy of another file,app,38.8,2026-11-28,no
+app/models/hmis/HmisIndicatorModel.php.2026-11-25.bak,backup copy,backup / copy of another file,app,9.3,2026-11-25,no
+app/models/hmis/HmisModel.php.2026-11-28.bak,backup copy,backup / copy of another file,app,15.5,2026-11-28,no
+app/models/maternity/MigrationModel.php.2026-11-23.bak,backup copy,backup / copy of another file,app,10.8,2026-11-23,no
+app/views/complete_token.php.2026-11-24.bak,backup copy,backup / copy of another file,app,5.0,2026-11-24,no
+app/views/complete_token.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,app,4.9,2026-12-07,yes
+app/views/forms/fetch_citizen.php.2026-12-08.bak,backup copy,backup / copy of another file,app,8.9,2026-12-08,no
+app/views/forms/medical_orders.php.2026-11-24.bak,backup copy,backup / copy of another file,app,6.2,2026-11-24,no
+app/views/forms/title_form_copy.php,backup copy,backup / copy of another file,app,2.9,2026-10-19,yes
+app/views/js/registration.js.2026-12-08.bak,backup copy,backup / copy of another file,app,50.1,2026-12-08,no
+app/views/layouts/details.php.2026-12-08.bak,backup copy,backup / copy of another file,app,1.6,2026-12-08,no
+app/views/layouts/footer.php.2026-12-08.bak,backup copy,backup / copy of another file,app,0.2,2026-12-08,no
+app/views/layouts/header.php.2026-12-08.bak,backup copy,backup / copy of another file,app,3.1,2026-12-08,no
+app/views/manage_consult.php.2026-09-23.bak,backup copy,backup / copy of another file,app,40.1,2026-11-19,yes
+app/views/manage_consult.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,app,41.2,2026-12-07,yes
+app/views/reports/client_services_pcmi_copy.php,backup copy,backup / copy of another file,app,2.7,2026-10-19,yes
+app/views/reports/global_reports_copy.php,backup copy,backup / copy of another file,app,3.6,2026-10-19,yes
+app/views/reports/ncds_report_frontend.php.2026-12-08.bak,backup copy,backup / copy of another file,app,30.7,2026-12-08,no
+app/views/reports/pcmi_report_results.php.2026-12-07.bak,backup copy,backup / copy of another file,app,16.0,2026-12-07,no
+billing/css/billing.css.2026-11-28.bak,backup copy,backup / copy of another file,billing,29.5,2026-11-28,no
+billing/details.php.2026-11-28.bak,backup copy,backup / copy of another file,billing,18.1,2026-11-28,no
+billing/details.php.2026-12-08.bak,backup copy,backup / copy of another file,billing,21.0,2026-12-08,no
+billing/details.php.2026-12-08d.bak,backup copy,backup / copy of another file,billing,21.1,2026-12-08,no
+billing/insurance-eligibility.php.2026-12-08.bak,backup copy,backup / copy of another file,billing,6.3,2026-12-08,no
+billing/insurance-eligibility.php.2026-12-08d.bak,backup copy,backup / copy of another file,billing,6.4,2026-12-08,no
+cancer/cancer-care.php.2026-11-24.bak,backup copy,backup / copy of another file,cancer,10.9,2026-11-24,no
+care/api/hz_clinical.php.2026-11-24.bak,backup copy,backup / copy of another file,care,27.5,2026-11-24,no
+care/api/hz_clinical.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,care,26.8,2026-12-07,yes
+care/api/plaintes_top.php.2026-12-04.bak,backup copy,backup / copy of another file,care,2.8,2026-12-04,no
+care/api/report_hmis.php.2026-11-28.bak,backup copy,backup / copy of another file,care,12.6,2026-11-28,no
+care/api/report_hmis_opd.php.2026-11-28.bak,backup copy,backup / copy of another file,care,14.0,2026-11-28,no
+care/api/save_myaccount.php.2026-09-25.bak,backup copy,backup / copy of another file,care,5.0,2026-11-19,yes
+care/api/worklist.php.bak-20260923-124148,backup copy,backup / copy of another file,care,12.8,2026-11-19,yes
+care/asrh-register.php.2026-12-08.bak,backup copy,backup / copy of another file,care,6.5,2026-12-08,no
+care/asrh-register.php.2026-12-08d.bak,backup copy,backup / copy of another file,care,6.6,2026-12-08,no
+care/change-password.php.2026-09-25.bak,backup copy,backup / copy of another file,care,5.9,2026-11-19,yes
+care/change-password.php.2026-12-08.bak,backup copy,backup / copy of another file,care,5.9,2026-12-08,no
+care/change-password.php.2026-12-08d.bak,backup copy,backup / copy of another file,care,6.0,2026-12-08,no
+care/css/hearts.css.2026-09-23.bak,backup copy,backup / copy of another file,care,160.2,2026-11-19,yes
+care/css/hearts.css.2026-09-25.bak,backup copy,backup / copy of another file,care,164.2,2026-11-19,yes
+care/css/hearts.css.2026-09-27.bak,backup copy,backup / copy of another file,care,165.0,2026-11-19,yes
+care/css/mental.css.2026-11-24.bak,backup copy,backup / copy of another file,care,3.2,2026-11-24,no
+care/css/mental.css.2026-12-01.bak,backup copy,backup / copy of another file,care,8.1,2026-12-01,no
+care/dn-tarif-gap.php.2026-12-08.bak,backup copy,backup / copy of another file,care,5.0,2026-12-08,no
+care/dn-tarif-gap.php.2026-12-08d.bak,backup copy,backup / copy of another file,care,5.1,2026-12-08,no
+care/js/care-modal.js.2026-09-23.bak,backup copy,backup / copy of another file,care,191.8,2026-11-19,yes
+care/js/care-modal.js.2026-09-26.bak,backup copy,backup / copy of another file,care,192.9,2026-11-19,yes
+care/js/care-modal.js.2026-09-27.bak,backup copy,backup / copy of another file,care,199.0,2026-11-19,yes
+care/js/care-modal.js.2026-11-24.bak,backup copy,backup / copy of another file,care,205.1,2026-11-24,no
+care/js/care-modal.js.2026-12-08.bak,backup copy,backup / copy of another file,care,205.5,2026-12-08,no
+care/js/care-modal.js.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,care,201.3,2026-12-07,yes
+care/js/care-modal.js.bak-2026-11-19-before-dx-focus,backup copy,backup / copy of another file,care,206.2,2026-11-19,yes
+care/js/host-orientation.js.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,care,2.7,2026-12-07,yes
+care/js/mental-modal.js.2026-11-24.bak,backup copy,backup / copy of another file,care,27.7,2026-11-24,no
+care/js/reports.js.2026-11-25.bak,backup copy,backup / copy of another file,care,125.9,2026-11-25,no
+care/myaccount.php.2026-09-25.bak,backup copy,backup / copy of another file,care,16.0,2026-11-19,yes
+care/myaccount.php.2026-12-08.bak,backup copy,backup / copy of another file,care,16.0,2026-12-08,no
+care/myaccount.php.2026-12-08d.bak,backup copy,backup / copy of another file,care,16.1,2026-12-08,no
+care/nut-register.php.2026-12-08.bak,backup copy,backup / copy of another file,care,6.6,2026-12-08,no
+care/nut-register.php.2026-12-08d.bak,backup copy,backup / copy of another file,care,6.7,2026-12-08,no
+care/reports.php.2026-09-23.bak,backup copy,backup / copy of another file,care,114.1,2026-11-19,yes
+care/reports.php.2026-09-25.bak,backup copy,backup / copy of another file,care,114.1,2026-11-19,yes
+care/reports.php.2026-11-25.bak,backup copy,backup / copy of another file,care,34.2,2026-11-25,no
+care/reports.php.2026-12-08.bak,backup copy,backup / copy of another file,care,32.2,2026-12-08,no
+care/reports.php.2026-12-08d.bak,backup copy,backup / copy of another file,care,32.3,2026-12-08,no
+care/sections/anc-page.php.2026-12-08.bak,backup copy,backup / copy of another file,care,3.6,2026-12-08,no
+care/sections/anc-page.php.2026-12-08d.bak,backup copy,backup / copy of another file,care,3.7,2026-12-08,no
+care/sections/maternity-page.php.2026-12-08.bak,backup copy,backup / copy of another file,care,3.9,2026-12-08,no
+care/sections/maternity-page.php.2026-12-08d.bak,backup copy,backup / copy of another file,care,4.0,2026-12-08,no
+care/sections/navbar.php.2026-09-25.bak,backup copy,backup / copy of another file,care,5.4,2026-11-19,yes
+care/sections/sidebar.php.2026-11-28.bak,backup copy,backup / copy of another file,care,13.1,2026-11-28,no
+care/sections/sidebar.php.2026-12-03.bak,backup copy,backup / copy of another file,care,13.9,2026-12-03,no
+care/worklist.php.2026-09-23.bak,backup copy,backup / copy of another file,care,53.1,2026-11-19,yes
+care/worklist.php.2026-09-25.bak,backup copy,backup / copy of another file,care,53.1,2026-11-19,yes
+care/worklist.php.2026-12-03.bak,backup copy,backup / copy of another file,care,11.1,2026-12-03,no
+care/worklist.php.2026-12-08.bak,backup copy,backup / copy of another file,care,11.3,2026-12-08,no
+care/worklist.php.2026-12-08d.bak,backup copy,backup / copy of another file,care,11.4,2026-12-08,no
+care/worklist.php.bak,backup copy,backup / copy of another file,care,53.0,2026-11-19,yes
+care/worklist.php.bak-20260923-124148,backup copy,backup / copy of another file,care,53.0,2026-11-19,yes
+care/worklist.php.before-rssb-routing.php,backup copy,backup / copy of another file,care,58.9,2026-11-19,yes
+cashier/analysis/paid_item_report.php.2026-12-08.bak,backup copy,backup / copy of another file,cashier,4.3,2026-12-08,no
+cashier/api/auth/login.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,cashier,4.5,2026-11-19,yes
+cashier/releve_caisse.php.2026-12-08.bak,backup copy,backup / copy of another file,cashier,4.3,2026-12-08,no
+cashiers/payment-review.php.bak-20261022223838,backup copy,backup / copy of another file,cashiers,24.5,2026-11-19,yes
+config/account_active.php.2026-11-25.bak,backup copy,backup / copy of another file,config,2.8,2026-11-25,no
+config/idle_timeout.php.2026-11-29.bak,backup copy,backup / copy of another file,config,9.3,2026-11-29,no
+config/session_nolock.php.2026-12-07.bak,backup copy,backup / copy of another file,config,2.2,2026-12-07,no
+consultation/consultation.php.2026-12-08.bak,backup copy,backup / copy of another file,consultation,21.7,2026-12-08,no
+consultation/consultation.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,consultation,21.6,2026-12-07,yes
+consultation/pcmdata_old.php,backup copy,backup / copy of another file,consultation,31.4,2026-11-01,yes
+consultation/plaintes.php.2026-12-08.bak,backup copy,backup / copy of another file,consultation,4.8,2026-12-08,no
+cpn/cpn-hearts.php.2026-12-08.bak,backup copy,backup / copy of another file,cpn,36.9,2026-12-08,no
+cpn/cpn-hearts.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,cpn,36.8,2026-12-07,yes
+cpn/cpn.php.2026-09-25.bak,backup copy,backup / copy of another file,cpn,37.0,2026-11-19,yes
+cpn/cpn.php.2026-11-24.bak,backup copy,backup / copy of another file,cpn,31.1,2026-11-24,no
+cpn/cpn.php.2026-12-08.bak,backup copy,backup / copy of another file,cpn,31.1,2026-12-08,no
+cpn/cpn.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,cpn,31.6,2026-12-07,yes
+cpn/cpn2.php.2026-12-08.bak,backup copy,backup / copy of another file,cpn,16.6,2026-12-08,no
+cpn/cpn2.php.2026-12-08d.bak,backup copy,backup / copy of another file,cpn,16.7,2026-12-08,no
+cpn/pcmdata_old.php,backup copy,backup / copy of another file,cpn,31.4,2026-11-01,yes
+cpn/plaintes.php.2026-12-08.bak,backup copy,backup / copy of another file,cpn,4.8,2026-12-08,no
+disco/api/index.php.2026-11-25.bak,backup copy,backup / copy of another file,disco,146.8,2026-11-25,no
+fiche/fishe-rssb copy.php,backup copy,backup / copy of another file,fiche,17.7,2026-11-01,yes
+fiche/rssb_test_night.php.2026-12-01.bak,backup copy,backup / copy of another file,fiche,2.8,2026-12-01,no
+form_musa/form copy.php,backup copy,backup / copy of another file,form_musa,4.8,2026-11-01,yes
+fp/api/clients.php.2026-12-07.bak,backup copy,backup / copy of another file,fp,25.2,2026-12-07,no
+fp/api/no-method.php.2026-12-07.bak,backup copy,backup / copy of another file,fp,2.6,2026-12-07,no
+fp/api/paperform.php.2026-11-28.bak,backup copy,backup / copy of another file,fp,11.1,2026-11-28,no
+fp/api/site-constants.php.2026-11-23.bak,backup copy,backup / copy of another file,fp,2.7,2026-11-23,no
+fp/api/unfinished.php.2026-12-07.bak,backup copy,backup / copy of another file,fp,8.8,2026-12-07,no
+fp/assets/css/modals.css.2026-12-07.bak,backup copy,backup / copy of another file,fp,9.7,2026-12-07,no
+fp/assets/css/pages.css.2026-11-28.bak,backup copy,backup / copy of another file,fp,126.0,2026-11-28,no
+fp/assets/css/pages.css.2026-12-07.bak,backup copy,backup / copy of another file,fp,128.1,2026-12-07,no
+fp/assets/css/pages.css.2026-12-07b.bak,backup copy,backup / copy of another file,fp,130.0,2026-12-07,no
+fp/assets/js/api.js.2026-12-07.bak,backup copy,backup / copy of another file,fp,26.1,2026-12-07,no
+fp/assets/js/consultation.js.2026-12-07.bak,backup copy,backup / copy of another file,fp,216.4,2026-12-07,no
+fp/assets/js/consultation.js.2026-12-07b.bak,backup copy,backup / copy of another file,fp,220.1,2026-12-07,no
+fp/assets/js/consultation.js.2026-12-07c.bak,backup copy,backup / copy of another file,fp,223.1,2026-12-07,no
+fp/assets/js/fp-list.js.2026-11-28.bak,backup copy,backup / copy of another file,fp,39.2,2026-11-28,no
+fp/assets/js/paper-form.js.2026-11-28.bak,backup copy,backup / copy of another file,fp,29.9,2026-11-28,no
+fp/assets/js/vitals-trends.js.2026-12-07.bak,backup copy,backup / copy of another file,fp,28.6,2026-12-07,no
+fp/db/backup.php,backup copy,backup / copy of another file,fp,9.8,2026-12-01,yes
+fp/index.html.2026-11-28.bak,backup copy,backup / copy of another file,fp,117.0,2026-11-28,no
+fp/index.html.2026-12-07.bak,backup copy,backup / copy of another file,fp,121.9,2026-12-07,no
+fp/index.html.2026-12-07b.bak,backup copy,backup / copy of another file,fp,122.1,2026-12-07,no
+fp/index.html.2026-12-07c.bak,backup copy,backup / copy of another file,fp,122.2,2026-12-07,no
+fp/index.html.2026-12-07d.bak,backup copy,backup / copy of another file,fp,122.0,2026-12-07,no
+fp/index.html.2026-12-07e.bak,backup copy,backup / copy of another file,fp,122.9,2026-12-07,no
+fp/index.html.2026-12-07f.bak,backup copy,backup / copy of another file,fp,122.9,2026-12-07,no
+fp/index.html.2026-12-07g.bak,backup copy,backup / copy of another file,fp,124.3,2026-12-07,no
+hearts360/api/medications.php.2026-11-24.bak,backup copy,backup / copy of another file,hearts360,24.2,2026-11-24,no
+hearts360/api/worklist-summary.php.2026-11-24.bak,backup copy,backup / copy of another file,hearts360,20.9,2026-11-24,no
+hearts360/api/worklist.php.2026-11-24.bak,backup copy,backup / copy of another file,hearts360,31.6,2026-11-24,no
+hearts360/assets/js/modals.js.2026-11-24.bak,backup copy,backup / copy of another file,hearts360,365.0,2026-11-24,no
+hearts360/assets/js/modals.js.2026-11-24d.bak,backup copy,backup / copy of another file,hearts360,369.2,2026-11-24,no
+hearts360/db/backup.php,backup copy,backup / copy of another file,hearts360,3.3,2026-10-17,yes
+hearts360/includes/ncd_orders_bridge.php.2026-11-24.bak,backup copy,backup / copy of another file,hearts360,73.9,2026-11-24,no
+hearts360/includes/ncd_orders_bridge.php.2026-11-24b.bak,backup copy,backup / copy of another file,hearts360,79.5,2026-11-24,no
+hearts360/index.html.2026-11-24.bak,backup copy,backup / copy of another file,hearts360,547.6,2026-11-24,no
+hearts360/index.html.2026-11-24d.bak,backup copy,backup / copy of another file,hearts360,547.6,2026-11-24,no
+hivcare/api/controllers/AuthController.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,hivcare,9.2,2026-12-01,yes
+hmis/components/Financial.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,2.7,2026-11-25,no
+hmis/components/Postnatal.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,2.0,2026-11-25,no
+hmis/components/deliveries.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,6.3,2026-11-25,no
+hmis/components/eye.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,4.2,2026-11-25,no
+hmis/components/family.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,3.1,2026-11-25,no
+hmis/components/general_opd.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,11.1,2026-11-25,no
+hmis/components/hospitalizations.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,0.6,2026-11-25,no
+hmis/components/identifcation.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,2.4,2026-11-25,no
+hmis/components/injury.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,0.9,2026-11-25,no
+hmis/components/laboratory.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,15.6,2026-11-25,no
+hmis/components/laboratory.php.2026-11-28.bak,backup copy,backup / copy of another file,hmis,6.1,2026-11-28,no
+hmis/components/malaria.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,6.2,2026-11-25,no
+hmis/components/obstetrical_complications.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,1.8,2026-11-25,no
+hmis/components/outpatient.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,3.5,2026-11-25,no
+hmis/components/surgery.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,7.8,2026-11-25,no
+hmis/components/vaccination.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,2.2,2026-11-25,no
+hmis/hmis.php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,2.8,2026-11-25,no
+hmis/hmis_indicator(diags).php.2026-11-25.bak,backup copy,backup / copy of another file,hmis,16.7,2026-11-25,no
+hts/api/index.php.2026-11-25.bak,backup copy,backup / copy of another file,hts,146.4,2026-11-25,no
+journal/analysis_report.php.2026-11-28.bak,backup copy,backup / copy of another file,journal,20.8,2026-11-28,no
+journal/hmis_finance.php.2026-11-28.bak,backup copy,backup / copy of another file,journal,21.0,2026-11-28,no
+journal/receipt_copy.php,backup copy,backup / copy of another file,journal,3.1,2026-11-01,yes
+kpop/api/index.php.2026-11-25.bak,backup copy,backup / copy of another file,kpop,146.5,2026-11-25,no
+kwivuza/php/test - Copy.php,backup copy,backup / copy of another file,kwivuza,9.0,2026-10-19,yes
+kwivuza/php/test_night.php.2026-12-01.bak,backup copy,backup / copy of another file,kwivuza,9.9,2026-12-01,no
+labo/labox copy.php,backup copy,backup / copy of another file,labo,12.0,2026-11-01,yes
+laboratory/laboratory.php.2026-12-01.bak,backup copy,backup / copy of another file,laboratory,8.4,2026-12-01,no
+laboratory/reporting/manage_other_report.php.2026-12-01.bak,backup copy,backup / copy of another file,laboratory,3.9,2026-12-01,no
+laboratory/reporting/php/manage_other_exam.php.2026-12-01.bak,backup copy,backup / copy of another file,laboratory,8.5,2026-12-01,no
+laboratory/sections/lab_shell.php.2026-11-28.bak,backup copy,backup / copy of another file,laboratory,7.9,2026-11-28,no
+labour-guide/postnatals copy.php,backup copy,backup / copy of another file,labour-guide,9.3,2026-11-01,yes
+lib/section/inservice-labo.php.2026-12-01.bak,backup copy,backup / copy of another file,lib,12.8,2026-12-01,no
+manager/api/anc_report.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,11.9,2026-11-25,no
+manager/api/anc_report_details.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,10.0,2026-11-25,no
+manager/api/mat_report.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,15.5,2026-11-25,no
+manager/client_record.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,26.0,2026-11-25,no
+manager/dashboard.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,27.6,2026-11-25,no
+manager/dashboard_metrics.php.2026-12-03.bak,backup copy,backup / copy of another file,manager,17.3,2026-12-03,no
+manager/hmis.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,4.0,2026-11-25,no
+manager/hmis.php.2026-11-29.bak,backup copy,backup / copy of another file,manager,12.0,2026-11-29,no
+manager/hmis1.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,2.4,2026-11-25,no
+manager/hmis_malaria.php.2026-11-28.bak,backup copy,backup / copy of another file,manager,21.2,2026-11-28,no
+manager/hmis_monthly_report.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,41.4,2026-11-25,no
+manager/lab_report.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,17.4,2026-11-25,no
+manager/lab_report.php.2026-11-30.bak,backup copy,backup / copy of another file,manager,8.9,2026-11-30,no
+manager/ncds_record.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,22.3,2026-11-25,no
+manager/pcime_record.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,27.3,2026-11-25,no
+manager/php/manage_weekly.php.2026-11-30.bak,backup copy,backup / copy of another file,manager,12.7,2026-11-30,no
+manager/sections/shell.php.2026-11-25.bak,backup copy,backup / copy of another file,manager,6.5,2026-11-25,no
+manager/sections/shell.php.2026-11-28.bak,backup copy,backup / copy of another file,manager,6.7,2026-11-28,no
+manager/weekly.php.2026-11-30.bak,backup copy,backup / copy of another file,manager,20.7,2026-11-30,no
+mate/maternity copy.php,backup copy,backup / copy of another file,mate,17.5,2026-11-01,yes
+mate_test/maternity copy.php,backup copy,backup / copy of another file,mate_test,17.5,2026-11-01,yes
+maternity/maternity.php.2026-11-24.bak,backup copy,backup / copy of another file,maternity,41.3,2026-11-24,no
+maternity/maternity.php.2026-12-08.bak,backup copy,backup / copy of another file,maternity,41.3,2026-12-08,no
+maternity/maternity.php.2026-12-08c.bak,backup copy,backup / copy of another file,maternity,41.3,2026-12-08,no
+maternity/maternity.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,maternity,42.0,2026-12-07,yes
+maternity/maternity_labour.php.2026-12-08.bak,backup copy,backup / copy of another file,maternity,16.0,2026-12-08,no
+maternity/maternity_labour.php.2026-12-08d.bak,backup copy,backup / copy of another file,maternity,16.1,2026-12-08,no
+maternity/pcmdata_old.php,backup copy,backup / copy of another file,maternity,31.3,2026-11-01,yes
+maternity/plaintes.php.2026-12-08.bak,backup copy,backup / copy of another file,maternity,4.8,2026-12-08,no
+menu/cases2_old.php,backup copy,backup / copy of another file,menu,12.9,2026-11-01,yes
+menu/cases_old.php,backup copy,backup / copy of another file,menu,8.9,2026-11-01,yes
+ncds/ncds.php.2026-12-08.bak,backup copy,backup / copy of another file,ncds,19.6,2026-12-08,no
+ncds/ncds.php.2026-12-08d.bak,backup copy,backup / copy of another file,ncds,19.7,2026-12-08,no
+ncds/ncds.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,ncds,22.4,2026-12-07,yes
+ncds/pcmdata_old.php,backup copy,backup / copy of another file,ncds,31.3,2026-11-01,yes
+ncds/plaintes.php.2026-12-08.bak,backup copy,backup / copy of another file,ncds,5.6,2026-12-08,no
+opd/history_popup copy.php,backup copy,backup / copy of another file,opd,3.6,2026-11-01,yes
+opd/opd-adult copy popup hagiye gushya.php,backup copy,backup / copy of another file,opd,72.6,2026-11-01,yes
+opd/opd-adult.php.2026-09-13-before-hearts.bak,backup copy,backup / copy of another file,opd,40.3,2026-10-17,yes
+opd/opd-adult.php.2026-09-23.bak,backup copy,backup / copy of another file,opd,42.7,2026-11-19,yes
+opd/opd-adult.php.2026-09-25.bak,backup copy,backup / copy of another file,opd,42.8,2026-11-19,yes
+opd/opd-adult.php.2026-11-24.bak,backup copy,backup / copy of another file,opd,41.3,2026-11-24,no
+opd/opd-adult.php.2026-11-24b.bak,backup copy,backup / copy of another file,opd,41.3,2026-11-24,no
+opd/opd-adult.php.2026-11-24c.bak,backup copy,backup / copy of another file,opd,41.3,2026-11-24,no
+opd/opd-adult.php.2026-12-01.bak,backup copy,backup / copy of another file,opd,41.4,2026-12-01,no
+opd/opd-adult.php.2026-12-08.bak,backup copy,backup / copy of another file,opd,41.6,2026-12-08,no
+opd/opd-adult.php.2026-12-08b.bak,backup copy,backup / copy of another file,opd,41.6,2026-12-08,no
+opd/opd-adult.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,opd,42.0,2026-12-07,yes
+opd/pcmdata_old.php,backup copy,backup / copy of another file,opd,39.3,2026-11-01,yes
+opd/sections/mental-health.php.2026-12-01.bak,backup copy,backup / copy of another file,opd,18.0,2026-12-01,no
+opd/surgery.php.2026-11-24.bak,backup copy,backup / copy of another file,opd,36.5,2026-11-24,no
+opd/surgery.php.2026-12-08.bak,backup copy,backup / copy of another file,opd,36.5,2026-12-08,no
+opd/surgery.php.2026-12-08c.bak,backup copy,backup / copy of another file,opd,36.5,2026-12-08,no
+orders_delete/orderdelete-co copy.php,backup copy,backup / copy of another file,orders_delete,20.1,2026-11-01,yes
+pcmi/api/hz_clinical.php.2026-09-13.bak,backup copy,backup / copy of another file,pcmi,19.6,2026-10-17,yes
+pcmi/api/worklist.php.2026-09-13.bak,backup copy,backup / copy of another file,pcmi,12.7,2026-10-17,yes
+pcmi/js/apps-modal.js.2026-09-13-before-hearts.bak,backup copy,backup / copy of another file,pcmi,8.1,2026-10-17,yes
+pcmi/js/care-modal.js.2026-09-13-before-hearts.bak,backup copy,backup / copy of another file,pcmi,175.7,2026-10-17,yes
+pcmi/js/care-modal.js.2026-09-13.bak,backup copy,backup / copy of another file,pcmi,172.2,2026-10-17,yes
+pcmi/pcmi-red.php.2026-09-13-before-hearts.bak,backup copy,backup / copy of another file,pcmi,117.1,2026-10-17,yes
+pcmi/pcmi-red.php.2026-09-25.bak,backup copy,backup / copy of another file,pcmi,117.3,2026-11-19,yes
+pcmi/pcmi-red.php.2026-11-24.bak,backup copy,backup / copy of another file,pcmi,115.8,2026-11-24,no
+pcmi/pcmi-red.php.2026-12-08.bak,backup copy,backup / copy of another file,pcmi,115.8,2026-12-08,no
+pcmi/pcmi-red.php.2026-12-08d.bak,backup copy,backup / copy of another file,pcmi,115.9,2026-12-08,no
+pcmi/pcmi-yellow.php.2026-09-13-before-hearts.bak,backup copy,backup / copy of another file,pcmi,118.8,2026-10-17,yes
+pcmi/pcmi-yellow.php.2026-09-25.bak,backup copy,backup / copy of another file,pcmi,119.0,2026-11-19,yes
+pcmi/pcmi-yellow.php.2026-11-24.bak,backup copy,backup / copy of another file,pcmi,117.7,2026-11-24,no
+pcmi/pcmi-yellow.php.2026-12-08.bak,backup copy,backup / copy of another file,pcmi,117.7,2026-12-08,no
+pcmi/pcmi-yellow.php.2026-12-08d.bak,backup copy,backup / copy of another file,pcmi,117.8,2026-12-08,no
+pcmi/pcmi-yellow.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,pcmi,119.1,2026-12-07,yes
+pcmi/pcmi.php.2026-09-13-before-hearts.bak,backup copy,backup / copy of another file,pcmi,231.1,2026-10-17,yes
+pcmi/pcmi.php.2026-09-25.bak,backup copy,backup / copy of another file,pcmi,231.3,2026-11-19,yes
+pcmi/pcmi.php.2026-11-24.bak,backup copy,backup / copy of another file,pcmi,228.5,2026-11-24,no
+pcmi/pcmi.php.2026-12-08.bak,backup copy,backup / copy of another file,pcmi,228.5,2026-12-08,no
+pcmi/pcmi.php.2026-12-08d.bak,backup copy,backup / copy of another file,pcmi,228.6,2026-12-08,no
+pcmi/pcmi.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,pcmi,231.5,2026-12-07,yes
+pcmi/plaintes-red.php.2026-12-08.bak,backup copy,backup / copy of another file,pcmi,4.8,2026-12-08,no
+pcmi/plaintes-yellow.php.2026-12-08.bak,backup copy,backup / copy of another file,pcmi,4.8,2026-12-08,no
+pcmi/reports.php.2026-09-13-before-hearts.bak,backup copy,backup / copy of another file,pcmi,113.9,2026-10-17,yes
+pcmi/sections/complaints.php.2026-09-13-before-hearts.bak,backup copy,backup / copy of another file,pcmi,14.9,2026-10-17,yes
+pcmi/sections/sidebar.php.2026-09-13.bak,backup copy,backup / copy of another file,pcmi,2.7,2026-10-17,yes
+pcmi/worklist.php.2026-09-13.bak,backup copy,backup / copy of another file,pcmi,50.9,2026-10-17,yes
+pep/api/index.php.2026-11-25.bak,backup copy,backup / copy of another file,pep,146.5,2026-11-25,no
+prep/api/index.php.2026-11-25.bak,backup copy,backup / copy of another file,prep,137.6,2026-11-25,no
+reception/index.php.2026-12-08.bak,backup copy,backup / copy of another file,reception,29.2,2026-12-08,no
+reception/index.php.2026-12-08d.bak,backup copy,backup / copy of another file,reception,29.3,2026-12-08,no
+reception/sections/sidebar.php.2026-11-29.bak,backup copy,backup / copy of another file,reception,3.8,2026-11-29,no
+reports/_backup_20260926/FacturesModel.php.bak,backup copy,backup / copy of another file,reports,0.8,2026-10-19,yes
+reports/_backup_20260926/factures-data.php.bak,backup copy,backup / copy of another file,reports,0.6,2026-10-19,yes
+reports/_backup_20260926/period-fix/d.php.bak,backup copy,backup / copy of another file,reports,19.0,2026-10-19,yes
+reports/_backup_20260926/period-fix/debt2.php.bak,backup copy,backup / copy of another file,reports,7.7,2026-10-19,yes
+reports/_backup_20260926/period-fix/detail_bill.php.bak,backup copy,backup / copy of another file,reports,17.2,2026-10-19,yes
+reports/_backup_20260926/period-fix/search_lab_insert.php.bak,backup copy,backup / copy of another file,reports,3.3,2026-10-19,yes
+reports_med/factures copy.php,backup copy,backup / copy of another file,reports_med,12.3,2026-11-01,yes
+reportz/form_copy.php,backup copy,backup / copy of another file,reportz,57.0,2026-11-01,yes
+rhie-local/controllers/ConsentController copy.php,backup copy,backup / copy of another file,rhie-local,5.2,2026-10-19,yes
+rms/save_materials copy.php,backup copy,backup / copy of another file,rms,934.4,2026-11-01,yes
+settings/asrh_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,17.1,2026-11-23,no
+settings/cancer_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,19.4,2026-11-23,no
+settings/css/deployments.css.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,settings,9.5,2026-12-07,yes
+settings/dashboard.php.2026-11-23-conflict.bak,backup copy,backup / copy of another file,settings,62.6,2026-11-23,no
+settings/dashboard.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,31.3,2026-11-23,no
+settings/disco_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,23.8,2026-11-23,no
+settings/etransfer_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,55.8,2026-11-23,no
+settings/eye_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,25.2,2026-11-23,no
+settings/hiv_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,39.6,2026-11-23,no
+settings/hts_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,23.3,2026-11-23,no
+settings/index.php.2026-11-23-reorg.bak,backup copy,backup / copy of another file,settings,20.7,2026-11-23,no
+settings/index.php.2026-12-07-broken-merge.bak,backup copy,backup / copy of another file,settings,19.1,2026-12-07,no
+settings/index.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,settings,8.8,2026-12-07,yes
+settings/internal_transfer_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,21.8,2026-11-23,no
+settings/kpop_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,23.5,2026-11-23,no
+settings/labo.php.2026-12-08.bak,backup copy,backup / copy of another file,settings,4.5,2026-12-08,no
+settings/layout/sidebar.php.2026-11-23-reorg.bak,backup copy,backup / copy of another file,settings,5.9,2026-11-23,no
+settings/layout/sidebar.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,settings,3.1,2026-12-07,yes
+settings/maternity_deployment.php.2026-11-23.bak,backup copy,backup / copy of another file,settings,20.1,2026-11-23,no
+settings/migrations.php.2026-11-23.bak,backup copy,backup / copy of another file,settings,15.9,2026-11-23,no
+settings/ncd_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,30.9,2026-11-23,no
+settings/nutrition_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,18.6,2026-11-23,no
+settings/pep_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,23.3,2026-11-23,no
+settings/pharmacy_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,36.8,2026-11-23,no
+settings/prep_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,23.8,2026-11-23,no
+settings/tables.php.bak-2026-11-06-before-inter-transfer,backup copy,backup / copy of another file,settings,4.8,2026-12-07,yes
+settings/vmmc_deployment.php.2026-11-23-schema.bak,backup copy,backup / copy of another file,settings,23.5,2026-11-23,no
+transfert/api/get_transfer_detail.php.2026-11-24.bak,backup copy,backup / copy of another file,transfert,1.0,2026-11-24,no
+transfert/api/get_transfer_edit.php.2026-11-24.bak,backup copy,backup / copy of another file,transfert,10.2,2026-11-24,no
+transfert/api/list_transfers.php.2026-11-25.bak,backup copy,backup / copy of another file,transfert,2.1,2026-11-25,no
+transfert/api/update_transfer_edit.php.2026-11-25.bak,backup copy,backup / copy of another file,transfert,12.9,2026-11-25,no
+transfert/models/TransferDashboardModel.php.2026-11-24.bak,backup copy,backup / copy of another file,transfert,39.9,2026-11-24,no
+transfert/models/TransferDashboardModel.php.2026-11-25.bak,backup copy,backup / copy of another file,transfert,39.2,2026-11-25,no
+transfert/referral_embed.php.2026-12-08.bak,backup copy,backup / copy of another file,transfert,8.6,2026-12-08,no
+users/api/create_user.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,users,2.0,2026-11-19,yes
+users/api/list.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,users,0.9,2026-11-19,yes
+users/api/signature.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,users,2.4,2026-11-19,yes
+users/api/summary.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,users,0.8,2026-11-19,yes
+users/api/update_rhie.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,users,1.7,2026-11-19,yes
+users/css/user-control.css.bak-2026-11-19-before-compact,backup copy,backup / copy of another file,users,6.5,2026-11-19,yes
+users/js/user-control.js.bak-2026-11-19-before-autosearch,backup copy,backup / copy of another file,users,14.5,2026-11-19,yes
+users/js/user-control.js.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,users,11.1,2026-11-19,yes
+users/models/UserRhieModel.php.bak-2026-11-19-before-deactivate,backup copy,backup / copy of another file,users,9.5,2026-11-19,yes
+vitals/triage-consult.php.2026-09-25.bak,backup copy,backup / copy of another file,vitals,44.0,2026-11-19,yes
+vitals/triage-consult.php.2026-11-24.bak,backup copy,backup / copy of another file,vitals,44.1,2026-11-24,no
+vmmc/api/index.php.2026-11-25.bak,backup copy,backup / copy of another file,vmmc,150.1,2026-11-25,no
+_deploy_unpack.php,unused page,no file refers to it,(root),0.1,2026-10-17,yes
+aaaaaa.php,unused page,no file refers to it,(root),0.3,2026-11-01,yes
+analysis1.php,unused page,no file refers to it,(root),4.0,2026-11-01,yes
+analysis11.php,unused page,no file refers to it,(root),3.3,2026-11-01,yes
+apply_zaza_irembo.php,unused page,no file refers to it,(root),2.7,2026-11-19,yes
+calender.php,unused page,no file refers to it,(root),3.0,2026-11-01,yes
+client_services_diag2.php,unused page,only referred to by other unused files,(root),9.4,2026-11-01,yes
+client_services_pcmi.php,unused page,only referred to by other unused files,(root),27.2,2026-11-01,yes
+dashboard1.php,unused page,no file refers to it,(root),16.7,2026-11-19,yes
+describe_tables.php,unused page,no file refers to it,(root),0.4,2026-11-01,yes
+diagnose_triage_perf.php,unused page,no file refers to it,(root),4.9,2026-11-01,yes
+eden_test.php,unused page,no file refers to it,(root),1.7,2026-11-19,yes
+form_copy_nurse_pdf.php,unused page,no file refers to it,(root),38.0,2026-11-01,yes
+get_suggestions.php,unused page,no file refers to it,(root),0.6,2026-11-01,yes
+global_reports.php,unused page,only referred to by other unused files,(root),3.5,2026-11-01,yes
+hcbill.php,unused page,no file refers to it,(root),6.8,2026-11-01,yes
+hcbill2.php,unused page,only referred to by other unused files,(root),11.0,2026-11-01,yes
+hcbill4.php,unused page,no file refers to it,(root),12.3,2026-11-01,yes
+homex_staging.php,unused page,no file refers to it,(root),13.9,2026-11-07,yes
+kwivuza_try.php,unused page,no file refers to it,(root),1.9,2026-11-01,yes
+lab-co.php,unused page,only referred to by other unused files,(root),4.0,2026-11-01,yes
+lab-co1.php,unused page,no file refers to it,(root),1.8,2026-11-01,yes
+login1.php,unused page,only referred to by other unused files,(root),5.9,2026-11-01,yes
+musa_form.php,unused page,no file refers to it,(root),5.0,2026-11-01,yes
+musa_form1.php,unused page,only referred to by other unused files,(root),3.8,2026-11-01,yes
+musainvoice.php,unused page,no file refers to it,(root),8.5,2026-11-01,yes
+orderdelete-co.php,unused page,only referred to by other unused files,(root),12.0,2026-11-01,yes
+orderdeletex.php,unused page,no file refers to it,(root),13.2,2026-11-01,yes
+pcmi_red_report.php,unused page,only referred to by other unused files,(root),79.8,2026-11-01,yes
+pcmi_report.php,unused page,only referred to by other unused files,(root),167.9,2026-11-01,yes
+pcmi_yellow_report.php,unused page,only referred to by other unused files,(root),74.7,2026-11-01,yes
+pricingx1.php,unused page,no file refers to it,(root),4.0,2026-11-01,yes
+progress_note1.php,unused page,no file refers to it,(root),11.4,2026-11-01,yes
+releve1.php,unused page,no file refers to it,(root),22.9,2026-11-01,yes
+releve11.php,unused page,no file refers to it,(root),4.9,2026-11-01,yes
+report_consx2.php,unused page,no file refers to it,(root),33.4,2026-11-01,yes
+service_update.php,unused page,only referred to by other unused files,(root),0.8,2026-11-01,yes
+sso_check.php,unused page,no file refers to it,(root),0.1,2026-10-17,yes
+tabs-fichex-report.php,unused page,no file refers to it,(root),2.9,2026-11-01,yes
+tabs-jourx.php,unused page,no file refers to it,(root),3.8,2026-11-01,yes
+tabs-userx.php,unused page,no file refers to it,(root),0.1,2026-11-01,yes
+tabs_stockx_rms.php,unused page,no file refers to it,(root),3.6,2026-11-01,yes
+trial.php,unused page,no file refers to it,(root),3.5,2026-11-01,yes
+user_service.php,unused page,only referred to by other unused files,(root),7.9,2026-11-07,yes
+user_service_display.php,unused page,only referred to by other unused files,(root),6.9,2026-11-07,yes
+validate_payment_consistency.php,unused page,no file refers to it,(root),14.2,2026-11-01,yes
+webhook.php,unused page,no file refers to it,(root),0.8,2026-11-01,yes
+APIs/opd/consultation/addConsultationService.php,unused page,no file refers to it,APIs,4.2,2026-10-19,yes
+APIs/opd/consultation/getConsultationData.php,unused page,no file refers to it,APIs,1.3,2026-10-19,yes
+APIs/opd/updateZoneSelection.php,unused page,no file refers to it,APIs,4.5,2026-11-22,yes
+APIs/pcm/updateNCACSelection.php,unused page,no file refers to it,APIs,4.1,2026-10-19,yes
+APIs/pcm/updateOxygen.php,unused page,no file refers to it,APIs,3.5,2026-10-19,yes
+APIs/pcm/updatePoids.php,unused page,no file refers to it,APIs,3.5,2026-10-19,yes
+APIs/pcm/updateTaille.php,unused page,no file refers to it,APIs,3.5,2026-10-19,yes
+APIs/pcm/updateTemperature.php,unused page,no file refers to it,APIs,3.5,2026-10-19,yes
+APIs/pcm/yellow/updateIctereNeonatal.php,unused page,no file refers to it,APIs,5.1,2026-10-19,yes
+APIs/pcm/yellow/updateInfectionOculaire.php,unused page,no file refers to it,APIs,5.2,2026-10-19,yes
+Claude outputs/api_rms_auth.php,unused page,no file refers to it,Claude outputs,6.2,2026-11-01,yes
+RHI/ActsUploader.php,unused page,no file refers to it,RHI,2.1,2026-11-01,yes
+RHI/AmbulanceUploader.php,unused page,no file refers to it,RHI,2.2,2026-11-01,yes
+RHI/EncounterTest.php,unused page,no file refers to it,RHI,2.2,2026-11-01,yes
+RHI/EncounterUploader.php,unused page,no file refers to it,RHI,1.9,2026-11-01,yes
+RHI/HospitalizationUploader.php,unused page,no file refers to it,RHI,2.2,2026-11-01,yes
+RHI/MedReqTest.php,unused page,no file refers to it,RHI,1.7,2026-11-01,yes
+RHI/ObservationUploader.php,unused page,no file refers to it,RHI,2.3,2026-11-01,yes
+RHI/OservationTest.php,unused page,no file refers to it,RHI,2.0,2026-11-01,yes
+RHI/ServiceRequestUploader.php,unused page,no file refers to it,RHI,2.2,2026-11-01,yes
+RHI/TestService.php,unused page,no file refers to it,RHI,1.8,2026-11-01,yes
+RHI/TransferUploader.php,unused page,no file refers to it,RHI,2.2,2026-11-01,yes
+RHI/pojo/Encounter.php,unused page,only referred to by other unused files,RHI,2.0,2026-10-19,yes
+RHI/pojo/Observation.php,unused page,only referred to by other unused files,RHI,2.3,2026-10-19,yes
+RHI/pojo/ServiceRequest.php,unused page,only referred to by other unused files,RHI,1.8,2026-10-19,yes
+RHI/service/EncounterHandler.php,unused page,only referred to by other unused files,RHI,3.0,2026-10-19,yes
+RHI/service/ObservationHandler.php,unused page,only referred to by other unused files,RHI,2.6,2026-10-19,yes
+RHI/service/ServiceRequestHandler.php,unused page,only referred to by other unused files,RHI,2.5,2026-10-19,yes
+RHI/upload_service_request.php,unused page,no file refers to it,RHI,1.5,2026-11-01,yes
+RHI/view/api_helper.php,unused page,no file refers to it,RHI,1.0,2026-10-19,yes
+admin/encounter_upid_comparison.php,unused page,no file refers to it,admin,1.8,2026-11-01,yes
+admin/index-update-upid.php,unused page,no file refers to it,admin,4.6,2026-11-01,yes
+admin/insurances/percentages.php,unused page,no file refers to it,admin,4.5,2026-10-19,yes
+admin/migrate/clients_data_cleaning.php,unused page,no file refers to it,admin,2.7,2026-10-19,yes
+admin/migrate/nida_zero.php,unused page,no file refers to it,admin,5.9,2026-10-19,yes
+admin/migrate/posologies.php,unused page,no file refers to it,admin,1.0,2026-10-19,yes
+admin/migrate/transfer_action.php,unused page,only referred to by other unused files,admin,0.1,2026-10-19,yes
+admin/migrate/transfer_clients.php,unused page,no file refers to it,admin,5.2,2026-10-19,yes
+admin/migrate/transfer_posologie.php,unused page,only referred to by other unused files,admin,2.4,2026-10-19,yes
+anc/follow_up.php,unused page,no file refers to it,anc,24.3,2026-11-01,yes
+anc/gi_fields.php,unused page,no file refers to it,anc,14.5,2026-10-17,yes
+anc/person_details.php,unused page,no file refers to it,anc,7.3,2026-11-01,yes
+anc/sections/delete_general_info.php,unused page,no file refers to it,anc,0.6,2026-11-01,yes
+anc/sections/final_diagnosis.php,unused page,no file refers to it,anc,1.1,2026-11-01,yes
+anc/sections/get_case.php,unused page,no file refers to it,anc,1.5,2026-11-01,yes
+anc/sections/get_general_info.php,unused page,no file refers to it,anc,5.0,2026-11-01,yes
+api/dental_api.php,unused page,no file refers to it,api,3.6,2026-11-01,yes
+api/wced.php,unused page,no file refers to it,api,2.6,2026-10-17,yes
+app/api/OpenMRS/check_attributes.php,unused page,no file refers to it,app,1.2,2026-11-01,yes
+app/api/OpenMRS/create_billing_insurance.php,unused page,no file refers to it,app,1.7,2026-11-01,yes
+app/api/OpenMRS/rwanda_address_complete.php,unused page,no file refers to it,app,27.0,2026-11-01,yes
+app/api/OpenMRS/rwanda_address_data.php,unused page,no file refers to it,app,6.6,2026-11-01,yes
+app/api/OpenMRS/view_patient_obs.php,unused page,no file refers to it,app,3.3,2026-11-01,yes
+app/api/address/address.php,unused page,no file refers to it,app,1.3,2026-11-01,yes
+app/api/anc/lab_results_api.php,unused page,no file refers to it,app,0.7,2026-11-01,yes
+app/api/anc/vital_signs_api.php,unused page,no file refers to it,app,0.7,2026-11-01,yes
+app/api/cashier/analysis/Cashierdebts_report_api.php,unused page,no file refers to it,app,2.1,2026-11-01,yes
+app/api/cashier/analysis/cashier_report_api.php,unused page,no file refers to it,app,0.6,2026-11-01,yes
+app/api/cashier/analysis/cashier_tools_report_api.php,unused page,no file refers to it,app,1.0,2026-11-01,yes
+app/api/cashier/analysis/cashier_user_api.php,unused page,no file refers to it,app,0.8,2026-11-01,yes
+app/api/cashier/analysis/find_receipt_api.php,unused page,no file refers to it,app,0.4,2026-11-01,yes
+app/api/cashier/analysis/invoicefinder_report_api.php,unused page,no file refers to it,app,0.7,2026-11-01,yes
+app/api/cashier/analysis/invoicefinder_search_api.php,unused page,no file refers to it,app,0.8,2026-11-01,yes
+app/api/cashier/analysis/nurse_report_api.php,unused page,no file refers to it,app,0.7,2026-11-01,yes
+app/api/cashier/analysis/total_amount_report_api.php,unused page,no file refers to it,app,0.6,2026-11-01,yes
+app/api/cashier/details_filter_two_dates_api.php,unused page,no file refers to it,app,1.3,2026-11-01,yes
+app/api/cashier/filter_two_dates_api.php,unused page,no file refers to it,app,1.3,2026-11-01,yes
+app/api/cashier/releve_caisse.php,unused page,only referred to by other unused files,app,1.3,2026-11-01,yes
+app/api/check_evaluation.php,unused page,no file refers to it,app,0.9,2026-11-01,yes
+app/api/check_orders_paid.php,unused page,no file refers to it,app,1.1,2026-11-01,yes
+app/api/check_tm_api.php,unused page,no file refers to it,app,0.5,2026-11-01,yes
+app/api/check_tm_exists.php,unused page,no file refers to it,app,0.9,2026-11-01,yes
+app/api/cpn/complete.php,unused page,no file refers to it,app,1.8,2026-11-01,yes
+app/api/cpn/cpn_2_handler.php,unused page,no file refers to it,app,2.0,2026-11-01,yes
+app/api/cpn/obstretic_display.php,unused page,no file refers to it,app,1.9,2026-11-01,yes
+app/api/cpn/other_table.php,unused page,no file refers to it,app,0.8,2026-11-01,yes
+app/api/cpn/save_checklist.php,unused page,only referred to by other unused files,app,2.8,2026-11-01,yes
+app/api/cpn/save_obstrestic.php,unused page,only referred to by other unused files,app,4.9,2026-11-01,yes
+app/api/cpn/save_pregnantWoman.php,unused page,no file refers to it,app,0.0,2026-10-17,yes
+app/api/cpn/send_whole_cpn.php,unused page,no file refers to it,app,11.9,2026-11-01,yes
+app/api/delete_patient_permanent.php,unused page,no file refers to it,app,5.5,2026-11-01,yes
+app/api/eden/send_otp.php,unused page,no file refers to it,app,0.8,2026-11-19,yes
+app/api/eden/start_visit.php,unused page,no file refers to it,app,3.4,2026-11-19,yes
+app/api/eden/verify_otp.php,unused page,no file refers to it,app,1.8,2026-11-19,yes
+app/api/fetch_cpn.php,unused page,only referred to by other unused files,app,0.6,2026-11-01,yes
+app/api/fetch_cpn_ficheData.php,unused page,no file refers to it,app,1.5,2026-11-01,yes
+app/api/fetch_mate.php,unused page,only referred to by other unused files,app,0.6,2026-11-01,yes
+app/api/fiches/consultation_api.php,unused page,no file refers to it,app,0.4,2026-11-01,yes
+app/api/fiches/generate_pdf.php,unused page,only referred to by other unused files,app,3.4,2026-11-01,yes
+app/api/fiches/hospitalisation_api.php,unused page,no file refers to it,app,0.4,2026-11-01,yes
+app/api/fiches/laboratory_api.php,unused page,no file refers to it,app,0.4,2026-11-01,yes
+app/api/fiches/one.php,unused page,no file refers to it,app,1.3,2026-11-01,yes
+app/api/generate_encounters.php,unused page,no file refers to it,app,0.8,2026-11-01,yes
+app/api/get_client_by_name.php,unused page,no file refers to it,app,1.8,2026-11-01,yes
+app/api/get_client_by_nida.php,unused page,no file refers to it,app,1.8,2026-11-01,yes
+app/api/get_client_by_upid.php,unused page,no file refers to it,app,1.7,2026-11-01,yes
+app/api/get_orientations.php,unused page,only referred to by other unused files,app,0.7,2026-11-01,yes
+app/api/get_partner_name.php,unused page,no file refers to it,app,0.6,2026-11-01,yes
+app/api/hmis/family-planning.php,unused page,no file refers to it,app,0.3,2026-11-01,yes
+app/api/hmis/finance.php,unused page,no file refers to it,app,0.3,2026-11-01,yes
+app/api/hmis/full-report.php,unused page,no file refers to it,app,0.3,2026-11-01,yes
+app/api/insert_cpn.php,unused page,only referred to by other unused files,app,0.7,2026-11-01,yes
+app/api/insert_mate.php,unused page,only referred to by other unused files,app,0.7,2026-11-01,yes
+app/api/insert_missing_patients_api.php,unused page,no file refers to it,app,0.5,2026-11-01,yes
+app/api/insert_tm.php,unused page,no file refers to it,app,0.9,2026-11-01,yes
+app/api/insert_tm_and_receipthie.php,unused page,no file refers to it,app,0.3,2026-11-19,yes
+app/api/invoice/prisoner_report_api.php,unused page,no file refers to it,app,0.8,2026-11-01,yes
+app/api/ipd/census.php,unused page,only referred to by other unused files,app,0.1,2026-11-07,yes
+app/api/ipd/progress.php,unused page,no file refers to it,app,0.2,2026-11-07,yes
+app/api/lab_results/check_nfs_exam_api.php,unused page,no file refers to it,app,0.5,2026-11-01,yes
+app/api/maternity/_channel_probe.php,unused page,only referred to by other unused files,app,3.4,2026-11-01,yes
+app/api/maternity/_channel_probe2.php,unused page,no file refers to it,app,0.1,2026-11-01,yes
+app/api/maternity/_teardown_run.php,unused page,no file refers to it,app,0.2,2026-11-01,yes
+app/api/maternity/_teardown_scan.php,unused page,no file refers to it,app,0.2,2026-11-01,yes
+app/api/maternity/get_patient_info.php,unused page,no file refers to it,app,1.4,2026-11-01,yes
+app/api/maternity/list_maternal_records.php,unused page,no file refers to it,app,2.2,2026-11-01,yes
+app/api/merge_with_nida/MissingNamesController.php,unused page,no file refers to it,app,0.0,2026-10-17,yes
+app/api/ncds/delete_patient.php,unused page,no file refers to it,app,6.4,2026-11-01,yes
+app/api/nutrition/worklist_extra.php,unused page,no file refers to it,app,0.2,2026-11-07,yes
+app/api/old_clients_table_structure.php,unused page,no file refers to it,app,0.5,2026-11-01,yes
+app/api/opd/get_medical_history.php,unused page,no file refers to it,app,1.0,2026-11-01,yes
+app/api/order_reference OpenMRS.php,unused page,no file refers to it,app,9.2,2026-11-01,yes
+app/api/patients/documentations/swagger-ui.html,unused page,no file refers to it,app,0.7,2026-10-19,yes
+app/api/payments/cash_preview.php,unused page,no file refers to it,app,2.2,2026-11-11,yes
+app/api/payments/irembo_activation.php,unused page,only referred to by other unused files,app,5.3,2026-11-11,yes
+app/api/payments/irembo_confirm_verified.php,unused page,no file refers to it,app,7.7,2026-11-11,yes
+app/api/payments/irembo_webhook.php,unused page,no file refers to it,app,0.3,2026-11-11,yes
+app/api/ping.php,unused page,no file refers to it,app,0.1,2026-11-01,yes
+app/api/process_upids.php,unused page,only referred to by other unused files,app,0.4,2026-11-01,yes
+app/api/receipt_preview.php,unused page,no file refers to it,app,2.8,2026-11-01,yes
+app/api/reports/complaintes_api.php,unused page,only referred to by other unused files,app,0.7,2026-11-01,yes
+app/api/reports/ncd_report_api.php,unused page,only referred to by other unused files,app,0.5,2026-11-01,yes
+app/api/reports/opd_report_api.php,unused page,only referred to by other unused files,app,0.5,2026-11-01,yes
+app/api/reports/pcmi_red_api.php,unused page,only referred to by other unused files,app,0.5,2026-11-01,yes
+app/api/reports/pcmi_report_api.php,unused page,only referred to by other unused files,app,3.3,2026-11-01,yes
+app/api/reports/pcmi_yellow_api.php,unused page,only referred to by other unused files,app,0.5,2026-11-01,yes
+app/api/search_nid_from_nida.php,unused page,no file refers to it,app,1.1,2026-11-01,yes
+app/api/search_upi_from_rhie.php,unused page,no file refers to it,app,0.8,2026-11-01,yes
+app/api/submit_triage.php,unused page,no file refers to it,app,2.1,2026-11-01,yes
+app/api/tarif/products_api.php,unused page,no file refers to it,app,0.8,2026-11-01,yes
+app/api/temp_upids.php,unused page,no file refers to it,app,2.7,2026-11-01,yes
+app/api/update_seconddiag.php,unused page,no file refers to it,app,1.2,2026-11-01,yes
+app/api/update_upid_patients.php,unused page,no file refers to it,app,2.4,2026-11-01,yes
+app/api/update_upids.php,unused page,no file refers to it,app,2.2,2026-11-01,yes
+app/api/update_vitals.php,unused page,no file refers to it,app,3.7,2026-11-01,yes
+app/api/upid_api.php,unused page,only referred to by other unused files,app,0.8,2026-11-01,yes
+app/api/upid_patients.php,unused page,no file refers to it,app,4.7,2026-11-01,yes
+app/api/upload_client_registry.php,unused page,no file refers to it,app,1.1,2026-11-01,yes
+app/api/upload_encounter_api.php,unused page,no file refers to it,app,1.0,2026-11-01,yes
+app/api/vitals/NcdsClient.php,unused page,no file refers to it,app,0.5,2026-11-01,yes
+app/api/zakhealth/display_vital_sign_online.php,unused page,only referred to by other unused files,app,0.6,2026-11-01,yes
+app/api/zakhealth/get_vital_sign.php,unused page,only referred to by other unused files,app,0.2,2026-11-01,yes
+app/api/zakhealth/get_vital_sign_online.php,unused page,no file refers to it,app,0.2,2026-11-01,yes
+app/api/zakhealth/post_vital_sign.php,unused page,no file refers to it,app,0.2,2026-11-01,yes
+app/batch/batch_master.php,unused page,only referred to by other unused files,app,0.3,2026-11-01,yes
+app/batch/batch_transfer.php,unused page,no file refers to it,app,5.7,2026-11-01,yes
+app/batch/batch_updates.php,unused page,no file refers to it,app,3.8,2026-11-01,yes
+app/batch/generate_upid_batch.php,unused page,no file refers to it,app,1.1,2026-11-01,yes
+app/batch/insert_missing_patients_batch.php,unused page,no file refers to it,app,0.4,2026-11-01,yes
+app/batch/process_upids_batch.php,unused page,no file refers to it,app,0.2,2026-11-01,yes
+app/batch/upload_encounters_batch.php,unused page,only referred to by other unused files,app,1.6,2026-11-01,yes
+app/batch/zakhealth/batch_zakhealth_master.php,unused page,no file refers to it,app,1.0,2026-11-01,yes
+app/batch/zakhealth/upload_anc_patients.php,unused page,only referred to by other unused files,app,0.8,2026-11-01,yes
+app/cli/auto_irembopay_provision.php,unused page,no file refers to it,app,3.6,2026-11-11,yes
+app/cli/install_irembopay_credentials.php,unused page,no file refers to it,app,6.2,2026-11-11,yes
+app/cli/irembo_sync_paid.php,unused page,no file refers to it,app,2.7,2026-11-11,yes
+app/cli/irembo_sync_preview.php,unused page,no file refers to it,app,2.3,2026-11-11,yes
+app/cli/request_irembopay_activation.php,unused page,no file refers to it,app,3.9,2026-11-11,yes
+app/controllers/CpnController.php,unused page,only referred to by other unused files,app,2.0,2026-11-01,yes
+app/controllers/EbuzimaController.php,unused page,only referred to by other unused files,app,2.6,2026-11-01,yes
+app/controllers/EncounterUploader.php,unused page,no file refers to it,app,1.2,2026-11-01,yes
+app/controllers/InsertMissingPatientsController.php,unused page,only referred to by other unused files,app,0.3,2026-11-01,yes
+app/controllers/MaternityController.php,unused page,only referred to by other unused files,app,2.0,2026-11-01,yes
+app/controllers/MedicalHistoryController.php,unused page,only referred to by other unused files,app,0.4,2026-11-01,yes
+app/controllers/OrdersController.php,unused page,no file refers to it,app,1.2,2026-11-01,yes
+app/controllers/UPIDController.php,unused page,only referred to by other unused files,app,2.7,2026-11-01,yes
+app/controllers/UpidPatientsController.php,unused page,only referred to by other unused files,app,0.9,2026-11-01,yes
+app/controllers/UploadEncounterController.php,unused page,only referred to by other unused files,app,7.3,2026-11-01,yes
+app/controllers/address/AddressController.php,unused page,only referred to by other unused files,app,2.6,2026-10-19,yes
+app/controllers/cashier/CashierReportController.php,unused page,only referred to by other unused files,app,2.8,2026-10-19,yes
+app/controllers/cashier/CashierToolsReportController.php,unused page,only referred to by other unused files,app,2.1,2026-10-19,yes
+app/controllers/cashier/CashierUserController.php,unused page,only referred to by other unused files,app,1.3,2026-10-19,yes
+app/controllers/cashier/CashierdebtsReportController.php,unused page,only referred to by other unused files,app,2.6,2026-10-19,yes
+app/controllers/cashier/DetailsFilterTwoDatesController.php,unused page,only referred to by other unused files,app,0.3,2026-10-19,yes
+app/controllers/cashier/FilterTwoDatesController.php,unused page,only referred to by other unused files,app,0.3,2026-10-19,yes
+app/controllers/cashier/InvoicefinderReceiptController.php,unused page,only referred to by other unused files,app,1.1,2026-10-19,yes
+app/controllers/cashier/InvoicefinderSearchController.php,unused page,only referred to by other unused files,app,1.1,2026-10-19,yes
+app/controllers/cashier/NurseReportController.php,unused page,only referred to by other unused files,app,1.4,2026-10-19,yes
+app/controllers/cashier/ReleveCaisseController.php,unused page,only referred to by other unused files,app,0.3,2026-10-19,yes
+app/controllers/cashier/TotalAmountReportController.php,unused page,only referred to by other unused files,app,1.6,2026-10-19,yes
+app/controllers/cashier/anc/LabResultsController.php,unused page,only referred to by other unused files,app,1.0,2026-10-19,yes
+app/controllers/fiches/HospitalisationController.php,unused page,only referred to by other unused files,app,0.9,2026-10-19,yes
+app/controllers/hmis/FamilyPlanningController.php,unused page,only referred to by other unused files,app,0.3,2026-10-19,yes
+app/controllers/hmis/FinanceController.php,unused page,only referred to by other unused files,app,0.3,2026-10-19,yes
+app/controllers/hmis/FullReportController.php,unused page,only referred to by other unused files,app,1.8,2026-10-19,yes
+app/controllers/invoice/PrisonerReportController.php,unused page,only referred to by other unused files,app,1.8,2026-10-19,yes
+app/controllers/lab_results/CheckNFSExamController.php,unused page,only referred to by other unused files,app,1.1,2026-10-19,yes
+app/controllers/merge_with_nida/MissingNamesController.php,unused page,no file refers to it,app,0.3,2026-10-19,yes
+app/controllers/reports/ComplaintController.php,unused page,only referred to by other unused files,app,0.4,2026-10-19,yes
+app/controllers/reports/NcdReportController.php,unused page,only referred to by other unused files,app,1.5,2026-10-19,yes
+app/controllers/reports/OpdReportController.php,unused page,only referred to by other unused files,app,1.6,2026-10-19,yes
+app/controllers/reports/PcmiRedReportController.php,unused page,only referred to by other unused files,app,0.6,2026-10-19,yes
+app/controllers/reports/PcmiYellowController.php,unused page,only referred to by other unused files,app,0.7,2026-10-19,yes
+app/controllers/tarif/ProductController.php,unused page,only referred to by other unused files,app,1.0,2026-10-19,yes
+app/controllers/zakhealth/AncUploadController.php,unused page,only referred to by other unused files,app,1.4,2026-10-19,yes
+app/controllers/zakhealth/VitalSignController.php,unused page,only referred to by other unused files,app,1.0,2026-10-19,yes
+app/controllers/zakhealth/VitalSignOnlineController.php,unused page,only referred to by other unused files,app,2.2,2026-10-19,yes
+app/logics/CashPaymentService.php,unused page,only referred to by other unused files,app,3.2,2026-11-11,yes
+app/logics/CashSettlementService.php,unused page,no file refers to it,app,5.0,2026-11-11,yes
+app/logics/IremboPaymentReconciliationService.php,unused page,no file refers to it,app,7.6,2026-11-11,yes
+app/logics/LocalIremboApproval.php,unused page,only referred to by other unused files,app,6.3,2026-11-11,yes
+app/logics/MedisoftInstallationConfigWriter.php,unused page,only referred to by other unused files,app,3.2,2026-11-11,yes
+app/logics/MedisoftPaymentSchemaInstaller.php,unused page,no file refers to it,app,5.4,2026-11-11,yes
+app/logics/PatientPayableAmountService.php,unused page,no file refers to it,app,4.0,2026-11-19,yes
+app/logics/PaymentTransactionService.php,unused page,no file refers to it,app,6.3,2026-11-11,yes
+app/models/CpnModel.php,unused page,only referred to by other unused files,app,0.6,2026-11-01,yes
+app/models/Ebuzima.php,unused page,only referred to by other unused files,app,4.9,2026-11-01,yes
+app/models/EligibilityModel.php,unused page,no file refers to it,app,0.2,2026-11-01,yes
+app/models/InsertMissingPatientsModel.php,unused page,only referred to by other unused files,app,4.7,2026-11-01,yes
+app/models/MaternityModel.php,unused page,only referred to by other unused files,app,0.7,2026-11-01,yes
+app/models/MedicalHistoryModel.php,unused page,only referred to by other unused files,app,1.2,2026-11-01,yes
+app/models/PatientUPID.php,unused page,only referred to by other unused files,app,2.2,2026-11-01,yes
+app/models/UpdateCompletehie.php,unused page,no file refers to it,app,10.9,2026-11-01,yes
+app/models/UpidPatientsModel.php,unused page,only referred to by other unused files,app,1.9,2026-11-01,yes
+app/models/Vitael.php,unused page,no file refers to it,app,0.4,2026-11-01,yes
+app/models/address/AddressModel.php,unused page,only referred to by other unused files,app,1.8,2026-10-19,yes
+app/models/cashier/CashierReportModel.php,unused page,only referred to by other unused files,app,2.8,2026-10-19,yes
+app/models/cashier/CashierToolsReportModel.php,unused page,only referred to by other unused files,app,1.8,2026-10-19,yes
+app/models/cashier/CashierUserModel.php,unused page,only referred to by other unused files,app,1.8,2026-10-19,yes
+app/models/cashier/CashierdebtsReportModel.php,unused page,only referred to by other unused files,app,6.2,2026-10-19,yes
+app/models/cashier/DetailsFilterTwoDatesModel.php,unused page,only referred to by other unused files,app,2.6,2026-10-19,yes
+app/models/cashier/FilterTwoDatesModel.php,unused page,only referred to by other unused files,app,1.7,2026-10-19,yes
+app/models/cashier/InvoicefinderReceiptModel.php,unused page,only referred to by other unused files,app,7.6,2026-11-19,yes
+app/models/cashier/InvoicefinderSearchModel.php,unused page,only referred to by other unused files,app,4.8,2026-10-19,yes
+app/models/cashier/NurseReportModel.php,unused page,only referred to by other unused files,app,16.5,2026-11-07,yes
+app/models/cashier/ReleveCaisseModel.php,unused page,only referred to by other unused files,app,1.8,2026-10-19,yes
+app/models/cashier/TotalAmountReportModel.php,unused page,only referred to by other unused files,app,1.1,2026-10-19,yes
+app/models/fiches/Fiche.php,unused page,no file refers to it,app,0.5,2026-10-19,yes
+app/models/fiches/HospitalisationModel.php,unused page,only referred to by other unused files,app,1.2,2026-10-19,yes
+app/models/invoice/PrisonnerReportModel.php,unused page,only referred to by other unused files,app,3.7,2026-10-19,yes
+app/models/lab_results/CheckNFSExamModel.php,unused page,only referred to by other unused files,app,0.8,2026-10-19,yes
+app/models/merge_with_nida/MissingNamesModel.php,unused page,no file refers to it,app,1.1,2026-10-19,yes
+app/models/reports/NcdReportModel.php,unused page,only referred to by other unused files,app,20.9,2026-10-19,yes
+app/models/reports/OpdReportModel.php,unused page,only referred to by other unused files,app,19.5,2026-10-19,yes
+app/models/reports/PcmiRedReportModel.php,unused page,only referred to by other unused files,app,15.5,2026-10-19,yes
+app/models/reports/PcmiYellowModel.php,unused page,only referred to by other unused files,app,17.5,2026-10-19,yes
+app/models/tarif/ProductModel.php,unused page,only referred to by other unused files,app,1.4,2026-10-19,yes
+app/models/zakhealth/AncUploadModel.php,unused page,only referred to by other unused files,app,2.2,2026-10-19,yes
+app/models/zakhealth/AncUploadModelPostgress.php,unused page,no file refers to it,app,1.9,2026-10-19,yes
+app/models/zakhealth/VitalSignModel.php,unused page,only referred to by other unused files,app,1.1,2026-10-19,yes
+app/models/zakhealth/VitalSignOnlineModel.php,unused page,only referred to by other unused files,app,0.9,2026-10-19,yes
+app/pages/view_complaints.php,unused page,no file refers to it,app,2.1,2026-11-01,yes
+app/pdf-excel/clientpcmi_excel.php,unused page,no file refers to it,app,4.0,2026-11-01,yes
+app/pdf-excel/clientpcmi_pdf.php,unused page,no file refers to it,app,6.2,2026-11-01,yes
+app/public/public_generate_encounters.php,unused page,no file refers to it,app,1.3,2026-11-01,yes
+app/public/test_upid_form.html,unused page,no file refers to it,app,2.5,2026-11-01,yes
+app/public/upid_mvc.php,unused page,no file refers to it,app,1.5,2026-11-01,yes
+app/reports/diarrhe_report.php,unused page,no file refers to it,app,3.3,2026-11-01,yes
+app/rhie/FHIRUploader.php,unused page,only referred to by other unused files,app,3.4,2026-11-01,yes
+app/rhie/FhirBuilder.php,unused page,no file refers to it,app,2.3,2026-11-01,yes
+app/views/cpn_form.php,unused page,no file refers to it,app,6.6,2026-11-01,yes
+app/views/debt_status_notice.php,unused page,no file refers to it,app,2.2,2026-11-01,yes
+app/views/diag_form.php,unused page,no file refers to it,app,2.1,2026-11-07,yes
+app/views/forms/get_identity.php,unused page,no file refers to it,app,1.1,2026-10-19,yes
+app/views/forms/get_patient_fhir.php,unused page,only referred to by other unused files,app,0.9,2026-10-19,yes
+app/views/forms/identity_form.php,unused page,no file refers to it,app,10.2,2026-10-19,yes
+app/views/forms/patient_fhir_form.php,unused page,no file refers to it,app,3.9,2026-10-19,yes
+app/views/invoice_summary.php,unused page,no file refers to it,app,2.7,2026-11-01,yes
+app/views/manage_consultOpenMRS.php,unused page,no file refers to it,app,26.5,2026-11-09,yes
+app/views/manage_ebuzima.php,unused page,no file refers to it,app,14.5,2026-11-01,yes
+app/views/mate_form.php,unused page,only referred to by other unused files,app,8.1,2026-11-01,yes
+app/views/reports/ncds_report_frontend.php,unused page,no file refers to it,app,30.8,2026-12-08,yes
+app/views/reports/opd_report_frontend.php,unused page,no file refers to it,app,22.7,2026-10-19,yes
+app/views/reports/payment_summary.php,unused page,no file refers to it,app,4.3,2026-10-19,yes
+app/views/reports/pcmi_red_report_frontend.php,unused page,no file refers to it,app,32.3,2026-10-19,yes
+app/views/reports/pcmi_report_frontend.php,unused page,no file refers to it,app,34.1,2026-10-19,yes
+app/views/reports/pcmi_yellow_report_frontend.php,unused page,no file refers to it,app,17.6,2026-10-19,yes
+app/views/vital_signs_data.php,unused page,no file refers to it,app,0.7,2026-11-01,yes
+care/tools/validate_suggestions.php,unused page,only referred to by other unused files,care,13.5,2026-10-17,yes
+cashier/invoice-compassion-report.php,unused page,only referred to by other unused files,cashier,3.5,2026-11-01,yes
+cashier/invoice-eden-care-report.php,unused page,only referred to by other unused files,cashier,4.6,2026-11-01,yes
+cashier/invoice-indigents-report.php,unused page,only referred to by other unused files,cashier,4.3,2026-11-01,yes
+cashier/invoice-mediplan-report.php,unused page,only referred to by other unused files,cashier,4.7,2026-11-01,yes
+cashier/invoice-misur-report.php,unused page,only referred to by other unused files,cashier,4.4,2026-11-01,yes
+cashier/invoice-mmi-report.php,unused page,only referred to by other unused files,cashier,3.8,2026-11-01,yes
+cashier/invoice-musa-report-details.php,unused page,only referred to by other unused files,cashier,4.7,2026-11-01,yes
+cashier/invoice-musa-report.php,unused page,only referred to by other unused files,cashier,5.1,2026-11-01,yes
+cashier/invoice-prime-report.php,unused page,only referred to by other unused files,cashier,4.8,2026-11-01,yes
+cashier/invoice-prisoner-report.php,unused page,only referred to by other unused files,cashier,4.5,2026-11-01,yes
+cashier/invoice-prive-report.php,unused page,only referred to by other unused files,cashier,4.2,2026-11-01,yes
+cashier/invoice-radiant-report.php,unused page,only referred to by other unused files,cashier,4.8,2026-11-01,yes
+cashier/invoice-rssb-rama-report.php,unused page,only referred to by other unused files,cashier,4.8,2026-11-01,yes
+cashier/invoice-sanlam-report.php,unused page,only referred to by other unused files,cashier,4.9,2026-11-01,yes
+cashier/invoice-save-children-report.php,unused page,only referred to by other unused files,cashier,4.5,2026-11-01,yes
+cashier/invoice-ubf-report.php,unused page,only referred to by other unused files,cashier,4.6,2026-11-01,yes
+cashier/releve_caisse.php,unused page,only referred to by other unused files,cashier,4.4,2026-12-08,yes
+cashiers/export_all_excel.php,unused page,only referred to by other unused files,cashiers,1.9,2026-11-01,yes
+cashiers/export_all_pdf.php,unused page,only referred to by other unused files,cashiers,2.6,2026-11-01,yes
+cashiers/irembopay-activation.php,unused page,no file refers to it,cashiers,4.7,2026-11-11,yes
+cbhi/fetch_affected_clients.php,unused page,no file refers to it,cbhi,3.0,2026-11-01,yes
+cbhi/setup_database.php,unused page,no file refers to it,cbhi,3.2,2026-11-01,yes
+cbhi/test_db.php,unused page,no file refers to it,cbhi,0.4,2026-11-01,yes
+cbhi/test_query.php,unused page,no file refers to it,cbhi,1.0,2026-11-01,yes
+common/guard.php,unused page,no file refers to it,common,0.5,2026-11-01,yes
+common/helpers.php,unused page,no file refers to it,common,0.5,2026-11-01,yes
+consultation/sections/tabs-consult.php,unused page,no file refers to it,consultation,7.3,2026-10-19,yes
+cpn/calender.php,unused page,no file refers to it,cpn,3.0,2026-11-01,yes
+cpn/components/2nd_trimester.php,unused page,no file refers to it,cpn,7.8,2026-10-19,yes
+cpn/components/accompaniment.php,unused page,no file refers to it,cpn,5.7,2026-10-19,yes
+cpn/components/complete.php,unused page,no file refers to it,cpn,1.2,2026-10-19,yes
+cpn/components/health_education.php,unused page,only referred to by other unused files,cpn,7.0,2026-10-19,yes
+cpn/components/hiv_testing.php,unused page,no file refers to it,cpn,7.0,2026-10-19,yes
+cpn/components/itbn.php,unused page,no file refers to it,cpn,3.3,2026-10-19,yes
+cpn/components/laboratory_test.php,unused page,no file refers to it,cpn,11.3,2026-10-19,yes
+cpn/components/measures.php,unused page,no file refers to it,cpn,4.9,2026-10-19,yes
+cpn/components/obstretic_history.php,unused page,no file refers to it,cpn,78.4,2026-10-19,yes
+cpn/components/other_contact.php,unused page,no file refers to it,cpn,2.0,2026-10-19,yes
+cpn/components/patient_recodes.php,unused page,no file refers to it,cpn,0.7,2026-10-19,yes
+cpn/components/pregnant_woman.php,unused page,no file refers to it,cpn,17.1,2026-10-19,yes
+cpn/components/pregnant_woman2.php,unused page,no file refers to it,cpn,11.8,2026-10-19,yes
+cpn/components/remains.php,unused page,no file refers to it,cpn,0.4,2026-10-19,yes
+cpn/components/save_cpns.php,unused page,only referred to by other unused files,cpn,5.1,2026-10-19,yes
+cpn/components/save_pregnancy_history.php,unused page,only referred to by other unused files,cpn,2.4,2026-10-19,yes
+cpn/components/support.php,unused page,no file refers to it,cpn,7.4,2026-10-19,yes
+cpn/components/ultrasound.php,unused page,no file refers to it,cpn,5.8,2026-10-19,yes
+cpn/cpn2.php,unused page,no file refers to it,cpn,16.6,2026-12-08,yes
+cpn/endpoint/file_get_contents.php,unused page,no file refers to it,cpn,0.7,2026-10-19,yes
+cpn/fiche.php,unused page,no file refers to it,cpn,16.8,2026-11-01,yes
+cpn/gauge-chart.php,unused page,only referred to by other unused files,cpn,3.0,2026-11-01,yes
+cpn/health_education.php,unused page,only referred to by other unused files,cpn,6.1,2026-11-01,yes
+cpn/save_checklist.php,unused page,only referred to by other unused files,cpn,2.8,2026-11-01,yes
+cpn/sections/CPN_followup.php,unused page,only referred to by other unused files,cpn,16.5,2026-10-19,yes
+cpn/sections/tabs-consult.php,unused page,no file refers to it,cpn,7.3,2026-10-19,yes
+cpn/sections/testing.php,unused page,only referred to by other unused files,cpn,2.5,2026-10-19,yes
+cpn/table.php,unused page,no file refers to it,cpn,0.4,2026-11-01,yes
+db/_meta_receiver.php,unused page,no file refers to it,db,0.0,2026-11-01,yes
+db/check_lcg_columns.php,unused page,no file refers to it,db,0.0,2026-11-01,yes
+db/migrations/asrh/001_asrh_registers.php,unused page,no file refers to it,db,3.5,2026-11-07,yes
+db/migrations/maternity/001_create_progress_note.php,unused page,no file refers to it,db,0.9,2026-10-19,yes
+db/migrations/maternity/002_create_maternity_discharge.php,unused page,no file refers to it,db,0.8,2026-10-19,yes
+db/migrations/maternity/003_create_surveillance.php,unused page,no file refers to it,db,1.4,2026-10-19,yes
+db/migrations/maternity/004_create_gynecology.php,unused page,no file refers to it,db,1.7,2026-10-19,yes
+db/migrations/maternity/005_alter_maternity_cpon.php,unused page,no file refers to it,db,1.8,2026-10-19,yes
+db/migrations/maternity/006_alter_postnatal_temperature.php,unused page,no file refers to it,db,2.2,2026-12-07,yes
+db/migrations/maternity/007_alter_maternity_placenta_delivery_time.php,unused page,no file refers to it,db,0.6,2026-10-19,yes
+db/migrations/maternity/008_phase0_fixes.php,unused page,no file refers to it,db,2.8,2026-10-19,yes
+db/migrations/maternity/010_lcg_surveillance_columns.php,unused page,no file refers to it,db,3.2,2026-10-19,yes
+db/migrations/maternity/020_delivery_detail_columns.php,unused page,no file refers to it,db,2.5,2026-10-19,yes
+db/migrations/maternity/030_retire_dead_labour_tables.php,unused page,no file refers to it,db,2.0,2026-10-19,yes
+db/migrations/maternity/040_newborn_vaccines_and_disability.php,unused page,no file refers to it,db,5.5,2026-10-19,yes
+db/migrations/maternity/050_counselling_columns.php,unused page,no file refers to it,db,3.1,2026-10-19,yes
+db/migrations/maternity/060_maternity_transfer.php,unused page,no file refers to it,db,2.3,2026-10-19,yes
+db/migrations/maternity/070_small_alignments.php,unused page,no file refers to it,db,1.5,2026-10-19,yes
+db/migrations/maternity/080_fp_user_type.php,unused page,no file refers to it,db,1.0,2026-11-23,yes
+db/migrations/nutrition/001_nut_core.php,unused page,no file refers to it,db,5.8,2026-11-07,yes
+db/migrations/nutrition/002_nut_distribution.php,unused page,no file refers to it,db,1.8,2026-11-07,yes
+db/migrations/nutrition/003_nut_fbf_month.php,unused page,no file refers to it,db,2.3,2026-11-07,yes
+db/migrations/nutrition/004_nut_referral.php,unused page,no file refers to it,db,1.3,2026-11-07,yes
+db/migrations/nutrition/005_nut_growth.php,unused page,no file refers to it,db,3.2,2026-11-07,yes
+db/probe_maternity_schema.php,unused page,no file refers to it,db,0.0,2026-11-01,yes
+db/run_migrations_2026-09-25.php,unused page,no file refers to it,db,0.3,2026-11-01,yes
+detail/get-phone.php,unused page,no file refers to it,detail,3.4,2026-11-01,yes
+detail/insert.php,unused page,no file refers to it,detail,1.2,2026-11-01,yes
+detail/members.php,unused page,no file refers to it,detail,2.2,2026-11-01,yes
+detail/sections/billhie.php,unused page,no file refers to it,detail,7.1,2026-10-19,yes
+disco/hivtesting.html,unused page,no file refers to it,disco,29.1,2026-12-01,yes
+encounters/db_queries_runner.php,unused page,no file refers to it,encounters,1.0,2026-11-01,yes
+encounters/external_patient.php,unused page,no file refers to it,encounters,9.9,2026-11-01,yes
+encounters/run_procedure.php,unused page,no file refers to it,encounters,12.0,2026-11-01,yes
+encounters/upids_nullClear.php,unused page,no file refers to it,encounters,3.9,2026-11-01,yes
+encounters/uploaderDiagObservation.php,unused page,no file refers to it,encounters,5.5,2026-11-01,yes
+encounters/uploaderEncounterConsult.php,unused page,no file refers to it,encounters,4.7,2026-11-01,yes
+encounters/uploaderEncounterLabo.php,unused page,no file refers to it,encounters,4.7,2026-11-01,yes
+encounters/uploaderEncounterMed.php,unused page,no file refers to it,encounters,4.7,2026-11-01,yes
+encounters/uploaderEncounterVital.php,unused page,no file refers to it,encounters,4.8,2026-11-01,yes
+encounters/uploaderExamObservation.php,unused page,no file refers to it,encounters,5.3,2026-11-01,yes
+encounters/uploaderMedObservation.php,unused page,no file refers to it,encounters,5.3,2026-11-01,yes
+encounters/uploaderPlaintObservation.php,unused page,no file refers to it,encounters,5.2,2026-11-01,yes
+encounters/uploaderVitalObservation.php,unused page,no file refers to it,encounters,4.7,2026-11-01,yes
+endpoint/client_registry.php,unused page,only referred to by other unused files,endpoint,3.2,2026-11-01,yes
+endpoint/file_get_contents.php,unused page,no file refers to it,endpoint,0.7,2026-11-01,yes
+endpoint/procedures.php,unused page,no file refers to it,endpoint,3.7,2026-11-01,yes
+examin/actes.php,unused page,only referred to by other unused files,examin,6.4,2026-11-01,yes
+examin/approval(ntago ikenewe).php,unused page,no file refers to it,examin,0.9,2026-11-01,yes
+examin/exam.php,unused page,only referred to by other unused files,examin,3.5,2026-11-01,yes
+examin/exrep_veri.php,unused page,no file refers to it,examin,4.0,2026-11-01,yes
+examin/geX.php,unused page,no file refers to it,examin,4.5,2026-11-01,yes
+examin/labor.php,unused page,only referred to by other unused files,examin,5.1,2026-11-01,yes
+examin/no-use(ntago ikenewe).php,unused page,no file refers to it,examin,3.4,2026-11-01,yes
+examin/result_report.php,unused page,no file refers to it,examin,1.3,2026-11-01,yes
+examin/results.php,unused page,only referred to by other unused files,examin,5.9,2026-11-01,yes
+examin/tabs-exam.php,unused page,only referred to by other unused files,examin,3.2,2026-11-01,yes
+examin/title(ntago ikenewe).php,unused page,no file refers to it,examin,0.8,2026-11-01,yes
+fiche/TCPDF-main/tcpdf_include.php,unused page,only referred to by other unused files,fiche,1.5,2026-10-19,yes
+fiche/TCPDF-main/tools/tcpdf_addfont.php,unused page,only referred to by other unused files,fiche,7.5,2026-10-19,yes
+fiche/create_views.php,unused page,no file refers to it,fiche,2.0,2026-11-01,yes
+fiche/export_json.php,unused page,no file refers to it,fiche,1.5,2026-11-01,yes
+fiche/fishe-mmi02.php,unused page,no file refers to it,fiche,18.6,2026-11-01,yes
+fiche/fishe-musa_pdf1.php,unused page,no file refers to it,fiche,52.6,2026-11-01,yes
+fiche/fishe-musa_pdf_single.php,unused page,only referred to by other unused files,fiche,52.6,2026-11-01,yes
+fiche/mmi_fiche_clients.php,unused page,no file refers to it,fiche,18.6,2026-11-01,yes
+fiche/php/manage_form1.php,unused page,no file refers to it,fiche,24.0,2026-10-19,yes
+fiche/php/manage_form_single.php,unused page,only referred to by other unused files,fiche,22.4,2026-10-19,yes
+fiche/php/search/cases.php,unused page,only referred to by other unused files,fiche,9.5,2026-10-19,yes
+fiche/php/search/consult-search.php,unused page,only referred to by other unused files,fiche,3.1,2026-10-19,yes
+fiche-ten/TCPDF-main/tcpdf_include.php,unused page,only referred to by other unused files,fiche-ten,1.5,2026-10-19,yes
+fiche-ten/TCPDF-main/tools/tcpdf_addfont.php,unused page,only referred to by other unused files,fiche-ten,7.5,2026-10-19,yes
+fiche-ten/create_views.php,unused page,no file refers to it,fiche-ten,2.0,2026-11-01,yes
+fiche-ten/export_json.php,unused page,no file refers to it,fiche-ten,1.5,2026-11-01,yes
+fiche-ten/fishe-musa_pdf1.php,unused page,no file refers to it,fiche-ten,52.6,2026-11-01,yes
+fiche-ten/fishe-musa_pdf_single.php,unused page,only referred to by other unused files,fiche-ten,52.6,2026-11-01,yes
+fiche-ten/php/manage_form1.php,unused page,no file refers to it,fiche-ten,24.0,2026-10-19,yes
+fiche-ten/php/manage_form_single.php,unused page,only referred to by other unused files,fiche-ten,22.4,2026-10-19,yes
+form_musa/form1.php,unused page,no file refers to it,form_musa,0.7,2026-11-01,yes
+fp/Claude outputs/connection-check.php,unused page,only referred to by other unused files,fp,6.0,2026-12-01,yes
+fp/db/audit-names.php,unused page,no file refers to it,fp,0.0,2026-12-01,yes
+fp/db/check-unbill.php,unused page,no file refers to it,fp,5.4,2026-12-01,yes
+fp/db/connection-check.php,unused page,only referred to by other unused files,fp,6.0,2026-12-01,yes
+fp/db/migrations/001_core_schema.php,unused page,no file refers to it,fp,1.4,2026-12-01,yes
+fp/db/migrations/002_billing_bridge.php,unused page,no file refers to it,fp,2.6,2026-12-01,yes
+fp/db/migrations/003_consultation_rows_lab.php,unused page,no file refers to it,fp,1.6,2026-12-01,yes
+fp/db/migrations/004_maternity_delivery_view.php,unused page,no file refers to it,fp,2.9,2026-12-01,yes
+fp/db/migrations/005_partner_details.php,unused page,no file refers to it,fp,3.7,2026-12-01,yes
+fp/db/migrations/006_accompanied_by.php,unused page,no file refers to it,fp,2.8,2026-12-01,yes
+fp/db/migrations/007_consult_pathway.php,unused page,no file refers to it,fp,3.2,2026-12-01,yes
+fp/db/migrations/008_obstetric_history.php,unused page,no file refers to it,fp,4.2,2026-12-01,yes
+fp/db/migrations/009_previous_fp_use.php,unused page,no file refers to it,fp,3.9,2026-12-01,yes
+fp/db/migrations/010_abortion_history.php,unused page,no file refers to it,fp,3.2,2026-12-01,yes
+fp/db/migrations/011_clinical_screening.php,unused page,no file refers to it,fp,5.5,2026-12-01,yes
+fp/db/migrations/012_lab_requests.php,unused page,no file refers to it,fp,3.6,2026-12-01,yes
+fp/db/migrations/013_eligibility_working.php,unused page,no file refers to it,fp,3.8,2026-12-01,yes
+fp/db/migrations/014_followup_visit_fields.php,unused page,no file refers to it,fp,6.5,2026-12-01,yes
+fp/db/migrations/015_method_plan.php,unused page,no file refers to it,fp,4.8,2026-12-01,yes
+fp/db/migrations/016_billed_acts_deleted_outcome.php,unused page,no file refers to it,fp,1.8,2026-12-01,yes
+fp/db/migrations/017_registry_clients.php,unused page,no file refers to it,fp,1.5,2026-12-01,yes
+fp/db/migrations/018_registry_link.php,unused page,no file refers to it,fp,2.7,2026-12-01,yes
+fp/db/migrations/019_no_id_clients.php,unused page,no file refers to it,fp,1.8,2026-12-01,yes
+fp/db/migrations/020_consultation_user_category.php,unused page,no file refers to it,fp,1.7,2026-12-03,yes
+fp/db/probe-seed.php,unused page,no file refers to it,fp,0.0,2026-12-01,yes
+fp/db/probe-stock.php,unused page,no file refers to it,fp,0.0,2026-12-01,yes
+fp/db/probe-tmp.php,unused page,no file refers to it,fp,0.0,2026-12-01,yes
+fp/db/test-cleanup-tmp.php,unused page,no file refers to it,fp,0.0,2026-12-01,yes
+hearts/tools/validate_suggestions.php,unused page,only referred to by other unused files,hearts,0.1,2026-10-17,yes
+hearts360/api/_catalog_dump.php,unused page,no file refers to it,hearts360,0.2,2026-10-17,yes
+hearts360/api/_dedupe_prescriptions.php,unused page,no file refers to it,hearts360,0.4,2026-10-17,yes
+hearts360/api/_diag_grep.php,unused page,no file refers to it,hearts360,0.4,2026-10-17,yes
+hearts360/api/_diag_hmis.php,unused page,no file refers to it,hearts360,0.2,2026-10-17,yes
+hearts360/api/_diag_last_screening.php,unused page,no file refers to it,hearts360,0.3,2026-10-17,yes
+hearts360/api/_diag_patient_code.php,unused page,no file refers to it,hearts360,0.3,2026-10-17,yes
+hearts360/api/_diag_patient_lookup.php,unused page,no file refers to it,hearts360,0.3,2026-10-17,yes
+hearts360/api/clear_opcache.php,unused page,no file refers to it,hearts360,0.1,2026-10-17,yes
+hearts360/api/fd_profile.php,unused page,no file refers to it,hearts360,0.7,2026-10-17,yes
+hearts360/api/medication-availability.php,unused page,no file refers to it,hearts360,3.3,2026-10-17,yes
+hearts360/api/medisoft-services.php,unused page,no file refers to it,hearts360,1.6,2026-10-17,yes
+hearts360/api/medisoft-waiting-list.php,unused page,no file refers to it,hearts360,3.8,2026-10-17,yes
+hearts360/api/register-unique.php,unused page,no file refers to it,hearts360,1.6,2026-11-01,yes
+hearts360/apply_db_changes.php,unused page,no file refers to it,hearts360,4.0,2026-10-17,yes
+hearts360/bin/ubuntu/doctor.php,unused page,no file refers to it,hearts360,14.4,2026-10-17,yes
+hearts360/check_sync.php,unused page,no file refers to it,hearts360,7.1,2026-10-17,yes
+hearts360/config/icd11.php,unused page,no file refers to it,hearts360,1.1,2026-10-17,yes
+hearts360/db/_cal_diag.php,unused page,no file refers to it,hearts360,0.1,2026-11-01,yes
+hearts360/db/_hist_diag.php,unused page,no file refers to it,hearts360,0.1,2026-11-01,yes
+hearts360/db/_insu_diag.php,unused page,no file refers to it,hearts360,0.1,2026-11-01,yes
+hearts360/db/_insu_diag2.php,unused page,no file refers to it,hearts360,0.1,2026-11-01,yes
+hearts360/db/_insu_diag3.php,unused page,no file refers to it,hearts360,0.1,2026-11-01,yes
+hearts360/db/_insu_diag4.php,unused page,no file refers to it,hearts360,0.1,2026-11-01,yes
+hearts360/db/_ord_apply.php,unused page,no file refers to it,hearts360,0.1,2026-11-01,yes
+hearts360/db/_ord_diag.php,unused page,no file refers to it,hearts360,0.1,2026-11-01,yes
+hearts360/db/_sig_diag.php,unused page,no file refers to it,hearts360,0.1,2026-11-01,yes
+hearts360/db/migrations/005_followup_issue_no_reading.php,unused page,no file refers to it,hearts360,1.6,2026-11-01,yes
+hearts360/db/migrations/006_name_module_foreign_keys.php,unused page,no file refers to it,hearts360,6.0,2026-11-01,yes
+hearts360/db/probe-web.php,unused page,no file refers to it,hearts360,2.3,2026-11-01,yes
+hearts360/db/webcheck.php,unused page,no file refers to it,hearts360,1.5,2026-10-17,yes
+hearts360/ddl_dump.php,unused page,no file refers to it,hearts360,3.1,2026-10-17,yes
+hearts360/includes/register_unique.php,unused page,only referred to by other unused files,hearts360,3.8,2026-11-01,yes
+hearts360/insurances/children.php,unused page,no file refers to it,hearts360,2.8,2026-10-17,yes
+hearts360/insurances/eden.php,unused page,no file refers to it,hearts360,3.2,2026-10-17,yes
+hearts360/insurances/generate_upids.php,unused page,no file refers to it,hearts360,4.1,2026-10-17,yes
+hearts360/insurances/indigents.php,unused page,no file refers to it,hearts360,2.8,2026-10-17,yes
+hearts360/insurances/manage_upids.php,unused page,no file refers to it,hearts360,1.9,2026-10-17,yes
+hearts360/insurances/mmi.php,unused page,no file refers to it,hearts360,3.6,2026-10-17,yes
+hearts360/insurances/one_form_insurance.php,unused page,no file refers to it,hearts360,5.8,2026-10-17,yes
+hearts360/insurances/php/patient_api.php,unused page,no file refers to it,hearts360,3.3,2026-10-17,yes
+hearts360/insurances/prime.php,unused page,no file refers to it,hearts360,3.3,2026-10-17,yes
+hearts360/insurances/prisoner.php,unused page,no file refers to it,hearts360,2.8,2026-10-17,yes
+hearts360/insurances/prive.php,unused page,no file refers to it,hearts360,2.8,2026-10-17,yes
+hearts360/insurances/radiant.php,unused page,no file refers to it,hearts360,3.5,2026-10-17,yes
+hearts360/insurances/rssb.php,unused page,no file refers to it,hearts360,3.4,2026-10-17,yes
+hearts360/insurances/sanlam.php,unused page,no file refers to it,hearts360,3.5,2026-10-17,yes
+hearts360/insurances/trial.php,unused page,no file refers to it,hearts360,0.8,2026-10-17,yes
+hearts360/insurances/ubf.php,unused page,no file refers to it,hearts360,3.2,2026-10-17,yes
+hearts360/insurances/ur.php,unused page,no file refers to it,hearts360,3.2,2026-10-17,yes
+hearts360/sync_medisoft.php,unused page,no file refers to it,hearts360,0.9,2026-10-17,yes
+hivcare/api/HivDatabase.php,unused page,only referred to by other unused files,hivcare,15.3,2026-12-01,yes
+hivcare/api/art_save.php,unused page,no file refers to it,hivcare,4.6,2026-12-01,yes
+hivcare/api/bulk_generate_upids.php,unused page,no file refers to it,hivcare,3.7,2026-12-01,yes
+hivcare/api/check_counts.php,unused page,no file refers to it,hivcare,0.5,2026-12-01,yes
+hivcare/api/cleanup.php,unused page,no file refers to it,hivcare,0.1,2026-12-01,yes
+hivcare/api/client_save.php,unused page,no file refers to it,hivcare,6.5,2026-12-01,yes
+hivcare/api/followup_save.php,unused page,no file refers to it,hivcare,7.0,2026-12-01,yes
+hivcare/api/kill_locks.php,unused page,no file refers to it,hivcare,0.8,2026-12-01,yes
+hivcare/api/migrate_collections.php,unused page,no file refers to it,hivcare,0.5,2026-12-01,yes
+hivcare/api/migrate_to_mysql.php,unused page,no file refers to it,hivcare,1.0,2026-12-01,yes
+hivcare/api/run_import.php,unused page,no file refers to it,hivcare,0.3,2026-12-01,yes
+hivcare/api/test2.php,unused page,no file refers to it,hivcare,1.8,2026-12-01,yes
+hivcare/api/test_api.php,unused page,no file refers to it,hivcare,0.9,2026-12-01,yes
+hivcare/api/test_api_endpoint.php,unused page,no file refers to it,hivcare,0.6,2026-12-01,yes
+hivcare/api/test_bootstrap.php,unused page,no file refers to it,hivcare,1.1,2026-12-01,yes
+hivcare/api/test_clients.php,unused page,no file refers to it,hivcare,0.5,2026-12-01,yes
+hivcare/api/test_clients_api.php,unused page,no file refers to it,hivcare,1.7,2026-12-01,yes
+hivcare/api/test_create_client.php,unused page,no file refers to it,hivcare,0.6,2026-12-01,yes
+hivcare/api/test_create_user.php,unused page,no file refers to it,hivcare,0.5,2026-12-01,yes
+hivcare/api/test_dashboard.php,unused page,no file refers to it,hivcare,0.2,2026-12-01,yes
+hivcare/api/test_db.php,unused page,no file refers to it,hivcare,1.5,2026-12-01,yes
+hivcare/api/test_direct.php,unused page,no file refers to it,hivcare,0.9,2026-12-01,yes
+hivcare/api/test_query.php,unused page,no file refers to it,hivcare,2.0,2026-12-01,yes
+hivcare/api/test_queue.php,unused page,no file refers to it,hivcare,0.5,2026-12-01,yes
+hivcare/api/test_save.php,unused page,no file refers to it,hivcare,0.3,2026-12-01,yes
+hivcare/api/test_table.php,unused page,no file refers to it,hivcare,0.3,2026-12-01,yes
+hivcare/api/test_users.php,unused page,no file refers to it,hivcare,0.1,2026-12-01,yes
+hivcare/api/wipe.php,unused page,no file refers to it,hivcare,0.6,2026-12-01,yes
+hivcare/db/import_openmrs_progress.php,unused page,no file refers to it,hivcare,9.1,2026-12-01,yes
+hivcare/db/migrations/002_add_address_fields.php,unused page,only referred to by other unused files,hivcare,2.1,2026-12-01,yes
+hivcare/db/migrations/002_hivcare_clients_extra.php,unused page,only referred to by other unused files,hivcare,1.0,2026-12-01,yes
+hivcare/db/migrations/003_increase_regimen_column.php,unused page,only referred to by other unused files,hivcare,1.8,2026-12-01,yes
+hivcare/db/migrations/003_openmrs_tracnet_id.php,unused page,only referred to by other unused files,hivcare,0.9,2026-12-01,yes
+hivcare/db/migrations/004_client_clinical_contacts.php,unused page,no file refers to it,hivcare,1.0,2026-12-01,yes
+hivcare/db/migrations/005_openmrs_observation_id.php,unused page,no file refers to it,hivcare,0.8,2026-12-01,yes
+hivcare/db/migrations/006_openmrs_observation_uuid.php,unused page,no file refers to it,hivcare,0.8,2026-12-01,yes
+hivcare/db/migrations/007_add_address_fields.php,unused page,no file refers to it,hivcare,1.2,2026-12-01,yes
+hivcare/db/migrations/008_increase_regimen_column.php,unused page,no file refers to it,hivcare,1.2,2026-12-01,yes
+hivcare/db/migrations/009_hiv_labs_workflow_record_id.php,unused page,no file refers to it,hivcare,1.0,2026-12-01,yes
+hivcare/db/migrations/010_hiv_patients_exit_fields.php,unused page,no file refers to it,hivcare,1.3,2026-12-01,yes
+hivcare/db/migrations/011_arv_products.php,unused page,no file refers to it,hivcare,2.5,2026-12-01,yes
+hivcare/db/test_hiv_clients.php,unused page,no file refers to it,hivcare,1.7,2026-12-01,yes
+hivcare/db/test_hiv_enrollment.php,unused page,no file refers to it,hivcare,3.2,2026-12-01,yes
+hivcare/db/test_imported_patients.php,unused page,no file refers to it,hivcare,1.8,2026-12-01,yes
+hivcare/db/test_mysql_enrollment.php,unused page,no file refers to it,hivcare,7.3,2026-12-01,yes
+hivcare/db/test_openmrs.php,unused page,no file refers to it,hivcare,15.2,2026-12-01,yes
+hivcare/db/test_openmrs_clinical.php,unused page,no file refers to it,hivcare,6.8,2026-12-01,yes
+hivcare/db/test_summary.php,unused page,no file refers to it,hivcare,0.8,2026-12-01,yes
+hivcare/db/test_summary_speed.php,unused page,no file refers to it,hivcare,2.1,2026-12-01,yes
+hivcare/hivcare-frontend/src/workflows/_fix_req.php,unused page,no file refers to it,hivcare,1.6,2026-12-01,yes
+hivcare/login1.php,unused page,only referred to by other unused files,hivcare,5.9,2026-12-01,yes
+hivcare/register_handler.php,unused page,no file refers to it,hivcare,0.8,2026-12-01,yes
+hmis/components/family_planning.php,unused page,no file refers to it,hmis,3.1,2026-10-19,yes
+hmis/diag_display.php,unused page,only referred to by other unused files,hmis,5.6,2026-11-01,yes
+hmis/duplicate.php,unused page,only referred to by other unused files,hmis,7.0,2026-11-01,yes
+hmis/duplicatex.php,unused page,only referred to by other unused files,hmis,2.2,2026-11-01,yes
+hmis/hmis33.php,unused page,no file refers to it,hmis,5.3,2026-11-01,yes
+hmis/php/manage_hmis.php,unused page,no file refers to it,hmis,4.8,2026-10-19,yes
+hmis/sections/table.php,unused page,no file refers to it,hmis,16.8,2026-10-19,yes
+hmis/tests/test_kit.php,unused page,no file refers to it,hmis,9.2,2026-11-29,yes
+hmis/tr.php,unused page,no file refers to it,hmis,1.1,2026-11-01,yes
+hts/hivtesting.html,unused page,no file refers to it,hts,29.1,2026-12-01,yes
+include/cashSms1.php,unused page,no file refers to it,include,9.7,2026-11-01,yes
+include/sms_pharmacy.php,unused page,no file refers to it,include,2.4,2026-11-01,yes
+insurances/children.php,unused page,no file refers to it,insurances,2.9,2026-11-19,yes
+insurances/eden.php,unused page,no file refers to it,insurances,3.3,2026-11-19,yes
+insurances/generate_upids.php,unused page,no file refers to it,insurances,4.1,2026-11-01,yes
+insurances/indigents.php,unused page,no file refers to it,insurances,2.9,2026-11-19,yes
+insurances/manage_upids.php,unused page,no file refers to it,insurances,1.9,2026-11-01,yes
+insurances/mmi.php,unused page,no file refers to it,insurances,3.7,2026-11-19,yes
+insurances/one_form_insurance.php,unused page,no file refers to it,insurances,5.8,2026-11-01,yes
+insurances/php/patient_api.php,unused page,no file refers to it,insurances,3.3,2026-10-19,yes
+insurances/prime.php,unused page,no file refers to it,insurances,3.4,2026-11-19,yes
+insurances/prisoner.php,unused page,no file refers to it,insurances,2.9,2026-11-19,yes
+insurances/prive.php,unused page,no file refers to it,insurances,2.9,2026-11-19,yes
+insurances/radiant.php,unused page,no file refers to it,insurances,3.5,2026-11-19,yes
+insurances/rssb.php,unused page,no file refers to it,insurances,3.5,2026-11-19,yes
+insurances/sanlam.php,unused page,no file refers to it,insurances,3.5,2026-11-19,yes
+insurances/trial.php,unused page,no file refers to it,insurances,0.8,2026-11-01,yes
+insurances/ubf.php,unused page,no file refers to it,insurances,3.3,2026-11-19,yes
+insurances/ur.php,unused page,no file refers to it,insurances,3.3,2026-11-19,yes
+invoices/invoice-compassion-report.php,unused page,only referred to by other unused files,invoices,3.5,2026-11-01,yes
+invoices/invoice-eden-care-report.php,unused page,only referred to by other unused files,invoices,4.6,2026-11-01,yes
+invoices/invoice-indigents-report.php,unused page,only referred to by other unused files,invoices,4.3,2026-11-01,yes
+invoices/invoice-mediplan-report.php,unused page,only referred to by other unused files,invoices,4.7,2026-11-01,yes
+invoices/invoice-misur-report.php,unused page,only referred to by other unused files,invoices,4.4,2026-11-01,yes
+invoices/invoice-mmi-report.php,unused page,only referred to by other unused files,invoices,3.8,2026-11-01,yes
+invoices/invoice-musa-report-details.php,unused page,only referred to by other unused files,invoices,5.7,2026-11-01,yes
+invoices/invoice-musa-report.php,unused page,only referred to by other unused files,invoices,5.1,2026-11-01,yes
+invoices/invoice-prime-report.php,unused page,only referred to by other unused files,invoices,4.8,2026-11-01,yes
+invoices/invoice-prisoner-report.php,unused page,only referred to by other unused files,invoices,4.5,2026-11-01,yes
+invoices/invoice-prive-report.php,unused page,only referred to by other unused files,invoices,4.2,2026-11-01,yes
+invoices/invoice-radiant-report.php,unused page,only referred to by other unused files,invoices,4.8,2026-11-01,yes
+invoices/invoice-rssb-rama-report.php,unused page,only referred to by other unused files,invoices,4.8,2026-11-01,yes
+invoices/invoice-sanlam-report.php,unused page,only referred to by other unused files,invoices,4.9,2026-11-01,yes
+invoices/invoice-save-children-report.php,unused page,only referred to by other unused files,invoices,4.5,2026-11-01,yes
+invoices/invoice-ubf-report.php,unused page,only referred to by other unused files,invoices,4.6,2026-11-01,yes
+journal/_verify_irembo.php,unused page,no file refers to it,journal,0.0,2026-11-07,yes
+journal/_verify_irembo2.php,unused page,no file refers to it,journal,0.0,2026-11-07,yes
+jsdatepick-calendar/example-full.html,unused page,no file refers to it,jsdatepick-calendar,4.3,2026-11-01,yes
+jsdatepick-calendar/example-jquery-full.html,unused page,no file refers to it,jsdatepick-calendar,4.4,2026-11-01,yes
+jsdatepick-calendar/example-jquery.html,unused page,no file refers to it,jsdatepick-calendar,2.2,2026-11-01,yes
+jsdatepick-calendar/example.html,unused page,no file refers to it,jsdatepick-calendar,2.1,2026-11-01,yes
+kosora/cashier_details_create_TM_view.php,unused page,no file refers to it,kosora,2.0,2026-11-01,yes
+kosora/insert_upid_patient.php,unused page,no file refers to it,kosora,5.7,2026-11-01,yes
+kosora/patient_modal.php,unused page,only referred to by other unused files,kosora,1.6,2026-11-01,yes
+kosora/patients_with_tp.php,unused page,no file refers to it,kosora,1.7,2026-11-01,yes
+kosora/patients_without_upid.php,unused page,no file refers to it,kosora,1.6,2026-11-01,yes
+kpop/hivtesting.html,unused page,no file refers to it,kpop,29.1,2026-12-01,yes
+kwivuza/php/getClients.php,unused page,no file refers to it,kwivuza,3.1,2026-10-19,yes
+kwivuza/php/manage_kwivuza00.php,unused page,no file refers to it,kwivuza,43.7,2026-10-19,yes
+kwivuza/php/manage_kwivuza2.php,unused page,no file refers to it,kwivuza,37.4,2026-10-19,yes
+kwivuza/php/manage_kwivuzaBACK.php,unused page,no file refers to it,kwivuza,43.7,2026-10-19,yes
+kwivuza/php/manage_kwivuza_zz.php,unused page,no file refers to it,kwivuza,43.8,2026-10-19,yes
+kwivuza/php/test001.php,unused page,no file refers to it,kwivuza,8.4,2026-10-19,yes
+kwivuza/php/testOK.php,unused page,no file refers to it,kwivuza,9.6,2026-10-19,yes
+kwivuza/php/testOLD.php,unused page,no file refers to it,kwivuza,8.3,2026-10-19,yes
+kwivuza/php/test_night00.php,unused page,no file refers to it,kwivuza,8.3,2026-10-19,yes
+kwivuza/rssbURL.php,unused page,no file refers to it,kwivuza,0.4,2026-11-01,yes
+kwivuza/showList1.php,unused page,no file refers to it,kwivuza,4.2,2026-11-01,yes
+labo/find-served2.php,unused page,no file refers to it,labo,5.2,2026-11-01,yes
+labo/find_lab_rendez_vous.php,unused page,no file refers to it,labo,2.2,2026-11-01,yes
+labo/lab-co.php,unused page,only referred to by other unused files,labo,3.8,2026-11-01,yes
+labo/lab-co1.php,unused page,no file refers to it,labo,1.8,2026-11-01,yes
+labo/lab-rendez-vous.php,unused page,no file refers to it,labo,9.0,2026-11-01,yes
+labo/laboratory-new.php,unused page,no file refers to it,labo,6.7,2026-11-01,yes
+labo/laboratoryx.php,unused page,no file refers to it,labo,2.3,2026-11-01,yes
+laboratory/edit_labor.php,unused page,only referred to by other unused files,laboratory,3.7,2026-11-01,yes
+laboratory/exams.php,unused page,no file refers to it,laboratory,1.4,2026-11-01,yes
+laboratory/examsss.php,unused page,no file refers to it,laboratory,0.9,2026-11-01,yes
+laboratory/labor.php,unused page,only referred to by other unused files,laboratory,5.0,2026-11-01,yes
+laboratory/labor_update.php,unused page,only referred to by other unused files,laboratory,2.1,2026-11-01,yes
+laboratory/php/_colcheck.php,unused page,no file refers to it,laboratory,0.3,2026-10-17,yes
+laboratory/php/_regcheck.php,unused page,no file refers to it,laboratory,0.0,2026-10-17,yes
+laboratory/reporting/manage_pending.php,unused page,no file refers to it,laboratory,2.7,2026-11-19,yes
+laboratory/reporting/php/tracking.php,unused page,no file refers to it,laboratory,2.9,2026-10-19,yes
+laboratory/sections/custom_service.php,unused page,no file refers to it,laboratory,5.7,2026-10-19,yes
+laboratory/update.php,unused page,no file refers to it,laboratory,0.5,2026-11-01,yes
+labour-guide/delete_newborn.php,unused page,no file refers to it,labour-guide,0.8,2026-11-07,yes
+labour-guide/fetch-cpon.php,unused page,no file refers to it,labour-guide,2.4,2026-11-01,yes
+labour-guide/fetch_newborns.php,unused page,no file refers to it,labour-guide,0.8,2026-11-07,yes
+labour-guide/get-newborn.php,unused page,no file refers to it,labour-guide,0.8,2026-11-07,yes
+labour-guide/get_cpon_data.php,unused page,no file refers to it,labour-guide,0.6,2026-11-01,yes
+labour-guide/insert_cpon.php,unused page,no file refers to it,labour-guide,1.0,2026-11-01,yes
+labour-guide/labour_table.php,unused page,only referred to by other unused files,labour-guide,16.6,2026-11-01,yes
+labour-guide/post-natal.php,unused page,only referred to by other unused files,labour-guide,14.1,2026-11-01,yes
+labour-guide/post-patrum.php,unused page,only referred to by other unused files,labour-guide,13.2,2026-11-01,yes
+labour-guide/save-progress-note.php,unused page,no file refers to it,labour-guide,3.0,2026-11-01,yes
+labour-guide/save_cpon.php,unused page,no file refers to it,labour-guide,1.9,2026-11-01,yes
+labour-guide/save_full_form.php,unused page,no file refers to it,labour-guide,4.0,2026-11-01,yes
+labour-guide/save_newborn.php,unused page,only referred to by other unused files,labour-guide,0.8,2026-11-07,yes
+labour-guide/save_newborn_details.php,unused page,no file refers to it,labour-guide,0.8,2026-11-07,yes
+labour-guide/save_postnatal.php,unused page,only referred to by other unused files,labour-guide,4.0,2026-11-01,yes
+lib/address.php,unused page,no file refers to it,lib,1.8,2026-11-01,yes
+lib/library-co.php,unused page,no file refers to it,lib,0.1,2026-11-01,yes
+location/examen.php,unused page,no file refers to it,location,3.6,2026-11-01,yes
+location/examin_data.php,unused page,only referred to by other unused files,location,0.5,2026-11-01,yes
+lois_ANC_dashboard/dashboard1.html,unused page,no file refers to it,lois_ANC_dashboard,20.6,2026-11-01,yes
+manager/_idsr_probe.php,unused page,no file refers to it,manager,0.1,2026-11-07,yes
+manager/api/alter_table.php,unused page,no file refers to it,manager,1.0,2026-10-19,yes
+manager/api/test_auto_done.php,unused page,no file refers to it,manager,0.5,2026-10-19,yes
+manager/api/test_query.php,unused page,no file refers to it,manager,0.2,2026-10-19,yes
+manager/api/test_query2.php,unused page,no file refers to it,manager,0.2,2026-10-19,yes
+manager/api/test_query3.php,unused page,no file refers to it,manager,0.3,2026-10-19,yes
+manager/api/test_schema.php,unused page,no file refers to it,manager,0.2,2026-10-19,yes
+manager/diagonosis_database.php,unused page,no file refers to it,manager,10.3,2026-11-01,yes
+manager/find_diseases_ids.php,unused page,no file refers to it,manager,9.2,2026-11-01,yes
+manager/hmis1.php,unused page,no file refers to it,manager,0.2,2026-11-25,yes
+manager/idrs_setup.php,unused page,no file refers to it,manager,11.6,2026-11-01,yes
+mate/appointments1/paper.php,unused page,no file refers to it,mate,2.5,2026-10-19,yes
+mate/endpoint/file_get_contents.php,unused page,no file refers to it,mate,0.7,2026-10-19,yes
+mate/sections/followup.html,unused page,no file refers to it,mate,16.5,2026-10-19,yes
+mate/sections/tabs-consult.php,unused page,no file refers to it,mate,7.3,2026-10-19,yes
+mate_test/appointments1/paper.php,unused page,no file refers to it,mate_test,2.5,2026-10-19,yes
+mate_test/endpoint/file_get_contents.php,unused page,no file refers to it,mate_test,0.7,2026-10-19,yes
+mate_test/sections/followup.html,unused page,no file refers to it,mate_test,16.5,2026-10-19,yes
+mate_test/sections/tabs-consult.php,unused page,no file refers to it,mate_test,7.3,2026-10-19,yes
+maternity/breast_feeding.php,unused page,no file refers to it,maternity,10.4,2026-11-01,yes
+maternity/calender.php,unused page,no file refers to it,maternity,3.0,2026-11-01,yes
+maternity/endpoint/file_get_contents.php,unused page,no file refers to it,maternity,0.7,2026-10-19,yes
+maternity/labor_delivery2.php,unused page,no file refers to it,maternity,11.7,2026-11-01,yes
+maternity/labour.html,unused page,no file refers to it,maternity,21.3,2026-11-01,yes
+maternity/lobour2.html,unused page,no file refers to it,maternity,12.4,2026-11-01,yes
+maternity/maternity_labour.php,unused page,no file refers to it,maternity,16.0,2026-12-08,yes
+maternity/mode_delivery.php,unused page,no file refers to it,maternity,11.8,2026-11-01,yes
+maternity/mode_delivery2.php,unused page,no file refers to it,maternity,12.0,2026-11-01,yes
+maternity/mother_register.php,unused page,no file refers to it,maternity,13.2,2026-11-01,yes
+maternity/new_born.php,unused page,only referred to by other unused files,maternity,15.2,2026-11-01,yes
+maternity/reportbook.php,unused page,no file refers to it,maternity,16.8,2026-11-01,yes
+maternity/sections/tabs-consult.php,unused page,no file refers to it,maternity,7.3,2026-10-19,yes
+maternity/sections/testing.php,unused page,only referred to by other unused files,maternity,2.5,2026-10-19,yes
+maternity/supportive_care.php,unused page,no file refers to it,maternity,7.7,2026-11-01,yes
+maternity/syphilis.php,unused page,no file refers to it,maternity,13.6,2026-11-01,yes
+maternity/term_pregnancy.php,unused page,only referred to by other unused files,maternity,6.8,2026-11-01,yes
+menu/cases.php,unused page,only referred to by other unused files,menu,11.1,2026-11-01,yes
+menu/cases2.php,unused page,only referred to by other unused files,menu,35.1,2026-11-01,yes
+menu/cases2_red.php,unused page,no file refers to it,menu,35.6,2026-11-01,yes
+menu/cases2_yellow.php,unused page,no file refers to it,menu,35.9,2026-11-01,yes
+menu/consult-search.php,unused page,only referred to by other unused files,menu,3.1,2026-11-01,yes
+menu/find_existing_consult.php,unused page,only referred to by other unused files,menu,5.0,2026-11-01,yes
+menu/find_musa_consult.php,unused page,only referred to by other unused files,menu,2.0,2026-11-01,yes
+menu/find_musa_refresh_consult.php,unused page,only referred to by other unused files,menu,3.1,2026-11-01,yes
+menu/find_musa_t_consult.php,unused page,only referred to by other unused files,menu,4.4,2026-11-01,yes
+menu/find_rssb_consult.php,unused page,only referred to by other unused files,menu,4.1,2026-11-01,yes
+menu/greatings.php,unused page,no file refers to it,menu,0.0,2026-10-17,yes
+menu/menu application.php,unused page,no file refers to it,menu,0.9,2026-11-01,yes
+menu/menu.php,unused page,only referred to by other unused files,menu,22.6,2026-11-19,yes
+menu/menu_details.php,unused page,no file refers to it,menu,2.7,2026-11-01,yes
+menu/pcmi-search.php,unused page,only referred to by other unused files,menu,2.8,2026-11-01,yes
+menu/searching.php,unused page,only referred to by other unused files,menu,1.0,2026-11-01,yes
+minisante/tariffication.php,unused page,no file refers to it,minisante,3.4,2026-11-01,yes
+monitor/encounterFour.php,unused page,no file refers to it,monitor,4.7,2026-11-01,yes
+monitor/encountersReport.php,unused page,no file refers to it,monitor,2.0,2026-11-01,yes
+monitor/encountersReport1.php,unused page,no file refers to it,monitor,2.9,2026-11-01,yes
+monitor/fetch_encounters.php,unused page,only referred to by other unused files,monitor,2.0,2026-11-01,yes
+monitor/fetch_last_encounter.php,unused page,only referred to by other unused files,monitor,0.5,2026-11-01,yes
+monitor/try.php,unused page,no file refers to it,monitor,1.7,2026-11-01,yes
+monitor/updated_encountersReport.php,unused page,no file refers to it,monitor,6.0,2026-11-01,yes
+monitor/updatefour.php,unused page,no file refers to it,monitor,6.8,2026-11-01,yes
+ncds/calender.php,unused page,no file refers to it,ncds,3.0,2026-11-01,yes
+ncds/endpoint/file_get_contents.php,unused page,no file refers to it,ncds,0.7,2026-10-19,yes
+ncds/gauge-chart.php,unused page,only referred to by other unused files,ncds,3.1,2026-11-01,yes
+ncds/reports/meditronics.php,unused page,no file refers to it,ncds,2.7,2026-10-19,yes
+ncds/sections/asthma-table.php,unused page,no file refers to it,ncds,3.0,2026-10-19,yes
+ncds/sections/tabs-consult.php,unused page,no file refers to it,ncds,7.3,2026-10-19,yes
+ncds/sections/vitals1.php,unused page,no file refers to it,ncds,3.9,2026-10-19,yes
+ncds/test-c.php,unused page,no file refers to it,ncds,0.5,2026-11-01,yes
+online/add_labour_entry.php,unused page,no file refers to it,online,6.6,2026-11-01,yes
+online/view_data.php,unused page,no file refers to it,online,1.8,2026-11-01,yes
+opd/endpoint/file_get_contents.php,unused page,no file refers to it,opd,0.7,2026-10-19,yes
+opd/fetch_history_from_file.php,unused page,no file refers to it,opd,3.9,2026-11-01,yes
+opd/save_patient_data.php,unused page,no file refers to it,opd,1.7,2026-11-01,yes
+opd/sections/tabs-consult.php,unused page,no file refers to it,opd,7.3,2026-10-19,yes
+orders_delete/orderdelete-co.php,unused page,only referred to by other unused files,orders_delete,10.7,2026-11-01,yes
+pcmi/api/_candidates.php,unused page,no file refers to it,pcmi,0.3,2026-10-17,yes
+pcmi/api/_probe.php,unused page,no file refers to it,pcmi,0.2,2026-10-17,yes
+pcmi/api/_seed.php,unused page,no file refers to it,pcmi,0.3,2026-10-17,yes
+pcmi/api/_unseed.php,unused page,no file refers to it,pcmi,0.3,2026-10-17,yes
+pcmi/endpoint/file_get_contents.php,unused page,no file refers to it,pcmi,0.3,2026-10-17,yes
+pcmi/sections/tabs-consult.php,unused page,no file refers to it,pcmi,7.4,2026-10-19,yes
+pcmi/tools/validate_suggestions.php,unused page,only referred to by other unused files,pcmi,13.5,2026-10-17,yes
+pep/hivtesting.html,unused page,no file refers to it,pep,29.1,2026-12-01,yes
+pharmacy/desc.php,unused page,no file refers to it,pharmacy,1.6,2026-10-28,yes
+pharmacy/dispense/guide.php,unused page,no file refers to it,pharmacy,6.7,2026-10-17,yes
+pharmacy/printed.php,unused page,no file refers to it,pharmacy,4.5,2026-11-07,yes
+pharmacy/reporting/manage_req_consumable.php,unused page,no file refers to it,pharmacy,0.0,2026-10-17,yes
+pharmacy/stock/api/_diag2_tmp.php,unused page,no file refers to it,pharmacy,0.1,2026-10-17,yes
+pharmacy/stock/api/_diag3_tmp.php,unused page,no file refers to it,pharmacy,0.1,2026-10-17,yes
+pharmacy/stock/api/_diag4_tmp.php,unused page,no file refers to it,pharmacy,0.1,2026-10-17,yes
+pharmacy/stock/api/_diag5_tmp.php,unused page,no file refers to it,pharmacy,0.1,2026-10-17,yes
+pharmacy/stock/api/_diag_tmp.php,unused page,no file refers to it,pharmacy,0.1,2026-10-17,yes
+pharmacy/stock/api/movement.php,unused page,no file refers to it,pharmacy,2.6,2026-10-17,yes
+pharmacy/stock/api/rms_order.php,unused page,no file refers to it,pharmacy,1.3,2026-10-17,yes
+pharmacy/stock/api/rms_products.php,unused page,no file refers to it,pharmacy,1.1,2026-10-17,yes
+php/nurse_header.php,unused page,no file refers to it,php,7.0,2026-11-01,yes
+php/search/cases.php,unused page,only referred to by other unused files,php,10.0,2026-10-19,yes
+php/search/consult-search.php,unused page,only referred to by other unused files,php,3.1,2026-10-19,yes
+records/api/_probe.php,unused page,no file refers to it,records,0.1,2026-11-07,yes
+register-pdf/config/tcpdf_config_week.php,unused page,only referred to by other unused files,register-pdf,2.7,2026-10-19,yes
+register-pdf/fishe-musa_pdf1.php,unused page,no file refers to it,register-pdf,60.0,2026-11-01,yes
+register-pdf/form-copies_pdf.php,unused page,no file refers to it,register-pdf,0.7,2026-11-01,yes
+register-pdf/form_loader_pdf.php,unused page,no file refers to it,register-pdf,1.4,2026-11-01,yes
+register-pdf/link_pdo.php,unused page,no file refers to it,register-pdf,0.6,2026-11-01,yes
+register-pdf/oldform.php,unused page,no file refers to it,register-pdf,53.6,2026-11-01,yes
+register-pdf/other-recto2.php,unused page,no file refers to it,register-pdf,26.9,2026-11-01,yes
+register-pdf/other-verso2.php,unused page,no file refers to it,register-pdf,31.6,2026-11-01,yes
+register-pdf/recto3.php,unused page,no file refers to it,register-pdf,0.4,2026-11-01,yes
+register-pdf/red.php,unused page,no file refers to it,register-pdf,15.1,2026-11-01,yes
+register-pdf/verso22.php,unused page,no file refers to it,register-pdf,116.2,2026-11-01,yes
+register-pdf/yellow_full2.php,unused page,only referred to by other unused files,register-pdf,37.0,2026-11-01,yes
+report_intern/RADIANT/controllers/RadiantReportController.php,unused page,no file refers to it,report_intern,8.9,2026-10-19,yes
+report_intern/RADIANT/models/RadiantReportModel.php,unused page,only referred to by other unused files,report_intern,7.1,2026-10-19,yes
+report_intern/RADIANT1/api/radiant_api.php,unused page,no file refers to it,report_intern,0.7,2026-10-19,yes
+report_intern/RADIANT1/controllers/RadiantController.php,unused page,only referred to by other unused files,report_intern,8.8,2026-10-19,yes
+report_intern/RADIANT1/models/RadiantReport.php,unused page,only referred to by other unused files,report_intern,7.1,2026-10-19,yes
+report_intern/eden_care/api/eden_report_api.php,unused page,no file refers to it,report_intern,0.8,2026-10-19,yes
+report_intern/eden_care/controllers/EdenReportController.php,unused page,no file refers to it,report_intern,0.7,2026-10-19,yes
+report_intern/eden_care/models/EdenReportModel.php,unused page,only referred to by other unused files,report_intern,2.5,2026-10-19,yes
+report_intern/mediplan/api/mediplan_Report_api.php,unused page,no file refers to it,report_intern,2.1,2026-10-19,yes
+report_intern/mediplan/controllers/MediplanReportController.php,unused page,only referred to by other unused files,report_intern,9.3,2026-10-19,yes
+report_intern/mediplan/models/MediplanReportModel.php,unused page,only referred to by other unused files,report_intern,5.3,2026-10-19,yes
+report_intern/report-UBF/api/ubf_api.php,unused page,no file refers to it,report_intern,1.7,2026-10-19,yes
+report_intern/report-UBF/controllers/UbfController.php,unused page,only referred to by other unused files,report_intern,12.5,2026-10-19,yes
+report_intern/report-UBF/models/UbfModel.php,unused page,only referred to by other unused files,report_intern,10.4,2026-10-19,yes
+reports/_diag_drop.php,unused page,no file refers to it,reports,0.0,2026-11-07,yes
+reports/_diag_orders.php,unused page,no file refers to it,reports,0.0,2026-11-07,yes
+reports/_diag_revenues.php,unused page,no file refers to it,reports,0.0,2026-11-07,yes
+reports/_fix_orders_period.php,unused page,no file refers to it,reports,0.0,2026-11-07,yes
+reports/weekly-PDF.php,unused page,no file refers to it,reports,1.9,2026-11-01,yes
+reports_med/factures_PDO.php,unused page,no file refers to it,reports_med,7.3,2026-11-01,yes
+reports_med/weekly-PDF.php,unused page,no file refers to it,reports_med,1.9,2026-11-01,yes
+reportz/export_red.php,unused page,only referred to by other unused files,reportz,13.9,2026-11-01,yes
+reportz/export_yellow.php,unused page,only referred to by other unused files,reportz,13.2,2026-11-01,yes
+reportz/opd.php,unused page,no file refers to it,reportz,10.9,2026-11-01,yes
+reportz/opd_full3.php,unused page,no file refers to it,reportz,10.7,2026-11-01,yes
+reportz/opd_full_cons.php,unused page,no file refers to it,reportz,25.0,2026-11-01,yes
+reportz/pcmi1.php,unused page,no file refers to it,reportz,3.9,2026-11-01,yes
+reportz/pcmi_consult.php,unused page,no file refers to it,reportz,159.2,2026-11-01,yes
+reportz/pcmi_consult1.php,unused page,no file refers to it,reportz,107.4,2026-11-01,yes
+reportz/pcmi_full21.php,unused page,no file refers to it,reportz,117.4,2026-11-01,yes
+reportz/pcmi_full24.php,unused page,no file refers to it,reportz,108.5,2026-11-01,yes
+reportz/pcmi_full_deche.php,unused page,no file refers to it,reportz,27.4,2026-11-01,yes
+reportz/pcmi_full_index.php,unused page,no file refers to it,reportz,156.0,2026-11-01,yes
+reportz/pcmi_full_script.php,unused page,only referred to by other unused files,reportz,150.0,2026-11-01,yes
+reportz/pcmi_index.php,unused page,no file refers to it,reportz,155.0,2026-11-01,yes
+reportz/red.php,unused page,no file refers to it,reportz,15.1,2026-11-01,yes
+reportz/red_full.php,unused page,no file refers to it,reportz,7.0,2026-11-01,yes
+reportz/red_full2.php,unused page,only referred to by other unused files,reportz,39.4,2026-11-01,yes
+reportz/red_full_consult.php,unused page,no file refers to it,reportz,41.3,2026-11-01,yes
+reportz/red_full_index.php,unused page,no file refers to it,reportz,54.3,2026-11-01,yes
+reportz/red_full_script.php,unused page,only referred to by other unused files,reportz,54.4,2026-11-01,yes
+reportz/red_index.php,unused page,no file refers to it,reportz,54.3,2026-11-01,yes
+reportz/red_script.php,unused page,only referred to by other unused files,reportz,54.1,2026-11-01,yes
+reportz/yellow.php,unused page,no file refers to it,reportz,14.4,2026-11-01,yes
+reportz/yellow_full.php,unused page,no file refers to it,reportz,7.0,2026-11-01,yes
+reportz/yellow_full2.php,unused page,only referred to by other unused files,reportz,37.0,2026-11-01,yes
+reportz/yellow_full_consult.php,unused page,no file refers to it,reportz,46.1,2026-11-01,yes
+reportz/yellow_full_index.php,unused page,no file refers to it,reportz,54.2,2026-11-01,yes
+reportz/yellow_full_script.php,unused page,only referred to by other unused files,reportz,54.0,2026-11-01,yes
+reportz/yellow_index.php,unused page,no file refers to it,reportz,53.9,2026-11-01,yes
+reportz/yellow_script.php,unused page,only referred to by other unused files,reportz,53.7,2026-11-01,yes
+rhie/api/client_registry.php,unused page,no file refers to it,rhie,2.0,2026-10-19,yes
+rhie/api/consent_api.php,unused page,only referred to by other unused files,rhie,1.0,2026-10-19,yes
+rhie/api/consent_create_api.php,unused page,only referred to by other unused files,rhie,0.4,2026-10-19,yes
+rhie/api/consent_validate_api.php,unused page,only referred to by other unused files,rhie,0.6,2026-10-19,yes
+rhie/api/consents/create_consent.php,unused page,only referred to by other unused files,rhie,0.7,2026-10-19,yes
+rhie/api/consultation/upload_consultation_api.php,unused page,no file refers to it,rhie,0.5,2026-10-19,yes
+rhie/api/encounter_upload_api.php,unused page,no file refers to it,rhie,1.1,2026-10-19,yes
+rhie/api/get_UpidReferralAddress_api.php,unused page,no file refers to it,rhie,2.2,2026-10-19,yes
+rhie/api/get_health_facilities.php,unused page,no file refers to it,rhie,1.8,2026-10-19,yes
+rhie/api/get_labresult_encounter_api.php,unused page,no file refers to it,rhie,0.8,2026-10-19,yes
+rhie/api/get_upid_api.php,unused page,no file refers to it,rhie,1.9,2026-10-19,yes
+rhie/api/get_upid_referral_api.php,unused page,no file refers to it,rhie,2.1,2026-10-19,yes
+rhie/api/test_client.php,unused page,no file refers to it,rhie,2.3,2026-10-19,yes
+rhie/api/update_tempid_api.php,unused page,no file refers to it,rhie,5.4,2026-10-19,yes
+rhie/api/upload_visit_encounter_api.php,unused page,no file refers to it,rhie,1.2,2026-10-19,yes
+rhie/batches/batch_status.php,unused page,no file refers to it,rhie,1.6,2026-10-19,yes
+rhie/batches/migrate_central_registry.php,unused page,no file refers to it,rhie,1.2,2026-10-19,yes
+rhie/batches/process_upload_retry_batch.php,unused page,no file refers to it,rhie,2.7,2026-10-19,yes
+rhie/batches/upload_encounters_batch.php,unused page,only referred to by other unused files,rhie,7.5,2026-10-19,yes
+rhie/batches/upload_encounters_batch_single_facility_with_summary.php,unused page,no file refers to it,rhie,8.7,2026-10-19,yes
+rhie/config/fhir.php,unused page,no file refers to it,rhie,0.3,2026-10-19,yes
+rhie/controllers/ClientTestController.php,unused page,only referred to by other unused files,rhie,0.9,2026-10-19,yes
+rhie/controllers/ConsentController.php,unused page,only referred to by other unused files,rhie,0.9,2026-10-19,yes
+rhie/controllers/UploadEncounterController.php,unused page,only referred to by other unused files,rhie,11.4,2026-10-19,yes
+rhie/controllers/consents/ConsentController.php,unused page,only referred to by other unused files,rhie,0.6,2026-10-19,yes
+rhie/controllers/consultation/ConsultationEncounterController.php,unused page,only referred to by other unused files,rhie,3.5,2026-10-19,yes
+rhie/models/ClientTestModel.php,unused page,only referred to by other unused files,rhie,1.0,2026-10-19,yes
+rhie/models/ConsentModel.php,unused page,only referred to by other unused files,rhie,2.0,2026-10-19,yes
+rhie/models/consents/ConsentModel.php,unused page,only referred to by other unused files,rhie,1.7,2026-10-19,yes
+rhie/models/consultation/ConsultationEncounterModel.php,unused page,only referred to by other unused files,rhie,1.3,2026-10-19,yes
+rhie/test_payload_generation.php,unused page,only referred to by other unused files,rhie,7.3,2026-11-01,yes
+rhie/views/referrall.php,unused page,no file refers to it,rhie,6.9,2026-10-19,yes
+rhie-local/api/client_registry.php,unused page,only referred to by other unused files,rhie-local,1.6,2026-10-19,yes
+rhie-local/api/consent_api.php,unused page,only referred to by other unused files,rhie-local,1.0,2026-10-19,yes
+rhie-local/api/consent_create_api.php,unused page,only referred to by other unused files,rhie-local,0.4,2026-10-19,yes
+rhie-local/api/consent_validate_api.php,unused page,only referred to by other unused files,rhie-local,0.6,2026-10-19,yes
+rhie-local/api/consents/create_consent.php,unused page,only referred to by other unused files,rhie-local,0.7,2026-10-19,yes
+rhie-local/api/consultation/upload_consultation_api.php,unused page,no file refers to it,rhie-local,0.5,2026-10-19,yes
+rhie-local/api/encounter_upload_api.php,unused page,no file refers to it,rhie-local,1.1,2026-10-19,yes
+rhie-local/api/get_labresult_encounter_api.php,unused page,no file refers to it,rhie-local,0.8,2026-10-19,yes
+rhie-local/api/upload_visit_encounter_api.php,unused page,only referred to by other unused files,rhie-local,1.7,2026-10-19,yes
+rhie-local/batches/batch_status.php,unused page,no file refers to it,rhie-local,1.5,2026-10-19,yes
+rhie-local/batches/regenerate_referral_encounters_batch.php,unused page,no file refers to it,rhie-local,0.9,2026-10-19,yes
+rhie-local/batches/upload_consult_encounters_batch.php,unused page,no file refers to it,rhie-local,1.6,2026-10-19,yes
+rhie-local/batches/upload_encounters_batch.php,unused page,only referred to by other unused files,rhie-local,0.2,2026-10-19,yes
+rhie-local/config/fhir.php,unused page,no file refers to it,rhie-local,0.3,2026-10-19,yes
+rhie-local/controllers/ConsentController.php,unused page,only referred to by other unused files,rhie-local,0.8,2026-10-19,yes
+rhie-local/controllers/UploadEncounterController.php,unused page,only referred to by other unused files,rhie-local,25.4,2026-10-19,yes
+rhie-local/controllers/consents/ConsentController.php,unused page,only referred to by other unused files,rhie-local,0.6,2026-10-19,yes
+rhie-local/controllers/consultation/ConsultationEncounterController.php,unused page,only referred to by other unused files,rhie-local,3.3,2026-10-19,yes
+rhie-local/lib/RhieFullTransferPreRolloutAuditor.php,unused page,only referred to by other unused files,rhie-local,28.1,2026-10-19,yes
+rhie-local/lib/RhieTransferParent.php,unused page,no file refers to it,rhie-local,2.8,2026-11-07,yes
+rhie-local/models/ConsentModel.php,unused page,only referred to by other unused files,rhie-local,2.0,2026-10-19,yes
+rhie-local/models/consents/ConsentModel.php,unused page,only referred to by other unused files,rhie-local,1.7,2026-10-19,yes
+rhie-local/models/consultation/ConsultationEncounterModel.php,unused page,only referred to by other unused files,rhie-local,1.3,2026-10-19,yes
+rhie-local/scripts/migrate_reference_hospital_fosaid.php,unused page,no file refers to it,rhie-local,16.2,2026-10-19,yes
+rhie-local/scripts/phase10_aggregate_validation.php,unused page,no file refers to it,rhie-local,8.0,2026-10-19,yes
+rhie-local/scripts/phase10_live_validation.php,unused page,no file refers to it,rhie-local,2.9,2026-10-19,yes
+rhie-local/scripts/phase10_validate_full_transfers.php,unused page,only referred to by other unused files,rhie-local,2.7,2026-10-19,yes
+rhie-local/scripts/phase2_bulk_rollout.php,unused page,no file refers to it,rhie-local,13.0,2026-10-19,yes
+rhie-local/scripts/phase2_live_validation.php,unused page,no file refers to it,rhie-local,5.9,2026-10-19,yes
+rhie-local/scripts/phase2_reconcile_uploaded.php,unused page,no file refers to it,rhie-local,1.6,2026-10-19,yes
+rhie-local/scripts/phase2_validate_patients.php,unused page,only referred to by other unused files,rhie-local,2.8,2026-10-19,yes
+rhie-local/scripts/phase3_bulk_rollout.php,unused page,no file refers to it,rhie-local,15.5,2026-10-19,yes
+rhie-local/scripts/phase3_live_validation.php,unused page,no file refers to it,rhie-local,2.7,2026-10-19,yes
+rhie-local/scripts/phase3_validate_visits.php,unused page,only referred to by other unused files,rhie-local,2.3,2026-10-19,yes
+rhie-local/scripts/phase4_live_validation.php,unused page,no file refers to it,rhie-local,2.7,2026-10-19,yes
+rhie-local/scripts/phase4_validate_transfers.php,unused page,only referred to by other unused files,rhie-local,2.6,2026-10-19,yes
+rhie-local/scripts/phase5_live_validation.php,unused page,no file refers to it,rhie-local,2.7,2026-10-19,yes
+rhie-local/scripts/phase5_validate_complaints.php,unused page,only referred to by other unused files,rhie-local,2.6,2026-10-19,yes
+rhie-local/scripts/phase6_live_validation.php,unused page,no file refers to it,rhie-local,2.7,2026-10-19,yes
+rhie-local/scripts/phase6_validate_vitals.php,unused page,only referred to by other unused files,rhie-local,2.8,2026-10-19,yes
+rhie-local/scripts/phase7_live_validation.php,unused page,no file refers to it,rhie-local,2.6,2026-10-19,yes
+rhie-local/scripts/phase7_validate_diagnoses.php,unused page,only referred to by other unused files,rhie-local,2.4,2026-10-19,yes
+rhie-local/scripts/phase8_live_validation.php,unused page,no file refers to it,rhie-local,4.5,2026-10-19,yes
+rhie-local/scripts/phase8_validate_laboratory.php,unused page,only referred to by other unused files,rhie-local,4.2,2026-10-19,yes
+rhie-local/scripts/phase9_live_validation.php,unused page,no file refers to it,rhie-local,2.8,2026-10-19,yes
+rhie-local/scripts/phase9_validate_medications.php,unused page,only referred to by other unused files,rhie-local,4.1,2026-10-19,yes
+rhie-local/scripts/production_compatibility_audit.php,unused page,no file refers to it,rhie-local,13.1,2026-10-19,yes
+rhie-local/scripts/validation_audit.php,unused page,no file refers to it,rhie-local,2.2,2026-10-19,yes
+rhie-local/test_payload_generation.php,unused page,only referred to by other unused files,rhie-local,7.3,2026-11-01,yes
+rhie-local/tests/manual_referral_summary_single_upload.php,unused page,no file refers to it,rhie-local,16.5,2026-10-19,yes
+rms/generate_test_report.php,unused page,no file refers to it,rms,20.4,2026-11-01,yes
+rms/generate_xlsx.php,unused page,no file refers to it,rms,15.3,2026-11-01,yes
+rms/save_delivery_confirmation.php,unused page,no file refers to it,rms,0.9,2026-11-01,yes
+rms/save_materials.php,unused page,no file refers to it,rms,934.4,2026-11-01,yes
+rms/sort_json.php,unused page,no file refers to it,rms,0.8,2026-11-01,yes
+scripts/local_irembo_approval.php,unused page,no file refers to it,scripts,9.5,2026-11-11,yes
+search/actsearch.php,unused page,no file refers to it,search,0.6,2026-11-01,yes
+search/consumsearch.php,unused page,no file refers to it,search,0.6,2026-11-01,yes
+search/diagnosis.php,unused page,no file refers to it,search,0.6,2026-11-01,yes
+search/gettype.php,unused page,no file refers to it,search,0.5,2026-11-01,yes
+search/lab_insert.php,unused page,no file refers to it,search,3.5,2026-11-07,yes
+search/physical.php,unused page,no file refers to it,search,0.7,2026-11-01,yes
+search/sympto.php,unused page,no file refers to it,search,0.6,2026-11-01,yes
+search-co/actsearch.php,unused page,no file refers to it,search-co,0.6,2026-11-01,yes
+search-co/consultsearch.php,unused page,no file refers to it,search-co,0.6,2026-11-01,yes
+search-co/consumsearch.php,unused page,no file refers to it,search-co,0.6,2026-11-01,yes
+search-co/diagnosis.php,unused page,no file refers to it,search-co,0.6,2026-11-01,yes
+search-co/drugsearch-suggest.php,unused page,no file refers to it,search-co,0.6,2026-11-01,yes
+search-co/drugsearch.php,unused page,no file refers to it,search-co,0.7,2026-11-01,yes
+search-co/gettype.php,unused page,no file refers to it,search-co,0.5,2026-11-01,yes
+search-co/lab_insert.php,unused page,no file refers to it,search-co,3.3,2026-11-01,yes
+search-co/physical.php,unused page,no file refers to it,search-co,0.7,2026-11-01,yes
+search-co/sympto.php,unused page,no file refers to it,search-co,0.6,2026-11-01,yes
+sections/head_homex.php,unused page,no file refers to it,sections,1.6,2026-11-01,yes
+sections/tabs-consult.php,unused page,no file refers to it,sections,7.3,2026-11-01,yes
+services/orientation.php,unused page,no file refers to it,services,2.0,2026-11-07,yes
+stockform/fiche-stock.php,unused page,no file refers to it,stockform,16.1,2026-11-01,yes
+stockform/stock_form33.php,unused page,no file refers to it,stockform,6.2,2026-11-01,yes
+test/SpecRunner.html,unused page,no file refers to it,test,1.7,2026-11-01,yes
+test/test2.php,unused page,no file refers to it,test,0.6,2026-11-01,yes
+tests/cancer/backend_test.php,unused page,only referred to by other unused files,tests,6.2,2026-11-17,yes
+tests/cancer/migration_test.php,unused page,only referred to by other unused files,tests,0.9,2026-11-17,yes
+tests/dental/backend_test.php,unused page,only referred to by other unused files,tests,16.9,2026-11-07,yes
+tests/dental/migration_test.php,unused page,only referred to by other unused files,tests,4.5,2026-11-07,yes
+tests/dental/ui/render.php,unused page,only referred to by other unused files,tests,1.7,2026-11-07,yes
+tests/eden/test_ginja_sandbox_response.php,unused page,no file refers to it,tests,3.0,2026-11-19,yes
+tests/eden/test_ginja_sandbox_start_visit.php,unused page,no file refers to it,tests,1.9,2026-11-19,yes
+tests/eden/test_visit_reservation.php,unused page,no file refers to it,tests,11.6,2026-11-19,yes
+tests/eye/backend_test.php,unused page,only referred to by other unused files,tests,16.4,2026-11-07,yes
+tests/eye/endpoint_test.php,unused page,no file refers to it,tests,9.4,2026-11-07,yes
+tests/eye/migration_test.php,unused page,only referred to by other unused files,tests,5.8,2026-11-07,yes
+tests/eye/ui/harness.php,unused page,no file refers to it,tests,9.9,2026-11-07,yes
+tests/eye/ui/render.php,unused page,only referred to by other unused files,tests,1.7,2026-11-07,yes
+tests/ipd/auth_probe.php,unused page,only referred to by other unused files,tests,0.1,2026-11-07,yes
+tests/ipd/backend_test.php,unused page,only referred to by other unused files,tests,17.3,2026-11-07,yes
+tests/ipd/migration_test.php,unused page,only referred to by other unused files,tests,2.2,2026-11-07,yes
+tests/mental/backend_test.php,unused page,only referred to by other unused files,tests,13.4,2026-11-07,yes
+tests/mental/migration_test.php,unused page,only referred to by other unused files,tests,6.3,2026-11-07,yes
+tests/nutrition/backend_test.php,unused page,no file refers to it,tests,55.2,2026-11-07,yes
+tests/nutrition/migration_test.php,unused page,only referred to by other unused files,tests,6.4,2026-11-07,yes
+tests/settings/migrations_test.php,unused page,no file refers to it,tests,7.9,2026-11-07,yes
+tests/settings/page_probe.php,unused page,no file refers to it,tests,1.4,2026-11-07,yes
+tests/surgery/backend_test.php,unused page,only referred to by other unused files,tests,12.6,2026-11-07,yes
+tests/surgery/migration_test.php,unused page,only referred to by other unused files,tests,5.2,2026-11-07,yes
+tools/collect_upids_cron.env.example.php,unused page,no file refers to it,tools,0.2,2026-11-01,yes
+tools/ms_dashboard.php,unused page,no file refers to it,tools,0.1,2026-11-01,yes
+tools/php/dashboard_ms.php,unused page,no file refers to it,tools,2.0,2026-10-19,yes
+trainee/ur.php,unused page,no file refers to it,trainee,0.1,2026-11-01,yes
+vitals/get_vital_sign.php,unused page,only referred to by other unused files,vitals,1.6,2026-10-17,yes
+vitals/medical_history.php,unused page,no file refers to it,vitals,0.0,2026-10-17,yes
+vitals/vital_sign_insert.php,unused page,only referred to by other unused files,vitals,4.9,2026-10-17,yes
+vitals/vital_signs.php,unused page,no file refers to it,vitals,9.1,2026-10-17,yes
+vitals2/get_vital_sign.php,unused page,only referred to by other unused files,vitals2,1.4,2026-10-17,yes
+vitals2/medical_history.php,unused page,no file refers to it,vitals2,0.0,2026-10-17,yes
+vitals2/vital_sign_insert.php,unused page,only referred to by other unused files,vitals2,4.9,2026-10-17,yes
+vitals2/vital_signs.php,unused page,no file refers to it,vitals2,9.1,2026-10-17,yes
