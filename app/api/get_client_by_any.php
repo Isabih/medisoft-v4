@@ -73,9 +73,24 @@ try {
 
         $patients = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $total = (int) $conn->query(
-            "SELECT COUNT(*) FROM patients"
-        )->fetchColumn();
+        /* 8 Dec 2026 (speed): COUNT(*) over all patients read the whole table, often from disk (4-7 s on every load
+           of the reception list). The total is kept with the highest patient_id it covered; each request then only
+           counts the patients registered since (a few index entries), and a full recount runs every 10 minutes so a
+           deleted patient is reflected too. Same number as before. */
+        $total = null;
+        $cacheFile = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'medisoft_patient_total_' . md5(__DIR__) . '.json';
+        $maxId = (int) $conn->query("SELECT MAX(patient_id) FROM patients")->fetchColumn();
+        $cached = is_file($cacheFile) ? json_decode((string) @file_get_contents($cacheFile), true) : null;
+        if (is_array($cached) && isset($cached['max'], $cached['total'], $cached['at'])
+            && (time() - (int) $cached['at']) < 600 && $maxId >= (int) $cached['max']) {
+            $st = $conn->prepare("SELECT COUNT(*) FROM patients WHERE patient_id > ?");
+            $st->execute([(int) $cached['max']]);
+            $total = (int) $cached['total'] + (int) $st->fetchColumn();
+        }
+        if ($total === null) {
+            $total = (int) $conn->query("SELECT COUNT(*) FROM patients")->fetchColumn();
+            @file_put_contents($cacheFile, json_encode(['max' => $maxId, 'total' => $total, 'at' => time()]), LOCK_EX);
+        }
 
         echo json_encode([
             'status' => 'success',
