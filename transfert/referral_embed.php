@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select
 /**
  * transfert/referral_embed.php?client_id=&date=&service= or ?edit_id= - the OPD e-transfer form.
  *
@@ -65,9 +66,9 @@ if ($client_id > 0 && isset($dbh) && $dbh instanceof PDO) {
     <!-- the same assets as the OPD page (opd/opd-adult.php): Bootstrap CSS from this server, Bootstrap 5 scripts from the CDN -->
     <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="<?= ms_vendor('bootstrap-js') ?>"></script>
+    <script src="<?= ms_vendor('jquery') ?>"></script>
+    <script src="<?= ms_vendor('sweetalert2') ?>"></script>
     <link rel="stylesheet" href="../care/css/hearts.css?v=135">   <!-- the stylesheet that gives the OPD care window its referral look -->
     <script>const base_url = "<?= BASE_URL ?>";</script>
     <style>html, body { background: rgba(15, 23, 42, .55); height: 100%; margin: 0; } body > #referralModal.hz-ref .modal-content { height: min(92vh, 980px); }</style>

@@ -13,3 +13,30 @@
     </IfModule>
 </If>
 # END Medisoft session_nolock
+
+# BEGIN Medisoft static cache (8 Dec 2026 - edit here, not generated)
+# Opening a patient loads ~40 scripts and styles. Without a cache rule the browser asked the server about every one of
+# them again on each page (one round trip each, queued behind the patient's data), which on a network computer added
+# seconds to "Open care". A file whose address carries a version (care-modal.js?v=59, i18n.js?v=1793178330) changes
+# address whenever it is updated, so it can be kept for a day; fonts and images rarely change and are kept 7 days.
+# Files without a version are still checked every time, so an update without a version bump is never missed.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css)$">
+        Header set Cache-Control "public, max-age=86400" "expr=%{QUERY_STRING} =~ /(^|&)(v|r|ver|version)=/"
+    </FilesMatch>
+    <FilesMatch "\.(woff2?|ttf|otf|eot|png|jpe?g|gif|ico|webp|svg)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>
+# END Medisoft static cache
+
+# BEGIN Medisoft compression (8 Dec 2026 - edit here, not generated)
+# Pages, scripts, styles and JSON leave the server compressed (typically 4-6 times smaller), which is what a computer
+# on the facility network or Wi-Fi feels most. Active only once Apache loads mod_deflate and mod_filter (httpd.conf);
+# until then Apache skips this block. Files already compressed (images, PDF, Excel, zip) are not listed.
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml
+    </IfModule>
+</IfModule>
+# END Medisoft compression

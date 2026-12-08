@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select
 session_start();
 
 $client_id = $_GET["client_id"] ?? null;
@@ -20,7 +21,7 @@ curl_close($ch);
 $initial = json_decode($initial_json, true);
 if (!is_array($initial)) $initial = [];
 ?>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
+<link rel="stylesheet" href="<?= ms_vendor('tom-select-css') ?>">
 
 <div class="col-md-7 p-3 rounded">
   <select id="plaintes-select" multiple placeholder="Add complaint...">

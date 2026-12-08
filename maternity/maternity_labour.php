@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<?php require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select ?><!DOCTYPE html>
 <html lang="en">
 <?php
 ini_set('display_errors', 1);
@@ -45,12 +45,12 @@ include 'php/fun-opd.php';
   <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
   <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
   <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="<?= ms_vendor('bootstrap-js') ?>"></script>
+  <script src="<?= ms_vendor('jquery') ?>"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="../labour-guide/labour.css">
   <link rel="stylesheet" href="css/accordion.css">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="<?= ms_vendor('sweetalert2') ?>"></script>
   <script src="../app/views/js/manage_consult.js"></script>
 
   <script src="js/opd.js"></script>
@@ -321,5 +321,5 @@ include 'php/fun-opd.php';
 <script src="js/navbar.js"></script>
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= ms_vendor('bootstrap-js') ?>"></script>
 <script src="js/labour_guide.js"></script>

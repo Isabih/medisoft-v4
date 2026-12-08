@@ -226,12 +226,14 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
 	<link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
 	<link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+	<!-- 8 Dec 2026: Bootstrap, jQuery, Tom Select and SweetAlert2 are served from assets/vendor/ (same versions as the CDNs
+	     used before), so a computer opening a patient over the network never waits on the internet. -->
 	<!-- one Bootstrap bundle, not two: the old page loaded 5.3.3 here and 5.3.0 at the foot,
 	     so every data-API handler was bound twice -->
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="../assets/vendor/bootstrap/5.3.3/bootstrap.bundle.min.js?v=5.3.3"></script>
+	<script src="../assets/vendor/jquery/3.6.0/jquery.min.js?v=3.6.0"></script>
 	<link rel="stylesheet" href="css/style.css">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
+	<link rel="stylesheet" href="../assets/vendor/tom-select/2.7.0/tom-select.css?v=2.7.0">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
 	<link rel="stylesheet" href="../care/css/hearts.css?v=135">
@@ -244,7 +246,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=7"><?php endif; ?>
 	<?php if ($hz_ipd): ?><link rel="stylesheet" href="../care/css/ipd.css?v=2"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
-	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script src="../assets/vendor/sweetalert2/11.26.26/sweetalert2.all.min.js?v=11.26.26"></script>
 	<script src="../transfert/js/referral.js"></script>
 	<title>Medisoft OPD</title>
 	<script>

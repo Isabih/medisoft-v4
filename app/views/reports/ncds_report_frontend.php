@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<?php require_once __DIR__ . '/../../../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select ?><!DOCTYPE html>
 <html lang="en">
 <!-- ncds report frontend -->
 <head>
@@ -761,7 +761,7 @@
         searchInput.addEventListener("keyup", filterTable);
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="<?= ms_vendor('bootstrap-js') ?>"></script>
 </body>
 
 </html>

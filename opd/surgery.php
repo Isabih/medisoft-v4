@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<?php require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select ?><!DOCTYPE html>
 <html lang="en">
 <?php
 /**
@@ -141,10 +141,10 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
 	<!-- one Bootstrap bundle, not two: the old page loaded 5.3.3 here and 5.3.0 at the foot,
 	     so every data-API handler was bound twice -->
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="<?= ms_vendor('bootstrap-js') ?>"></script>
+	<script src="<?= ms_vendor('jquery') ?>"></script>
 	<link rel="stylesheet" href="css/style.css">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
+	<link rel="stylesheet" href="<?= ms_vendor('tom-select-css') ?>">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
 	<link rel="stylesheet" href="../care/css/hearts.css?v=132">
@@ -153,7 +153,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<style>.hz-care { background: var(--hz-gray-bg, #eef2f8); backdrop-filter: none; }</style>
 	<?php if ($hz_surgery): ?><link rel="stylesheet" href="../care/css/surgery.css?v=1"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
-	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script src="<?= ms_vendor('sweetalert2') ?>"></script>
 	<script src="../transfert/js/referral.js"></script>
 	<title>Medisoft Surgery</title>
 	<script>

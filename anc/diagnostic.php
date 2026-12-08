@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<?php require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select ?><!DOCTYPE html>
 <html>
 <head>
     <title>Medisoft ANC - Server Diagnostic</title>
@@ -57,7 +57,7 @@
         <div id="api-result"></div>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="<?= ms_vendor('jquery') ?>"></script>
     <script>
         function testAPI() {
             const apiUrl = '../anc/api/test_cors.php';

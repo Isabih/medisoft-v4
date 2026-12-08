@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<?php require_once __DIR__ . '/../../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select ?><!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -116,7 +116,7 @@
 
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="<?= ms_vendor('jquery') ?>"></script>
     <script>
         const API_PAID_ITEM_REPORT_URL = <?= json_encode($apiPaidItemReportUrl); ?>;
     </script>

@@ -50,6 +50,35 @@ if ($documentType !== 'TEMPID' && $documentNumber === '') {
   exit;
 }
 
+// ===============================
+// 3b. 8 Dec 2026: ANSWERS KEPT ON THE SERVER
+// Every "Open care" asked the national HIE again (over the internet, up to 3 calls of 5 s each) for the same
+// citizen's record and photo. A successful answer is now kept on the server and reused: 30 days for the photo shown
+// in the care header (purpose = photo), 1 day for the registration lookup. Only real HIE answers are kept (never an
+// error, never an offline TEMPID). Stored outside the web folder (PHP temp dir), one file per document.
+// ===============================
+$purpose = strtolower(trim((string) ($data['purpose'] ?? '')));
+$citizenCacheFile = null;
+if ($documentType !== 'TEMPID' && $documentNumber !== '') {
+  $cacheDir = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'medisoft_citizen_cache';
+  if (!is_dir($cacheDir)) @mkdir($cacheDir, 0700, true);
+  if (is_dir($cacheDir)) {
+    $citizenCacheFile = $cacheDir . DIRECTORY_SEPARATOR . sha1($documentType . '|' . $documentNumber) . '.json';
+    $maxAge = $purpose === 'photo' ? 30 * 86400 : 86400;
+    if (is_file($citizenCacheFile) && (time() - (int) @filemtime($citizenCacheFile)) < $maxAge) {
+      $cached = (string) @file_get_contents($citizenCacheFile);
+      if ($cached !== '' && json_decode($cached, true)) { echo $cached; exit; }
+    }
+    ob_start(function ($out) use ($citizenCacheFile) {
+      $j = json_decode((string) $out, true);
+      if (is_array($j) && ($j['status'] ?? '') === 'ok' && empty($j['offline']) && ($j['source'] ?? '') !== 'LOCAL') {
+        @file_put_contents($citizenCacheFile, $out, LOCK_EX);
+      }
+      return $out;
+    });
+  }
+}
+
 function hieGetCitizen($hieUrl, $user, $pass, $documentType, $documentNumber, $fosaid)
 {
   $payload = json_encode([
@@ -246,6 +275,13 @@ if (!$systemDown && ($decoded['status'] ?? '') === 'ok') {
     'source' => 'HIE',
     'data'   => $decoded['data']
   ]);
+  exit;
+}
+
+// 8 Dec 2026: the photo shown when a patient is opened only wants the photo. It used to fall through to the block
+// below and create a TEMPID and a new upids row on EVERY open while the HIE was slow (1 014 such rows had piled up).
+if ($systemDown && $purpose === 'photo') {
+  echo json_encode(['status' => 'error', 'message' => 'National HIE not reachable - photo not loaded']);
   exit;
 }
 

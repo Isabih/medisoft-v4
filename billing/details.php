@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<?php require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select ?><!DOCTYPE html>
 <html lang="en">
 <?php
 
@@ -107,9 +107,9 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 	<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
 	<link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
 	<link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="<?= ms_vendor('bootstrap-js') ?>"></script>
 	<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.5/dist/signature_pad.umd.min.js"></script>
-	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="<?= ms_vendor('jquery') ?>"></script>
 	<link rel="stylesheet" href="css/style.css">
 	<link href="css/bill.css" rel="stylesheet" type="text/css" />
 	<script src="../docs/js/signature_pad.umd.js"></script>
@@ -416,7 +416,7 @@ $hz_b_root = '../';   // from this page's <base> (detail/) to the app root - sec
 <script src="js/navbar.js?v=<?= @filemtime(__DIR__ . '/../detail/js/navbar.js') ?: '1' ?>"></script>
 <script src="../app/views/js/manage_orders_details.js?v=<?= @filemtime(__DIR__ . '/../app/views/js/manage_orders_details.js') ?: '1' ?>"></script>
 <script src="../app/views/js/manage_tot_insurance.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= ms_vendor('bootstrap-js') ?>"></script>
 <script src="js/detail_btns.js"></script>
 <script src="../reception/js/reception-modals.js?v=2"></script>
 <script src="../billing/js/rapid-entry-popups.js?v=2"></script>

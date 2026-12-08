@@ -97,7 +97,8 @@ document.addEventListener("DOMContentLoaded", function () {
     fetch(base_url + "app/views/forms/fetch_citizen.php", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ documentType, documentNumber }),
+      /* 8 Dec 2026: purpose "photo" - kept on the server for 30 days, and never creates a TEMPID when the HIE is down */
+      body: JSON.stringify({ documentType, documentNumber, purpose: "photo" }),
     })
       .then((res) => res.json())
       .then((json) => {
