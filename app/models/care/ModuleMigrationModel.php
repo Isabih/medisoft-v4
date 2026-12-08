@@ -16,6 +16,7 @@ require_once __DIR__ . '/MedisoftPortable.php';   // 23 Nov 2026: same behaviour
  *   ipd      ipd_     ipd_schema_migrations     db/migrations/ipd/NNN_slug.php
  *   eye      eye_     eye_schema_migrations     db/migrations/eye/NNN_slug.php
  *   surgery  sg_      sg_schema_migrations      db/migrations/surgery/NNN_slug.php
+ *   anc      anc_     anc_schema_migrations     db/migrations/anc/NNN_slug.php   (CPN, service 2)
  *
  * Optional keys used by Settings → Database Migrations: label, requires (module ids that
  * must have no pending migration), selftest (true when that module has a read-only self-test).
@@ -39,6 +40,7 @@ class ModuleMigrationModel
         'asrh'      => ['prefix' => 'asrh_', 'dir' => 'asrh',      'label' => 'Adolescent Sexual and Reproductive Health', 'selftest' => true],        // 29 Oct 2026, PLANS/10-asrh
         'surgery'   => ['prefix' => 'sg_',   'dir' => 'surgery',   'label' => 'Surgery',       'requires' => ['care'], 'selftest' => true],         // 2 Nov 2026, PLANS/12-surgery
         'cancer'    => ['prefix' => 'cancer_', 'dir' => 'cancer',  'label' => 'Cancer Screening', 'selftest' => true],                            // 17 Nov 2026, Breast + Cervical
+        'anc'       => ['prefix' => 'anc_',  'dir' => 'anc',       'label' => 'ANC (CPN)',     'selftest' => false],                           // 8 Dec 2026, the CPN record (service 2): db/migrations/anc
     ];
 
     private PDO $db;

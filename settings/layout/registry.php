@@ -34,6 +34,9 @@ const HZ_SETTINGS_GROUPS = [
         'label' => 'Mother & child',
         'help'  => 'Pregnancy, delivery, family planning and child health. Opening a page checks its files and database and repairs what is missing.',
         'items' => [
+            ['id' => 'cpn', 'label' => 'CPN (Antenatal care)', 'menu' => 'CPN', 'icon' => 'fa-baby-carriage', 'href' => 'settings/cpn_deployment.php',
+             'what' => 'The antenatal record (service 2): patient details, consultation, investigations, treatment, the follow-up package, TD vaccination and discharge, in the anc_ tables.',
+             'when' => 'After an update, or when an ANC form does not save or the ANC dashboard is empty.', 'schema' => ['anc']],
             ['id' => 'maternity', 'label' => 'Maternity', 'icon' => 'fa-baby', 'href' => 'settings/maternity_deployment.php',
              'what' => 'The maternity ward record (labour, delivery, newborn, postpartum) and the follow-up of expected deliveries and postnatal checks.',
              'when' => 'After an update, or when a maternity form does not save or the follow-up list is empty.', 'schema' => ['maternity']],
