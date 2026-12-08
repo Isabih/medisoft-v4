@@ -13,6 +13,12 @@ if (!isset($input['username']) || !isset($input['password'])) {
 $baseUrl = 'https://api.rms.rw/emr'; //production
 $url = $baseUrl . '/api/authenticate';
 
+// Use cacert.pem for SSL verification
+$caBundle = __DIR__ . '/../pharmacy/stock/api/cacert.pem';
+if (!file_exists($caBundle)) {
+    $caBundle = 'C:\\xampp\\apache\\bin\\curl-ca-bundle.crt';
+}
+
 $options = [
     'http' => [
         'method' => 'POST',
@@ -26,15 +32,26 @@ $options = [
         ]),
         'ignore_errors' => true,
         'timeout' => 10
+    ],
+    'ssl' => [
+        'verify_peer' => true,
+        'verify_peer_name' => true,
+        'cafile' => file_exists($caBundle) ? $caBundle : null,
     ]
 ];
+
+if (!file_exists($caBundle)) {
+    unset($options['ssl']['cafile']);
+}
 
 $context = stream_context_create($options);
 $response = @file_get_contents($url, false, $context);
 
 if ($response === false) {
+    $error = error_get_last();
+    $errMsg = $error ? $error['message'] : 'Failed to connect to API server';
     http_response_code(500);
-    echo json_encode(['error' => 'Failed to connect to API server']);
+    echo json_encode(['error' => 'Failed to connect to API server', 'detail' => $errMsg]);
     exit;
 }
 
