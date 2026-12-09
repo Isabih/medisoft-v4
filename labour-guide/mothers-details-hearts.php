@@ -268,6 +268,11 @@ $kv = function ($label, $value, $extra = '') {
                             placeholder="0" value="<?= htmlspecialchars($labor['parity'] ?? '') ?>">
                     </div>
                     <div class="anc-f">
+                        <label class="form-label" for="number_live_children">Number of live children</label>
+                        <input type="number" min="0" inputmode="numeric" id="number_live_children" class="form-control autosave" data-field="number_live_children"
+                            placeholder="0" value="<?= htmlspecialchars($labor['number_live_children'] ?? '') ?>">
+                    </div>
+                    <div class="anc-f">
                         <label class="form-label" for="number_c_section">C-sections</label>
                         <input type="number" min="0" inputmode="numeric" id="number_c_section" class="form-control autosave" data-field="number_c_section"
                             placeholder="0" value="<?= htmlspecialchars($labor['number_c_section'] ?? '') ?>">
@@ -286,6 +291,11 @@ $kv = function ($label, $value, $extra = '') {
                         <label class="form-label" for="number_abortions">Abortions</label>
                         <input type="number" min="0" inputmode="numeric" id="number_abortions" class="form-control autosave" data-field="number_abortions"
                             placeholder="0" value="<?= htmlspecialchars($labor['number_abortions'] ?? '') ?>">
+                    </div>
+                    <div class="anc-f anc-span-all">
+                        <label class="form-label" for="risk_factors">Risk factors <span class="anc-grp-hint">obstetric, medical or social — printed on the Labour Care Guide</span></label>
+                        <textarea class="form-control autosave" id="risk_factors" data-field="risk_factors" rows="2"
+                            placeholder="e.g. previous stillbirth, anaemia, hypertension, adolescent pregnancy"><?= htmlspecialchars(trim($labor['risk_factors'] ?? '')) ?></textarea>
                     </div>
                     <div class="anc-f">
                         <label class="form-label" for="lastborn_dob">Last-born date of birth</label>

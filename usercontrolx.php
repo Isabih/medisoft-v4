@@ -30,6 +30,8 @@ if (!in_array($post, ['accountant', 'titulaire', 'admin', 'manager'], true)) {
 }
 
 $isDirector = isset($_SESSION['user_id']) && (int) $_SESSION['user_id'] === 1;
+// Service access follows the same authority as the existing User Control screen.
+$canManageServiceAccess = in_array(strtolower((string) $post), ['accountant', 'titulaire', 'admin', 'manager'], true);
 $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -305,7 +307,21 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
   </div>
 </div>
 
-<script>window.USER_CONTROL_BASE = "users/api/";</script>
+<script>window.USER_CONTROL_BASE = "users/api/"; window.CAN_MANAGE_SERVICE_ACCESS = <?= $canManageServiceAccess ? 'true' : 'false' ?>;</script>
+<div class="modal fade" id="moduleAccessModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header bg-dark text-white"><h5 class="modal-title"><i class="bi bi-shield-lock me-2"></i>Service Access — <span id="accessFullname"></span></h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="accessUserId">
+      <div id="accessAlert" class="alert d-none"></div>
+      <p class="small text-muted">Selected-only access hides ungranted services from Clinical Services and blocks HIV Care entry. Existing users remain unrestricted until you choose Selected modules only.</p>
+      <div class="form-check mb-2"><input class="form-check-input" type="radio" name="accessScope" id="accessAll" value="all"><label class="form-check-label" for="accessAll"><strong>All modules</strong> — preserve normal access</label></div>
+      <div class="form-check mb-3"><input class="form-check-input" type="radio" name="accessScope" id="accessSelected" value="selected"><label class="form-check-label" for="accessSelected"><strong>Selected modules only</strong> — grant only the checked services below</label></div>
+      <div id="accessModuleList" class="row g-2"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" id="saveModuleAccessBtn">Save service access</button></div>
+  </div></div>
+</div>
 <!-- Staff signature: draw / view / remove (2026-10-14) -->
 <div class="modal fade" id="signatureModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -333,6 +349,6 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="users/js/user-control.js?v=20261119e"></script>
+<script src="users/js/user-control.js?v=20261208-service-access"></script>
 </body>
 </html>

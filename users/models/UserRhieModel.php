@@ -286,6 +286,68 @@ final class UserRhieModel
         return ['fullname' => (string) $u['fullname'], 'post' => (string) $u['post']];
     }
 
+    /** @return array{scope:string,modules:list<string>} */
+    public function moduleAccess(int $userId): array
+    {
+        if (!$this->columnExists('access_scope') || !$this->tableExists('user_module_access')) {
+            return ['scope' => 'all', 'modules' => []];
+        }
+        $s = $this->conn->prepare('SELECT access_scope FROM users WHERE id = ? LIMIT 1');
+        $s->execute([$userId]);
+        $scope = $s->fetchColumn() === 'selected' ? 'selected' : 'all';
+        $s = $this->conn->prepare('SELECT module_key FROM user_module_access WHERE user_id = ? ORDER BY module_key');
+        $s->execute([$userId]);
+        return ['scope' => $scope, 'modules' => $s->fetchAll(PDO::FETCH_COLUMN) ?: []];
+    }
+
+    /** Every live Medisoft service, plus modules that do not have a standard worklist. */
+    public function moduleAccessCatalogue(array $extra): array
+    {
+        $out = [];
+        try {
+            foreach ($this->conn->query('SELECT id, service FROM services ORDER BY service ASC')->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $id = (int) ($row['id'] ?? 0); if ($id <= 0) continue;
+                $out['service:' . $id] = ['label' => (string) $row['service'], 'group' => 'Medisoft services'];
+            }
+        } catch (Throwable $e) { error_log('[module access services] ' . $e->getMessage()); }
+        foreach ($extra as $key => $item) if (!isset($out[$key])) $out[$key] = $item;
+        return $out;
+    }
+
+    /** Replace a user's selected-module grants. Only catalogue keys supplied by the caller are accepted. */
+    public function saveModuleAccess(int $userId, string $scope, array $modules, int $byUserId, array $allowedKeys): void
+    {
+        if (!$this->columnExists('access_scope') || !$this->tableExists('user_module_access')) {
+            throw new DomainException('Service Access database update is pending. Reload this page once.');
+        }
+        $scope = $scope === 'selected' ? 'selected' : 'all';
+        $modules = array_values(array_unique(array_filter(array_map('strval', $modules), fn($key) => in_array($key, $allowedKeys, true))));
+        $this->conn->beginTransaction();
+        try {
+            $s = $this->conn->prepare('UPDATE users SET access_scope = ? WHERE id = ?');
+            $s->execute([$scope, $userId]);
+            if ($s->rowCount() === 0) {
+                $check = $this->conn->prepare('SELECT 1 FROM users WHERE id = ?'); $check->execute([$userId]);
+                if (!$check->fetchColumn()) throw new DomainException('That user does not exist.');
+            }
+            $s = $this->conn->prepare('DELETE FROM user_module_access WHERE user_id = ?'); $s->execute([$userId]);
+            if ($scope === 'selected' && $modules) {
+                $s = $this->conn->prepare('INSERT INTO user_module_access (user_id, module_key, granted_by) VALUES (?,?,?)');
+                foreach ($modules as $key) $s->execute([$userId, $key, $byUserId ?: null]);
+            }
+            $this->conn->commit();
+        } catch (Throwable $e) {
+            if ($this->conn->inTransaction()) $this->conn->rollBack();
+            throw $e;
+        }
+    }
+
+    private function tableExists(string $table): bool
+    {
+        $s = $this->conn->prepare('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?');
+        $s->execute([$table]); return (int) $s->fetchColumn() > 0;
+    }
+
     private function columnExists(string $column): bool
     {
         static $cache = [];

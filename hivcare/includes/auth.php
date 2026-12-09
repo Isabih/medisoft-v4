@@ -25,6 +25,7 @@ declare(strict_types=1);
  */
 
 if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') { @session_start(); }
+require_once __DIR__ . '/../../config/user_module_access.php';
 
 const HIV_ROLE_FULL     = ['nurse', 'midwife', 'doctor', 'dentist', 'admin', 'titulaire', 'laboratin'];
 const HIV_ROLE_STOCK    = ['pharmacist'];
@@ -128,6 +129,9 @@ function require_auth(): ?array
     }
     if (empty($user['role'])) {
         json_error('Your Medisoft account (' . $user['post'] . ') has no access to the HIV care module', 403, ['code' => 'role']);
+    }
+    if (!ms_user_can_access_module('hiv_care')) {
+        json_error('Your account is not authorised for HIV Care. Ask an administrator to update Service Access.', 403, ['code' => 'module_access']);
     }
     if ($user['role'] === 'viewer' && !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'OPTIONS'], true)) {
         json_error('Your Medisoft account can view HIV care reports but not record care', 403, ['code' => 'role']);

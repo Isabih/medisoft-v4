@@ -468,21 +468,21 @@ $hkv = function ($label, $value) {
                         <div class="anc-grp">
                             <div class="anc-grp-h">Supportive care <span class="mat-hint">alert: no companion / pain relief / oral fluid · supine posture</span></div>
                             <div class="anc-grid cols-narrow">
-                                <div class="anc-f mat-w" data-alert="companion"><label class="form-label">Companion</label><select class="form-control" data-field="companion" data-anc-force="1"><option value="">Select</option><option value="Y">Yes</option><option value="N">No</option></select></div>
-                                <div class="anc-f mat-w" data-alert="pain_relief"><label class="form-label">Pain relief</label><select class="form-control" data-field="pain_relief" data-anc-force="1"><option value="">Select</option><option value="Y">Yes</option><option value="N">No</option></select></div>
-                                <div class="anc-f mat-w" data-alert="oral_fluid"><label class="form-label">Oral fluid</label><select class="form-control" data-field="oral_fluid" data-anc-force="1"><option value="">Select</option><option value="Y">Yes</option><option value="N">No</option></select></div>
+                                <div class="anc-f mat-w" data-alert="companion"><label class="form-label">Companion</label><select class="form-control" data-field="companion" data-anc-force="1"><option value="">Select</option><option value="Y">Yes</option><option value="N">No</option><option value="D">Declined</option></select></div>
+                                <div class="anc-f mat-w" data-alert="pain_relief"><label class="form-label">Pain relief</label><select class="form-control" data-field="pain_relief" data-anc-force="1"><option value="">Select</option><option value="Y">Yes</option><option value="N">No</option><option value="D">Declined</option></select></div>
+                                <div class="anc-f mat-w" data-alert="oral_fluid"><label class="form-label">Oral fluid</label><select class="form-control" data-field="oral_fluid" data-anc-force="1"><option value="">Select</option><option value="Y">Yes</option><option value="N">No</option><option value="D">Declined</option></select></div>
                                 <div class="anc-f mat-w" data-alert="posture"><label class="form-label">Posture</label><select class="form-control" data-field="posture" data-anc-force="1"><option value="">Select</option><option value="MO">Mobile</option><option value="SP">Supine</option></select></div>
                             </div>
                         </div>
 
                         <div class="anc-grp">
-                            <div class="anc-grp-h">Baby <span class="mat-hint">alert: FHR ≤110 or ≥160 · late / variable decelerations · meconium or blood · moulding 3</span></div>
+                            <div class="anc-grp-h">Baby <span class="mat-hint">alert: FHR &lt;110 or ≥160 · late decelerations · thick meconium (M+++) or blood · position P/T · caput / moulding +++</span></div>
                             <div class="anc-grid cols-narrow">
-                                <div class="anc-f mat-w" data-alert="fhr"><label class="form-label">Baseline FHR (bpm)</label><input type="number" class="form-control" data-field="fhr" placeholder="110–160" /></div>
+                                <div class="anc-f mat-w" data-alert="fhr"><label class="form-label">Baseline FHR (bpm)</label><input type="number" class="form-control" data-field="fhr" placeholder="110–159" /></div>
                                 <div class="anc-f mat-w" data-alert="fhr_deceleration"><label class="form-label">FHR deceleration</label><select class="form-control" data-field="fhr_deceleration" data-anc-force="1"><option value="">Select</option><option value="N">None</option><option value="E">Early</option><option value="L">Late</option><option value="V">Variable</option></select></div>
-                                <div class="anc-f"><label class="form-label">Fetal position</label><select class="form-control" data-field="fetal_position" data-anc-force="1"><option value="">Select</option><option value="OA">OA</option><option value="OP">OP</option><option value="OT">OT</option></select></div>
-                                <div class="anc-f"><label class="form-label">Caput</label><select class="form-control" data-field="caput" data-anc-force="1"><option value="">Select</option><option value="0">0</option><option value="+">+</option><option value="++">++</option><option value="+++">+++</option></select></div>
-                                <div class="anc-f mat-w" data-alert="molding"><label class="form-label">Moulding</label><select class="form-control" data-field="molding" data-anc-force="1"><option value="">Select</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+                                <div class="anc-f mat-w" data-alert="fetal_position"><label class="form-label">Fetal position</label><select class="form-control" data-field="fetal_position" data-anc-force="1"><option value="">Select</option><option value="OA">A — occiput anterior</option><option value="OP">P — occiput posterior</option><option value="OT">T — occiput transverse</option></select></div>
+                                <div class="anc-f mat-w" data-alert="caput"><label class="form-label">Caput</label><select class="form-control" data-field="caput" data-anc-force="1"><option value="">Select</option><option value="0">0</option><option value="+">+</option><option value="++">++</option><option value="+++">+++</option></select></div>
+                                <div class="anc-f mat-w" data-alert="molding"><label class="form-label">Moulding</label><select class="form-control" data-field="molding" data-anc-force="1"><option value="">Select</option><option value="0">0</option><option value="1">+</option><option value="2">++</option><option value="3">+++</option></select></div>
                             </div>
                             <div class="anc-grid anc-grid--q" style="margin-top:6px;">
                                 <div class="anc-f">
@@ -491,14 +491,18 @@ $hkv = function ($label, $value) {
                                         <option value="">Select</option>
                                         <option value="2">Intact</option>
                                         <option value="1">Ruptured</option>
+                                        <option value="3">Ruptured — time unknown</option>
                                     </select>
                                 </div>
                             </div>
                             <div id="ruptureDetails2" class="anc-branch" style="display:none;">
                                 <div class="anc-grid cols-narrow">
-                                    <div class="anc-f span2"><label class="form-label">Rupture date &amp; time</label><input type="datetime-local" class="form-control" data-field="date_time_membrane" /></div>
-                                    <div class="anc-f mat-w" data-alert="color_amniotic"><label class="form-label">Amniotic fluid</label>
+                                    <div class="anc-f span2"><label class="form-label">Rupture date &amp; time <span class="mat-hint">leave blank when time is unknown</span></label><input type="datetime-local" class="form-control" data-field="date_time_membrane" /></div>
+                                    <div class="anc-f mat-w" data-alert="amniotic"><label class="form-label">Amniotic fluid</label>
                                         <select class="form-control" data-field="color_amniotic" data-anc-force="1"><option value="">Select</option><option value="1">Clear</option><option value="2">Meconium</option><option value="3">Blood</option><option value="4">Absent</option></select>
+                                    </div>
+                                    <div class="anc-f mat-w"><label class="form-label">Meconium grade <span class="mat-hint">only if meconium</span></label>
+                                        <select class="form-control" data-field="meconium_grade" data-anc-force="1"><option value="">Select</option><option value="+">+ non-significant</option><option value="++">++ medium</option><option value="+++">+++ thick</option></select>
                                     </div>
                                     <div class="anc-f"><label class="form-label">Odour</label>
                                         <select class="form-control" data-field="odor_amniotic" data-anc-force="1"><option value="">Select</option><option value="Normal / None">Normal</option><option value="Foul / Offensive">Foul</option><option value="Meconium Odor">Meconium</option></select>
@@ -511,27 +515,33 @@ $hkv = function ($label, $value) {
                         </div>
 
                         <div class="anc-grp">
-                            <div class="anc-grp-h">Woman <span class="mat-hint">alert: pulse &lt;60 or ≥120 · SBP &lt;80 or ≥140 · DBP ≥90 · temp &lt;35 or ≥37.5 · protein / acetone ≥ ++</span></div>
+                            <div class="anc-grp-h">Woman <span class="mat-hint">alert: pulse &lt;60 or ≥120 · respirations &lt;12 or ≥20 · SBP &lt;80 or ≥140 · DBP ≥90 · temp &lt;35.0 or ≥37.5 · urine P++/A++ · urine volume &lt;30 ml/h</span></div>
                             <div class="anc-grid cols-narrow">
                                 <div class="anc-f mat-w" data-alert="heart_rate"><label class="form-label">Pulse (bpm)</label><input type="number" class="form-control" data-field="heart_rate" placeholder="60–119" /></div>
                                 <div class="anc-f mat-w" data-alert="bp_systolic"><label class="form-label">BP systolic</label><input type="number" class="form-control" data-field="bp_systolic" placeholder="mmHg" /></div>
                                 <div class="anc-f mat-w" data-alert="bp_diastolic"><label class="form-label">BP diastolic</label><input type="number" class="form-control" data-field="bp_diastolic" placeholder="mmHg" /></div>
                                 <div class="anc-f mat-w" data-alert="temperature"><label class="form-label">Temperature (°C)</label><input type="number" step="0.1" class="form-control" data-field="temperature" placeholder="37.0" /></div>
-                                <div class="anc-f"><label class="form-label">Respirations (/min)</label><input type="number" class="form-control" data-field="respirations" placeholder="/min" /></div>
-                                <div class="anc-f"><label class="form-label">Urine volume (ml/h)</label><input type="text" class="form-control" data-field="urine_volume_ml_hr" placeholder="ml/h" /></div>
-                                <div class="anc-f span2"><label class="form-label">Urine protein / acetone</label>
-                                    <select class="form-control" data-field="urine_protein_acetone" data-anc-force="1"><option value="">Select</option><option value="-">Negative</option><option value="P+">Protein +</option><option value="A+">Acetone +</option><option value="P+A+">Protein + acetone</option></select>
+                                <div class="anc-f mat-w" data-alert="respirations"><label class="form-label">Respirations (/min)</label><input type="number" class="form-control" data-field="respirations" placeholder="12–19" /></div>
+                                <div class="anc-f mat-w" data-alert="urine_volume_ml_hr"><label class="form-label">Urine volume (ml/h) <span class="mat-hint">N/A if normal</span></label><input type="text" class="form-control" data-field="urine_volume_ml_hr" placeholder="e.g. 50 or N/A" /></div>
+                                <div class="anc-f mat-w" data-alert="urine_protein"><label class="form-label">Urine protein</label>
+                                    <select class="form-control" data-field="urine_protein" data-anc-force="1"><option value="">Select</option><option value="-">Negative</option><option value="T">Trace</option><option value="+">+</option><option value="++">++</option><option value="+++">+++</option><option value="++++">++++</option></select>
+                                </div>
+                                <div class="anc-f mat-w" data-alert="urine_acetone"><label class="form-label">Urine acetone</label>
+                                    <select class="form-control" data-field="urine_acetone" data-anc-force="1"><option value="">Select</option><option value="-">Negative</option><option value="T">Trace</option><option value="+">+</option><option value="++">++</option><option value="+++">+++</option><option value="++++">++++</option></select>
                                 </div>
                             </div>
                         </div>
 
                         <div class="anc-grp">
-                            <div class="anc-grp-h">Labour progress <span class="mat-hint">alert: ≤2 or &gt;5 contractions · &lt;20 or &gt;60 s · cervix lag 5→6 h · 6→5 h · 7→3 h · 8→2.5 h · 9→2 h</span></div>
+                            <div class="anc-grp-h">Labour progress <span class="mat-hint">alert: ≤2 or &gt;5 contractions · &lt;20 or &gt;60 s · cervix lag 5→6 h · 6→5 h · 7→3 h · 8→2.5 h · 9→2 h · second stage: mark P when pushing begins</span></div>
                             <div class="anc-grid cols-narrow">
                                 <div class="anc-f mat-w" data-alert="duration_min"><label class="form-label">Contractions / 10 min</label><input type="number" class="form-control" data-field="duration_min" min="0" max="10" placeholder="3–5" /></div>
                                 <div class="anc-f mat-w" data-alert="duration_sec"><label class="form-label">Duration (sec)</label><input type="number" class="form-control" data-field="duration_sec" placeholder="20–60" /></div>
-                                <div class="anc-f"><label class="form-label">Cervix (cm)</label><input type="number" class="form-control" data-field="cervical_duratation" step="0.5" min="0" max="10" placeholder="0–10" /></div>
+                                <div class="anc-f" id="cervixField"><label class="form-label">Cervix (cm) <span class="mat-hint">first stage only</span></label><input type="number" class="form-control" data-field="cervical_duratation" step="0.5" min="0" max="10" placeholder="0–10" /></div>
                                 <div class="anc-f"><label class="form-label">Head descent (fifths)</label><input type="number" class="form-control" data-field="head_descent" min="0" max="5" placeholder="5 → 0" /></div>
+                                <div class="anc-f"><label class="form-label">Pushing started? <span class="mat-hint">records P in second stage</span></label>
+                                    <select class="form-control" data-field="pushing_started" data-anc-force="1"><option value="">Select</option><option value="Y">Yes</option><option value="N">No</option></select>
+                                </div>
                             </div>
                         </div>
 
@@ -549,6 +559,7 @@ $hkv = function ($label, $value) {
                             <div class="anc-grid cols-narrow">
                                 <div class="anc-f span2"><label class="form-label">Assessment</label><textarea class="form-control" data-field="assessment" rows="2" placeholder="Progress, concerns"></textarea></div>
                                 <div class="anc-f span2"><label class="form-label">Plan</label><textarea class="form-control" data-field="plan" rows="2" placeholder="Next steps, when to review"></textarea></div>
+                                <div class="anc-f"><label class="form-label">Initials / signature</label><input type="text" class="form-control" data-field="provider_initials" maxlength="30" placeholder="e.g. NM" /></div>
                                 <div class="anc-f span2"><label class="form-label">Other observation</label><textarea class="form-control" data-field="observation" rows="1" placeholder="Optional"></textarea></div>
                             </div>
                         </div>
@@ -731,26 +742,47 @@ $hkv = function ($label, $value) {
         const num = v => (v === '' || v === null || v === undefined || isNaN(+v)) ? null : +v;
 
         // WHO LCG alert triggers (same rules as the guide page)
+        const gradeAlert = v => ['++', '+++', '++++'].includes(v);
         const ALERT = {
             companion: v => v === 'N', pain_relief: v => v === 'N', oral_fluid: v => v === 'N', posture: v => v === 'SP',
-            fhr: v => { v = num(v); return v !== null && (v <= 110 || v >= 160); },
-            fhr_deceleration: v => v === 'L' || v === 'V',
-            color_amniotic: v => v === '2' || v === '3',
+            fhr: v => { v = num(v); return v !== null && (v < 110 || v >= 160); },
+            fhr_deceleration: v => v === 'L',
+            amniotic: (v, form) => {
+                const color = form?.querySelector('[data-field="color_amniotic"]')?.value;
+                const grade = form?.querySelector('[data-field="meconium_grade"]')?.value;
+                return color === '3' || (color === '2' && grade === '+++');
+            },
+            fetal_position: v => v === 'OP' || v === 'OT',
+            caput: v => v === '+++',
             molding: v => num(v) !== null && num(v) >= 3,
             heart_rate: v => { v = num(v); return v !== null && (v < 60 || v >= 120); },
+            respirations: v => { v = num(v); return v !== null && (v < 12 || v >= 20); },
             bp_systolic: v => { v = num(v); return v !== null && (v < 80 || v >= 140); },
             bp_diastolic: v => { v = num(v); return v !== null && v >= 90; },
             temperature: v => { v = num(v); return v !== null && (v < 35 || v >= 37.5); },
+            urine_protein: v => gradeAlert(v),
+            urine_acetone: v => gradeAlert(v),
+            urine_volume_ml_hr: v => { v = num(v); return v !== null && v < 30; },
             duration_min: v => { v = num(v); return v !== null && (v <= 2 || v > 5); },
             duration_sec: v => { v = num(v); return v !== null && (v < 20 || v > 60); },
         };
         function refreshAlerts() {
             let n = 0;
             survModal.querySelectorAll('[data-alert]').forEach(w => {
-                const f = w.querySelector('[data-field]'); const bad = f && ALERT[w.dataset.alert] ? ALERT[w.dataset.alert](f.value) : false;
+                const f = w.querySelector('[data-field]'); const bad = f && ALERT[w.dataset.alert] ? ALERT[w.dataset.alert](f.value, survModal) : false;
                 w.classList.toggle('mat-alert', !!bad); if (bad) n++;
             });
             alertCount.textContent = n ? `${n} WHO alert trigger${n > 1 ? 's' : ''} in this observation` : '';
+            syncStageFields();
+        }
+        function syncStageFields() {
+            const stage = survModal.querySelector('[data-field="labour_stage"]');
+            const cervix = survModal.querySelector('[data-field="cervical_duratation"]');
+            if (!stage || !cervix) return;
+            const second = stage.value === '2';
+            cervix.disabled = second;
+            cervix.closest('.anc-f')?.classList.toggle('mat-disabled', second);
+            if (second && cervix.value !== '') cervix.value = '';
         }
         survModal.addEventListener('input', refreshAlerts);
         survModal.addEventListener('change', refreshAlerts);
@@ -823,7 +855,7 @@ $hkv = function ($label, $value) {
             saveBtn.style.display = readOnly ? 'none' : 'inline-block';
             copyBtn.style.display = readOnly ? 'none' : '';
             survTitle.textContent = readOnly ? 'Labour observation (view)' : 'Edit labour observation';
-            document.getElementById('ruptureDetails2').style.display = String(data.state_membrane) === '1' ? '' : 'none';
+            document.getElementById('ruptureDetails2').style.display = ['1', '3'].includes(String(data.state_membrane)) ? '' : 'none';
             refreshAlerts();
             new bootstrap.Modal(survModal).show();
         }
@@ -853,13 +885,13 @@ $hkv = function ($label, $value) {
         }
 
         // "Copy previous": the stable facts only — measurements are always fresh
-        const COPY = ['labour_stage', 'companion', 'pain_relief', 'oral_fluid', 'posture', 'state_membrane', 'date_time_membrane', 'color_amniotic', 'odor_amniotic', 'quanttity_amniotic', 'fetal_position', 'oxytocin', 'iv_fluids', 'medicine'];
+        const COPY = ['labour_stage', 'companion', 'pain_relief', 'oral_fluid', 'posture', 'state_membrane', 'date_time_membrane', 'color_amniotic', 'meconium_grade', 'odor_amniotic', 'quanttity_amniotic', 'fetal_position', 'oxytocin', 'iv_fluids', 'medicine'];
         copyBtn.addEventListener('click', async () => {
             try {
                 const r = await (await fetch(`${API}?patient_id=${patientId}&latest=1`)).json();
                 if (!r.ok || !r.data) { alert('No previous observation to copy.'); return; }
                 COPY.forEach(f => { const i = survModal.querySelector(`#survForm [data-field="${f}"]`); if (!i) return; let v = r.data[f] ?? ''; if (i.type === 'datetime-local' && v) v = String(v).replace(' ', 'T').slice(0, 16); i.value = v; i.dispatchEvent(new Event('change', { bubbles: true })); });
-                document.getElementById('ruptureDetails2').style.display = String(r.data.state_membrane) === '1' ? '' : 'none';
+                document.getElementById('ruptureDetails2').style.display = ['1', '3'].includes(String(r.data.state_membrane)) ? '' : 'none';
                 refreshAlerts();
             } catch (err) { console.error(err); alert('Could not read the previous observation.'); }
         });
@@ -878,7 +910,7 @@ $hkv = function ($label, $value) {
 
         const membranesSelect = document.getElementById('membranesSelect2');
         const ruptureDetails = document.getElementById('ruptureDetails2');
-        membranesSelect.addEventListener('change', () => { ruptureDetails.style.display = membranesSelect.value === '1' ? '' : 'none'; });
+        membranesSelect.addEventListener('change', () => { ruptureDetails.style.display = ['1', '3'].includes(membranesSelect.value) ? '' : 'none'; });
     });
     </script>
 

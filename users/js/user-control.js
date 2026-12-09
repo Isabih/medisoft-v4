@@ -66,6 +66,7 @@
           (u.has_signature ? "✔ Signed" : "✍ Sign") + "</button></td>" +
         "<td class='text-nowrap'><button type='button' class='btn btn-sm btn-outline-primary btn-edit-user' data-user='" +
           encodeURIComponent(JSON.stringify(u)) + "'>Edit RHIE</button> " +
+          (window.CAN_MANAGE_SERVICE_ACCESS ? "<button type='button' class='btn btn-sm btn-outline-dark btn-module-access' data-user='" + encodeURIComponent(JSON.stringify(u)) + "'><i class='bi bi-shield-lock'></i> Service access</button> " : "") +
           "<button type='button' class='btn btn-sm btn-outline-danger btn-deactivate-user' title='Deactivate this account: the person can no longer sign in' data-id='" + u.id +
           "' data-name='" + esc(u.fullname) + "'><i class='bi bi-person-slash'></i> Deactivate</button></td>";
       tbody.appendChild(tr);
@@ -87,6 +88,9 @@
         const u = JSON.parse(decodeURIComponent(btn.dataset.user));
         openEditModal(u);
       });
+    });
+    document.querySelectorAll(".btn-module-access").forEach((btn) => {
+      btn.addEventListener("click", () => openModuleAccess(JSON.parse(decodeURIComponent(btn.dataset.user))));
     });
   }
 
@@ -175,6 +179,42 @@
     document.getElementById("editQualification").value = u.qualification_code || "";
     document.getElementById("editSpecialty").value = u.specialty_code || "";
     bootstrap.Modal.getOrCreateInstance(document.getElementById("editUserModal")).show();
+  }
+
+  function accessAlert(ok, text) {
+    const el = document.getElementById("accessAlert");
+    el.className = "alert alert-" + (ok ? "success" : "danger");
+    el.textContent = text;
+  }
+
+  function openModuleAccess(u) {
+    document.getElementById("accessUserId").value = u.id;
+    document.getElementById("accessFullname").textContent = u.fullname;
+    document.getElementById("accessAlert").className = "alert d-none";
+    document.getElementById("accessModuleList").innerHTML = "<div class='text-muted'>Loading services…</div>";
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("moduleAccessModal")).show();
+    fetch(BASE + "module_access.php?user_id=" + encodeURIComponent(u.id))
+      .then((r) => r.json()).then((res) => {
+        if (res.status !== "success") throw new Error(res.message || "Could not load access");
+        const access = res.access || { scope: "all", modules: [] };
+        document.getElementById(access.scope === "selected" ? "accessSelected" : "accessAll").checked = true;
+        const groups = {};
+        Object.entries(res.catalogue || {}).forEach(([key, item]) => { (groups[item.group] ||= []).push([key, item]); });
+        document.getElementById("accessModuleList").innerHTML = Object.entries(groups).map(([group, entries]) =>
+          "<div class='col-12'><div class='fw-bold small text-uppercase text-muted mt-2'>" + esc(group) + "</div></div>" +
+          entries.map(([key, item]) => "<div class='col-md-6'><label class='form-check border rounded p-2 w-100'><input class='form-check-input me-2 access-module' type='checkbox' value='" + esc(key) + "'" + (access.modules.includes(key) ? " checked" : "") + ">" + esc(item.label) + "</label></div>").join("")
+        ).join("");
+      }).catch((e) => accessAlert(false, e.message || "Could not load service access."));
+  }
+
+  function saveModuleAccess() {
+    const userId = document.getElementById("accessUserId").value;
+    const body = new FormData(); body.append("user_id", userId);
+    body.append("scope", document.querySelector("input[name='accessScope']:checked")?.value || "all");
+    document.querySelectorAll(".access-module:checked").forEach((box) => body.append("modules[]", box.value));
+    fetch(BASE + "module_access.php", { method: "POST", body }).then((r) => r.json()).then((res) => {
+      accessAlert(res.status === "success", res.message || (res.status === "success" ? "Service access saved." : "Not saved."));
+    }).catch(() => accessAlert(false, "The server could not be reached."));
   }
 
   /* ---------------- staff signature (2026-10-14) ---------------- */
@@ -336,6 +376,7 @@
     }
   });
   document.getElementById("saveEditUserBtn")?.addEventListener("click", saveEdit);
+  document.getElementById("saveModuleAccessBtn")?.addEventListener("click", saveModuleAccess);
   document.getElementById("newUserForm")?.addEventListener("submit", createUser);
 
   const existingTabBtn = document.getElementById("tab-existing-btn");
