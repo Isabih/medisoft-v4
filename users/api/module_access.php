@@ -5,7 +5,8 @@ require_once __DIR__ . '/../../config/user_module_access.php';
 session_start();
 $post = strtolower((string) ($_SESSION['post'] ?? ''));
 if (empty($_SESSION['name'])) { http_response_code(401); echo json_encode(['status'=>'error','message'=>'Unauthorized']); exit; }
-if (!in_array($post, ['accountant','manager','admin','titulaire'], true) && (int) ($_SESSION['user_id'] ?? 0) !== 1) { http_response_code(403); echo json_encode(['status'=>'error','message'=>'Access denied']); exit; }
+require_once __DIR__ . '/../../config/user_privileges.php';
+/* 9 Dec 2026: privilege "Manage user accounts" (user #1 and admin always allowed) */ if (!ms_can('users_manage')) { http_response_code(403); echo json_encode(['status'=>'error','message'=>'Access denied']); exit; }
 $userId = (int) ($_REQUEST['user_id'] ?? 0);
 if ($userId <= 0) { http_response_code(422); echo json_encode(['status'=>'error','message'=>'user_id is required']); exit; }
 try {

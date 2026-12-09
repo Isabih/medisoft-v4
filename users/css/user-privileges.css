@@ -1,0 +1,53 @@
+/* users/css/user-privileges.css - User Control -> User Privileges (9 Dec 2026, moved from Settings). Scoped to #upPane. */
+
+    #upPane .up-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 991px) { #upPane .up-grid { grid-template-columns: 1fr; } }
+    #upPane .up-users .card-body { padding: 0; }
+    #upPane .up-find { padding: 10px; border-bottom: 1px solid #e5eaf2; display: flex; gap: 6px; }
+    #upPane .up-find input, #upPane .up-find select { font-size: 13px; }
+    #upPane .up-list { max-height: 68vh; overflow: auto; }
+    #upPane .up-u { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #f0f3f8; cursor: pointer; }
+    #upPane .up-u:hover { background: #f5f8fd; } #upPane .up-u.on { background: #e8f0fe; box-shadow: inset 3px 0 0 #1f6feb; }
+    #upPane .up-u .av { width: 32px; height: 32px; border-radius: 50%; background: #e2e8f0; color: #334155; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex: none; }
+    #upPane .up-u .nm { font-weight: 700; font-size: 13.5px; color: #0f2442; line-height: 1.2; }
+    #upPane .up-u .rl { font-size: 12px; color: #64748b; }
+    #upPane .up-u .tg { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    #upPane .up-tag { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    #upPane .up-tag.cust { background: #fff4e5; color: #9a5b00; } #upPane .up-tag.adm { background: #e8f0fe; color: #1f4fbf; } #upPane .up-tag.off { background: #fee2e2; color: #b91c1c; }
+    #upPane .up-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+    #upPane .up-head h4 { margin: 0; }
+    #upPane .up-head .acts { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+    #upPane .up-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e5eaf2; margin: 12px 0 0; flex-wrap: wrap; }
+    #upPane .up-tabs button { border: 0; background: none; padding: 9px 14px; font-weight: 700; font-size: 13px; color: #64748b; border-bottom: 2px solid transparent; }
+    #upPane .up-tabs button.on { color: #1f6feb; border-bottom-color: #1f6feb; }
+    #upPane .up-tabs .ct { font-size: 11px; background: #eef2f7; color: #475569; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+    #upPane .up-pane { display: none; padding-top: 12px; } #upPane .up-pane.on { display: block; }
+    #upPane .up-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 4px; border-bottom: 1px solid #f0f3f8; }
+    #upPane .up-row:last-child { border-bottom: 0; }
+    #upPane .up-row .sw { flex: none; margin-top: 2px; }
+    #upPane .up-row .tx { flex: 1; min-width: 0; }
+    #upPane .up-row .tx b { font-size: 14px; color: #0f2442; } #upPane .up-row .tx div { font-size: 12.5px; color: #64748b; }
+    #upPane .up-row .df { flex: none; font-size: 11.5px; color: #94a3b8; text-align: right; min-width: 120px; }
+    #upPane .up-row.chg .df { color: #b45309; font-weight: 700; }
+    #upPane .up-mod-label { font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #94a3b8; margin: 14px 0 2px; }
+    /* switch */
+    #upPane .up-sw { position: relative; display: inline-block; width: 38px; height: 22px; }
+    #upPane .up-sw input { opacity: 0; width: 0; height: 0; }
+    #upPane .up-sw span { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: .15s; cursor: pointer; }
+    #upPane .up-sw span:before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+    #upPane .up-sw input:checked + span { background: #16a34a; } #upPane .up-sw input:checked + span:before { transform: translateX(16px); }
+    #upPane .up-sw input:disabled + span { opacity: .55; cursor: not-allowed; }
+    #upPane .up-svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; }
+    #upPane .up-svc-grid label { display: flex; align-items: center; gap: 8px; border: 1px solid #e5eaf2; border-radius: 8px; padding: 7px 10px; margin: 0; font-size: 13px; cursor: pointer; }
+    #upPane .up-svc-grid label.dis { opacity: .5; cursor: not-allowed; }
+    #upPane .up-note { font-size: 12.5px; color: #475569; background: #f5f8fd; border: 1px solid #dfe8f5; border-radius: 8px; padding: 9px 12px; }
+    #upPane .up-note.warn { background: #fff8e6; border-color: #f3d38a; color: #6b4b00; }
+    #upPane .up-empty { padding: 60px 20px; text-align: center; color: #94a3b8; }
+    #upPane .up-foot { display: flex; align-items: center; gap: 10px; border-top: 1px solid #e5eaf2; padding-top: 12px; margin-top: 12px; }
+    #upPane .up-foot .msg { font-size: 13px; }
+    #upPane .up-log td { font-size: 12.5px; vertical-align: top; }
+  
+#upPane .up-grid > .card { border: 1px solid #e5eaf2; border-radius: 12px; box-shadow: 0 1px 3px rgba(15,36,66,.06); }
+#upPane .up-grid .card-header { background: #fff; padding: 10px 14px; }
+#upPane .up-grid .card-header h5 { font-size: 14px; font-weight: 800; margin: 0; }
+#upPane .up-head h4 { font-size: 17px; font-weight: 800; }

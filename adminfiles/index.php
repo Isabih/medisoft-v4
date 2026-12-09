@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../config/user_privileges.php'; ms_require_page('admin_files'); /* 9 Dec 2026: Settings -> User privileges */ ?>
 <?php
 /**
  * Administrative files: documents register, staff files and leave, meetings and minutes, assets, office supplies.

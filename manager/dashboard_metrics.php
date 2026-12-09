@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../config/user_privileges.php'; ms_require_page('data_manager'); /* 9 Dec 2026: Settings -> User privileges */ ?>
 <?php
 /* manager/dashboard_metrics.php - Dashboard Metrics (25 Nov 2026).
    The card view of the facility's activity: one card per service with the total for the chosen period and

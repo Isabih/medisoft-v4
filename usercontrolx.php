@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/config/user_privileges.php'; ms_require_page('users'); /* 9 Dec 2026: User privileges (tab on this page) */ ?>
 <?php
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -44,6 +45,7 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="users/css/user-control.css?v=20261119a">
+  <link rel="stylesheet" href="users/css/user-privileges.css?v=<?= @filemtime(__DIR__ . '/users/css/user-privileges.css') ?: 1 ?>">
 <?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
 <body class="uc-standalone">
@@ -117,6 +119,11 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
         <li class="nav-item" role="presentation">
           <button class="nav-link" id="tab-inactive-btn" data-bs-toggle="tab" data-bs-target="#tabInactive" type="button" role="tab">Deactivated Users <span class="badge text-bg-secondary ms-1" id="inactiveCount">0</span></button>
         </li>
+        <?php if (ms_can('users_manage')): /* 9 Dec 2026: moved here from Settings -> User privileges */ ?>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-privileges-btn" data-bs-toggle="tab" data-bs-target="#tabPrivileges" type="button" role="tab"><i class="bi bi-person-lock me-1"></i>User Privileges</button>
+        </li>
+        <?php endif; ?>
         <?php /* 19 Nov 2026: Verification Access tab hidden (kept for later)
         <li class="nav-item" role="presentation">
           <button class="nav-link" id="tab-verify-btn" data-bs-toggle="tab" data-bs-target="#tabVerification" type="button" role="tab">Verification Access</button>
@@ -246,6 +253,36 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
           </div>
         </div>
 
+        <?php if (ms_can('users_manage')): ?>
+        <!-- 9 Dec 2026: User Privileges (users/js/user-privileges.js, users/api/privileges.php, rules config/user_privileges.php) -->
+        <div class="tab-pane fade" id="tabPrivileges" role="tabpanel">
+          <div id="upPane">
+            <p class="text-muted small mb-2">What each user can open and do in Medisoft. Everyone starts with the access of their role; a user changes only when their privileges are saved here.
+              An unticked module is hidden from Applications and its pages are blocked; an unticked action is refused by the server.</p>
+            <div id="upNotReady" class="up-note warn mb-3 d-none"><i class="bi bi-exclamation-triangle"></i> The privileges tables are being created by the automatic database update. Reload this page in a moment.</div>
+            <div class="up-grid">
+              <div class="card up-users">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <h5><i class="bi bi-people"></i> Users</h5><span class="small text-muted" id="upCount"></span>
+                </div>
+                <div class="card-body">
+                  <div class="up-find">
+                    <input type="search" class="form-control form-control-sm" id="upSearch" placeholder="Search name or role..." autocomplete="off">
+                    <select class="form-select form-select-sm" id="upFilter" style="max-width:130px">
+                      <option value="all">All</option><option value="cust">Customised</option><option value="active">Active</option>
+                    </select>
+                  </div>
+                  <div class="up-list" id="upList"><div class="up-empty">Loading&hellip;</div></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-body" id="upEditor"><div class="up-empty"><i class="bi bi-person-lock fs-3"></i><br>Choose a user on the left.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <?php endif; ?>
+
         <?php /* 19 Nov 2026: Verification Access hidden
         <div class="tab-pane fade" id="tabVerification" role="tabpanel">
           <iframe src="veraccess.php" title="Verification Access" class="uc-verify-frame"></iframe>
@@ -349,6 +386,7 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="users/js/user-control.js?v=20261208-service-access"></script>
+<script src="users/js/user-control.js?v=20261209-no-service-btn"></script>
+<?php if (ms_can('users_manage')): ?><script src="users/js/user-privileges.js?v=<?= @filemtime(__DIR__ . '/users/js/user-privileges.js') ?: 1 ?>"></script><?php endif; ?>
 </body>
 </html>

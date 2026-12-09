@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/config/user_privileges.php'; ms_require_page('consultation'); require_once __DIR__ . '/config/user_module_access.php'; /* 9 Dec 2026: Settings -> User privileges; Service Access filters the tiles */ ?>
 <?php
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -84,6 +85,17 @@ session_start();
             border: 1px solid #bbf7d0;
         }
         .hzl-sum-figure .hzl-sum-done { margin-left: 14px; color: #166534; }
+        /* 9 Dec 2026: a service this user may not open (Service Access) */
+        .hzl-card.is-locked { opacity: .55; filter: grayscale(.85); cursor: not-allowed; }
+        .hzl-card.is-locked:hover { opacity: .7; transform: none; box-shadow: none; }
+        .hzl-lock { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+            font-size: 11px; font-weight: 700; color: #475569; background: #f1f5f9; border: 1px solid #cbd5e1; }
+        .hzl-lock svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+        .hzl-locked-msg { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 9999; max-width: 460px;
+            background: #0f2442; color: #fff; border-radius: 12px; padding: 12px 16px 12px 14px; box-shadow: 0 10px 30px rgba(15,36,66,.3);
+            font-size: 14px; line-height: 1.45; display: flex; gap: 10px; align-items: flex-start; }
+        .hzl-locked-msg b { color: #fde68a; }
+        .hzl-locked-msg button { background: none; border: 0; color: #cbd5e1; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 0 0 6px; }
     </style>
     <?php require_once __DIR__ . '/lang/i18n_tag.php'; ?>
 </head>
@@ -322,11 +334,21 @@ session_start();
     $hzl_cards = [];
     function hzl_service_card(string $title, string $link, string $group, string $description = '', string $label = '', ?int $countId = null): void
     {
-        global $hzl_cards;
+        global $hzl_cards, $pdo;
         if (!$title || $link === '#') {
             return;
         }
         $sid = $countId ?: extract_service_id($link);   // 10 Nov 2026: tiles that open by direct link (ARV, FP, NCDs) pass the id of their queue so they show "n waiting" too
+        /* 9 Dec 2026: Service Access (User Control / Settings -> User privileges). A user limited to selected services still
+           sees every tile; the others are shown locked ("No access") and do not open. Their worklists and HIV Care refuse
+           them on the server too (care/worklist.php, hivcare/sso_bridge.php). */
+        $hzl_db = (isset($pdo) && $pdo instanceof PDO) ? $pdo : null;
+        $locked = false;
+        if ($sid !== null) {
+            $locked = !ms_user_can_access_service((int) $sid, $hzl_db);
+        } elseif (($hzl_mk = ms_module_key_from_title($title)) !== null) {
+            $locked = !ms_user_can_access_module($hzl_mk, $hzl_db);
+        }
         $color = hzl_service_color($title);
         $hzl_cards[] = [
             'title'   => $title,
@@ -334,9 +356,10 @@ session_start();
             'link'    => $link,
             'group'   => $group,
             'desc'    => $description ?: hzl_service_description($title),
-            'waiting' => get_waiting_patients_count($sid),
-            'completed' => get_completed_patients_count($sid),   // 23 Nov 2026: seen today
+            'waiting' => $locked ? 0 : get_waiting_patients_count($sid),        // a locked service shows no patient figures
+            'completed' => $locked ? 0 : get_completed_patients_count($sid),   // 23 Nov 2026: seen today
             'counted' => $sid !== null,   // a link with no service id has nothing to count
+            'locked'  => $locked,
             'color'   => $color,
             'tint'    => hzl_tint($color, 0.06),               // faint card wash on hover
             'border'  => hzl_tint($color, 0.24),               // hover border on the card
@@ -647,15 +670,16 @@ session_start();
                     </div>
                     <div class="hzl-grid">
                         <?php foreach ($rows as $c): ?>
-                            <a class="hzl-card<?= $c['waiting'] > 0 ? ' is-busy' : '' ?>"
-                                href="<?= htmlspecialchars($c['link']) ?>"
+                            <a class="hzl-card<?= $c['waiting'] > 0 ? ' is-busy' : '' ?><?= !empty($c['locked']) ? ' is-locked' : '' ?>"
+                                href="<?= !empty($c['locked']) ? '#' : htmlspecialchars($c['link']) ?>"
+                                <?php if (!empty($c['locked'])): ?>aria-disabled="true" data-locked="<?= htmlspecialchars($c['label']) ?>" <?php endif; ?>
                                 style="--c:<?= htmlspecialchars($c['color']) ?>;--c-bg:<?= htmlspecialchars($c['tint']) ?>;--c-bd:<?= htmlspecialchars($c['border']) ?>"
                                 <?php /* A service reached by a direct link has no ?service= id,
                                 so it is never counted. Nothing is printed on the card
                                 either way -- a zero count prints nothing too -- so no
                                 false claim is made; the tooltip is there for anyone
                                 who wonders why this one never shows a number. */ ?>
-                                <?php if (!$c['counted']): ?>title="Opens by direct link &mdash; no queue count here" <?php endif; ?>
+                                <?php if (!empty($c['locked'])): ?>title="You do not have access to this service" <?php elseif (!$c['counted']): ?>title="Opens by direct link &mdash; no queue count here" <?php endif; ?>
                                 data-find="<?= htmlspecialchars(strtolower($c['title'] . ' ' . $c['label'] . ' ' . $c['desc'])) ?>">
                                 <span class="hzl-card-top">
                                     <span class="hzl-chip"><?= hzl_service_icon($c['title']) ?></span>
@@ -667,6 +691,7 @@ session_start();
                                      is the only statement that holds. The footer names
                                      which services those are. */ ?>
                                     <span class="hzl-pills"><?php /* 23 Nov 2026: groups the pills on the right of the tile */ ?>
+                                    <?php if (!empty($c['locked'])): ?><span class="hzl-lock"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.6"/><path d="M7 9V6.6a3 3 0 0 1 6 0V9"/></svg>No access</span><?php endif; ?>
                                     <?php if ($c['waiting'] > 0): ?>
                                         <span class="hzl-wait"><i></i><?= $c['waiting'] ?> waiting</span>
                                     <?php elseif (!empty($c['badge'])): ?>
@@ -701,7 +726,7 @@ session_start();
             return ucwords(strtolower($c['label']));
         },
         array_values(array_filter($hzl_cards, function ($c) {
-            return !$c['counted'];
+            return !$c['counted'] && empty($c['locked']);
         }))
     );
     ?>
@@ -812,6 +837,30 @@ session_start();
             });
         })();
     </script>
+<script>
+/* 9 Dec 2026: a locked tile (Service Access) does not open; it says why */
+(function () {
+    var box = null, timer = null;
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    function show(name) {
+        if (!box) {
+            box = document.createElement('div');
+            box.className = 'hzl-locked-msg'; box.setAttribute('role', 'alert');
+            document.body.appendChild(box);
+            box.addEventListener('click', function (e) { if (e.target.closest('button')) box.hidden = true; });
+        }
+        box.innerHTML = '<span>&#128274;</span><span>You don\'t have access to <b>' + esc(name) + '</b>. Ask an administrator to give you access (User Control &rarr; User Privileges).</span><button type="button" aria-label="Close">&times;</button>';
+        box.hidden = false;
+        clearTimeout(timer); timer = setTimeout(function () { box.hidden = true; }, 6000);
+    }
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[data-locked]');
+        if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        show(a.getAttribute('data-locked'));
+    }, true);
+})();
+</script>
 </body>
 
 </html>

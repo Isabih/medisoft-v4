@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/config/user_privileges.php'; ms_require_page('cashier'); /* 9 Dec 2026: Settings -> User privileges */ ?>
 <?php
 /* =============================================================================
    journalx.php — Cashier reports shell (Medisoft UI template, v2026-09-26)

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../config/user_privileges.php'; ms_require_page('invoices'); /* 9 Dec 2026: Settings -> User privileges */ ?>
 <?php
 require __DIR__ . '/sections/auth.php';
 /* ---------------------------------------------------------------------------

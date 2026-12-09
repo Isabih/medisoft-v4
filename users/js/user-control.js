@@ -66,7 +66,8 @@
           (u.has_signature ? "✔ Signed" : "✍ Sign") + "</button></td>" +
         "<td class='text-nowrap'><button type='button' class='btn btn-sm btn-outline-primary btn-edit-user' data-user='" +
           encodeURIComponent(JSON.stringify(u)) + "'>Edit RHIE</button> " +
-          (window.CAN_MANAGE_SERVICE_ACCESS ? "<button type='button' class='btn btn-sm btn-outline-dark btn-module-access' data-user='" + encodeURIComponent(JSON.stringify(u)) + "'><i class='bi bi-shield-lock'></i> Service access</button> " : "") +
+          // 9 Dec 2026: Service access button commented out - clinical services are set in the User Privileges tab (Clinical services).
+          // (window.CAN_MANAGE_SERVICE_ACCESS ? "<button type='button' class='btn btn-sm btn-outline-dark btn-module-access' data-user='" + encodeURIComponent(JSON.stringify(u)) + "'><i class='bi bi-shield-lock'></i> Service access</button> " : "") +
           "<button type='button' class='btn btn-sm btn-outline-danger btn-deactivate-user' title='Deactivate this account: the person can no longer sign in' data-id='" + u.id +
           "' data-name='" + esc(u.fullname) + "'><i class='bi bi-person-slash'></i> Deactivate</button></td>";
       tbody.appendChild(tr);

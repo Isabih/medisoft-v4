@@ -39,6 +39,7 @@ session_start();
 include(__DIR__ . '/lib/library.php');
 require_once __DIR__ . '/settings/admin_guard.php'; // medisoft_is_admin(): gates the Medisoft Admin tile
 require_once __DIR__ . '/lib/services_names.php';
+require_once __DIR__ . '/config/user_privileges.php';   // 9 Dec 2026: Settings -> User privileges decides which tiles a customised user sees
 medisoft_sync_service_names();   // INTER-TRANSFER -> DOCTORS&SPECIALIST, OPHTALMOLOGY -> EYE CARE, each time this page opens
 
 $hzx_post = isset($_SESSION['post']) ? $_SESSION['post'] : '';
@@ -171,6 +172,9 @@ function hzx_card(string $title, string $link, string $description = '', array $
     if (!$title || $link === '#') {
         return;
     }
+    if (!ms_priv_tile_allowed($link)) return;   // 9 Dec 2026: a module unticked in the user's privileges
+    $children = array_values(array_filter($children, function ($ch) { return ms_priv_tile_allowed((string) ($ch[1] ?? '')); }));
+    foreach ($hzx_cards as $c) if ($c['link'] === $link) return;   // no tile twice (granted modules are added after the role's tiles)
     $color = hzx_color($title);
     $hzx_cards[] = [
         'title'    => $title,
@@ -245,6 +249,10 @@ if ($hzx_post == 'nurse' || $hzx_post == 'pharmacist' || $hzx_post == 'midwife' 
     hzx_card('USERS',          'usercontrolx.php');
     hzx_card('CONSUMABLES',    'consum-recx.php');
     hzx_card('CONSULTATION',   'applications1x.php');
+}
+/* 9 Dec 2026: modules granted to this user in Settings -> User privileges that their role does not show */
+foreach (ms_priv_extra_tiles() as [$hzx_xt, $hzx_xl]) {
+    hzx_card($hzx_xt, $hzx_xl, '', $hzx_xl === 'applications0x.php' ? HZX_PHARMACY_WAYS_IN : []);
 }
 
 /**

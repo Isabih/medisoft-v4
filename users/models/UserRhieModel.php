@@ -297,7 +297,14 @@ final class UserRhieModel
         $scope = $s->fetchColumn() === 'selected' ? 'selected' : 'all';
         $s = $this->conn->prepare('SELECT module_key FROM user_module_access WHERE user_id = ? ORDER BY module_key');
         $s->execute([$userId]);
-        return ['scope' => $scope, 'modules' => $s->fetchAll(PDO::FETCH_COLUMN) ?: []];
+        $mods = $s->fetchAll(PDO::FETCH_COLUMN) ?: [];
+        // 9 Dec 2026: a grant on a named module (e.g. hiv_care) is shown on its service (service:6 ARV): one tick per service
+        if (function_exists('ms_access_service_aliases')) {
+            $al = ms_access_service_aliases($this->conn);
+            foreach ($mods as $m) if (isset($al[$m])) $mods[] = 'service:' . $al[$m];
+            $mods = array_values(array_unique($mods));
+        }
+        return ['scope' => $scope, 'modules' => $mods];
     }
 
     /** Every live Medisoft service, plus modules that do not have a standard worklist. */
@@ -310,7 +317,9 @@ final class UserRhieModel
                 $out['service:' . $id] = ['label' => (string) $row['service'], 'group' => 'Medisoft services'];
             }
         } catch (Throwable $e) { error_log('[module access services] ' . $e->getMessage()); }
-        foreach ($extra as $key => $item) if (!isset($out[$key])) $out[$key] = $item;
+        // 9 Dec 2026: a named module that IS one of these services is not listed a second time (same service, see ms_access_service_aliases)
+        $al = function_exists('ms_access_service_aliases') ? ms_access_service_aliases($this->conn) : [];
+        foreach ($extra as $key => $item) if (!isset($out[$key]) && !(isset($al[$key]) && isset($out['service:' . $al[$key]]))) $out[$key] = $item;
         return $out;
     }
 

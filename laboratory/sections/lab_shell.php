@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/user_privileges.php'; ms_require_page('laboratory');   // 9 Dec 2026: every laboratory page (Settings -> User privileges)
 /**
  * lab_shell.php - one chrome for every Laboratory page (results + reporting).
  *
