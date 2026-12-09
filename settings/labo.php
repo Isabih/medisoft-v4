@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
@@ -161,7 +162,7 @@ $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </div>
   </div>
 
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="<?= ms_vendor('jquery') ?>"></script>
 
   <script>
     $(".toggleSwitch").on("change", function() {

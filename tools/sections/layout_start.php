@@ -29,7 +29,7 @@ if (!function_exists('tools_nav_items')) {
   <?php foreach ($extraCss as $css): ?>
     <link rel="stylesheet" href="<?= htmlspecialchars($css) ?>">
   <?php endforeach; ?>
-  <?= $extraHead ?? '' ?>
+  <?= is_array($extraHead) ? implode("\n", $extraHead) : (string) $extraHead /* 8 Dec 2026: was echoed as an array ("Array" + a warning that broke the page) */ ?>
 </head>
 <body class="hub-app">
   <aside class="hub-sidebar" id="hubSidebar">

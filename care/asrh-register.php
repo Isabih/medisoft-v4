@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select
 /**
  * care/asrh-register.php — register a NEW patient from inside the ASRH page (PLANS/10-asrh, 29 Oct 2026).
  * Copy of care/nut-register.php (Nutrition, 20 Oct 2026) with ASRH in place of Nutrition:
@@ -65,7 +66,7 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="<?= ms_vendor('jquery') ?>"></script>
   <link rel="stylesheet" href="care/css/hearts.css">
   <link rel="stylesheet" href="reception/css/reception.css?v=<?= @filemtime(__DIR__ . '/../reception/css/reception.css') ?: '1' ?>">
   <style>body { background: #fff; margin: 0; } .asrh-reg-wrap { padding: 12px; }</style>
@@ -116,6 +117,6 @@ $RHIP_ORIGIN = defined('RHIP_ORIGIN') ? RHIP_ORIGIN : ($_SERVER['RHIP_ORIGIN'] ?
     <?php include __DIR__ . '/../app/views/forms/registration.php'; ?>
   </div>
   <script src="app/views/js/locations.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="<?= ms_vendor('bootstrap-js') ?>"></script>
 </body>
 </html>

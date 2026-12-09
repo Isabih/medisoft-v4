@@ -72,13 +72,18 @@ function exrep4($link, $choice, $date1, $date2)
 
   /* 1. the results of this exam in the period, with the patient (same joins as before) */
   $rows = oe_rows($link, "SELECT lr.exam_id, lr.client_id, lr.date, lr.time, lr.test_id, lr.lab_tech, lr.pos_neg_result, lr.comment,
-                                 p.beneficiary, p.sex, p.age, p.district, p.section, p.cellule, p.village, p.tel,
+                                 p.beneficiary, p.sex, p.age, p.district, p.sector, p.cellule, p.village, p.tel,
+                                 dc.district AS district_name, sc.sector AS sector_name, cc.cell AS cell_name, v.village AS village_name,
                                  i.insurance, ip.categorie, ut.fullname AS lab_tech_name
                             FROM lab_results lr
                             INNER JOIN patients p ON lr.client_id = p.patient_id
                             INNER JOIN insurance_patients ip ON p.insurance_id = ip.id
                             INNER JOIN insurances i ON ip.insu_id = i.id
                             LEFT JOIN users ut ON ut.id = lr.lab_tech
+                            LEFT JOIN districts_client dc ON dc.district_id = p.district   -- 8 Dec 2026: names, not the codes
+                            LEFT JOIN sectors_client sc ON sc.sector_id = p.sector         -- (was p.section: not the sector)
+                            LEFT JOIN cells_client cc ON cc.cell_id = p.cellule
+                            LEFT JOIN villages v ON v.village_id = p.village
                            WHERE lr.exam_id = ? AND lr.date BETWEEN ? AND ? AND (lr.deleted IS NULL OR lr.deleted = 0)
                            ORDER BY lr.date ASC, lr.test_id ASC", [$choice, $date1, $date2]);
   if (!$rows) return;
@@ -155,8 +160,10 @@ function exrep4($link, $choice, $date1, $date2)
     echo '<td>' . $h($row['client_id']) . '</td>';
     echo '<td>' . $h($dob) . '</td>';
     echo '<td>' . $h($years) . '</td>';
-    echo '<td>' . $h($row['district']) . ' / ' . $h($row['section']) . '</td>';
-    echo '<td>' . $h($row['cellule']) . ' / ' . $h($row['village']) . '</td>';
+    /* 8 Dec 2026: the place names (the code only when it is not in the address tables) */
+    $place = function ($name, $code) { $name = trim((string) $name); return $name !== '' ? $name : trim((string) $code); };
+    echo '<td>' . $h($place($row['district_name'], $row['district'])) . ' / ' . $h($place($row['sector_name'], $row['sector'])) . '</td>';
+    echo '<td>' . $h($place($row['cell_name'], $row['cellule'])) . ' / ' . $h($place($row['village_name'], $row['village'])) . '</td>';
     echo '<td> &nbsp;' . $h($row['tel']) . '</td>';
     echo '<td>';
     foreach ($diag[$k] ?? [] as $d) echo ' - ' . $h($d) . '<br>';

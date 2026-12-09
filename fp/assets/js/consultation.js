@@ -600,8 +600,8 @@ function wireFollowupModal() {
 
     const tbody = document.getElementById('fu-list-body');
     if (!tbody) return;
-    /* clear "no data" row */
-    if (tbody.querySelector('.no-data')) tbody.innerHTML = '';
+    /* clear "no data" row (only the placeholder: 7 Dec 2026, the visits already on file stay listed) */
+    tbody.querySelectorAll('tr.no-data').forEach(r => r.remove());
     const idx = tbody.children.length + 1;
     const tr = el('tr');
     tr.innerHTML = `
@@ -617,6 +617,7 @@ function wireFollowupModal() {
       <td><button class="rm-btn" title="Remove">✕</button></td>`;
     tr.querySelector('.rm-btn').addEventListener('click', () => {
       tr.remove();
+      fuRenumber();
       if (tbody.children.length === 0) {
         tbody.innerHTML = `<tr class="no-data"><td colspan="10" class="no-data">No Data - click "Add Row" to schedule a follow-up.</td></tr>`;
       }
@@ -711,6 +712,62 @@ function renderFollowupOnFile(visits, state) {
     '<div class="pof-col"><div class="pof-grp">Follow-up visits</div>' + rows + '</div></div>';
 }
 
+/* 7 Dec 2026: the visits already on file are listed in the Follow-up scheduling table itself (they were only in
+   the small "On file" card, and the table read "No Data"). They are marked "on file", oldest first, above the rows
+   added during this consultation, and they are NOT sent again when the consultation is completed (api.js skips
+   tr.fu-history), so completing a visit never re-links an old follow-up to it. */
+function fuRenumber() {
+  const tbody = document.getElementById('fu-list-body');
+  if (!tbody) return;
+  let i = 0;
+  tbody.querySelectorAll('tr:not(.no-data)').forEach(tr => { const c = tr.querySelector('td'); if (c) c.textContent = String(++i); });
+}
+function renderFollowupTable(visits) {
+  const tbody = document.getElementById('fu-list-body');
+  if (!tbody) return;
+  const esc = (typeof fpRecEsc === 'function') ? fpRecEsc : (x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
+  const day = d => d ? ((typeof fpRecDate === 'function') ? fpRecDate(d) : d) : '-';
+  const savedIds = {};
+  (visits || []).forEach(v => { if (v && v.id) savedIds[String(v.id)] = true; });
+  tbody.querySelectorAll('tr.fu-history, tr.no-data').forEach(r => r.remove());
+  /* a row added in this consultation and already saved is now one of the visits on file: shown once */
+  tbody.querySelectorAll('tr').forEach(r => { if (r.dataset.fuId && savedIds[r.dataset.fuId]) r.remove(); });
+  const first = tbody.firstChild;
+  (visits || []).slice().reverse().forEach(v => {
+    const f = v.fields || {};
+    const bp = (f['fu-bp-sys'] || f['fu-bp-dia']) ? `${f['fu-bp-sys'] || '?'}/${f['fu-bp-dia'] || '?'}` : '-';
+    const gyn = [['Vulva', 'fu-vulva'], ['Cervical', 'fu-cervical'], ['Uterus', 'fu-uterus']]
+      .filter(([, k]) => f[k] && f[k] !== '-').map(([l, k]) => `${l}: ${f[k]}`);
+    if (f['fu-gyn-others']) gyn.push(f['fu-gyn-others']);
+    const obs = [f['fu-observations'], f['fua-conclusion']].filter(Boolean).join(' \u00b7 ');
+    const method = [f['fu-method-prov'], f['fua-method-period']].filter(Boolean).join(' \u00b7 ');
+    const tr = document.createElement('tr');
+    tr.className = 'fu-history';
+    tr.dataset.fuHistoryId = String(v.id || '');
+    tr.innerHTML =
+      `<td></td><td>${esc(day(f['fu-visit-date']))}</td><td>${esc(f['fu-prac-name'] || '-')}</td>` +
+      `<td>${f['fu-weight'] ? esc(f['fu-weight']) + ' kg' : '-'}</td><td>${esc(bp)}</td>` +
+      `<td>${gyn.length ? esc(gyn.join(' \u00b7 ')) : '-'}</td><td>${esc(obs || '-')}</td>` +
+      `<td>${esc(method || '-')}</td><td>${esc(day(f['fu-next-appt']))}</td>` +
+      `<td><span class="fu-onfile-tag" title="Saved in her record">on file</span></td>`;
+    tbody.insertBefore(tr, first);
+  });
+  fuRenumber();
+  if (!tbody.children.length) {
+    tbody.innerHTML = `<tr class="no-data"><td colspan="10" class="no-data">No Data - click "Add Row" to schedule a follow-up.</td></tr>`;
+  }
+}
+(function () {
+  if (document.getElementById('fu-history-style')) return;
+  const st = document.createElement('style');
+  st.id = 'fu-history-style';
+  st.textContent = '#fu-list-body tr.fu-history td{background:var(--primary-light,#eff6ff);color:var(--primary,#2563eb);font-weight:500}' +
+    '#fu-list-table thead th{color:#000;font-weight:700}' +
+    '#fu-list-body .fu-onfile-tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;' +
+    'color:#15803d;background:#e7f6ec;border-radius:999px;padding:1px 8px;white-space:nowrap}';
+  document.head.appendChild(st);
+})();
+
 function loadFollowupVisits() {
   if (!window.FP_API || FP_API.mode === 'static') { renderFollowupOnFile(null); return Promise.resolve(); }
   const pid = window.FP_CURRENT_PATIENT_ID;
@@ -721,6 +778,7 @@ function loadFollowupVisits() {
     .then(res => {
       if (!res || res.ready === false) { renderFollowupOnFile(null, 'notready'); return; }
       renderFollowupOnFile((res && res.visits) || []);
+      renderFollowupTable((res && res.visits) || []);
     })
     .catch(() => renderFollowupOnFile(null, 'failed'));
 }
@@ -1580,6 +1638,15 @@ function wireConsultationActions() {
     resetConsultationEditableFields();
     clearConsultDraft();
     if (typeof clearAllEligAnswers === 'function') clearAllEligAnswers();
+    /* 7 Dec 2026: the reset fires `change` on every field, which scheduled the method and plan autosaves - and
+       those then sent the EMPTY form, wiping her saved method and plan from her record. Cancel them: a reset
+       clears the screen, never her file. */
+    window.clearTimeout(CONSULT_METHOD_SAVE_TIMER);
+    window.clearTimeout(CONSULT_PLAN_SAVE_TIMER);
+    /* 7 Dec 2026: what is saved on her record stays on screen - the reset clears what was typed, not her file */
+    if (typeof applyMethodPlan === 'function' && window.FP_CURRENT_PATIENT_ID) {
+      setTimeout(() => { applyMethodPlan(); if (typeof renderMethodPlanOnFile === 'function') renderMethodPlanOnFile(); refreshConsultationCompletionState(); }, 0);
+    }
     showConsultationToast('Consultation form reset - the saved draft was discarded.', 'info');
     refreshConsultationCompletionState();
   });
@@ -1627,7 +1694,7 @@ function openCompletionSummary() {
   const pregnancy = document.getElementById('pregnancy-status')?.value || '-';
   const nDiag = document.querySelectorAll('#diagnosis-body tr:not(.no-data)').length;
   const nDrugs = document.querySelectorAll('#drug-body tr:not(.no-data)').length;
-  const nFu = document.querySelectorAll('#fu-list-body tr:not(.no-data)').length;
+  const nFu = document.querySelectorAll('#fu-list-body tr:not(.no-data):not(.fu-history)').length;
   const fmtD = (typeof fmtDate === 'function') ? fmtDate : (x => x);
 
   const body =
@@ -1674,6 +1741,14 @@ function openCompletionSummary() {
                here on, and re-reading it is also the cheapest honest proof to
                the nurse that the save landed. */
             if (typeof loadMethodOnFile === 'function') loadMethodOnFile(true);
+            /* 7 Dec 2026: done - back to the FP List (refreshed, so she shows her new status), after a moment to
+               read the confirmation. Only on a confirmed save: a failed one stays here with the work kept. */
+            if (typeof showFpPage === 'function') {
+              window.setTimeout(() => {
+                showFpPage('FpList');
+                if (typeof showToast === 'function') showToast('Consultation completed and recorded.', 'success');
+              }, 1200);
+            }
           })
           .catch(err => {
             showConsultationToast('NOT saved: ' + (err && err.message ? err.message : 'the server rejected it') +
@@ -2700,6 +2775,8 @@ function collectMethodPlan() {
     const el = document.getElementById(id);
     out[CONSULT_PLAN_FIELDS[id]] = el ? String(el.value || '').trim() : '';
   });
+  /* 7 Dec 2026: Client category travels with the plan (radios, so not in the id map above) */
+  out.userCategory = (document.querySelector('input[name="user_category"]:checked') || {}).value || '';
   return out;
 }
 
@@ -2743,6 +2820,15 @@ function wireMethodPlanSave() {
     el.addEventListener('input', touch);
     el.addEventListener('change', touch);
   });
+  /* 7 Dec 2026: Client category radios save with the plan, at once */
+  document.querySelectorAll('input[name="user_category"]').forEach(r => {
+    if (r.dataset.planSaveBound) return;
+    r.dataset.planSaveBound = '1';
+    r.addEventListener('change', () => {
+      window.clearTimeout(CONSULT_PLAN_SAVE_TIMER);
+      CONSULT_PLAN_SAVE_TIMER = window.setTimeout(persistMethodPlan, 150);
+    });
+  });
 }
 
 /* Every answer of this section, read back from the server rather than from the
@@ -2752,6 +2838,7 @@ const CONSULT_PLAN_ROWS = [
   ['Method offered',     c => c.methodOfferedLabel || c.methodOffered || null],
   ['Initiation date',    c => c.methodInitDate ? fpRecDate(c.methodInitDate) : null],
   ['First appointment',  c => c.nextVisit ? fpRecDate(c.nextVisit) : null],
+  ['Client category',    c => ({ new_user: 'New User', new_accepter: 'New Accepter', active_user: 'Active User' })[c.userCategory] || null],
   ['Period it will last', c => c.methodPeriod || null],
   ['Caution justification', c => c.cautionNote || null],
   ['Eligible methods',   c => c.eligibleMethods || null]
@@ -2812,7 +2899,9 @@ function applyMethodPlan() {
   const c = CONSULT_CLIENT_RECORD;
   if (!c) return;
   const from = {
-    'method-offered':        c.methodOffered || '',
+    /* 7 Dec 2026: the select's own key (inj), not the stored family (inject) - that never matched an option, so
+       the saved Method offered silently stayed empty */
+    'method-offered':        c.methodOfferedKey || '',
     'method-init-date':      c.methodInitDate || '',
     'first-appt-date':       c.nextVisit || '',
     'method-period':         c.methodPeriod || '',
@@ -2831,6 +2920,19 @@ function applyMethodPlan() {
     return id === 'method-init-date' && v === today;
   };
 
+  /* 7 Dec 2026: the saved Chosen method (and its product) back into the form - it was never restored, so a reopened
+     client showed an empty select while the On file card said what she is on. Set through `change` so the product
+     list, the eligibility note and the Client category follow, but the save that `change` schedules is cancelled:
+     this is what is already on file, not a new choice. */
+  const chosenSel = document.getElementById('chosen-method');
+  if (chosenSel && !chosenSel.value && c.methodKey && [...chosenSel.options].some(o => o.value === c.methodKey)) {
+    chosenSel.value = c.methodKey;
+    chosenSel.dispatchEvent(new Event('change', { bubbles: true }));
+    window.clearTimeout(CONSULT_METHOD_SAVE_TIMER);
+    if (typeof syncMethodProduct === 'function') syncMethodProduct(c.methodProduct || '');
+    if (typeof syncUserCategory === 'function') syncUserCategory();
+  }
+
   Object.keys(from).forEach(id => {
     const el = document.getElementById(id);
     if (!el || !from[id]) return;
@@ -2838,6 +2940,13 @@ function applyMethodPlan() {
     el.value = from[id];
     el.dispatchEvent(new Event('change', { bubbles: true }));
   });
+  /* 7 Dec 2026: her stored Client category, unless the nurse has already picked one. The radios only show once a
+     method is chosen (syncUserCategory), and the chosen method is restored before this runs. */
+  if (c.userCategory && !document.querySelector('input[name="user_category"]:checked')) {
+    const r = document.querySelector('input[name="user_category"][value="' + c.userCategory + '"]');
+    if (r) r.checked = true;
+    if (typeof refreshConsultationCompletionState === 'function') refreshConsultationCompletionState();
+  }
   CONSULT_PLAN_LAST_SENT = JSON.stringify(collectMethodPlan());
 }
 

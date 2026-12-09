@@ -15,8 +15,8 @@
 <link href="assets/css/base.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/layout.css?v=20261106b" rel="stylesheet"/>
 <link href="assets/css/components.css?v=20261106a" rel="stylesheet"/>
-<link href="assets/css/pages.css?v=20261130a" rel="stylesheet"/>
-<link href="assets/css/modals.css?v=20260907i" rel="stylesheet"/>
+<link href="assets/css/pages.css?v=20261207d" rel="stylesheet"/>
+<link href="assets/css/modals.css?v=20261207a" rel="stylesheet"/>
 <link href="assets/css/vitals-trends.css?v=20260915c" rel="stylesheet"/>
 <link href="assets/css/responsive.css?v=20260907i" rel="stylesheet"/>
 <link href="assets/css/registry.css?v=20261020b" rel="stylesheet"/>
@@ -398,6 +398,7 @@
 <p>Full Family Planning client registry · click a method card to filter the list.</p>
 </div>
 <div class="page-actions">
+<button class="btn" id="fpl-export" type="button" title="Download the list on screen (all pages) for Excel"><span class="icon" data-icon="download"></span> Export Excel</button>
 <button class="btn" id="open-new-client-modal" type="button"><span class="icon" data-icon="plus"></span> New Client</button>
 <button class="btn btn-blue" data-action="new-consultation"><span class="icon" data-icon="plus"></span> New FP Consultation</button>
 </div>
@@ -418,6 +419,21 @@
 Work already saved for these clients - the consultation was never completed.
 Open one to carry on where it stopped.
 </div>
+<div class="toolbar fpl-panel-toolbar">
+<label class="search fpl-searchbox" for="fpl-unfinished-search" title="Name, patient code (#6834), UPID or phone">
+<span class="icon" data-icon="search"></span>
+<input id="fpl-unfinished-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search name, code (#6834), UPID, phone..."/>
+<button type="button" class="fpl-search-clear" id="fpl-unfinished-search-clear" aria-label="Clear the search" hidden>&times;</button>
+</label>
+<div style="flex:1;"></div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpl-unfinished-pagesize" style="padding-right:30px;">
+<option value="10">10 / page</option>
+<option value="25">25 / page</option>
+<option value="50">50 / page</option>
+</select>
+</div>
+</div>
 <div class="table-scroll">
 <table>
 <thead>
@@ -433,6 +449,10 @@ Open one to carry on where it stopped.
 <tbody id="fpl-unfinished-body"></tbody>
 </table>
 </div>
+<div class="pagination">
+<div class="fpl-range" id="fpl-unfinished-range"></div>
+<div class="pager" id="fpl-unfinished-pager"></div>
+</div>
 </div>
 <!-- Sent to the PF service by reception but no FP method yet (not the same as Unfinished) -->
 <div class="panel hidden" id="fpl-nomethod-panel">
@@ -443,6 +463,21 @@ Open one to carry on where it stopped.
 <div class="unfinished-note">
 Clients reception sent to the Family Planning service who have no method yet.
 Clients with a consultation started and not finished are under "Unfinished" instead.
+</div>
+<div class="toolbar fpl-panel-toolbar">
+<label class="search fpl-searchbox" for="fpl-nomethod-search" title="Name, patient code (#6834), UPID or phone">
+<span class="icon" data-icon="search"></span>
+<input id="fpl-nomethod-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search name, code (#6834), UPID, phone..."/>
+<button type="button" class="fpl-search-clear" id="fpl-nomethod-search-clear" aria-label="Clear the search" hidden>&times;</button>
+</label>
+<div style="flex:1;"></div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpl-nomethod-pagesize" style="padding-right:30px;">
+<option value="10">10 / page</option>
+<option value="25">25 / page</option>
+<option value="50">50 / page</option>
+</select>
+</div>
 </div>
 <div class="table-scroll">
 <table>
@@ -459,6 +494,10 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <tbody id="fpl-nomethod-body"></tbody>
 </table>
 </div>
+<div class="pagination">
+<div class="fpl-range" id="fpl-nomethod-range"></div>
+<div class="pager" id="fpl-nomethod-pager"></div>
+</div>
 </div>
 <div class="panel" id="fpl-registry-panel">
 <div class="panel-header">
@@ -466,10 +505,11 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <span class="panel-chip" id="fpl-summary">-</span>
 </div>
 <div class="toolbar">
-<div class="search">
+<label class="search fpl-searchbox" for="fpl-search" title="Name, patient code (#6834), UPID, phone or address">
 <span class="icon" data-icon="search"></span>
-<input id="fpl-search" placeholder="Search by name, ID, phone or address..."/>
-</div>
+<input id="fpl-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search name, code (#6834), UPID, phone, address..."/>
+<button type="button" class="fpl-search-clear" id="fpl-search-clear" aria-label="Clear the search" hidden>&times;</button>
+</label>
 <div class="filter-wrap">
 <select class="filter-chip" id="fpl-method" style="padding-right:30px;"></select>
 </div>
@@ -1685,10 +1725,10 @@ Clients with a consultation started and not finished are under "Unfinished" inst
      programme) and new users (first time on this method) from this answer rather
      than re-deriving them from history. Required once a method is chosen. -->
 <div class="field field-md hidden" id="user-category-wrap"><label class="req" title="Required for the FP monthly report">Client category</label>
-<div class="radio-row" id="user-category" style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px;">
-<label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:13px;"><input type="radio" name="user_category" value="new_user"/> New User</label>
-<label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:13px;"><input type="radio" name="user_category" value="new_accepter"/> New Accepter</label>
-<label style="display:flex;align-items:center;gap:4px;font-weight:400;font-size:13px;"><input type="radio" name="user_category" value="active_user"/> Active User</label>
+<div class="radio-row fp-seg" id="user-category" role="radiogroup" aria-label="Client category">
+<label><input type="radio" name="user_category" value="new_user"/><span>New User</span></label>
+<label><input type="radio" name="user_category" value="new_accepter"/><span>New Accepter</span></label>
+<label><input type="radio" name="user_category" value="active_user"/><span>Active User</span></label>
 </div></div>
 <div class="field field-md"><label>Method initiation date</label><input id="method-init-date" type="date" value="2026-05-17"/></div>
 <div class="field field-md"><label>First appointment date</label><input id="first-appt-date" type="date" value="2026-08-17"/></div>
@@ -1858,8 +1898,8 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 </div>
 <!-- 7. FOLLOW-UPS -->
 <div class="fp-form-pane" data-tab="followups">
-<div class="form-section-title">Follow-up scheduling</div><div class="section-helper">Add the next planned visit where follow-up is required.</div>
-<table class="repeater-table">
+<div class="form-section-title">Follow-up scheduling</div><button class="btn btn-sm fp-card-btn" id="fp-card-btn" type="button" title="Follow-up form: provider, dates and Checking and Follow-up, filled in from this consultation"><span class="icon" data-icon="clipboard"></span> Follow-up form</button><div class="section-helper">Add the next planned visit where follow-up is required.</div>
+<table class="repeater-table" id="fu-list-table">
 <thead><tr>
 <th style="width:36px;">No.</th><th>Visit date</th><th>Practitioner</th><th>Weight</th><th>BP</th><th>Gyn. exam</th><th>Observations &amp; treatments</th><th>Method provided</th><th>Next appointment</th><th></th>
 </tr></thead>
@@ -1994,61 +2034,103 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 </div>
 </div>
 </div>
-<!-- ===== Follow-up Add Row modal (from FP form Follow-ups tab) ===== -->
+<!-- ===== Follow-up Add Row modal (from FP form Follow-ups tab) =====
+     7 Dec 2026: reorganised to what a follow-up visit needs. Every field keeps its id (the save, the table and the
+     server read them by id); the patient and the practitioner are filled in for the nurse and shown in the header,
+     and the physical / gynecological exam - "Normal" unless something is found - is folded away until needed.
+     Behaviour (prefill, required check) lives in assets/js/fu-modal.js. -->
 <div class="modal-overlay" id="followupRowModal">
 <div class="modal wide followup-row-modal">
 <div class="modal-header">
 <div>
 <div class="pat-name">Add follow-up visit</div>
-<div class="pat-sub">All required fields must be filled before saving.</div>
+<div class="pat-sub" id="fu-modal-who">Fields marked * are required.</div>
 </div>
 <button class="close-btn" id="fu-close">✕</button>
 </div>
 <div class="modal-body">
 <div class="modal-content">
-<div class="form-section-title">Visit information</div>
-<div class="form-grid">
+<input id="fu-patient-upid" type="hidden" value=""/>
+<input id="fu-patient-name" type="hidden" value=""/>
+<input id="fua-practitioner" type="hidden" value=""/>
+<div class="fu-sec">
+<div class="fu-sec-title">Visit</div>
+<div class="form-grid cols-3">
 <div class="field"><label class="req">Visiting date</label><input id="fu-visit-date" type="date" value="2026-05-17"/></div>
 <div class="field"><label>Consultation type</label><select id="fua-visit-type"><option>Follow-up</option><option>Side-effect review</option><option>Method switch</option></select></div>
-<div class="field"><label class="req">Practitioner</label><input id="fua-practitioner" placeholder="HLC-PRAC-..." type="text"/></div>
-<div class="field"><label>Chief complaints</label><textarea id="fua-complaints" placeholder="Any complaints since last visit"></textarea></div>
-<div class="field"><label>Practitioner name</label><input id="fu-prac-name" placeholder="Name" type="text"/></div>
 <div class="field"><label>Next appointment</label><input id="fu-next-appt" type="date"/></div>
-<div class="field"><label>Patient</label><input id="fu-patient-upid" readonly="" type="text" value="HLC-PAT-2025-668644"/></div>
-<div class="field"><label>Patient name</label><input id="fu-patient-name" readonly="" type="text" value="Mukamana Annick"/></div>
 </div>
-<div class="form-section-title">General exam</div>
+<div class="field fu-prac-field hidden" id="fu-prac-wrap"><label class="req">Practitioner name</label><input id="fu-prac-name" placeholder="Name of the nurse / midwife" type="text"/></div>
+</div>
+<div class="fu-sec">
+<div class="fu-sec-title">Measurements <span class="fu-sec-hint" id="fu-vitals-hint"></span></div>
 <div class="form-grid cols-3">
 <div class="field"><label class="req">Weight</label><div class="with-unit"><input id="fu-weight" step="0.1" type="number"/><span class="unit">kg</span></div></div>
+<div class="field"><label class="req">BP Systolic</label><div class="with-unit"><input id="fu-bp-sys" type="number"/><span class="unit">mmHg</span></div></div>
+<div class="field"><label class="req">BP Diastolic</label><div class="with-unit"><input id="fu-bp-dia" type="number"/><span class="unit">mmHg</span></div></div>
+</div>
+</div>
+<div class="fu-sec">
+<div class="fu-sec-title">Method</div>
+<div class="form-grid fu-grid-4">
+<div class="field"><label>Previous method</label><input id="fua-prev-method" placeholder="Method used until this visit" type="text"/></div>
+<div class="field"><label class="req">Method provided</label><input id="fu-method-prov" placeholder="Method provided today" type="text"/></div>
+<div class="field"><label>The period the method will last</label><select id="fua-method-period"><option>-</option><option>1 month</option><option>3 months</option><option>3 years</option><option>5 years</option><option>10 years</option></select></div>
+<div class="field"><label>Conclusion</label><select id="fua-conclusion"><option>Continue same method</option><option>Method switch</option><option>Refer to physician</option><option>Discharge</option></select></div>
+</div>
+</div>
+<div class="fu-sec">
+<div class="fu-sec-title">Complaints, observations and treatments</div>
+<div class="form-grid">
+<div class="field"><label>Chief complaints</label><textarea id="fua-complaints" placeholder="Any complaints since last visit"></textarea></div>
+<div class="field"><label>Observations and treatments</label><textarea id="fu-observations" placeholder="Observations made and treatments given at this visit"></textarea></div>
+</div>
+</div>
+<details class="fu-exam" id="fu-exam">
+<summary><span class="fu-exam-title">Physical and gynecological exam</span><span class="fu-exam-sum" id="fu-exam-sum">Normal - open only if something was found</span></summary>
+<div class="fu-exam-body">
+<div class="fu-sub">General exam</div>
+<div class="form-grid cols-3">
 <div class="field"><label>Liver</label><select id="fua-liver"><option>Normal</option><option>Abnormal</option></select></div>
 <div class="field"><label>Breasts</label><select id="fua-breasts"><option>Normal</option><option>Abnormal</option></select></div>
-<div class="field"><label class="req">BP Systolic</label><input id="fu-bp-sys" type="number"/></div>
-<div class="field"><label class="req">BP Diastolic</label><input id="fu-bp-dia" type="number"/></div>
 <div class="field"><label>Legs</label><select id="fua-legs"><option>Normal</option><option>Abnormal</option></select></div>
 </div>
-<div class="form-section-title">Gynecological exams (if required)</div>
+<div class="fu-sub">Gynecological exams (if required)</div>
 <div class="form-grid cols-3">
 <div class="field"><label>Vulva</label><select id="fu-vulva"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
 <div class="field"><label>Cervical</label><select id="fu-cervical"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
 <div class="field"><label>Uterus</label><select id="fu-uterus"><option>-</option><option>Normal</option><option>Abnormal</option></select></div>
 <div class="field field-wide" style="grid-column: 1/-1;"><label>Others</label><input id="fu-gyn-others" placeholder="Other gynecological findings" type="text"/></div>
 </div>
-<div class="form-section-title">Observations and treatments</div>
-<div class="form-grid">
-<div class="field field-wide" style="grid-column: 1/-1;"><label>Observations and treatments</label><textarea id="fu-observations" placeholder="Observations made and treatments given at this visit"></textarea></div>
 </div>
-<div class="form-section-title">Conclusion</div>
-<div class="form-grid">
-<div class="field"><label>Conclusion</label><select id="fua-conclusion"><option>Continue same method</option><option>Method switch</option><option>Refer to physician</option><option>Discharge</option></select></div>
-<div class="field"><label>Previous method</label><input id="fua-prev-method" placeholder="Method used until this visit" type="text"/></div>
-<div class="field"><label class="req">Method provided</label><input id="fu-method-prov" placeholder="Method provided today" type="text"/></div>
-<div class="field"><label>The period the method will last</label><select id="fua-method-period"><option>-</option><option>1 month</option><option>3 months</option><option>3 years</option><option>5 years</option><option>10 years</option></select></div>
-</div>
+</details>
 </div>
 </div>
 <div class="modal-footer">
+<span class="fu-modal-err" id="fu-modal-err" aria-live="polite"></span>
 <button class="btn" onclick="document.getElementById('followupRowModal').classList.remove('open')">Cancel</button>
 <button class="btn btn-blue" id="fu-save">✔ Save follow-up</button>
+</div>
+</div>
+</div>
+<!-- ===== FP card (10 Conclusion / 11 Checking and Follow-up) - 7 Dec 2026 =====
+     The paper card rebuilt as fp/forms/fp-card.html, shown here and filled in from the consultation
+     (assets/js/fu-modal.js). Editable and printable; it saves nothing by itself. -->
+<div class="modal-overlay" id="fpCardModal">
+<div class="modal xwide fp-card-modal">
+<div class="modal-header">
+<div class="today-modal-icon"><span class="icon" data-icon="clipboard"></span></div>
+<div>
+<div class="pat-name">Follow-up form <span class="orders-modal-client" id="fp-card-client"></span></div>
+<div class="pat-sub">Provider, dates and 11 Checking and Follow-up, filled in from this consultation - check, complete and print.</div>
+</div>
+<button class="close-btn" id="fp-card-close" type="button">✕</button>
+</div>
+<div class="modal-body fp-card-body"><iframe id="fp-card-frame" title="Follow-up form" src="about:blank"></iframe></div>
+<div class="modal-footer">
+<span class="orders-footer-note" id="fp-card-note"></span>
+<button class="btn" id="fp-card-close2" type="button">Close</button>
+<button class="btn btn-blue" id="fp-card-print" type="button">Print</button>
 </div>
 </div>
 </div>
@@ -2198,7 +2280,7 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 </div>
 </div>
 <script src="assets/js/data.js?v=20260906g"></script>
-<script src="assets/js/api.js?v=20261130b"></script>
+<script src="assets/js/api.js?v=20261207a"></script>
 <script src="assets/js/integration.js?v=20260907i"></script>
 <script src="assets/js/helpers.js?v=20260907h"></script>
 <script src="assets/js/navigation.js?v=20261106a"></script>
@@ -2207,6 +2289,7 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <script src="assets/js/worklist.js?v=20260907h"></script>
 <script src="assets/js/dashboard.js?v=20260907i"></script>
 <script src="assets/js/fp-list.js?v=20261106b"></script>
+<script src="assets/js/fp-export.js?v=20261207b"></script>
 <script src="assets/js/fp-register.js?v=20261020a"></script>
 <script src="assets/js/fp-registrations.js?v=20261106a"></script>
 <script src="assets/js/fp-noid.js?v=20261106g"></script>
@@ -2215,9 +2298,11 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <script src="assets/js/reports.js?v=20261130a"></script>
 <script src="assets/js/fp-hiv-report.js?v=20261130a"></script>
 <script src="assets/js/eligibility.js?v=20261103b"></script>
-<script src="assets/js/vitals-trends.js?v=20260915b"></script>
+<script src="assets/js/vitals-trends.js?v=20261207a"></script>
 <script src="assets/js/prescription.js?v=20260914b"></script>
-<script src="assets/js/consultation.js?v=20261130b"></script>
+<script src="assets/js/consultation.js?v=20261207g"></script>
+<script src="assets/js/consult-guide.js?v=20261207b"></script>
+<script src="assets/js/fu-modal.js?v=20261207e"></script>
 <script src="assets/js/billing.js?v=20260914f"></script>
 <script src="assets/js/labs.js?v=20260903b"></script>
 <script src="assets/js/diagnoses.js?v=20260906q"></script>

@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/../config/app_paths.php'; ?>
+<?php require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select ?><?php require_once __DIR__ . '/../config/app_paths.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <?php
@@ -115,8 +115,8 @@ $date_opd   = $date;
     <!-- Bootstrap 5 JS: the module's steps and modals use data-bs-* (Bootstrap 5).
          The local ../bootstrap/ bundle is an older version and does not drive them,
          so this matches opd-adult.php and loads 5.3.3 from the CDN. -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="<?= ms_vendor('bootstrap-js') ?>"></script>
+    <script src="<?= ms_vendor('jquery') ?>"></script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/accordion.css">
     <link rel="stylesheet" href="../css/consultation.css">
@@ -125,7 +125,7 @@ $date_opd   = $date;
          (the ANC sections also link it; same file, later link wins) -->
     <link rel="stylesheet" href="../anc/assets/css/anc.css?v=10">
     <script src="../app/views/js/manage_consult.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="<?= ms_vendor('sweetalert2') ?>"></script>
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft CPN</title>
     <script>

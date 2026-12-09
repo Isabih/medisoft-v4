@@ -2389,6 +2389,13 @@
         var hint = document.createElement('div'); hint.className = 'hz-rx-auto'; hint.id = 'hzRxAuto';
         grid.parentNode.insertBefore(hint, grid.nextSibling);
         function recompute(src) {
+            /* 2026-12-08: a CUSTOM posology ("5ml-0-5ml", "1 every 8h", "as needed") is the prescriber's own wording, and
+               adding up its numbers gives nonsense (5ml-0-5ml would be "10 per day"). There the quantity and the number
+               of days are both typed freely and never computed from each other. */
+            if (sel.value === '__custom') {
+                hint.innerHTML = 'Custom posology: enter the <b>quantity</b> and the <b>number of days</b> yourself, they are not calculated from each other.';
+                return;
+            }
             var per = perDay(), q = parseFloat(qty.value), d = parseFloat(dur.value);
             if (!(per > 0)) { hint.textContent = ''; return; }
             if (src === 'qty' || (src !== 'dur' && typed.qty && !typed.dur)) {

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select
 
 /**
  * reception/index.php
@@ -153,7 +154,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
   <link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
   <link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="<?= ms_vendor('jquery') ?>"></script>
   <script src="bootstrap/js/bootstrap.min.js"></script>
 
   <!-- Legacy Medisoft stylesheet (kept so any styling the untouched tab
@@ -262,7 +263,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   </script>
 
   <!-- SweetAlert2 -->
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="<?= ms_vendor('sweetalert2') ?>"></script>
 
   <!-- Modal centering fix (unchanged from homex.php) - only patientUpdateModal
        is still rendered on this page; insuranceEligibilityModal/mmiOtpModal
@@ -613,7 +614,7 @@ $familyInfo = json_decode(@file_get_contents(__DIR__ . '/../scrape_login/assets/
   <!-- Sidebar as a drawer below 992px (topbar menu button) - presentation only -->
   <script src="reception/js/reception-nav.js?v=<?= @filemtime(__DIR__ . '/js/reception-nav.js') ?: '1' ?>"></script>
   <script src="app/views/js/locations.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="<?= ms_vendor('bootstrap-js') ?>"></script>
 
   <!-- Presentation only: keeps the topbar crumb text in sync with whichever
        sidebar section (Worklist/Billing) is active. Does not affect which

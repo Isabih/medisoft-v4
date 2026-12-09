@@ -329,6 +329,8 @@ var FP_VITALS = (function () {
     return FP_API.saveVitals(payload())
       .then(res => {
         markClean('Saved to patient file' + (res && res.replaced ? ' (updated)' : ''), 'ok');
+        /* 7 Dec 2026: opens the "Complete this patient" guide (consult-guide.js) */
+        try { document.dispatchEvent(new CustomEvent('fp:vitals-saved', { detail: res || {} })); } catch (e) { /* old browser */ }
         /* Re-read the trends so today's reading appears as the newest point. */
         return loadTrends(patientId());
       })

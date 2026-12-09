@@ -414,6 +414,7 @@
     }
     function tick() {
         if (document.visibilityState !== 'visible') { schedule(); return; }
+        if (document.querySelector('.hz-wl-go a.is-opening')) { schedule(); return; }   // 8 Dec 2026: a consultation is opening: no redraw under it
         load({ silent: true }).then(schedule, schedule);
     }
     document.addEventListener('visibilitychange', function () {
@@ -571,6 +572,24 @@
         state.per = parseInt(e.target.value, 10);
         state.page = 1;
         draw();
+    });
+    /* 8 Dec 2026: Open care / Review answer at once. On a busy computer the consultation page can take a few seconds to
+       come; without a sign the user clicked again or went back, which started the load over. The first click shows
+       "Opening..." and further clicks are ignored; a page restored with Back gets its buttons back. */
+    body.addEventListener('click', function (e) {
+        var a = e.target.closest('.hz-wl-go a.hz-btn'); if (!a) return;
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;      // new tab / window: leave it alone
+        if (a.classList.contains('is-opening')) { e.preventDefault(); return; }
+        a.classList.add('is-opening'); a.setAttribute('aria-busy', 'true');
+        a.dataset.label = a.textContent; a.textContent = 'Opening\u2026';
+        a.style.opacity = '.7'; a.style.cursor = 'progress'; document.body.style.cursor = 'progress';
+    });
+    window.addEventListener('pageshow', function () {
+        document.body.style.cursor = '';
+        [].forEach.call(document.querySelectorAll('.hz-wl-go a.is-opening'), function (a) {
+            a.classList.remove('is-opening'); a.removeAttribute('aria-busy'); a.textContent = a.dataset.label || a.textContent;
+            a.style.opacity = ''; a.style.cursor = '';
+        });
     });
     body.addEventListener('click', function (e) {
         var d = e.target.closest('.hz-wl-day'); if (!d) return;

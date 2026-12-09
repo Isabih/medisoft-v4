@@ -58,6 +58,13 @@ $payload = json_encode([
 ]);
 
 $ch = curl_init($apiUrl);
+
+// Use cacert.pem for SSL verification
+$caBundle = __DIR__ . '/../pharmacy/stock/api/cacert.pem';
+if (!file_exists($caBundle)) {
+    $caBundle = 'C:\\xampp\\apache\\bin\\curl-ca-bundle.crt';
+}
+
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_HTTPHEADER, [
   'Content-Type: application/json',
@@ -66,6 +73,12 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, [
 curl_setopt($ch, CURLOPT_POST, true);
 curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
 curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+
+if (file_exists($caBundle)) {
+    curl_setopt($ch, CURLOPT_CAINFO, $caBundle);
+}
 
 $response = curl_exec($ch);
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);

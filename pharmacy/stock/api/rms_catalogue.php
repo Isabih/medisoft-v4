@@ -51,12 +51,25 @@ if ($action === 'sync') {
 
     $url = 'https://api.rms.rw/emr/api/integration/product-master';
     $ch = curl_init($url);
-    curl_setopt_array($ch, [
+    $caBundle = __DIR__ . '/cacert.pem';
+    if (!file_exists($caBundle)) {
+        $caBundle = 'C:\\xampp\\apache\\bin\\curl-ca-bundle.crt';
+    }
+
+    $opts = [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_HTTPHEADER     => ['Accept: application/json', 'Authorization: Bearer ' . $token],
         CURLOPT_TIMEOUT        => 60,
         CURLOPT_CONNECTTIMEOUT => 15,
-    ]);
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+    ];
+
+    if (file_exists($caBundle)) {
+        $opts[CURLOPT_CAINFO] = $caBundle;
+    }
+
+    curl_setopt_array($ch, $opts);
     $body = curl_exec($ch);
     $http = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $err  = curl_error($ch);

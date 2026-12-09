@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select
 
 /**
  * billing/insurance-eligibility.php
@@ -70,7 +71,7 @@ $hz_b_root = '';      // this page's <base> is the app root - sections/sidebar.p
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="<?= ms_vendor('jquery') ?>"></script>
   <link rel="stylesheet" href="care/css/hearts.css">
   <link rel="stylesheet" href="billing/css/billing.css?v=29">
 
@@ -189,7 +190,7 @@ $hz_b_root = '';      // this page's <base> is the app root - sections/sidebar.p
     });
   </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="<?= ms_vendor('bootstrap-js') ?>"></script>
   <script src="reception/js/reception-nav.js"></script> <!-- sidebar drawer below 992px, shared with Reception -->
 </body>
 </html>

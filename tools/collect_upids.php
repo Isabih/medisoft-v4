@@ -1,129 +1,172 @@
 <?php
-
+/**
+ * tools/collect_upids.php - UPID Collection (reorganised 8 Dec 2026 in the Settings layout, like the other Settings pages;
+ * the previous RHIE-hub version: collect_upids.php.2026-12-08h.bak). Same content and behaviour: patients whose UPID is a
+ * temporary UP- ID or has spaces / bad characters, collected from the HIE one by one or a page at a time through
+ * tools/collect_upids_api.php (list / collect). Login required (tools/includes/bootstrap.php), as before.
+ * Opened from Settings -> Database & maintenance -> UPID Collection; the other RHIE pages stay linked at the top.
+ */
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../config/app_paths.php';
 
-$apiBase = 'collect_upids_api.php';
-$pageTitle = 'UPID Collection';
-$pageSlug = 'upids';
-$pageSubtitle = 'Fix UP- temp IDs and spaced UPIDs — required before RHIE uploads succeed';
-$batchCron = 15;
-$extraCss = ['../bootstrap/css/bootstrap.min.css', 'css/upid-tool.css'];
-
-require __DIR__ . '/sections/layout_start.php';
+$apiBase = 'tools/collect_upids_api.php';   // relative to <base> (the Medisoft root)
+$hz_settings_page  = 'collect-upids';
+$hz_settings_crumb = 'UPID Collection';
 ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="<?= htmlspecialchars(app_href()) ?>">
+  <title>UPID Collection &middot; Settings &middot; Medisoft</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+  <link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="care/css/hearts.css">
+  <link rel="stylesheet" href="settings/css/settings.css?v=<?= @filemtime(__DIR__ . '/../settings/css/settings.css') ?: '1' ?>">
+  <link rel="stylesheet" href="settings/css/deployments.css?v=<?= @filemtime(__DIR__ . '/../settings/css/deployments.css') ?: '1' ?>">
+  <style>
+    /* UPID Collection: what the shared Settings styles do not already cover */
+    .hz-dep.upid-tool { max-width: none; }   /* use the whole width, like the worklists */
+    .upid-tool .up-status .card-body { padding: 10px 14px; }
+    .upid-tool .up-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+    .upid-tool .up-bar h4 { font-size: 15px; white-space: nowrap; }
+    .upid-tool .up-bar .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+    .upid-tool .up-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+    .upid-tool .up-stat { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid #dfe5ee; border-radius: 999px;
+      background: #f8fafc; font-size: 12px; font-weight: 700; color: #64748b; white-space: nowrap; }
+    .upid-tool .up-stat i { font-size: 11px; }
+    .upid-tool .up-stat b { font-size: 14px; color: #0f2442; font-variant-numeric: tabular-nums; }
+    .upid-tool .up-stat.is-ok { border-color: #bbf7d0; background: #f0fdf4; } .upid-tool .up-stat.is-ok b, .upid-tool .up-stat.is-ok i { color: #16a34a; }
+    .upid-tool .up-stat.is-bad { border-color: #fecaca; background: #fef2f2; } .upid-tool .up-stat.is-bad b, .upid-tool .up-stat.is-bad i { color: #dc2626; }
+    .upid-tool .issue-badge { margin: 0 4px 2px 0; display: inline-block; }
+    .upid-tool .mono { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 12.5px; }
+    .upid-tool #patientsTable th, .upid-tool .up-res th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #64748b; white-space: nowrap; }
+    .upid-tool #patientsTable td { vertical-align: middle; }
+    .upid-tool .up-scroll { max-height: 62vh; overflow: auto; }
+    .upid-tool .up-scroll thead th { position: sticky; top: 0; background: #f8fafc; z-index: 1; }
+    .upid-tool #progressLog { max-height: 260px; min-height: 60px; overflow-y: auto; background: #0f2442; color: #e5e7eb;
+      border-radius: 0 0 10px 10px; padding: 12px; font-size: 12px; font-family: Consolas, Menlo, monospace; }
+    .upid-tool #progressLog .ok { color: #86efac; } .upid-tool #progressLog .err { color: #fca5a5; } .upid-tool #progressLog .info { color: #93c5fd; }
+    .upid-tool .row-updated { background: #ecfdf5 !important; } .upid-tool .row-failed { background: #fef2f2 !important; }
+    .upid-tool .before-after { font-size: 12px; }
+    .upid-tool .up-res { max-height: 420px; overflow: auto; }
+  </style>
+</head>
+<body class="hz-body hz-set-page">
+  <div class="hz-app">
+    <?php include __DIR__ . '/../settings/layout/sidebar.php'; ?>
 
-<div class="upid-tool">
-  <div class="sticky-actions">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-      <div class="tool-actions ms-auto">
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="btnReload">Reload list</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnCollectSelected" disabled>Collect selected</button>
-          <button type="button" class="btn btn-warning btn-sm" id="btnCollectAll" disabled>Collect all on page</button>
+    <div class="hz-main">
+      <?php include __DIR__ . '/../settings/layout/topbar.php'; ?>
+
+      <main class="hz-content">
+        <div class="hz-rp-head">
+          <div class="hz-set-head-text">
+            <h1 class="hz-rp-h1">UPID Collection</h1>
+            <p class="hz-set-sub">Fix UP- temp IDs and spaced UPIDs &mdash; required before RHIE uploads succeed. Each patient's real UPID is collected from the HIE with their document (NID / NIDA).</p>
+          </div>
+          <div class="hz-rp-head-a">
+            <a class="hz-btn hz-btn-sm" href="tools/collect_upids_watch.php" title="Background UPID collector"><i class="fas fa-satellite-dish"></i> UPID Auto Watch</a>
+            <a class="hz-btn hz-btn-sm" href="tools/index.php" title="RHIE Command Center: overview, uploaded, pending sync"><i class="fas fa-th-large"></i> RHIE Command Center</a>
+            <a class="hz-btn hz-btn-sm" href="settings/"><i class="fas fa-arrow-left"></i> Back to Settings</a>
+          </div>
         </div>
-      </div>
 
-      <div class="row g-2">
-        <div class="col-md-3">
-          <div class="card shadow-sm">
-            <div class="card-body py-2">
-              <div class="text-muted small">Invalid UPIDs (total)</div>
-              <div class="h5 mb-0" id="statTotal">—</div>
+        <div class="hz-dep upid-tool">
+
+          <!-- ============ status + actions: one compact bar (8 Dec 2026) ============ -->
+          <div class="card shadow mb-3 up-status">
+            <div class="card-body">
+              <div class="up-bar">
+                <h4 class="mb-0"><i class="fas fa-id-card text-primary"></i> Invalid UPIDs</h4>
+                <div class="up-stats">
+                  <span class="up-stat" title="Invalid UPIDs in the whole database"><i class="fas fa-exclamation-circle"></i> Total <b id="statTotal">&mdash;</b></span>
+                  <span class="up-stat" title="Rows loaded in the list below"><i class="fas fa-list"></i> On this page <b id="statPage">&mdash;</b></span>
+                  <span class="up-stat is-ok" title="Collected in this session"><i class="fas fa-check-circle"></i> Collected <b id="statOk">0</b></span>
+                  <span class="up-stat is-bad" title="Failed in this session"><i class="fas fa-times-circle"></i> Failed <b id="statFail">0</b></span>
+                </div>
+                <div class="acts">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="btnReload"><i class="fas fa-sync-alt"></i> Reload list</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="btnCollectSelected" disabled><i class="fas fa-check-square"></i> Collect selected</button>
+                  <button type="button" class="btn btn-sm btn-warning" id="btnCollectAll" disabled><i class="fas fa-layer-group"></i> Collect all on page</button>
+                </div>
+              </div>
+
+              <div class="mt-2" id="progressWrap" style="display:none;">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span id="progressLabel">Collecting&hellip;</span>
+                  <span id="progressCount">0 / 0</span>
+                </div>
+                <div class="progress" style="height: 6px;">
+                  <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar" style="width:0%"></div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card shadow-sm">
-            <div class="card-body py-2">
-              <div class="text-muted small">On this page</div>
-              <div class="h5 mb-0" id="statPage">—</div>
+
+          <div class="row">
+            <!-- ============ patients ============ -->
+            <div class="col-lg-8 mb-3">
+              <div class="card shadow h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                  <h5 class="mb-0"><i class="fas fa-users"></i> Patients with invalid UPIDs</h5>
+                  <span class="small text-muted" id="loadedAt"></span>
+                </div>
+                <div class="card-body p-0 up-scroll">
+                  <table class="table table-sm table-hover mb-0" id="patientsTable">
+                    <thead>
+                      <tr>
+                        <th style="width:36px;"><input type="checkbox" id="checkAll" title="Select all"></th>
+                        <th>Patient</th>
+                        <th>Current UPID</th>
+                        <th>Issues</th>
+                        <th>Document</th>
+                        <th>Plan</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="patientsBody">
+                      <tr><td colspan="7" class="text-center text-muted py-4">Loading&hellip;</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4 mb-3">
+              <!-- ============ progress ============ -->
+              <div class="card shadow mb-3">
+                <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-stream"></i> Collection progress</h5></div>
+                <div class="card-body p-0">
+                  <div id="progressLog" class="mono">Waiting to start&hellip;</div>
+                </div>
+              </div>
+
+              <!-- ============ results ============ -->
+              <div class="card shadow">
+                <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-exchange-alt"></i> Before / After results</h5></div>
+                <div class="card-body p-0 up-res">
+                  <table class="table table-sm mb-0">
+                    <thead>
+                      <tr>
+                        <th>Patient</th>
+                        <th>Before &rarr; After</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                      <tr><td colspan="3" class="text-muted small p-3">Results will appear here.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card shadow-sm">
-            <div class="card-body py-2">
-              <div class="text-muted small">Collected</div>
-              <div class="h5 mb-0 text-success" id="statOk">0</div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card shadow-sm">
-            <div class="card-body py-2">
-              <div class="text-muted small">Failed</div>
-              <div class="h5 mb-0 text-danger" id="statFail">0</div>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <div class="mt-2" id="progressWrap" style="display:none;">
-        <div class="d-flex justify-content-between small mb-1">
-          <span id="progressLabel">Collecting…</span>
-          <span id="progressCount">0 / 0</span>
         </div>
-        <div class="progress" style="height: 8px;">
-          <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar" style="width:0%"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="row g-3">
-      <div class="col-lg-8">
-        <div class="card shadow-sm">
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <span>Patients with invalid UPIDs</span>
-            <span class="small text-muted" id="loadedAt"></span>
-          </div>
-          <div class="table-responsive">
-            <table class="table table-sm table-hover mb-0 align-middle" id="patientsTable">
-              <thead class="table-light">
-                <tr>
-                  <th style="width:36px;"><input type="checkbox" id="checkAll" title="Select all"></th>
-                  <th>Patient</th>
-                  <th>Current UPID</th>
-                  <th>Issues</th>
-                  <th>Document</th>
-                  <th>Plan</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="patientsBody">
-                <tr><td colspan="7" class="text-center text-muted py-4">Loading…</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-lg-4">
-        <div class="card shadow-sm mb-3">
-          <div class="card-header">Collection progress</div>
-          <div class="card-body p-0">
-            <div id="progressLog" class="mono">Waiting to start…</div>
-          </div>
-        </div>
-
-        <div class="card shadow-sm">
-          <div class="card-header">Before / After results</div>
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-sm mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th>Patient</th>
-                    <th>Before → After</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="resultsBody">
-                  <tr><td colspan="3" class="text-muted small p-3">Results will appear here.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
+      </main>
     </div>
   </div>
 
@@ -148,15 +191,15 @@ require __DIR__ . '/sections/layout_start.php';
 
     function issueBadges(issues) {
       const map = {
-        system_temp: ['bg-warning text-dark', 'System UP-'],
-        has_spaces: ['bg-danger', 'Spaces'],
-        needs_trim: ['bg-secondary', 'Trim'],
-        invalid_chars: ['bg-info text-dark', 'Bad chars'],
-        empty: ['bg-dark', 'Empty'],
+        system_temp: ['hz-badge-warning', 'System UP-'],
+        has_spaces: ['hz-badge-danger', 'Spaces'],
+        needs_trim: ['hz-badge-muted', 'Trim'],
+        invalid_chars: ['hz-badge-info', 'Bad chars'],
+        empty: ['hz-badge-light', 'Empty'],
       };
       return (issues || []).map((i) => {
-        const [cls, label] = map[i] || ['bg-secondary', i];
-        return `<span class="badge ${cls} issue-badge">${esc(label)}</span>`;
+        const [cls, label] = map[i] || ['hz-badge-muted', i];
+        return `<span class="hz-badge ${cls} issue-badge">${esc(label)}</span>`;
       }).join('');
     }
 
@@ -336,6 +379,5 @@ require __DIR__ . '/sections/layout_start.php';
 
     loadList();
   </script>
-</div>
-
-<?php require __DIR__ . '/sections/layout_end.php'; ?>
+</body>
+</html>

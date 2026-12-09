@@ -1,0 +1,7 @@
+# Retired pages are never run from here (their relative paths would be wrong): only the safety net is reachable.
+<IfModule mod_authz_core.c>
+    Require all denied
+    <Files "restore.php">
+        Require all granted
+    </Files>
+</IfModule>

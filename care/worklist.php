@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<?php require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select ?><!DOCTYPE html>
 <html lang="en">
 <?php
 
@@ -71,8 +71,8 @@ try {
     <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="<?= ms_vendor('bootstrap-js') ?>"></script>
+    <script src="<?= ms_vendor('jquery') ?>"></script>
     <link rel="stylesheet" href="css/hearts.css?v=128"> <!-- v120 2026-10-11: adds the .hz-acctmodal-* My Account popup classes -->
     <?php if (hz_is_dental_service($service)): ?><link rel="stylesheet" href="css/dental.css?v=1"><?php endif; ?>
     <?php if (hz_is_eye_service($service)): ?><link rel="stylesheet" href="css/eye.css?v=1"><?php endif; ?>
@@ -127,7 +127,7 @@ try {
                             </svg>
                             <input type="search" id="hzWlSearch" class="hz-wl-search"
                                    autocomplete="off" spellcheck="false"
-                                   placeholder="Search this list or the whole register">
+                                   placeholder="Search this list or the whole register by name, patient ID / client code, or UPID">
                             <kbd class="hz-wl-kbd" id="hzWlKbd">/</kbd>
                             <button type="button" class="hz-wl-clear" id="hzWlClear" hidden aria-label="Clear search">&times;</button>
                         </div>
@@ -192,7 +192,8 @@ try {
 
     <script>window.HZ_WL = { service: <?= (int) $service ?>, profile: <?= json_encode($hz_wl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, hasServices: <?= count($hz_services) ? 'true' : 'false' ?> };</script>
     <script src="js/worklist-history.js?v=bd605d17adc1"></script>
-    <script src="js/worklist.js?v=516c0bb4524d"></script>
+    <script src="js/worklist.js?v=20261208e"></script>
+    <script src="js/worklist-labs.js?v=2"></script><!-- 3 Dec 2026: the Labs chip opens the laboratory detail -->
     <?php endif; ?>
 
 </body>

@@ -49,7 +49,7 @@ class PaymentStatusModel
                 (SELECT SUM(o.quantity * o.unityp)
                 FROM orders o
                 WHERE o.client_id = p.patient_id
-                AND DATE(o.date) = ?
+                AND o.date = ?
                 AND o.deleted = 0
                 ), 0
             ) AS total_service_amount,
@@ -59,7 +59,7 @@ class PaymentStatusModel
                 (SELECT COUNT(*)
                 FROM receipts r
                 WHERE r.client_id = p.patient_id
-                AND DATE(r.receipt_date) = ?
+                AND r.receipt_date = ?
                 AND r.deleted = 0
                 AND r.active = 1
                 ), 0
@@ -70,7 +70,7 @@ class PaymentStatusModel
                 (SELECT SUM(o.quantity * o.unityp)
                 FROM orders o
                 WHERE o.client_id = p.patient_id
-                AND DATE(o.date) = ?
+                AND o.date = ?
                 AND o.deleted = 0
                 AND o.insured = 1
                 ), 0
@@ -81,7 +81,7 @@ class PaymentStatusModel
                 (SELECT SUM(d.total - d.paid)
                 FROM dettes2 d
                 WHERE d.client_id = p.patient_id
-                AND DATE(d.date) <= ?
+                AND d.date <= ?
                 ), 0
             ) AS debt_balance
 
@@ -97,17 +97,16 @@ class PaymentStatusModel
 
             LEFT JOIN clientts t 
                 ON p.patient_id = t.client_id
-                AND DATE(t.date) = ?
+                AND t.date = ?
 
             LEFT JOIN services ser 
                 ON ser.id = t.service_id
-           
-            LEFT JOIN orders o
-                ON o.client_id = p.patient_id
-                AND DATE(o.date) = ?
-                AND o.deleted = 0
 
-            WHERE DATE(t.date) = ?
+            /* 8 Dec 2026 (speed): the dates are DATE columns, so col = ? is the same test as DATE(col) = ? and can
+               use the indexes (the DATE() form scanned every patient: ~20 s). The LEFT JOIN on orders that stood here
+               selected nothing and only multiplied the rows DISTINCT then removed again; its amounts are the
+               subqueries above. Same rows, same values. */
+            WHERE t.date = ?
 
             ORDER BY t.time DESC, p.beneficiary ASC;
 
@@ -119,9 +118,8 @@ class PaymentStatusModel
                 $date, // total_paid_amount
                 $date, // insurance_covered_amount
                 $date, // debt_balance
-                $date, // t.date
-                $date,  // EXISTS orders
-                $date
+                $date, // t.date (join)
+                $date  // t.date (where)
             ]);
 
 

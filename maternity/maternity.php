@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<?php require_once __DIR__ . '/../config/vendor_assets.php'; // 8 Dec 2026: local copies of Bootstrap/jQuery/SweetAlert2/Tom Select ?><!DOCTYPE html>
 <html lang="en">
 <?php
 /**
@@ -123,8 +123,8 @@ $date_opd     = $date;
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <!-- Bootstrap 5 JS from the CDN (matches opd-adult.php and cpn.php); the local
          ../bootstrap/ bundle is an older version and does not drive the BS5 tabs/modals. -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="<?= ms_vendor('bootstrap-js') ?>"></script>
+    <script src="<?= ms_vendor('jquery') ?>"></script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="../labour-guide/labour.css">
     <link rel="stylesheet" href="css/accordion.css">
@@ -135,7 +135,7 @@ $date_opd     = $date;
     <link rel="stylesheet" href="../anc/assets/css/anc.css?v=11">
     <link rel="stylesheet" href="../labour-guide/mat-forms.css?v=17">
     <script src="../app/views/js/manage_consult.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="<?= ms_vendor('sweetalert2') ?>"></script>
     <script src="../transfert/js/referral.js"></script>
     <title>Medisoft Maternity</title>
     <style>
@@ -432,7 +432,7 @@ $date_opd     = $date;
                 <script>window.HZ_CARE = <?= json_encode($hz_care, JSON_UNESCAPED_UNICODE) ?>;</script>
                 <script src="../care/js/care-rules.js?v=1"></script>
                 <script src="../care/js/care-profiles.js?v=7"></script>
-                <script src="../care/js/care-modal.js?v=58"></script>
+                <script src="../care/js/care-modal.js?v=59"></script>
             </div><!-- /.hz-content -->
         </div><!-- /.hz-main -->
     </div><!-- /.hz-app -->
