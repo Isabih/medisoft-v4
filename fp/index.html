@@ -419,6 +419,21 @@
 Work already saved for these clients - the consultation was never completed.
 Open one to carry on where it stopped.
 </div>
+<div class="toolbar fpl-panel-toolbar">
+<label class="search fpl-searchbox" for="fpl-unfinished-search" title="Name, patient code (#6834), UPID or phone">
+<span class="icon" data-icon="search"></span>
+<input id="fpl-unfinished-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search name, code (#6834), UPID, phone..."/>
+<button type="button" class="fpl-search-clear" id="fpl-unfinished-search-clear" aria-label="Clear the search" hidden>&times;</button>
+</label>
+<div style="flex:1;"></div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpl-unfinished-pagesize" style="padding-right:30px;">
+<option value="10">10 / page</option>
+<option value="25">25 / page</option>
+<option value="50">50 / page</option>
+</select>
+</div>
+</div>
 <div class="table-scroll">
 <table>
 <thead>
@@ -434,6 +449,10 @@ Open one to carry on where it stopped.
 <tbody id="fpl-unfinished-body"></tbody>
 </table>
 </div>
+<div class="pagination">
+<div class="fpl-range" id="fpl-unfinished-range"></div>
+<div class="pager" id="fpl-unfinished-pager"></div>
+</div>
 </div>
 <!-- Sent to the PF service by reception but no FP method yet (not the same as Unfinished) -->
 <div class="panel hidden" id="fpl-nomethod-panel">
@@ -444,6 +463,21 @@ Open one to carry on where it stopped.
 <div class="unfinished-note">
 Clients reception sent to the Family Planning service who have no method yet.
 Clients with a consultation started and not finished are under "Unfinished" instead.
+</div>
+<div class="toolbar fpl-panel-toolbar">
+<label class="search fpl-searchbox" for="fpl-nomethod-search" title="Name, patient code (#6834), UPID or phone">
+<span class="icon" data-icon="search"></span>
+<input id="fpl-nomethod-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search name, code (#6834), UPID, phone..."/>
+<button type="button" class="fpl-search-clear" id="fpl-nomethod-search-clear" aria-label="Clear the search" hidden>&times;</button>
+</label>
+<div style="flex:1;"></div>
+<div class="filter-wrap">
+<select class="filter-chip" id="fpl-nomethod-pagesize" style="padding-right:30px;">
+<option value="10">10 / page</option>
+<option value="25">25 / page</option>
+<option value="50">50 / page</option>
+</select>
+</div>
 </div>
 <div class="table-scroll">
 <table>
@@ -460,6 +494,10 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <tbody id="fpl-nomethod-body"></tbody>
 </table>
 </div>
+<div class="pagination">
+<div class="fpl-range" id="fpl-nomethod-range"></div>
+<div class="pager" id="fpl-nomethod-pager"></div>
+</div>
 </div>
 <div class="panel" id="fpl-registry-panel">
 <div class="panel-header">
@@ -467,10 +505,11 @@ Clients with a consultation started and not finished are under "Unfinished" inst
 <span class="panel-chip" id="fpl-summary">-</span>
 </div>
 <div class="toolbar">
-<div class="search">
+<label class="search fpl-searchbox" for="fpl-search" title="Name, patient code (#6834), UPID, phone or address">
 <span class="icon" data-icon="search"></span>
-<input id="fpl-search" placeholder="Search by name, ID, phone or address..."/>
-</div>
+<input id="fpl-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search name, code (#6834), UPID, phone, address..."/>
+<button type="button" class="fpl-search-clear" id="fpl-search-clear" aria-label="Clear the search" hidden>&times;</button>
+</label>
 <div class="filter-wrap">
 <select class="filter-chip" id="fpl-method" style="padding-right:30px;"></select>
 </div>
