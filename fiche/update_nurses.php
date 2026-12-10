@@ -64,6 +64,43 @@ if (isset($_GET['search'])) {
     un_json($out);
 }
 
+/* ------------------------------------------------- DELETE FOREVER (AJAX) */
+/* 10 Dec 2026: an administrator can remove a diagnostic that is ALREADY deleted (diag_client.deleted <> 0) for good.
+   The whole row is copied to diag_client_purged (with who and when) first, in the same transaction; nothing else is touched. */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'purge') {
+    $isAdmin = (string) ($_SESSION['post'] ?? '') === 'admin' || (int) ($_SESSION['user_id'] ?? 0) === 1;
+    if (!$isAdmin) un_json(['ok' => false, 'error' => 'Only an administrator can delete a diagnostic forever.'], 403);
+    $row    = (int) ($_POST['row'] ?? 0);
+    $client = (int) ($_POST['client_id'] ?? 0);
+    $date   = (string) ($_POST['date'] ?? '');
+    if ($row <= 0 || $client <= 0 || !un_valid_date($date)) un_json(['ok' => false, 'error' => 'Missing diagnostic, patient or date.'], 400);
+    $t = mysqli_query($link, "SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'diag_client_purged'");
+    if (!$t || !mysqli_num_rows($t)) un_json(['ok' => false, 'error' => 'The copy table is not created yet (automatic database update): reload the page once and try again.'], 409);
+    $by = (int) ($_SESSION['user_id'] ?? 0); $byName = (string) ($_SESSION['name'] ?? '');
+    mysqli_begin_transaction($link);
+    try {
+        $st = mysqli_prepare($link, "INSERT INTO diag_client_purged (id, client_id, diag_id, diag_id_sec, `date`, ref, reference_reason, `user`, service, rhie_status, `time`, deleted, deleted_at, purged_by, purged_by_name)
+                                      SELECT id, client_id, diag_id, diag_id_sec, `date`, ref, reference_reason, `user`, service, rhie_status, `time`, deleted, deleted_at, ?, ?
+                                        FROM diag_client WHERE id = ? AND client_id = ? AND `date` = ? AND deleted <> 0");
+        mysqli_stmt_bind_param($st, 'isiis', $by, $byName, $row, $client, $date);
+        mysqli_stmt_execute($st);
+        $copied = mysqli_stmt_affected_rows($st);
+        mysqli_stmt_close($st);
+        if ($copied !== 1) { mysqli_rollback($link); un_json(['ok' => false, 'error' => 'Only a diagnostic that is already deleted can be deleted forever (or it is gone already).'], 409); }
+        $st = mysqli_prepare($link, "DELETE FROM diag_client WHERE id = ? AND client_id = ? AND `date` = ? AND deleted <> 0");
+        mysqli_stmt_bind_param($st, 'iis', $row, $client, $date);
+        mysqli_stmt_execute($st);
+        $gone = mysqli_stmt_affected_rows($st);
+        mysqli_stmt_close($st);
+        if ($gone !== 1) { mysqli_rollback($link); un_json(['ok' => false, 'error' => 'Not deleted: the diagnostic changed meanwhile. Reload and try again.'], 409); }
+        mysqli_commit($link);
+    } catch (Throwable $e) {
+        mysqli_rollback($link);
+        un_json(['ok' => false, 'error' => 'Not deleted: ' . $e->getMessage()], 500);
+    }
+    un_json(['ok' => true]);
+}
+
 /* ----------------------------------------------------------- SAVE (AJAX) */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save') {
     $client = (int) ($_POST['client_id'] ?? 0);
@@ -144,8 +181,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save'
             mysqli_stmt_close($c);
             if (!$exists) un_json(['ok' => false, 'error' => 'That nurse does not exist.'], 400);
             $us = (string) $uid;
+            /* 10 Dec 2026: the nurse can be corrected on a deleted diagnostic too (the diagnostic itself stays as it was) */
             $st = mysqli_prepare($link, "UPDATE diag_client SET `user` = ?
-                                          WHERE id = ? AND client_id = ? AND `date` = ? AND deleted = 0");
+                                          WHERE id = ? AND client_id = ? AND `date` = ?");
             mysqli_stmt_bind_param($st, 'siis', $us, $rowId, $client, $date);
             mysqli_stmt_execute($st);
             $n += mysqli_stmt_affected_rows($st);
@@ -241,7 +279,8 @@ $today = date('Y-m-d');
 .dg-line .dg-nurse { color: #64748b; font-size: 12px; }
 .dg-line-del { --dg: #ef4444; --dg-bg: #fef2f2; color: #b91c1c; }
 .dg-line-del s, .dg-line-del .dg-nurse { color: #b91c1c; }
-.dg-del { color: #b91c1c; } #mDiags > .dg-del { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 6px 10px; font-size: 13px; } .dg-del s { color: #b91c1c; opacity: .8; }
+.dg-del { color: #b91c1c; } #mDiags > .dg-del .form-label { color: #7f1d1d; font-size: 12.5px; } #mDiags > .dg-del .form-control { border-color: #fecaca; }
+#mDiags > .dg-del { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 6px 10px; font-size: 13px; } .dg-del s { color: #b91c1c; opacity: .8; }
 .dg-del-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: #b91c1c; background: #fee2e2; border: 1px solid #fecaca; border-radius: 999px; padding: 0 7px; margin-left: 3px; text-decoration: none; }
     body { background: #f4f6f9; font-size: 14px; padding: 20px; }
     .card-box { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); padding: 16px 20px; margin-bottom: 16px; }
@@ -299,6 +338,7 @@ $today = date('Y-m-d');
 
 <script>
 var ROWS = [], CUR = null, NURSE_NEW = {}, DIAG_NEW = {}, DIAG_NURSE_NEW = {}, modal;
+var UN_ADMIN = <?= ((string) ($_SESSION['post'] ?? '') === 'admin' || (int) ($_SESSION['user_id'] ?? 0) === 1) ? 'true' : 'false' ?>;   // 10 Dec 2026: may delete a deleted diagnostic forever
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -378,9 +418,17 @@ function openEdit(i) {
     });
     var box = document.getElementById('mDiags'); box.innerHTML = '';
     if (!CUR.diags.length) box.innerHTML = '<div class="text-muted">This visit has no diagnostic recorded.</div>';
-    CUR.diags.filter(function (d) { return d.deleted; }).forEach(function (d) {   // 10 Dec 2026: shown, not editable
-        var w = document.createElement('div'); w.className = 'mb-2 dg-del';
-        w.innerHTML = '<s>' + esc(d.label || '—') + (d.nurse ? ' (' + esc(d.nurse) + ')' : '') + '</s> <span class="dg-del-tag">deleted' + (d.deleted_at ? ' ' + esc(d.deleted_at) : '') + '</span>';
+    /* 10 Dec 2026: a deleted diagnostic: its nurse can be corrected; an administrator can delete it forever (copy kept) */
+    CUR.diags.filter(function (d) { return d.deleted; }).forEach(function (d) {
+        var w = document.createElement('div'); w.className = 'mb-2 dg-del dg-del-card';
+        w.innerHTML = '<div class="d-flex align-items-start gap-2"><div class="flex-grow-1"><s>' + esc(d.label || '—') + '</s> <span class="dg-del-tag">deleted' + (d.deleted_at ? ' ' + esc(d.deleted_at) : '') + '</span></div>' +
+                      (UN_ADMIN ? '<button type="button" class="btn btn-sm btn-outline-danger dg-purge" title="Remove this deleted diagnostic for good (a copy is kept in diag_client_purged)"><i class="bi bi-trash3"></i> Delete forever</button>' : '') + '</div>' +
+                      '<div class="pick mt-2"><label class="form-label mb-1">Nurse for this diagnostic <small class="text-muted">(type to search)</small></label>' +
+                      '<input type="text" class="form-control form-control-sm" autocomplete="off" placeholder="Search nurse..."><div class="pick-list"></div></div>';
+        var inp = w.querySelector('input'); inp.value = d.nurse || '';
+        picker(inp, w.querySelector('.pick-list'), 'nurse', function (it) { DIAG_NURSE_NEW[d.row] = it.id; });
+        var pb = w.querySelector('.dg-purge');
+        if (pb) pb.addEventListener('click', function () { purgeDiag(d, pb); });
         box.appendChild(w);
     });
     CUR.diags.filter(function (d) { return !d.deleted; }).forEach(function (d, k, live) {
@@ -402,6 +450,22 @@ function openEdit(i) {
     var m = document.getElementById('editModal');
     if (m.parentElement !== document.body) document.body.appendChild(m);
     modal = bootstrap.Modal.getOrCreateInstance(m); modal.show();
+}
+
+/* 10 Dec 2026: delete a deleted diagnostic forever (administrator; the server keeps a copy in diag_client_purged) */
+function purgeDiag(d, btn) {
+    if (!confirm('Delete "' + (d.label || 'this diagnostic') + '" FOREVER?\n\nIt was already deleted' + (d.deleted_at ? ' on ' + d.deleted_at : '') +
+                 '. It will disappear from this visit for good (a copy is kept in the database table diag_client_purged).')) return;
+    var fd = new FormData();
+    fd.append('action', 'purge'); fd.append('row', d.row); fd.append('client_id', CUR.client_id); fd.append('date', CUR.date);
+    btn.disabled = true;
+    fetch('update_nurses.php', { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) { btn.disabled = false; document.getElementById('mErr').textContent = j.error || 'Not deleted.'; return; }
+        CUR.diags = CUR.diags.filter(function (x) { return x.row !== d.row; });   // gone from this visit
+        delete DIAG_NURSE_NEW[d.row];
+        var card = btn.closest('.dg-del-card'); if (card) card.remove();
+        render();
+    }).catch(function () { btn.disabled = false; document.getElementById('mErr').textContent = 'Not deleted: the server could not be reached.'; });
 }
 
 function saveEdit(btn) {
