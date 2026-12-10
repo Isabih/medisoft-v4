@@ -98,17 +98,10 @@ if (!function_exists('ms_priv_catalogue')) {
 
     function ms_priv_pdo(): ?PDO
     {
-        static $pdo = false;
-        if ($pdo !== false) return $pdo;
-        try {
-            if (!class_exists('Database')) require_once __DIR__ . '/../link2.php';
-            $pdo = (new Database())->connect();
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        } catch (Throwable $e) {
-            error_log('[privileges] ' . $e->getMessage());
-            $pdo = null;
-        }
-        return $pdo;
+        /* 10 Dec 2026: the page's own connection when it has one. Including link2.php here broke pages that already
+           declared class DBController (fatal error -> blank Laboratory page for every non-admin). See config/ms_pdo.php. */
+        require_once __DIR__ . '/ms_pdo.php';
+        return ms_shared_pdo();
     }
 
     /** Stored privileges of a user: ['governed' => bool, 'rows' => [key => bool]]. Not governed = never saved. */

@@ -51,7 +51,8 @@ if (!function_exists('ms_access_catalogue')) {
             'mental_health' => ['MENTAL%'], 'hiv_care' => ['ARV%', 'HIV CARE%'], 'prep' => ['%PrEP%'], 'hts' => ['%HIV Testing%'],
             'pep' => ['%Post%Exposure%', 'PEP%'], 'discordant' => ['%Discordant%'], 'key_population' => ['%Key Population%'], 'vmmc' => ['%VMMC%', '%Circumcision%']];
         try {
-            if ($db === null) { if (!class_exists('Database')) require_once __DIR__ . '/../link2.php'; $db = (new Database())->connect(); }
+            if ($db === null) { require_once __DIR__ . '/ms_pdo.php'; $db = ms_shared_pdo(); }   // 10 Dec 2026: never include link2.php over a page's own classes
+            if (!$db) return $map;
             $rows = $db->query('SELECT id, service FROM services ORDER BY id')->fetchAll(PDO::FETCH_NUM);
             foreach ($like as $key => $pats) {
                 foreach ($pats as $pat) {
@@ -99,8 +100,8 @@ if (!function_exists('ms_access_catalogue')) {
             }
             /* 9 Dec 2026: pages such as care/worklist.php load link.php ($dbh) but not link2.php (class Database): "new Database()"
                then threw, the catch below allowed everything, and the worklist was never restricted. */
-            if (!$db && isset($GLOBALS['dbh']) && $GLOBALS['dbh'] instanceof PDO) $db = $GLOBALS['dbh'];
-            if (!$db) { if (!class_exists('Database')) require_once __DIR__ . '/../link2.php'; $db = (new Database())->connect(); }
+            if (!$db) { require_once __DIR__ . '/ms_pdo.php'; $db = ms_shared_pdo(); }   // 10 Dec 2026: the page's connection, or one that cannot clash
+            if (!$db) return true;   // no connection at all: behave as before (never lock staff out)
             $s = $db->prepare('SELECT access_scope FROM users WHERE id = ? LIMIT 1');
             $s->execute([$userId]);
             if ((string) $s->fetchColumn() !== 'selected') return $cache[$key] = true;
