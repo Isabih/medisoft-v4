@@ -26,10 +26,28 @@ include __DIR__ . '/../link_base_url.php';
 include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
-if ($client['age_group'] == 'Adult') {
-    $service = $client['service_id'];
-    header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
+/* 10 Dec 2026: PCIME takes children up to 5 years (whole years <= 5). An older patient is refused here and sent to OPD
+   (internal transfer from the PCIME worklist). Before, anyone 5 and over was switched silently to the adult OPD form while
+   the visit stayed a PCIME visit. A 5-year-old now stays in PCIME and gets the PCIME form. Rule: care/api/hz_clinical.php. */
+require_once __DIR__ . '/../care/api/hz_clinical.php';
+if (hz_pcime_too_old($client['age'] ?? null, $date)) {
+    $pc_years = hz_age_years($client['age'] ?? null, $date);
+    $pc_name = htmlspecialchars((string) ($client['beneficiary'] ?? ('Patient ' . $code)));
+    $pc_back = '../care/worklist.php?service=' . (int) HZ_PCIME_SERVICE_ID . '&date=' . urlencode($date);
+    echo '<head><meta charset="utf-8"><title>Not a PCIME patient</title><meta name="viewport" content="width=device-width, initial-scale=1"></head>'
+       . '<body style="font:15px/1.5 system-ui,Segoe UI,Arial;background:#f4f6fa;margin:0">'
+       . '<div style="max-width:560px;margin:90px auto;background:#fff;border:1px solid #dfe5ee;border-radius:12px;padding:28px 30px;box-shadow:0 6px 24px rgba(15,36,66,.08)">'
+       . '<h2 style="margin:0 0 8px;color:#0f2442">Not a PCIME patient</h2>'
+       . '<p style="margin:0 0 10px;color:#475569"><b>' . $pc_name . '</b> is <b>' . (int) $pc_years . ' years old</b>. PCIME takes children up to '
+       . (int) HZ_PCIME_MAX_YEARS . ' years; older patients are seen in <b>OPD Adults</b>.</p>'
+       . '<p style="margin:0 0 18px;color:#475569">On the PCIME worklist, press <b>Open care</b> on this patient (or the &hellip; menu, then Internal orientation) to send them to OPD Adults.</p>'
+       . '<a href="' . htmlspecialchars($pc_back) . '" style="display:inline-block;background:#1f6feb;color:#fff;text-decoration:none;padding:8px 16px;border-radius:8px;font-weight:600">Back to the PCIME worklist</a>'
+       . '</div></body></html>';
     exit;
+}
+if ($client['age_group'] == 'Adult') {
+    // 5 years old (whole years): a PCIME child, the PCIME form below (White band)
+    $client['age_group'] = 'White';
 } elseif ($client['age_group'] == 'Yellow') {
     $service = $client['service_id'];
     header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");

@@ -192,7 +192,7 @@ try {
 
     <script>window.HZ_WL = { service: <?= (int) $service ?>, profile: <?= json_encode($hz_wl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, hasServices: <?= count($hz_services) ? 'true' : 'false' ?> };</script>
     <script src="js/worklist-history.js?v=bd605d17adc1"></script>
-    <script src="js/worklist.js?v=20261208e"></script>
+    <script src="js/worklist.js?v=20261210a"></script>
     <script src="js/worklist-labs.js?v=2"></script><!-- 3 Dec 2026: the Labs chip opens the laboratory detail -->
     <?php endif; ?>
 
