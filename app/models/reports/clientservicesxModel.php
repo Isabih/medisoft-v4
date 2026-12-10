@@ -75,6 +75,7 @@ class ClientservicesxModel
             FROM diag_client dc
             JOIN diags d ON dc.diag_id = d.id
             WHERE dc.date BETWEEN '$p1' AND '$p2'
+              AND COALESCE(dc.deleted, 0) = 0
         ");
 
         while ($r = $resDiag->fetch_assoc()) {
@@ -291,6 +292,7 @@ class ClientservicesxModel
             FROM diag_client dc
             LEFT JOIN users u ON dc.user = u.id
             WHERE dc.date BETWEEN '$p1' AND '$p2'
+              AND COALESCE(dc.deleted, 0) = 0
         ");
 
         while ($r = $resConsultant->fetch_assoc()) {
@@ -384,4 +386,4 @@ class ClientservicesxModel
             "data"=>$data
         ];
     }
-}
+}
