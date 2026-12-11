@@ -15,7 +15,7 @@ require_once __DIR__ . '/../setup_verification.php';
 require_once __DIR__ . '/../../link.php';
 ensure_pharmacy_tables($dbh);
 $canManage = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
-$v = '20261008-poslip1';
+$v = '20261211-blueheader2';
 ?>
 <!DOCTYPE html>
 <html lang="en">
