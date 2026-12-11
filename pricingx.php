@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/config/user_privileges.php'; ms_require_page('pricing'); /* 9 Dec 2026: Settings -> User privileges */ ?>
 <?php
 /* =============================================================================
    pricingx.php — Global tarification (Medisoft UI template, v2026-09-26)

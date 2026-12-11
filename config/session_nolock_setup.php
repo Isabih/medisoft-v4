@@ -9,7 +9,11 @@
        speed-up is just off until the path is corrected;
      - is corrected automatically: link.php calls medisoft_session_nolock_htaccess() on every request; when the path
        in .htaccess is not this machine's, it rewrites only the block between the two markers (rest of the file kept).
-   Covers PHP 5, 7 and 8 as an Apache module (XAMPP on Windows, Linux, macOS). PHP-FPM / nginx ignore the block.
+   Covers PHP 5, 7 and 8 as an Apache module (XAMPP on Windows, Linux, macOS) and, since 8 Dec 2026, PHP-FPM behind
+   Apache (Ubuntu's usual php8.x-fpm + proxy_fcgi): there the same setting is passed as PHP_VALUE (SetEnv), inside the
+   same "file exists" condition, so a moved folder still cannot break a page. nginx ignores .htaccess (see
+   tools/ubuntu/README.md). Apache must allow .htaccess for the Medisoft folder (AllowOverride All; Ubuntu's default
+   for /var/www is None): tools/ubuntu/medisoft-speed.sh checks and sets it.
    If the web server cannot write the .htaccess (Linux folder owned by root), nothing breaks; run once as admin:
        php config/session_nolock_setup.php        (from the Medisoft folder)
    To turn the speed-up off: delete the block (or config/session_nolock.php). */
@@ -35,6 +39,12 @@ function medisoft_session_nolock_block(): ?string
         $lines[] = '        php_value auto_prepend_file "' . $file . '"';
         $lines[] = '    </IfModule>';
     }
+    // 8 Dec 2026: PHP-FPM behind Apache (proxy_fcgi): php_value is ignored there, PHP_VALUE is read by FPM per request
+    $lines[] = '    <IfModule proxy_fcgi_module>';
+    $lines[] = '        <IfModule env_module>';
+    $lines[] = '            SetEnv PHP_VALUE "auto_prepend_file=' . $file . '"';
+    $lines[] = '        </IfModule>';
+    $lines[] = '    </IfModule>';
     $lines[] = '</If>';
     $lines[] = MS_NOLOCK_END;
     return implode(PHP_EOL, $lines);

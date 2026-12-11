@@ -31,7 +31,7 @@ if (!is_array($lines)) $lines = [];
 $unpaid = unpaid_lines($pdo, $client, $date);
 $overrode = false;
 if ($unpaid > 0) {
-    if ($override && in_array($ME['role'], ['admin', 'titulaire'], true)) { $overrode = true; }
+    if ($override && ms_can('pharmacy_override')) { $overrode = true; }   // 9 Dec 2026: privilege "Override dispensing"
     else fail('Not paid. ' . $unpaid . ' line' . ($unpaid === 1 ? '' : 's') . ' still to be paid at reception', 409, ['code' => 'unpaid', 'unpaid_lines' => $unpaid]);
 }
 

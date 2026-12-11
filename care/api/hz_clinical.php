@@ -574,10 +574,24 @@ function hz_triage_flags($v, $dob, $date, $service)
  * belongs in PCIME. Unknown when the date of birth cannot be read.
  * One definition, used by api/worklist.php and api/patient_search.php.
  */
+/* 10 Dec 2026: PCIME (service 7) takes children up to 5 years (whole years <= 5); older patients belong in OPD.
+   Used by the worklist (chips, the Open care check) and by pcmi/pcmi.php (server side). */
+if (!defined('HZ_PCIME_SERVICE_ID')) define('HZ_PCIME_SERVICE_ID', 7);
+if (!defined('HZ_PCIME_MAX_YEARS')) define('HZ_PCIME_MAX_YEARS', 5);
+if (!defined('HZ_OPD_SERVICE_ID')) define('HZ_OPD_SERVICE_ID', 1);
+/** True when the patient is too old for PCIME (more than 5 whole years). Unknown date of birth: false (not refused). */
+function hz_pcime_too_old($dob, $date): bool
+{
+    $y = hz_age_years($dob, $date);
+    return $y !== null && $y > HZ_PCIME_MAX_YEARS;
+}
+
 function hz_queue_group($dob, $date, $service)
 {
     $g = hz_group_for_dob($dob, $date);
     if ($g === 'Unknown') return $g;
+    /* 10 Dec 2026: on the PCIME queue a 5-year-old is still a PCIME child (White); "Over 5" means more than 5 years */
+    if ((int) $service === HZ_PCIME_SERVICE_ID && $g === 'Adult' && !hz_pcime_too_old($dob, $date)) return 'White';
     if (hz_is_anc_service($service) || hz_is_maternity_service($service)) {
         /* ANC age-risk bands, on today's age -- adolescent (<18) and advanced
            maternal age (>35) are obstetric risk on the maternity queue too */

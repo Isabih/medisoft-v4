@@ -414,6 +414,7 @@
     }
     function tick() {
         if (document.visibilityState !== 'visible') { schedule(); return; }
+        if (document.querySelector('.hz-wl-go a.is-opening')) { schedule(); return; }   // 8 Dec 2026: a consultation is opening: no redraw under it
         load({ silent: true }).then(schedule, schedule);
     }
     document.addEventListener('visibilitychange', function () {
@@ -571,6 +572,31 @@
         state.per = parseInt(e.target.value, 10);
         state.page = 1;
         draw();
+    });
+    /* 8 Dec 2026: Open care / Review answer at once. On a busy computer the consultation page can take a few seconds to
+       come; without a sign the user clicked again or went back, which started the load over. The first click shows
+       "Opening..." and further clicks are ignored; a page restored with Back gets its buttons back. */
+    body.addEventListener('click', function (e) {
+        var a = e.target.closest('.hz-wl-go a.hz-btn'); if (!a) return;
+        /* 10 Dec 2026: PCIME takes children up to WL.max_age_years (5); an older patient is not opened here but offered a
+           transfer to OPD (the server refuses too: pcmi/pcmi.php). */
+        if (WL.max_age_years != null) {
+            var m1 = (a.getAttribute('href') || '').match(/[?&]client_id=([^&]+)/);
+            var r1 = m1 ? state.rows.find(function (x) { return String(x.client_id) === decodeURIComponent(m1[1]); }) : null;
+            if (r1 && r1.age_years != null && r1.age_years > WL.max_age_years) { e.preventDefault(); tooOldForService(r1); return; }
+        }
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;      // new tab / window: leave it alone
+        if (a.classList.contains('is-opening')) { e.preventDefault(); return; }
+        a.classList.add('is-opening'); a.setAttribute('aria-busy', 'true');
+        a.dataset.label = a.textContent; a.textContent = 'Opening\u2026';
+        a.style.opacity = '.7'; a.style.cursor = 'progress'; document.body.style.cursor = 'progress';
+    });
+    window.addEventListener('pageshow', function () {
+        document.body.style.cursor = '';
+        [].forEach.call(document.querySelectorAll('.hz-wl-go a.is-opening'), function (a) {
+            a.classList.remove('is-opening'); a.removeAttribute('aria-busy'); a.textContent = a.dataset.label || a.textContent;
+            a.style.opacity = ''; a.style.cursor = '';
+        });
     });
     body.addEventListener('click', function (e) {
         var d = e.target.closest('.hz-wl-day'); if (!d) return;
@@ -802,6 +828,23 @@
             msg(m, 'Could not reach the transfer service.', 'err');
         });
     });
+
+    /* 10 Dec 2026: too old for this service (PCIME > 5 years): the transfer dialog, ready for OPD */
+    function tooOldForService(r) {
+        var to = document.getElementById('hzXferTo');
+        var text = r.name + ' is ' + r.age_years + ' years old. ' + WL.label + ' takes children up to ' + WL.max_age_years +
+                   ' years: send ' + (r.sex === 'F' ? 'her' : 'him') + ' to ' + (WL.over_label || 'OPD') + '.';
+        if (!xfer || !to || !to.querySelector('option[value="' + WL.over_service + '"]')) { alert(text); return; }
+        actRow = r;
+        document.getElementById('hzXferWho').innerHTML = who(r);
+        to.value = String(WL.over_service);
+        document.getElementById('hzXferWhy').value = r.age_years + ' years old: ' + WL.label + ' is for children up to ' + WL.max_age_years + ' years.';
+        msg(document.getElementById('hzXferMsg'), text, 'err');
+        xferGo.disabled = false;
+        xferGo.textContent = 'Transfer';
+        openDlg(xfer);
+        xferGo.focus();
+    }
 
     doneGo.addEventListener('click', function () {
         if (!actRow) return;

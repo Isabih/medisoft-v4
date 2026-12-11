@@ -132,6 +132,7 @@
 .anc-card .anc-f.mat-alert .anc-yn .anc-yn-b.is-on { border-color: #E63946 !important; background: #FDECEC !important; color: #B42318; }
 .anc-card .anc-f.mat-alert > label::after { content: " ▲ alert"; color: #E63946; font-weight: 700; font-size: 10.5px; }
 .anc-card .mat-table td.mat-bad { background: #FDECEC; color: #B42318; font-weight: 700; }
+.anc-card .anc-f.mat-disabled .form-control { background: #F1F3F6; color: #6B7280; }
 .mat-modal .modal-header .mat-copy-prev { margin-left: auto; margin-right: 10px; font-size: 12px; }
 .mat-modal .modal-header .mat-copy-prev i { margin-right: 4px; }
 

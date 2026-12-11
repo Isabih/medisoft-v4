@@ -149,7 +149,10 @@ $is = fn($field, ...$vals) => in_array((string) ($labor[$field] ?? ''), array_ma
                 <label class="form-label" for="d_uterotonics_others">Which uterotonic?</label>
                 <input type="text" id="d_uterotonics_others" class="form-control autosave" data-field="uterotonics_others" value="<?= $dval('uterotonics_others') ?>">
             </div>
+            <div class="anc-f"><label class="form-label" for="d_uterotonic_dose">Uterotonic dose</label><input type="text" id="d_uterotonic_dose" class="form-control autosave" data-field="uterotonic_dose" value="<?= $dval('uterotonic_dose') ?>" placeholder="e.g. 10 IU IM"></div>
+            <div class="anc-f"><label class="form-label" for="d_uterotonic_administered_at">Uterotonic given at</label><input type="datetime-local" id="d_uterotonic_administered_at" class="form-control autosave" data-field="uterotonic_administered_at" value="<?= str_replace(' ', 'T', substr($dval('uterotonic_administered_at'), 0, 16)) ?>"></div>
             <?= $dchoice('placenta_delivery', 'Placenta', ['1' => 'Spontaneous', '2' => 'Assisted', '3' => 'Manual removal']) ?>
+            <?= $dchoice('placenta_complete', 'Placenta complete?', ['1' => 'Complete', '2' => 'Incomplete']) ?>
             <div class="anc-f anc-branch" id="placenta_time_container" style="<?= $show($is('placenta_delivery', 1, 2, 3)) ?>">
                 <label class="form-label" for="d_placenta_delivery_time">Placenta delivered at</label>
                 <input type="datetime-local" id="d_placenta_delivery_time" class="form-control autosave" data-field="placenta_delivery_time" value="<?= str_replace(' ', 'T', substr($dval('placenta_delivery_time'), 0, 16)) ?>">
@@ -160,6 +163,13 @@ $is = fn($field, ...$vals) => in_array((string) ($labor[$field] ?? ''), array_ma
                 <input type="number" id="blood_loss_quantity" class="form-control autosave" data-field="quanty_blood_loss" min="0" max="5000" value="<?= $dval('quanty_blood_loss') ?>" placeholder="ml">
             </div>
             <?= $dyn('postpartum_hemorrhage', 'Postpartum haemorrhage diagnosed?') ?>
+            <div class="anc-f anc-branch" id="pph_diagnosis_detail_container" style="<?= $show($is('postpartum_hemorrhage', 1)) ?>">
+                <label class="form-label" for="d_pph_diagnosed_at">PPH diagnosed at</label>
+                <input type="datetime-local" id="d_pph_diagnosed_at" class="form-control autosave" data-field="pph_diagnosed_at" value="<?= str_replace(' ', 'T', substr($dval('pph_diagnosed_at'), 0, 16)) ?>">
+            </div>
+            <div class="anc-f anc-branch" id="pph_criteria_container" style="<?= $show($is('postpartum_hemorrhage', 1)) ?>">
+                <?= $dchoice('pph_diagnosis_criteria', 'PPH diagnosis criterion', ['clinical' => 'Clinical judgement', 'warning_300' => '≥300 mL + warning signs', 'blood_loss_500' => '≥500 mL blood loss']) ?>
+            </div>
             <div class="anc-f anc-branch" id="pph_cause_container" style="<?= $show($is('postpartum_hemorrhage', 1)) ?>">
                 <?= $dchoice('cause_pph', 'Cause of PPH', ['1' => 'Uterine atony', '2' => 'Retained placenta / tissue', '3' => 'Genital tract trauma', '4' => 'Coagulopathy', '5' => 'Other'], 'data-anc-force="1"', false) ?>
             </div>
@@ -247,6 +257,8 @@ document.addEventListener('DOMContentLoaded', () => {
     showWhen('uterotonic_3stage', 'uterotonicsOthersContainer', oneOf('Others'));
     showWhen('placenta_delivery', 'placenta_time_container', oneOf('1', '2', '3'));
     showWhen('postpartum_hemorrhage', 'pph_cause_container', oneOf('1'));
+    showWhen('postpartum_hemorrhage', 'pph_diagnosis_detail_container', oneOf('1'));
+    showWhen('postpartum_hemorrhage', 'pph_criteria_container', oneOf('1'));
     showWhen('postpartum_hemorrhage', 'pph_management_container', oneOf('1'));
     showWhen('cause_pph', 'pph_cause_other_container', oneOf('5'));
     showWhen('hypertensive_disorder', 'hypertensive_other_container', oneOf('6'));

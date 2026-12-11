@@ -75,6 +75,10 @@ if ($username != NULL && $password != NULL) {
 
 		$_SESSION['percentage'] = $address_result['percentage'];
 
+		// 8 Dec 2026: on Ubuntu, ask the root helper to check the server speed settings (at most every 12 h; nothing on Windows).
+		// One small file write, never an error: config/server_speed.php
+		if (is_file(__DIR__ . '/config/server_speed.php')) { require_once __DIR__ . '/config/server_speed.php'; medisoft_server_speed_on_login((string) $user2); }
+
 		if ($_SESSION['post'] == 'Verification') {
 			$_SESSION['veri'] = 'Verification';
 			header("Location: cbhi/cbhi_dash.php"); // Verification users land on the CBHI dashboard (old landing page: applications-fichex.php)

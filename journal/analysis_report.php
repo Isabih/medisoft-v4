@@ -16,8 +16,8 @@ if (empty($_SESSION['valid_user'])) {
     exit;
 }
 $post = strtolower(trim((string)($_SESSION['post'] ?? '')));
-$canClear = in_array($post, ['admin', 'accountant', 'titulaire'], true)
-    || !empty($_SESSION['adm']) || !empty($_SESSION['acc']) || !empty($_SESSION['titu']);
+require_once __DIR__ . '/../config/user_privileges.php';
+$canClear = ms_can('cashier_clear_loss');   // 9 Dec 2026: privilege "Clear a loss" (role default: admin, accountant, titulaire, as before)
 $v = '20260926a';
 ?>
 <!DOCTYPE html>

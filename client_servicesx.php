@@ -122,6 +122,24 @@ input, select {
 /* RESPONSIVE */
 .table-responsive {
     padding: 10px;
+    overflow-x: auto;
+}
+
+/* 10 Dec 2026: header and rows in one table, so they always line up */
+#serviceTable {
+    min-width: 2400px;
+}
+#serviceTable thead th {
+    vertical-align: middle;
+    padding: 8px 18px 8px 6px;
+    white-space: nowrap;
+}
+#serviceTable td {
+    min-width: 60px;
+}
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+    margin-bottom: 8px;
 }
 .button {
     height: 38px;
@@ -339,7 +357,7 @@ function fetchData() {
                     <td>${flattenField(row.fever)}</td>
                     <td>${flattenField(row.case)}</td>
                     <td>${flattenField(row.consultant)}</td>
-                    <td><a href="${row.records}" target="_blank">
+                    <td><a href="#" class="rec-link" data-client="${row.client_id}">
                         <span class="badge badge-success">RECORDS</span>
                     </a></td>
                 `;
@@ -353,7 +371,9 @@ function fetchData() {
 function initTable() {
     if (!window.jQuery || !$.fn.DataTable) return;
     if ($.fn.DataTable.isDataTable('#serviceTable')) $('#serviceTable').DataTable().destroy();
-    $('#serviceTable').DataTable({ scrollX: true, pageLength: 25, lengthMenu: [10, 25, 50, 100] });
+    /* 10 Dec 2026: no scrollX - it copied the header into a second table without this page's header style, so the
+       column titles no longer lined up with the rows. The table now scrolls sideways inside .table-responsive. */
+    $('#serviceTable').DataTable({ autoWidth: false, pageLength: 25, lengthMenu: [10, 25, 50, 100] });
 }
 
 /* 7 Dec 2026: Export Excel - the button had no action. It now downloads the report for the service and dates
@@ -412,6 +432,26 @@ document.getElementById('exportExcel').addEventListener('click', function () {
         })
         .catch(() => alert('The report could not be read. Please try again.'))
         .finally(() => { btn.disabled = false; btn.textContent = label; });
+});
+
+/* 10 Dec 2026: RECORDS pointed to histor.php, which does not exist. It now opens the client's record
+   (Records -> Client record, clientsx.php reads client_id by POST) in a new tab. */
+document.querySelector('#serviceTable tbody').addEventListener('click', function (e) {
+    const a = e.target.closest('.rec-link');
+    if (!a) return;
+    e.preventDefault();
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'clientsx.php';
+    form.target = '_blank';
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'client_id';
+    input.value = a.dataset.client;
+    form.appendChild(input);
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
 });
 
 /* IMPORTANT FIX:

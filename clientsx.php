@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/config/user_privileges.php'; ms_require_page('clients'); /* 9 Dec 2026: Settings -> User privileges */ ?>
 <?php
 /* =============================================================================
    clientsx.php - Client records (consumption history per client)

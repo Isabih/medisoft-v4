@@ -231,7 +231,8 @@ if ($method === 'GET') {
         }
     }
 
-    $limit  = min(200, max(1, (int)($_GET['limit'] ?? 50)));
+    /* 11 Dec 2026: was capped at 200 - the All Clients chip would have stopped at 200 */
+    $limit  = min(5000, max(1, (int)($_GET['limit'] ?? 50)));
     $offset = max(0, (int)($_GET['offset'] ?? 0));
 
 /* An fp_enrollments row with enrolled_date IS NULL is NOT an enrolment: it is a

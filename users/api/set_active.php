@@ -19,7 +19,8 @@ if (empty($_SESSION['name'])) {
 }
 
 $post = $_SESSION['post'] ?? '';
-if (!in_array($post, ['accountant', 'titulaire', 'admin', 'manager'], true)) {
+require_once __DIR__ . '/../../config/user_privileges.php';
+if (!ms_can('users_manage')) {   // 9 Dec 2026: privilege "Manage user accounts" (role default: accountant, titulaire, admin, manager)
     http_response_code(403);
     echo json_encode(['status' => 'error', 'message' => 'Access denied']);
     exit;

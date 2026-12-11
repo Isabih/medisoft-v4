@@ -16,9 +16,9 @@ class MaternityRecordModel
     const FIELDS = [
         // Mother's details
         'mother_id', 'admission_date', 'postnatal', 'anc_number', 'hof_id', 'hof_name', 'area', 'asm',
-        'lmp', 'gestity', 'edd', 'parity', 'foetus', 'gestational_age_weeks', 'hiv_status_admission',
+        'lmp', 'gestity', 'edd', 'parity', 'number_live_children', 'foetus', 'gestational_age_weeks', 'hiv_status_admission',
         'hiv_status_partner', 'number_c_section', 'pregnancy_terms', 'lastborn_dob', 'vaginal_discharge',
-        'specify_discharge', 'number_premature', 'number_still_births', 'number_abortions',
+        'specify_discharge', 'number_premature', 'number_still_births', 'number_abortions', 'risk_factors',
         // Hospitalization
         'gynecological_history', 'family_history', 'social_history', 'surgical_history', 'alcohol_tobacco',
         'alcohol_tobacco_comment', 'medical_history', 'sti_screening', 'hepatitis_status', 'hbv_result',
@@ -38,6 +38,9 @@ class MaternityRecordModel
         // Delivery detail (Phase 2, migration 020)
         'vacuum_extraction', 'fundus_contracted', 'perineum', 'repaired_by', 'preeclampsia_case', 'magnesium_sulfate',
         'perineal_tear_complication', 'delivery_complication', 'delivery_complication_specify',
+        // Revised Rwanda LCG — third-stage and PPH details (migration 092)
+        'uterotonic_dose', 'uterotonic_administered_at', 'placenta_complete',
+        'pph_diagnosed_at', 'pph_diagnosis_criteria',
         // Newborn tab (mother-level blocks)
         'rpr_result', 'hiv_testing', 'arv_initiated_during_labor', 'tdf_abc_3tc_dtg', 'arv_initiation_date',
         'azt_nvp_syrup', 'service_follow_up_notified', 'place_postnatal_follow_up', 'mothers_tracnet',
@@ -54,7 +57,8 @@ class MaternityRecordModel
 
     /** blank means NULL for these (dates / datetimes) */
     const NULL_IF_EMPTY = ['admission_date', 'lmp', 'edd', 'lastborn_dob', 'date_time_delivery',
-        'placenta_delivery_time', 'time_diagnosis', 'arv_initiation_date', 'discharge_date'];
+        'placenta_delivery_time', 'uterotonic_administered_at', 'pph_diagnosed_at', 'time_diagnosis',
+        'arv_initiation_date', 'discharge_date'];
 
     private PDO $db;
 

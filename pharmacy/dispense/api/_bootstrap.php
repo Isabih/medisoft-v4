@@ -61,7 +61,8 @@ session_write_close();
 /* Who may dispense: the same list the legacy screen showed the "Pointage de distribution" button to.
    Everyone else logged in can look. Mirrored in module.js (DISPENSE_ROLES). */
 const DISPENSE_ROLES = ['pharmacist', 'nurse', 'accountant', 'titulaire', 'admin', 'Verification', 'manager'];
-function can_dispense() { global $ME; return in_array($ME['role'], DISPENSE_ROLES, true); }
+require_once __DIR__ . '/../../../config/user_privileges.php';
+function can_dispense() { return ms_can('pharmacy_dispense'); }   // 9 Dec 2026: privilege "Dispense medicines" (role default: DISPENSE_ROLES)
 function require_dispenser() { if (!can_dispense()) fail('Your role is not allowed to dispense', 403, ['code' => 'role']); }
 
 /* Item 288 is excluded from the waiting list and the payment rule by the host (lib/section/inservice.php,

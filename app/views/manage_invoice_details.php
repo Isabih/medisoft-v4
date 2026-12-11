@@ -3,7 +3,8 @@
    hospitalisation, ambulance): the X buttons are hidden for that role. Consumables (e.g. the FICHE) keep their X.
    The same rule is enforced on the server by app/api/reception_guard.php, so a hidden button cannot be bypassed. */
 if (session_status() === PHP_SESSION_NONE) { @session_start(); }
-if (strtolower(trim((string) ($_SESSION['post'] ?? ''))) === 'reception'): ?>
+require_once __DIR__ . '/../../config/user_privileges.php';   // 9 Dec 2026: privilege "Delete items ordered by the consultation"
+if (!ms_can('consult_delete_items')): ?>
 <style>
 	.delete-consult, .delete-exam, .delete-drug, .delete-act, .delete-hosp, .delete-amb { display: none !important; }
 </style>

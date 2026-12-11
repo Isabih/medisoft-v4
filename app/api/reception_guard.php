@@ -12,11 +12,11 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-$rg_method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? ''));
-if (($rg_method === 'PUT' || $rg_method === 'DELETE')
-    && strtolower(trim((string) ($_SESSION['post'] ?? ''))) === 'reception') {
+require_once __DIR__ . '/../../config/user_privileges.php';   // 9 Dec 2026: the rule is now the privilege "Delete items ordered by the consultation"
+$rg_method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? ''));                    // (role default: everyone except reception, as before)
+if (($rg_method === 'PUT' || $rg_method === 'DELETE') && !ms_can('consult_delete_items')) {
     http_response_code(403);
     header('Content-Type: application/json');
-    echo json_encode(['status' => 'error', 'code' => 'forbidden', 'message' => 'Reception cannot delete items ordered in the consultation.']);
+    echo json_encode(['status' => 'error', 'code' => 'forbidden', 'message' => 'Your account cannot delete items ordered in the consultation (User Control -> User Privileges).']);
     exit;
 }

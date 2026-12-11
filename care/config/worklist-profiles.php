@@ -121,6 +121,9 @@ function hz_worklist_profile(bool $maternity, bool $anc, bool $adult, string $sv
     ] : [
         'title'   => 'IMCI worklist',
         'label'   => 'PCIME',
+        'max_age_years' => 5,        // 10 Dec 2026: PCIME takes children up to 5 years; older ones go to OPD (Open care refuses, server too)
+        'over_service'  => 1,        // where an older patient is sent (OPD Adults)
+        'over_label'    => 'OPD Adults',
         'one'     => 'child',
         'many'    => 'children',
         'care'    => '../pcmi/pcmi.php',

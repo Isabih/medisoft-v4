@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../config/user_privileges.php'; ms_require_page('pointage'); /* 9 Dec 2026: Settings -> User privileges */ ?>
 <?php
 /**
  * Pharmacy > Dispensing (distribution counter). New UI on the Medisoft module template.
@@ -20,8 +21,9 @@ require_once __DIR__ . '/../setup_verification.php';
 require_once __DIR__ . '/../../link.php';
 ensure_pharmacy_tables($dbh);
 $role = isset($_SESSION['post']) ? trim((string) $_SESSION['post']) : '';
-$canDispense = in_array($role, ['pharmacist', 'nurse', 'accountant', 'titulaire', 'admin', 'Verification', 'manager'], true);
-$canOverride = in_array($role, ['admin', 'titulaire'], true);
+require_once __DIR__ . '/../../config/user_privileges.php';
+$canDispense = ms_can('pharmacy_dispense');   // 9 Dec 2026: privileges (role defaults: the same role lists as before)
+$canOverride = ms_can('pharmacy_override');
 $canManage   = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
 $v = '20261111-dash9O';   // cache-buster, bump after every change
 /* Open one visit straight away. `client` is our own name for it; `code` and a POST body are what the old

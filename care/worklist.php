@@ -20,6 +20,8 @@ $date    = isset($_GET['date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['da
 
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
+require_once __DIR__ . '/../config/user_module_access.php';
+if (!ms_user_can_access_service($service)) ms_require_module_access('service:' . $service);
 require_once __DIR__ . '/api/hz_clinical.php';   // hz_is_adult_service(): which queues are "adult"
 
 /* One page, four kinds of queue (PCIME, the adult queues, CPN, Maternity). Everything that
@@ -125,7 +127,7 @@ try {
                             </svg>
                             <input type="search" id="hzWlSearch" class="hz-wl-search"
                                    autocomplete="off" spellcheck="false"
-                                   placeholder="Search by name, patient ID / client code, or UPID">
+                                   placeholder="Search this list or the whole register by name, patient ID / client code, or UPID">
                             <kbd class="hz-wl-kbd" id="hzWlKbd">/</kbd>
                             <button type="button" class="hz-wl-clear" id="hzWlClear" hidden aria-label="Clear search">&times;</button>
                         </div>
@@ -190,7 +192,7 @@ try {
 
     <script>window.HZ_WL = { service: <?= (int) $service ?>, profile: <?= json_encode($hz_wl, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>, hasServices: <?= count($hz_services) ? 'true' : 'false' ?> };</script>
     <script src="js/worklist-history.js?v=bd605d17adc1"></script>
-    <script src="js/worklist.js?v=516c0bb4524d"></script>
+    <script src="js/worklist.js?v=20261210a"></script>
     <script src="js/worklist-labs.js?v=2"></script><!-- 3 Dec 2026: the Labs chip opens the laboratory detail -->
     <?php endif; ?>
 

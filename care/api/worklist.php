@@ -224,6 +224,7 @@ try {
             'tel'       => $r['tel'] ?: null,
             'sex'       => ((int) $r['sex'] === 1 ? 'M' : ((int) $r['sex'] === 2 ? 'F' : null)),
             'age_days'  => $days,
+            'age_years' => hz_age_years($r['dob'], $date),   // 10 Dec 2026: whole years, for the PCIME age rule (Open care)
             'group'     => $group,
             'insurance' => $insu[(int) $r['insurance_id']] ?? null,
             'insurance_nida' => trim((string) ($r['nida'] ?? '')),

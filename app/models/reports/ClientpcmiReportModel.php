@@ -329,6 +329,7 @@ final class ClientpcmiReportModel
             INNER JOIN orders o ON o.client_id = dc.client_id AND DATE(o.date) = DATE(dc.date)
             WHERE dc.client_id IN ($in)
               AND DATE(dc.date) BETWEEN :date_from AND :date_to
+              AND COALESCE(dc.deleted, 0) = 0
             ORDER BY d.french DESC
         ";
 
@@ -617,6 +618,7 @@ final class ClientpcmiReportModel
                 ON u.id = dc.user
             WHERE dc.client_id IN ($in)
               AND DATE(dc.date) BETWEEN :date_from AND :date_to
+              AND COALESCE(dc.deleted, 0) = 0
             ORDER BY u.fullname ASC
         ";
 

@@ -17,26 +17,32 @@ $dateTo = trim($_GET['date_to'] ?? '');
     <link rel="shortcut icon" href="../../../img/favicon.ico" type="image/x-icon" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        /* 10 Dec 2026: same design as the OPD report (client_servicesx.php) */
         body {
-            background: #f4f6fb;
-            font-family: Arial, sans-serif;
+            padding: 15px;
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        .page-wrap {
-            padding: 22px;
+        .container-fluid.page-wrap {
+            width: 100%;
+            max-width: 100%;
+            padding: 0;
         }
 
         .report-card {
             background: #fff;
-            border-radius: 18px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, .08);
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            margin: 10px auto;
             overflow: hidden;
         }
 
         .report-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid #e9ecef;
-            background: linear-gradient(135deg, #f8fafc, #eef3f9);
+            padding: 14px;
+            border-bottom: 1px solid #dbe3ea;
+            background: #f8fafc;
         }
 
         .report-title {
@@ -47,43 +53,131 @@ $dateTo = trim($_GET['date_to'] ?? '');
         }
 
         .toolbar {
-            padding: 18px 24px;
-            border-bottom: 1px solid #e9ecef;
-            background: #fff;
+            padding: 18px;
         }
 
         .label-text {
             font-size: .85rem;
             font-weight: 600;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .toolbar input {
+            border: 1px solid #7aa7c7;
+            height: 38px;
+            padding: 5px 10px;
+            font-size: 14px;
+            border-radius: 5px;
+            width: 100%;
+        }
+
+        .button {
+            border: none;
+            border-radius: 5px;
+            background-color: #096;
+            color: #fff;
+            font-size: 15px;
+            padding: 8px 14px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .button:hover {
+            background-color: #0b8;
+        }
+
+        .button.btn-excel {
+            background-color: #28a745;
+        }
+
+        .button.btn-excel:hover {
+            background-color: #34c058;
+        }
+
+        .button.btn-pdf {
+            background-color: #dc3545;
+        }
+
+        .button.btn-pdf:hover {
+            background-color: #e4606d;
         }
 
         .table-shell {
             overflow: auto;
             max-height: 78vh;
+            margin: 10px;
         }
 
         .pcmi-table {
+            width: 100%;
             min-width: 2200px;
             margin-bottom: 0;
-            font-size: 12px;
-        }
-
-        .pcmi-table th,
-        .pcmi-table td {
-            border: 1px solid #adb5bd !important;
-            vertical-align: top;
-            padding: 8px;
-            white-space: normal;
+            border-collapse: collapse;
+            font-size: 13px;
         }
 
         .pcmi-table thead th {
-            background: #f1f5f9;
-            text-align: center;
+            background: #e9f2fb;
+            color: #1f2d3d;
             font-weight: 700;
+            text-align: center;
+            vertical-align: middle;
+            text-transform: uppercase;
+            border-top: 2px solid #4a6fa5;
+            border-bottom: 2px solid #4a6fa5;
+            border-left: 1px solid #b8c7d9;
+            border-right: 1px solid #b8c7d9;
+            padding: 8px 6px;
             position: sticky;
             top: 0;
             z-index: 5;
+        }
+
+        .pcmi-table td {
+            border: 1px solid #c7d3df;
+            padding: 6px;
+            vertical-align: middle;
+            white-space: normal;
+        }
+
+        .pcmi-table tbody tr:nth-child(even) {
+            background: #f7fbff;
+        }
+
+        .pcmi-table tbody tr:hover {
+            background: #fff7cc;
+        }
+
+        .pcmi-table tbody tr:nth-child(even) td,
+        .pcmi-table tbody tr:hover td {
+            background: transparent;
+        }
+
+        .pcmi-table .qty {
+            color: red;
+        }
+
+        .rec-badge {
+            display: inline-block;
+            border: 0;
+            border-radius: .25rem;
+            background-color: #28a745;
+            color: #fff;
+            font-size: 75%;
+            font-weight: 700;
+            line-height: 1;
+            padding: .25em .4em;
+            cursor: pointer;
+        }
+
+        .rec-badge:hover {
+            background-color: #1e7e34;
         }
 
         .state-box {
@@ -91,16 +185,8 @@ $dateTo = trim($_GET['date_to'] ?? '');
             text-align: center;
         }
 
-        .small-cell {
-            min-width: 120px;
-        }
-
         .wide-cell {
             min-width: 220px;
-        }
-
-        .list-block {
-            line-height: 1.5;
         }
 
         @media print {
@@ -112,15 +198,16 @@ $dateTo = trim($_GET['date_to'] ?? '');
 
             body {
                 background: #fff;
-            }
-
-            .page-wrap {
                 padding: 0;
             }
 
             .report-card {
                 box-shadow: none;
                 border-radius: 0;
+            }
+
+            .rec-col {
+                display: none;
             }
         }
     </style>
@@ -152,13 +239,13 @@ $dateTo = trim($_GET['date_to'] ?? '');
 
                     <div class="col-lg-2 col-md-6">
                         <label class="label-text">Search Code / Name</label>
-                        <input type="text" id="searchInput" class="form-control" placeholder="Client code or name">
+                        <input type="text" id="searchInput" placeholder="Client code or name">
                     </div>
 
-                    <div class="col-lg-3 d-flex gap-2 flex-wrap">
+                    <div class="col-lg-3 col-md-6 d-flex align-items-end" style="gap:20px;">
                         <!-- <a href="clientpcmi_report_frontend.php" class="btn btn-secondary">Back</a> -->
-                        <button class="btn btn-success" id="btnExcel">Excel</button>
-                        <button class="btn btn-danger" id="btnPdf">PDF</button>
+                        <button type="button" class="button btn-excel flex-fill" id="btnExcel">Export Excel</button>
+                        <button type="button" class="button btn-pdf flex-fill" id="btnPdf">PDF</button>
                     </div>
                 </div>
             </div>
@@ -166,7 +253,7 @@ $dateTo = trim($_GET['date_to'] ?? '');
             <div id="statusArea"></div>
 
             <div class="table-shell">
-                <table class="table table-bordered pcmi-table">
+                <table class="table pcmi-table">
                     <thead>
                         <tr>
                             <th>No</th>
@@ -191,6 +278,7 @@ $dateTo = trim($_GET['date_to'] ?? '');
                             <!-- <th>Hospital <br>Entry-Exit</th> -->
                             <th>Outcomes</th>
                             <th>Consultants</th>
+                            <th class="rec-col">Records</th>
                         </tr>
                     </thead>
                     <tbody id="reportBody">
@@ -261,7 +349,7 @@ $dateTo = trim($_GET['date_to'] ?? '');
             if (!Array.isArray(value) || value.length === 0) {
                 return '';
             }
-            return value.map(item => esc(item)).join('<br>');
+            return value.map(item => `- ${esc(item)}`).join('<br>');
         }
 
         function locationHtml(row) {
@@ -281,7 +369,7 @@ $dateTo = trim($_GET['date_to'] ?? '');
             return medicines.map((m, index) => {
                 const description = esc(m.description ?? '');
                 const quantity = esc(m.quantity ?? '');
-                return `${index + 1}. ${description}${quantity ? ` (${quantity})` : ''}`;
+                return `- ${description}${quantity ? ` <span class="qty">(${quantity})</span>` : ''}`;
             }).join('<br>');
         }
 
@@ -293,7 +381,7 @@ $dateTo = trim($_GET['date_to'] ?? '');
             return exams.map((e, index) => {
                 const exam = esc(e.exam ?? '');
                 const result = esc(e.result ?? '');
-                return `${index + 1}. ${exam}${result ? `: ${result}` : ''}`;
+                return `- ${exam}${result ? `: ${result}` : ''}`;
             }).join('<br>');
         }
 
@@ -316,7 +404,7 @@ $dateTo = trim($_GET['date_to'] ?? '');
                     actHtml = `<strong>Hospital Exit:</strong> ${esc(datePart)}`;
                 }
 
-                return `${index + 1}. ${actHtml}${quantity ? ` (${quantity})` : ''}`;
+                return `- ${actHtml}${quantity ? ` ${quantity}` : ''}`;
             }).join('<br>');
         }
 
@@ -349,6 +437,7 @@ $dateTo = trim($_GET['date_to'] ?? '');
             <td class="wide-cell">${actsHtml(row.acts ?? [])}</td>
             <td>${arrToHtml(row.outcomes ?? [])}</td>
             <td>${arrToHtml(row.consultants ?? [])}</td>
+            <td class="rec-col"><button type="button" class="rec-badge" data-client="${esc(row.client_id ?? '')}">RECORDS</button></td>
         </tr>
     `).join('');
         }
@@ -473,6 +562,26 @@ $dateTo = trim($_GET['date_to'] ?? '');
         }
         dateFromInput.value = PRESET_DATE_FROM;
         dateToInput.value = PRESET_DATE_TO;
+
+        /* 10 Dec 2026: RECORDS opens the client's record (Records -> Client record) in a new tab */
+        function openRecord(clientId) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '../../../clientsx.php';
+            form.target = '_blank';
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'client_id';
+            input.value = clientId;
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+            form.remove();
+        }
+        reportBody.addEventListener('click', e => {
+            const btn = e.target.closest('.rec-badge');
+            if (btn && btn.dataset.client) openRecord(btn.dataset.client);
+        });
 
         searchInput.addEventListener('input', applySearch);
         btnExcel.addEventListener('click', exportToExcel);

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/config/user_privileges.php'; ms_require_page('consumables'); /* 9 Dec 2026: Settings -> User privileges */ ?>
 <?php include(__DIR__ . '/head.php'); ?>
 <?php include(__DIR__ . '/navbar.php'); ?>
 <title>.::CONSUMABLES::.</title>
