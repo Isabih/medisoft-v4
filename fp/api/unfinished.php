@@ -63,7 +63,8 @@ const UN_SOURCES = [
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method !== 'GET') json_error('Method not allowed', 405);
 
-$limit = min(200, max(1, (int)($_GET['limit'] ?? 100)));
+/* 11 Dec 2026: was capped at 200 (and asked for 100), so the Unfinished chip stopped at 100 whatever the real number. */
+$limit = min(5000, max(1, (int)($_GET['limit'] ?? 100)));
 
 /* Two of the six are keyed by the visit they belong to. Their visit_date is the
    REAL date of the abandoned consultation, which is what "continue" has to
@@ -161,7 +162,9 @@ $st = db()->prepare(
        LEFT JOIN sectors_client sc   ON sc.sector_id   = p.sector
        LEFT JOIN cells_client cc     ON cc.cell_id     = p.cellule
        LEFT JOIN villages vg         ON vg.village_id  = p.village
-      WHERE p.patient_id IN ($in)");
+      WHERE p.patient_id IN ($in)
+        /* 11 Dec 2026: male clients are not counted in Unfinished (patients.sex 1 = male; text forms too) */
+        AND COALESCE(TRIM(p.sex), '') NOT IN ('1', 'M', 'Male')");
 $st->execute($ids);
 
 $out = [];
@@ -194,11 +197,13 @@ foreach ($st->fetchAll() as $r) {
 /* Most recently touched first: the visit she walked out of an hour ago is the
    one the nurse is most likely to be looking for. */
 usort($out, fn($a, $b) => strcmp($b['lastActivity'], $a['lastActivity']));
+$total = count($out);   /* 11 Dec 2026: the real number, before the limit */
 $out = array_slice($out, 0, $limit);
 
 json_ok([
     'clients'       => $out,
     'count'         => count($out),
+    'total'         => $total,
     /* A centre part-way through the migrations still gets a list - it just
        cannot see the sections whose tables are not there yet. */
     'tablesMissing' => array_values(array_unique($missing)),

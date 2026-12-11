@@ -7,6 +7,8 @@
                      whose FP enrolment has no method: no fp_enrollments row, or
                      current_method empty / 'unassigned'.
 
+   11 Dec 2026: female clients only, and only referrals since the FP module started here.
+
    This is NOT the "Unfinished" list. Unfinished = consultations that were
    started and saved but never completed (api/unfinished.php). The page removes
    the unfinished clients from this list, so a client is in one or the other.
@@ -14,7 +16,8 @@
 require __DIR__ . '/config.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') json_error('Method not allowed', 405);
-$limit = min(500, max(1, (int)($_GET['limit'] ?? 300)));
+/* 11 Dec 2026: was capped at 500 (and asked for 300), so the No method yet chip stopped there whatever the real number. */
+$limit = min(5000, max(1, (int)($_GET['limit'] ?? 300)));
 
 $st = db()->prepare(
     "SELECT c.client_id AS patientId, MAX(c.date) AS lastSent, COUNT(*) AS timesSent,
@@ -31,6 +34,12 @@ $st = db()->prepare(
        LEFT JOIN villages vg         ON vg.village_id  = p.village
        LEFT JOIN fp_enrollments e ON e.patient_id = p.patient_id
       WHERE c.service_id = ? AND c.deleted = 0
+        /* 11 Dec 2026: male clients are not counted here (patients.sex 1 = male; text forms too) */
+        AND COALESCE(TRIM(p.sex), '') NOT IN ('1', 'M', 'Male')
+        /* 11 Dec 2026: only PF referrals since the FP module started at this centre (its first FP enrolment).
+           Before that, PF visits were recorded in the old system, where the method was a billed item and not an
+           FP enrolment - those women are not waiting for a method (626 of 995 had one billed). */
+        AND c.date >= COALESCE((SELECT DATE(MIN(fe.created_at)) FROM fp_enrollments fe), '1970-01-01')
         AND (e.patient_id IS NULL OR e.current_method IS NULL
              OR TRIM(e.current_method) = '' OR e.current_method = 'unassigned')
       GROUP BY c.client_id, p.given_name, p.family_name, p.beneficiary, p.age, p.sex, p.tel, up.upid, dc.district, sc.sector, cc.cell, vg.village

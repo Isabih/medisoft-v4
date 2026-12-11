@@ -27,7 +27,7 @@ function renderFpListPage() {
      Replace the demo dataset in place so every renderer below reads it. */
   if (window.FP_API && FP_API.mode === 'php' && !FPL_STATE.liveLoading) {
     FPL_STATE.liveLoading = true;
-    FP_API.getClients({ limit: 200 }).then(function (rows) {
+    FP_API.getClients({ limit: 5000 }).then(function (rows) {   /* 11 Dec 2026: was 200 - All Clients stopped there */
       window.FP_CLIENTS = (rows || []).map(function (c) {
         c.method = c.method || 'unassigned';
         c.methodLabel = c.methodLabel || 'Not yet assigned';
@@ -56,11 +56,14 @@ function renderFpListPage() {
 
 function renderFpListSections() {
   renderMethodCards();
-  /* Ask once per page visit. The whole value of the chip is that the nurse sees
-     there are three unfinished visits WITHOUT having to go looking. */
-  if (FPL_UNFINISHED === null && window.FP_API && FP_API.mode === 'php') loadUnfinished();
-  if (FPL_NOMETHOD === null && window.FP_API && FP_API.mode === 'php') {
-    FP_API.getNoMethod().then(function (res) { FPL_NOMETHOD = (res && res.clients) || []; renderMethodCards(); applyActiveCard(); }).catch(function () {});
+  /* 11 Dec 2026: asked EVERY time the list is opened (it was once per page load, so a client who completed her
+     consultation or got a method stayed in the old count until the page was reloaded). The first time shows
+     "Reading..."; later times keep the old figures on screen until the new ones arrive. */
+  if (window.FP_API && FP_API.mode === 'php') {
+    if (FPL_UNFINISHED === null) loadUnfinished(); else fplRefreshPanels();
+    if (FPL_NOMETHOD === null) {
+      FP_API.getNoMethod().then(function (res) { FPL_NOMETHOD = (res && res.clients) || []; renderMethodCards(); applyActiveCard(); }).catch(function () {});
+    }
   }
   populateMethodFilter();
   wireFpListControls();
@@ -635,6 +638,55 @@ function renderPager(pages) {
 }
 
 window.renderFpListPage = renderFpListPage;
+
+/* 11 Dec 2026: keep the chip numbers (All Clients, each method, No method yet, Unfinished) current while the
+   list is on screen - a consultation completed in another tab or by another nurse, a method given, a client
+   enrolled. Re-read quietly: when the window comes back into view, and every 60 seconds while the list is open.
+   The table / panel on screen is redrawn with the same search, filter and page. */
+var FPL_REFRESHING = false;
+function fplListVisible() {
+  var p = document.getElementById('page-fp-list');
+  return !!p && !p.classList.contains('hidden') && document.visibilityState !== 'hidden';
+}
+function fplRefreshPanels() {
+  if (!window.FP_API || FP_API.mode !== 'php') return Promise.resolve();
+  return Promise.all([
+    FP_API.getUnfinished().then(function (res) {
+      FPL_UNFINISHED = (res && res.clients) || [];
+      FPL_UNFINISHED_MISSING = (res && res.tablesMissing) || [];
+    }).catch(function () {}),
+    FP_API.getNoMethod().then(function (res) { FPL_NOMETHOD = (res && res.clients) || []; }).catch(function () {})
+  ]).then(function () {
+    renderMethodCards();
+    applyActiveCard();
+    var up = document.getElementById('fpl-unfinished-panel');
+    var np = document.getElementById('fpl-nomethod-panel');
+    if (up && !up.classList.contains('hidden')) renderUnfinished();
+    if (np && !np.classList.contains('hidden')) renderNoMethod();
+  });
+}
+function fplRefreshCounts() {
+  if (FPL_REFRESHING || !fplListVisible() || !window.FP_API || FP_API.mode !== 'php' || FPL_STATE.liveLoading) return;
+  FPL_REFRESHING = true;
+  var clients = FP_API.getClients({ limit: 5000 }).then(function (rows) {
+    window.FP_CLIENTS = (rows || []).map(function (c) {
+      c.method = c.method || 'unassigned';
+      c.methodLabel = c.methodLabel || 'Not yet assigned';
+      c.status = c.status || 'Active';
+      return c;
+    });
+  }).catch(function () {});
+  Promise.all([clients, fplRefreshPanels()]).then(function () {
+    renderMethodCards();
+    applyActiveCard();
+    var rp = document.getElementById('fpl-registry-panel');
+    if (!rp || !rp.classList.contains('hidden')) renderClientTable();
+  }).finally(function () { FPL_REFRESHING = false; });
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') fplRefreshCounts(); });
+window.addEventListener('focus', fplRefreshCounts);
+setInterval(fplRefreshCounts, 60000);
+window.fplRefreshCounts = fplRefreshCounts;
 
 
 /* ----------------------------------------------------------------------------

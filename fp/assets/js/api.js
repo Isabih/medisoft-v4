@@ -383,13 +383,13 @@ var FP_API = {
      their own question asked. */
   async getUnfinished() {
     if (this.mode === 'static') return { clients: [], count: 0 };
-    return this._get('unfinished.php?limit=100');
+    return this._get('unfinished.php?limit=5000');   /* 11 Dec 2026: every one, so the chip shows the real number */
   },
 
   /* ---- sent to the PF service, no method yet (api/no-method.php) ---- */
   async getNoMethod() {
     if (this.mode === 'static') return { clients: [], count: 0 };
-    return this._get('no-method.php?limit=300');
+    return this._get('no-method.php?limit=5000');    /* 11 Dec 2026: every one, so the chip shows the real number */
   },
 
   async getFollowupVisits(patientId) {
