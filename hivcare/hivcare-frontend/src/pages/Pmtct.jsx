@@ -60,7 +60,8 @@ const HIDDEN_PMTCT_WORKFLOWS = new Set([
   'infant-testing',
   'infant-feeding',
   'mother-baby-followup',
-  'exit-outcome'
+  'exit-outcome',
+  'family-planning'
 ]);
 
 const PMTCT_WORKFLOWS = {

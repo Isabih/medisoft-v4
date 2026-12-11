@@ -92,7 +92,7 @@ export default function ArtLabPanel({ client, orderDate, heading, subheading }) 
 
   async function savePoc(actId, result) {
     try {
-      await axiosClient.post('', { ...info, actId, result, date: today() }, apiRoute('lab-result'));
+      await axiosClient.post('', { ...info, actId, result, date: effectiveDate }, apiRoute('lab-result'));
       setNote({ type: 'ok', text: 'Result saved.' });
       await loadOrders();
     } catch (e) { setNote({ type: 'err', text: 'Result failed: ' + e.message }); }

@@ -12,6 +12,10 @@
  */
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
+require_once __DIR__ . '/../link2.php';
+require_once __DIR__ . '/../config/user_module_access.php';
+ms_require_module_access('hiv_care');
+
 try {
     require_once __DIR__ . '/includes/bootstrap.php';
 } catch (Throwable $e) {

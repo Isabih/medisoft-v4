@@ -9,6 +9,10 @@
  */
 require_once __DIR__ . '/admin_guard.php';
 medisoft_require_admin();
+/* The schema card is a live safety check. Never let a browser/proxy reuse a
+   previous page that reported missing columns or pending migrations. */
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 $hz_schema_modules = ['hivcare'];   // 23 Nov 2026: every table and column of this module, checked and auto-migrated on each load
 require __DIR__ . '/sections/schema-autoheal-run.php';
 
@@ -34,6 +38,9 @@ $hz_settings_crumb = 'HIV Care Deployment';
    Same backend as hearts360; answers only on this machine.
    ============================================================================= */
 $HIV     = realpath(__DIR__ . '/../hivcare');
+/* The Settings shell sets <base> to the Medisoft root.  Keep this path root
+   relative to that base; adding ../ would incorrectly resolve it outside the
+   Medisoft application and makes summary.php return HTTP 404. */
 $HIV_DB  = 'hivcare/db/';
 $IS_WIN = PHP_OS_FAMILY === 'Windows';
 $e      = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES);

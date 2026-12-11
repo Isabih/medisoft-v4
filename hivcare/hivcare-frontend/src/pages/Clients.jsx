@@ -80,13 +80,14 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
 
   function exportToExcel() {
     const headers = [
-      'No.', 'Client Name', 'TRACnet ID', 'Patient ID', 'National ID', 'Gender', 'Age', 
+      'No.', 'Client Name', 'UPID', 'TRACnet ID', 'Patient ID', 'National ID', 'Gender', 'Age', 
       'Medication', 'DSDM Group', 'Regimen Line', 'Enrollment Date', 'Recent Visit', 'Next Appt', 'Recent VL Date', 'VL Status'
     ];
     
     const rows = filteredClients.map((c, idx) => [
       idx + 1,
       c.fullName || '',
+      c.upid || '',
       c.tracnet || '',
       c.patientId || c.code || '',
       c.nationalId || '',
@@ -206,6 +207,7 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
           <thead>
             <tr style={{ borderBottom: '2px solid #e2e8f0', textAlign: 'left' }}>
               <th style={{ padding: '12px 8px' }}>Client</th>
+              <th style={{ padding: '12px 8px' }}>UPID</th>
               <th style={{ padding: '12px 8px' }}>TRACnet ID</th>
               <th style={{ padding: '12px 8px' }}>Gender</th>
               <th style={{ padding: '12px 8px' }}>Age</th>
@@ -229,6 +231,11 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
                 <td style={{ padding: '12px 8px' }}>
                   <strong style={{ display: 'block', color: '#1e293b' }}>{client.fullName}</strong>
                   <small style={{ color: '#64748b' }}>{client.patientId || client.code} · {client.nationalId || '-'}</small>
+                </td>
+                <td style={{ padding: '12px 8px' }}>
+                  {client.upid
+                    ? <span style={{ fontFamily: 'monospace', fontSize: '12px', background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px', color: '#0f172a' }}>{client.upid}</span>
+                    : <span style={{ color: '#94a3b8' }}>—</span>}
                 </td>
                 <td style={{ padding: '12px 8px' }}>{client.tracnet || '-'}</td>
                 <td style={{ padding: '12px 8px' }}>{client.sex || '-'}</td>
@@ -299,7 +306,7 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
             ))}
             {filteredClients.length === 0 && (
               <tr>
-                <td colSpan="15" style={{ padding: '20px', textAlign: 'center', color: '#64748b' }}>
+                <td colSpan="16" style={{ padding: '20px', textAlign: 'center', color: '#64748b' }}>
                   No clients found matching "{searchQuery}"
                 </td>
               </tr>
@@ -349,10 +356,10 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
           formulary={formulary}
           onNavigate={onNavigate}
           onClose={() => setShowEditModal(false)} 
-          onSaved={() => {
+          onSaved={(savedClient) => {
             setShowEditModal(false);
             if (onSaved) {
-              onSaved();
+              onSaved(savedClient);
             } else if (onNavigate) {
               onNavigate('clients');
             } else {

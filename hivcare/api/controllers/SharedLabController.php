@@ -329,15 +329,19 @@ class SharedLabController
         $a->execute([$actId]);
         $act = $a->fetch();
         if (!$act) { hiv_fail('Not a lab test', 404); }
-        if ($rapidOnly && !$this->labRapid($act)) { hiv_fail('"' . $act['act'] . '" is not a point-of-care test - the laboratory records its result', 403); }
+        /* A laboratory result received after the fact is still a valid clinical
+           record.  When no request exists, create a completed historical order
+           below instead of limiting entry to rapid/point-of-care tests. */
         if (empty($oid)) {
             $o = $pdo->prepare("SELECT order_id FROM orders WHERE client_id=? AND item=? AND type='laboratoire' AND date=? AND deleted=0 LIMIT 1");
             $o->execute([$client, $actId, $date]);
             $oid = (int) $o->fetchColumn();
         }
-        if ($oid <= 0 && $rapidOnly) {
-            // Rapid test answered at point of care: create the order already done +
-            // discharged so it lands in the Lab Report without entering the lab queue.
+        if ($oid <= 0) {
+            // A result may be entered for a past visit even when its original
+            // request was not recorded in Medisoft.  Create a completed order
+            // for that result date so it remains auditable and appears in the
+            // normal laboratory report without entering today's queue.
             $col = $this->priceCol($this->patientIns($pdo, $client));
             $ap = $pdo->prepare("SELECT insured, {$col} AS price FROM acts WHERE act_id = ? AND type='laboratoire' LIMIT 1");
             $ap->execute([$actId]);

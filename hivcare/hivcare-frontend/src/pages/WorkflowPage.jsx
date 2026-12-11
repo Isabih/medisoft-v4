@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import InvestigationHeiForm from '../components/InvestigationHeiForm.jsx';
 import {
   Plus,
   Save,
@@ -1231,7 +1232,6 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
           dob: ['dob', 'dateOfBirth'],
           phone: ['phone', 'phoneNumber', 'tel'],
           nationalId: ['nationalId', 'nida', 'national_id'],
-          upid: ['upid', 'UPID'],
           tracnet: ['tracnet', 'tracnetId', 'tracnet_id'],
           district: ['district'],
           sector: ['sector'],
@@ -1248,6 +1248,15 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
           enrollmentDate: ['enrollmentDate', 'registrationDate'],
         };
 
+        /* UPID is the patient's permanent registration identifier.  Always
+           replace a value left by a previously selected client with the
+           selected client's canonical value; never manufacture a new one in
+           an enrollment or follow-up form. */
+        const canonicalUpid = ['upid', 'UPID']
+          .map((key) => selectedClient[key])
+          .find((value) => value !== undefined && value !== null && value !== '');
+        next.upid = canonicalUpid || '';
+
         Object.entries(aliases).forEach(([field, sourceKeys]) => {
           if (current[field]) return;
           const sourceValue = sourceKeys.map((key) => selectedClient[key]).find(Boolean);
@@ -1259,37 +1268,6 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
       });
     }
   }, [selectedClient]);
-
-  // Auto-generate a UPID for enrollment forms when the selected client has none
-  const upidGeneratedFor = useRef('');
-  useEffect(() => {
-    if (!selectedClient || formData.upid) return;
-    const hasUpidField = (definition.tabs || []).some((tab) =>
-      (tab.fields || []).some((field) => field.key === 'upid')
-    );
-    if (!hasUpidField) return;
-    const clientKey = String(selectedClient.id || formData.clientId || '');
-    if (!clientKey || upidGeneratedFor.current === clientKey) return;
-    upidGeneratedFor.current = clientKey;
-    let cancelled = false;
-    (async () => {
-      try {
-        const { origin, pathname } = window.location;
-        const marker = '/hivcare/';
-        const root = pathname.includes(marker)
-          ? `${origin}${pathname.slice(0, pathname.indexOf(marker) + marker.length)}`
-          : `${origin}/hie/hivcare/`;
-        const response = await fetch(`${root}api/generate_identifiers.php?_t=${Date.now()}`);
-        const data = await response.json();
-        if (!cancelled && data && data.upid) {
-          setFormData((current) => (current.upid ? current : { ...current, upid: data.upid }));
-        }
-      } catch (e) {
-        upidGeneratedFor.current = '';
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [selectedClient, formData.upid, definition]);
 
   useEffect(() => {
     async function loadExams() {
@@ -2314,6 +2292,15 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
               if (table.key === 'stiScreening') {
                 return (
                   <StiScreeningForm
+                    key={table.key}
+                    formData={formData}
+                    onChange={updateValue}
+                  />
+                );
+              }
+              if (table.key === 'heiInvestigation') {
+                return (
+                  <InvestigationHeiForm
                     key={table.key}
                     formData={formData}
                     onChange={updateValue}

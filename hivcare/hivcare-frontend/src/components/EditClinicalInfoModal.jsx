@@ -42,7 +42,8 @@ export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavi
     relativePhone: '',
     dsdmGroup: '',
     regimenLine: '',
-    currentMedications: []
+    currentMedications: [],
+    artStartDate: ''
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -59,7 +60,8 @@ export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavi
         relativePhone: client.relativePhone || '',
         dsdmGroup: client.dsdmGroup || '',
         regimenLine: client.regimenLine || '',
-        currentMedications: client.currentMedications || []
+        currentMedications: client.currentMedications || [],
+        artStartDate: client.artStartDate || ''
       });
     }
   }, [client]);
@@ -99,7 +101,8 @@ export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavi
       relativePhone: formData.relativePhone,
       dsdmGroup: formData.dsdmGroup,
       regimenLine: formData.regimenLine,
-      currentMedications: formData.currentMedications
+      currentMedications: formData.currentMedications,
+      artStartDate: formData.artStartDate || client.artStartDate || ''
     };
     try {
       const res = await axiosClient.post('', payload, apiRoute('clients'));
@@ -236,6 +239,26 @@ export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavi
               )}
             </div>
           </div>
+
+          {formData.currentMedications.length > 0 && (
+            <div style={{ marginBottom: '16px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '14px' }}>
+              <label style={{ display: 'block', fontSize: '14px', fontWeight: '600', color: '#166534', marginBottom: '6px' }}>
+                <i className="fas fa-calendar-alt" style={{ marginRight: '6px' }}></i>
+                Medication start date (ART Start Date)
+              </label>
+              <input
+                type="date"
+                className="form-control"
+                name="artStartDate"
+                value={formData.artStartDate}
+                onChange={handleChange}
+                style={{ maxWidth: '220px' }}
+              />
+              <small style={{ display: 'block', marginTop: '6px', color: '#166534', fontSize: '12px' }}>
+                This will be saved as the client's ART start date.
+              </small>
+            </div>
+          )}
         </div>
 
         <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'flex-end', gap: '12px', background: '#f8fafc', borderBottomLeftRadius: '12px', borderBottomRightRadius: '12px' }}>
