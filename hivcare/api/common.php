@@ -198,6 +198,7 @@ function hiv_read_store()
                     'medisoftPatientId' => $row['medisoft_patient_id'],
                     'openmrsTracnetId' => $row['openmrs_tracnet_id'],
                     'tracnet' => $row['openmrs_tracnet_id'],
+                    'tracnetNumber' => $row['tracnet_number'] ?? '',
                     'nationalId' => $row['national_id'],
                     'upid' => $upidByCode[$row['patient_code']] ?? '',
                     'fullName' => $row['full_name'],
@@ -212,6 +213,7 @@ function hiv_read_store()
                     'entryPoint' => $row['entry_point'] ?? '',
                     'source' => (stripos((string) ($row['entry_point'] ?? ''), 'openmrs') !== false || stripos((string) ($row['entry_point'] ?? ''), 'migration') !== false) ? 'OpenMRS' : '',
                     'enrollmentDate' => $row['enrollment_date'],
+                    'registrationDate' => $row['registration_date'] ?? '',
                     'nextAppointmentDate' => $row['next_appointment_date'],
                     'lastVisitDate' => $row['last_visit_date'],
                     'lastViralLoad' => $row['last_viral_load'],
@@ -386,6 +388,8 @@ function hiv_save_client($client) {
     $status = $client['status'] ?? 'active';
     $entryPoint = $client['entryPoint'] ?? '';
     $enrollmentDate = trim((string) ($client['enrollmentDate'] ?? '')) ?: null;
+    $registrationDate = trim((string) ($client['registrationDate'] ?? '')) ?: null;
+    $tracnetNumber = trim((string) ($client['tracnetNumber'] ?? ''));
     $nextAppt = $client['nextAppointmentDate'] ?? null;
     $lastVlDate = $client['lastViralLoadDate'] ?? null;
     $lastVl = $client['lastViralLoad'] ?? null;
@@ -395,6 +399,7 @@ function hiv_save_client($client) {
     $diagnosisDate = hiv_validate_date($diagnosisDate);
     $dob = hiv_validate_date($dob);
     $enrollmentDate = hiv_validate_date($enrollmentDate);
+    $registrationDate = hiv_validate_date($registrationDate);
     $nextAppt = hiv_validate_date($nextAppt);
     $lastVlDate = hiv_validate_date($lastVlDate);
     $lastVisitDate = hiv_validate_date($client['lastVisitDate'] ?? null);
@@ -446,6 +451,15 @@ function hiv_save_client($client) {
         $stmt->execute([$patientCode]);
         $existingId = $stmt->fetchColumn() ?: null;
     }
+    /* Last resort before inserting: the caller's own client id is the patient
+       code of an existing record (edit flows sometimes drop patientId /
+       medisoftPatientId). Without this a demographic edit inserted a duplicate
+       patient instead of updating the one on screen. */
+    if (!$existingId && $clientId !== '') {
+        $stmt = $pdo->prepare("SELECT id FROM hiv_patients WHERE patient_code = ? OR CAST(id AS CHAR) = ? LIMIT 1");
+        $stmt->execute([$clientId, $clientId]);
+        $existingId = $stmt->fetchColumn() ?: null;
+    }
 
     if ($existingId) {
         /* 2026-11-23: never let an incoming patient_code steal a code owned by a
@@ -471,7 +485,7 @@ function hiv_save_client($client) {
                 openmrs_tracnet_id = COALESCE(NULLIF(?, ''), openmrs_tracnet_id),
                 full_name = ?, sex = ?, date_of_birth = ?, phone = ?, secondary_phone = ?, relative_name = ?, relative_phone = ?,
                 hiv_positive_test_date = ?, diagnosis_date = ?, is_active = 1,
-                status = ?, entry_point = COALESCE(NULLIF(?, ''), entry_point), enrollment_date = ?,
+                status = ?, entry_point = COALESCE(NULLIF(?, ''), entry_point), enrollment_date = ?, registration_date = ?, tracnet_number = COALESCE(NULLIF(?, ''), tracnet_number),
                 next_appointment_date = ?, last_visit_date = ?, last_viral_load = ?, last_viral_load_date = ?,
                 dsdm_group = ?, regimen_line = ?, regimen = ?,
                 who_stage = ?, tb_status = ?, pregnancy_status = ?, adherence = ?,
@@ -485,7 +499,7 @@ function hiv_save_client($client) {
         $stmt->execute([
             $patientCode, $nationalId, $medisoftPatientId, $openmrsTracnetId,
             $fullName, $sex, $dob, $phone, $secondaryPhone, $relativeName, $relativePhone, $hivPositiveTestDate, $diagnosisDate,
-            $status, $entryPoint, $enrollmentDate,
+            $status, $entryPoint, $enrollmentDate, $registrationDate, $tracnetNumber,
             $nextAppt, $lastVisitDate, $lastVl, $lastVlDate, $dsdmGroup, $regimenLine, $regimen,
             $whoStage, $tbStatus, $pregnancyStatus, $adherence,
             $district, $sector, $cell, $village, $facility, $address,
@@ -501,22 +515,28 @@ function hiv_save_client($client) {
                 ->execute([$existingId, $med]);
         }
     } else {
+        // Generate default TracNet number if not provided: facility_code-XXXXXX
+        if ($tracnetNumber === '') {
+            $facilityCode = hiv_get_facility_code();
+            $tracnetNumber = $facilityCode . '-000001';
+        }
+
         // Insert new patient
         $stmt = $pdo->prepare("
-            INSERT INTO hiv_patients 
-            (patient_code, national_id, medisoft_patient_id, openmrs_tracnet_id, full_name, sex, date_of_birth, phone,
+            INSERT INTO hiv_patients
+            (patient_code, national_id, medisoft_patient_id, openmrs_tracnet_id, tracnet_number, full_name, sex, date_of_birth, phone,
              secondary_phone, relative_name, relative_phone, hiv_positive_test_date, diagnosis_date,
-             status, entry_point, enrollment_date, art_start_date, next_appointment_date, last_visit_date, last_refill_date,
+             status, entry_point, enrollment_date, registration_date, art_start_date, next_appointment_date, last_visit_date, last_refill_date,
              last_viral_load, last_viral_load_date, next_viral_load_date,
              dsdm_group, regimen_line, regimen, who_stage, tb_status, pregnancy_status, adherence,
              district, sector, cell, village, facility, address, chw, treatment_supporter, notes,
              is_active, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())
         ");
         $stmt->execute([
-            $patientCode ?: $clientId, $nationalId, $medisoftPatientId, $openmrsTracnetId ?: null,
+            $patientCode ?: $clientId, $nationalId, $medisoftPatientId, $openmrsTracnetId ?: null, $tracnetNumber,
             $fullName, $sex, $dob, $phone, $secondaryPhone, $relativeName, $relativePhone, $hivPositiveTestDate, $diagnosisDate,
-            $status, $entryPoint ?: null, $enrollmentDate, $artStartDate,
+            $status, $entryPoint ?: null, $enrollmentDate, $registrationDate, $artStartDate,
             $nextAppt, $lastVisitDate, $lastRefillDate, $lastVl, $lastVlDate, $nextVlDate,
             $dsdmGroup, $regimenLine, $regimen, $whoStage, $tbStatus, $pregnancyStatus, $adherence,
             $district, $sector, $cell, $village, $facility, $address, $chw, $treatmentSupporter, $notes
@@ -707,6 +727,96 @@ function hiv_get_facility_code() {
 function hiv_text($data, $key, $default = '')
 {
     return trim((string) ($data[$key] ?? $default));
+}
+
+/* Laboratory exam names. hiv_labs keeps the whole OpenMRS observation dump
+   next to the real exams (WEIGHT (KG), RETURN VISIT DATE, WHO STAGE, "Electronic
+   record matches paper form", STI Test, ...) and the import stores both kinds
+   identically - same dates, same 'completed' status - so the test name is the
+   only thing that tells a laboratory result from a form observation.
+   Mirrored in hivcare-frontend/src/utils/labTests.js - keep in sync. */
+function hiv_lab_test_names()
+{
+    return [
+        'CD4', 'CD4 COUNT', 'CD4%', 'CD4 PERCENTAGE', 'HIV VIRAL LOAD', 'VIRAL LOAD',
+        'VIRAL LOAD (COPIES/ML)', 'HIV RNA PCR', 'DNA PCR FOR HIV', 'HBV/HCV VIRAL LOAD',
+        'HEMOGLOBIN', 'HAEMOGLOBIN', 'HEMATOCRIT', 'HAEMATOCRIT', 'PLATELETS', 'PLATELET COUNT',
+        'WHITE BLOOD CELLS', 'WHITE BLOOD CELL COUNT', 'RED BLOOD CELL', 'LYMPHOCYTES',
+        'NEUTROPHILS', 'RETICULOCYTE', 'ERYTHROCYTE SEDIMENTATION RATE', 'FULL BLOOD COUNT',
+        'SERUM CREATININE', 'CREATININE [CREATININE ]', 'CREATININE CLEARANCE', 'UREA',
+        'SERUM GLUTAMIC-PYRUVIC TRANSAMINASE', 'SERUM GLUTAMIC-OXALOACETIC TRANSAMINASE',
+        'SGOT – ASAT', 'SGPT –ALAT', 'TOTAL BILIRUBIN', 'SERUM GLUCOSE', 'CAPILLARY BLOOD SUGAR',
+        'BLOOD SUGAR', 'QUALITATIVE DIPSTICK GLUCOSE', 'GLUCOSE GEN 3', 'HBA1C', 'ALBUMIN CPN',
+        'VDRL', 'RAPID PLASMA REAGENT', 'SYPHILIS [VDRL/RPR]', 'HIV 1 2 RAPID TEST',
+        'RAPID TEST - HIV', 'GRAM STAIN', 'CERVICAL/VAGINAL/URETHRAL SWAB', 'STOOL DIRECT EXAM',
+        'URINALYSIS MICROSCOPIC PANEL [URINE SED]', 'QUALITATIVE DIPSTICK ALBUMIN/PROTEIN',
+        'PREGNANCY TEST', 'PREGNANCY TEST (URINE HCG)', 'MALARIA TEST', 'BLOOD THIN SMEAR',
+        'AG MALARIA - RAPID TEST [TDR ]', 'SPUTUM FOR MYCOBACTERIA', 'GENE-XPERT TB',
+        'TUBERCULOSIS TEST', 'SIMPLE TUBERCULOSIS TEST RESULT', 'BLOOD GROUP TEST & RH',
+        'ABO AND RH BLOOD GROUP TEST', 'HEPATITIS B VIRUS SURFACE AG [HBS AG]',
+        'HEPATITIS C IGM UNITS/VOLUME', 'INFLUENZA RT PCR', 'HPV DNA TEST (ONCOLOGY SCREENING)',
+    ];
+}
+
+/* The same measurement arrives under several names: OpenMRS keeps CD4 as both
+   "CD4" and "CD4 COUNT", the viral load is stored in hiv_viral_loads and again
+   in hiv_labs under another label, and the import folds SGPT onto the
+   creatinine concept. Members are ordered by preference - the first one is the
+   label kept when several of them land on the same date.
+   Mirrored in hivcare-frontend/src/utils/labTests.js (LAB_LABEL_GROUPS). */
+function hiv_lab_label_groups()
+{
+    return [
+        /* one analyte, several spellings - always shown under the preferred label */
+        [
+            'label' => 'HIV VIRAL LOAD (RNA PCR)',
+            'rename' => true,
+            'members' => ['HIV VIRAL LOAD (RNA PCR)', 'HIV VIRAL LOAD', 'VIRAL LOAD (COPIES/ML)', 'VIRAL LOAD'],
+        ],
+        ['label' => 'CD4 COUNT', 'rename' => true, 'members' => ['CD4 COUNT', 'CD4']],
+        [
+            /* SGPT is filed under the creatinine concept by the import, so the two
+               collapse on a shared date - but they are different analytes, so a
+               row that stands alone keeps its name instead of inventing a
+               creatinine result. */
+            'label' => 'SERUM CREATININE',
+            'rename' => false,
+            'members' => ['SERUM CREATININE', 'SERUM GLUTAMIC-PYRUVIC TRANSAMINASE'],
+        ],
+    ];
+}
+
+/* [group, preference rank (0 = preferred), display label] of a test name.
+   The group is what rows are deduplicated on, the display label what is shown. */
+function hiv_lab_label_info($name)
+{
+    $name = trim((string) $name);
+    $upper = strtoupper($name);
+    foreach (hiv_lab_label_groups() as $group) {
+        $rank = array_search($upper, array_map('strtoupper', $group['members']), true);
+        if ($rank !== false) {
+            return [$group['label'], (int) $rank, $group['rename'] ? $group['label'] : $name];
+        }
+    }
+    return [$name, 0, $name];
+}
+
+/* SQL condition restricting a hiv_labs query to laboratory results.
+   $params receives the bind values; $alias is the hiv_labs alias. */
+function hiv_lab_test_sql($alias = 'l', array &$params = [], $includePending = true)
+{
+    $names = hiv_lab_test_names();
+    $holes = implode(', ', array_fill(0, count($names), '?'));
+    $sql = "UPPER(TRIM($alias.test_name)) IN ($holes)";
+    foreach ($names as $name) { $params[] = strtoupper($name); }
+    foreach ($names as $name) { $sql .= " OR UPPER($alias.test_name) LIKE ?"; $params[] = '%' . strtoupper($name) . '%'; }
+    $pending = '';
+    if ($includePending) {
+        $pending = "$alias.workflow_record_id IS NOT NULL
+                OR $alias.status IN ('Requested', 'Collected', 'In Transit', 'Received', 'Processing', 'Validated', 'Released', 'Rejected')
+                OR ";
+    }
+    return ' AND (' . $pending . '(' . $sql . '))';
 }
 
 function hiv_list($value)
@@ -941,4 +1051,284 @@ function hiv_sync_upid_patient(PDO $pdo, int $patientId, string $upid, string $d
         $pdo->prepare('INSERT IGNORE INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) VALUES (?,?,?,?,?,1)')
             ->execute([$upid, $docType, $docNumber, $patientId, $patientId]);
     } catch (Throwable $e) { /* duplicate upid - leave the canonical row */ }
+}
+
+/* The four treatment fields below are captured by three different services
+   (HIV Enrollment, ART Initiation, HIV Follow-up) and stored in different
+   tables, so the last place a clinician filled them is not necessarily the
+   patient row every service reads. Each snapshot lives in its own row and a
+   later service therefore completes with the most recent value instead of
+   asking for it again. Membership maps the 1st place to another service's
+   record whenever the patient row has nothing for the field yet. */
+function hiv_treatment_field_map()
+{
+    return [
+        /* the 'form' key is the workflow form field, 'source' the label shown
+           when the value is taken from another service */
+        'whoStage' => ['column' => 'who_stage', 'form' => 'whoStage', 'source' => 'WHO Stage / Stade OMS'],
+        'dsdmGroup' => ['column' => 'dsdm_group', 'form' => 'dsdmGroup', 'source' => 'DSDM Model / Modèle DSDM'],
+        'regimenLine' => ['column' => 'regimen_line', 'form' => 'regimenLine', 'source' => 'Regimen line / Ligne thérapeutique'],
+        'regimen' => ['column' => 'regimen', 'form' => 'regimen', 'source' => 'ARV Regimen / Schéma ARV'],
+    ];
+}
+
+function hiv_treatment_service($workflowType)
+{
+    $workflowType = strtolower(trim((string) $workflowType));
+    if ($workflowType === 'art-initiation') return 'art_initiation';
+    if (in_array($workflowType, ['adult-hiv-enrollment', 'pediatric-hiv-enrollment'], true)) return 'enrollment';
+    if (in_array($workflowType, ['adult-hiv-followup', 'pediatric-hiv-followup'], true)) return 'followup';
+    return '';
+}
+
+/* Every service completes a missing field from the others - read access. */
+function hiv_treatment_artifact_services()
+{
+    return ['enrollment', 'art_initiation', 'followup'];
+}
+
+function hiv_treatment_artifact_ensure(PDO $pdo): bool
+{
+    /* CREATE TABLE commits the caller's transaction on MySQL - check first so
+       an open transaction (an enrollment saving all its rows in one go) keeps
+       its all-or-nothing behaviour. */
+    try {
+        $pdo->query('SELECT 1 FROM hiv_treatment_artifacts LIMIT 1');
+        return true;
+    } catch (Throwable $e) { /* first use on this database - create it below */ }
+    try {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS hiv_treatment_artifacts (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            patient_id BIGINT UNSIGNED NOT NULL,
+            service VARCHAR(32) NOT NULL,
+            record_id VARCHAR(50) NOT NULL DEFAULT '',
+            who_stage VARCHAR(100) NOT NULL DEFAULT '',
+            dsdm_group VARCHAR(100) NOT NULL DEFAULT '',
+            regimen_line VARCHAR(100) NOT NULL DEFAULT '',
+            regimen VARCHAR(150) NOT NULL DEFAULT '',
+            recorded_on DATE NULL DEFAULT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_artifact_patient (patient_id),
+            KEY idx_artifact_record (record_id),
+            KEY idx_artifact_service (service)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        return true;
+    } catch (Throwable $e) {
+        error_log('hiv_treatment_artifact_ensure failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+function hiv_treatment_artifact_save(PDO $pdo, int $patientId, string $service, array $values, string $recordId = '', string $recordedOn = ''): bool
+{
+    $service = strtolower(trim($service));
+    if ($patientId <= 0 || $service === '') return false;
+    if (!hiv_treatment_artifact_ensure($pdo)) return false;
+
+    $row = ['who_stage' => '', 'dsdm_group' => '', 'regimen_line' => '', 'regimen' => ''];
+    $hasValue = false;
+    foreach (hiv_treatment_field_map() as $field => $meta) {
+        $value = trim((string) ($values[$field] ?? ''));
+        $row[$meta['column']] = mb_substr($value, 0, 150);
+        if ($value !== '') $hasValue = true;
+    }
+    /* An untouched form still carries its default stage - do not snapshot
+       empty or default-only saves over a value another service recorded. */
+    if (!$hasValue) return false;
+
+    $recordedOn = $recordedOn !== '' ? hiv_validate_date($recordedOn) : null;
+    try {
+        $stmt = $pdo->prepare('SELECT id FROM hiv_treatment_artifacts WHERE patient_id = ? AND service = ? AND record_id = ? ORDER BY id DESC LIMIT 1');
+        $stmt->execute([$patientId, $service, $recordId]);
+        $existingId = $stmt->fetchColumn();
+        if ($existingId !== false) {
+            $pdo->prepare('UPDATE hiv_treatment_artifacts SET who_stage = ?, dsdm_group = ?, regimen_line = ?, regimen = ?, recorded_on = COALESCE(?, recorded_on) WHERE id = ?')
+                ->execute([$row['who_stage'], $row['dsdm_group'], $row['regimen_line'], $row['regimen'], $recordedOn, (int) $existingId]);
+            return true;
+        }
+        $pdo->prepare('INSERT INTO hiv_treatment_artifacts (patient_id, service, record_id, who_stage, dsdm_group, regimen_line, regimen, recorded_on)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+            ->execute([$patientId, $service, $recordId, $row['who_stage'], $row['dsdm_group'], $row['regimen_line'], $row['regimen'], $recordedOn]);
+        return true;
+    } catch (Throwable $e) {
+        error_log('hiv_treatment_artifact_save failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+function hiv_treatment_artifact_latest(PDO $pdo, int $patientId, array $services = [], string $exceptRecordId = ''): array
+{
+    if ($patientId <= 0 || !hiv_treatment_artifact_ensure($pdo)) return [];
+    $sql = 'SELECT service, record_id, who_stage, dsdm_group, regimen_line, regimen, recorded_on, created_at
+        FROM hiv_treatment_artifacts WHERE patient_id = ?';
+    $params = [$patientId];
+    if ($services) {
+        $sql .= ' AND service IN (' . implode(',', array_fill(0, count($services), '?')) . ')';
+        $params = array_merge($params, $services);
+    }
+    if ($exceptRecordId !== '') {
+        $sql .= ' AND record_id <> ?';
+        $params[] = $exceptRecordId;
+    }
+    $sql .= ' ORDER BY COALESCE(recorded_on, DATE(created_at)) DESC, created_at DESC, id DESC';
+    try {
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    } catch (Throwable $e) {
+        error_log('hiv_treatment_artifact_latest failed: ' . $e->getMessage());
+        return [];
+    }
+}
+
+/* Most recent non-empty value of every treatment field, read from the stored
+   service snapshots and, as a fallback, the patient row. Keyed by form field
+   so a form can complete itself from another service's answer. */
+function hiv_treatment_prefill(PDO $pdo, int $patientId, string $exceptRecordId = ''): array
+{
+    if ($patientId <= 0) return [];
+    $prefill = [];
+    foreach (hiv_treatment_artifact_latest($pdo, $patientId, hiv_treatment_artifact_services(), $exceptRecordId) as $row) {
+        foreach (hiv_treatment_field_map() as $field => $meta) {
+            if (isset($prefill[$field])) continue;
+            $value = trim((string) ($row[$meta['column']] ?? ''));
+            if ($value !== '') $prefill[$field] = $value;
+        }
+    }
+    try {
+        $stmt = $pdo->prepare('SELECT who_stage, dsdm_group, regimen_line, regimen FROM hiv_patients WHERE id = ? LIMIT 1');
+        $stmt->execute([$patientId]);
+        if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            foreach (hiv_treatment_field_map() as $field => $meta) {
+                if (isset($prefill[$field])) continue;
+                $value = trim((string) ($row[$meta['column']] ?? ''));
+                if ($value !== '') $prefill[$field] = $value;
+            }
+        }
+    } catch (Throwable $e) { /* patient row is only a fallback */ }
+    return $prefill;
+}
+
+/* Lift treatment answers out of the tables / aliases each form uses so the
+   shared whoStage / dsdmGroup / regimenLine / regimen keys are always present
+   for autofill, artifacts and the patient row. */
+function hiv_treatment_payload_normalize(array $payload): array
+{
+    if (trim((string) ($payload['dsdmGroup'] ?? '')) === '' && trim((string) ($payload['dsdModel'] ?? '')) !== '') {
+        $payload['dsdmGroup'] = trim((string) $payload['dsdModel']);
+    }
+    if (trim((string) ($payload['dsdModel'] ?? '')) === '' && trim((string) ($payload['dsdmGroup'] ?? '')) !== '') {
+        $payload['dsdModel'] = trim((string) $payload['dsdmGroup']);
+    }
+
+    $firstRowValue = function ($table, $column) use ($payload) {
+        $rows = $payload[$table] ?? null;
+        if (!is_array($rows)) return '';
+        foreach ($rows as $row) {
+            if (!is_array($row)) continue;
+            $value = trim((string) ($row[$column] ?? ''));
+            if ($value !== '') return $value;
+        }
+        return '';
+    };
+
+    if (trim((string) ($payload['regimenLine'] ?? '')) === '') {
+        $line = $firstRowValue('artTreatment', 'line');
+        if ($line !== '') $payload['regimenLine'] = $line;
+    }
+    if (trim((string) ($payload['regimen'] ?? '')) === '') {
+        $regimen = $firstRowValue('artTreatment', 'regimen');
+        if ($regimen === '') $regimen = $firstRowValue('pharmacyVisits', 'regimen');
+        if ($regimen !== '') $payload['regimen'] = $regimen;
+    }
+    return $payload;
+}
+
+/* Complete a payload's empty treatment fields from the values filled in the
+   other services. Fields validated against a list of allowed values (the
+   workflow form selects) only take a value that list accepts, and are stored
+   under the same value so the screens agree. */
+function hiv_treatment_autofill(PDO $pdo, array $payload, int $patientId, array $options = [], string $exceptRecordId = ''): array
+{
+    if ($patientId <= 0) return $payload;
+    $payload = hiv_treatment_payload_normalize($payload);
+    $prefill = hiv_treatment_prefill($pdo, $patientId, $exceptRecordId);
+    foreach (hiv_treatment_field_map() as $field => $meta) {
+        $current = trim((string) ($payload[$field] ?? ''));
+        if ($current !== '') continue;
+        $value = trim((string) ($prefill[$field] ?? ''));
+        if ($value === '') continue;
+        $allowed = $options[$field] ?? null;
+        if (is_array($allowed) && $allowed && !in_array($value, $allowed, true)) {
+            $match = hiv_treatment_field_alias($value, $allowed);
+            if ($match === null) continue;
+            $value = $match;
+        }
+        $payload[$field] = $value;
+    }
+    /* keep the pediatric DSDM alias in sync after autofill */
+    if (trim((string) ($payload['dsdModel'] ?? '')) === '' && trim((string) ($payload['dsdmGroup'] ?? '')) !== '') {
+        $payload['dsdModel'] = $payload['dsdmGroup'];
+    }
+    return $payload;
+}
+
+/* "WHO Stage I" / "Stade OMS I / WHO Stage I" / "First line" /
+   "Première ligne / First line" name the same stage - match the stored short
+   labels against the option list. Mirrored in the frontend helper
+   (treatmentFieldAliases) - keep both in sync. */
+function hiv_treatment_field_alias(string $value, array $allowed)
+{
+    $norm = function ($text) {
+        $text = strtolower(trim((string) $text));
+        return preg_replace('/[^a-z0-9]+/', '', $text);
+    };
+    $target = $norm($value);
+    if ($target === '') return null;
+    foreach ($allowed as $option) {
+        if ($norm($option) === $target) return $option;
+    }
+    /* WHO staging: the stored short label ("WHO Stage II") names the option
+       that shows it next to the French one. */
+    $roman = ['0' => '1', 'i' => '1', 'ii' => '2', 'iii' => '3', 'iv' => '4'];
+    foreach ($allowed as $option) {
+        $tail = preg_replace('/^.*stage/', '', strtolower(trim((string) $option)));
+        $tail = trim($tail, " /\\-");
+        if ($tail !== '' && isset($roman[$tail]) && strpos($target, $roman[$tail]) !== false) {
+            return $option;
+        }
+    }
+
+    foreach ($allowed as $option) {
+        $label = $norm(trim(explode('/', (string) $option)[0]));
+        if ($label !== '' && strlen($label) > 3 && strpos($target, $label) !== false) {
+            return $option;
+        }
+    }
+
+    /* Regimen line: "First line" / "Première ligne / First line". */
+    $lines = [
+        'first' => ['premiere', 'first'], 'premfere' => ['premiere', 'first'],
+        'second' => ['deuxieme', 'second'], 'deuxieme' => ['deuxieme', 'second'],
+        'third' => ['troisieme', 'third'], 'troisieme' => ['troisieme', 'third'],
+    ];
+    foreach ($lines as $word => $pair) {
+        if (strpos($target, $word) === false) continue;
+        foreach ($allowed as $option) {
+            $label = $norm((string) $option);
+            foreach ($pair as $needle) {
+                if ($label !== '' && strpos($label, $needle) !== false && strpos($target, $needle) !== false) {
+                    return $option;
+                }
+            }
+        }
+    }
+
+    foreach ($allowed as $option) {
+        $label = $norm((string) $option);
+        if ($label !== '' && strlen($label) > 3 && (strpos($target, $label) !== false || strpos($label, $target) !== false)) {
+            return $option;
+        }
+    }
+    return null;
 }

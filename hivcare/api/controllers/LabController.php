@@ -29,6 +29,14 @@ class LabController
         /* ?clientId= scopes the query to one patient - used by the follow-up
            Biological Monitoring/Outcome panel so it does not pull 50k rows. */
         $onlyClient = hiv_text($_GET, 'clientId');
+        /* 'all' = the laboratory queue (every exam in hiv_labs), which is what the
+           Laboratory Management board reads. Everything else - the Lab Request
+           page's "Requests & results (recent)" list - gets the user's own lab
+           requests only: an exam requested from this module, or one that has
+           been through the laboratory workflow. Without this the list is the
+           whole OpenMRS observation import (hundreds of thousands of rows for
+           every patient with a file) instead of who asked for an exam. */
+        $queue = hiv_text($_GET, 'scope') === 'all';
         $labs = [];
         if ($pdo instanceof PDO) {
             try {
@@ -36,10 +44,60 @@ class LabController
                         FROM hiv_labs l JOIN hiv_patients p ON p.id = l.patient_id WHERE p.is_active = 1";
                 $params = [];
                 if ($onlyClient !== '') { $sql .= " AND p.patient_code = ?"; $params[] = $onlyClient; }
-                $sql .= " ORDER BY COALESCE(l.request_date, l.result_date) DESC LIMIT " . ($onlyClient !== '' ? 500 : 50000);
-                $stmt = $onlyClient !== '' ? $pdo->prepare($sql) : null;
-                $rows = $stmt ? ($stmt->execute($params) ? $stmt : []) : $pdo->query($sql);
+                if (!$queue) {
+                    /* is_lab_request: the status is not the importer's 'completed'
+                       (the OpenMRS import writes exactly that, and LabController::
+                       store()/WorkflowController/SharedLabController store a real
+                       request under 'Requested'); lab_workflow: the exam passed
+                       through the laboratory queue (status updated from the board
+                       or tagged with the workflow record it was ordered from). */
+                    $sql .= " AND (COALESCE(l.status, '') <> 'completed'
+                              OR COALESCE(l.workflow_record_id, '') <> '')";
+                }
+                /* Laboratory results only - hiv_labs holds the whole OpenMRS
+                   observation dump next to the real exams. Weight, height, next
+                   visit date, "Electronic record matches paper form", WHO stage
+                   and the like are NOT laboratory results and carry the same
+                   'completed' status as an imported exam, so the lab test names
+                   filter them out. Applied to every scope, the request-only one
+                   included: an exam requested from this module must be a real
+                   laboratory exam (an "other exams" free-text entry or a weight
+                   saved by an appointment must not invent a queue patient). */
+                $sql .= hiv_lab_test_sql('l', $params);
+                /* Newest first: a request is logged on its request date, a
+                   released one must surface by its result date - ordering on
+                   request_date alone hides a result released today behind the
+                   request day. The recent list is short, but it has to be the
+                   newest ones, so it is ordered and bounded on that same key. */
+                $sql .= " ORDER BY COALESCE(l.result_date, l.request_date) DESC, l.id DESC LIMIT " . ($onlyClient !== '' ? 500 : ($queue ? 50000 : 200));
+                /* Every branch that adds a placeholder binds a parameter (the
+                   catalogue filter now applies to all of them), so always go
+                   through a prepared statement. */
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute($params);
+                $rows = $stmt;
+                /* One row per date and test. CD4 and CD4 COUNT are the same draw
+                   under two OpenMRS concepts, the viral load is spelled several
+                   ways, and SGPT is filed under the creatinine concept - the
+                   preferred label of each group wins (hiv_lab_label_groups). */
+                $picked = [];
+                $order = [];
                 foreach ($rows as $row) {
+                    list($group, $rank, $label) = hiv_lab_label_info($row['test_name']);
+                    $key = $row['patient_code'] . '|' . strtoupper($group) . '|'
+                        . ($row['result_date'] ?: $row['request_date']);
+                    if (!isset($picked[$key])) {
+                        $picked[$key] = ['row' => $row, 'label' => $label, 'rank' => $rank];
+                        $order[] = $key;
+                    } elseif ($rank < $picked[$key]['rank']
+                        || (($picked[$key]['row']['result_value'] === null || $picked[$key]['row']['result_value'] === '')
+                            && $row['result_value'] !== null && $row['result_value'] !== '')) {
+                        $picked[$key] = ['row' => $row, 'label' => $label, 'rank' => $rank];
+                    }
+                }
+                foreach ($order as $key) {
+                    $row = $picked[$key]['row'];
+                    $testName = $picked[$key]['label'];
                     $labs[] = [
                         'id' => 'LAB-' . $row['id'],
                         'rowId' => (int) $row['id'],
@@ -48,10 +106,10 @@ class LabController
                         'requestDate' => $row['request_date'],
                         'resultDate' => $row['result_date'],
                         'date' => $row['result_date'] ?: $row['request_date'],
-                        'tests' => [$row['test_name']],
-                        'testName' => $row['test_name'],
+                        'tests' => [$testName],
+                        'testName' => $testName,
                         'result' => $row['result_value'],
-                        'results' => $row['result_value'] !== null && $row['result_value'] !== '' ? [$row['test_name'] => $row['result_value']] : [],
+                        'results' => $row['result_value'] !== null && $row['result_value'] !== '' ? [$testName => $row['result_value']] : [],
                         'status' => $row['status'] ?: 'Requested',
                     ];
                 }
@@ -232,6 +290,74 @@ class LabController
             'sentToLab' => $sentToLab ?? [],
             'skippedTests' => $skippedTests ?? []
         ]);
+    }
+
+    public function bulkStore()
+    {
+        $data = HivDatabase::input();
+        $clientId = hiv_text($data, 'clientId');
+        if ($clientId === '') HivDatabase::fail('Client is required.');
+
+        $pdo = HivDatabase::pdo();
+        if (!($pdo instanceof PDO)) HivDatabase::fail('Database unavailable.', 500);
+
+        $pq = $pdo->prepare('SELECT id FROM hiv_patients WHERE patient_code = ? AND is_active = 1 LIMIT 1');
+        $pq->execute([$clientId]);
+        $patientRowId = $pq->fetchColumn();
+        if (!$patientRowId) HivDatabase::fail('Client was not found.', 404);
+
+        $rows = $data['rows'] ?? [];
+        if (!is_array($rows) || count($rows) === 0) HivDatabase::fail('At least one exam row is required.');
+
+        // Current logged-in user for recordedBy
+        $recordedBy = '';
+        if (session_status() === PHP_SESSION_NONE) { @session_start(); }
+        $recordedBy = trim((string) ($_SESSION['name'] ?? $_SESSION['valid_user'] ?? ''));
+
+        $ins = $pdo->prepare("INSERT INTO hiv_labs
+            (patient_id, test_name, request_date, result_date, result_value, remarks, recorded_by, status, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'Released', NOW(), NOW())");
+
+        $saved = [];
+        foreach ($rows as $row) {
+            $testName  = trim((string) ($row['testName']  ?? ''));
+            $date      = hiv_validate_date(trim((string) ($row['date'] ?? '')));
+            $result    = trim((string) ($row['result']    ?? ''));
+            $remarks   = trim((string) ($row['remarks']   ?? ''));
+            if ($testName === '' || $date === null || $result === '') continue;
+
+            // Route Viral Load to hiv_viral_loads as well
+            if (stripos($testName, 'viral load') !== false || stripos($testName, 'vl') !== false) {
+                try {
+                    $vlResult = preg_replace('/[^\d<>.]/', '', $result) ?: $result;
+                    $pdo->prepare("INSERT INTO hiv_viral_loads (patient_id, test_date, result_value, status, created_at)
+                        VALUES (?, ?, ?, 'Done', NOW())")
+                        ->execute([$patientRowId, $date, $vlResult]);
+                    // Update last_viral_load on the patient row
+                    $numeric = is_numeric($vlResult) ? (int) $vlResult : null;
+                    if ($numeric !== null) {
+                        $pdo->prepare("UPDATE hiv_patients SET last_viral_load = ?, last_viral_load_date = ? WHERE id = ?")
+                            ->execute([$numeric, $date, $patientRowId]);
+                    }
+                } catch (Throwable $e) { /* non-fatal */ }
+            }
+
+            $ins->execute([$patientRowId, mb_substr($testName, 0, 150), $date, $date,
+                           mb_substr($result, 0, 100), mb_substr($remarks, 0, 255), mb_substr($recordedBy, 0, 100)]);
+            $saved[] = ['testName' => $testName, 'date' => $date, 'result' => $result, 'remarks' => $remarks];
+        }
+
+        if (count($saved) === 0) HivDatabase::fail('No valid rows were provided.');
+
+        hiv_save_event([
+            'clientId'  => $clientId,
+            'type'      => 'lab_result',
+            'date'      => $saved[0]['date'],
+            'summary'   => 'Lab results recorded: ' . implode(', ', array_column($saved, 'testName')),
+            'details'   => ['rows' => $saved, 'recordedBy' => $recordedBy]
+        ]);
+
+        HivDatabase::json(['ok' => true, 'message' => count($saved) . ' result(s) saved.', 'saved' => $saved]);
     }
 
     public function update()
