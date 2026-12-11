@@ -44,51 +44,52 @@ function createEmptyClient() {
     upid: '',
     cbhiNida: '',
     registrationDate: date,
-    dob: '',
-    dobDay: '',
-    dobMonth: '',
-    dobYear: '',
-    familyName: '',
-    givenName: '',
-    fullName: '',
-    sex: '',
-    phone: '',
-    insurance: '',
-    identifier: '',
-    member: '',
-    chefHouseholdName: '',
-    registryAge: '',
-    zone: '',
-    disability: false,
-    prisoner: false,
-    district: '',
-    sector: '',
-    cell: '',
-    village: '',
-    facility: '',
-    address: '',
-    percentage: '',
-    station: '',
-    service: defaultService,
-    serviceId: hivServices[0].id,
-    insuranceNumber: '',
-    serie: '',
-    adherent: '',
-    departement: '',
-    num_affiliation: '',
-    marital: '',
-    fatherName: '',
-    motherName: '',
-    guardianName: '',
-    spouse: '',
-    diagnosisDate: date,
-    enrollmentDate: date,
-    entryPoint: defaultService,
-    treatmentSupporter: '',
-    status: 'active',
-    nextAppointmentDate: '',
-    nextViralLoadDate: '',
-    notes: ''
+  dob: '',
+  dobDay: '',
+  dobMonth: '',
+  dobYear: '',
+  familyName: '',
+  givenName: '',
+  fullName: '',
+  sex: '',
+  phone: '',
+  insurance: '',
+  identifier: '',
+  member: '',
+  chefHouseholdName: '',
+  registryAge: '',
+  zone: '',
+  disability: false,
+  prisoner: false,
+  district: '',
+  sector: '',
+  cell: '',
+  village: '',
+  facility: '',
+  address: '',
+  percentage: '',
+  station: '',
+  service: defaultService,
+  serviceId: hivServices[0].id,
+  insuranceNumber: '',
+  serie: '',
+  adherent: '',
+  departement: '',
+  num_affiliation: '',
+  marital: '',
+  fatherName: '',
+  motherName: '',
+  guardianName: '',
+  spouse: '',
+  diagnosisDate: date,
+  enrollmentDate: date,
+  tracnetNumber: '',
+  entryPoint: defaultService,
+  treatmentSupporter: '',
+  status: 'active',
+  nextAppointmentDate: '',
+  nextViralLoadDate: '',
+  notes: ''
   };
 }
 
@@ -321,6 +322,8 @@ function clientToForm(client = {}) {
     cbhiNida: client.cbhiNida || client.cbhi_nida || client.nationalId || client.national_id || client.nida || '',
     patientId: client.patientId || client.patient_code || client.code || '',
     registrationDate,
+    enrollmentDate: client.enrollmentDate || todayIso(),
+    tracnetNumber: client.tracnetNumber || client.tracnet || '',
     dobDay: client.dobDay || client.dob_day || dobParts.dobDay,
     dobMonth: client.dobMonth || client.dob_month || dobParts.dobMonth,
     dobYear: client.dobYear || client.dob_year || dobParts.dobYear,
@@ -1471,8 +1474,14 @@ function AddClientForm({ form, setForm, editing, onSubmit, onNew, onCancel }) {
               {hivServices.map((service) => <option key={service.id} value={service.label}>{service.label}</option>)}
             </select>
           </RfField>
-          <RfField label="Registration date" hint="Today's date">
-            <input type="date" id="date" className="rf-input" value={form.registrationDate} disabled readOnly />
+          <RfField label="Registration date" hint="Editable">
+            <input type="date" id="date" className="rf-input" value={form.registrationDate} onChange={(event) => updateField('registrationDate', event.target.value)} />
+          </RfField>
+          <RfField label="Enrollment date" hint="Editable">
+            <input type="date" id="enrollmentDate" className="rf-input" value={form.enrollmentDate} onChange={(event) => updateField('enrollmentDate', event.target.value)} />
+          </RfField>
+          <RfField label="TracNet number" hint="Format: facility_code-XXXXXX (e.g., 00-000001)">
+            <input type="text" id="tracnetNumber" className="rf-input rf-mono" value={form.tracnetNumber} onChange={(event) => updateField('tracnetNumber', event.target.value)} />
           </RfField>
         </RfSection>
 

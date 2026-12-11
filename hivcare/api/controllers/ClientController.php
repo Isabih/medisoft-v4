@@ -46,9 +46,9 @@ class ClientController
         // Get paginated results
         $sql = "
             SELECT hp.id, hp.patient_code, hp.national_id, hp.medisoft_patient_id,
-                   hp.openmrs_tracnet_id, hp.full_name, hp.sex, hp.date_of_birth, hp.phone,
+                   hp.openmrs_tracnet_id, hp.tracnet_number, hp.full_name, hp.sex, hp.date_of_birth, hp.phone,
                    hp.district, hp.facility, hp.address, hp.entry_point, hp.diagnosis_date,
-                   hp.enrollment_date, hp.art_start_date, hp.who_stage, hp.tb_status,
+                   hp.enrollment_date, hp.registration_date, hp.art_start_date, hp.who_stage, hp.tb_status,
                    hp.pregnancy_status, hp.dsdm_group, hp.regimen_line, hp.regimen,
                    hp.adherence, hp.status, hp.next_appointment_date, hp.last_visit_date,
                    hp.last_refill_date, hp.last_viral_load, hp.last_viral_load_date,
@@ -88,6 +88,7 @@ class ClientController
                 'medisoftPatientId' => $row['medisoft_patient_id'],
                 'openmrsTracnetId' => $row['openmrs_tracnet_id'] ?? '',
                 'tracnet' => $row['openmrs_tracnet_id'] ?? '',
+                'tracnetNumber' => $row['tracnet_number'] ?? '',
                 'nationalId' => $row['national_id'] ?? '',
                 'fullName' => $row['full_name'],
                 'clientName' => $row['full_name'],
@@ -102,6 +103,7 @@ class ClientController
                 'source' => $isOpenmrs ? 'OpenMRS' : '',
                 'diagnosisDate' => $row['diagnosis_date'] ?? '',
                 'enrollmentDate' => $row['enrollment_date'] ?? '',
+                'registrationDate' => $row['registration_date'] ?? '',
                 'artStartDate' => $row['art_start_date'] ?? '',
                 'whoStage' => $row['who_stage'] ?? '',
                 'tbStatus' => $row['tb_status'] ?? '',
@@ -176,9 +178,9 @@ class ClientController
         // Query client by patient_code
         $sql = "
             SELECT hp.id, hp.patient_code, hp.national_id, hp.medisoft_patient_id,
-                   hp.openmrs_tracnet_id, hp.full_name, hp.sex, hp.date_of_birth, hp.phone,
+                   hp.openmrs_tracnet_id, hp.tracnet_number, hp.full_name, hp.sex, hp.date_of_birth, hp.phone,
                    hp.district, hp.facility, hp.address, hp.entry_point, hp.diagnosis_date,
-                   hp.enrollment_date, hp.art_start_date, hp.who_stage, hp.tb_status,
+                   hp.enrollment_date, hp.registration_date, hp.art_start_date, hp.who_stage, hp.tb_status,
                    hp.pregnancy_status, hp.dsdm_group, hp.regimen_line, hp.regimen,
                    hp.adherence, hp.status, hp.next_appointment_date, hp.last_visit_date,
                    hp.last_refill_date, hp.last_viral_load, hp.last_viral_load_date,
@@ -218,6 +220,7 @@ class ClientController
             'medisoftPatientId' => $row['medisoft_patient_id'],
             'openmrsTracnetId' => $row['openmrs_tracnet_id'] ?? '',
             'tracnet' => $row['openmrs_tracnet_id'] ?? '',
+            'tracnetNumber' => $row['tracnet_number'] ?? '',
             'nationalId' => $row['national_id'] ?? '',
             'fullName' => $row['full_name'],
             'clientName' => $row['full_name'],
@@ -232,6 +235,7 @@ class ClientController
             'source' => $isOpenmrs ? 'OpenMRS' : '',
             'diagnosisDate' => $row['diagnosis_date'] ?? '',
             'enrollmentDate' => $row['enrollment_date'] ?? '',
+            'registrationDate' => $row['registration_date'] ?? '',
             'artStartDate' => $row['art_start_date'] ?? '',
             'whoStage' => $row['who_stage'] ?? '',
             'tbStatus' => $row['tb_status'] ?? '',
@@ -273,16 +277,43 @@ class ClientController
 
         // Get labs
         $labs = [];
-        $labStmt = $pdo->prepare("SELECT * FROM hiv_labs WHERE patient_id = ? ORDER BY result_date DESC, request_date DESC LIMIT 50");
-        $labStmt->execute([$row['id']]);
+        /* hiv_labs also carries every OpenMRS observation (weight, visit dates,
+           WHO stage, ...) - the profile shows laboratory results only, so the
+           filter has to run before LIMIT or the observations crowd the labs
+           out of the 200-row window. */
+        $labParams = [];
+        $labWhere = hiv_lab_test_sql('l', $labParams);
+        $labStmt = $pdo->prepare("SELECT l.* FROM hiv_labs l WHERE l.patient_id = ?{$labWhere}
+            ORDER BY l.result_date DESC, l.request_date DESC LIMIT 200");
+        $labStmt->execute(array_merge([$row['id']], $labParams));
+        /* One row per date and test; CD4 / CD4 COUNT, the viral load spellings
+           and SGPT / creatinine are the same result stored twice, and the
+           preferred label of each group is the one kept. */
+        $labPick = [];
+        $labOrder = [];
         while ($labRow = $labStmt->fetch(PDO::FETCH_ASSOC)) {
+            list($labGroup, $labRank, $labLabel) = hiv_lab_label_info($labRow['test_name']);
+            $labKey = strtoupper($labGroup) . '|' . ($labRow['result_date'] ?: $labRow['request_date']);
+            if (!isset($labPick[$labKey])) {
+                $labPick[$labKey] = ['row' => $labRow, 'label' => $labLabel, 'rank' => $labRank];
+                $labOrder[] = $labKey;
+            } elseif ($labRank < $labPick[$labKey]['rank']
+                || (($labPick[$labKey]['row']['result_value'] === null || $labPick[$labKey]['row']['result_value'] === '')
+                    && $labRow['result_value'] !== null && $labRow['result_value'] !== '')) {
+                $labPick[$labKey] = ['row' => $labRow, 'label' => $labLabel, 'rank' => $labRank];
+            }
+        }
+        foreach ($labOrder as $labKey) {
+            $labRow = $labPick[$labKey]['row'];
             $labs[] = [
                 'id' => $labRow['id'],
                 'clientId' => $hivId,
-                'testName' => $labRow['test_name'],
+                'testName' => $labPick[$labKey]['label'],
                 'requestDate' => $labRow['request_date'],
                 'date' => $labRow['result_date'] ?: $labRow['request_date'],
                 'result' => $labRow['result_value'],
+                'remarks' => $labRow['remarks'] ?? '',
+                'recordedBy' => $labRow['recorded_by'] ?? '',
                 'status' => $labRow['status']
             ];
         }
@@ -479,6 +510,8 @@ class ClientController
             'entryPoint' => hiv_text($data, 'entryPoint', $service),
             'diagnosisDate' => trim((string) ($data['diagnosisDate'] ?? '')) !== '' ? hiv_date($data['diagnosisDate']) : '',
             'enrollmentDate' => hiv_date($data['enrollmentDate'] ?? null),
+            'registrationDate' => hiv_date($data['registrationDate'] ?? null),
+            'tracnetNumber' => hiv_text($data, 'tracnetNumber'),
             'treatmentSupporter' => hiv_text($data, 'treatmentSupporter'),
             'status' => hiv_text($data, 'status', 'active'),
             'nextAppointmentDate' => hiv_date($data['nextAppointmentDate'] ?? null, hiv_plus_days(hiv_today(), 30)),
@@ -522,12 +555,14 @@ class ClientController
                         entry_point,
                         diagnosis_date,
                         enrollment_date,
+                        registration_date,
+                        tracnet_number,
                         treatment_supporter,
                         status,
                         is_active,
                         created_at,
                         updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 1, NOW(), NOW())
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 1, NOW(), NOW())
                 ");
                 $insertStmt->execute([
                     $id, // Use Medisoft patient ID as patient_code
@@ -546,6 +581,8 @@ class ClientController
                     $client['entryPoint'],
                     $client['diagnosisDate'] ?: null,
                     $client['enrollmentDate'] ?: null,
+                    $client['registrationDate'] ?: null,
+                    $client['tracnetNumber'] ?: null,
                     $client['treatmentSupporter']
                 ]);
 

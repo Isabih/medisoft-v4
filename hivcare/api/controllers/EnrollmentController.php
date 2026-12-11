@@ -34,10 +34,10 @@ class EnrollmentController
             'id' => $updatingId !== '' ? $updatingId : (string) ($activeId ?? hiv_next_sql_id('ART', 'hiv_program_enrollments', 'id', '%')),
             'clientId' => $clientId,
             'artStartDate' => hiv_date($data['artStartDate'] ?? null),
-            'regimen' => hiv_text($data, 'regimen', 'TDF/3TC/DTG'),
-            'regimenLine' => hiv_text($data, 'regimenLine', 'First line'),
-            'dsdmGroup' => hiv_text($data, 'dsdmGroup', 'New ART / newly initiated'),
-            'whoStage' => hiv_text($data, 'whoStage', 'WHO Stage I'),
+            'regimen' => hiv_text($data, 'regimen', ''),
+            'regimenLine' => hiv_text($data, 'regimenLine', ''),
+            'dsdmGroup' => hiv_text($data, 'dsdmGroup', ''),
+            'whoStage' => hiv_text($data, 'whoStage', ''),
             'tbStatus' => hiv_text($data, 'tbStatus', 'No signs'),
             'pregnancyStatus' => hiv_text($data, 'pregnancyStatus', 'N/A'),
             'serumCreatinine' => hiv_text($data, 'serumCreatinine', ''),
@@ -46,6 +46,20 @@ class EnrollmentController
             'renalInterpretation' => hiv_text($data, 'renalInterpretation', ''),
             'status' => 'ACTIVE'
         ];
+
+        /* WHO stage, DSDM model, regimen line and ARV regimen are filled once
+           through HIV Enrollment, ART Initiation or HIV Follow-up - complete
+           empty answers from the other services before writing the row. */
+        $enrollment = hiv_treatment_autofill($pdo, $enrollment, (int) $client['_rowId'], [
+            'whoStage' => hiv_workflow_field_options('whoStage'),
+            'dsdmGroup' => hiv_workflow_field_options('dsdmGroup'),
+            'regimenLine' => hiv_workflow_field_options('regimenLine'),
+            'regimen' => hiv_workflow_field_options('regimen'),
+        ]);
+        if ($enrollment['regimen'] === '') $enrollment['regimen'] = 'TDF/3TC/DTG';
+        if ($enrollment['regimenLine'] === '') $enrollment['regimenLine'] = 'First line';
+        if ($enrollment['dsdmGroup'] === '') $enrollment['dsdmGroup'] = 'New ART / newly initiated';
+        if ($enrollment['whoStage'] === '') $enrollment['whoStage'] = 'WHO Stage I';
 
         $rowId = null;
         try {
@@ -93,7 +107,7 @@ class EnrollmentController
             'details' => $enrollment
         ]);
 
-        hiv_register_workflow_record(
+        $initiationRecord = hiv_register_workflow_record(
             'art-initiation',
             $clientId,
             $enrollment['artStartDate'] ?: hiv_today(),
@@ -101,6 +115,14 @@ class EnrollmentController
             'ART Initiation: ' . $enrollment['regimen'],
             $enrollment,
             (string) ($client['fullName'] ?? '')
+        );
+        hiv_treatment_artifact_save(
+            $pdo,
+            (int) $client['_rowId'],
+            'art_initiation',
+            $enrollment,
+            is_string($initiationRecord) ? $initiationRecord : '',
+            (string) ($enrollment['artStartDate'] ?: hiv_today())
         );
 
         HivDatabase::json(['ok' => true, 'message' => 'ART enrollment saved.', 'enrollment' => $enrollment, 'client' => hiv_enrich_client($client)]);

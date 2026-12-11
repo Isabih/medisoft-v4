@@ -74,7 +74,25 @@ function AppShell() {
     setToast('');
   }
 
-  async function refresh() {
+  function patchClient(savedClient) {
+    if (!savedClient) return;
+    setClients(prev => prev.map(c =>
+      (c.id === savedClient.id || c.patientId === savedClient.patientId || c.code === savedClient.code)
+        ? { ...c, ...savedClient }
+        : c
+    ));
+    setRefreshSignal(s => s + 1);
+  }
+
+  async function refresh(savedClient) {
+    // If a single updated client is passed, patch it in-place and skip the
+    // full bootstrap call.  This keeps the Medication column (and any other
+    // field) up-to-date immediately without the overhead of re-fetching the
+    // entire patient list (which omits medications as an intentional optimisation).
+    if (savedClient && typeof savedClient === 'object' && savedClient.id) {
+      patchClient(savedClient);
+      return;
+    }
     try {
       setError('');
       

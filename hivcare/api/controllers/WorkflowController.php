@@ -62,11 +62,20 @@ class WorkflowController
             return strcmp((string) ($b['updatedAt'] ?? ''), (string) ($a['updatedAt'] ?? ''));
         });
 
+        $prefillRecords = $records;
+        $extraClientId = hiv_text($_GET, 'clientId');
+        if ($extraClientId !== '') {
+            $prefillRecords[] = ['clientId' => $extraClientId];
+        }
+
         HivDatabase::json([
             'ok' => true,
             'records' => array_map(function ($record) use ($store) {
                 return $this->enrichRecord($record, $store);
             }, $records),
+            /* Values filled in the other HIV services (HIV Enrollment, ART
+               Initiation, HIV Follow-up) - a form completes itself with them */
+            'treatmentPrefill' => $this->treatmentPrefillByClient($prefillRecords),
             'definitions' => hiv_workflow_definitions()
         ]);
     }
@@ -119,6 +128,20 @@ class WorkflowController
         $clientId = hiv_text($data, 'clientId', (string) ($existing['clientId'] ?? ''));
         $client = $clientId !== '' ? hiv_load_client_record($clientId) : null;
         $clientIndex = $client !== null ? 0 : -1;
+
+        /* WHO stage, DSDM model, regimen line and ARV regimen are filled once
+           through any of the three HIV services - complete the empty ones with
+           the values recorded by the others before the record is stored. */
+        $treatmentService = hiv_treatment_service($type);
+        if ($client !== null && $treatmentService !== '') {
+            $payload = hiv_treatment_autofill(
+                HivDatabase::pdo(),
+                $payload,
+                (int) ($client['_rowId'] ?? 0),
+                $this->treatmentFieldOptions($payload),
+                (string) ($existing['id'] ?? '')
+            );
+        }
         $store = [
             'clients' => $client !== null ? [$client] : [],
             'workflowRecords' => $existing ? [$existing] : [],
@@ -141,6 +164,17 @@ class WorkflowController
 
         $record['id'] = $id !== '' ? $id : $this->nextWorkflowId($store);
         $this->saveWorkflowToMedisoft($record, $client ?? []);
+
+        if ($client !== null && $treatmentService !== '') {
+            hiv_treatment_artifact_save(
+                HivDatabase::pdo(),
+                (int) ($client['_rowId'] ?? 0),
+                $treatmentService,
+                $payload,
+                $record['id'],
+                (string) $record['recordDate']
+            );
+        }
 
         if ($index >= 0) {
             $store['workflowRecords'][$index] = $record;
@@ -307,6 +341,99 @@ class WorkflowController
         return hiv_next_id('WF', $ids);
     }
 
+    /* Values filled once in any HIV service feed the same fields of the other
+       two: read the latest snapshot per patient for the listed records and
+       key them by the form fields the frontend pre-fills. */
+    private function treatmentPrefillByClient($records)
+    {
+        $clientIds = [];
+        foreach ($records as $record) {
+            $clientId = trim((string) ($record['clientId'] ?? ''));
+            if ($clientId !== '') $clientIds[$clientId] = true;
+        }
+        if (!$clientIds) return [];
+
+        $pdo = HivDatabase::pdo();
+        $prefill = [];
+        foreach (array_keys($clientIds) as $clientId) {
+            try {
+                $rowId = null;
+                if (ctype_digit($clientId)) {
+                    $lookup = $pdo->prepare('SELECT id FROM hiv_patients WHERE id = ? LIMIT 1');
+                    $lookup->execute([(int) $clientId]);
+                    $rowId = $lookup->fetchColumn();
+                }
+                if (!$rowId) {
+                    $lookup = $pdo->prepare('SELECT id FROM hiv_patients WHERE patient_code = ? LIMIT 1');
+                    $lookup->execute([$clientId]);
+                    $rowId = $lookup->fetchColumn();
+                }
+                if (!$rowId) continue;
+                $values = hiv_treatment_prefill($pdo, (int) $rowId);
+                if ($values) $prefill[$clientId] = $values;
+            } catch (Throwable $e) {
+                error_log('Workflow treatment prefill failed: ' . $e->getMessage());
+            }
+        }
+        return $prefill;
+    }
+
+    /* Allowed values of the treatment selects. A value completed from another
+       service is validated against them so it is stored exactly like the
+       option this form would have offered (WHO Stage I -> "Stade OMS I ...",
+       First line -> "Première ligne / First line", ...). */
+    private function treatmentFieldOptions(array $payload)
+    {
+        $keys = array_map(function ($meta) { return $meta['form']; }, hiv_treatment_field_map());
+        $keys[] = 'line';
+        $options = [];
+
+        /* The list selects first, then the option lists exactly as the form
+           renders them - each list sits on the field carrying its key. */
+        $collect = function ($entry) use (&$options, $keys) {
+            if (!is_array($entry)) return;
+            $key = (string) ($entry['key'] ?? '');
+            if (!in_array($key, $keys, true)) return;
+            $values = $entry['options'] ?? [];
+            if (!is_array($values) || !$values) return;
+            if (!isset($options[$key])) $options[$key] = [];
+            foreach ($values as $value) {
+                if (is_scalar($value) && trim((string) $value) !== '') $options[$key][] = (string) $value;
+            }
+        };
+
+        $workflowOptions = ['whoStage', 'dsdmGroup', 'dsdModel', 'regimenLine', 'regimen', 'line'];
+        foreach ($workflowOptions as $key) {
+            $stored = hiv_workflow_field_options($key);
+            if ($stored) {
+                $options[$key] = $stored;
+            }
+        }
+
+        foreach ($payload as $value) {
+            if (!is_array($value)) continue;
+            $collect($value);
+            if (!array_values($value)) continue;
+            foreach ($value as $entry) {
+                $collect($entry);
+                if (is_array($entry)) {
+                    foreach ($entry as $nested) {
+                        $collect($nested);
+                    }
+                }
+            }
+        }
+
+        foreach ($options as $key => $list) {
+            $options[$key] = array_values(array_unique($list));
+        }
+        /* the pediatric form calls the DSDM field dsdModel */
+        if (!empty($options['dsdmGroup']) && empty($options['dsdModel'])) {
+            $options['dsdModel'] = $options['dsdmGroup'];
+        }
+        return $options;
+    }
+
     private function findRecordIndex($records, $id)
     {
         if ($id === '') {
@@ -367,6 +494,11 @@ class WorkflowController
 
         if (in_array($type, ['adult-hiv-enrollment', 'pediatric-hiv-enrollment'], true)) {
             foreach (['upid', 'tracnet', 'phone', 'district', 'entryPoint'] as $key) {
+                // A UPID is assigned during registration.  Enrollment records
+                // may display it, but must never replace an existing one.
+                if ($key === 'upid' && !empty($client['upid'])) {
+                    continue;
+                }
                 if (!empty($payload[$key])) {
                     $client[$key] = $payload[$key];
                 }
@@ -385,13 +517,22 @@ class WorkflowController
             if (!empty($payload['whoStage'])) {
                 $client['whoStage'] = $payload['whoStage'];
             }
+            if (!empty($payload['regimenLine'])) {
+                $client['regimenLine'] = $payload['regimenLine'];
+            }
+            if (!empty($payload['regimen'])) {
+                $client['regimen'] = $payload['regimen'];
+            }
         }
 
         if (in_array($type, ['adult-hiv-followup', 'pediatric-hiv-followup', 'vital-signs'], true)) {
-            foreach (['weight', 'height', 'bmi', 'adherence', 'whoStage'] as $key) {
+            foreach (['weight', 'height', 'bmi', 'adherence', 'whoStage', 'dsdmGroup', 'regimenLine', 'regimen'] as $key) {
                 if (!empty($payload[$key])) {
                     $client[$key] = $payload[$key];
                 }
+            }
+            if (!empty($payload['dsdModel']) && empty($client['dsdmGroup'])) {
+                $client['dsdmGroup'] = $payload['dsdModel'];
             }
             $client['lastVisitDate'] = $recordDate;
             

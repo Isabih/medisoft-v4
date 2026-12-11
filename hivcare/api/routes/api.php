@@ -132,6 +132,7 @@ function hiv_route()
     if ($method === 'POST' && $route === 'labs') return (new LabController())->store();
     if ($method === 'GET' && $route === 'labs') return (new LabController())->index();
     if ($method === 'POST' && $route === 'labs/update') return (new LabController())->update();
+    if ($method === 'POST' && $route === 'labs/bulk') return (new LabController())->bulkStore();
     if ($method === 'GET' && $route === 'lab-inventory') return (new LabController())->getInventory();
     if ($method === 'POST' && $route === 'lab-inventory') return (new LabController())->storeInventory();
     if ($method === 'GET' && $route === 'lab-equipment') return (new LabController())->getEquipment();

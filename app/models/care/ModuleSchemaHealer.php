@@ -40,7 +40,7 @@ class ModuleSchemaHealer
     const EXTERNAL = [
         'fp'        => ['label' => 'Family Planning',  'files' => ['fp/db/migrations/*.php', 'fp/db/migrations/*.sql'], 'prefix' => 'fp_',  'ledger' => 'fp_schema_migrations',  'page' => 'settings/dashboard.php',      'waitWhilePending' => true,  'createTables' => true],
         'hearts360' => ['label' => 'NCDs (HEARTS360)', 'files' => ['hearts360/db/migrations/*.php'],                   'prefix' => 'ncd_', 'ledger' => 'ncd_schema_migrations', 'page' => 'settings/ncd_deployment.php', 'waitWhilePending' => true,  'createTables' => true],
-        'hivcare'   => ['label' => 'HIV Care',         'files' => ['hivcare/db/migrations/*.php'],                     'prefix' => 'hiv_', 'ledger' => 'hiv_schema_migrations', 'page' => 'settings/hiv_deployment.php', 'waitWhilePending' => true,  'createTables' => true],
+        'hivcare'   => ['label' => 'HIV Care',         'files' => ['hivcare/db/migrations/*.php'],                     'prefix' => 'hiv_', 'ledger' => 'hiv_schema_migrations', 'page' => 'settings/hiv_deployment.php', 'waitWhilePending' => false, 'createTables' => true],
         /* HIV prevention services: no migration runner; the tables are defined in the deployment page and the module API
            (CREATE TABLE IF NOT EXISTS), both read here. lab_visit_status is shared by the six. */
         'prep'      => ['label' => 'PrEP Management',  'files' => ['settings/prep_deployment.php', 'prep/api/index.php'],   'prefix' => null, 'ledger' => null, 'page' => 'settings/prep_deployment.php',  'waitWhilePending' => false, 'createTables' => true],
