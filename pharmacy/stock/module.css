@@ -364,3 +364,35 @@ body:has(#page-Consumables:not(.hidden)) .shell { min-height: 0; }
   #page-Consumables > .panel > .table-wrap { max-height: none; overflow: visible; }
   #page-Consumables .tbl thead th { position: static; }
 }
+
+/* ---- 11 Dec 2026: blue top bar, the same as Pharmacy - Dispense (dispense/module.css) and the sidebar navy.
+   Colours only: the bar keeps its height, so the page heights computed from --topbar-h are unchanged. ---- */
+.topbar { background: #1B3B6F; border-bottom: 0; color: #fff; }
+.topbar .logo img { background: #fff; border-radius: 8px; padding: 3px 8px; }
+.topbar .logo-fallback { background: #fff; color: #1B3B6F; border-radius: 8px; padding: 4px 10px; }
+.topbar .logo-divider { background: rgba(255,255,255,.25); }
+.topbar .crumbs { color: rgba(255,255,255,.75); }
+.topbar .crumbs strong { color: #fff; }
+.topbar .icon-btn, .topbar .icon-btn .h-icon { color: #fff; }
+.topbar .icon-btn:hover { background: rgba(255,255,255,.14); }
+.topbar .icon-btn.round { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28); color: #fff; }
+.topbar .icon-btn .badge-dot { background: #FFC857; color: #122C56; }
+.topbar .btn.small { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); color: #fff; }
+.topbar .btn.small:hover { background: rgba(255,255,255,.2); }
+.topbar .ctx-chip { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28); color: #fff; }
+.topbar .ctx-chip .h-icon { color: #fff; }
+.topbar .user-chip { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.28); color: #fff; }
+.topbar .user-chip .role { color: rgba(255,255,255,.7); }
+.topbar .user-chip .avatar { background: #fff; color: #1B3B6F; }
+.topbar #logoutBtn { background: #fff; color: #1B3B6F; border-color: #fff; }
+
+/* ---- 11 Dec 2026: Home and Applications look like the bell next to them (36 px round, light border on the
+   blue bar) - they were bare icons. The menu toggle on the left stays a plain icon. ---- */
+.topbar a.icon-btn.ghost {
+  width: 36px; height: 36px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); color: #fff;
+  text-decoration: none; transition: background .14s;
+}
+.topbar a.icon-btn.ghost:hover,
+.topbar .icon-btn.round:hover { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.45); color: #fff; }
