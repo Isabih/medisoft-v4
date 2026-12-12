@@ -287,7 +287,7 @@ async function loadStats() {
       ['PEP Clients', s.totalClients, 'unique clients registered'],
       ['Total Visits', s.totalVisits, 'initiation + follow-up'],
       ['Visits This Month', s.monthVisits, new Date().toLocaleString('en', { month: 'long', year: 'numeric' })],
-      ['Initiations', s.clientsInitiated ?? s.initiations, 'clients started on PEP'],
+      ['Initiations', s.clientsStartedPep ?? s.clientsInitiated ?? s.initiations, 'clients started on PEP'],   /* 12 Dec 2026: PEP initiated = Yes (was: has an HIV result) */
       ['Follow-ups', s.followups, 'continuation visits'],
       ['Upcoming RVs', s.upcomingAppointments, 'scheduled appointments'],
     ].map(([l, v, sub]) => `<div class="stat-card"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join('');
@@ -409,7 +409,8 @@ function hmisClientOf(r) {
 function hmisSexOf(r) {
   const d = r.data || {}, c = hmisClientOf(r);
   const s = String(d.pepSex || c?.sex || '').trim().toUpperCase();
-  return s.startsWith('M') ? 'M' : s.startsWith('F') ? 'F' : '';
+  /* 12 Dec 2026: '1' / '2' are the Medisoft codes (1 = male, 2 = female) copied from the patient record */
+  return (s === '1' || s.startsWith('M')) ? 'M' : (s === '2' || s.startsWith('F')) ? 'F' : '';
 }
 function hmisAgeOf(r) {
   const d = r.data || {}, c = hmisClientOf(r);

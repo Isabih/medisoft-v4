@@ -1,0 +1,78 @@
+/* =============================================================================
+   module-theme.css - PrEP module: the same chrome as the other Medisoft modules (12 Dec 2026)
+   -----------------------------------------------------------------------------
+   Copied from the Family Planning module (fp/assets/css/layout.css "Blue topbar" and
+   components.css .lang-switch), so PrEP looks like FP / PEP / NCD:
+     - navy -> blue gradient top bar, logo on a white tile, white breadcrumbs, a module tag;
+     - Home and Applications as square icon buttons;
+     - the EN / FR / RW switch and the user chip on the bar, Logout as a white button;
+     - the page title banner in the module blue instead of teal.
+   Loaded last in index.html, so it wins over layout.css without touching it.
+   ============================================================================= */
+
+/* ---- top bar ---- */
+.topbar {
+  background: linear-gradient(90deg, var(--navy) 0%, var(--primary-dark) 55%, var(--primary) 100%);
+  border-bottom: 1px solid var(--navy-dark);
+  box-shadow: 0 2px 8px rgba(18, 44, 86, 0.25);
+  padding: 8px 24px;
+}
+.topbar .logo { background: #fff; border-radius: 10px; padding: 2px 10px; }
+.topbar .logo img { height: 44px; }
+.topbar .logo-divider { background: rgba(255, 255, 255, 0.35); }
+.topbar .crumbs { color: rgba(255, 255, 255, 0.75); font-size: 15px; }
+.topbar .crumbs strong { color: #fff; }
+.topbar .brand-kicker {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2); color: #fff;
+  font-size: 11px; font-weight: 800; letter-spacing: .08em;
+}
+
+/* Home / Applications - same as fp .topbar .nav-btn */
+.topbar .nav-btn {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .16); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none; transition: background .14s;
+}
+.topbar .nav-btn:hover { background: rgba(255, 255, 255, .24); color: #fff; }
+.topbar .nav-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* EN / FR / RW */
+.lang-switch {
+  display: inline-flex; border: 1px solid var(--border); border-radius: 8px;
+  overflow: hidden; background: var(--surface);
+}
+.lang-switch button {
+  border: 0; background: none; padding: 6px 10px; cursor: pointer; font-family: inherit;
+  font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0.3px;
+}
+.lang-switch button + button { border-left: 1px solid var(--border); }
+.topbar .lang-switch { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); }
+.topbar .lang-switch button { color: rgba(255, 255, 255, 0.85); }
+.topbar .lang-switch button + button { border-left-color: rgba(255, 255, 255, 0.3); }
+.topbar .lang-switch button:hover { background: rgba(255, 255, 255, 0.18); }
+.topbar .lang-switch button.active { background: #fff; color: var(--primary-dark); }
+
+/* user chip + Logout */
+.topbar .user-chip { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+.topbar .user-chip #currentUserName { color: #fff; font-size: 13px !important; }
+.topbar .user-chip #currentUserRole { color: rgba(255, 255, 255, 0.75) !important; font-size: 11px !important; }
+.topbar .avatar { background: #fff; color: var(--primary-dark); }
+.topbar #logoutBtn { background: #fff !important; color: var(--primary-dark) !important; border: 1px solid #fff !important; }
+.topbar #logoutBtn:hover { background: var(--primary-light) !important; }
+
+.shell { min-height: calc(100vh - 62px); }
+
+/* ---- page title banner: module blue (was teal) ---- */
+.content .prep-hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--primary-dark) 55%, var(--primary) 100%);
+  box-shadow: 0 10px 24px rgba(27, 59, 111, .18);
+}
+.content .prep-guide-btn { color: var(--primary-dark); }
+.content .prep-guide-btn:hover { background: var(--primary-light); color: var(--navy); }
+
+/* 12 Dec 2026: seven count cards on the dashboard (Refused added) - one row on a wide screen */
+@media (min-width: 1200px) {
+  #statGrid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}

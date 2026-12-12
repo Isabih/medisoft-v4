@@ -582,6 +582,31 @@ try {
     // ---- Stats for the dashboard ----
     if ($method === 'GET' && $route === 'stats') {
         $records = prep_records_all();
+        /* 12 Dec 2026: the dashboard counted a blank saved form (no client, no visit type) as one client and one
+           visit, keyed clients with `??` so an empty UIC ('') was a key of its own, read sex '1' / '2' (the Medisoft
+           codes copied from the patient record) as neither M nor F, counted sex per visit, and matched visit types
+           that the form does not have ('first' / 'retest'). */
+        $statKey = function (array $r): string {
+            $d = $r['data'];
+            foreach ([$d['pepUic'] ?? '', $d['pepClientKey'] ?? '', $r['clientId'] ?? '', $d['pepClientName'] ?? ''] as $k) {
+                $k = trim((string) $k);
+                if ($k !== '') { return $k; }
+            }
+            return '';
+        };
+        $statSex = function ($v): string {
+            $s = strtoupper(trim((string) $v));
+            if ($s === '1' || str_starts_with($s, 'M') || str_starts_with($s, 'H')) { return 'M'; }
+            if ($s === '2' || str_starts_with($s, 'F')) { return 'F'; }
+            return '';
+        };
+        $records = array_values(array_filter($records, function ($r) use ($statKey) {
+            $d = $r['data'];
+            return $statKey($r) !== '' && trim((string) ($d['pepVisitType'] ?? '')) . trim((string) ($d['pepClientName'] ?? '')) !== '';
+        }));
+        $sexOf = [];
+        $startedPep = [];      /* key => PEP start date */
+        $completedPep = [];    /* key => true once a completion (28 days) or exit visit is recorded */
         $monthStart = date('Y-m-01');
         $clients = [];
         $outcomes = [];
@@ -601,7 +626,7 @@ try {
         for ($i = 5; $i >= 0; $i--) { $monthly[date('Y-m', strtotime("-$i months"))] = 0; }
         foreach ($records as $r) {
             $d = $r['data'];
-            $key = $d['pepUic'] ?? $r['clientId'] ?? $r['id'];
+            $key = $statKey($r);
             $clients[$key] = true;
             $oc = $d['pepClientOutcome'] ?? '';
             if ($oc !== '') { $outcomes[$oc] = ($outcomes[$oc] ?? 0) + 1; }
@@ -609,24 +634,32 @@ try {
             $dis = strtolower((string) ($d['pepResultDisclosed'] ?? ''));
             if (str_starts_with($dis, '1')) { $adhGood++; } elseif ($dis !== '') { $adhPoor++; }
             if (str_starts_with((string) ($d['pepFinalResult'] ?? ''), 'P')) { $hivPositiveKeys[$key] = true; }
-            $sex = strtoupper(substr(trim((string) ($d['pepSex'] ?? '')), 0, 1));
-            if ($sex === 'M' || $sex === 'F') { $bySex[$sex] = ($bySex[$sex] ?? 0) + 1; }
+            $sex = $statSex($d['pepSex'] ?? ($r['clientSex'] ?? ''));
+            if ($sex !== '') { $sexOf[$key] = $sex; }            /* per client, counted after the loop */
+            if (preg_match('/^\s*(y|yes|oui)/i', (string) ($d['pepInitiated'] ?? ''))) {
+                $st = trim((string) ($d['pepStartDate'] ?? '')) ?: (string) ($r['recordDate'] ?? '');
+                if (!isset($startedPep[$key]) || ($st !== '' && $st < $startedPep[$key])) { $startedPep[$key] = $st; }
+            }
+            if (preg_match('/completion|exit|serolog/i', (string) ($d['pepVisitType'] ?? ''))) { $completedPep[$key] = true; }
             if (trim((string) ($d['pepT1Result'] ?? '')) !== '') { $hivTestedKeys[$key] = true; }
             if (($r['recordDate'] ?? '') >= $monthStart) { $monthVisits++; }
             $rk = substr((string) ($r['recordDate'] ?? ''), 0, 7);
             if (isset($monthly[$rk])) { $monthly[$rk]++; }
             $vt = strtolower((string) ($d['pepVisitType'] ?? ''));
-            if (strpos($vt, 'first') !== false || strpos($vt, 'new') !== false) { $initiations++; }
-            if (strpos($vt, 'retest') !== false || strpos($vt, 'periodic') !== false) { $followups++; }
+            /* the form's visit types: 1. Initial PEP visit, 2. Follow-up visit, 3. Completion visit (28 days),
+               4. Exit / serology visit */
+            if (preg_match('/initial|first|new/', $vt)) { $initiations++; }
+            elseif (preg_match('/follow|completion|exit|serolog|retest|periodic/', $vt)) { $followups++; }
             $na = $d['nextAppointmentDate'] ?? '';
             if ($na !== '' && $na >= $today) { $upcoming++; }
             elseif ($na !== '' && $na < $today) { $overdue++; }
         }
         // Per-client aggregates — the cascade must count unique clients, not session records.
         $perClient = [];
+        foreach ($sexOf as $sx) { $bySex[$sx] = ($bySex[$sx] ?? 0) + 1; }
         foreach ($records as $r) {
             $d = $r['data'];
-            $key = $d['pepUic'] ?? $r['clientId'] ?? $r['id'];
+            $key = $statKey($r);
             $pc = $perClient[$key] ?? ['tested' => false, 'initiated' => false, 'exit' => false, 'lastOutcome' => '', 'lastDate' => '', 'opt' => '', 'optDate' => '', 'pop' => []];
             if (trim((string) ($d['pepT1Result'] ?? '')) !== '') { $pc['tested'] = true; }
             if (trim((string) ($d['pepFinalResult'] ?? '')) !== '') { $pc['initiated'] = true; } // "initiated" = resulted session
@@ -667,6 +700,11 @@ try {
             'bySex' => $bySex,
             'overdueAppointments' => $overdue,
             'clientsInitiated' => $clientsInitiated,
+            'clientsStartedPep' => count($startedPep),   /* clients with "PEP initiated = Yes" */
+            /* 12 Dec 2026: started PEP, no completion (28 days) or exit visit yet; and of those, past day 28 */
+            'clientsNotCompleted' => count(array_diff_key($startedPep, $completedPep)),
+            'notCompletedOverdue' => count(array_filter(array_diff_key($startedPep, $completedPep),
+                fn($st) => $st !== '' && $st <= date('Y-m-d', strtotime('-28 days')))),
             'clientsRetained' => $clientsRetained,
             'clientsExited' => $clientsExited,
         ]]);
@@ -680,6 +718,8 @@ try {
         foreach (array_reverse($records) as $r) { // oldest first so baseline details win
             $d = $r['data'];
             $key = $d['pepUic'] ?? $r['clientId'] ?? $r['id'];
+            /* 12 Dec 2026: a blank saved form (no client code, no name) is not a client */
+            if (trim((string) $key) === '' && trim((string) ($d['pepClientName'] ?? $r['clientName'] ?? '')) === '') { continue; }
             if (isset($clients[$key])) { continue; }
             $client = [
                 'key' => $key,

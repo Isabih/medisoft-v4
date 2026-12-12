@@ -396,6 +396,7 @@ async function loadStats() {
       ['Initiations', s.clientsInitiated ?? s.initiations, 'clients started on PrEP'],
       ['Follow-ups', s.followups, 'continuation visits'],
       ['Upcoming RVs', s.upcomingAppointments, 'scheduled appointments'],
+      ['Refused', s.clientsRefused ?? 0, 'clients who refused PrEP'],   /* 12 Dec 2026: latest outcome = Refused */
     ].map(([l, v, sub]) => `<div class="stat-card"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join('');
     renderCharts(s);
   } catch (e) { toast(e.message, true); }

@@ -615,6 +615,31 @@ try {
     // ---- Stats for the dashboard ----
     if ($method === 'GET' && $route === 'stats') {
         $records = prep_records_all();
+        /* 12 Dec 2026 - the dashboard figures are now counted the way they are labelled:
+           - a VISIT is one client on one day with a visit type (registration-only saves have none, and the same
+             visit saved twice the same day was counted twice): Total visits, This month, the chart, Follow-ups;
+           - Follow-ups read the visit TYPE ("2. Follow up"); the phase "Initiation" is month 1 of PrEP, not the visit;
+           - Clients by sex and Upcoming RVs count each client once (they counted records);
+           - sex '1' / '2' (the Medisoft codes) is read as M / F;
+           - a client is keyed by the first NON-EMPTY of UIC / client code (`??` let '' be a key of its own). */
+        $statKey = function (array $r): string {
+            $d = $r['data'];
+            foreach ([$d['prepUic'] ?? '', $d['prepClientKey'] ?? '', $r['clientId'] ?? '', $d['prepClientName'] ?? '', $r['id'] ?? ''] as $k) {
+                $k = trim((string) $k);
+                if ($k !== '') { return $k; }
+            }
+            return '';
+        };
+        $statSex = function ($v): string {
+            $s = strtoupper(trim((string) $v));
+            if ($s === '1' || str_starts_with($s, 'M') || str_starts_with($s, 'H')) { return 'M'; }
+            if ($s === '2' || str_starts_with($s, 'F')) { return 'F'; }
+            return '';
+        };
+        $visitSeen = [];      /* key|date => true */
+        $followSeen = [];
+        $sexOf = [];          /* key => M/F, latest record wins (records come newest first) */
+        $apptOf = [];         /* key => latest appointment date */
         $monthStart = date('Y-m-01');
         $clients = [];
         $outcomes = [];
@@ -635,32 +660,40 @@ try {
         for ($i = 5; $i >= 0; $i--) { $monthly[date('Y-m', strtotime("-$i months"))] = 0; }
         foreach ($records as $r) {
             $d = $r['data'];
-            $key = $d['prepUic'] ?? $r['clientId'] ?? $r['id'];
+            $key = $statKey($r);
             $clients[$key] = true;
             $oc = $d['prepClientOutcome'] ?? '';
             if ($oc !== '') { $outcomes[$oc] = ($outcomes[$oc] ?? 0) + 1; }
             $adh = strtolower((string) ($d['prepAdherence'] ?? ''));
             if (str_starts_with($adh, '1')) { $adhGood++; } elseif ($adh !== '') { $adhPoor++; }
             if (str_starts_with((string) ($d['prepHivTestResult'] ?? ''), 'P')) { $hivPositive++; $hivPositiveKeys[$key] = true; }
-            $sex = strtoupper(substr(trim((string) ($d['prepSex'] ?? $r['data']['prepSex'] ?? '')), 0, 1));
-            if ($sex === 'M' || $sex === 'F') { $bySex[$sex] = ($bySex[$sex] ?? 0) + 1; }
+            $sex = $statSex($d['prepSex'] ?? ($r['clientSex'] ?? ''));
+            if ($sex !== '' && !isset($sexOf[$key])) { $sexOf[$key] = $sex; }
             if (trim((string) ($d['prepHivTestResult'] ?? '')) !== '') { $hivTestedKeys[$key] = true; }
-            if (($r['recordDate'] ?? '') >= $monthStart) { $monthVisits++; }
-            $rk = substr((string) ($r['recordDate'] ?? ''), 0, 7);
-            if (isset($monthly[$rk])) { $monthly[$rk]++; }
-            $vt = strtolower((string) ($d['prepVisitPhase'] ?? $d['prepVisitType'] ?? ''));
-            if (strpos($vt, 'initiation') !== false || strpos($vt, 'new enrollment') !== false) { $initiations++; }
-            if (strpos($vt, 'follow') !== false) { $followups++; }
-            $na = $d['nextAppointmentDate'] ?? '';
-            if ($na !== '' && $na >= $today) { $upcoming++; }
-            elseif ($na !== '' && $na < $today) { $overdue++; }
+            $vtype = strtolower(trim((string) ($d['prepVisitType'] ?? '')));
+            $vphase = strtolower(trim((string) ($d['prepVisitPhase'] ?? '')));
+            $vk = $key . '|' . ($r['recordDate'] ?? '');
+            if (($vtype !== '' || $vphase !== '') && !isset($visitSeen[$vk])) {     /* one visit per client per day */
+                $visitSeen[$vk] = true;
+                if (($r['recordDate'] ?? '') >= $monthStart) { $monthVisits++; }
+                $rk = substr((string) ($r['recordDate'] ?? ''), 0, 7);
+                if (isset($monthly[$rk])) { $monthly[$rk]++; }
+                $vt = $vtype !== '' ? $vtype : $vphase;
+                if (strpos($vt, 'initiation') !== false || strpos($vt, 'new enrollment') !== false) { $initiations++; }
+            }
+            if (strpos($vtype !== '' ? $vtype : $vphase, 'follow') !== false) { $followSeen[$vk] = true; }
+            $na = trim((string) ($d['nextAppointmentDate'] ?? ''));
+            if ($na !== '' && (!isset($apptOf[$key]) || $na > $apptOf[$key])) { $apptOf[$key] = $na; }
         }
+        foreach ($sexOf as $sx) { $bySex[$sx] = ($bySex[$sx] ?? 0) + 1; }
+        $followups = count($followSeen);
+        foreach ($apptOf as $na) { if ($na >= $today) { $upcoming++; } else { $overdue++; } }
         // Per-client aggregates — the cascade/retention must count unique clients,
         // not visit records, or the numbers never reconcile on the dashboard.
         $perClient = [];
         foreach ($records as $r) {
             $d = $r['data'];
-            $key = $d['prepUic'] ?? $r['clientId'] ?? $r['id'];
+            $key = $statKey($r);
             $pc = $perClient[$key] ?? ['tested' => false, 'initiated' => false, 'exit' => false, 'lastOutcome' => '', 'lastDate' => '', 'opt' => '', 'optDate' => '', 'pop' => []];
             if (trim((string) ($d['prepHivTestResult'] ?? '')) !== '') { $pc['tested'] = true; }
             $vt = strtolower((string) ($d['prepVisitPhase'] ?? $d['prepVisitType'] ?? ''));
@@ -675,7 +708,9 @@ try {
             $perClient[$key] = $pc;
         }
         $clientsTested = $clientsInitiated = $clientsExited = $clientsRetained = 0;
+        $clientsRefused = 0;   /* 12 Dec 2026: clients whose latest outcome is "Refused" */
         foreach ($perClient as $pc) {
+            if (preg_match('/refus/i', $pc['lastOutcome'])) { $clientsRefused++; }
             if ($pc['tested']) { $clientsTested++; }
             if ($pc['initiated']) { $clientsInitiated++; }
             $isExit = (bool) preg_match('/stop|lost|died|transfer|refus|hiv clinic|seroconv/i', $pc['lastOutcome']);
@@ -685,7 +720,8 @@ try {
             foreach (array_keys($pc['pop']) as $pg) { $byPopulation[$pg] = ($byPopulation[$pg] ?? 0) + 1; }
         }
         prep_json(['ok' => true, 'stats' => [
-            'totalVisits' => count($records),
+            'totalVisits' => count($visitSeen),
+            'recordsSaved' => count($records),
             'totalClients' => count($clients),
             'monthVisits' => $monthVisits,
             'initiations' => $initiations,
@@ -703,6 +739,7 @@ try {
             'clientsInitiated' => $clientsInitiated,
             'clientsRetained' => $clientsRetained,
             'clientsExited' => $clientsExited,
+            'clientsRefused' => $clientsRefused,
         ]]);
     }
 

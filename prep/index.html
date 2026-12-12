@@ -11,6 +11,7 @@
 <link href="assets/css/pages.css" rel="stylesheet"/>
 <link href="assets/css/modals.css" rel="stylesheet"/>
 <link href="assets/css/responsive.css" rel="stylesheet"/>
+<link href="assets/css/module-theme.css?v=20261212b" rel="stylesheet"/><!-- 12 Dec 2026: same chrome as the other modules (FP / PEP) -->
 <style>
   .prep-hero{background:linear-gradient(135deg,#0e7490 0%,#0891b2 55%,#22d3ee 100%);color:#fff;border-radius:18px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 14px 30px rgba(8,145,178,.18);margin-bottom:16px;}
   .prep-hero h2{margin:0;font-size:19px;font-weight:900;letter-spacing:.02em;}
@@ -107,16 +108,12 @@
     <div class="logo-fallback hidden">Medisoft <span class="logo-fallback-tagline">ADVANCED EMR</span></div>
   </div>
   <div class="logo-divider"></div>
-  <div class="crumbs">PrEP Module - <strong id="crumbPage">Dashboard</strong></div>
-  <nav class="ms-nav" aria-label="Medisoft">
-    <a class="ms-nav-btn" href="../homex.php" title="Medisoft home">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg>
-      <span>Home</span></a>
-    <a class="ms-nav-btn" href="../applicationsx.php" title="Medisoft applications">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg>
-      <span>Applications</span></a>
-  </nav>
+  <div class="crumbs">PrEP Module  ›  <strong id="crumbPage">Dashboard</strong></div>
+  <span class="brand-kicker">PrEP</span>
   <div class="spacer"></div>
+  <!-- 12 Dec 2026: Home / Applications as icon buttons, like the FP / PEP and other module top bars -->
+  <a class="nav-btn" href="../homex.php" title="Home" aria-label="Medisoft home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10v9.5h13V10"></path><path d="M10 19.5v-5h4v5"></path></svg></a>
+  <a class="nav-btn" href="../applicationsx.php" title="Applications" aria-label="Medisoft applications"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1"></rect></svg></a>
   <div class="lang-switch" role="group" aria-label="Language">
     <button data-lang="en" type="button" class="active">EN</button>
     <button data-lang="fr" type="button">FR</button>
@@ -948,6 +945,6 @@
 </div>
 <script src="assets/js/xlsx.full.min.js"></script>
 <script src="assets/js/chart.umd.min.js"></script>
-<script src="assets/js/app.js?v=20261202a"></script>
+<script src="assets/js/app.js?v=20261212c"></script>
 </body>
 </html>
