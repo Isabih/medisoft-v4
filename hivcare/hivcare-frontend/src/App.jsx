@@ -8,6 +8,8 @@ import Clients from './pages/Clients.jsx';
 import RegimenTreatment from './pages/RegimenTreatment.jsx';
 import Login from './pages/Login.jsx';
 import RegisterClient from './pages/RegisterClient.jsx';
+import UpdatePatientModal from './components/UpdatePatientModal.jsx';
+import RegisterClientModal from './components/RegisterClientModal.jsx';
 import EnrollClient from './pages/EnrollClient.jsx';
 import LabRequest from './pages/LabRequest.jsx';
 import LaboratoryManagement from './pages/LaboratoryManagement.jsx';
@@ -36,6 +38,8 @@ import './style.css';
 
 function AppShell() {
   const [activePage, setActivePage] = useState('dashboard');
+  /* 12 Dec 2026: Client Registration opens in a popup over the current page (sidebar entry and New client button) */
+  const [showRegister, setShowRegister] = useState(false);
   const [selectedClientId, setSelectedClientId] = useState(null);
   const [selectedNavFilter, setSelectedNavFilter] = useState(null);
   const [clients, setClients] = useState([]);
@@ -189,8 +193,17 @@ function AppShell() {
   const title = useMemo(() => pageTitle(activePage), [activePage, pageTitle]);
 
   const navigate = (key, options) => {
+    if (key === 'register') {
+      setShowRegister(true);
+      setIsMobileMenuOpen(false);
+      return;
+    }
     if (options?.toast) showToast(options.toast);
     if (options?.clientId || options?.prefillClientId) setSelectedClientId(options.clientId || options.prefillClientId);
+    /* 12 Dec 2026: a page opened without a client (sidebar, menu) starts empty. The client of the last profile
+       stayed selected and was filled in every form opened afterwards (HIV Enrollment showed BASESA Jeanne...).
+       The profile pages themselves keep it (Back / Cancel return to the same client). */
+    else if (!['client-profile', 'edit-demographics'].includes(key)) setSelectedClientId(null);
     if (options?.filter !== undefined) setSelectedNavFilter(options.filter);
     else setSelectedNavFilter(null);
     setActivePage(key);
@@ -235,11 +248,23 @@ function AppShell() {
         {activePage === 'worklist' && <Worklist {...commonProps} />}
         {activePage === 'clients' && <Clients clients={clients} onNavigate={navigate} onSaved={refresh} initialFilter={selectedNavFilter} />}
         {activePage === 'client-profile' && <ClientProfile clientId={selectedClientId} onNavigate={navigate} />}
-        {workflowDefinition && activePage !== 'hiv-cbs' && activePage !== 'family-planning' && <WorkflowPage definition={workflowDefinition} prefillClientId={selectedClientId} {...commonProps} />}
+        {workflowDefinition && activePage !== 'hiv-cbs' && activePage !== 'family-planning' && <WorkflowPage key={activePage} definition={workflowDefinition} prefillClientId={selectedClientId} {...commonProps} />}
         {activePage === 'family-planning' && <FamilyPlanning {...commonProps} />}
         {activePage === 'hiv-cbs' && <CbsSurveillance {...commonProps} />}
-        {activePage === 'edit-demographics' && <RegisterClient editClientId={selectedClientId} {...commonProps} onCancel={() => navigate('client-profile')} onSaved={() => { refresh(); navigate('client-profile', { toast: 'Profile updated successfully' }); }} />}
+        {/* 12 Dec 2026: Edit demographics opens in a popup over the client profile (was a full page) */}
+        {activePage === 'edit-demographics' && (
+          <>
+            <ClientProfile clientId={selectedClientId} onNavigate={navigate} />
+            <UpdatePatientModal clientId={selectedClientId} clients={clients}
+              onClose={() => navigate('client-profile')}
+              onSaved={() => { refresh(); navigate('client-profile', { toast: 'Profile updated successfully' }); }} />
+          </>
+        )}
         {activePage === 'register' && <RegisterClient {...commonProps} />}
+        {showRegister && (
+          <RegisterClientModal clients={clients} waitingQueue={summary.waitingQueue || []}
+            onClose={() => setShowRegister(false)} onSaved={refresh} />
+        )}
         {activePage === 'enroll' && <EnrollClient {...commonProps} />}
         {activePage === 'labs' && <LabRequest {...commonProps} />}
         {activePage === 'lab-management' && <LaboratoryManagement {...commonProps} />}

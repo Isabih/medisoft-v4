@@ -9,6 +9,22 @@ class Patient
 {
   private PDO $db;
 
+  /* 12 Dec 2026: set by insertPatient() when the person was already in the database
+     (same UPID or same NIDA): ['patient_id' => .., 'name' => .., 'matched_by' => 'upid'|'nida'] or null */
+  public ?array $existingPatient = null;
+
+  private function rememberExisting($patientId, string $matchedBy): void
+  {
+    $name = '';
+    try {
+      $st = $this->db->prepare("SELECT beneficiary FROM patients WHERE patient_id = ? LIMIT 1");
+      $st->execute([$patientId]);
+      $name = (string) ($st->fetchColumn() ?: '');
+    } catch (Throwable $e) {
+    }
+    $this->existingPatient = ['patient_id' => $patientId, 'name' => $name, 'matched_by' => $matchedBy];
+  }
+
   public function __construct(?PDO $connection = null)
   {
     if ($connection !== null) {
@@ -25,6 +41,7 @@ class Patient
   public function insertPatient(array $data)
   {
     $ownsTransaction = !$this->db->inTransaction();
+    $this->existingPatient = null;
 
     if ($ownsTransaction) {
       $this->db->beginTransaction();
@@ -38,10 +55,33 @@ class Patient
         );
         $chk->execute([$data['upid']]);
         if ($row = $chk->fetch(PDO::FETCH_ASSOC)) {
+          $this->rememberExisting($row['patient_id'], 'upid');
           if ($ownsTransaction) {
             $this->db->commit();
           }
           return $row['patient_id'];
+        }
+      }
+
+      /* 12 Dec 2026: same person already registered with another UPID (a new UPID is generated on every
+         registration screen). patients.nida and upid_patients.document_number are UNIQUE, so the insert
+         failed with "Duplicate entry ... for key 'patients.nida'". Reuse that patient, like the UPID check. */
+      $nidaKey = trim((string) ($data['nida'] ?? ''));
+      if ($nidaKey !== '') {
+        $chk = $this->db->prepare("SELECT patient_id FROM patients WHERE nida = ? LIMIT 1");
+        $chk->execute([$nidaKey]);
+        $existingId = $chk->fetchColumn();
+        if (!$existingId) {
+          $chk = $this->db->prepare("SELECT patient_id FROM upid_patients WHERE document_number = ? LIMIT 1");
+          $chk->execute([$nidaKey]);
+          $existingId = $chk->fetchColumn();
+        }
+        if ($existingId) {
+          $this->rememberExisting($existingId, 'nida');
+          if ($ownsTransaction) {
+            $this->db->commit();
+          }
+          return $existingId;
         }
       }
 

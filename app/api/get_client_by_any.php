@@ -42,8 +42,9 @@ try {
                 p.nida,
                 p.beneficiary,
                 p.chef,
-                TIMESTAMPDIFF(YEAR, p.age, CURDATE()) AS age,
+                CAST(TIMESTAMPDIFF(YEAR, p.age, CURDATE()) AS CHAR) AS age,   -- 12 Dec 2026: text, so age 0 is not empty (HIV Care > Existing crashed on it)
                 p.age AS birth_date,
+                NULLIF(DATE_FORMAT(p.age, '%Y-%m-%d'), '0000-00-00') AS dob,   -- 12 Dec 2026: the DOB column of HIV Care > Existing reads `dob`
                 CASE
                     WHEN p.sex = 1 THEN 'M'
                     ELSE 'F'
@@ -81,18 +82,23 @@ try {
         $cacheFile = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'medisoft_patient_total_' . md5(__DIR__) . '.json';
         $maxId = (int) $conn->query("SELECT MAX(patient_id) FROM patients")->fetchColumn();
         $cached = is_file($cacheFile) ? json_decode((string) @file_get_contents($cacheFile), true) : null;
-        if (is_array($cached) && isset($cached['max'], $cached['total'], $cached['at'])
-            && (time() - (int) $cached['at']) < 600 && $maxId >= (int) $cached['max']) {
+        /* 12 Dec 2026 (speed): the full recount every 10 minutes took 14 s on this server (52 000 patients read
+           from disk), so every 10 minutes someone opening HIV Care > Existing / the reception list waited on
+           "Searching Medisoft registry...". Now the cached total + the patients added since is always answered
+           at once; the full recount (for deletions) runs at most once an hour AFTER the answer has been sent. */
+        $recountLater = false;
+        if (is_array($cached) && isset($cached['max'], $cached['total'], $cached['at']) && $maxId >= (int) $cached['max']) {
             $st = $conn->prepare("SELECT COUNT(*) FROM patients WHERE patient_id > ?");
             $st->execute([(int) $cached['max']]);
             $total = (int) $cached['total'] + (int) $st->fetchColumn();
+            $recountLater = (time() - (int) $cached['at']) >= 3600;
         }
         if ($total === null) {
             $total = (int) $conn->query("SELECT COUNT(*) FROM patients")->fetchColumn();
             @file_put_contents($cacheFile, json_encode(['max' => $maxId, 'total' => $total, 'at' => time()]), LOCK_EX);
         }
 
-        echo json_encode([
+        $out = json_encode([
             'status' => 'success',
             'data' => $patients,
             'pagination' => [
@@ -103,6 +109,24 @@ try {
             ]
         ]);
 
+        if (!$recountLater) {
+            echo $out;
+            exit;
+        }
+        /* send the answer and close the connection, then recount */
+        @file_put_contents($cacheFile, json_encode(['max' => (int) $cached['max'], 'total' => (int) $cached['total'], 'at' => time()]), LOCK_EX); // one recount at a time
+        ignore_user_abort(true);
+        while (ob_get_level() > 0) { @ob_end_clean(); }
+        header('Connection: close');
+        header('Content-Length: ' . strlen($out));
+        echo $out;
+        @flush();
+        if (function_exists('fastcgi_finish_request')) { @fastcgi_finish_request(); }
+        if (session_status() === PHP_SESSION_ACTIVE) { @session_write_close(); }
+        @set_time_limit(120);
+        $maxNow = (int) $conn->query("SELECT MAX(patient_id) FROM patients")->fetchColumn();
+        $full = (int) $conn->query("SELECT COUNT(*) FROM patients WHERE patient_id <= " . $maxNow)->fetchColumn();
+        @file_put_contents($cacheFile, json_encode(['max' => $maxNow, 'total' => $full, 'at' => time()]), LOCK_EX);
         exit;
     }
 
@@ -115,12 +139,9 @@ try {
             p.nida,
             p.beneficiary,
             p.chef,
-            TIMESTAMPDIFF(
-                YEAR,
-                p.age,
-                CURDATE()
-            ) AS age,
+            CAST(TIMESTAMPDIFF(YEAR, p.age, CURDATE()) AS CHAR) AS age,   -- 12 Dec 2026: text, so age 0 is not empty (HIV Care > Existing crashed on it)
             p.age AS birth_date,
+            NULLIF(DATE_FORMAT(p.age, '%Y-%m-%d'), '0000-00-00') AS dob,   -- 12 Dec 2026: the DOB column of HIV Care > Existing reads `dob`
             CASE
                 WHEN p.sex = 1 THEN 'M'
                 ELSE 'F'
@@ -189,15 +210,13 @@ try {
         PDO::FETCH_ASSOC
     );
 
+    /* 12 Dec 2026 (speed): the count scanned the whole table a second time, with insurance joins that do not
+       change it. A page that is not full already gives the total (no second scan); otherwise count without them. */
     $countSql = "
         SELECT
             COUNT(DISTINCT p.patient_id)
             AS total
         FROM patients p
-        LEFT JOIN insurance_patients ip
-            ON p.insurance_id = ip.id
-        LEFT JOIN insurances i
-            ON ip.insu_id = i.id
         LEFT JOIN upid_patients u
             ON p.patient_id = u.patient_id
         WHERE
@@ -236,10 +255,14 @@ try {
         PDO::PARAM_STR
     );
 
-    $countStmt->execute();
+    if (count($client_data) < $limit) {
+        $totalCount = $offset + count($client_data);
+    } else {
+        $countStmt->execute();
 
-    $totalCount = (int) $countStmt
-        ->fetch(PDO::FETCH_ASSOC)['total'];
+        $totalCount = (int) $countStmt
+            ->fetch(PDO::FETCH_ASSOC)['total'];
+    }
 
     if (!empty($client_data)) {
         echo json_encode([

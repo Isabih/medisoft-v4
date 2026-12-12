@@ -1,7 +1,11 @@
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import ResumeToCareModal from '../components/ResumeToCareModal.jsx';
 import EditClinicalInfoModal from '../components/EditClinicalInfoModal.jsx';
 import { exportTableXlsx } from '../utils/xlsxExport.js';
+import ClientProfile from './ClientProfile.jsx';
+import UpdatePatientModal from '../components/UpdatePatientModal.jsx';
+import { User, X } from 'lucide-react';
 
 export default function Clients({ clients = [], onNavigate, onSaved, initialFilter = null }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -17,7 +21,37 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
   const [selectedResumeClient, setSelectedResumeClient] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedEditClient, setSelectedEditClient] = useState(null);
+  /* 12 Dec 2026: Profile opens in a popup over the directory (the list keeps its search / tab / page) */
+  const [profileClientId, setProfileClientId] = useState(null);
+  /* 12 Dec 2026: "Edit demographics" from the profile popup opens in a second popup in front of it */
+  const [editDemoClientId, setEditDemoClientId] = useState(null);
+  const [profileReload, setProfileReload] = useState(0);
   const itemsPerPage = 50;
+
+  React.useEffect(() => {
+    if (!profileClientId) return undefined;
+    /* while the edit-patient popup is open, Esc closes only that one */
+    const onKey = (e) => { if (e.key === 'Escape' && !editDemoClientId) setProfileClientId(null); };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow; };
+  }, [profileClientId, editDemoClientId]);
+
+  /* Buttons inside the profile: "back to clients" just closes the popup; a delete closes it and refreshes
+     the list; any other page (new visit, exit, edit demographics...) closes it and opens that page. */
+  const profileNavigate = (key, options) => {
+    if (key === 'edit-demographics') {   /* keep the profile open behind the edit popup */
+      setEditDemoClientId(options?.clientId || profileClientId);
+      return;
+    }
+    setProfileClientId(null);
+    if (key === 'clients') {
+      if (options?.deleted && onSaved) onSaved();
+      return;
+    }
+    if (onNavigate) onNavigate(key, options);
+  };
 
   /* Switch to Imported tab when the nav filter changes */
   React.useEffect(() => {
@@ -152,17 +186,57 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
 
   return (
     <section className="panel">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '1rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '1rem' }}>
-        <div>
-          <h2 style={{ marginBottom: '12px' }}>Client Directory</h2>
-          <div style={{ display: 'flex', gap: '20px' }}>
-            <button onClick={() => setActiveTab('Active')} style={tabStyle('Active')}>
-              Current Active <TabBadge n={activeCount} />
-            </button>
-            <button onClick={() => setActiveTab('Exited')} style={tabStyle('Exited')}>
-              Exited from Care <TabBadge n={exitedCount} color="#64748b" />
-      <div style={{ color: '#64748b', marginBottom: '1rem', fontSize: '0.9rem' }}>
-        Showing {filteredClients.length} clients in {activeTab === 'Active' ? 'Active Care' : activeTab === 'Exited' ? 'Exited state' : 'OpenMRS Imported'}
+      {/* 12 Dec 2026: header re-organised. Before, a bad merge had put the "Showing N clients" line and the
+          OpenMRS banner INSIDE the "Exited from Care" tab button, so "OpenMRS Imported" was part of that button
+          (clicking it opened Exited). Same content, now: title + total, tabs with their counts, search + export,
+          then one result line and the OpenMRS banner (Imported tab only). */}
+      <div className="cd-head">
+        <div className="cd-title">
+          <h2>Client Directory</h2>
+          <span className="cd-sub">{clients.length.toLocaleString()} clients in HIV Care</span>
+        </div>
+        <div className="cd-tools">
+          <div className="cd-search">
+            <i className="fas fa-search" aria-hidden="true"></i>
+            <input
+              type="text"
+              placeholder="Search by name, ID, NID..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search clients"
+            />
+            {searchQuery && (
+              <button type="button" className="cd-search-clear" onClick={() => setSearchQuery('')} aria-label="Clear search">
+                <X size={14} />
+              </button>
+            )}
+          </div>
+          <button className="btn btn-success" onClick={exportToExcel}>
+            <i className="fas fa-file-excel"></i> Export Excel
+          </button>
+        </div>
+      </div>
+
+      <div className="cd-tabs" role="tablist" aria-label="Client lists">
+        {[
+          ['Active', 'Current Active', activeCount, 'fa-user-check'],
+          ['Exited', 'Exited from Care', exitedCount, 'fa-user-minus'],
+          ['Imported', 'OpenMRS Imported', importedCount, 'fa-cloud-download-alt'],
+        ].map(([key, label, n, icon]) => (
+          <button key={key} type="button" role="tab" aria-selected={activeTab === key}
+                  className={`cd-tab${activeTab === key ? ' is-active' : ''}`} onClick={() => setActiveTab(key)}>
+            <i className={`fas ${icon}`} aria-hidden="true"></i>
+            <span>{label}</span>
+            <span className="cd-count">{n > 9999 ? '9999+' : n.toLocaleString()}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="cd-result">
+        Showing <b>{filteredClients.length.toLocaleString()}</b> client{filteredClients.length === 1 ? '' : 's'} in{' '}
+        {activeTab === 'Active' ? 'Active Care' : activeTab === 'Exited' ? 'Exited state' : 'OpenMRS Imported'}
+        {searchQuery.trim() && <> matching <b>"{searchQuery.trim()}"</b></>}
+        {totalPages > 1 && <span className="cd-result-page"> · page {currentPage} of {totalPages}</span>}
       </div>
 
       {/* Banner shown only on the Imported tab */}
@@ -179,28 +253,7 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
             Clients with a status of <em>Exited</em> or <em>Dead</em> visible here were flagged by post-import clinical events.
           </div>
         </div>
-      )}  OpenMRS Imported <TabBadge n={importedCount} color="#0369a1" />
-            </button>
-          </div>
-        </div>
-        
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <input 
-            type="text" 
-            placeholder="Search by name, ID, NID..." 
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', width: '250px' }}
-          />
-          <button className="btn btn-secondary" onClick={exportToExcel} style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#10b981', color: 'white', border: 'none' }}>
-            <i className="fas fa-file-excel"></i> Export Excel
-          </button>
-        </div>
-      </div>
-      
-      <div style={{ color: '#64748b', marginBottom: '1rem', fontSize: '0.9rem' }}>
-        Showing {filteredClients.length} clients in {activeTab === 'Active' ? 'Active Care' : 'Exited state'}
-      </div>
+      )}
 
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -277,7 +330,7 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
                       {onNavigate && (
                         <button 
                           className="btn btn-secondary" 
-                          onClick={() => onNavigate('client-profile', { clientId: client.id })}
+                          onClick={() => setProfileClientId(client.id)}
                           style={{ padding: '4px 8px', display: 'inline-flex', alignItems: 'center', gap: '4px', marginRight: '8px' }}
                         >
                           <i className="fas fa-eye"></i> Profile
@@ -347,6 +400,47 @@ export default function Clients({ clients = [], onNavigate, onSaved, initialFilt
             } else {
               window.location.reload();
             }
+          }}
+        />
+      )}
+      {profileClientId && (() => {
+        /* the Medisoft record popup - same as Records > Client directory (clientsx.php #recModal:
+           records/assets/css/modals.css + records.css .rec-modal): white bar with the person icon,
+           "Name · #code", "Esc to close" and a round close button; wide 92vh box over a dark overlay. */
+        const pc = clients.find((c) => c.id === profileClientId) || {};
+        const pcName = pc.fullName || pc.clientName || pc.name || '';
+        const pcCode = pc.patientId || pc.code || profileClientId;
+        /* rendered straight into <body> (portal): nothing on the page - top bar, sidebar, cards - can sit in front of it */
+        return createPortal(
+          <div className="ms-recmodal-overlay" role="dialog" aria-modal="true" aria-labelledby="msRecModalTitle"
+               onClick={() => setProfileClientId(null)}>
+            <div className="ms-recmodal" onClick={(e) => e.stopPropagation()}>
+              <div className="ms-recmodal-bar">
+                <User size={16} className="ms-recmodal-icon" aria-hidden="true" />
+                <b id="msRecModalTitle">{pcName ? `${pcName} · #${pcCode}` : `#${pcCode}`}</b>
+                <span className="ms-recmodal-hint">Esc to close</span>
+                <button type="button" className="ms-recmodal-close" onClick={() => setProfileClientId(null)} aria-label="Close">
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="ms-recmodal-body">
+                <ClientProfile key={`${profileClientId}-${profileReload}`} clientId={profileClientId} onNavigate={profileNavigate} inModal />
+              </div>
+            </div>
+          </div>,
+          document.body
+        );
+      })()}
+      {editDemoClientId && (
+        <UpdatePatientModal
+          clientId={editDemoClientId}
+          clients={clients}
+          onTop
+          onClose={() => setEditDemoClientId(null)}
+          onSaved={async () => {
+            setEditDemoClientId(null);
+            if (onSaved) await onSaved();
+            setProfileReload((n) => n + 1);   /* the profile behind shows the new details */
           }}
         />
       )}

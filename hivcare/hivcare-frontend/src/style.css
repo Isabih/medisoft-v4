@@ -2514,6 +2514,107 @@ form .icon-btn.danger, .icon-btn.danger {
   .form-grid.three-col { grid-template-columns: 1fr; }
 }
 
+/* ==========================================================================
+   12 Dec 2026: the Medisoft record popup - same look as Records > Client directory
+   (clientsx.php #recModal: records/assets/css/modals.css .modal-overlay/.modal.wide + records.css .rec-modal).
+   Own class names: this app's .modal-overlay is a different popup. Used by pages/Clients.jsx (Profile).
+   ========================================================================== */
+.ms-recmodal-overlay {
+  position: fixed; inset: 0; z-index: 10050;   /* in front of everything: top bar, sidebar, the other overlays (9999) */
+  display: flex; align-items: center; justify-content: center; padding: 12px;
+  background: rgba(15, 23, 42, .55);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  animation: msRecFadeIn .18s ease-out;
+}
+.ms-recmodal {
+  width: min(96vw, 1420px); max-width: 1420px; height: 92vh; max-height: 92vh;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #F5F7FA; border-radius: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+  animation: msRecSlideUp .2s ease-out;
+}
+.ms-recmodal-bar {
+  display: flex; align-items: center; gap: 10px; flex: 0 0 auto;
+  padding: 10px 14px 10px 18px; background: #fff; border-bottom: 1px solid #E4E7EC;
+  font-size: 14px; color: #1F2937;
+}
+.ms-recmodal-icon { color: #6B7280; flex-shrink: 0; }
+.ms-recmodal-bar b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-recmodal-hint { margin-left: auto; font-size: 12px; color: #6B7280; white-space: nowrap; }
+.ms-recmodal-close {
+  width: 32px; height: 32px; min-height: 0; padding: 0; flex-shrink: 0; cursor: pointer;
+  border-radius: 50%; border: 1px solid #E4E7EC; background: #fff; color: #6B7280;
+  display: grid; place-items: center;
+}
+.ms-recmodal-close:hover { color: #2C7BE5; border-color: #2C7BE5; background: #fff; }
+.ms-recmodal-close:focus-visible { outline: none; box-shadow: 0 0 0 3px #E1ECF9; }
+.ms-recmodal-body { flex: 1 1 auto; overflow-y: auto; padding: 16px 18px 20px; background: #F5F7FA; }
+.ms-recmodal-body .client-profile { padding: 0 !important; max-width: none !important; }
+/* ==========================================================================
+   12 Dec 2026: the Bootstrap-style button classes used across the module (btn btn-primary / btn-secondary /
+   btn-danger / btn-outline-danger ...) had no style here, so they showed as plain browser buttons
+   (Client Directory Profile / Edit / Export Excel / pager, profile Back, regimen export, System admin...).
+   Same look as the popup buttons (.ms-btn). Inline styles set by a page still apply on top.
+   ========================================================================== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent;
+  font-size: 13.5px; font-weight: 600; line-height: 1.2; cursor: pointer; text-decoration: none; white-space: nowrap;
+  background: #fff; color: #374151;
+  transition: background .14s, border-color .14s, color .14s, box-shadow .14s;
+}
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px #E1ECF9; }
+.btn:disabled, .btn.disabled { opacity: .6; cursor: not-allowed; }
+.btn-primary { background: #2C7BE5; border-color: #2C7BE5; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #1B5DB8; border-color: #1B5DB8; color: #fff; }
+.btn-secondary { background: #fff; border-color: #E4E7EC; color: #374151; }
+.btn-secondary:hover:not(:disabled) { border-color: #2C7BE5; color: #2C7BE5; }
+.btn-success { background: #16A34A; border-color: #16A34A; color: #fff; }
+.btn-success:hover:not(:disabled) { background: #15803D; border-color: #15803D; }
+.btn-danger { background: #DC2626; border-color: #DC2626; color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #B91C1C; border-color: #B91C1C; }
+.btn-outline-primary { background: #fff; border-color: #93C5FD; color: #1B5DB8; }
+.btn-outline-primary:hover:not(:disabled) { background: #EFF6FF; border-color: #2C7BE5; }
+.btn-outline-danger { background: #fff; border-color: #FCA5A5; color: #DC2626; }
+.btn-outline-danger:hover:not(:disabled) { background: #FEF2F2; border-color: #DC2626; }
+.btn-sm { min-height: 28px; padding: 0 10px; font-size: 12.5px; }
+.btn-lg { min-height: 42px; padding: 0 20px; font-size: 15px; }
+
+/* sizes / stacking / footer of the record popup (12 Dec 2026) */
+.ms-recmodal--md { width: min(96vw, 760px); max-width: 760px; height: auto; max-height: 90vh; background: #fff; }
+.ms-recmodal-overlay--top { z-index: 10060; }
+/* 12 Dec 2026: Edit patient (demographics) popup - the registration form + summary card, no page frame */
+.ms-recmodal--demo { width: min(96vw, 1240px); max-width: 1240px; }
+.ms-recmodal-body--demo { padding: 16px 18px 0; }   /* same side padding as the profile popup; bottom: the sticky save bar */
+.ms-recmodal-body--demo .registration-tabs-panel { margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
+.ms-recmodal-body--demo .rf-actions { margin-bottom: 12px; }
+.ms-recmodal-body--demo .rf-summary { top: 0; }
+@media (max-width: 900px) { .ms-recmodal-body--demo .rf-summary { position: static; } }   /* a form popup opened from inside the Client profile popup */
+.ms-recmodal-body--form { background: #fff; padding: 20px 22px; }
+.ms-recmodal-foot {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 0 0 auto;
+  padding: 12px 18px; background: #F5F7FA; border-top: 1px solid #E4E7EC;
+}
+.ms-recmodal-foot-left { margin-right: auto; }
+.ms-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; min-height: 0; padding: 0 16px; border-radius: 8px; cursor: pointer;
+  font-size: 13.5px; font-weight: 600; border: 1px solid transparent; transition: background .14s, border-color .14s, color .14s;
+}
+.ms-btn:disabled { opacity: .6; cursor: not-allowed; }
+.ms-btn-primary { background: #2C7BE5; border-color: #2C7BE5; color: #fff; }
+.ms-btn-primary:hover:not(:disabled) { background: #1B5DB8; border-color: #1B5DB8; }
+.ms-btn-secondary { background: #fff; border-color: #E4E7EC; color: #374151; }
+.ms-btn-secondary:hover:not(:disabled) { border-color: #2C7BE5; color: #2C7BE5; }
+.ms-btn-danger-outline { background: #fff; border-color: #FCA5A5; color: #DC2626; }
+.ms-btn-danger-outline:hover:not(:disabled) { background: #FEF2F2; border-color: #DC2626; }
+@keyframes msRecFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes msRecSlideUp { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 640px) {
+  .ms-recmodal-overlay { padding: 0; }
+  .ms-recmodal { height: 100vh; max-height: 100vh; border-radius: 0; }
+  .ms-recmodal-hint { display: none; }
+}
+
 /* Premium Modal Overlay Styles */
 .modal-overlay {
   position: fixed;
@@ -2757,6 +2858,7 @@ select.rf-input {
 .rf-banner svg { flex: none; margin-top: 1px; }
 .rf-banner.success { background: #F0FDF4; border-color: #BBF7D0; color: #166534; }
 .rf-banner.warning { background: #FFFBEB; border-color: #FDE68A; color: #92400e; }
+.rf-banner.info { background: #EFF6FF; border-color: #BFDBFE; color: #1e40af; }   /* 12 Dec 2026 */
 .rf-banner.danger { background: #FEF2F2; border-color: #FECACA; color: #b91c1c; }
 .rf-banner-links, .rf-missing-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .rf-banner-links button, .rf-missing-list button {
@@ -2901,3 +3003,51 @@ label.field-missing textarea {
   background: #fff7f8;
 }
 label.field-missing { color: #be123c; }
+
+/* ==========================================================================
+   12 Dec 2026: Client Directory header (pages/Clients.jsx): title + total, search + export,
+   segmented tabs with their counts, one result line.
+   ========================================================================== */
+.cd-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.cd-title h2 { margin: 0; font-size: 22px; font-weight: 800; color: #1F2A37; }
+.cd-sub { display: block; margin-top: 2px; font-size: 13px; color: #6B7280; font-weight: 600; }
+.cd-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cd-search { position: relative; display: flex; align-items: center; }
+.cd-search > i { position: absolute; left: 11px; color: #94a3b8; font-size: 13px; pointer-events: none; }
+.cd-search input {
+  width: 280px; height: 36px; padding: 0 32px 0 32px; border: 1px solid #CFD8E3; border-radius: 8px;
+  font-size: 14px; background: #fff; color: #1F2A37; transition: border-color .14s, box-shadow .14s;
+}
+.cd-search input:focus { outline: none; border-color: #2C7BE5; box-shadow: 0 0 0 3px #E1ECF9; }
+.cd-search-clear {
+  position: absolute; right: 6px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; background: transparent; color: #6B7280; cursor: pointer;
+}
+.cd-search-clear:hover { background: #F1F3F6; color: #1F2A37; }
+.cd-tabs {
+  display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 12px;
+  background: #F1F3F6; border: 1px solid #E4E7EC; border-radius: 10px; flex-wrap: wrap;
+}
+.cd-tab {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px;
+  border: 0; border-radius: 8px; background: transparent; color: #4B5563;
+  font-size: 14px; font-weight: 600; cursor: pointer; transition: background .14s, color .14s, box-shadow .14s;
+}
+.cd-tab > i { font-size: 13px; color: #94a3b8; }
+.cd-tab:hover { color: #1F2A37; background: rgba(255,255,255,.6); }
+.cd-tab.is-active { background: #fff; color: #1B5DB8; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+.cd-tab.is-active > i { color: #2C7BE5; }
+.cd-tab:focus-visible { outline: none; box-shadow: 0 0 0 3px #E1ECF9; }
+.cd-count {
+  min-width: 22px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 18px; text-align: center;
+  background: #E4E7EC; color: #4B5563;
+}
+.cd-tab.is-active .cd-count { background: #2C7BE5; color: #fff; }
+.cd-result { margin: 0 0 12px; font-size: 13px; color: #6B7280; }
+.cd-result b { color: #1F2A37; }
+.cd-result-page { color: #94a3b8; }
+@media (max-width: 720px) { .cd-search input { width: 100%; } .cd-tools, .cd-search { width: 100%; } }
+
+/* 12 Dec 2026: clinical forms - Province / District / Sector / Cell / Village on one line */
+.wf-address-row > label { margin: 0; min-width: 0; }
+@media (max-width: 900px) { .wf-address-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }

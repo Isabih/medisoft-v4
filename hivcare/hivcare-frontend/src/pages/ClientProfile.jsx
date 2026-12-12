@@ -33,7 +33,7 @@ ChartJS.register(
   Legend
 );
 
-export default function ClientProfile({ clientId, onNavigate }) {
+export default function ClientProfile({ clientId, onNavigate, inModal = false }) {   /* inModal: shown in the Client Directory popup (12 Dec 2026) */
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -61,7 +61,7 @@ export default function ClientProfile({ clientId, onNavigate }) {
       setLoading(true);
       await axiosClient.post('', { id: clientId }, apiRoute('clients/delete'));
       alert("Client and all related information deleted successfully.");
-      onNavigate('clients');
+      onNavigate('clients', { deleted: true });
     } catch (err) {
       setError(err.message || 'Failed to delete client.');
       setLoading(false);
@@ -263,10 +263,12 @@ export default function ClientProfile({ clientId, onNavigate }) {
       {/* Header section with back button and actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+          {!inModal && (
           <button className="btn btn-secondary" onClick={() => onNavigate('clients')} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <i className="fas fa-arrow-left"></i> Back to Clients
           </button>
-          <h2 style={{ margin: 0 }}>Client Profile</h2>
+          )}
+          {!inModal && <h2 style={{ margin: 0 }}>Client Profile</h2>}
         </div>
         <div style={{ display: 'flex', gap: '10px' }}>
           <button 

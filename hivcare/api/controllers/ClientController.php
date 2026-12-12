@@ -47,7 +47,7 @@ class ClientController
         $sql = "
             SELECT hp.id, hp.patient_code, hp.national_id, hp.medisoft_patient_id,
                    hp.openmrs_tracnet_id, hp.tracnet_number, hp.full_name, hp.sex, hp.date_of_birth, hp.phone,
-                   hp.district, hp.facility, hp.address, hp.entry_point, hp.diagnosis_date,
+                   hp.district, hp.sector, hp.cell, hp.village, hp.facility, hp.address, hp.entry_point, hp.diagnosis_date,
                    hp.enrollment_date, hp.registration_date, hp.art_start_date, hp.who_stage, hp.tb_status,
                    hp.pregnancy_status, hp.dsdm_group, hp.regimen_line, hp.regimen,
                    hp.adherence, hp.status, hp.next_appointment_date, hp.last_visit_date,
@@ -97,6 +97,9 @@ class ClientController
                 'age' => $age,
                 'phone' => $row['phone'] ?? '',
                 'district' => $row['district'] ?? '',
+                'sector' => $row['sector'] ?? '',
+                'cell' => $row['cell'] ?? '',
+                'village' => $row['village'] ?? '',
                 'facility' => $row['facility'] ?? '',
                 'address' => $row['address'] ?? '',
                 'entryPoint' => $entryPoint,
@@ -129,6 +132,9 @@ class ClientController
             $client = hiv_enrich_client($client);
             $clients[] = $client;
         }
+
+        /* 12 Dec 2026: Medisoft registration details (insurance, address, names...) for "Update patient" */
+        hiv_add_medisoft_details($pdo, $clients);
 
         // Apply in-memory filters for complex criteria
         $filtered = array_values(array_filter($clients, function ($client) use ($q, $status, $medication, $dsdm, $line) {
@@ -179,7 +185,7 @@ class ClientController
         $sql = "
             SELECT hp.id, hp.patient_code, hp.national_id, hp.medisoft_patient_id,
                    hp.openmrs_tracnet_id, hp.tracnet_number, hp.full_name, hp.sex, hp.date_of_birth, hp.phone,
-                   hp.district, hp.facility, hp.address, hp.entry_point, hp.diagnosis_date,
+                   hp.district, hp.sector, hp.cell, hp.village, hp.facility, hp.address, hp.entry_point, hp.diagnosis_date,
                    hp.enrollment_date, hp.registration_date, hp.art_start_date, hp.who_stage, hp.tb_status,
                    hp.pregnancy_status, hp.dsdm_group, hp.regimen_line, hp.regimen,
                    hp.adherence, hp.status, hp.next_appointment_date, hp.last_visit_date,
@@ -518,6 +524,13 @@ class ClientController
             'nextViralLoadDate' => hiv_date($data['nextViralLoadDate'] ?? null, hiv_plus_days(hiv_today(), 180)),
             'notes' => hiv_text($data, 'notes')
         ];
+
+        /* 12 Dec 2026: for MUSA (CBHI) the Head of Household Identifier is the insurance / card number.
+           When the card number comes empty, take the identifier (saved to hiv_patients and clients.insurance_code). */
+        if (in_array(strtolower((string) $client['insurance']), ['musa', 'cbhi'], true)
+            && trim((string) $client['insuranceNumber']) === '' && trim((string) $client['identifier']) !== '') {
+            $client['insuranceNumber'] = trim((string) $client['identifier']);
+        }
 
         if (isset($data['dsdmGroup'])) $client['dsdmGroup'] = hiv_text($data, 'dsdmGroup');
         if (isset($data['regimenLine'])) $client['regimenLine'] = hiv_text($data, 'regimenLine');
@@ -912,6 +925,101 @@ class ClientController
         array_splice($store['clients'], $index, 1);
         HivDatabase::audit($store, 'Delete Client', ['patientId' => $id], $id);
         HivDatabase::json(['ok' => true, 'generatedAt' => date('d-M-Y H:i')]);
+    }
+
+    /* 12 Dec 2026: is this person already in the database? Used by the registration form as soon as the
+       NIDA / member is chosen, to tell the user before saving. Read-only.
+       GET clients/exists?nida=...  -> { medisoft: {...}|null, hiv: {...}|null } */
+    public function exists()
+    {
+        /* household mode: GET clients/exists?identifier=<head of household / card>&nidas=<nida,nida,...>
+           -> { household: [ {nida, patientId, name, registered, hivCode, hivStatus} ... ] }
+           every patient of that household (card number / CBHI family) or with one of the members' NIDAs */
+        if (isset($_GET['identifier']) || isset($_GET['nidas'])) {
+            $this->householdExists();
+            return;
+        }
+        $nida = trim((string) ($_GET['nida'] ?? ''));
+        if ($nida === '' || strlen($nida) < 6) hiv_json(['medisoft' => null, 'hiv' => null]);
+        $pdo = HivDatabase::pdo();
+        $medisoft = null;
+        $hiv = null;
+        try {
+            $st = $pdo->prepare('SELECT patient_id, beneficiary, created_at FROM patients WHERE nida = ? LIMIT 1');
+            $st->execute([$nida]);
+            $row = $st->fetch(PDO::FETCH_ASSOC);
+            if (!$row) {
+                $st = $pdo->prepare('SELECT p.patient_id, p.beneficiary, p.created_at FROM upid_patients u
+                                     JOIN patients p ON p.patient_id = u.patient_id WHERE u.document_number = ? LIMIT 1');
+                $st->execute([$nida]);
+                $row = $st->fetch(PDO::FETCH_ASSOC);
+            }
+            if ($row) {
+                $medisoft = ['patientId' => (string) $row['patient_id'], 'name' => (string) $row['beneficiary'],
+                             'registered' => substr((string) $row['created_at'], 0, 10)];
+            }
+        } catch (Throwable $e) {
+        }
+        try {
+            $st = $pdo->prepare('SELECT patient_code, full_name, status FROM hiv_patients WHERE national_id = ? AND is_active = 1 LIMIT 1');
+            $st->execute([$nida]);
+            if ($row = $st->fetch(PDO::FETCH_ASSOC)) {
+                $hiv = ['code' => (string) $row['patient_code'], 'name' => (string) $row['full_name'], 'status' => (string) $row['status']];
+            }
+        } catch (Throwable $e) {
+        }
+        hiv_json(['medisoft' => $medisoft, 'hiv' => $hiv]);
+    }
+
+    private function householdExists()
+    {
+        $identifier = trim((string) ($_GET['identifier'] ?? ''));
+        $nidas = array_values(array_unique(array_filter(array_map('trim', explode(',', (string) ($_GET['nidas'] ?? ''))),
+            fn($n) => strlen($n) >= 6)));
+        $nidas = array_slice($nidas, 0, 40);
+        $pdo = HivDatabase::pdo();
+        $found = [];
+        try {
+            $conds = [];
+            $params = [];
+            if (strlen($identifier) >= 6) {
+                $conds[] = 'p.insurance_code = ?';
+                $params[] = $identifier;
+                $conds[] = 'p.famille = ?';
+                $params[] = $identifier;
+            }
+            if ($nidas) {
+                $conds[] = 'p.nida IN (' . implode(',', array_fill(0, count($nidas), '?')) . ')';
+                array_push($params, ...$nidas);
+            }
+            if ($conds) {
+                $st = $pdo->prepare('SELECT p.patient_id, p.nida, p.beneficiary, p.created_at FROM patients p WHERE ' . implode(' OR ', $conds) . ' ORDER BY p.patient_id LIMIT 50');
+                $st->execute($params);
+                foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                    $found[(string) $r['patient_id']] = ['nida' => (string) $r['nida'], 'patientId' => (string) $r['patient_id'],
+                        'name' => (string) $r['beneficiary'], 'registered' => substr((string) $r['created_at'], 0, 10), 'hivCode' => '', 'hivStatus' => ''];
+                }
+            }
+            if ($found) {
+                $keys = array_keys($found);
+                $nidaList = array_values(array_filter(array_column($found, 'nida')));
+                $sql = 'SELECT patient_code, national_id, medisoft_patient_id, status FROM hiv_patients WHERE is_active = 1 AND (medisoft_patient_id IN ('
+                     . implode(',', array_fill(0, count($keys), '?')) . ')'
+                     . ($nidaList ? ' OR national_id IN (' . implode(',', array_fill(0, count($nidaList), '?')) . ')' : '') . ')';
+                $st = $pdo->prepare($sql);
+                $st->execute(array_merge($keys, $nidaList));
+                foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $h) {
+                    foreach ($found as $pid => $f) {
+                        if ((string) $h['medisoft_patient_id'] === (string) $pid || ($f['nida'] !== '' && $f['nida'] === (string) $h['national_id'])) {
+                            $found[$pid]['hivCode'] = (string) $h['patient_code'];
+                            $found[$pid]['hivStatus'] = (string) $h['status'];
+                        }
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+        }
+        hiv_json(['household' => array_values($found)]);
     }
 
     public function duplicates()

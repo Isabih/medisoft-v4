@@ -434,7 +434,7 @@ export default function Dashboard({ summary, clients = [] }) {
           </div>
 
           {/* Suppression KPI Strip */}
-          <div style={{
+          <div className="dash-kpi-strip" style={{
             display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: '14px'
           }}>
@@ -444,7 +444,7 @@ export default function Dashboard({ summary, clients = [] }) {
               { label: 'Suppression Rate', value: clientsWithVl > 0 ? `${Math.round((suppressedClients / clientsWithVl) * 100)}%` : '—', data: suppressedClientsArray, color: '#0f766e', icon: '📈' },
               { label: 'Served Today', value: (summary.servedReport || []).length, data: summary.servedReport || [], color: '#2C7BE5', icon: '⚡' },
             ].map(kpi => (
-              <div key={kpi.label} 
+              <div key={kpi.label} className="dash-kpi"
                 onClick={() => handleMetricClick(kpi.label, kpi.data)}
                 style={{
                   background: '#fff', border: `1px solid ${kpi.color}22`, borderRadius: '14px',
@@ -454,14 +454,14 @@ export default function Dashboard({ summary, clients = [] }) {
                 onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
                 onMouseLeave={e => e.currentTarget.style.transform = 'none'}
               >
-                <div style={{
+                <div className="dash-kpi-icon" style={{
                   width: '46px', height: '46px', borderRadius: '12px', fontSize: '22px',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   background: `${kpi.color}15`, flexShrink: 0
                 }}>{kpi.icon}</div>
                 <div>
-                  <div style={{ fontSize: '24px', fontWeight: '800', color: kpi.color }}>{kpi.value}</div>
-                  <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>{kpi.label}</div>
+                  <div className="dash-kpi-value" style={{ fontSize: '24px', fontWeight: '800', color: kpi.color }}>{kpi.value}</div>
+                  <div className="dash-kpi-label" style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>{kpi.label}</div>
                 </div>
               </div>
             ))}

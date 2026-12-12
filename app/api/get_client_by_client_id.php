@@ -49,12 +49,9 @@ try {
             p.nida,
             p.beneficiary,
             p.chef,
-            TIMESTAMPDIFF(
-                YEAR,
-                p.age,
-                CURDATE()
-            ) AS age,
+            CAST(TIMESTAMPDIFF(YEAR, p.age, CURDATE()) AS CHAR) AS age,   -- 12 Dec 2026: text, so age 0 is not empty (HIV Care > Existing crashed on it)
             p.age AS birth_date,
+            NULLIF(DATE_FORMAT(p.age, '%Y-%m-%d'), '0000-00-00') AS dob,   -- 12 Dec 2026: the DOB column of HIV Care > Existing reads `dob`
             CASE
                 WHEN p.sex = 1 THEN 'M'
                 ELSE 'F'

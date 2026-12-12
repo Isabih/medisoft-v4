@@ -20,10 +20,12 @@ export default function ClientSearchInput({ clients = [], value, onChange, place
   const [clientQuery, setClientQuery] = useState('');
   const [clientListOpen, setClientListOpen] = useState(false);
 
+  /* 12 Dec 2026: an empty box selects nobody. normalizeIdentifier(undefined) is '' too, so an empty value
+     "matched" the first client that lacks one of the id fields and every new form showed that patient. */
   const selectedClient = useMemo(
-    () => clients.find((c) => normalizeIdentifier(c.id) === normalizeIdentifier(value))
+    () => !normalizeIdentifier(value) ? undefined : clients.find((c) => normalizeIdentifier(c.id) === normalizeIdentifier(value))
       || clients.find((c) => [c.id, c.patientId, c.patientCode, c.patient_code, c.code]
-      .some((identifier) => normalizeIdentifier(identifier) === normalizeIdentifier(value))),
+      .some((identifier) => normalizeIdentifier(identifier) !== '' && normalizeIdentifier(identifier) === normalizeIdentifier(value))),
     [clients, value]
   );
 
@@ -31,11 +33,21 @@ export default function ClientSearchInput({ clients = [], value, onChange, place
     if (selectedClient && !clientListOpen) {
       setClientQuery(clientLabel(selectedClient));
     }
-  }, [selectedClient, clientListOpen]);
+    /* 12 Dec 2026: no client chosen (new form, Reset, another page) -> the box is empty too. It kept the last
+       "Name - code" text, so a form looked filled with a client that was not selected. */
+    if (!value && !clientListOpen) {
+      setClientQuery('');
+    }
+  }, [selectedClient, clientListOpen, value]);
 
   const filteredClients = useMemo(() => {
     const raw = clientQuery.trim();
     if (!raw) return [];
+    /* 12 Dec 2026: the box shows the chosen client as "Name - code"; clicking it searched that whole text and
+       answered "No client found". The chosen client is now listed, and a text with several words
+       ("basesa 0023", "Name - code") matches when every word is found in the name or an ID. */
+    if (selectedClient && raw === clientLabel(selectedClient)) return [selectedClient];
+    const words = searchable(raw).split(/[\s\-·,]+/).filter((w) => w.length > 0);
     const q = searchable(raw);
     const qid = normalizeIdentifier(raw);
     const idFields = (c) => [c.id, c.patientId, c.patientCode, c.patient_code, c.code, c.nationalId, c.nida, c.tracnet, c.upid];
@@ -57,10 +69,15 @@ export default function ClientSearchInput({ clients = [], value, onChange, place
         else if (searchable(client.fullName).includes(q)) score = 50;
         else if (textFields(client).some((v) => searchable(v).includes(q))) score = 40;
       }
+      if (score < 0 && words.length > 1) {
+        const hay = [client.fullName, ...idFields(client), client.phone].map(searchable).join(' ');
+        const hayId = idFields(client).map(normalizeIdentifier).join(' ');
+        if (words.every((w) => hay.includes(w) || hayId.includes(normalizeIdentifier(w)))) score = 30;
+      }
       if (score >= 0) scored.push({ client, score });
     }
     return scored.sort((a, b) => b.score - a.score).slice(0, 15).map((x) => x.client);
-  }, [clients, clientQuery]);
+  }, [clients, clientQuery, selectedClient]);
 
   return (
     <div style={{ position: 'relative' }}>

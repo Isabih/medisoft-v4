@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node init && vite --host 0.0.0.0",
+    "dev": "vite --host 0.0.0.0",
     "watch": "vite build --watch",
-    "build": "node init && vite build",
-    "deploy": "vite build && xcopy /E /I /Y dist\\assets ..\\assets && copy /Y dist\\index.html ..\\index_app.html",
+    "build": "vite build",
+    "deploy": "vite build",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {

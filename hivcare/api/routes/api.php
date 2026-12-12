@@ -125,10 +125,12 @@ function hiv_route()
     if ($method === 'POST' && $route === 'clients') return (new ClientController())->store();
     if ($method === 'POST' && $route === 'clients/delete') return (new ClientController())->delete();
     if ($method === 'GET' && $route === 'clients/duplicates') return (new ClientController())->duplicates();
+    if ($method === 'GET' && $route === 'clients/exists') return (new ClientController())->exists();   /* 12 Dec 2026 */
     if ($method === 'POST' && $route === 'clients/merge') return (new ClientController())->merge();
     if ($method === 'POST' && $route === 'enrollments') return (new EnrollmentController())->store();
     if ($method === 'GET' && $route === 'enrollments') return (new EnrollmentController())->index();
     if ($method === 'POST' && $route === 'consultations') return (new ConsultationController())->store();
+    if ($method === 'POST' && in_array($route, ['labs', 'labs/update', 'labs/bulk'], true)) LabController::clearQueueCache();   /* 12 Dec 2026: a saved result shows at once */
     if ($method === 'POST' && $route === 'labs') return (new LabController())->store();
     if ($method === 'GET' && $route === 'labs') return (new LabController())->index();
     if ($method === 'POST' && $route === 'labs/update') return (new LabController())->update();

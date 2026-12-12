@@ -1356,6 +1356,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const data = await res.json();
 
+      /* 12 Dec 2026: signed out (idle 15 min / no session) -> go to the login page instead of an error */
+      if (res.status === 401) {
+        window.location.href = base_url + "logout.php?idle=1";
+        return;
+      }
+
       if (!res.ok || data.status !== "success") {
         throw new Error(data.message || "Failed to save patient.");
       }
@@ -1368,6 +1374,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (!Number.isInteger(patientId) || patientId <= 0) {
         throw new Error("Invalid registered patient ID.");
+      }
+
+      /* 12 Dec 2026: patient already in the database (same NIDA / UPID) - inform, no error.
+         The visit is opened on the existing record. */
+      if (data.patient_exists === true) {
+        const who = data.existing_patient_name ? " (" + data.existing_patient_name + ")" : "";
+        const by = data.existing_matched_by === "upid" ? "UPID" : "NIDA";
+        alert(
+          "This patient is already registered in the database" + who + ".\n\n" +
+          "The same " + by + " was found, so no new patient was created. " +
+          (data.service_exists === true
+            ? "The patient is already registered for this service today."
+            : "The visit was opened on the existing patient record.")
+        );
       }
 
       if (isEdenCare && data.eden_start_visit_pending === true) {

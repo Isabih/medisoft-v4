@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import UpdatePatientModal from '../components/UpdatePatientModal.jsx';
 import { AlertCircle, CheckCircle2, Edit3, HeartPulse, IdCard, Lock, MapPin, Search, ShieldCheck, Unlock, User, UserCheck, UserPlus, Users } from 'lucide-react';
 import Swal from 'sweetalert2';
 import axiosClient, { apiRoute } from '../api/axiosClient.js';
@@ -339,7 +340,9 @@ function clientToForm(client = {}) {
     prisoner: Boolean(client.prisoner && client.prisoner !== '0'),
     service,
     serviceId: client.serviceId || client.service_id || serviceIdFor(service),
-    insuranceNumber: client.insuranceNumber || '',
+    /* MUSA: an empty card number is the Head of Household Identifier (12 Dec 2026) */
+    insuranceNumber: client.insuranceNumber
+      || (['musa', 'cbhi'].includes(String(client.insurance || '').toLowerCase()) ? (client.identifier || '') : ''),
     status: client.status || 'active'
   };
 }
@@ -419,6 +422,19 @@ function dobDate(form) {
   const date = new Date(year, month - 1, day);
   if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
   return date;
+}
+
+/* 12 Dec 2026: was called by the Existing list (DOB column) but never written - a registry patient aged 0
+   made the whole HIV Care page go blank ("calculateAge is not defined"). Whole years from a yyyy-mm-dd date. */
+function calculateAge(dob) {
+  const m = String(dob || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '-';
+  const birth = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (Number.isNaN(birth.getTime())) return '-';
+  const now = new Date();
+  let years = now.getFullYear() - birth.getFullYear();
+  if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) years -= 1;
+  return years < 0 ? '-' : String(years);
 }
 
 function ageFromDob(form) {
@@ -549,6 +565,15 @@ function AddClientForm({ form, setForm, editing, onSubmit, onNew, onCancel }) {
     setForm((current) => {
       const next = { ...current, [key]: value };
 
+      /* 12 Dec 2026: for MUSA (CBHI) the Head of Household Identifier IS the insurance / card number:
+         typing the identifier fills the card number too. A card number typed by hand (different from
+         the identifier) is kept. */
+      if (key === 'identifier' && (current.insurance === 'musa' || current.insurance === 'cbhi')) {
+        const prevId = String(current.identifier || '').trim();
+        const prevCard = String(current.insuranceNumber || '').trim();
+        if (!prevCard || prevCard === prevId) next.insuranceNumber = String(value || '').trim();
+      }
+
       if (key === 'insurance') {
         next.percentage = defaultPercentage(value);
         next.identifier = '';
@@ -627,6 +652,78 @@ function AddClientForm({ form, setForm, editing, onSubmit, onNew, onCancel }) {
   const [memberOptions, setMemberOptions] = useState([]);
   const [identityVerified, setIdentityVerified] = useState(false);
   const lastLookupRef = useRef('');
+  /* 12 Dec 2026: tell the user, before saving, that this person is already in the database */
+  const [existingInDb, setExistingInDb] = useState(null);
+  useEffect(() => {
+    const nida = String(form.nationalId || '').replace(/\D/g, '');
+    if (editing || nida.length < 10) { setExistingInDb(null); return undefined; }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await axiosClient.get('', apiRoute('clients/exists', { nida }));
+        if (!cancelled) setExistingInDb(res && (res.medisoft || res.hiv) ? res : null);
+      } catch {
+        if (!cancelled) setExistingInDb(null);
+      }
+    }, 500);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [form.nationalId, editing]);
+  /* 12 Dec 2026: Head of Household Identifier -> which people of this household are already in the database
+     (same card number / CBHI family, or one of the members' NIDAs). Shown under the member list and on each member. */
+  const [householdInDb, setHouseholdInDb] = useState([]);
+  useEffect(() => {
+    const identifier = String(form.identifier || '').trim();
+    if (editing || identifier.length < 6) { setHouseholdInDb([]); return undefined; }
+    const nidas = memberOptions.map((m) => String(m.documentNumber || '').trim()).filter((n) => n.length >= 6);
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await axiosClient.get('', apiRoute('clients/exists', { identifier, nidas: nidas.join(',') }));
+        if (!cancelled) setHouseholdInDb(Array.isArray(res?.household) ? res.household : []);
+      } catch {
+        if (!cancelled) setHouseholdInDb([]);
+      }
+    }, 600);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [form.identifier, memberOptions, editing]);
+  const memberInDb = (m) => {
+    const n = String(m.documentNumber || '').trim();
+    return n ? householdInDb.find((h) => h.nida === n) : undefined;
+  };
+  /* a function: lookupLoading is declared further down */
+  const householdBanner = () => showIdentifier && String(form.identifier || '').trim().length >= 6 && !lookupLoading ? (
+    householdInDb.length ? (
+      <div data-ms-exists="1" className="rf-banner warning rf-span-3" role="status" style={{ gridColumn: '1 / -1', alignItems: 'flex-start' }}>
+        <Users size={16} />
+        <span>
+          <strong>{householdInDb.length} patient{householdInDb.length === 1 ? '' : 's'} of this household already in the database:</strong>
+          {householdInDb.map((h) => (
+            <span key={h.patientId} style={{ display: 'block', marginTop: 2 }}>
+              • {h.name || 'Patient'} – #{h.patientId}{h.nida ? ` · NIDA ${h.nida}` : ''}{h.registered ? ` · registered ${h.registered}` : ''}
+              {h.hivCode ? ` · in HIV Care (${h.hivCode}${h.hivStatus ? `, ${h.hivStatus}` : ''})` : ''}
+            </span>
+          ))}
+        </span>
+      </div>
+    ) : (
+      <div data-ms-exists="1" className="rf-banner info rf-span-3" role="status" style={{ gridColumn: '1 / -1' }}>
+        <Users size={16} />
+        <span>No patient of this household is in the database yet.</span>
+      </div>
+    )
+  ) : null;
+  const existingBanner = existingInDb ? (
+    <div data-ms-exists="1" className="rf-banner warning rf-span-3" role="status" style={{ gridColumn: '1 / -1' }}>
+      <AlertCircle size={16} />
+      <span>
+        <strong>This patient is already in the database</strong>
+        {existingInDb.medisoft && <>: {existingInDb.medisoft.name || 'patient'} – Medisoft patient #{existingInDb.medisoft.patientId}{existingInDb.medisoft.registered ? ` (registered ${existingInDb.medisoft.registered})` : ''}</>}
+        {existingInDb.hiv
+          ? <>. Already in HIV Care as {existingInDb.hiv.code}{existingInDb.hiv.status ? ` (${existingInDb.hiv.status})` : ''}.</>
+          : <>. Saving uses this existing record; no new patient is created.</>}
+      </span>
+    </div>
+  ) : null;
   const [touched, setTouched] = useState({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [lookupMessage, setLookupMessage] = useState('');
@@ -934,7 +1031,8 @@ function AddClientForm({ form, setForm, editing, onSubmit, onNew, onCancel }) {
       patientId: member.patientId || current.patientId,
       registryAge: member.registryAge || current.registryAge,
       sex: normalizeGender(member.gender) || current.sex,
-      insuranceNumber: isMusa ? (headMember?.insuranceNumber || headMember?.documentNumber || current.insuranceNumber) : (member.insuranceNumber || current.insuranceNumber),
+      /* MUSA: the card number is the Head of Household Identifier (12 Dec 2026) */
+      insuranceNumber: isMusa ? (String(current.identifier || '').trim() || headMember?.insuranceNumber || headMember?.documentNumber || current.insuranceNumber) : (member.insuranceNumber || current.insuranceNumber),
       chefHouseholdName: isMusa ? (chefName || current.chefHouseholdName) : current.chefHouseholdName,
       ...Object.fromEntries(Object.entries(dobParts).filter(([, item]) => item))
     }));
@@ -1215,7 +1313,7 @@ function AddClientForm({ form, setForm, editing, onSubmit, onNew, onCancel }) {
             <RfField label="Select member" hint={memberOptions.length ? `${memberOptions.length} member(s) available` : 'Members appear after the lookup.'}>
               <select id="members" name="member" className="rf-input" value={form.member} onChange={(event) => applyMember(event.target.value)} disabled={memberOptions.length === 0}>
                 <option value="">-- Select member --</option>
-                {memberOptions.map((member) => <option key={member.value} value={member.value}>{member.label}</option>)}
+                {memberOptions.map((member) => <option key={member.value} value={member.value}>{member.label}{memberInDb(member) ? ' ✓ in database' : ''}</option>)}
               </select>
             </RfField>
           )}
@@ -1300,10 +1398,13 @@ function AddClientForm({ form, setForm, editing, onSubmit, onNew, onCancel }) {
               <span>{lookupMessage}</span>
             </div>
           )}
+          {householdBanner()}
+          {showIdentifier && !householdInDb.some((h) => h.nida && h.nida === String(form.nationalId || '').replace(/\D/g, '')) && existingBanner}
         </RfSection>
 
         {/* ================= 2. IDENTIFICATION ================= */}
         <RfSection icon={IdCard} step={2} title="Identification" subtitle="Entering a valid NIDA loads the client's details from the national registry." status={hasInsurance ? sectionStatus('identity') : undefined}>
+          {!showIdentifier && existingBanner}
           <RfField label="Document type" required error={visibleError('documentType')}>
             <select id="documentType" name="documentType" data-field="documentType" className="rf-input" required disabled={!canEditGeneral} value={form.documentType} onBlur={touch('documentType')} onChange={(event) => updateField('documentType', event.target.value)}>
               <option value="">-- Select document type --</option>
@@ -1654,7 +1755,10 @@ function ExistingClients({ clients, onEdit, onUseRegistry }) {
         <table>
           <thead>
             <tr>
+              {/* 12 Dec 2026: the 2nd column is the NIDA / document number (UPID or temporary ID for those without
+                  a NIDA), it was labelled "TRACnet ID". The real TRACnet number has its own column now. */}
               <th>Local Client ID</th>
+              <th>NIDA / ID</th>
               <th>TRACnet ID</th>
               <th>Beneficiary</th>
               <th>UPID</th>
@@ -1674,12 +1778,19 @@ function ExistingClients({ clients, onEdit, onUseRegistry }) {
             </tr>
           </thead>
           <tbody>
-            {source === 'registry' && rows.map((patient) => {
-              const registeredClient = findRegisteredClient(patient);
+            {source === 'registry' && rows.map((registryRow) => {
+              const registeredClient = findRegisteredClient(registryRow);
+              /* 12 Dec 2026: a patient already in the HIV clinic shows his HIV data (medication, DSDM, line,
+                 enrollment, visits, viral load) where the registry has none; the registry values come first. */
+              const patient = registeredClient
+                ? { ...registeredClient, ...Object.fromEntries(Object.entries(registryRow).filter(([, v]) => v !== null && v !== undefined && v !== '')),
+                    dob: registryRow.dob || registryRow.birth_date || registeredClient.dob }
+                : { ...registryRow, dob: registryRow.dob || registryRow.birth_date };
               return (
                 <tr key={`registry-${patient.patient_id}`}>
                   <td>{patient.patient_id || '-'}</td>
                   <td>{patient.nida || '-'}</td>
+                  <td>{registeredClient ? (registeredClient.tracnetNumber || registeredClient.openmrsTracnetId || '-') : '-'}</td>
                   <td><strong>{patient.beneficiary}</strong><small>{patient.tel || 'No phone'}</small></td>
                   <td>{patient.upid || '-'}</td>
                   <td>{patient.age || (patient.dob ? calculateAge(patient.dob) : '-')}</td>
@@ -1708,9 +1819,20 @@ function ExistingClients({ clients, onEdit, onUseRegistry }) {
               <tr key={client.id}>
                 <td>{client.patientId || client.code || client.id}</td>
                 <td>{client.nationalId || '-'}</td>
+                <td>{client.tracnetNumber || client.openmrsTracnetId || '-'}</td>
                 <td><strong>{client.fullName}</strong><small>{client.phone || 'No phone'}</small></td>
-                <td>{client.upid || client.code || '-'}</td>
+                <td>{client.upid || '-'}</td>
                 <td>{client.age ?? '-'}</td>
+                {/* 12 Dec 2026: the HIV Clinic rows had 8 cells under 18 headings (Sex under DOB...) */}
+                <td>{client.dob || '-'}</td>
+                <td>{client.medicationText || client.currentMedications?.join(', ') || client.regimen || '-'}</td>
+                <td>{client.dsdmGroup || '-'}</td>
+                <td>{client.regimenLine || '-'}</td>
+                <td>{client.enrollmentDate || client.artStartDate || '-'}</td>
+                <td>{client.lastVisitDate || '-'}</td>
+                <td>{client.nextAppointmentDate || '-'}</td>
+                <td>{client.lastViralLoadDate || '-'}</td>
+                <td>{client.lastViralLoad || '-'}</td>
                 <td>{client.sex || '-'}</td>
                 <td>{client.statusLabel || client.status || '-'}</td>
                 <td>
@@ -1723,12 +1845,12 @@ function ExistingClients({ clients, onEdit, onUseRegistry }) {
             ))}
             {registryLoading && (
               <tr>
-                <td colSpan="8" className="empty-state">Searching Medisoft registry...</td>
+                <td colSpan="19" className="empty-state">Searching Medisoft registry...</td>
               </tr>
             )}
             {!registryLoading && rows.length === 0 && (
               <tr>
-                <td colSpan="8" className="empty-state">{registryMessage || 'No existing client matched your search.'}</td>
+                <td colSpan="19" className="empty-state">{registryMessage || 'No existing client matched your search.'}</td>
               </tr>
             )}
           </tbody>
@@ -1747,6 +1869,7 @@ export default function RegisterClient({ clients = [], onSaved, editClientId, on
   const [selectedQueueService, setSelectedQueueService] = useState(hivServices[0].label);
 
   const editing = Boolean(form.id);
+  const [existingEdit, setExistingEdit] = useState(null);
 
   useEffect(() => {
     if (editClientId && clients.length > 0) {
@@ -1873,6 +1996,11 @@ export default function RegisterClient({ clients = [], onSaved, editClientId, on
         body: JSON.stringify(medisoftPayload)
       });
       const medisoftResult = await medisoftResponse.json();
+      /* 12 Dec 2026: signed out of Medisoft (idle / no session) -> back to the login page, no error box */
+      if (medisoftResponse.status === 401) {
+        window.location.href = '/medisoft/logout.php?idle=1';
+        return;
+      }
 
       if (medisoftResult.status !== 'success') {
         throw new Error(medisoftResult.message || 'Medisoft registration failed');
@@ -1912,8 +2040,17 @@ export default function RegisterClient({ clients = [], onSaved, editClientId, on
           confirmButtonColor: '#3b82f6'
         });
         setForm(createEmptyClient());
+      } else {
+        /* 12 Dec 2026: update done -> short confirmation, then the form closes and the user is back where he
+           came from: the Update patient popup closes (its onSaved), and an update opened in this page goes
+           back to the Existing list. */
+        Swal.fire({ title: 'Patient updated', text: savedClient.fullName || '', icon: 'success', timer: 1400, showConfirmButton: false });
+        if (!editClientId) {
+          setForm(createEmptyClient());
+          setActiveTab('existing');
+        }
       }
-      
+
       await onSaved?.();
     } catch (err) {
       setError(err.message);
@@ -1938,7 +2075,13 @@ export default function RegisterClient({ clients = [], onSaved, editClientId, on
 
       <div className="tab-panel">
         {activeTab === 'add' && <AddClientForm form={form} setForm={setForm} editing={editing} onSubmit={submit} onNew={startNew} onCancel={onCancel} />}
-        {activeTab === 'existing' && !editClientId && <ExistingClients clients={clients} onEdit={editClient} onUseRegistry={useRegistryPatient} />}
+        {/* 12 Dec 2026: "Update HIV" / "Edit" in Existing opens the patient form in a popup; the list stays (was: jump to Add New Client) */}
+        {activeTab === 'existing' && !editClientId && <ExistingClients clients={clients} onEdit={(client) => setExistingEdit(client)} onUseRegistry={useRegistryPatient} />}
+        {existingEdit && (
+          <UpdatePatientModal client={existingEdit} clients={clients}
+            onClose={() => setExistingEdit(null)}
+            onSaved={async () => { setExistingEdit(null); await onSaved?.(); }} />
+        )}
       </div>
 
       {queueModalPatient && (

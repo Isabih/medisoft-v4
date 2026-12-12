@@ -101,6 +101,10 @@ if ($bkDir === null) {
     $CHECKS[] = fp_row('done', 'Backup folder', $e($bkDir) . ' (outside the web root)');
 }
 
+/* 12 Dec 2026: one record per client (FP unique keys, migration 2026_12_11_fp_unique_keys.sql) */
+require_once __DIR__ . '/sections/deploy_checks_2026_12.php';
+foreach (dep1212_fp_rows('fp_row') as $r) { $CHECKS[] = $r; }
+
 $ICON  = ['done' => 'fa-check-circle text-success', 'warn' => 'fa-exclamation-triangle text-warning', 'todo' => 'fa-times-circle text-danger', 'info' => 'fa-info-circle text-secondary'];
 $FIXES = array_values(array_filter($CHECKS, fn($r) => $r['state'] === 'todo' || $r['state'] === 'warn'));
 

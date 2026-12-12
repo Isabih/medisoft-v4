@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { Pencil, X } from 'lucide-react';
 import axiosClient, { apiRoute } from '../api/axiosClient.js';
 
 export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavigate, formulary }) {
@@ -118,25 +120,34 @@ export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavi
     }
   };
 
+  /* 12 Dec 2026: Esc closes, as in the other Medisoft popups (not while saving) */
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape' && !saving) onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [saving, onClose]);
+
   if (!client) return null;
 
-  return (
-    <div className="modal-overlay" style={{
-      position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-      backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
-      display: 'flex', alignItems: 'center', justifyContent: 'center'
-    }}>
-      <div className="modal-content" style={{
-        background: '#fff', borderRadius: '12px', width: '90%', maxWidth: '600px',
-        maxHeight: '90vh', display: 'flex', flexDirection: 'column', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
-      }}>
-        
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ margin: 0, fontSize: '18px', color: '#0f172a' }}>Edit Clinical Information</h2>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: '#64748b' }}>&times;</button>
+  const clientLabel = [client.fullName || client.clientName || client.name, client.patientId || client.code]
+    .filter(Boolean).join(' · #');
+
+  /* 12 Dec 2026: the Medisoft record popup (as the Client profile / Records > Client directory), medium size.
+     Rendered into <body> so it opens in front of the Client profile popup it can be opened from. */
+  return createPortal(
+    <div className="ms-recmodal-overlay ms-recmodal-overlay--top" role="dialog" aria-modal="true" aria-labelledby="msEditClinicalTitle"
+         onClick={() => { if (!saving) onClose(); }}>
+      <div className="ms-recmodal ms-recmodal--md" onClick={(e) => e.stopPropagation()}>
+        <div className="ms-recmodal-bar">
+          <Pencil size={16} className="ms-recmodal-icon" aria-hidden="true" />
+          <b id="msEditClinicalTitle">Edit Clinical Information{clientLabel ? ` - ${clientLabel}` : ''}</b>
+          <span className="ms-recmodal-hint">Esc to close</span>
+          <button type="button" className="ms-recmodal-close" onClick={onClose} disabled={saving} aria-label="Close">
+            <X size={16} />
+          </button>
         </div>
 
-        <div style={{ padding: '24px', overflowY: 'auto' }}>
+        <div className="ms-recmodal-body ms-recmodal-body--form">
           {error && (
             <div style={{ padding: '12px', background: '#fee2e2', color: '#b91c1c', borderRadius: '6px', marginBottom: '16px', fontSize: '14px' }}>
               <i className="fas fa-exclamation-circle"></i> {error}
@@ -261,30 +272,33 @@ export default function EditClinicalInfoModal({ client, onClose, onSaved, onNavi
           )}
         </div>
 
-        <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'flex-end', gap: '12px', background: '#f8fafc', borderBottomLeftRadius: '12px', borderBottomRightRadius: '12px' }}>
+        <div className="ms-recmodal-foot">
           {String(client.status || '').toLowerCase() !== 'exited' && String(client.status || '').toLowerCase() !== 'dead' && (
-            <button className="btn btn-outline-danger" onClick={() => { onClose(); onNavigate?.('exit', { prefillClientId: client.id }); }} disabled={saving}>
+            <button type="button" className="ms-btn ms-btn-danger-outline ms-recmodal-foot-left" onClick={() => { onClose(); onNavigate?.('exit', { prefillClientId: client.id }); }} disabled={saving}>
               Exit from Care
             </button>
           )}
           <button 
-            className="btn btn-secondary" 
+            type="button"
+            className="ms-btn ms-btn-secondary" 
             onClick={onClose}
             disabled={saving}
           >
             Cancel
           </button>
           <button 
-            className="btn btn-primary" 
+            type="button"
+            className="ms-btn ms-btn-primary" 
             onClick={handleSave}
             disabled={saving}
-            style={{ minWidth: '100px' }}
+            style={{ minWidth: '120px' }}
           >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
         
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

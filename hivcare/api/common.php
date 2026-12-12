@@ -124,6 +124,21 @@ function hiv_get_pdo() {
     return $pdo;
 }
 
+/* 12 Dec 2026: newest-first ordering of hiv_labs. lab_sort_date = COALESCE(result_date, request_date) as an
+   indexed generated column (db/migrations/2026_12_12c_hiv_labs_sort_date.sql); before that migration has run,
+   the plain expression - same order, but it sorts the whole table (62 s on 834k rows). */
+function hiv_labs_sort_expr(PDO $pdo, $alias = 'l')
+{
+    static $has = null;
+    if ($has === null) {
+        try {
+            $has = (bool) $pdo->query("SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
+                AND TABLE_NAME = 'hiv_labs' AND INDEX_NAME = 'idx_hiv_labs_sort_date' LIMIT 1")->fetchColumn();
+        } catch (Throwable $e) { $has = false; }
+    }
+    return $has ? "$alias.lab_sort_date" : "COALESCE($alias.result_date, $alias.request_date)";
+}
+
 function hiv_read_store()
 {
     $store = ['clients' => [], 'events' => []];
@@ -245,7 +260,9 @@ function hiv_read_store()
 
             /* Bounded: an unbounded hiv_labs scan exhausts memory on large
                installs (the "Allowed memory size ... exhausted" fatals). */
-            $labStmt = $pdo->query("SELECT l.id, p.patient_code, l.test_name, l.request_date, l.result_date, l.result_value, l.status FROM hiv_labs l JOIN hiv_patients p ON p.id = l.patient_id WHERE p.is_active = 1 ORDER BY COALESCE(l.result_date, l.request_date) DESC LIMIT 50000");
+            $labStmt = $pdo->query("SELECT l.id, p.patient_code, l.test_name, l.request_date, l.result_date, l.result_value, l.status FROM " . (hiv_labs_sort_expr($pdo) === 'l.lab_sort_date'
+                ? 'hiv_labs l FORCE INDEX (idx_hiv_labs_sort_date) STRAIGHT_JOIN hiv_patients p'   /* walk the index newest-first: 0.8 s instead of 65 s */
+                : 'hiv_labs l JOIN hiv_patients p') . " ON p.id = l.patient_id WHERE p.is_active = 1 ORDER BY " . hiv_labs_sort_expr($pdo) . " DESC LIMIT 50000");
             while ($lab = $labStmt->fetch(PDO::FETCH_ASSOC)) {
                 $store['labs'][] = [
                     'id' => $lab['id'],
@@ -1331,4 +1348,167 @@ function hiv_treatment_field_alias(string $value, array $allowed)
         }
     }
     return null;
+}
+
+/**
+ * 12 Dec 2026: the Medisoft registration details of each HIV client (insurance, card number, category / zone,
+ * household head, names, marital status, parents, spouse, address codes, UPID), so "Update patient" shows
+ * everything the patient was registered with instead of empty fields. Read-only, one query per 500 clients.
+ * HIV Care values win; a Medisoft value only fills a field the HIV record leaves empty.
+ */
+function hiv_add_medisoft_details(PDO $pdo, array &$clients): void
+{
+    /* 12 Dec 2026: the document type, from the number itself. Children and people without a national ID are
+       registered with their UPID (yymmdd-0000-0000) in the NIDA column; the form took every number as a NIDA and
+       refused it ("NIDA must be exactly 16 digits"). 16 digits = NIDA, UPID pattern = UPID, anything else = temporary ID. */
+    foreach ($clients as &$dc) {
+        /* 12 Dec 2026: every client carries patientCode. The client search box matched an EMPTY box against the
+           missing patientCode of the first client in the list, so every form opened with that patient
+           (BASESA Jeanne) already filled in as "Client". */
+        if (!isset($dc['patientCode']) || $dc['patientCode'] === '' || $dc['patientCode'] === null) {
+            $dc['patientCode'] = (string) ($dc['code'] ?? $dc['id'] ?? '');
+        }
+        if (trim((string) ($dc['documentType'] ?? '')) !== '') continue;
+        $num = trim((string) ($dc['nationalId'] ?? ''));
+        if ($num === '') continue;
+        if (preg_match('/^\d{16}$/', $num)) {
+            $dc['documentType'] = 'NID';
+        } elseif (preg_match('/^\d{6}-\d{4}-\d{4}$/', $num)) {
+            $dc['documentType'] = 'UPI';
+            if (trim((string) ($dc['upid'] ?? '')) === '') $dc['upid'] = $num;
+        } else {
+            /* TP-... temporary IDs, and the OpenMRS imports whose "national id" is their TRACnet / old number
+               (0023-134581, 5715...): not a NIDA, so "Unknown (temporary ID)", which keeps the number as it is */
+            $dc['documentType'] = 'TEMPID';
+        }
+    }
+    unset($dc);
+
+    $ids = [];
+    foreach ($clients as $c) {
+        $mid = (int) ($c['medisoftPatientId'] ?? 0);
+        if ($mid > 0) $ids[$mid] = true;
+    }
+    if (!$ids) { hiv_add_location_names($pdo, $clients); return; }
+    $insMap = ['MUSA' => 'musa', 'RSSB' => 'rssb', 'MMI' => 'mmi', 'PRIVE' => 'prive', 'SANLAM' => 'sanlam',
+               'RADIANT' => 'radiant', 'EDEN CARE' => 'eden care', 'UBF' => 'ubf', 'UR' => 'MIS.UR', 'MIS.UR' => 'MIS.UR',
+               'PRIME' => 'prime', 'INDIGENT' => 'indigent', 'ALIGHT/UNHCR' => 'ALIGHT/UNHCR', 'PRISONER' => 'prisoner'];
+    $marital = ['1' => 'Single', '2' => 'Married', '3' => 'Divorced', '4' => 'Separated', '5' => 'Widowed'];
+    $byId = [];
+    try {
+        foreach (array_chunk(array_keys($ids), 500) as $chunk) {
+            $sql = 'SELECT p.patient_id, p.district, p.sector, p.cellule, p.village, p.famille, p.insurance_code,
+                           p.department_aff, p.family_name, p.given_name, p.chef, p.marital_status, p.father_name,
+                           p.mother_name, p.spouse_name, p.num_affiliation, p.serie, p.adherent, p.disability, p.prisoner,
+                           ip.categorie, ip.percentage, i.insurance AS insurance_name,
+                           (SELECT u.upid FROM upid_patients u WHERE u.patient_id = p.patient_id ORDER BY u.upid_id DESC LIMIT 1) AS upid
+                    FROM patients p
+                    LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
+                    LEFT JOIN insurances i ON i.id = ip.insu_id
+                    WHERE p.patient_id IN (' . implode(',', array_map('intval', $chunk)) . ')';
+            foreach ($pdo->query($sql) as $r) $byId[(int) $r['patient_id']] = $r;
+        }
+    } catch (Throwable $e) {
+        hiv_add_location_names($pdo, $clients);
+        return;
+    }
+    foreach ($clients as &$c) {
+        $r = $byId[(int) ($c['medisoftPatientId'] ?? 0)] ?? null;
+        if (!$r) continue;
+        $insName = strtoupper(trim((string) ($r['insurance_name'] ?? '')));
+        $ins = $insName === '' ? '' : ($insMap[$insName] ?? strtolower($insName));
+        $isMusa = $ins === 'musa';
+        $card = trim((string) ($r['insurance_code'] ?? ''));
+        $fill = [
+            'insurance' => $ins,
+            'percentage' => $isMusa ? (string) ($r['categorie'] ?? '') : (($r['percentage'] ?? '') === null ? '' : (string) $r['percentage']),
+            'insuranceNumber' => $card,
+            'identifier' => in_array($ins, ['musa', 'rssb', 'mmi'], true) ? $card : '',
+            'zone' => $isMusa ? (string) ($r['department_aff'] ?? '') : '',
+            'station' => $ins === 'prisoner' ? (string) ($r['department_aff'] ?? '') : '',
+            'departement' => (!$isMusa && $ins !== 'prisoner') ? (string) ($r['department_aff'] ?? '') : '',
+            'cbhiNida' => (string) ($r['famille'] ?? ''),
+            'chefHouseholdName' => (string) ($r['chef'] ?? ''),
+            'chef' => (string) ($r['chef'] ?? ''),
+            'familyName' => (string) ($r['family_name'] ?? ''),
+            'givenName' => (string) ($r['given_name'] ?? ''),
+            'marital' => $marital[(string) ($r['marital_status'] ?? '')] ?? '',
+            'fatherName' => (string) ($r['father_name'] ?? ''),
+            'motherName' => (string) ($r['mother_name'] ?? ''),
+            'spouse' => (string) ($r['spouse_name'] ?? ''),
+            'num_affiliation' => (string) ($r['num_affiliation'] ?? ''),
+            'serie' => (string) ($r['serie'] ?? ''),
+            'adherent' => (string) ($r['adherent'] ?? ''),
+            'disability' => (string) ($r['disability'] ?? '') === '1' ? '1' : '',
+            'prisoner' => (string) ($r['prisoner'] ?? '') === '1' ? '1' : '',
+            'district' => (string) ($r['district'] ?? ''),
+            'sector' => (string) ($r['sector'] ?? ''),
+            'cell' => (string) ($r['cellule'] ?? ''),
+            'village' => (string) ($r['village'] ?? ''),
+            'upid' => (string) ($r['upid'] ?? ''),
+        ];
+        foreach ($fill as $k => $v) {
+            if ($v !== '' && trim((string) ($c[$k] ?? '')) === '') $c[$k] = $v;
+        }
+    }
+    unset($c);
+    hiv_add_location_names($pdo, $clients);
+}
+
+/**
+ * 12 Dec 2026: the address is stored as codes (district 21, sector 211, cell 2111) - right for the registration
+ * form's lists, but the clinical forms (HIV Enrollment, follow-up...) copied the codes into their text fields
+ * and left Province empty. Each client also gets the names: provinceName, districtName, sectorName, cellName,
+ * villageName, and province (the clinical forms read it; the registration form does not use it).
+ */
+function hiv_add_location_names(PDO $pdo, array &$clients): void
+{
+    static $prov = null, $dist = null, $sect = null, $cells = null;
+    try {
+        if ($prov === null) {
+            $prov = $dist = $sect = $cells = [];
+            foreach ($pdo->query('SELECT province_id, province FROM provinces') as $r) $prov[(string) $r['province_id']] = $r['province'];
+            foreach ($pdo->query('SELECT district_id, district, province_id FROM districts_client') as $r) $dist[(string) $r['district_id']] = [$r['district'], (string) $r['province_id']];
+            foreach ($pdo->query('SELECT sector_id, sector FROM sectors_client') as $r) $sect[(string) $r['sector_id']] = $r['sector'];
+            foreach ($pdo->query('SELECT cell_id, cell FROM cells_client') as $r) $cells[(string) $r['cell_id']] = $r['cell'];
+        }
+        $vIds = [];
+        foreach ($clients as $c) {
+            $v = trim((string) ($c['village'] ?? ''));
+            if ($v !== '' && ctype_digit($v)) $vIds[$v] = true;
+        }
+        $vill = [];
+        foreach (array_chunk(array_keys($vIds), 500) as $chunk) {
+            foreach ($pdo->query('SELECT village_id, village FROM villages WHERE village_id IN (' . implode(',', array_map('intval', $chunk)) . ')') as $r) {
+                $vill[(string) $r['village_id']] = $r['village'];
+            }
+        }
+    } catch (Throwable $e) {
+        return;
+    }
+    /* the district can also be stored as its NAME (a clinical form saved "Gasabo" back into the client) */
+    static $distByName = null;
+    if ($distByName === null) {
+        $distByName = [];
+        foreach ($dist as $did => $dv) $distByName[strtolower(trim((string) $dv[0]))] = (string) $did;
+    }
+    foreach ($clients as &$c) {
+        $d = trim((string) ($c['district'] ?? ''));
+        if ($d !== '' && !isset($dist[$d]) && isset($distByName[strtolower($d)])) $d = $distByName[strtolower($d)];
+        if ($d !== '' && isset($dist[$d])) {
+            $c['districtName'] = $dist[$d][0];
+            $pn = $prov[$dist[$d][1]] ?? '';
+            if ($pn !== '') {
+                $c['provinceName'] = $pn;
+                if (trim((string) ($c['province'] ?? '')) === '') $c['province'] = $pn;
+            }
+        }
+        $sv = trim((string) ($c['sector'] ?? ''));
+        if ($sv !== '' && isset($sect[$sv])) $c['sectorName'] = $sect[$sv];
+        $cv = trim((string) ($c['cell'] ?? ''));
+        if ($cv !== '' && isset($cells[$cv])) $c['cellName'] = $cells[$cv];
+        $vv = trim((string) ($c['village'] ?? ''));
+        if ($vv !== '' && isset($vill[$vv])) $c['villageName'] = $vill[$vv];
+    }
+    unset($c);
 }

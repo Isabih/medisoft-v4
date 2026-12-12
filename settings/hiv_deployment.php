@@ -62,7 +62,8 @@ $CHECKS = [];
 if (!$HIV || !is_dir($HIV)) {
     $CHECKS[] = hiv_row('todo', 'Module files', 'The hivcare folder is not inside Medisoft.', 'Copy the hivcare folder into ' . dirname(__DIR__) . DIRECTORY_SEPARATOR . 'hivcare');
 } else {
-    $need = ['index.html', 'api', 'db/migrate.php', 'db/summary.php', 'includes/db_link.php', 'link.php', 'sso_bridge.php'];
+    /* 12 Dec 2026: no 'link.php' - the module reads Medisoft's own ../link.php (includes/db_link.php); hivcare/link.php never existed */
+    $need = ['index.html', 'api', 'db/migrate.php', 'db/summary.php', 'includes/db_link.php', 'sso_bridge.php'];
     $missing = array_values(array_filter($need, fn($f) => !file_exists($HIV . '/' . $f)));
     $CHECKS[] = $missing
         ? hiv_row('todo', 'Module files', 'Missing: ' . implode(', ', $missing), 'Copy the missing file(s) from a working hivcare folder (git pull).')
@@ -83,6 +84,10 @@ if ($appSrc === '') {
 } else {
     $CHECKS[] = hiv_row('todo', 'HIV CARE button', 'Clinical Services does not open the HIV Care module yet', "In applications1x.php add: modern_service_card('HIV CARE', 'img/arv.jpg', 'hivcare/sso_bridge.php');");
 }
+
+/* 12 Dec 2026: today's changes - database update, lab speed indexes, Node.js / build of the HIV app */
+require_once __DIR__ . '/sections/deploy_checks_2026_12.php';
+if ($HIV && is_dir($HIV)) { foreach (dep1212_hiv_rows('hiv_row', $HIV) as $r) { $CHECKS[] = $r; } }
 
 $ICON  = ['done' => 'fa-check-circle text-success', 'warn' => 'fa-exclamation-triangle text-warning', 'todo' => 'fa-times-circle text-danger', 'info' => 'fa-info-circle text-secondary'];
 $FIXES = array_values(array_filter($CHECKS, fn($r) => $r['state'] === 'todo' || $r['state'] === 'warn'));

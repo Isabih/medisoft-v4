@@ -59,7 +59,7 @@ class DashboardController
             $sql = "
                 SELECT hp.id, hp.patient_code, hp.national_id, hp.medisoft_patient_id,
                        hp.openmrs_tracnet_id, hp.tracnet_number, hp.full_name, hp.sex, hp.date_of_birth, hp.phone,
-                       hp.district, hp.facility, hp.address, hp.entry_point, hp.diagnosis_date,
+                       hp.district, hp.sector, hp.cell, hp.village, hp.facility, hp.address, hp.entry_point, hp.diagnosis_date,
                        hp.enrollment_date, hp.art_start_date, hp.who_stage, hp.tb_status,
                        hp.pregnancy_status, hp.dsdm_group, hp.regimen_line, hp.regimen,
                        hp.adherence, hp.status, hp.next_appointment_date, hp.last_visit_date,
@@ -111,6 +111,9 @@ class DashboardController
                     'age' => $age,
                     'phone' => $row['phone'] ?? '',
                     'district' => $row['district'] ?? '',
+                    'sector' => $row['sector'] ?? '',
+                    'cell' => $row['cell'] ?? '',
+                    'village' => $row['village'] ?? '',
                     'facility' => $row['facility'] ?? '',
                     'address' => $row['address'] ?? '',
                     'entryPoint' => $entryPoint,
@@ -144,6 +147,9 @@ class DashboardController
 
             $page++;
         }
+
+        /* 12 Dec 2026: Medisoft registration details (insurance, address, names...) for "Update patient" */
+        hiv_add_medisoft_details($pdo, $clients);
 
         /* Medication rows in a single query (the per-client lookup was dropped for
            speed, which left every client with an empty medication list and the
@@ -263,7 +269,7 @@ class DashboardController
         // Laboratory requests taken today
         try {
             $stmt = $pdo->prepare("SELECT DISTINCT patient_id FROM hiv_labs
-                WHERE request_date = ? AND COALESCE(status, '') <> 'completed'");
+                WHERE request_date = ? AND (status < 'completed' OR status > 'completed' OR status IS NULL) /* 12 Dec 2026: was COALESCE(status,'') <> 'completed' - no index, read all of hiv_labs (834k rows) */");
             $stmt->execute([$today]);
             foreach ($stmt as $r) $add('Laboratory Management', $r['patient_id']);
         } catch (Throwable $ex) { error_log('workflowCounts labs: ' . $ex->getMessage()); }
@@ -682,7 +688,7 @@ class DashboardController
         // 4. Laboratory requests taken today (they carry no event row)
         try {
             $stmt = $pdo->prepare("SELECT patient_id, COUNT(*) AS n FROM hiv_labs
-                WHERE request_date = ? AND COALESCE(status, '') <> 'completed'
+                WHERE request_date = ? AND (status < 'completed' OR status > 'completed' OR status IS NULL) /* 12 Dec 2026: was COALESCE(status,'') <> 'completed' - no index, read all of hiv_labs (834k rows) */
                 GROUP BY patient_id");
             $stmt->execute([$today]);
             foreach ($stmt as $l) {

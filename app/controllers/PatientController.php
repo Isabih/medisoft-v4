@@ -20,22 +20,17 @@ if (
     http_response_code(401);
     echo json_encode([
         'status' => 'error',
+        'code' => 'login',
         'message' => 'Medisoft login required.'
     ]);
     exit;
 }
 
-if (
-    isset($_SESSION['timeout']) &&
-    time() - (int) $_SESSION['timeout'] > 900
-) {
-    http_response_code(401);
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Session expired. Log in again.'
-    ]);
-    exit;
-}
+/* 12 Dec 2026: the old "$_SESSION['timeout'] older than 15 minutes -> Session expired" check is removed.
+   That value is only refreshed by a few pages, so someone working for 15 minutes in another module (HIV Care
+   registration...) got "Session expired. Log in again." while still active and still signed in.
+   Idle sign-out is done for every page by config/idle_timeout.php (loaded through link2.php by models/Patient.php
+   above): real inactivity of 15 minutes ends the session and answers 401 {code:"idle"}; activity keeps it alive. */
 
 $_SESSION['timeout'] = time();
 
@@ -410,8 +405,17 @@ class PatientController
         ];
       }
 
+      /* 12 Dec 2026: the person was already registered (same NIDA / UPID): no error, the visit is
+         opened on the existing record and the page tells the user. */
+      $existingPatient = $registrationModel->existingPatient;
+      $existingInfo = $existingPatient ? [
+        'patient_exists' => true,
+        'existing_patient_name' => $existingPatient['name'],
+        'existing_matched_by' => $existingPatient['matched_by'],
+      ] : [];
+
       if (!empty($serviceResult['already_exists'])) {
-        echo json_encode([
+        echo json_encode($existingInfo + [
           'status' => 'success',
           'patient_id' => $patient_id,
           'service_exists' => true,
@@ -422,7 +426,7 @@ class PatientController
         exit;
       }
 
-      echo json_encode([
+      echo json_encode($existingInfo + [
         'status' => 'success',
         'patient_id' => $patient_id,
         'service_id' => $data['service_id'],

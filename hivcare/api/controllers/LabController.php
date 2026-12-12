@@ -22,8 +22,45 @@ class LabController
         return $store;
     }
 
+    /* 12 Dec 2026: the whole-queue list (?scope=all, no client) reads all of hiv_labs (834k OpenMRS rows) and
+       takes minutes. The deployed sidebar asks for it every 45 s from every open HIV page for its "released"
+       badge, so the requests piled up (10+ at once) and slowed every page - the client profile included.
+       Now: one computation at a time, its answer kept 2 minutes and served to everyone meanwhile, and
+       cleared as soon as a lab result is saved (see clearQueueCache(), called by the labs POST routes). */
+    private static function queueCacheFile(): string
+    {
+        return rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'medisoft_hiv_labs_all_' . md5(__DIR__) . '.json';
+    }
+    public static function clearQueueCache(): void
+    {
+        @unlink(self::queueCacheFile());
+    }
+    private static function serveQueueCache(string $file): void
+    {
+        while (ob_get_level() > 0) { ob_end_clean(); }
+        header('Content-Type: application/json');
+        header('X-Medisoft-Cache: hit');
+        readfile($file);
+        exit;
+    }
+
     public function index()
     {
+        $queueCache = null; $queueLock = null; $queueOk = false;
+        if (hiv_text($_GET, 'scope') === 'all' && hiv_text($_GET, 'clientId') === '') {
+            $queueCache = self::queueCacheFile();
+            clearstatcache();
+            if (is_file($queueCache) && time() - filemtime($queueCache) < 120) self::serveQueueCache($queueCache);
+            $queueLock = @fopen($queueCache . '.lock', 'c');
+            if ($queueLock && !flock($queueLock, LOCK_EX | LOCK_NB)) {
+                /* someone is already computing it: last answer now, or wait for theirs */
+                if (is_file($queueCache)) self::serveQueueCache($queueCache);
+                flock($queueLock, LOCK_EX);
+                clearstatcache();
+                if (is_file($queueCache) && time() - filemtime($queueCache) < 120) { flock($queueLock, LOCK_UN); self::serveQueueCache($queueCache); }
+            }
+            @set_time_limit(600);
+        }
         $store = $this->loadLabContext();
         $pdo = HivDatabase::pdo();
         /* ?clientId= scopes the query to one patient - used by the follow-up
@@ -51,8 +88,16 @@ class LabController
                        request under 'Requested'); lab_workflow: the exam passed
                        through the laboratory queue (status updated from the board
                        or tagged with the workflow record it was ordered from). */
-                    $sql .= " AND (COALESCE(l.status, '') <> 'completed'
-                              OR COALESCE(l.workflow_record_id, '') <> '')";
+                    /* 12 Dec 2026: same rows, found through the indexes. The COALESCE form could not use an
+                       index, so every call read all of hiv_labs (834k OpenMRS rows, all 'completed') and ran
+                       the test-name LIKEs on each - minutes per call while the sidebar badge asks every 45 s,
+                       so the calls piled up and slowed the whole server. The request rows are picked first
+                       (status index + workflow_record_id index), the rest of the query runs on those only. */
+                    $reqIds = $pdo->query("SELECT id FROM hiv_labs WHERE status < 'completed' OR status > 'completed' OR status IS NULL
+                                           UNION
+                                           SELECT id FROM hiv_labs WHERE workflow_record_id > ''")->fetchAll(PDO::FETCH_COLUMN);
+                    /* no lab request at all: nothing to read (the usual answer for the sidebar badge) */
+                    $sql .= $reqIds ? ' AND l.id IN (' . implode(',', array_map('intval', $reqIds)) . ')' : ' AND 1 = 0';
                 }
                 /* Laboratory results only - hiv_labs holds the whole OpenMRS
                    observation dump next to the real exams. Weight, height, next
@@ -69,7 +114,7 @@ class LabController
                    request_date alone hides a result released today behind the
                    request day. The recent list is short, but it has to be the
                    newest ones, so it is ordered and bounded on that same key. */
-                $sql .= " ORDER BY COALESCE(l.result_date, l.request_date) DESC, l.id DESC LIMIT " . ($onlyClient !== '' ? 500 : ($queue ? 50000 : 200));
+                $sql .= " ORDER BY " . hiv_labs_sort_expr($pdo) . " DESC, l.id DESC LIMIT " . ($onlyClient !== '' ? 500 : ($queue ? 50000 : 200));
                 /* Every branch that adds a placeholder binds a parameter (the
                    catalogue filter now applies to all of them), so always go
                    through a prepared statement. */
@@ -113,6 +158,7 @@ class LabController
                         'status' => $row['status'] ?: 'Requested',
                     ];
                 }
+                $queueOk = true;   /* the read completed - only then may its answer be cached */
             } catch (Throwable $e) { error_log('LabController labs load: ' . $e->getMessage()); }
         }
 
@@ -171,6 +217,11 @@ class LabController
             return $lab;
         }, $labs);
 
+        if ($queueCache !== null) {
+            $json = json_encode(['ok' => true, 'records' => $records], JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+            if ($queueOk && $json !== false && @file_put_contents($queueCache . '.tmp', $json) !== false) { @rename($queueCache . '.tmp', $queueCache); }
+            if ($queueLock) { flock($queueLock, LOCK_UN); fclose($queueLock); }
+        }
         HivDatabase::json(['ok' => true, 'records' => $records]);
     }
 

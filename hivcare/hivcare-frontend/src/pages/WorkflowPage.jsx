@@ -28,6 +28,7 @@ import axiosClient, { apiRoute } from '../api/axiosClient.js';
 import { workflowDefinitions } from '../workflows/medisoftWorkflows.js';
 import ClinicalHistoryModal from '../components/ClinicalHistoryModal.jsx';
 import ClientSearchInput from '../components/ClientSearchInput.jsx';
+import AddressSelects from '../components/AddressSelects.jsx';
 import PhysicalExamForm from '../components/PhysicalExamForm.jsx';
 import OutcomeLabTests from '../components/OutcomeLabTests.jsx';
 import ArtLabPanel from '../components/ArtLabPanel.jsx';
@@ -268,7 +269,13 @@ function ChildTable({ table, rows = [], onRowsChange, tdfLocked }) {
                 </td>
               </tr>
             ))}
-            <tr className="draft-row">
+            {/* 12 Dec 2026: a row typed in the last (empty) line is added to the table as soon as the cursor
+                leaves that line - no need to press + - so it is auto-saved with the rest of the form.
+                (Before, it stayed only on the screen until + was pressed, and was lost when leaving.) */}
+            <tr className="draft-row" onBlur={(event) => {
+              if (event.currentTarget.contains(event.relatedTarget)) return;   // still inside this line
+              addRow();
+            }}>
               {headerColumns.map((column) => (
                 <td key={column.key}>
                   {colVisible(column, draft) ? (
@@ -1233,10 +1240,12 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
           phone: ['phone', 'phoneNumber', 'tel'],
           nationalId: ['nationalId', 'nida', 'national_id'],
           tracnet: ['tracnet', 'tracnetId', 'tracnet_id'],
-          district: ['district'],
-          sector: ['sector'],
-          cell: ['cell', 'cellule'],
-          province: ['province'],
+          /* 12 Dec 2026: names first - the client's address is stored as codes (21 / 211 / 2111) */
+          district: ['districtName', 'district'],
+          sector: ['sectorName', 'sector'],
+          cell: ['cellName', 'cell', 'cellule'],
+          village: ['villageName', 'village'],
+          province: ['provinceName', 'province'],
           fatherName: ['fatherName', 'father_name'],
           motherName: ['motherName', 'mother_name'],
           guardianName: ['guardianName', 'guardian_name'],
@@ -1267,7 +1276,9 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
         return next;
       });
     }
-  }, [selectedClient]);
+    /* 12 Dec 2026: also after a draft is re-opened (editingId), so client fields the draft left empty
+       (Province...) are filled in */
+  }, [selectedClient, editingId]);
 
   useEffect(() => {
     async function loadExams() {
@@ -1402,6 +1413,7 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
       ? workflowDefinitions['adult-hiv-enrollment']
       : (definition.id === 'hiv-followup' ? workflowDefinitions['adult-hiv-followup'] : definition);
     setFormData(buildInitialData(baseDef));
+    savedSnapshotRef.current = null;
     setEditingId('');
     setMessage('');
     setError('');
@@ -1539,6 +1551,7 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
         setRecords((current) => [resp.record, ...current.filter((r) => r.id !== resp.record.id)]);
       }
       dirtyRef.current = false;
+      savedSnapshotRef.current = JSON.stringify(data);
       setSaveState('saved');
     } catch (err) {
       setSaveState('error');
@@ -1550,6 +1563,19 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
   }
 
   useEffect(() => () => clearTimeout(autoSaveTimer.current), []);
+
+  /* 12 Dec 2026: auto-save EVERY change of the form, not only the fields that go through updateValue():
+     the physical examination grid, symptom ticks, tables, values filled in from the client or the queue,
+     choices made in the pop-up windows... A change is anything that makes the form differ from what was
+     last loaded or saved; nothing is saved until a client is chosen. */
+  const savedSnapshotRef = useRef(null);
+  useEffect(() => {
+    const snap = JSON.stringify(formData);
+    if (savedSnapshotRef.current === null) { savedSnapshotRef.current = snap; return; }
+    if (snap === savedSnapshotRef.current) return;
+    if (!formData?.clientId) return;
+    if (!dirtyRef.current) scheduleAutoSave();
+  }, [formData]);
 
   function markTouched(key) {
     setMissingKeys((current) => (current.includes(key) ? current.filter((k) => k !== key) : current));
@@ -1714,8 +1740,45 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     }
   }
 
+  /* 12 Dec 2026: choosing a client
+     - if this client has a DRAFT of this form (auto-saved earlier), it is re-opened with everything that was
+       entered, and auto-save goes on updating that same draft (before, each return started an empty form and
+       auto-save created a new draft every time: WF-1519, 1520, 1521...);
+     - when another client was in the form, the form starts clean: the fields of the previous client stayed
+       (a draft of JUNIOR MUTABAZI held the name, NIDA, sex and DOB of MUKARUGENDO Pelagie). */
+  function findClientDraft(clientId) {
+    const want = normalizeIdentifier(clientId);
+    if (!want) return null;
+    const c = clients.find((x) => normalizeIdentifier(x.id) === want);
+    const ids = new Set([want, normalizeIdentifier(c?.patientId), normalizeIdentifier(c?.code), normalizeIdentifier(c?.medisoftPatientId)].filter(Boolean));
+    return (records || [])
+      .filter((r) => /draft/i.test(String(r.status || ''))
+        && (ids.has(normalizeIdentifier(r.clientId)) || ids.has(normalizeIdentifier(r.data?.clientId))))
+      .sort((a, b) => String(b.updatedAt || b.updated_at || b.recordDate || '').localeCompare(String(a.updatedAt || a.updated_at || a.recordDate || '')))[0] || null;
+  }
+
   function selectClient(clientId) {
     setServedQueueClient(null);
+    const current = formDataRef.current || {};
+    const sameClient = normalizeIdentifier(current.clientId) === normalizeIdentifier(clientId);
+    if (clientId && !sameClient) {
+      const draft = findClientDraft(clientId);
+      if (draft && draft.id !== editingIdRef.current) {
+        editRecord(draft);
+        setMessage(`Draft of ${draft.recordDate || 'this client'} re-opened - auto-save continues on it.`);
+        return;
+      }
+      if (current.clientId) {
+        /* another client: clean form (same record date), then this client's details are filled in */
+        setEditingId('');
+        clearTimeout(autoSaveTimer.current);
+        dirtyRef.current = false;
+        setFormData({ ...buildInitialData(resolvedDefinition), clientId, recordDate: current.recordDate || today() });
+        savedSnapshotRef.current = null;
+        setMessage('');
+        return;
+      }
+    }
     updateValue('clientId', clientId);
   }
 
@@ -1789,6 +1852,7 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     setMissingKeys([]);
     setSaveState('');
     dirtyRef.current = false;
+    savedSnapshotRef.current = null;   // the empty form is the new starting point
     clearTimeout(autoSaveTimer.current);
   }
 
@@ -1825,6 +1889,7 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
     setMissingKeys([]);
     setSaveState('');
     dirtyRef.current = false;
+    savedSnapshotRef.current = null;   // the opened record is the new starting point
     clearTimeout(autoSaveTimer.current);
   }
 
@@ -2245,9 +2310,38 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
               <ClientLabResultsPanel clientId={formData.clientId} />
             )}
 
-            {(tab.fields || []).length > 0 && (
+            {(tab.fields || []).length > 0 && (() => {
+              /* 12 Dec 2026: the address (Province / District / Sector / Cell / Village) on ONE line, at the
+                 place of its first field; the other fields keep their order and layout */
+              const ADDRESS_KEYS = ['province', 'district', 'sector', 'cell', 'village'];
+              const addressFields = (tab.fields || []).filter((f) => ADDRESS_KEYS.includes(f.key)
+                && f.type !== 'heading' && !(f.condition && !f.condition(formData)));
+              const fieldLabel = (field) => (
+                <label key={field.key} data-field={field.key} className={`${field.type === 'textarea' ? 'span-2' : ''} ${missingKeys.includes(field.key) ? 'field-missing' : ''}`}>
+                  {field.label}
+                  {field.required && <span className="req-star" title="Required / Obligatoire">*</span>}
+                  <FieldInput
+                    field={field}
+                    value={formData[field.key]}
+                    onChange={(value) => updateValue(field.key, value)}
+                    onAction={handleFieldAction}
+                    tdfLocked={tdfLocked}
+                  />
+                </label>
+              );
+              return (
               <div className="form-grid">
                 {(tab.fields || []).map((field) => {
+                  if (addressFields.length > 1 && ADDRESS_KEYS.includes(field.key) && field.type !== 'heading') {
+                    if (field.key !== addressFields[0].key) return null;
+                    return (
+                      <div key="address-row" className="wf-address-row"
+                           style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: `repeat(${addressFields.length}, minmax(0, 1fr))`, gap: '12px' }}>
+                        {/* 12 Dec 2026: linked lists (Province > District > Sector > Cell > Village) that can be changed */}
+                        <AddressSelects fields={addressFields} formData={formData} onChange={updateValue} missingKeys={missingKeys} />
+                      </div>
+                    );
+                  }
                   if (field.type === 'heading') {
                     return (
                       <div key={field.key} className="span-2" style={{ gridColumn: '1 / -1', fontSize: '13px', fontWeight: 800, color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.4px', borderBottom: '1px solid #e2e8f0', paddingBottom: '4px', marginTop: '8px' }}>
@@ -2271,22 +2365,11 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
                       </div>
                     );
                   }
-                  return (
-                    <label key={field.key} className={`${field.type === 'textarea' ? 'span-2' : ''} ${missingKeys.includes(field.key) ? 'field-missing' : ''}`}>
-                      {field.label}
-                      {field.required && <span className="req-star" title="Required / Obligatoire">*</span>}
-                      <FieldInput
-                        field={field}
-                        value={formData[field.key]}
-                        onChange={(value) => updateValue(field.key, value)}
-                        onAction={handleFieldAction}
-                        tdfLocked={tdfLocked}
-                      />
-                    </label>
-                  );
+                  return fieldLabel(field);
                 })}
               </div>
-            )}
+              );
+            })()}
 
             {(tab.tables || []).map((table) => {
               if (table.key === 'stiScreening') {
