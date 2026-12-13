@@ -29,6 +29,7 @@ import { workflowDefinitions } from '../workflows/medisoftWorkflows.js';
 import ClinicalHistoryModal from '../components/ClinicalHistoryModal.jsx';
 import ClientSearchInput from '../components/ClientSearchInput.jsx';
 import AddressSelects from '../components/AddressSelects.jsx';
+import { assessVital, VITAL_KEYS } from '../utils/vitals.js';
 import PhysicalExamForm from '../components/PhysicalExamForm.jsx';
 import OutcomeLabTests from '../components/OutcomeLabTests.jsx';
 import ArtLabPanel from '../components/ArtLabPanel.jsx';
@@ -2327,6 +2328,11 @@ export default function WorkflowPage({ definition, clients = [], onSaved, waitin
                     onAction={handleFieldAction}
                     tdfLocked={tdfLocked}
                   />
+                  {/* 13 Dec 2026: is this vital sign normal? (age of the chosen client) */}
+                  {VITAL_KEYS.includes(field.key) && (() => {
+                    const v = assessVital(field.key, formData[field.key], selectedClient?.age ?? formData.age);
+                    return v ? <span className={`vital-note vital-${v.level}`}>{v.level === 'ok' ? '✓ ' : '⚠ '}{v.text}</span> : null;
+                  })()}
                 </label>
               );
               return (

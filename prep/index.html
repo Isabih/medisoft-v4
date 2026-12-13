@@ -11,7 +11,7 @@
 <link href="assets/css/pages.css" rel="stylesheet"/>
 <link href="assets/css/modals.css" rel="stylesheet"/>
 <link href="assets/css/responsive.css" rel="stylesheet"/>
-<link href="assets/css/module-theme.css?v=20261212b" rel="stylesheet"/><!-- 12 Dec 2026: same chrome as the other modules (FP / PEP) -->
+<link href="assets/css/module-theme.css?v=20261213e" rel="stylesheet"/><!-- 12 Dec 2026: same chrome as the other modules (FP / PEP) -->
 <style>
   .prep-hero{background:linear-gradient(135deg,#0e7490 0%,#0891b2 55%,#22d3ee 100%);color:#fff;border-radius:18px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 14px 30px rgba(8,145,178,.18);margin-bottom:16px;}
   .prep-hero h2{margin:0;font-size:19px;font-weight:900;letter-spacing:.02em;}
@@ -148,6 +148,8 @@
   <div class="prep-hero">
     <div>
       <h2>Pre-Exposure Prophylaxis (PrEP) / Prophylaxie Pré-Exposition</h2>
+      <!-- 13 Dec 2026: Clients page - number of clients per outcome for the selected period (filled by renderClients) -->
+      <div id="prepOutcomeStats" class="prep-hero-stats" hidden></div>
     </div>
     <span style="display:flex;align-items:center;gap:10px;">
       <a class="prep-guide-btn" href="user-guide.html" target="_blank" title="Open the PrEP module user guide">
@@ -253,6 +255,23 @@
       <h3>PrEP clients</h3>
       <div class="toolbar">
         <input type="text" id="clientSearch" placeholder="Search name, UIC, phone..." oninput="renderClients()"/>
+        <!-- 13 Dec 2026: date filter - This month / Last month / From - To, on the registration or last-visit date -->
+        <select id="clientPeriod" class="period-select" onchange="clientPeriodChanged()" title="Period">
+          <option value="all">All dates</option>
+          <option value="this">This month</option>
+          <option value="last">Last month</option>
+          <option value="custom">From - To</option>
+        </select>
+        <select id="clientDateBasis" class="period-select" onchange="renderClients()" title="Date used for the period">
+          <option value="registered">Registered</option>
+          <option value="lastVisit">Last visit</option>
+        </select>
+        <span class="period-range">
+          <input type="date" id="clientFrom" onchange="clientDatesTyped()" title="From"/>
+          <span class="period-sep">to</span>
+          <input type="date" id="clientTo" onchange="clientDatesTyped()" title="To"/>
+        </span>
+        <span id="clientCount" class="period-count"></span>
         <button class="btn btn-primary" onclick="openRegisterModal()">+ Register New Patient</button>
         <button class="btn btn-secondary" onclick="loadClients()">Refresh</button>
         <button class="btn btn-secondary" onclick="exportClientsXlsx()">Export Excel</button>
@@ -387,9 +406,20 @@
       <div id="repPanelPeriod">
         <h3>Period report</h3>
         <div class="toolbar">
-          <input type="date" id="repFrom"/><input type="date" id="repTo"/>
+          <!-- 13 Dec 2026: same period choice as the Clients page; the report runs by itself on every change -->
+          <select id="repPeriod" class="period-select" onchange="repPeriodChanged()" title="Period">
+            <option value="all">All dates</option>
+            <option value="this">This month</option>
+            <option value="last">Last month</option>
+            <option value="custom">From - To</option>
+          </select>
+          <span class="period-range">
+            <input type="date" id="repFrom" onchange="repDatesTyped()" title="From"/>
+            <span class="period-sep">to</span>
+            <input type="date" id="repTo" onchange="repDatesTyped()" title="To"/>
+          </span>
           <button class="btn btn-secondary" onclick="renderReport()">Run</button>
-          <button class="btn btn-primary" onclick="exportRegisterXlsx()">Export Generic PrEP Form (.xlsx)</button>
+          <button class="btn btn-primary" onclick="exportRegisterXlsx('report')">Export Generic PrEP Form (.xlsx)</button>
         </div>
         <div id="reportSummary" class="stat-grid"></div>
       </div>
@@ -945,6 +975,6 @@
 </div>
 <script src="assets/js/xlsx.full.min.js"></script>
 <script src="assets/js/chart.umd.min.js"></script>
-<script src="assets/js/app.js?v=20261212c"></script>
+<script src="assets/js/app.js?v=20261213f"></script>
 </body>
 </html>

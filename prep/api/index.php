@@ -110,6 +110,142 @@ function prep_client_merge_rows(array $a, array $b): array
 /* Union rows that share any identity key, then merge each connected group.
    This also catches transitive duplicates (row A shares a UIC with B, while B
    shares the Medisoft file number with C) without an O(n²) client scan. */
+/**
+ * 13 Dec 2026: the PrEP client list, one row per PERSON - visit records and registry rows merged on all their
+ * identifiers (UIC / UPID / client code / Medisoft number / name+DOB...). Used by the Clients page AND the
+ * dashboard, so both show the same number of clients (the dashboard counted each identifier separately: 38
+ * clients against 34 in the list). $recordMap receives record id => client key.
+ */
+function prep_clients_merged(array $records, ?array &$recordMap = null): array
+{
+    $recordMap = [];
+    $clientRows = [];
+
+    // Visit-record identities first. Records are newest-first, so reverse
+    // them: the oldest/baseline details seed the row and later visits fill gaps.
+    foreach (array_reverse($records) as $r) {
+        $d = $r['data'];
+        $key = trim((string) ($d['prepUic'] ?? '')) ?: trim((string) ($r['clientId'] ?? '')) ?: (string) $r['id'];
+        $clientRows[] = [
+            'key' => $key,
+            'uic' => $d['prepUic'] ?? '',
+            'name' => $d['prepClientName'] ?? $r['clientName'] ?? $r['patientName'] ?? '',
+            'sex' => $d['prepSex'] ?? $r['clientSex'] ?? '',
+            'dob' => $d['prepDateOfBirth'] ?? $r['clientDob'] ?? '',
+            'phone' => $d['prepPhonePrimary'] ?? '',
+            'registrationDate' => $d['prepRegistrationDate'] ?? $r['recordDate'] ?? '',
+            'registrationNumber' => $d['prepRegistrationNumber'] ?? '',
+            'medisoftId' => $d['prepRegistrationNumber'] ?? '',
+            'nida' => '',
+            'lastVisit' => '',
+            'outcome' => '',
+            '_registry' => false,
+        ];
+    }
+
+    // Clients registered through this module (prep_clients, entry_point='PrEP').
+    try {
+        $pdo = prep_pdo();
+        $stmt = $pdo->query("SELECT h.id, h.patient_code, h.full_name, h.sex, h.date_of_birth, h.status AS hp_status,
+                COALESCE(NULLIF(h.phone,''), pa.tel) AS phone,
+                h.national_id AS upid, h.enrollment_date, h.district AS hp_district,
+                pa.patient_id AS medisoft_id, pa.nida,
+                dc.district AS district, sc.sector AS sector, cc.cell AS cellule, vc.village AS village
+            FROM prep_clients h
+            LEFT JOIN patients pa ON pa.patient_id = h.medisoft_patient_id
+                OR (h.national_id <> '' AND pa.nida COLLATE utf8mb4_unicode_ci = h.national_id)
+                OR pa.beneficiary COLLATE utf8mb4_unicode_ci = h.full_name
+            LEFT JOIN districts_client dc ON dc.district_id = pa.district
+            LEFT JOIN sectors_client sc ON sc.sector_id = pa.sector
+            LEFT JOIN cells_client cc ON cc.cell_id = pa.cellule
+            LEFT JOIN villages vc ON vc.village_id = pa.village
+            WHERE h.is_active = 1 AND (h.entry_point = 'PrEP' OR h.patient_code LIKE 'PREP-%' OR h.patient_code LIKE 'MS-%')
+            ORDER BY h.id");
+        $hpSeen = [];
+        $exitOutcomes = ['deceased' => '5. Died', 'lost_to_follow_up' => '3. Lost to follow up',
+            'transferred' => '4. Transferred out, specify', 'seroconverted' => '6. Seroconversion',
+            'discontinued' => '2. Stopped', 'dropped_out' => '7. Refused'];
+        foreach ($stmt->fetchAll() as $p) {
+            $key = $p['patient_code'];
+            if (isset($hpSeen[$key]) && empty($p['medisoft_id'])) { continue; } // keep the best joined row
+            $hpSeen[$key] = true;
+            $clientRows[] = [
+                'key' => $key,
+                'uic' => $p['upid'] ?: $key,   // registry UPID becomes the UIC
+                'upid' => $p['upid'] ?? '',
+                'name' => $p['full_name'] ?? '',
+                'sex' => strtoupper(substr((string) ($p['sex'] ?? ''), 0, 1)) ?: ($p['sex'] ?? ''),
+                'dob' => $p['date_of_birth'] ?? '',
+                'phone' => $p['phone'] ?? '',
+                'registrationDate' => $p['enrollment_date'] ?? '',
+                'district' => $p['district'] ?? ($p['hp_district'] ?? ''),
+                'sector' => $p['sector'] ?? '',
+                'cell' => $p['cellule'] ?? '',
+                'village' => $p['village'] ?? '',
+                'nida' => $p['nida'] ?? '',
+                'province' => 'Kigali City',
+                'medisoftId' => $p['medisoft_id'] ?? '',
+                'registrationNumber' => $p['medisoft_id'] ?: '',
+                'lastVisit' => '',
+                'outcome' => '',
+                '_registry' => true,
+                '_registryOutcome' => $exitOutcomes[strtolower((string) ($p['hp_status'] ?? ''))] ?? '',
+            ];
+        }
+    } catch (Throwable $e) { /* registry table/join optional */ }
+
+    $clients = prep_dedupe_client_rows($clientRows);
+
+    // Recompute last visit and latest outcome after identity merging. The
+    // identity index lets one scan of the visit records update every alias
+    // of the same logical client without duplicating the client row.
+    $identityIndex = [];
+    foreach ($clients as $clientKey => $c) {
+        foreach (prep_client_identity_keys($c) as $identityKey) {
+            $identityIndex[$identityKey][] = $clientKey;
+        }
+    }
+    foreach ($records as $r) { // newest-first: first non-empty outcome is the latest
+        $d = $r['data'];
+        $candidate = [
+            'key' => trim((string) ($d['prepUic'] ?? '')) ?: trim((string) ($r['clientId'] ?? '')) ?: (string) $r['id'],
+            'uic' => $d['prepUic'] ?? '',
+            'name' => $d['prepClientName'] ?? $r['clientName'] ?? $r['patientName'] ?? '',
+            'dob' => $d['prepDateOfBirth'] ?? $r['clientDob'] ?? '',
+            'phone' => $d['prepPhonePrimary'] ?? '',
+            'medisoftId' => $d['prepRegistrationNumber'] ?? '',
+            'registrationNumber' => $d['prepRegistrationNumber'] ?? '',
+            'nida' => '',
+        ];
+        $hitKeys = [];
+        foreach (prep_client_identity_keys($candidate) as $identityKey) {
+            foreach ($identityIndex[$identityKey] ?? [] as $clientKey) { $hitKeys[$clientKey] = true; }
+        }
+        foreach (array_keys($hitKeys) as $clientKey) {
+            if (!array_key_exists($clientKey, $clients)) { continue; }
+            if (!isset($recordMap[(string) $r['id']])) { $recordMap[(string) $r['id']] = (string) $clientKey; }
+            if (($r['recordDate'] ?? '') > ($clients[$clientKey]['lastVisit'] ?? '')) {
+                $clients[$clientKey]['lastVisit'] = $r['recordDate'] ?? '';
+            }
+            if (($clients[$clientKey]['outcome'] ?? '') === '' && !empty($d['prepClientOutcome'])) {
+                $clients[$clientKey]['outcome'] = $d['prepClientOutcome'];
+            }
+        }
+    }
+    foreach ($clients as &$c) {
+        if (($c['outcome'] ?? '') === '') { $c['outcome'] = $c['_registryOutcome'] ?? ''; }
+        // Expose the merged identifier aliases so the browser can link old
+        // visit rows (UIC / UPID / registry code / Medisoft file number)
+        // to the one deduplicated client row.
+        $ids = prep_client_identity_keys($c);
+        $c['keys'] = array_values(array_filter(array_map(fn($x) => str_starts_with($x, 'pid:') ? substr($x, 4) : null, $ids)));
+        $c['medisoftIds'] = array_values(array_filter(array_map(fn($x) => str_starts_with($x, 'ms:') ? substr($x, 3) : null, $ids)));
+        unset($c['_registry'], $c['_registryOutcome'], $c['_aliases']);
+    }
+    unset($c);
+    return $clients;
+}
+
 function prep_dedupe_client_rows(array $rows): array
 {
     $rows = array_values($rows);
@@ -622,7 +758,11 @@ try {
            - Clients by sex and Upcoming RVs count each client once (they counted records);
            - sex '1' / '2' (the Medisoft codes) is read as M / F;
            - a client is keyed by the first NON-EMPTY of UIC / client code (`??` let '' be a key of its own). */
-        $statKey = function (array $r): string {
+        /* 13 Dec 2026: one key per PERSON, the same merging as the Clients page (prep_clients_merged): the
+           dashboard counted every identifier of a client as another client (38 against 34 in the list). */
+        $mergedClients = prep_clients_merged($records, $recordClientMap);
+        $statKey = function (array $r) use ($recordClientMap): string {
+            if (isset($recordClientMap[(string) ($r['id'] ?? '')])) { return 'c:' . $recordClientMap[(string) $r['id']]; }
             $d = $r['data'];
             foreach ([$d['prepUic'] ?? '', $d['prepClientKey'] ?? '', $r['clientId'] ?? '', $d['prepClientName'] ?? '', $r['id'] ?? ''] as $k) {
                 $k = trim((string) $k);
@@ -663,9 +803,7 @@ try {
             $key = $statKey($r);
             $clients[$key] = true;
             $oc = $d['prepClientOutcome'] ?? '';
-            if ($oc !== '') { $outcomes[$oc] = ($outcomes[$oc] ?? 0) + 1; }
-            $adh = strtolower((string) ($d['prepAdherence'] ?? ''));
-            if (str_starts_with($adh, '1')) { $adhGood++; } elseif ($adh !== '') { $adhPoor++; }
+            /* 13 Dec 2026: outcomes and adherence are counted per client below (latest value), not per record */
             if (str_starts_with((string) ($d['prepHivTestResult'] ?? ''), 'P')) { $hivPositive++; $hivPositiveKeys[$key] = true; }
             $sex = $statSex($d['prepSex'] ?? ($r['clientSex'] ?? ''));
             if ($sex !== '' && !isset($sexOf[$key])) { $sexOf[$key] = $sex; }
@@ -694,7 +832,9 @@ try {
         foreach ($records as $r) {
             $d = $r['data'];
             $key = $statKey($r);
-            $pc = $perClient[$key] ?? ['tested' => false, 'initiated' => false, 'exit' => false, 'lastOutcome' => '', 'lastDate' => '', 'opt' => '', 'optDate' => '', 'pop' => []];
+            $pc = $perClient[$key] ?? ['tested' => false, 'initiated' => false, 'exit' => false, 'lastOutcome' => '', 'lastDate' => '', 'opt' => '', 'optDate' => '', 'pop' => [], 'adh' => '', 'adhDate' => ''];
+            $adhv = strtolower(trim((string) ($d['prepAdherence'] ?? '')));
+            if ($adhv !== '' && ($r['recordDate'] ?? '') >= $pc['adhDate']) { $pc['adh'] = $adhv; $pc['adhDate'] = $r['recordDate'] ?? ''; }
             if (trim((string) ($d['prepHivTestResult'] ?? '')) !== '') { $pc['tested'] = true; }
             $vt = strtolower((string) ($d['prepVisitPhase'] ?? $d['prepVisitType'] ?? ''));
             if (strpos($vt, 'initiation') !== false || strpos($vt, 'new enrollment') !== false
@@ -710,6 +850,8 @@ try {
         $clientsTested = $clientsInitiated = $clientsExited = $clientsRetained = 0;
         $clientsRefused = 0;   /* 12 Dec 2026: clients whose latest outcome is "Refused" */
         foreach ($perClient as $pc) {
+            if ($pc['lastOutcome'] !== '') { $outcomes[$pc['lastOutcome']] = ($outcomes[$pc['lastOutcome']] ?? 0) + 1; }
+            if ($pc['adh'] !== '') { if (str_starts_with($pc['adh'], '1')) { $adhGood++; } else { $adhPoor++; } }
             if (preg_match('/refus/i', $pc['lastOutcome'])) { $clientsRefused++; }
             if ($pc['tested']) { $clientsTested++; }
             if ($pc['initiated']) { $clientsInitiated++; }
@@ -722,7 +864,7 @@ try {
         prep_json(['ok' => true, 'stats' => [
             'totalVisits' => count($visitSeen),
             'recordsSaved' => count($records),
-            'totalClients' => count($clients),
+            'totalClients' => count($mergedClients),   /* every PrEP client (also registered without a visit yet), as on the Clients page */
             'monthVisits' => $monthVisits,
             'initiations' => $initiations,
             'followups' => $followups,
@@ -743,133 +885,68 @@ try {
         ]]);
     }
 
+    // ---- Period report (Reports > Period report) ----
+    /* 13 Dec 2026: counted on the server, per PERSON (same merging as the Clients page and the dashboard).
+       The page counted saved records (51 "visits", 38 "clients"): a visit saved twice, or registration-only
+       saves, counted as visits, and one person under two identifiers as two clients. */
+    if ($method === 'GET' && $route === 'period-report') {
+        $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_GET['from'] ?? '')) ? $_GET['from'] : '0000-00-00';
+        $to   = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_GET['to'] ?? '')) ? $_GET['to'] : '9999-12-31';
+        $records = prep_records_all();
+        prep_clients_merged($records, $map);
+        $keyOf = function (array $r) use ($map): string {
+            $id = (string) ($r['id'] ?? '');
+            if (isset($map[$id])) return 'c:' . $map[$id];
+            $d = $r['data'];
+            foreach ([$d['prepUic'] ?? '', $d['prepClientKey'] ?? '', $r['clientId'] ?? '', $id] as $k) { $k = trim((string) $k); if ($k !== '') return $k; }
+            return $id;
+        };
+        $visits = []; $clientsSeen = []; $initiated = []; $followDays = [];
+        $positive = []; $latestOutcome = []; $latestAdh = [];
+        foreach ($records as $r) {
+            $date = (string) ($r['recordDate'] ?? '');
+            if ($date < $from || $date > $to) continue;
+            $d = $r['data']; $k = $keyOf($r);
+            $vtype = strtolower(trim((string) ($d['prepVisitType'] ?? ''))) ?: strtolower(trim((string) ($d['prepVisitPhase'] ?? '')));
+            if ($vtype !== '') {
+                $visits[$k . '|' . $date] = true;
+                $clientsSeen[$k] = true;
+                if (strpos($vtype, 'follow') !== false) $followDays[$k . '|' . $date] = true;
+            }
+            /* started PrEP in the period: same test as the dashboard (visit phase / type "initiation" or
+               "new enrollment", or an initiation date) */
+            $vt2 = strtolower((string) ($d['prepVisitPhase'] ?? '') . ' ' . (string) ($d['prepVisitType'] ?? ''));
+            $initDate = trim((string) ($d['prepInitiationDate'] ?? ''));
+            if (strpos($vt2, 'initiation') !== false || strpos($vt2, 'new enrollment') !== false
+                || ($initDate !== '' && $initDate >= $from && $initDate <= $to)) $initiated[$k] = true;
+            if (str_starts_with((string) ($d['prepHivTestResult'] ?? ''), 'P')) $positive[$k] = true;
+            $oc = trim((string) ($d['prepClientOutcome'] ?? ''));
+            if ($oc !== '' && (!isset($latestOutcome[$k]) || $date >= $latestOutcome[$k][1])) $latestOutcome[$k] = [$oc, $date];
+            $ad = strtolower(trim((string) ($d['prepAdherence'] ?? '')));
+            if ($ad !== '' && (!isset($latestAdh[$k]) || $date >= $latestAdh[$k][1])) $latestAdh[$k] = [$ad, $date];
+        }
+        $stopped = 0; $refused = 0; $active = 0;
+        foreach ($latestOutcome as [$oc]) {
+            if (preg_match('/stop|died|lost|transfer|hiv clinic|seroconv/i', $oc)) $stopped++;
+            elseif (preg_match('/refus/i', $oc)) $refused++;
+            elseif (preg_match('/active/i', $oc)) $active++;
+        }
+        $good = 0; $poor = 0;
+        foreach ($latestAdh as [$ad]) { if (str_starts_with($ad, '1')) $good++; else $poor++; }
+        prep_json(['ok' => true, 'report' => [
+            'from' => $from, 'to' => $to,
+            'visits' => count($visits), 'clients' => count($clientsSeen),
+            'initiations' => count($initiated), 'followups' => count($followDays),
+            'hivPositive' => count($positive), 'stopped' => $stopped, 'refused' => $refused, 'active' => $active,
+            'adherenceGood' => $good, 'adherencePoor' => $poor,
+        ]]);
+    }
+
     // ---- Unique PrEP clients (deduped across UIC, UPID, client code and Medisoft file) ----
     if ($method === 'GET' && $route === 'clients') {
         $records = prep_records_all();
         $q = strtolower(trim((string) ($_GET['q'] ?? '')));
-        $clientRows = [];
-
-        // Visit-record identities first. Records are newest-first, so reverse
-        // them: the oldest/baseline details seed the row and later visits fill gaps.
-        foreach (array_reverse($records) as $r) {
-            $d = $r['data'];
-            $key = trim((string) ($d['prepUic'] ?? '')) ?: trim((string) ($r['clientId'] ?? '')) ?: (string) $r['id'];
-            $clientRows[] = [
-                'key' => $key,
-                'uic' => $d['prepUic'] ?? '',
-                'name' => $d['prepClientName'] ?? $r['clientName'] ?? $r['patientName'] ?? '',
-                'sex' => $d['prepSex'] ?? $r['clientSex'] ?? '',
-                'dob' => $d['prepDateOfBirth'] ?? $r['clientDob'] ?? '',
-                'phone' => $d['prepPhonePrimary'] ?? '',
-                'registrationDate' => $d['prepRegistrationDate'] ?? $r['recordDate'] ?? '',
-                'registrationNumber' => $d['prepRegistrationNumber'] ?? '',
-                'medisoftId' => $d['prepRegistrationNumber'] ?? '',
-                'nida' => '',
-                'lastVisit' => '',
-                'outcome' => '',
-                '_registry' => false,
-            ];
-        }
-
-        // Clients registered through this module (prep_clients, entry_point='PrEP').
-        try {
-            $pdo = prep_pdo();
-            $stmt = $pdo->query("SELECT h.id, h.patient_code, h.full_name, h.sex, h.date_of_birth, h.status AS hp_status,
-                    COALESCE(NULLIF(h.phone,''), pa.tel) AS phone,
-                    h.national_id AS upid, h.enrollment_date, h.district AS hp_district,
-                    pa.patient_id AS medisoft_id, pa.nida,
-                    dc.district AS district, sc.sector AS sector, cc.cell AS cellule, vc.village AS village
-                FROM prep_clients h
-                LEFT JOIN patients pa ON pa.patient_id = h.medisoft_patient_id
-                    OR (h.national_id <> '' AND pa.nida COLLATE utf8mb4_unicode_ci = h.national_id)
-                    OR pa.beneficiary COLLATE utf8mb4_unicode_ci = h.full_name
-                LEFT JOIN districts_client dc ON dc.district_id = pa.district
-                LEFT JOIN sectors_client sc ON sc.sector_id = pa.sector
-                LEFT JOIN cells_client cc ON cc.cell_id = pa.cellule
-                LEFT JOIN villages vc ON vc.village_id = pa.village
-                WHERE h.is_active = 1 AND (h.entry_point = 'PrEP' OR h.patient_code LIKE 'PREP-%' OR h.patient_code LIKE 'MS-%')
-                ORDER BY h.id");
-            $hpSeen = [];
-            $exitOutcomes = ['deceased' => '5. Died', 'lost_to_follow_up' => '3. Lost to follow up',
-                'transferred' => '4. Transferred out, specify', 'seroconverted' => '6. Seroconversion',
-                'discontinued' => '2. Stopped', 'dropped_out' => '7. Refused'];
-            foreach ($stmt->fetchAll() as $p) {
-                $key = $p['patient_code'];
-                if (isset($hpSeen[$key]) && empty($p['medisoft_id'])) { continue; } // keep the best joined row
-                $hpSeen[$key] = true;
-                $clientRows[] = [
-                    'key' => $key,
-                    'uic' => $p['upid'] ?: $key,   // registry UPID becomes the UIC
-                    'upid' => $p['upid'] ?? '',
-                    'name' => $p['full_name'] ?? '',
-                    'sex' => strtoupper(substr((string) ($p['sex'] ?? ''), 0, 1)) ?: ($p['sex'] ?? ''),
-                    'dob' => $p['date_of_birth'] ?? '',
-                    'phone' => $p['phone'] ?? '',
-                    'registrationDate' => $p['enrollment_date'] ?? '',
-                    'district' => $p['district'] ?? ($p['hp_district'] ?? ''),
-                    'sector' => $p['sector'] ?? '',
-                    'cell' => $p['cellule'] ?? '',
-                    'village' => $p['village'] ?? '',
-                    'nida' => $p['nida'] ?? '',
-                    'province' => 'Kigali City',
-                    'medisoftId' => $p['medisoft_id'] ?? '',
-                    'registrationNumber' => $p['medisoft_id'] ?: '',
-                    'lastVisit' => '',
-                    'outcome' => '',
-                    '_registry' => true,
-                    '_registryOutcome' => $exitOutcomes[strtolower((string) ($p['hp_status'] ?? ''))] ?? '',
-                ];
-            }
-        } catch (Throwable $e) { /* registry table/join optional */ }
-
-        $clients = prep_dedupe_client_rows($clientRows);
-
-        // Recompute last visit and latest outcome after identity merging. The
-        // identity index lets one scan of the visit records update every alias
-        // of the same logical client without duplicating the client row.
-        $identityIndex = [];
-        foreach ($clients as $clientKey => $c) {
-            foreach (prep_client_identity_keys($c) as $identityKey) {
-                $identityIndex[$identityKey][] = $clientKey;
-            }
-        }
-        foreach ($records as $r) { // newest-first: first non-empty outcome is the latest
-            $d = $r['data'];
-            $candidate = [
-                'key' => trim((string) ($d['prepUic'] ?? '')) ?: trim((string) ($r['clientId'] ?? '')) ?: (string) $r['id'],
-                'uic' => $d['prepUic'] ?? '',
-                'name' => $d['prepClientName'] ?? $r['clientName'] ?? $r['patientName'] ?? '',
-                'dob' => $d['prepDateOfBirth'] ?? $r['clientDob'] ?? '',
-                'phone' => $d['prepPhonePrimary'] ?? '',
-                'medisoftId' => $d['prepRegistrationNumber'] ?? '',
-                'registrationNumber' => $d['prepRegistrationNumber'] ?? '',
-                'nida' => '',
-            ];
-            $hitKeys = [];
-            foreach (prep_client_identity_keys($candidate) as $identityKey) {
-                foreach ($identityIndex[$identityKey] ?? [] as $clientKey) { $hitKeys[$clientKey] = true; }
-            }
-            foreach (array_keys($hitKeys) as $clientKey) {
-                if (!array_key_exists($clientKey, $clients)) { continue; }
-                if (($r['recordDate'] ?? '') > ($clients[$clientKey]['lastVisit'] ?? '')) {
-                    $clients[$clientKey]['lastVisit'] = $r['recordDate'] ?? '';
-                }
-                if (($clients[$clientKey]['outcome'] ?? '') === '' && !empty($d['prepClientOutcome'])) {
-                    $clients[$clientKey]['outcome'] = $d['prepClientOutcome'];
-                }
-            }
-        }
-        foreach ($clients as &$c) {
-            if (($c['outcome'] ?? '') === '') { $c['outcome'] = $c['_registryOutcome'] ?? ''; }
-            // Expose the merged identifier aliases so the browser can link old
-            // visit rows (UIC / UPID / registry code / Medisoft file number)
-            // to the one deduplicated client row.
-            $ids = prep_client_identity_keys($c);
-            $c['keys'] = array_values(array_filter(array_map(fn($x) => str_starts_with($x, 'pid:') ? substr($x, 4) : null, $ids)));
-            $c['medisoftIds'] = array_values(array_filter(array_map(fn($x) => str_starts_with($x, 'ms:') ? substr($x, 3) : null, $ids)));
-            unset($c['_registry'], $c['_registryOutcome'], $c['_aliases']);
-        }
-        unset($c);
+        $clients = prep_clients_merged($records);
 
         $list = array_values($clients);
         if ($q !== '') {

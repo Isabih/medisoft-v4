@@ -369,6 +369,8 @@ function showPage(page) {
   document.getElementById('page-' + page).classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
   document.getElementById('crumbPage').textContent = PAGE_TITLES[page] || page;
+  const heroStats = document.getElementById('prepOutcomeStats');
+  if (heroStats) heroStats.hidden = page !== 'clients';
   if (page === 'dashboard') loadStats();
   if (page === 'worklist') loadWorklist();
   if (page === 'clients') loadClients();
@@ -459,9 +461,69 @@ async function loadClients() {
     renderClients();
   } catch (e) { toast(e.message, true); }
 }
+/* 13 Dec 2026: period filter of the PrEP clients list (This month / Last month / From - To) */
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function clientPeriodChanged() {
+  const p = document.getElementById('clientPeriod').value, now = new Date();
+  const from = document.getElementById('clientFrom'), to = document.getElementById('clientTo');
+  if (p === 'this') { from.value = ymd(new Date(now.getFullYear(), now.getMonth(), 1)); to.value = ymd(new Date(now.getFullYear(), now.getMonth() + 1, 0)); }
+  else if (p === 'last') { from.value = ymd(new Date(now.getFullYear(), now.getMonth() - 1, 1)); to.value = ymd(new Date(now.getFullYear(), now.getMonth(), 0)); }
+  else if (p === 'all') { from.value = ''; to.value = ''; }
+  renderClients();
+}
+function clientDatesTyped() {
+  document.getElementById('clientPeriod').value = (document.getElementById('clientFrom').value || document.getElementById('clientTo').value) ? 'custom' : 'all';
+  renderClients();
+}
+function filteredClients() {
+  const q = (document.getElementById('clientSearch')?.value || '').toLowerCase();
+  const from = document.getElementById('clientFrom')?.value || '', to = document.getElementById('clientTo')?.value || '';
+  const basis = document.getElementById('clientDateBasis')?.value || 'registered';
+  return state.clients.filter(c => {
+    if (q && !(c.name + ' ' + c.uic + ' ' + c.phone + ' ' + c.key).toLowerCase().includes(q)) return false;
+    if (from || to) {
+      const d = String((basis === 'lastVisit' ? c.lastVisit : c.registrationDate) || '').slice(0, 10);
+      if (!d) return false;
+      if (from && d < from) return false;
+      if (to && d > to) return false;
+    }
+    return true;
+  });
+}
+/* 13 Dec 2026: outcome counts in the blue banner, for the clients shown (period + search) - one chip per
+   client outcome of the PrEP register (Code N: Active, Stopped, Lost to follow up, Transferred out, Died,
+   Seroconversion, Refused), every one shown even at 0; an outcome outside that list gets its own chip, and
+   clients without an outcome yet are counted too. */
+function renderOutcomeStats(list) {
+  const box = document.getElementById('prepOutcomeStats');
+  if (!box) return;
+  const strip = (o) => String(o || '').replace(/^\s*\d+\.\s*/, '').replace(/,\s*specify$/i, '').trim();
+  const codes = (OPT.codeN || []).map(strip);
+  const counts = new Map(codes.map(c => [c, 0]));
+  let none = 0;
+  list.forEach(c => {
+    const lbl = strip(c.outcome);
+    if (!lbl) { none++; return; }
+    const known = codes.find(k => k.toLowerCase() === lbl.toLowerCase());
+    const key = known || lbl;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  });
+  const tone = (k) => /active/i.test(k) ? 'hs-active' : /refus/i.test(k) ? 'hs-refused' : /died|serocon/i.test(k) ? 'hs-danger' : 'hs-other';
+  const p = document.getElementById('clientPeriod')?.value || 'all';
+  const f = document.getElementById('clientFrom')?.value || '', t = document.getElementById('clientTo')?.value || '';
+  const period = p === 'this' ? 'This month' : p === 'last' ? 'Last month' : (f || t) ? `${f || '…'} → ${t || '…'}` : 'All dates';
+  box.innerHTML =
+    `<span class="hs-period">${esc(period)}</span>` +
+    `<span class="hs-chip hs-total"><b>${list.length}</b> Clients</span>` +
+    [...counts.entries()].map(([k, v]) => `<span class="hs-chip ${tone(k)}${v ? '' : ' hs-zero'}"><b>${v}</b> ${esc(k)}</span>`).join('') +
+    (none ? `<span class="hs-chip hs-none" title="No outcome recorded yet"><b>${none}</b> No outcome</span>` : '');
+  box.hidden = document.getElementById('page-clients')?.classList.contains('hidden') ?? false;
+}
 function renderClients() {
-  const q = (document.getElementById('clientSearch').value || '').toLowerCase();
-  const list = state.clients.filter(c => !q || (c.name + ' ' + c.uic + ' ' + c.phone + ' ' + c.key).toLowerCase().includes(q));
+  const list = filteredClients();
+  renderOutcomeStats(list);
+  const cnt = document.getElementById('clientCount');
+  if (cnt) cnt.textContent = list.length === state.clients.length ? `${list.length} clients` : `${list.length} of ${state.clients.length} clients`;
   const t = document.getElementById('clientsTable');
   if (!list.length) { t.innerHTML = '<tbody><tr><td class="empty-state">No PrEP clients found.</td></tr></tbody>'; return; }
   t.innerHTML = `<thead><tr><th>#</th><th>Names</th><th>UIC</th><th>Sex</th><th>DOB</th><th>Phone</th><th>Registered</th><th>Last visit</th><th>Outcome</th><th></th></tr></thead><tbody>` +
@@ -2921,19 +2983,44 @@ function exportLabReportXlsx() {
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Lab Report');
   XLSX.writeFile(wb, `prep-lab-report_${today()}.xlsx`);
 }
-function renderReport() {
-  const from = document.getElementById('repFrom').value || '0000-00-00';
-  const to = document.getElementById('repTo').value || '9999-99-99';
-  const list = state.records.filter(r => (r.recordDate || '') >= from && (r.recordDate || '') <= to);
-  const clients = new Set(list.map(r => r.data?.prepUic || r.clientId || r.id));
-  const pos = list.filter(r => String(r.data?.prepHivTestResult || '').startsWith('P')).length;
-  const stopped = list.filter(r => /stop|died|lost|transfer|hiv clinic|seroconv/i.test(r.data?.prepClientOutcome || '')).length;
-  const adherence = list.filter(r => String(r.data?.prepAdherence || '').startsWith('1')).length;
-  document.getElementById('reportSummary').innerHTML = [
-    ['Visits in period', list.length], ['Unique clients', clients.size],
-    ['HIV positive screens', pos], ['Discontinued / lost', stopped],
-    ['Good adherence', adherence], ['From → To', `${from} → ${to}`],
-  ].map(([l, v]) => `<div class="stat-card"><span>${l}</span><b style="font-size:${String(v).length > 10 ? '13px' : '24px'}">${v}</b></div>`).join('');
+/* 13 Dec 2026: Period report - same period choice as the Clients page (This month / Last month / From - To),
+   figures counted on the server per person (route period-report), like the dashboard. */
+function repPeriodChanged() {
+  const p = document.getElementById('repPeriod').value, now = new Date();
+  const from = document.getElementById('repFrom'), to = document.getElementById('repTo');
+  if (p === 'this') { from.value = ymd(new Date(now.getFullYear(), now.getMonth(), 1)); to.value = ymd(new Date(now.getFullYear(), now.getMonth() + 1, 0)); }
+  else if (p === 'last') { from.value = ymd(new Date(now.getFullYear(), now.getMonth() - 1, 1)); to.value = ymd(new Date(now.getFullYear(), now.getMonth(), 0)); }
+  else if (p === 'all') { from.value = ''; to.value = ''; }
+  renderReport();
+}
+function repDatesTyped() {
+  document.getElementById('repPeriod').value = (document.getElementById('repFrom').value || document.getElementById('repTo').value) ? 'custom' : 'all';
+  renderReport();
+}
+let _repSeq = 0;
+async function renderReport() {
+  const from = document.getElementById('repFrom').value || '', to = document.getElementById('repTo').value || '';
+  const box = document.getElementById('reportSummary');
+  const my = ++_repSeq;
+  let r;
+  try {
+    const q = 'period-report' + (from ? `&from=${encodeURIComponent(from)}` : '') + (to ? `&to=${encodeURIComponent(to)}` : '');
+    r = (await api(q)).report || {};
+  } catch (e) { toast(e.message, true); return; }
+  if (my !== _repSeq) return;
+  const p = document.getElementById('repPeriod')?.value || 'all';
+  const label = p === 'this' ? 'This month' : p === 'last' ? 'Last month' : (from || to) ? `${from || '…'} → ${to || '…'}` : 'All dates';
+  box.innerHTML = [
+    ['Visits in period', r.visits, 'one per client per day'],
+    ['Unique clients', r.clients, 'clients seen in the period'],
+    ['New initiations', r.initiations, 'clients started on PrEP'],
+    ['Follow-up visits', r.followups, 'continuation visits'],
+    ['HIV positive screens', r.hivPositive, 'clients with a positive test'],
+    ['Discontinued / lost', r.stopped, 'stopped, lost, transferred, died, seroconverted'],
+    ['Refused', r.refused, 'latest outcome in the period'],
+    ['Good adherence', r.adherenceGood, `of ${(r.adherenceGood || 0) + (r.adherencePoor || 0)} clients assessed`],
+    ['Period', label, (from || to) ? `${from || 'start'} → ${to || 'today'}` : 'all records'],
+  ].map(([l, v, h]) => `<div class="stat-card"><span>${l}</span><b style="font-size:${String(v ?? '').length > 10 ? '13px' : '24px'}">${esc(String(v ?? 0))}</b>${h ? `<small>${esc(h)}</small>` : ''}</div>`).join('');
 }
 
 /* ─────────────── HMIS monthly report (PrEP Indicators template) ─────────────── */
@@ -3662,11 +3749,44 @@ function renderAdminCalendar() {
 }
 
 /* ─────────────── Excel exports ─────────────── */
-function exportRegisterXlsx() {
-  const rows = filteredRegRecords();
+/* 13 Dec 2026: from Reports > Period report the export uses THAT page's period (All dates / This month / Last
+   month / From - To). It used the Register page's hidden filters instead: its search box (filled with one
+   client's code by the "Visits" button) and its dates - so the file came out empty. */
+async function exportRegisterXlsx(source) {
+  if (!state.records || !state.records.length) { try { await loadRecords(); } catch (e) {} }
+  let rows, fromLbl, toLbl;
+  if (source === 'report') {
+    const f = document.getElementById('repFrom')?.value || '', t = document.getElementById('repTo')?.value || '';
+    rows = state.records.filter(r => {
+      const d = r.recordDate || r.data?.prepVisitDate || '';
+      return (!f || d >= f) && (!t || d <= t);
+    });
+    fromLbl = f || 'all'; toLbl = t || today();
+    if (!rows.length) { toast('No PrEP record in this period - nothing to export.', true); return; }
+  } else {
+    rows = filteredRegRecords();
+    fromLbl = document.getElementById('regFrom').value || 'all'; toLbl = document.getElementById('regTo').value || today();
+    if (!rows.length) { toast('No record matches the Register filters (dates / search) - nothing to export.', true); return; }
+  }
+  /* 13 Dec 2026: sheet 1 has ONE row per person - a record is matched to its client of the Clients page through
+     any of that client's identifiers (UIC, UPID, client code, Medisoft number). One person saved under two
+     identifiers gave two rows (38 rows for 34 clients). */
+  if (!state.clients || !state.clients.length) { try { await loadClients(); } catch (e) {} }
+  const alias = new Map();
+  (state.clients || []).forEach(c => {
+    [c.key, c.uic, c.upid, ...(c.keys || [])].forEach(k => { if (k) alias.set('k:' + String(k).trim().toLowerCase(), c.key); });
+    (c.medisoftIds || []).forEach(m => { if (m) alias.set('m:' + String(m).trim(), c.key); });
+  });
+  const personOf = (r) => {
+    for (const k of [r.data?.prepUic, r.data?.prepClientKey, r.clientId]) {
+      const hit = k && alias.get('k:' + String(k).trim().toLowerCase()); if (hit) return hit;
+    }
+    const m = r.data?.prepRegistrationNumber && alias.get('m:' + String(r.data.prepRegistrationNumber).trim());
+    return m || r.data?.prepUic || r.clientId || r.id;
+  };
   const seen = new Set(); const s1 = [];
   for (const r of [...rows].reverse()) {
-    const key = r.data?.prepUic || r.clientId || r.id;
+    const key = personOf(r);
     if (key && seen.has(key)) continue;
     if (key) seen.add(key);
     s1.push(SHEET1_COLS.map(([, fn]) => fn(r) ?? ''));
@@ -3675,13 +3795,13 @@ function exportRegisterXlsx() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([SHEET1_COLS.map(c => c[0]), ...s1]), 'General details');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['No.', ...REG_COLS.map(c => c[0])], ...s2]), 'Enrollment& follow up');
-  const from = document.getElementById('regFrom').value || 'all', to = document.getElementById('regTo').value || '';
-  XLSX.writeFile(wb, `Generic-PrEP-Form_${from}_to_${to || today()}.xlsx`);
+  XLSX.writeFile(wb, `Generic-PrEP-Form_${fromLbl}_to_${toLbl}.xlsx`);
 }
 function exportClientsXlsx() {
   const wb = XLSX.utils.book_new();
   const headers = ['No.', 'Names', 'UIC', 'Sex', 'DOB', 'Phone', 'Registered', 'Last visit', 'Outcome'];
-  const rows = state.clients.map((c, i) => [i + 1, c.name, c.uic, c.sex, c.dob, c.phone, c.registrationDate, c.lastVisit, c.outcome]);
+  /* 13 Dec 2026: exports what the list shows (search + period) */
+  const rows = filteredClients().map((c, i) => [i + 1, c.name, c.uic, c.sex, c.dob, c.phone, c.registrationDate, c.lastVisit, c.outcome]);
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, ...rows]), 'PrEP Clients');
   XLSX.writeFile(wb, `prep_clients_${today()}.xlsx`);
 }
