@@ -46,7 +46,7 @@ class ClientController
         // Get paginated results
         $sql = "
             SELECT hp.id, hp.patient_code, hp.national_id, hp.medisoft_patient_id,
-                   hp.openmrs_tracnet_id, hp.tracnet_number, hp.full_name, hp.sex, hp.date_of_birth, hp.phone,
+                   hp.openmrs_tracnet_id, hp.tracnet_number, hp.full_name, hp.sex, hp.date_of_birth, hp.phone, hp.secondary_phone, hp.relative_name, hp.relative_phone, hp.hiv_positive_test_date,
                    hp.district, hp.sector, hp.cell, hp.village, hp.facility, hp.address, hp.entry_point, hp.diagnosis_date,
                    hp.enrollment_date, hp.registration_date, hp.art_start_date, hp.who_stage, hp.tb_status,
                    hp.pregnancy_status, hp.dsdm_group, hp.regimen_line, hp.regimen,
@@ -96,6 +96,11 @@ class ClientController
                 'dob' => $row['date_of_birth'],
                 'age' => $age,
                 'phone' => $row['phone'] ?? '',
+                /* 13 Dec 2026: the Edit Clinical Information popup re-opened these empty (they were saved) */
+                'secondaryPhone' => $row['secondary_phone'] ?? '',
+                'relativeName' => $row['relative_name'] ?? '',
+                'relativePhone' => $row['relative_phone'] ?? '',
+                'hivPositiveTestDate' => $row['hiv_positive_test_date'] ?? '',
                 'district' => $row['district'] ?? '',
                 'sector' => $row['sector'] ?? '',
                 'cell' => $row['cell'] ?? '',
@@ -184,7 +189,7 @@ class ClientController
         // Query client by patient_code
         $sql = "
             SELECT hp.id, hp.patient_code, hp.national_id, hp.medisoft_patient_id,
-                   hp.openmrs_tracnet_id, hp.tracnet_number, hp.full_name, hp.sex, hp.date_of_birth, hp.phone,
+                   hp.openmrs_tracnet_id, hp.tracnet_number, hp.full_name, hp.sex, hp.date_of_birth, hp.phone, hp.secondary_phone, hp.relative_name, hp.relative_phone, hp.hiv_positive_test_date,
                    hp.district, hp.sector, hp.cell, hp.village, hp.facility, hp.address, hp.entry_point, hp.diagnosis_date,
                    hp.enrollment_date, hp.registration_date, hp.art_start_date, hp.who_stage, hp.tb_status,
                    hp.pregnancy_status, hp.dsdm_group, hp.regimen_line, hp.regimen,
@@ -534,6 +539,9 @@ class ClientController
 
         if (isset($data['dsdmGroup'])) $client['dsdmGroup'] = hiv_text($data, 'dsdmGroup');
         if (isset($data['regimenLine'])) $client['regimenLine'] = hiv_text($data, 'regimenLine');
+        /* 13 Dec 2026: "Medication start date (ART Start Date)" of Edit Clinical Information was sent but never put
+           into the record, so hiv_patients.art_start_date stayed empty. An empty value keeps the saved date. */
+        if (isset($data['artStartDate']) && trim((string) $data['artStartDate']) !== '') $client['artStartDate'] = hiv_text($data, 'artStartDate');
         if (isset($data['currentMedications'])) {
             $client['currentMedications'] = is_array($data['currentMedications']) ? $data['currentMedications'] : array_map('trim', explode(',', $data['currentMedications']));
             $client['currentMedications'] = array_filter($client['currentMedications']);
