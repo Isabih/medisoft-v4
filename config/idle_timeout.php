@@ -107,10 +107,23 @@ function ms_idle_run(): void
         return;                                    // nobody is signed in on this browser
     }
     $now = time();
+    /* 14 Dec 2026: the login screens never sign anyone out. Signing in IS activity: an old stamp left in the browser
+       (from the session before) signed the user out on the login itself or on the first page after it
+       ("I log in and it logs me out again"). Here the stamp simply starts again. */
     $last = null;
     $c = (string) ($_COOKIE['ms_act'] ?? '');
     if ($c !== '' && preg_match('/^(\d{9,11})\.([a-f0-9]{64})$/', $c, $m) && hash_equals(ms_idle_sign((int) $m[1], $sid), $m[2])) {
         $last = (int) $m[1];
+    }
+    if (in_array(basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')), ['login.php', 'authentificating.php', 'logout.php'], true)) {
+        /* an expired session is still emptied (quietly: no "signed out" page, the login goes on), so a failed login
+           attempt never keeps an idle session alive */
+        if ($last !== null && ($now - $last) > MS_IDLE_SECONDS && session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['valid_user'])) {
+            $_SESSION = [];
+        }
+        ms_idle_cookie_set($now . '.' . ms_idle_sign($now, $sid), 0);
+        $GLOBALS['MS_IDLE_TOUCHED'] = true;
+        return;
     }
 
     if ($last !== null && ($now - $last) > MS_IDLE_SECONDS) {
@@ -122,6 +135,13 @@ function ms_idle_run(): void
             $_SESSION = [];
             @session_destroy();
             ms_idle_cookie_set('', $now - 3600);
+            /* 14 Dec 2026: also forget the session in this browser (as logout.php does), so the next login starts a new
+               session instead of reusing this one - a request still running could otherwise write the old user back */
+            if (!headers_sent()) {
+                $cp = session_get_cookie_params();
+                @setcookie(session_name(), '', ['expires' => $now - 3600, 'path' => $cp['path'] ?: '/', 'domain' => $cp['domain'] ?? '',
+                    'secure' => !empty($cp['secure']), 'httponly' => !empty($cp['httponly']), 'samesite' => $cp['samesite'] ?? 'Lax']);
+            }
             $GLOBALS['MS_IDLE_EXPIRED'] = true;
             if (PHP_SAPI === 'cli') {
                 return;                            // tests: report, do not exit
