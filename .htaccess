@@ -11,6 +11,11 @@
     <FilesMatch "\.(woff2?|ttf|otf|eot|png|jpe?g|gif|ico|webp|svg)$">
         Header set Cache-Control "public, max-age=604800"
     </FilesMatch>
+    # 14 Dec 2026: module pages (kpop/index.html, hts/index.html ...) - the browser asks the server each time
+    # (a quick "not changed" when nothing changed), so a design update shows without Ctrl+F5.
+    <FilesMatch "\.html?$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
 </IfModule>
 # END Medisoft static cache
 
