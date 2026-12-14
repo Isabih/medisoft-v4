@@ -66,6 +66,13 @@ if ($username != NULL && $password != NULL) {
 	}
 
 	if ($user2 != NULL) {
+		// 14 Dec 2026: a new session for each sign-in, with a fresh "last active" stamp, so nothing left from the previous
+		// session (an old idle stamp) can sign the user out on the first page after the login.
+		@session_regenerate_id(true);
+		if (function_exists('ms_idle_cookie_set') && function_exists('ms_idle_sign')) {
+			$msNow = time();
+			ms_idle_cookie_set($msNow . '.' . ms_idle_sign($msNow, session_id()), 0);
+		}
 		$_SESSION['user_id'] = $user_id;
 		$_SESSION['valid_user'] = $user2;
 		$_SESSION['name'] = $name;

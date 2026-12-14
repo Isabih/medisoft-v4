@@ -14,17 +14,12 @@ if (!is_string($client_id) || !ctype_digit($client_id) || !is_string($date) || !
 	die("Missing parameters.");
 }
 
-require_once __DIR__ . '/../../../config/app_paths.php';
-$apiUrl = app_local_url("app/api/forms/nurse_form_api.php?client_id={$client_id}&date={$date}&service={$service}");
-$response = file_get_contents($apiUrl);
+// Call the controller in-process. HTTP loopback via app_local_url("http://localhost/...")
+// 404s on vhost installs (v2.medisoft.rw) where localhost is a different site.
+require_once __DIR__ . '/../../controllers/forms/NurseFormController.php';
+$data = (new NurseFormController())->getNurseFormData($client_id, $date, $service);
 
-if ($response === false) {
-	die("Failed to connect to API.");
-}
-
-$data = json_decode($response, true);
-
-if (!$data || $data['status'] !== 'success') {
+if (!$data || ($data['status'] ?? '') !== 'success') {
 	echo "<script>alert('You didn't give him any order or diagnostic.');</script>";
 }
 // if no order found 
