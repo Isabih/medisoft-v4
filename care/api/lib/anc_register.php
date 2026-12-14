@@ -173,8 +173,10 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
     }
     $tt = [];      // pid => [ [no, date] ] and full-course date
     $ttFull = [];
-    foreach (ad_optional($dbh, "SELECT patient_id, taken_on, vaccine, dosage FROM anc_vaccinations ORDER BY taken_on ASC") as $r) {
+    $vatDosage = []; // pid => latest VAT dosage
+    foreach (ad_optional($dbh, "SELECT patient_id, taken_on, vaccine, dosage FROM anc_vaccinations ORDER BY taken_on ASC, anc_vaccination_id ASC") as $r) {
         $pid = (int) $r['patient_id'];
+        if (preg_match('/\\b(VAT|TT|TD|tetanus|t[eé]tanos)/i', (string) $r['vaccine']) && trim((string) $r['dosage']) !== '') $vatDosage[$pid] = trim((string) $r['dosage']);
         if (!preg_match('/\b(TT|TD|Td|tetanus|t[eé]tanos|VAT)/i', (string) $r['vaccine'] . ' ' . (string) $r['dosage'])) continue;
         $d = rd_date($r['taken_on']);
         if (!$d) continue;
@@ -183,8 +185,17 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
     }
     $scar = [];    // pid => true when an earlier delivery was a caesarean (anc_obstetrical_history)
     foreach (ad_optional($dbh, "SELECT DISTINCT patient_id FROM anc_obstetrical_history WHERE delivery_mode = 'C/S'") as $r) $scar[(int) $r['patient_id']] = true;
-    $usc = [];     // consultation_id => true when an ultrasound was done
-    foreach (ad_optional($dbh, "SELECT consultation_id FROM anc_ultrasound WHERE ultrasound = 'Yes'") as $r) $usc[(int) $r['consultation_id']] = true;
+    $usc = [];     // consultation_id => ultrasound answer
+    $ultrasoundByPatient = [];
+    foreach (ad_optional($dbh, "SELECT patient_id, consultation_id, ultrasound FROM anc_ultrasound ORDER BY anc_ultrasound_id ASC") as $r) {
+        $answer = trim((string) ($r['ultrasound'] ?? ''));
+        if (strcasecmp($answer, 'yes') === 0) $answer = 'Yes';
+        elseif (strcasecmp($answer, 'no') === 0) $answer = 'No';
+        $cid = (int) ($r['consultation_id'] ?? 0);
+        if ($cid > 0) $usc[$cid] = $answer;
+        $pid = (int) ($r['patient_id'] ?? 0);
+        if ($pid > 0 && $answer !== '') $ultrasoundByPatient[$pid] = $answer;
+    }
     $rapid = [];   // consultation_id => ['hiv'=>bool,'syph'=>bool]
     foreach (ad_optional($dbh, "SELECT consultation_id, rapid_test_code, rapid_test_name, item, result_value, result_select FROM anc_rapid_tests WHERE who = 'Woman'") as $r) {
         if (!rd_filled($r['result_value']) && !rd_filled($r['result_select'])) continue;
@@ -368,6 +379,7 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
                 'glucose' => $gluN !== null ? ['value' => $gluN, 'unit' => '', 'type' => 'fasting'] : null,
                 'proteinuria' => $prot, 'dangerSigns' => $danger, 'provider' => $provider, 'facility' => ANC_FACILITY,
                 'nextVisit' => $f ? rd_date($f['rendezvous']) : null,
+                'visitLabel' => $f['visit_label'] ?? null,
                 'partnerPresent' => ($seq === 1 && $det) ? ((int) $det['accompanied_by_partner'] === 1) : false,
             ];
             if ($d <= $today) $lastContactDate = $d;
@@ -379,7 +391,7 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
             if ($l && rd_filled($l['rpr_mother'])) { $screen['syphilis'] = true; if (!$syph) $syph = ['date' => $d, 'positive' => rd_positive($l['rpr_mother'])]; }
             if (!empty($rapid[$cid]['syph'])) { $screen['syphilis'] = true; if (!$syph) $syph = ['date' => $d, 'positive' => false]; }
             if ($l && rd_filled($l['hepatitis_b']) && !$hbv) $hbv = ['screenDate' => $d, 'positive' => rd_positive($l['hepatitis_b'])];
-            if (!empty($usc[$cid]) && !$ultra) $ultra = $d;
+            if (strtolower((string) ($usc[$cid] ?? '')) === 'yes' && !$ultra) $ultra = $d;
             /* HIV result: any positive wins, otherwise the latest negative */
             $hivNow = null;
             if ($l && rd_filled($l['hiv_mother'])) $hivNow = rd_positive($l['hiv_mother']);
@@ -434,16 +446,14 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
             $active = $ref ? rd_days_between($ref, $today) <= ANC_UNDATED_ACTIVE : true;
         }
         if (($reg && $reg > $today) || $deliveredAsOf || $closed) $active = false;
-        if ($q) $active = true;   // today's CPN queue is authoritative: an old discharge must not hide a current visit
+        if ($q && !$deliveredAsOf && !$closed) $active = true;   // she is in the selected day's queue
         if ($active) $nActive++;
 
         /* identity */
         $p = $pat[$pid] ?? null;
-        $registeredName = $p ? trim(trim((string) $p['given_name']) . ' ' . trim((string) $p['family_name'])) : '';
-        $name = $p ? trim((string) $p['beneficiary']) : '';
-        if ($name === '') $name = $registeredName;
+        $name = $p ? trim(trim((string) $p['given_name']) . ' ' . trim((string) $p['family_name'])) : '';
+        if ($name === '' && $p) $name = trim((string) $p['beneficiary']);
         if ($name === '') $name = 'Patient #' . $pid;
-        if ($registeredName === $name) $registeredName = '';
         $phone = $p ? trim((string) $p['tel']) : '';
         if ($phone === '' && $det) $phone = trim((string) $det['phone_number']);
         $partnerName = $det ? trim((string) $det['partner_name']) : '';
@@ -460,7 +470,6 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
             'queuePosition' => $q ? (int) $q['position'] : null,
             'upid' => $upid[$pid] ?? ($det && trim((string) $det['upid']) !== '' ? trim((string) $det['upid']) : null),
             'name' => $name,
-            'registeredName' => $registeredName !== '' ? $registeredName : null,
             'dob' => $p ? rd_dob($p['age']) : null,
             'phone' => $phone !== '' ? $phone : null,
             'nid' => ($p && trim((string) $p['nida']) !== '') ? trim((string) $p['nida']) : null,
@@ -484,6 +493,8 @@ function anc_build_register(PDO $dbh, string $today, string &$stage, array $opt 
                 'hivTest' => $hivT, 'hbvPositive' => !!($hbv && $hbv['positive']),
                 'previousScar' => !empty($scar[$pid]) || !empty($fb['scar']),
                 'ttDoses' => $tt[$pid] ?? [], 'ttComplete' => $ttFull[$pid] ?? null,
+                'vatDosage' => $vatDosage[$pid] ?? null,
+                'ultrasoundAnswer' => $ultrasoundByPatient[$pid] ?? 'No',
                 'ultrasound' => $ultra,
                 'prevention' => $prevention,
             ],

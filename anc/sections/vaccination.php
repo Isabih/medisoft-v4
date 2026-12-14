@@ -37,6 +37,7 @@ $address = $ancView->facility();
 						<th>Date</th>
 						<th>Vaccine</th>
 						<th>Dosage</th>
+						<th>Next Appointment</th>
 						<th>Practitioner</th>
 						<th>Health Center</th>
 						<th class="text-end">Actions</th>
@@ -80,6 +81,11 @@ $address = $ancView->facility();
 						<option>TD5</option>
 						<option>Full completed</option>
 					</select>
+				</div>
+
+				<div class="col-md-6">
+					<label class="form-label">Next Appointment</label>
+					<input type="date" name="next_appointment" class="form-control" <?php if ($discharged === true) echo 'disabled'; ?>>
 				</div>
 
 				<div class="col-md-6">

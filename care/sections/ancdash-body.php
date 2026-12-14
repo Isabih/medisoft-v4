@@ -144,7 +144,7 @@ $hz_anc_tabs = [
             </div>
           </div>
           <div class="toolbar">
-            <div class="search"><span data-ic="search"></span><input id="wl-search" placeholder="Search by name, patient/client ID, UPID, or phone..."/></div>
+            <div class="search"><span data-ic="search"></span><input id="wl-search" placeholder="Search by name, phone, or ANC ID..."/></div>
             <select class="filter-chip" id="wl-status">
               <option value="all">Status: All</option>
               <option value="booked">Booked</option>
@@ -202,7 +202,7 @@ $hz_anc_tabs = [
             <div class="status-tabs" style="margin-left:auto;" id="wl-action-pills"></div>
           </div>
           <div class="toolbar">
-            <div class="search"><span data-ic="search"></span><input id="wl-act-search" placeholder="Search by name, patient/client ID, UPID, or phone..."/></div>
+            <div class="search"><span data-ic="search"></span><input id="wl-act-search" placeholder="Search by name, phone, or ANC ID..."/></div>
             <select class="filter-chip" id="wl-act-tri"></select>
             <div class="drop-wrap" id="wl-act-risk-wrap">
               <button class="filter-chip" id="wl-act-risk-btn"><span data-ic="scale"></span> Risk: <b id="wl-act-risk-label">All</b> ▾</button>
@@ -265,7 +265,7 @@ $hz_anc_tabs = [
           </div>
         </div>
         <div class="toolbar">
-          <div class="search"><span data-ic="search"></span><input id="ap-search" placeholder="Search by name, patient/client ID, UPID, or phone..."/></div>
+          <div class="search"><span data-ic="search"></span><input id="ap-search" placeholder="Search by name, phone, or ANC ID..."/></div>
           <select class="filter-chip" id="ap-risk"></select>
         </div>
         <div class="ap-split">
@@ -289,6 +289,11 @@ $hz_anc_tabs = [
             </div>
           </div>
         </div>
+      </div>
+      <div class="panel" style="margin-top:16px;">
+        <div class="panel-header"><h2>TD vaccination appointments</h2><span class="sub">Vaccine dates scheduled from each ANC record</span><a class="btn" style="margin-left:auto;" href="anc-vaccinations.php">Manage vaccinations →</a></div>
+        <div class="toolbar"><label>From <input type="date" id="ap-vax-from" class="filter-chip"></label><label>To <input type="date" id="ap-vax-to" class="filter-chip"></label></div>
+        <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Patient</th><th>Vaccine</th><th>Dosage</th><th>Date taken</th><th>Next appointment</th><th></th></tr></thead><tbody id="ap-vax-body"><tr><td colspan="6">Loading vaccination appointments…</td></tr></tbody></table></div>
       </div>
     </div>
 
@@ -322,6 +327,18 @@ $hz_anc_tabs = [
             </div>
           </div>
           <div id="hm-report" class="hm-report"></div>
+          <section class="hm-analytics" aria-labelledby="hm-analytics-title">
+            <div class="hm-analytics-head">
+              <div class="hm-analytics-mark"><span>ANC</span></div>
+              <div class="hm-analytics-heading"><div class="hm-analytics-overline">QUALITY &amp; COMPLETENESS</div><h2 id="hm-analytics-title">ANC HMIS Report Analytics</h2>
+                <p>Review whether service indicators cover the same women counted in ANC New Registrations for the selected reporting period.</p></div>
+              <div class="hm-analytics-period"><span>REPORTING PERIOD</span><b id="hm-analytics-period-label">—</b></div>
+            </div>
+            <div class="hm-analytics-guide"><div class="hm-analytics-guide-icon">i</div><div><b>How to read this report</b><span>MoH parity expects these indicators to align with Indicator 1. The coverage bar counts each First Visit client once. Amber cards have clients without matching evidence; click a card or blue HMIS number to review them.</span></div><div class="hm-analytics-legend"><i class="covered"></i>Covered <i class="gap"></i>Needs review</div></div>
+            <div id="hm-analytics-summary" class="hm-analytics-grid"><span class="hm-analytics-loading">Calculating indicator coverage…</span></div>
+            <p class="hm-analytics-footnote">Client coverage counts each First Visit client once. Indicators 21 and 32 count matching records, so repeated ultrasound or MMS entries can make those totals exceed unique client coverage.</p>
+            <div id="hm-analytics-error" role="status"></div>
+          </section>
         </div>
       </div>
 
@@ -336,9 +353,15 @@ $hz_anc_tabs = [
             </div>
           </div>
           <div class="toolbar">
-            <div class="search"><span class="ic" data-ic="search"></span><input id="reg-search" placeholder="Search name, patient/client ID, UPID, phone, national ID, village..."/></div>
+            <div class="search"><span class="ic" data-ic="search"></span><input id="reg-search" placeholder="Search name, ANC ID, phone, national ID, village..."/></div>
             <select class="filter-chip" id="reg-tri"></select>
             <select class="filter-chip" id="reg-risk"></select>
+            <select class="filter-chip" id="reg-age"></select>
+            <select class="filter-chip" id="reg-visit-label"></select>
+            <select class="filter-chip" id="reg-vat"></select>
+            <select class="filter-chip" id="reg-ultrasound"></select>
+            <select class="filter-chip" id="reg-mms"></select>
+            <select class="filter-chip" id="reg-mosquito"></select>
             <select class="filter-chip" id="reg-sort"></select>
             <select class="filter-chip" id="reg-per" title="Rows per page"></select>
             <select class="filter-chip" id="reg-period" title="Filter by registration period"></select>
@@ -352,8 +375,8 @@ $hz_anc_tabs = [
                 <tr>
                   <th>Patient</th><th>Age</th><th>Phone</th><th>National ID</th><th>Insurance</th>
                   <th>Village / cell</th><th>G/P</th><th>LMP</th><th>EDD</th>
-                  <th>GA</th><th>Registered</th><th>Contact</th><th>Last visit</th><th>Next visit</th>
-                  <th>Latest vitals</th><th>Screening</th><th>Iron Folic</th><th>Mebendazole</th><th>MMS</th><th>Calcium</th><th>Mosquito Net</th><th>UTI Treatment</th><th>Risk</th>
+                  <th>GA</th><th>Registered</th><th>Visit Label</th><th>Last visit</th><th>Next visit</th>
+                  <th>Latest vitals</th><th>Screening</th><th>VAT Dosage</th><th>Ultrasound</th><th>Iron Folic</th><th>Mebendazole</th><th>MMS</th><th>Calcium</th><th>Mosquito Net</th><th>UTI Treatment</th><th>Risk</th>
                 </tr>
               </thead>
               <tbody id="reg-body"></tbody>
@@ -377,6 +400,32 @@ $hz_anc_tabs = [
 
   </main>
 </div>
+
+<div id="hm-client-analytics" class="hm-client-overlay" hidden>
+  <section class="hm-client-dialog" role="dialog" aria-modal="true" aria-labelledby="hm-client-title">
+    <header><div><h2 id="hm-client-title">Indicator client analysis</h2><p id="hm-client-subtitle"></p></div><button type="button" class="hm-client-close" data-hm-close aria-label="Close">×</button></header>
+    <div class="hm-client-summary-cards" id="hm-client-summary"></div>
+    <div class="hm-client-tools"><label class="hm-client-search"><span aria-hidden="true">⌕</span><input id="hm-client-query" type="search" aria-label="Search client list" placeholder="Search name, ID, phone, or finding"></label><div class="hm-client-filters" role="group" aria-label="Filter clients"><button type="button" class="active" data-hm-client-filter="all">All <i data-hm-filter-count="all">0</i></button><button type="button" data-hm-client-filter="missing">Missing <i data-hm-filter-count="missing">0</i></button><button type="button" data-hm-client-filter="matched">Met indicator <i data-hm-filter-count="matched">0</i></button></div></div>
+    <div id="hm-client-result-count" class="hm-client-result-count" aria-live="polite"></div>
+    <div class="hm-client-table-wrap"><table class="hm-client-table"><thead><tr><th>Client</th><th>Phone</th><th>First visit</th><th>Indicator analysis</th><th>Status</th><th>Record</th></tr></thead><tbody id="hm-client-body"></tbody></table></div>
+  </section>
+</div>
+<style>
+.hm-analytics{margin-top:16px;background:#fff;border:1px solid #e2e7ee;border-radius:12px;padding:16px}.hm-analytics-head h2{font-size:17px;margin:0;color:#20314a}.hm-analytics-head p{font-size:12px;color:#748198;margin:5px 0 14px}.hm-analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.hm-analytics-loading{font-size:13px;color:#718096}.hm-analytics-card{border:1px solid #e3e9f0;background:#fbfcfe;border-radius:10px;padding:12px;text-align:left;cursor:pointer;color:#22334b}.hm-analytics-card:hover{border-color:#6ba1d8;background:#f5faff}.hm-analytics-card.needs-review{border-left:4px solid #de9c35}.hm-analytics-card.is-covered{border-left:4px solid #37a17d}.hm-analytics-card b,.hm-analytics-card span,.hm-analytics-card small{display:block}.hm-analytics-card span{font-size:12px;min-height:32px}.hm-analytics-card b{font-size:20px;margin:5px 0}.hm-analytics-card small{font-size:11px;color:#6c7a90}.hm-analytics-error{color:#b42318}.hm-client-overlay{position:fixed;inset:0;z-index:1100;background:#10223ab8;display:flex;align-items:center;justify-content:center;padding:22px}.hm-client-overlay[hidden]{display:none}.hm-client-dialog{background:white;border-radius:14px;width:min(1180px,96vw);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 22px 70px #07172c55}.hm-client-dialog header{padding:18px 22px;border-bottom:1px solid #e6eaf0;display:flex;justify-content:space-between;align-items:start}.hm-client-dialog header h2{font-size:19px;margin:0}.hm-client-dialog header p{font-size:12px;color:#718096;margin:5px 0 0}.hm-client-close{border:0;background:#f0f3f7;border-radius:50%;width:32px;height:32px;font-size:22px}.hm-client-tools{padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}.hm-client-filters{display:flex;gap:6px}.hm-client-filters button{border:1px solid #dce3eb;background:white;border-radius:18px;padding:6px 11px;font-size:12px}.hm-client-filters button.active{background:#1c5e99;color:white;border-color:#1c5e99}.hm-client-table-wrap{overflow:auto;padding:0 22px 20px}.hm-client-table{width:100%;border-collapse:collapse;min-width:850px}.hm-client-table th{font-size:11px;color:#617087;text-transform:uppercase;text-align:left;padding:10px;background:#f5f8fb;position:sticky;top:0}.hm-client-table td{padding:10px;border-bottom:1px solid #edf0f4;font-size:12px}.hm-client-status{display:inline-block;padding:4px 8px;border-radius:15px;font-size:11px;font-weight:700}.hm-client-status.met{color:#176448;background:#e6f5ee}.hm-client-status.missing{color:#8a5510;background:#fff2d9}.hm-client-open{color:#1768aa;font-weight:600}.hm-indicator-open{border:0;background:none;color:#125f9c;text-decoration:underline;font-weight:700;cursor:pointer}.hm-analytics-error{color:#b42318;font-size:12px;margin-top:8px}
+</style>
+<style>
+.hm-analytics{border:1px solid #dfe7ef;border-radius:18px;padding:0;overflow:hidden;background:linear-gradient(135deg,#f9fcff 0%,#fff 60%);box-shadow:0 12px 30px #1d41600b}
+.hm-client-dialog{border:1px solid #dce6f0;overflow:hidden}.hm-client-dialog header{background:linear-gradient(110deg,#f2f8fd,#fff);padding:20px 24px}.hm-client-tools{padding:11px 24px;justify-content:space-between;flex-wrap:wrap}.hm-client-summary-cards{padding:15px 24px 9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:#fff}.hm-client-stat{border:1px solid #e6edf3;background:#fbfdff;border-radius:11px;padding:11px 13px}.hm-client-stat span,.hm-client-stat b,.hm-client-stat small{display:block}.hm-client-stat span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#75859a;font-weight:700}.hm-client-stat b{font-size:22px;color:#203c5a;margin:3px 0}.hm-client-stat small{font-size:10px;color:#8290a0}.hm-client-stat.stat-gap b{color:#aa6b18}.hm-client-search{height:34px;min-width:230px;border:1px solid #dce4ec;border-radius:8px;display:flex;align-items:center;padding:0 9px;color:#8997a8}.hm-client-search input{border:0;outline:0;background:transparent;width:100%;font:inherit;font-size:12px;color:#23364e}.hm-client-filters button{display:flex;align-items:center;gap:5px}.hm-client-filters i{font-style:normal;border-radius:12px;background:#eef2f6;padding:1px 6px;font-size:10px}.hm-client-filters button.active i{background:#ffffff37;color:white}.hm-client-table tbody tr:hover{background:#f7fbff}.hm-client-name{font-weight:700;color:#243b56}.hm-client-id{display:inline-block;border-radius:5px;background:#f0f4f8;color:#60738a;padding:2px 5px;font-size:10px;margin-top:3px}.hm-client-evidence{color:#536a80;line-height:1.5}.hm-client-date{white-space:nowrap;color:#596e83}.hm-client-status{white-space:nowrap}.hm-client-open{display:inline-block;margin-left:7px;text-decoration:none;border:1px solid #d9e7f3;border-radius:7px;padding:4px 7px;background:#f5faff}.hm-client-open:hover{background:#e8f4ff}
+.hm-analytics-head{display:flex;align-items:center;gap:15px;padding:21px 23px 18px;background:linear-gradient(110deg,#f0f7ff,#fff 76%);border-bottom:1px solid #e8eef5}
+.hm-analytics-mark{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;letter-spacing:.04em;background:linear-gradient(145deg,#246daa,#42a7a3);box-shadow:0 5px 12px #246daa2c}
+.hm-analytics-heading{flex:1}.hm-analytics-overline{font-size:9px;letter-spacing:.13em;font-weight:800;color:#39817e;margin-bottom:3px}.hm-analytics-head h2{font-size:20px!important;font-weight:750;letter-spacing:-.025em}.hm-analytics-head p{font-size:12px!important;line-height:1.5;margin:5px 0 0!important;max-width:690px}
+.hm-analytics-period{min-width:130px;border-left:1px solid #dfe7ef;padding-left:16px}.hm-analytics-period span{display:block;font-size:9px;letter-spacing:.09em;color:#78879b;font-weight:700}.hm-analytics-period b{display:block;font-size:12px;color:#263f5b;margin-top:5px}
+.hm-analytics-guide{margin:15px 20px 12px;padding:13px 14px;border:1px solid #dcebf1;border-radius:12px;background:#f5fbfc;display:flex;align-items:center;gap:11px}.hm-analytics-guide-icon{width:23px;height:23px;flex:0 0 23px;border-radius:50%;display:grid;place-items:center;background:#d9f0ef;color:#187c78;font-weight:800;font-family:serif}.hm-analytics-guide>div:nth-child(2){flex:1}.hm-analytics-guide b,.hm-analytics-guide span{display:block}.hm-analytics-guide b{font-size:12px;color:#26435b;margin-bottom:3px}.hm-analytics-guide span{font-size:11px;line-height:1.5;color:#64788d}.hm-analytics-legend{white-space:nowrap;font-size:10px;color:#708097;display:flex;align-items:center;gap:5px}.hm-analytics-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:7px}.hm-analytics-legend i.covered{background:#21a37a}.hm-analytics-legend i.gap{background:#df9a36}
+.hm-analytics-grid{padding:0 20px 8px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:11px}.hm-analytics-card{position:relative;min-height:151px;padding:14px 15px 13px 17px;border:1px solid #e4eaf1;background:#fff;border-radius:13px;box-shadow:0 4px 13px #29466008;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}.hm-analytics-card:hover{transform:translateY(-2px);box-shadow:0 9px 20px #29466014;border-color:#88b8dd}.hm-analytics-card.needs-review{border-left:3px solid #dfa044}.hm-analytics-card.is-covered{border-left:3px solid #2aa17d}.hm-analytics-card .hm-a-kicker{font-size:9px;letter-spacing:.11em;font-weight:800;color:#69839a;min-height:0}.hm-analytics-card .hm-a-label{font-size:12px;font-weight:650;line-height:1.35;min-height:33px;color:#263a50;margin-top:5px}.hm-analytics-card .hm-a-counts{display:flex;align-items:baseline;gap:5px;margin:8px 0 7px}.hm-analytics-card .hm-a-counts b{font-size:22px;line-height:1;color:#203b59;margin:0}.hm-analytics-card .hm-a-counts em{font-size:10px;font-style:normal;color:#8592a2}.hm-analytics-card .hm-a-track{height:5px;background:#edf1f5;border-radius:9px;overflow:hidden}.hm-analytics-card .hm-a-track i{display:block;height:100%;background:linear-gradient(90deg,#38a987,#5bbca1);border-radius:9px}.hm-analytics-card.needs-review .hm-a-track i{background:linear-gradient(90deg,#e3a13f,#f0c36b)}.hm-analytics-card .hm-a-meta{display:flex;justify-content:space-between;gap:6px;margin-top:7px;font-size:10px;color:#6c7d91}.hm-analytics-card .hm-a-gap{color:#a66b18;font-weight:700}.hm-analytics-footnote{padding:8px 22px 15px!important;margin:0!important;color:#8491a0!important;font-size:10px!important}
+@media(max-width:720px){.hm-analytics-head{align-items:flex-start;flex-wrap:wrap}.hm-analytics-period{border-left:0;padding-left:61px;margin-top:-10px}.hm-analytics-guide{align-items:flex-start}.hm-analytics-legend{display:none}.hm-analytics-grid{grid-template-columns:1fr}.hm-analytics-card{min-height:0}}
+.hm-client-result-count{padding:0 24px 8px;color:#8290a0;font-size:10px}.hm-client-table{min-width:940px}.hm-client-table th:last-child,.hm-client-table td:last-child{width:105px}.hm-client-table td{vertical-align:middle}.hm-client-phone a{color:#3f6688;text-decoration:none}.hm-client-phone a:hover{text-decoration:underline}.hm-client-name{display:block}.hm-client-empty{text-align:center!important;padding:28px 12px!important;color:#8290a0!important}
+@media(max-width:720px){.hm-client-summary-cards{grid-template-columns:1fr;padding:12px 16px 8px}.hm-client-tools{padding:10px 16px;align-items:stretch}.hm-client-search{min-width:0;width:100%;box-sizing:border-box}.hm-client-filters{overflow-x:auto}.hm-client-filters button{white-space:nowrap}.hm-client-result-count{padding:0 16px 8px}.hm-client-table-wrap{padding:0 12px 16px}}
+</style>
 
 <!-- ===== Patient modal ===== -->
 <div class="modal-backdrop" id="modal">

@@ -95,7 +95,7 @@
   let USER = { name: '-', role: '' };
 
   const state = {
-    regSearch: '', regTri: 'all', regRisk: 'all', regSort: 'name', regPage: 1, regPer: 15,
+    regSearch: '', regTri: 'all', regRisk: 'all', regAge: 'all', regVisitLabel: 'all', regVat: 'all', regUltrasound: 'all', regMms: 'all', regMosquito: 'all', regSort: 'name', regPage: 1, regPer: 15,
     regPeriod: 'all', regFrom: '', regTo: '',
     hmMonth: null, hmPeriod: 'month', hmFrom: '', hmTo: '',
     page: 'worklist',
@@ -243,10 +243,7 @@
       const q = state.search.toLowerCase();
       rows = rows.filter((r) =>
         r.patient.name.toLowerCase().includes(q) ||
-        (r.patient.registeredName || '').toLowerCase().includes(q) ||
         r.patient.id.toLowerCase().includes(q) ||
-        (r.patient.upid || '').toLowerCase().includes(q) ||
-        (r.patient.nid || '').toLowerCase().includes(q) ||
         (r.patient.phone || '').replace(/\s/g, '').includes(q.replace(/\s/g, '')));
     }
     if (state.wlSort === 'queue') {
@@ -379,10 +376,7 @@
       const q = state.actSearch.toLowerCase();
       rows = rows.filter((r) =>
         r.row.patient.name.toLowerCase().includes(q) ||
-        (r.row.patient.registeredName || '').toLowerCase().includes(q) ||
         r.row.patient.id.toLowerCase().includes(q) ||
-        (r.row.patient.upid || '').toLowerCase().includes(q) ||
-        (r.row.patient.nid || '').toLowerCase().includes(q) ||
         (r.row.patient.phone || '').replace(/\s/g, '').includes(q.replace(/\s/g, '')));
     }
     if (skip !== 'tri' && state.actTri !== 'all')
@@ -1793,7 +1787,7 @@
     if (e.target.id === 'reg-search') { state.regSearch = e.target.value; state.regPage = 1; renderRegister(); }
   });
   document.addEventListener('change', (e) => {
-    const map = { 'reg-tri': 'regTri', 'reg-risk': 'regRisk', 'reg-sort': 'regSort', 'reg-per': 'regPer', 'reg-period': 'regPeriod' };
+    const map = { 'reg-tri': 'regTri', 'reg-risk': 'regRisk', 'reg-age': 'regAge', 'reg-visit-label': 'regVisitLabel', 'reg-vat': 'regVat', 'reg-ultrasound': 'regUltrasound', 'reg-mms': 'regMms', 'reg-mosquito': 'regMosquito', 'reg-sort': 'regSort', 'reg-per': 'regPer', 'reg-period': 'regPeriod' };
     if (map[e.target.id]) { state[map[e.target.id]] = e.target.value; state.regPage = 1; renderRegister(); }
   });
   document.addEventListener('click', (e) => {
@@ -1845,6 +1839,12 @@
 
   /* ================= ANC REGISTER - full patient list ================= */
 
+  const REG_VISIT_LABELS = ['First Visit', 'Second Visit', 'Third Visit', 'Fourth Visit', 'Fifth Visit', 'Sixth Visit', 'Seventh Visit', 'Eighth Visit'];
+  const regVisitLabel = (visit) => {
+    const n = Number(visit && visit.contactNo);
+    return n >= 1 && n <= REG_VISIT_LABELS.length ? REG_VISIT_LABELS[n - 1] : (visit && visit.visitLabel) || '';
+  };
+
   function regAllRows() {
     return ANCData.patients.map((p) => {
       const visits = sortedVisits(p);
@@ -1858,6 +1858,9 @@
       return {
         patient: p, visits, visit: last, first, assess, ga,
         maxContact: Math.max(0, ...visits.map((v) => v.contactNo || 0)),
+        visitLabel: regVisitLabel(last),
+        vatDosage: p.pregnancy.vatDosage || '',
+        ultrasoundAnswer: p.pregnancy.ultrasoundAnswer || 'No',
         hb: hbs.length ? hbs[hbs.length - 1].value : null,
         glu: glus.length ? glus[glus.length - 1].value : null,
         hiv: scr.includes('hiv'), syp: scr.includes('syphilis'),
@@ -1911,6 +1914,17 @@
 
   function regFiltered() {
     let rows = regAllRows();
+    const rowAge = (r) => Number(age(r.patient.dob));
+    if (state.regAge !== 'all') rows = rows.filter((r) => {
+      const a = rowAge(r);
+      if (!Number.isFinite(a)) return false;
+      return state.regAge === 'under14' ? a < 14 : state.regAge === '15to17' ? a >= 15 && a <= 17 : a >= 18 && a <= 19;
+    });
+    if (state.regVisitLabel !== 'all') rows = rows.filter((r) => r.visitLabel === state.regVisitLabel);
+    if (state.regVat !== 'all') rows = rows.filter((r) => r.vatDosage === state.regVat);
+    if (state.regUltrasound !== 'all') rows = rows.filter((r) => String(r.ultrasoundAnswer).toLowerCase() === state.regUltrasound.toLowerCase());
+    if (state.regMms !== 'all') rows = rows.filter((r) => regPrev(r, 'mms').done === (state.regMms === 'yes'));
+    if (state.regMosquito !== 'all') rows = rows.filter((r) => regPrev(r, 'mosquitoNet').done === (state.regMosquito === 'yes'));
     if (state.regTri !== 'all') rows = rows.filter((r) => state.regTri === 'unknown'
       ? !(r.ga && !r.ga.invalid) : String(r.assess.trimester) === state.regTri);
     if (state.regRisk !== 'all') {
@@ -1928,7 +1942,7 @@
       const q = state.regSearch.toLowerCase().replace(/\s/g, '');
       rows = rows.filter((r) => {
         const p = r.patient;
-        return (p.name + (p.registeredName || '') + p.id + (p.upid || '') + (p.phone || '') + (p.nid || '') + (p.location ? [p.location.sector, p.location.cell, p.location.village].join(' ') : ''))
+        return (p.name + p.id + (p.phone || '') + (p.nid || '') + (p.location ? [p.location.sector, p.location.cell, p.location.village].join(' ') : ''))
           .toLowerCase().replace(/\s/g, '').includes(q);
       });
     }
@@ -1943,6 +1957,15 @@
       [1, 2, 3].map((t) => opt(String(t), TRI_LABEL[t], state.regTri)).join('') + opt('unknown', 'GA unknown', state.regTri);
     $('#reg-risk').innerHTML = opt('all', 'Risk: All', state.regRisk) + opt('3', 'High only', state.regRisk) +
       opt('2', 'Moderate +', state.regRisk) + opt('0', 'Low / watch', state.regRisk);
+    $('#reg-age').innerHTML = opt('all', 'Age group: All', state.regAge) + opt('under14', 'Less than 14 Years', state.regAge) +
+      opt('15to17', '15-17 Years', state.regAge) + opt('18to19', '18-19 Years', state.regAge);
+    const distinct = (fn) => [...new Set(ANCData.patients.map(fn).filter((v) => v != null && String(v).trim() !== ''))].sort((a, b) => String(a).localeCompare(String(b)));
+    $('#reg-visit-label').innerHTML = opt('all', 'Visit Label: All', state.regVisitLabel) + REG_VISIT_LABELS.map((v) => opt(v, v, state.regVisitLabel)).join('');
+    $('#reg-vat').innerHTML = opt('all', 'VAT Dosage: All', state.regVat) + distinct((p) => p.pregnancy.vatDosage).map((v) => opt(esc(v), esc(v), state.regVat)).join('');
+    const yesNo = (id, title, value) => { $(id).innerHTML = opt('all', `${title}: All`, value) + opt('yes', 'Yes', value) + opt('no', 'No', value); };
+    yesNo('#reg-ultrasound', 'Ultrasound', state.regUltrasound);
+    yesNo('#reg-mms', 'MMS', state.regMms);
+    yesNo('#reg-mosquito', 'Mosquito Net', state.regMosquito);
     $('#reg-per').innerHTML = ['10', '15', '25', '50', '100'].map((n) => opt(n, n + ' per page', String(state.regPer))).join('') +
       opt('all', 'Show all', String(state.regPer));
     $('#reg-sort').innerHTML = opt('name', 'Sort: Name A-Z', state.regSort) + opt('id', 'Sort: ANC ID', state.regSort) +
@@ -1992,7 +2015,7 @@
         <td>${r.edd ? fmtDate(r.edd) : '-'}</td>
         <td>${gaTxt}</td>
         <td>${p.pregnancy.registrationDate ? fmtDate(p.pregnancy.registrationDate) : '-'}</td>
-        <td class="rg-ctr"><b>${r.maxContact}</b><div class="rg-sub">${r.visits.length} visit${r.visits.length === 1 ? '' : 's'}</div></td>
+        <td>${esc(r.visitLabel || '-')}</td>
         <td>${fmtDate(v.date)}</td>
         <td>${v.nextVisit ? fmtDate(v.nextVisit) : '-'}</td>
         <td class="rg-vit">
@@ -2001,10 +2024,12 @@
           Glu ${r.glu != null ? r.glu : '-'} · MUAC <span class="${muCls}">${v.muacCm != null ? v.muacCm : '-'}</span>
         </td>
         <td class="rg-scr">${chip(r.hiv, 'HIV')}${chip(r.syp, 'RPR')}</td>
+        <td>${esc(r.vatDosage || '-')}</td>
+        <td>${esc(r.ultrasoundAnswer || 'No')}</td>
         ${REG_PREVENTION.map(([key]) => `<td>${regPrevCell(r, key)}</td>`).join('')}
         <td>${riskBadge(r.assess.riskLevel)}</td>
       </tr>`;
-    }).join('') : '<tr class="empty-row"><td colspan="23">No women match these filters.</td></tr>';
+    }).join('') : '<tr class="empty-row"><td colspan="25">No women match these filters.</td></tr>';
 
     $('#reg-count').textContent = `${rows.length} of ${ANCData.patients.length} women`;
     $('#reg-pageinfo').innerHTML = rows.length
@@ -2037,7 +2062,8 @@
     ['GA', (r) => (r.ga && !r.ga.invalid ? r.ga.label : '')],
     ['Trimester', (r) => r.assess.trimester || ''],
     ['Registered', (r) => r.patient.pregnancy.registrationDate || ''],
-    ['Contacts', (r) => r.maxContact], ['Visits recorded', (r) => r.visits.length],
+    ['Visit Label', (r) => r.visitLabel], ['VAT Dosage', (r) => r.vatDosage], ['Ultrasound', (r) => r.ultrasoundAnswer],
+    ['Visits recorded', (r) => r.visits.length],
     ['Last visit', (r) => r.visit.date], ['Next visit', (r) => r.visit.nextVisit || ''],
     ['SBP', (r) => r.visit.sbp ?? ''], ['DBP', (r) => r.visit.dbp ?? ''],
     ['Hb (g/dL)', (r) => r.hb ?? ''], ['Glucose (mg/dL)', (r) => r.glu ?? ''],
@@ -2071,7 +2097,7 @@
     doc.text('ANC Register', 30, 32);
     doc.setFont(undefined, 'normal'); doc.setFontSize(8.5);
     doc.text(`${FACILITY} · ${rows.length} women · printed ${new Date().toLocaleDateString('en-GB')}`, 30, 46);
-    const cols = ['ANC ID', 'Name', 'Age', 'Phone', 'Village', 'G/P', 'LMP', 'EDD', 'GA', 'Reg.', 'Ct', 'Last', 'Next', 'BP', 'Hb', 'MUAC',
+    const cols = ['ANC ID', 'Name', 'Age', 'Phone', 'Village', 'G/P', 'LMP', 'EDD', 'GA', 'Reg.', 'Visit label', 'Last', 'Next', 'BP', 'Hb', 'MUAC', 'VAT dosage', 'Ultrasound',
       'Iron/Folic', 'Mebend.', 'MMS', 'Calcium', 'Mosq. net', 'UTI', 'Risk'];
     doc.autoTable({
       startY: 56,
@@ -2081,9 +2107,10 @@
         (r.patient.location || {}).village || '',
         gp(r.patient),
         r.patient.pregnancy.lmp || '', r.edd || '', (r.ga && !r.ga.invalid ? r.ga.label : '-'),
-        r.patient.pregnancy.registrationDate || '', r.maxContact,
+        r.patient.pregnancy.registrationDate || '', r.visitLabel || '',
         r.visit.date, r.visit.nextVisit || '',
         r.visit.sbp != null ? `${r.visit.sbp}/${r.visit.dbp}` : '', r.hb ?? '', r.visit.muacCm ?? '',
+        r.vatDosage || '', r.ultrasoundAnswer || 'No',
         ...REG_PREVENTION.map(([key]) => regPrev(r, key).done ? 'Yes' : 'No'),
         L.RISK_LABELS[r.assess.riskLevel],
       ]),
@@ -2103,12 +2130,12 @@
   /* ================= HMIS MONTHLY REPORT - Rwanda HMIS section XII ================= */
   /* Data elements follow the Health Center HMIS Monthly Report form:
      "XII. Antenatal Consultations / Consultations pre-natales" (33 data elements).
-     Rows with a calc() are computed from the register; the rest are entered by hand
+     Rows 1–8 are calculated from ANC follow-up data; remaining rows use register calculations
      (the EMR does not yet capture TT, IFA, ITN, HBV, partner attendance, disability). */
   const HMIS_ROWS = [
     { n: 1,  en: 'ANC New Registrations', fr: 'CPN Nouvelles inscrites',
       calc: (c) => c.anc1.length },
-    { n: 2,  en: 'ANC new registrations under 14 years', fr: 'CPN Grossesses chez les femmes de moins de 15 ans',
+    { n: 2,  en: 'ANC new registrations aged under 14 years', fr: 'CPN Grossesses chez les femmes de moins de 15 ans',
       calc: (c) => c.anc1.filter((e) => e.age != null && e.age < 14).length },
     { n: 3,  en: 'ANC new registrations aged 14-17 years', fr: 'CPN Grossesses chez les femmes de 15-17 ans',
       calc: (c) => c.anc1.filter((e) => e.age >= 14 && e.age <= 17).length },
@@ -2177,6 +2204,26 @@
       calc: (c) => c.seen.filter((e) => e.p.disability).length },
   ];
 
+  let hmisDbIndicators = null;
+  let hmisDbKey = '';
+  const HMIS_SERVER_INDICATORS = new Set([...Array(23)].map((_, i) => i + 1).concat([30, 31, 32]));
+  const HMIS_ANALYTICS_INDICATORS = new Set([1, 14, 15, 17, 19, 21, 22, 32]);
+  let hmAnalyticsClients = [];
+  let hmAnalyticsFilter = 'all';
+  let hmAnalyticsQuery = '';
+  async function loadHmisDbIndicators() {
+    const [from, to] = hmisRange();
+    const key = `${from}|${to}`;
+    if (hmisDbIndicators && hmisDbKey === key) return hmisDbIndicators;
+    const params = new URLSearchParams({ from, to });
+    const res = await fetch(`api/anc_hmis_registrations.php?${params}`, { credentials: 'same-origin', cache: 'no-store' });
+    const data = await res.json();
+    if (!res.ok || data.status !== 'success') throw new Error(data.message || 'HMIS registration counts could not be loaded');
+    hmisDbIndicators = data.indicators || {};
+    hmisDbKey = key;
+    return hmisDbIndicators;
+  }
+
   function hmisRange() {
     const todayD = L.parseDate(TODAY);
     if (state.hmPeriod === 'today') return [TODAY, TODAY];
@@ -2195,6 +2242,7 @@
     const [yy, mm] = m.split('-').map(Number);
     return [m + '-01', L.fmtISO(new Date(yy, mm, 0))];
   }
+  const hmisRangeKey = () => hmisRange().join('|');
   function hmisPeriodLabel() {
     const [from, to] = hmisRange();
     const f = (iso) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
@@ -2231,7 +2279,13 @@
   function hmisRows() {
     const [from, to] = hmisRange();
     const c = hmisCohort(from, to);
-    return HMIS_ROWS.map((r) => ({ ...r, value: r.calc(c) }));
+    return HMIS_ROWS.map((r) => ({ ...r, value: HMIS_SERVER_INDICATORS.has(r.n)
+      ? (hmisDbIndicators && hmisDbKey === `${from}|${to}` ? hmisIndicatorText(hmisDbIndicators[r.n]) : null)
+      : r.calc(c) }));
+  }
+  function hmisIndicatorText(value) {
+    if (value && typeof value === 'object') return `${Number(value.rows || 0)} rows / ${Number(value.patients || 0)} patients`;
+    return Number(value || 0);
   }
 
   function renderHMISReport() {
@@ -2275,21 +2329,148 @@
           <span><b>Prepared by:</b> ${esc(USER.name)}${USER.role ? ' - ' + esc(USER.role) : ''}</span>
         </div>
         <table class="hm-table">
-          <thead><tr><th style="width:34px;">#</th><th>Data element</th><th style="width:110px;">Number</th></tr></thead>
+          <thead><tr><th style="width:34px;">#</th><th>Data element</th><th style="width:190px;">Number</th></tr></thead>
           <tbody>
             ${rows.map((r) => `
               <tr>
                 <td class="hm-n">${r.n}</td>
                 <td class="hm-el">${esc(r.en)}${r.fr ? ` / <i>${esc(r.fr)}</i>` : ''}</td>
-                <td class="hm-val"><b>${r.value}</b></td>
+                <td class="hm-val">${HMIS_ANALYTICS_INDICATORS.has(r.n)
+                  ? `<button type="button" class="hm-indicator-open" data-hm-client-list="${r.n}" data-hmis-row="${r.n}" title="Open client analysis">${r.value == null ? '…' : r.value}</button>`
+                  : `<b data-hmis-row="${r.n}">${r.value == null ? '…' : r.value}</b>`}</td>
               </tr>`).join('')}
           </tbody>
         </table>
       </div>`;
     injectIcons(rep);
+    const requestedHmisKey = hmisRangeKey();
+    loadHmisDbIndicators().then((indicators) => {
+      if (hmisDbKey !== requestedHmisKey || hmisRangeKey() !== requestedHmisKey) return;
+      HMIS_ROWS.filter((r) => HMIS_SERVER_INDICATORS.has(r.n)).forEach((r) => {
+        const cell = rep.querySelector(`[data-hmis-row="${r.n}"]`);
+        if (cell) cell.textContent = hmisIndicatorText(indicators[r.n]);
+      });
+    }).catch((err) => {
+      console.error(err);
+      if (hmisRangeKey() === requestedHmisKey && rep.isConnected) {
+        HMIS_ROWS.filter((r) => HMIS_SERVER_INDICATORS.has(r.n)).forEach((r) => {
+          const cell = rep.querySelector(`[data-hmis-row="${r.n}"]`);
+          if (cell) cell.textContent = 'Unavailable';
+        });
+        rep.insertAdjacentHTML('beforeend', `<p class="hm-note">Registration indicators could not be loaded: ${esc(err.message)}</p>`);
+      }
+    });
+    renderHmisAnalyticsSummary();
   }
 
-  function hmisPdf() {
+  async function renderHmisAnalyticsSummary() {
+    const host = $('#hm-analytics-summary');
+    const errHost = $('#hm-analytics-error');
+    if (!host) return;
+    const [from, to] = hmisRange();
+    const params = new URLSearchParams({ from, to, mode: 'summary' });
+    try {
+      const res = await fetch(`api/anc_hmis_analytics.php?${params}`, { credentials: 'same-origin', cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'success') throw new Error(data.message || 'Analytics could not be loaded');
+      if (hmisRangeKey() !== `${data.from}|${data.to}`) return;
+      errHost.textContent = '';
+      $('#hm-analytics-period-label').textContent = hmisPeriodLabel();
+      host.innerHTML = data.comparisons.map((c) => {
+        const coverage = c.cohortClients ? Math.round(c.matchedClients / c.cohortClients * 100) : 0;
+        return `<button type="button" class="hm-analytics-card ${c.missingClients ? 'needs-review' : 'is-covered'}" data-hm-client-list="${c.indicator}">
+        <span class="hm-a-kicker">INDICATOR ${c.indicator}</span><span class="hm-a-label">${esc(c.label)}</span>
+        <span class="hm-a-counts"><b>${c.indicatorCount}</b><em>vs Indicator 1</em><b>${c.indicator1Count}</b></span>
+        <span class="hm-a-track" aria-label="${coverage}% of First Visit clients matched"><i style="width:${coverage}%"></i></span>
+        <span class="hm-a-meta"><span>${c.matchedClients} / ${c.cohortClients} clients · ${coverage}%</span><span class="hm-a-gap">${c.missingClients} missing</span></span>
+      </button>`;
+      }).join('');
+    } catch (err) {
+      errHost.textContent = err.message;
+      host.innerHTML = '<span class="hm-analytics-loading">Analytics unavailable.</span>';
+    }
+  }
+
+  async function openHmisClientAnalysis(indicator) {
+    const modal = $('#hm-client-analytics');
+    const title = $('#hm-client-title');
+    const subtitle = $('#hm-client-subtitle');
+    const summary = $('#hm-client-summary');
+    if (!modal) return;
+    modal.hidden = false;
+    $('#hm-client-body').innerHTML = '<tr><td colspan="6">Loading clients…</td></tr>';
+    hmAnalyticsFilter = 'all';
+    hmAnalyticsQuery = '';
+    $('#hm-client-query').value = '';
+    $$('#hm-client-analytics [data-hm-client-filter]').forEach((b) => b.classList.toggle('active', b.dataset.hmClientFilter === 'all'));
+    try {
+      const [from, to] = hmisRange();
+      const params = new URLSearchParams({ from, to, indicator: String(indicator) });
+      const res = await fetch(`api/anc_hmis_analytics.php?${params}`, { credentials: 'same-origin', cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'success') throw new Error(data.message || 'Client analysis could not be loaded');
+      const comp = data.comparisons.find((c) => Number(c.indicator) === Number(indicator));
+      title.textContent = indicator === 1 ? 'Indicator 1 · First Visit cohort' : `Indicator ${indicator} · ${comp ? comp.label : ''}`;
+      subtitle.textContent = `Reporting period: ${hmisPeriodLabel()}`;
+      hmAnalyticsClients = data.clients || [];
+      const matched = hmAnalyticsClients.filter((c) => c.matched).length;
+      const missing = hmAnalyticsClients.length - matched;
+      const coverage = hmAnalyticsClients.length ? Math.round(matched / hmAnalyticsClients.length * 100) : 0;
+      summary.innerHTML = `<div class="hm-client-stat"><span>First Visit cohort</span><b>${hmAnalyticsClients.length}</b><small>Unique clients · Indicator 1: ${data.indicator1Count}</small></div>
+        <div class="hm-client-stat"><span>Indicator met</span><b>${matched}</b><small>${coverage}% client coverage</small></div>
+        <div class="hm-client-stat stat-gap"><span>Needs review</span><b>${missing}</b><small>Clients without matching evidence</small></div>`;
+      renderHmisClientRows();
+    } catch (err) {
+      $('#hm-client-body').innerHTML = `<tr><td colspan="6">${esc(err.message)}</td></tr>`;
+    }
+  }
+
+  function renderHmisClientRows() {
+    const query = hmAnalyticsQuery.trim().toLowerCase();
+    const counts = {
+      all: hmAnalyticsClients.length,
+      missing: hmAnalyticsClients.filter((c) => !c.matched).length,
+      matched: hmAnalyticsClients.filter((c) => c.matched).length,
+    };
+    Object.entries(counts).forEach(([key, n]) => {
+      const el = $(`[data-hm-filter-count="${key}"]`); if (el) el.textContent = n;
+    });
+    const rows = hmAnalyticsClients.filter((c) => (hmAnalyticsFilter === 'all' || (hmAnalyticsFilter === 'missing' ? !c.matched : c.matched)) &&
+      (!query || `${c.name} ${c.patientId} ${c.phone} ${c.detail}`.toLowerCase().includes(query)))
+      .sort((a, b) => Number(a.matched) - Number(b.matched) || String(a.name || '').localeCompare(String(b.name || '')));
+    const resultCount = $('#hm-client-result-count');
+    if (resultCount) {
+      const filterLabel = hmAnalyticsFilter === 'all' ? 'clients' : hmAnalyticsFilter === 'missing' ? 'clients needing review' : 'clients meeting the indicator';
+      resultCount.textContent = query ? `Showing ${rows.length} of ${counts[hmAnalyticsFilter]} ${filterLabel}` : `Showing ${rows.length} ${filterLabel}`;
+    }
+    $('#hm-client-body').innerHTML = rows.length ? rows.map((c) => `<tr>
+      <td><span class="hm-client-name">${esc(c.name || 'Unknown client')}</span><span class="hm-client-id">ID ${esc(c.patientId || '—')}</span></td>
+      <td class="hm-client-phone">${c.phone ? `<a href="tel:${encodeURIComponent(c.phone)}">${esc(c.phone)}</a>` : '—'}</td>
+      <td class="hm-client-date">${esc(c.followupDate || '—')}</td>
+      <td class="hm-client-evidence">${esc(c.detail || 'No indicator detail available')}</td>
+      <td><span class="hm-client-status ${c.matched ? 'met' : 'missing'}">${c.matched ? 'Met' : 'Needs review'}</span></td>
+      <td><a class="hm-client-open" href="../cpn/cpn.php?service=2&amp;client_id=${encodeURIComponent(c.patientId)}">Open record</a></td></tr>`).join('')
+      : `<tr><td class="hm-client-empty" colspan="6">${query ? 'No clients match your search. Try another name, ID, phone, or finding.' : 'No clients match this filter.'}</td></tr>`;
+  }
+
+  document.addEventListener('click', (e) => {
+    const open = e.target.closest('[data-hm-client-list]');
+    if (open) { openHmisClientAnalysis(Number(open.dataset.hmClientList)); return; }
+    const filter = e.target.closest('[data-hm-client-filter]');
+    if (filter) {
+      hmAnalyticsFilter = filter.dataset.hmClientFilter;
+      $$('#hm-client-analytics [data-hm-client-filter]').forEach((b) => b.classList.toggle('active', b === filter));
+      renderHmisClientRows(); return;
+    }
+    if (e.target.id === 'hm-client-query') return;
+    if (e.target.closest('[data-hm-close]') || e.target.id === 'hm-client-analytics') $('#hm-client-analytics').hidden = true;
+  });
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'hm-client-query') { hmAnalyticsQuery = e.target.value; renderHmisClientRows(); }
+  });
+
+  async function hmisPdf() {
+    try { await loadHmisDbIndicators(); } catch (err) { notify(err.message, 'danger'); return; }
     const rows = hmisRows();
     const period = hmisPeriodLabel();
     const fac = FACILITY;
@@ -2312,10 +2493,10 @@
     doc.autoTable({
       startY: 80,
       head: [['#', 'Data element', 'Number']],
-      body: rows.map((r) => [r.n, r.en + (r.fr ? ' / ' + r.fr : ''), String(r.value)]),
+      body: rows.map((r) => [r.n, r.en + (r.fr ? ' / ' + r.fr : ''), r.value == null ? '' : String(r.value)]),
       styles: { fontSize: 7.5, cellPadding: 3, lineColor: [0, 0, 0], lineWidth: 0.4, textColor: [0, 0, 0] },
       headStyles: { fillColor: [27, 59, 111], textColor: 255, fontStyle: 'bold', halign: 'left' },
-      columnStyles: { 0: { cellWidth: 22, halign: 'center' }, 2: { cellWidth: 70, halign: 'center', fontStyle: 'bold' } },
+      columnStyles: { 0: { cellWidth: 22, halign: 'center' }, 2: { cellWidth: 120, halign: 'center', fontStyle: 'bold' } },
       theme: 'grid',
       margin: { left: 40, right: 40 },
       didDrawPage: () => {
@@ -2366,7 +2547,7 @@
     if (state.apSearch) {
       const q = state.apSearch.toLowerCase().replace(/\s/g, '');
       out = out.filter((r) =>
-        (r.patient.name + (r.patient.registeredName || '') + r.patient.id + (r.patient.upid || '') + (r.patient.phone || '') + (r.patient.nid || ''))
+        (r.patient.name + r.patient.id + (r.patient.phone || ''))
           .toLowerCase().replace(/\s/g, '').includes(q));
     }
     return out;

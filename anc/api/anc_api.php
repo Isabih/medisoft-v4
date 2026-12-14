@@ -23,6 +23,10 @@ require_once(__DIR__ . '/../../link2.php');
 $db = new Database();
 $pdo = $db->connect();
 
+// Apply the ANC vaccination appointment migration automatically for existing installations.
+require_once __DIR__ . '/../../care/api/lib/anc_vaccination_schema.php';
+anc_vaccination_ensure_schema($pdo);
+
 $resources = [
   // resource => [table, pk, columns]
 
@@ -110,7 +114,7 @@ $resources = [
   "anc_vaccinations" => [
     "anc_vaccinations",
     "anc_vaccination_id",
-    ["patient_id", "consultation_id", "taken_on", "vaccine", "dosage", "patient_code", "practitioner", "practitioner_name", "dispensed", "invoiced", "company"]
+    ["patient_id", "consultation_id", "taken_on", "vaccine", "dosage", "next_appointment", "patient_code", "practitioner", "practitioner_name", "dispensed", "invoiced", "company"]
   ],
   "anc_discharge" => [
     "anc_discharge",

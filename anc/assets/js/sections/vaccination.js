@@ -33,7 +33,7 @@
 
 		// NO records → show form, hide button
 		if (!rows || !rows.length) {
-			$tbody.append('<tr><td colspan="9"><em>No records</em></td></tr>');
+			$tbody.append('<tr><td colspan="8"><em>No records</em></td></tr>');
 			$form.show();
 			$showBtn.hide();
 			return;
@@ -54,6 +54,7 @@
                 <td>${r.taken_on || ''}</td>
                 <td>${r.vaccine || ''}</td>
                 <td>${r.dosage || ''}</td>
+                <td>${r.next_appointment || ''}</td>
                 <td>${r.practitioner_name || ''}</td>
                 <td>${r.company || ''}</td>
                 <td class="text-end">${editBtn}${delBtn}</td>
@@ -101,6 +102,7 @@
 			$('input[name=taken_on]').val(data.taken_on);
 			$('select[name=vaccine]').val(data.vaccine);
 			$('select[name=dosage]').val(data.dosage);
+			$('input[name=next_appointment]').val(data.next_appointment || '');
 			$('input[name=practitioner]').val(data.practitioner);
 			$('input[name=practitioner_name]').val(data.practitioner_name);
 			$('input[name=company]').val(data.company);

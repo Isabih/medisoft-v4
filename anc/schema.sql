@@ -348,6 +348,7 @@ CREATE TABLE IF NOT EXISTS anc_vaccinations (
   patient_id INT NOT NULL,
   consultation_id INT NULL,
   taken_on DATE NOT NULL,
+  next_appointment DATE NULL,
   vaccine VARCHAR(120) ,
   dosage ENUM('TD1','TD2','TD3','TD4','TD5','Full completed') ,
   patient_code VARCHAR(50),

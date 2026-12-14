@@ -91,6 +91,7 @@ if ($hz_sb_asrh) {                // 29 Oct 2026: ASRH IEC group + individual co
                 ['href' => $hz_sb_link,                           'icon' => 'worklist',  'text' => 'Worklist',               'active' => $hz_page === 'worklist.php'],
                 ['href' => $hz_pcmi . 'anc-dashboard.php',    'icon' => 'dashboard', 'text' => 'Dashboard',              'active' => $hz_page === 'anc-dashboard.php'],
                 ['href' => $hz_pcmi . 'anc-appointments.php', 'icon' => 'calendar',  'text' => 'Appointments',           'active' => $hz_page === 'anc-appointments.php'],
+                ['href' => $hz_pcmi . 'anc-vaccinations.php', 'icon' => 'person', 'text' => 'Vaccinations', 'active' => $hz_page === 'anc-vaccinations.php'],
                 ['href' => $hz_pcmi . 'anc-reports.php',      'icon' => 'report',    'text' => 'Register &amp; reports', 'active' => $hz_page === 'anc-reports.php'],
             ],
         ]],
@@ -115,14 +116,6 @@ if ($hz_sb_asrh) {                // 29 Oct 2026: ASRH IEC group + individual co
         ],
         'links' => ['kwivuza'],
     ];
-    /* 28 Nov 2026: the HMIS form II. Outpatient Consultations on an A4 sheet (care/hmis-form.php) */
-    if ($hz_sb_adult) {
-        $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'hmis-form.php?service=' . (int) $service, 'icon' => 'report',
-            'text' => 'HMIS form', 'active' => $hz_page === 'hmis-form.php'];
-    } else {   // PCIME: the HMIS form III. IMCI under 5 (care/hmis-pcime.php)
-        $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'hmis-pcime.php', 'icon' => 'report',
-            'text' => 'HMIS form', 'active' => $hz_page === 'hmis-pcime.php'];
-    }
     /* Dentistry (14 Oct 2026): the read-only tariff gap list for management (PLANS/08-dental §2.2, D1) */
     if ($hz_sb_adult && function_exists('hz_is_dental_service') && hz_is_dental_service($service)) {
         $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'dn-tarif-gap.php?service=' . (int) $service, 'icon' => 'report',
@@ -179,8 +172,5 @@ $hz_sb_links = [   // the host pages every module links out to (paths are from t
 <?php endforeach; ?>
     </ul>
 
-    <?php /* 29 Nov 2026: online support chat, as in the Reception sidebar */ $hz_sup_api = '../app/api/support/chat.php'; include __DIR__ . '/../../reception/sections/support-chat.php'; ?>
-    <?php /* 3 Dec 2026: notice when the laboratory sends results back (or rejects a test) for my patients */ ?>
-    <script src="../js/lab-notify.js?v=1" data-api="../app/api/lab/notify.php" data-service="<?= (int) ($service ?? ($_GET['service'] ?? 0)) ?>" data-user="<?= (int) ($_SESSION['user_id'] ?? 0) ?>"></script>
     <div class="hz-sidebar-foot">Medisoft &middot; Dynasoft Ltd.</div>
 </aside>
