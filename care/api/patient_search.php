@@ -8,6 +8,7 @@ if (empty($_SESSION['valid_user'])) {
     echo json_encode(['status' => 'error', 'code' => 'auth', 'message' => 'Not logged in']);
     exit;
 }
+session_write_close();
 require_once __DIR__ . '/../../link.php';       // supplies $dbh (PDO); never hardcode the database
 require_once __DIR__ . '/hz_clinical.php';      // hz_group() / hz_age_days(), shared with worklist.php
 
