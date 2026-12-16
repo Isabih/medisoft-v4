@@ -65,6 +65,23 @@ $cons = array_map(function ($r) {
             'done' => (int) $r['done'], 'status' => (string) $r['status'], 'insured' => (int) $r['insured'], 'excluded' => false, 'time' => $r['time']];
 }, $cl->fetchAll());
 
+/* 16 Dec 2026: every other line of the visit (consultation, lab exams, acts / care, hospitalisation, ambulance, TM),
+   read-only, so the pharmacist sees the whole visit and which lines the insurance covers (orders.insured 1 / 0). */
+$TYPE_LABELS = ['consultation' => 'Consultation', 'laboratoire' => 'Lab exam', 'soins' => 'Act / care', 'hospitalisation' => 'Hospitalisation',
+                'ambulance' => 'Ambulance', 'TM' => 'Ticket modérateur'];
+$ol = $pdo->prepare("SELECT o.order_id, o.type, o.item, o.quantity, o.unityp, o.insured, o.status, o.time, a.act
+                     FROM orders o LEFT JOIN acts a ON a.act_id = o.item AND o.type NOT IN ('med', 'consommable', 'TM')
+                     WHERE o.client_id = ? AND o.date = ? AND o.deleted = 0 AND o.type NOT IN ('med', 'consommable')
+                     ORDER BY FIELD(o.type, 'consultation', 'laboratoire', 'soins', 'hospitalisation', 'ambulance', 'TM'), o.order_id");
+$ol->execute([$client, $date]);
+$others = array_map(function ($r) use ($TYPE_LABELS) {
+    $type = (string) $r['type'];
+    $label = $type === 'TM' ? 'Ticket modérateur (' . $r['item'] . ')' : ((string) ($r['act'] ?? '') !== '' ? $r['act'] : 'Item ' . $r['item']);
+    return ['order_id' => (int) $r['order_id'], 'type' => $type, 'type_label' => $TYPE_LABELS[$type] ?? ucfirst($type), 'description' => $label,
+            'quantity' => (float) $r['quantity'], 'unit_price' => (float) $r['unityp'], 'insured' => (int) $r['insured'],
+            'paid' => (string) $r['status'] === '1', 'time' => $r['time']];
+}, $ol->fetchAll());
+
 $pendingMed  = array_values(array_filter($meds, function ($l) { return $l['done'] !== 2 && $l['quantity'] > 0; }));
 $pendingCons = array_values(array_filter($cons, function ($l) { return $l['done'] !== 2 && $l['quantity'] > 0; }));
 $doneAny     = count(array_filter(array_merge($meds, $cons), function ($l) { return $l['done'] === 2; })) > 0;
@@ -84,6 +101,7 @@ ok([
     'payment'   => ['unpaid_lines' => $unpaid, 'paid' => $unpaid === 0],
     'meds'      => $meds,
     'cons'      => $cons,
+    'others'    => $others,
     'state'     => (count($pendingMed) + count($pendingCons)) > 0 ? 'waiting' : ($doneAny ? 'dispensed' : 'nothing'),
     'service'   => ['id' => (int) $f['service'], 'name' => $names[(int) $f['service']] ?? ''],
     'fiche'     => ['available' => $p['is_musa'] && count($diags) > 0, 'printed' => (int) $f['printed'] === 1, 'voucher' => (int) $f['vn'], 'service' => (int) $f['service'],

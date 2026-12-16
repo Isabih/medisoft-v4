@@ -25,7 +25,7 @@ require_once __DIR__ . '/../../config/user_privileges.php';
 $canDispense = ms_can('pharmacy_dispense');   // 9 Dec 2026: privileges (role defaults: the same role lists as before)
 $canOverride = ms_can('pharmacy_override');
 $canManage   = isset($_SESSION['levels']) && (string) $_SESSION['levels'] === '3';
-$v = '20261111-dash9O';   // cache-buster, bump after every change
+$v = '20261216-items3';   // cache-buster, bump after every change
 /* Open one visit straight away. `client` is our own name for it; `code` and a POST body are what the old
    screens send (lib/section/inservice.php posts to pointage.php?code=..&date=.., and so does medecines1x.php),
    so the same links keep working now that they point here. */
@@ -49,7 +49,7 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
 <link rel="stylesheet" href="../assets/css/modals.css?v=<?= $v ?>">
 <link rel="stylesheet" href="../assets/css/pages.css?v=<?= $v ?>">
 <link rel="stylesheet" href="../assets/css/print.css?v=<?= $v ?>" media="print">
-<link rel="stylesheet" href="module.css?v=<?= $v ?>">
+<link rel="stylesheet" href="module.css?v=<?= @filemtime(__DIR__ . '/module.css') ?: $v ?>">
 <?php require_once __DIR__ . '/../../lang/i18n_tag.php'; ?>
 </head>
 <body>
@@ -186,10 +186,15 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
               <div class="panel-header"><h2><span class="step-no">2</span> Consumables</h2><span class="sub" id="dConsSub"></span></div>
               <div class="table-wrap"><table class="tbl" id="dCons"><thead><tr><th>Item</th><th class="num">Prescribed</th><th class="num give-col">Give</th><th class="num">At counter</th></tr></thead><tbody></tbody></table></div>
             </div>
+            <!-- 16 Dec 2026: the rest of the visit (lab exams, acts, consultation, hospitalisation, TM), read-only, with Insured / Not insured -->
+            <div class="panel">
+              <div class="panel-header"><h2><span class="step-no">3</span> Other items of this visit</h2><span class="sub" id="dOtherSub"></span><span class="sub ml-auto muted">Lab exams, acts, consultation… insured first</span></div>
+              <div class="table-wrap"><table class="tbl" id="dOther"><thead><tr><th>Type</th><th>Item</th><th class="num">Qty</th><th class="num">Unit (RWF)</th><th>Coverage</th></tr></thead><tbody></tbody></table></div>
+            </div>
           </div>
           <aside>
             <div class="insight sticky-aside" id="dSummary">
-              <h3><span class="step-no">3</span> Confirm</h3>
+              <h3><span class="step-no">4</span> Confirm</h3>
               <div id="dSummaryBody"></div>
               <div class="dispense-actions">
                 <button class="btn btn-primary btn-xl block" id="dConfirm" data-need-dispense><span class="h-icon" data-icon="check"></span> <span id="dConfirmLabel">Confirm</span></button>
@@ -550,7 +555,7 @@ $openDate   = is_string($openDateRaw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $op
 <script src="../assets/js/ui.js?v=<?= $v ?>"></script>
 <script src="../assets/js/charts.js?v=<?= $v ?>"></script>
 <script src="../assets/js/navigation.js?v=<?= $v ?>"></script>
-<script src="module.js?v=<?= $v ?>"></script>
+<script src="module.js?v=<?= @filemtime(__DIR__ . '/module.js') ?: $v ?>"></script><!-- 16 Dec 2026: the file date, because lang/i18n_tag.php (line 53) reuses $v -->
 <script src="../assets/js/app.js?v=<?= $v ?>"></script>
 </body>
 </html>

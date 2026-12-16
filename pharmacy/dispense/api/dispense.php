@@ -38,7 +38,7 @@ if ($unpaid > 0) {
 try {
     $pdo->beginTransaction();
 
-    $get = $pdo->prepare('SELECT order_id, item, type, quantity, done FROM orders WHERE order_id = ? AND client_id = ? AND date = ? AND deleted = 0 FOR UPDATE');
+    $get = $pdo->prepare('SELECT order_id, item, type, quantity, done, insured FROM orders WHERE order_id = ? AND client_id = ? AND date = ? AND deleted = 0 FOR UPDATE');
     $updQ = $pdo->prepare('UPDATE orders SET quantity = ? WHERE order_id = ?');
     $updP = $pdo->prepare('UPDATE products SET qtty = qtty + ? WHERE prod_id = ?');
     $updC = $pdo->prepare('UPDATE consommables SET qtty = qtty + ? WHERE id = ?');
@@ -55,6 +55,8 @@ try {
         $prev = (int) $o['quantity'];
         if ($new > $prev) { $pdo->rollBack(); fail('Quantity for line ' . $oid . ' is above the prescribed ' . $prev, 400); }
         if ($new === $prev) continue;
+        /* 16 Dec 2026: a not-insured line is handed over as prescribed; its quantity is not changed here */
+        if ((int) $o['insured'] !== 1) { $pdo->rollBack(); fail('Line ' . $oid . ' is not insured: it is handed over as prescribed and cannot be changed here', 400, ['code' => 'not_insured']); }
         $updQ->execute([$new, $oid]);
         $diff = $prev - $new;
         if ($o['type'] === 'consommable') $updC->execute([$diff, (int) $o['item']]); else $updP->execute([$diff, (int) $o['item']]);
