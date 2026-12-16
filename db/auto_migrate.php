@@ -24,7 +24,17 @@
  *   - Idempotent: CREATE TABLE IF NOT EXISTS, or an information_schema check + PREPARE for ALTER ... ADD COLUMN.
  *   - Never edit a file that has been delivered; add a new, later-named one (YYYY_MM_DD_what.sql).
  *   - Plain SQL; the DELIMITER command is understood (stored procedures / triggers).
- *   - Only the top-level folder is read: db/migrations/maternity/*.php belongs to its own runner and is untouched.
+ *   - Only the top-level folder is read for .sql files. db/migrations/maternity/*.php keeps its own runner, which this
+ *     file now calls too (see MATERNITY below).
+ *
+ * MATERNITY (16 Dec 2026)
+ *   The maternity module's versioned migrations (db/migrations/maternity/*.php) used to run only when an admin opened
+ *   Settings > Maternity deployment; a database where nobody did that kept the old tables and every Labour Care Guide
+ *   save failed ("Unknown column 'labour_stage'"). After the .sql files, medisoft_migrate_maternity() now runs the
+ *   same repair that page runs (app/models/maternity/SchemaHealModel.php): missing tables / columns are added after a
+ *   backup of the table in db/, the ledger is adopted, pending migrations are applied (each backs up its tables first).
+ *   It runs only when the maternity folder or the database changed since the last good run (state file
+ *   .state_maternity next to .state), or 15 minutes after a failed one. Errors go to migrate.log, never to the page.
  *
  * SAFETY
  *   - "Already exists" style errors (1050 table, 1060 column, 1061 key, 1068 primary key, 1091 drop of a missing
@@ -50,7 +60,8 @@
  *     table names in migrations exactly as they are created, in lower case (the existing tables all are).
  *   - Needs PHP 7.1+ with PDO MySQL only (no ctype / mbstring / glob dependency). MySQL 5.7+, 8.x or MariaDB 10.x.
  *
- * Reads: db/migrations/*.sql. Writes: table _medisoft_sql_migrations, db/migrations/.state, db/migrations/migrate.log.
+ * Reads: db/migrations/*.sql, db/migrations/maternity/*.php. Writes: table _medisoft_sql_migrations, the maternity
+ * tables and ledger (maternity_schema_migrations), db/migrations/.state(_maternity), db/migrations/migrate.log.
  */
 
 const MEDISOFT_MIGRATE_RETRY_SECONDS = 900;
@@ -66,13 +77,102 @@ function medisoft_auto_migrate(PDO $dbh, array $opt = []): array
     if ($done && empty($opt['force'])) return [];
     $done = true;
     try {
-        return medisoft_migrate_run($dbh, $opt);
+        $report = medisoft_migrate_run($dbh, $opt);
     } catch (Throwable $e) {
         medisoft_migrate_log('runner stopped: ' . $e->getMessage());
         /* do not hammer the database (or the log) on every request: look again in 15 minutes or when a file changes */
         try { medisoft_migrate_write_state(['sig' => medisoft_migrate_signature(medisoft_migrate_files()), 'at' => date('c'), 'retryAfter' => time() + MEDISOFT_MIGRATE_RETRY_SECONDS, 'error' => true]); } catch (Throwable $e2) {}
+        $report = [];
+    }
+    /* 16 Dec 2026: then the maternity module's own migrations (see MATERNITY in the header) */
+    try {
+        foreach (medisoft_migrate_maternity($dbh, $opt) as $k => $v) $report[$k] = $v;
+    } catch (Throwable $e) {
+        medisoft_migrate_log('maternity: ' . $e->getMessage());
+    }
+    return $report;
+}
+
+/* ---------------------------------------------------------------- maternity */
+
+/** db/migrations/maternity/*.php + the model files that define what the module needs, with the database name. */
+function medisoft_migrate_maternity_signature(): ?string
+{
+    $dir = medisoft_migrate_dir() . DIRECTORY_SEPARATOR . 'maternity';
+    if (!is_dir($dir)) return null;
+    $s = defined('DB_NAME') ? DB_NAME : '';
+    $names = (array) @scandir($dir);
+    sort($names, SORT_STRING);
+    foreach ($names as $n) {
+        if (!is_string($n) || strtolower(substr($n, -4)) !== '.php') continue;
+        $f = $dir . DIRECTORY_SEPARATOR . $n;
+        $s .= '|' . $n . ':' . @filesize($f) . ':' . @filemtime($f);
+    }
+    $models = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'models' . DIRECTORY_SEPARATOR . 'maternity' . DIRECTORY_SEPARATOR;
+    foreach (['MaternitySchemaReference.php', 'MaternityRecordModel.php', 'SelftestModel.php', 'SchemaHealModel.php'] as $n) {
+        $s .= '|' . $n . ':' . @filesize($models . $n) . ':' . @filemtime($models . $n);
+    }
+    return md5($s);
+}
+
+function medisoft_migrate_maternity_state_paths(): array
+{
+    return [
+        medisoft_migrate_dir() . DIRECTORY_SEPARATOR . '.state_maternity',
+        rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'medisoft_migrate_maternity_' . md5(__DIR__) . '.state',
+    ];
+}
+
+/**
+ * Brings the maternity tables up to date, the way Settings > Maternity deployment does. Returns a small report
+ * (empty when nothing had to be done). Cheap when nothing changed: one folder listing and one small file read.
+ */
+function medisoft_migrate_maternity(PDO $dbh, array $opt = []): array
+{
+    $sig = medisoft_migrate_maternity_signature();
+    if ($sig === null) return [];
+    $force = !empty($opt['force']) || !empty($opt['retry']);
+    $paths = medisoft_migrate_maternity_state_paths();
+    if (!$force) {
+        foreach ($paths as $p) {
+            $j = json_decode((string) @file_get_contents($p), true);
+            if (is_array($j) && ($j['sig'] ?? '') === $sig && (empty($j['retryAfter']) || time() < (int) $j['retryAfter'])) return [];
+        }
+    }
+    $heal = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'models' . DIRECTORY_SEPARATOR . 'maternity' . DIRECTORY_SEPARATOR . 'SchemaHealModel.php';
+    if (!is_file($heal)) return [];
+    if (PHP_VERSION_ID < 80000) {   // the maternity models use PHP 8 (str_contains, typed properties)
+        medisoft_migrate_log('maternity: needs PHP 8 or newer; open Settings > Maternity deployment after upgrading PHP');
         return [];
     }
+
+    @ignore_user_abort(true);
+    @set_time_limit(600);
+    $oldMode = $dbh->getAttribute(PDO::ATTR_ERRMODE);
+    $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $report = []; $retryAfter = 0;
+    try {
+        require_once $heal;
+        $healer = new SchemaHealModel($dbh);
+        $chk = $healer->check();
+        if (!$chk['ok']) {
+            $r = $healer->heal('auto_migrate');
+            foreach ($r['log'] as $l) medisoft_migrate_log('maternity: ' . $l);
+            foreach ($r['errors'] as $l) medisoft_migrate_log('maternity ERROR: ' . $l);
+            $chk = $healer->check();
+            $report['maternity'] = ($chk['ok'] ? 'up to date' : 'still incomplete') . ' - ' . count($r['log']) . ' change(s)' . ($r['errors'] ? ', ' . count($r['errors']) . ' error(s), see migrate.log' : '');
+            if (!$chk['ok']) $retryAfter = time() + MEDISOFT_MIGRATE_RETRY_SECONDS;
+        }
+    } catch (Throwable $e) {
+        medisoft_migrate_log('maternity: ' . $e->getMessage());
+        $report['maternity'] = 'failed - ' . $e->getMessage();
+        $retryAfter = time() + MEDISOFT_MIGRATE_RETRY_SECONDS;
+    } finally {
+        try { $dbh->setAttribute(PDO::ATTR_ERRMODE, $oldMode); } catch (Throwable $e) {}
+    }
+    $raw = json_encode(['sig' => $sig, 'at' => date('c'), 'retryAfter' => $retryAfter]);
+    foreach ($paths as $p) { if (@file_put_contents($p, $raw, LOCK_EX) !== false) break; }
+    return $report;
 }
 
 /* ------------------------------------------------------------------ helpers */
