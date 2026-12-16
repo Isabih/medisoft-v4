@@ -15,6 +15,22 @@ $controller = new ReceiptController($db);
 
 $action = $_GET['action'] ?? '';
 
+/* 15 Dec 2026: Register debt, Cancel receipt and the Irembo invoice number are kept for the accountant, the titulaire,
+   the data manager (post "manager") and the admin. Same list as journal/invoice_finder.php (the buttons). */
+$IF_EDIT_POSTS = ['accountant', 'titulaire', 'manager', 'admin'];
+if (in_array($action, ['registerDebt', 'cancel', 'setIrembo'], true)) {
+    if (empty($_SESSION['valid_user'])) {
+        http_response_code(401);
+        echo json_encode(["success" => false, "message" => "Your session has ended. Sign in again."]);
+        exit;
+    }
+    if (!in_array(strtolower(trim((string) ($_SESSION['post'] ?? ''))), $IF_EDIT_POSTS, true)) {
+        http_response_code(403);
+        echo json_encode(["success" => false, "message" => "Only the accountant, the titulaire, the data manager or the admin can do this."]);
+        exit;
+    }
+}
+
 if ($action == "list") {
     $date = $_GET['date'] ?? date('Y-m-d');
     $page = $_GET['page'] ?? 1;

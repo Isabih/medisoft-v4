@@ -17,6 +17,9 @@ if (empty($_SESSION['valid_user'])) {
     header("Location: ../login.php");
     exit;
 }
+/* 15 Dec 2026: Register debt, Irembo invoice and Cancel receipt - accountant, titulaire, data manager (post "manager")
+   and admin only. The API checks the same list (app/api/cashier/analysis/invoice_finder_api.php). */
+$ifCanEdit = in_array(strtolower(trim((string) ($_SESSION['post'] ?? ''))), ['accountant', 'titulaire', 'manager', 'admin'], true);
 $v = '20260926b';   // 15 Dec 2026: Irembo invoice button added (no asset change)
 ?>
 <!DOCTYPE html>
@@ -95,6 +98,7 @@ $v = '20260926b';   // 15 Dec 2026: Irembo invoice button added (no asset change
   .rc-actions #btnIrembo:hover { background: #16A34A; color: #fff; border-color: #16A34A; }
   .rc-actions #btnPrint .h-icon, .rc-actions #btnDebt .h-icon, .rc-actions #btnIrembo .h-icon { color: inherit; }
   .rc-actions button:disabled { opacity: .55; cursor: not-allowed; }
+  .rc-actions .rc-locked { font-size: 11px; color: var(--muted); font-style: italic; align-self: center; }
   .rc-actions button:disabled:hover { filter: none; }
   .form-grid.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
   .form-grid .span-2 { grid-column: span 2; }
@@ -131,7 +135,7 @@ $v = '20260926b';   // 15 Dec 2026: Irembo invoice button added (no asset change
     </form>
     <div class="recent" id="recent" hidden></div>
     <div id="receiptCard">
-      <div class="state rc-empty" style="flex-direction:column"><span class="h-icon" data-icon="file"></span><div>Type a receipt number, or click a receipt in the list</div><p>You can then print a copy, register a debt, or cancel the receipt.</p></div>
+      <div class="state rc-empty" style="flex-direction:column"><span class="h-icon" data-icon="file"></span><div>Type a receipt number, or click a receipt in the list</div><p><?= $ifCanEdit ? 'You can then print a copy, register a debt, set the Irembo invoice, or cancel the receipt.' : 'You can then print a copy.' ?></p></div>
     </div>
   </section>
 
@@ -243,6 +247,7 @@ $v = '20260926b';   // 15 Dec 2026: Irembo invoice button added (no asset change
 (function () {
   'use strict';
   var API = '../app/api/cashier/analysis/invoice_finder_api.php';
+  var CAN_EDIT = <?= $ifCanEdit ? 'true' : 'false' ?>;   // 15 Dec 2026: accountant, titulaire, data manager, admin
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var ic = function (n) { return Icons.svg(n); };
@@ -445,18 +450,22 @@ $v = '20260926b';   // 15 Dec 2026: Irembo invoice button added (no asset change
         : '<div class="state">' + ic('inbox') + 'No lines found on this receipt</div>') +
       '<div class="rc-actions no-print">' +
         '<button class="btn small" type="button" id="btnPrint"><span class="h-icon" data-icon="print"></span> Print copy</button>' +
-        '<button class="btn small" type="button" id="btnDebt"' + (r.total > 0 ? '' : ' disabled') + '><span class="h-icon" data-icon="clock"></span> Register debt</button>' +
-        '<button class="btn small" type="button" id="btnIrembo"' + (r.cancelled ? ' disabled title="Cancelled receipt"' : '') + '><span class="h-icon" data-icon="globe"></span> ' + (r.irembo ? 'Update Irembo invoice' : 'Add Irembo invoice') + '</button>' +
-        '<span class="spacer"></span>' +
-        '<button class="btn small btn-outline-danger" type="button" id="btnCancel"><span class="h-icon" data-icon="trash"></span> Cancel receipt</button>' +
+        (CAN_EDIT
+          ? '<button class="btn small" type="button" id="btnDebt"' + (r.total > 0 ? '' : ' disabled') + '><span class="h-icon" data-icon="clock"></span> Register debt</button>' +
+            '<button class="btn small" type="button" id="btnIrembo"' + (r.cancelled ? ' disabled title="Cancelled receipt"' : '') + '><span class="h-icon" data-icon="globe"></span> ' + (r.irembo ? 'Update Irembo invoice' : 'Add Irembo invoice') + '</button>' +
+            '<span class="spacer"></span>' +
+            '<button class="btn small btn-outline-danger" type="button" id="btnCancel"><span class="h-icon" data-icon="trash"></span> Cancel receipt</button>'
+          : '<span class="spacer"></span><span class="rc-locked">Debt, Irembo invoice and cancellation: accountant, titulaire, data manager or admin</span>') +
       '</div>';
     Icons.hydrate(el);
     $('btnPrint').addEventListener('click', function () {
       window.open('receipt_copy.php?receipt=' + encodeURIComponent(r.id) + '&client_id=' + encodeURIComponent(r.client) + '&cname=' + encodeURIComponent(r.name), 'receiptPrint', 'width=800,height=700,scrollbars=yes');
     });
-    $('btnDebt').addEventListener('click', openDebt);
-    $('btnIrembo').addEventListener('click', openIrembo);
-    $('btnCancel').addEventListener('click', openCancel);
+    if (CAN_EDIT) {
+      $('btnDebt').addEventListener('click', openDebt);
+      $('btnIrembo').addEventListener('click', openIrembo);
+      $('btnCancel').addEventListener('click', openCancel);
+    }
   }
 
   /* =====================================================================

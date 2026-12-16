@@ -169,6 +169,10 @@ $hz_embed = isset($_GET['embed']) && $_GET['embed'] === '1';
 
                     <?php if ($hz_ok === '1'): ?>
                         <div class="hz-acct-msg is-ok"><i class="fas fa-check-circle"></i> Saved.</div>
+                    <?php elseif ($hz_err === 'email'): ?>
+                        <div class="hz-acct-msg is-err"><i class="fas fa-exclamation-circle"></i> That email address is not valid - nothing was saved.</div>
+                    <?php elseif ($hz_err === 'phone'): ?>
+                        <div class="hz-acct-msg is-err"><i class="fas fa-exclamation-circle"></i> The phone number may contain only digits (a leading + is allowed), 7 to 20 characters - nothing was saved.</div>
                     <?php elseif ($hz_err === 'user'): ?>
                         <div class="hz-acct-msg is-err"><i class="fas fa-exclamation-circle"></i> That username is already taken.</div>
                     <?php elseif ($hz_err !== ''): ?>
@@ -177,37 +181,71 @@ $hz_embed = isset($_GET['embed']) && $_GET['embed'] === '1';
 
                     <div class="hz-acct-card">
                         <h2>Profile</h2>
-                        <p class="hz-acct-sub">Name, role, phone, email, gender, license number and qualification are set by an administrator (User Management) and shown here for reference.<?= $hz_embed ? '' : ' You can change your username below.' ?></p>
-                        <div class="hz-acct-grid">
-                            <div class="hz-acct-f">
-                                <label for="hzAcctName">Name</label>
-                                <input type="text" id="hzAcctName" class="form-control" value="<?= htmlspecialchars($hz_me['fullname'] ?? '') ?>" disabled>
+                        <p class="hz-acct-sub">Name and role are set by an administrator (User Management). Fill in or correct your phone, email, gender, license number and qualification below, then click <b>Save my details</b>.<?= $hz_embed ? '' : ' You can change your username further down.' ?></p>
+                        <!-- 16 Dec 2026: phone, email, gender, license number and qualification are now filled in by the user here
+                             (they were read-only, so blank ones could only be fixed by an admin). Saved by api/save_myaccount.php
+                             (hz_action=details), always to the signed-in user's own row. Name and role stay admin-only. -->
+                        <form method="post" action="api/save_myaccount.php" autocomplete="off" id="hzAcctDetails">
+                            <input type="hidden" name="hz_action" value="details">
+                            <?php if ($hz_embed): ?><input type="hidden" name="hz_embed" value="1"><?php endif; ?>
+                            <div class="hz-acct-grid">
+                                <div class="hz-acct-f">
+                                    <label for="hzAcctName">Name</label>
+                                    <input type="text" id="hzAcctName" class="form-control" value="<?= htmlspecialchars($hz_me['fullname'] ?? '') ?>" disabled>
+                                </div>
+                                <div class="hz-acct-f">
+                                    <label for="hzAcctRole">Role</label>
+                                    <input type="text" id="hzAcctRole" class="form-control" value="<?= htmlspecialchars($hz_me['post'] ?? '') ?>" disabled>
+                                </div>
+                                <?php if (in_array('contact', $hz_present_cols, true)): ?>
+                                <div class="hz-acct-f">
+                                    <label for="hzAcctPhone">Phone number</label>
+                                    <input type="tel" id="hzAcctPhone" class="form-control" name="contact" maxlength="20" inputmode="tel" placeholder="e.g. 0788123456"
+                                           pattern="[+0-9 ]{7,20}" title="Digits only (a leading + is allowed), 7 to 20 characters"
+                                           value="<?= htmlspecialchars((string) ($hz_me['contact'] ?? '')) ?>">
+                                </div>
+                                <?php endif; ?>
+                                <?php if (in_array('email', $hz_present_cols, true)): ?>
+                                <div class="hz-acct-f">
+                                    <label for="hzAcctEmail">Email</label>
+                                    <input type="email" id="hzAcctEmail" class="form-control" name="email" maxlength="120" placeholder="name@example.com"
+                                           value="<?= htmlspecialchars((string) ($hz_me['email'] ?? '')) ?>">
+                                </div>
+                                <?php endif; ?>
+                                <?php if (in_array('gender', $hz_present_cols, true)): ?>
+                                <div class="hz-acct-f">
+                                    <label for="hzAcctGender">Gender</label>
+                                    <select id="hzAcctGender" class="form-control" name="gender">
+                                        <option value="">— Select —</option>
+                                        <option value="F"<?= ($hz_me['gender'] ?? '') === 'F' ? ' selected' : '' ?>>Female</option>
+                                        <option value="M"<?= ($hz_me['gender'] ?? '') === 'M' ? ' selected' : '' ?>>Male</option>
+                                    </select>
+                                </div>
+                                <?php endif; ?>
+                                <?php if (in_array('license_number', $hz_present_cols, true)): ?>
+                                <div class="hz-acct-f">
+                                    <label for="hzAcctLicense">License number</label>
+                                    <input type="text" id="hzAcctLicense" class="form-control" name="license_number" maxlength="64" placeholder="Council license number"
+                                           value="<?= htmlspecialchars((string) ($hz_me['license_number'] ?? '')) ?>">
+                                </div>
+                                <?php endif; ?>
+                                <?php if (in_array('qualification_code', $hz_present_cols, true)): ?>
+                                <div class="hz-acct-f">
+                                    <label for="hzAcctQual">Qualification</label>
+                                    <input type="text" id="hzAcctQual" class="form-control" name="qualification_code" maxlength="32" list="hzAcctQualList" placeholder="e.g. Nurse A1"
+                                           value="<?= htmlspecialchars((string) ($hz_me['qualification_code'] ?? '')) ?>">
+                                    <datalist id="hzAcctQualList">
+                                        <option value="Nurse A0"><option value="Nurse A1"><option value="Nurse A2"><option value="Midwife A0"><option value="Midwife A1">
+                                        <option value="Medical Doctor"><option value="Laboratory Technician"><option value="Pharmacist"><option value="Physiotherapist">
+                                        <option value="Mental Health"><option value="Accountant"><option value="Data Manager">
+                                    </datalist>
+                                </div>
+                                <?php endif; ?>
                             </div>
-                            <div class="hz-acct-f">
-                                <label for="hzAcctRole">Role</label>
-                                <input type="text" id="hzAcctRole" class="form-control" value="<?= htmlspecialchars($hz_me['post'] ?? '') ?>" disabled>
+                            <div class="hz-acct-foot" style="margin-top:14px;">
+                                <button type="submit" class="hz-btn hz-btn-primary"><i class="fas fa-save"></i> Save my details</button>
                             </div>
-                            <div class="hz-acct-f">
-                                <label for="hzAcctPhone">Phone number</label>
-                                <input type="text" id="hzAcctPhone" class="form-control" value="<?= htmlspecialchars($hz_me['contact'] !== '' && $hz_me['contact'] !== null ? $hz_me['contact'] : '—') ?>" disabled>
-                            </div>
-                            <div class="hz-acct-f">
-                                <label for="hzAcctEmail">Email</label>
-                                <input type="text" id="hzAcctEmail" class="form-control" value="<?= htmlspecialchars($hz_me['email'] !== '' && $hz_me['email'] !== null ? $hz_me['email'] : '—') ?>" disabled>
-                            </div>
-                            <div class="hz-acct-f">
-                                <label for="hzAcctGender">Gender</label>
-                                <input type="text" id="hzAcctGender" class="form-control" value="<?= htmlspecialchars($hz_gender_label !== '' ? $hz_gender_label : '—') ?>" disabled>
-                            </div>
-                            <div class="hz-acct-f">
-                                <label for="hzAcctLicense">License number</label>
-                                <input type="text" id="hzAcctLicense" class="form-control" value="<?= htmlspecialchars($hz_me['license_number'] !== '' && $hz_me['license_number'] !== null ? $hz_me['license_number'] : '—') ?>" disabled>
-                            </div>
-                            <div class="hz-acct-f">
-                                <label for="hzAcctQual">Qualification</label>
-                                <input type="text" id="hzAcctQual" class="form-control" value="<?= htmlspecialchars($hz_me['qualification_code'] !== '' && $hz_me['qualification_code'] !== null ? $hz_me['qualification_code'] : '—') ?>" disabled>
-                            </div>
-                        </div>
+                        </form>
                         <?php if ($hz_embed): ?>
                         <!-- 2026-09-25 (later still): popup-only simplification - just a plain
                              link to the password page here, no username field, no separate
