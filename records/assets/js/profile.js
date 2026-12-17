@@ -330,10 +330,16 @@
   }
 
   /* ------------------------------------------------------ open / close -- */
-  function open(id) {
+  /* 17 Dec 2026: edit=true opens the profile straight in edit mode ("Update profile" button) */
+  function open(id, edit) {
     lastFocus = document.activeElement;
     UI.openModal(modal, { noFocus: true });
-    load(String(id));
+    var p = load(String(id));
+    if (edit && p && p.then) p.then(function () {
+      if (!state || state.id !== String(id) || !state.data || !(state.data.editable || []).length) return;
+      state.editing = true; render();
+      var f = el.body.querySelector('input:not([disabled]), select:not([disabled])'); if (f) f.focus();
+    });
   }
   var lastFocus = null;
 
@@ -361,10 +367,10 @@
 
     /* Any "Patient profile" link opens the modal; its href stays as the no-JS fallback. */
     document.addEventListener('click', function (e) {
-      var a = e.target.closest('[data-profile]');
+      var a = e.target.closest('[data-profile], [data-profile-edit]');
       if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
       e.preventDefault();
-      open(a.dataset.profile);
+      if (a.dataset.profileEdit) open(a.dataset.profileEdit, true); else open(a.dataset.profile);
     });
 
     modal.addEventListener('click', function (e) {

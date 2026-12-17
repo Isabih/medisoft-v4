@@ -186,6 +186,7 @@ function rec_render_record($apiError, $patients, $clientId, $userName) {
             </dl>
             <div class="rec-actions no-print">
               <a href="nu1.php?client_id2=<?= rec_h($id) ?>" class="btn" data-profile="<?= (int) $id ?>"><span class="h-icon" data-icon="user"></span> Patient profile</a>
+              <a href="nu1.php?client_id2=<?= rec_h($id) ?>" class="btn" data-profile-edit="<?= (int) $id ?>"><span class="h-icon" data-icon="edit"></span> Update profile</a><!-- 17 Dec 2026: opens the profile in edit mode -->
               <button type="button" class="btn" data-rec-print><span class="h-icon" data-icon="print"></span> Print list</button>
               <a href="fiche_display_client.php?client=<?= rec_h($id) ?>" class="btn btn-primary" target="_blank" rel="noopener"><span class="h-icon" data-icon="file"></span> Print patient fiche</a>
             </div>
@@ -447,7 +448,7 @@ if ($searched && isset($_POST['partial'])) {
 <script src="records/assets/js/icons.js?v=<?= $ver ?>"></script>
 <script src="records/assets/js/ui.js?v=<?= $ver ?>"></script>
 <script src="records/assets/js/records.js?v=<?= $ver ?>"></script>
-<script src="records/assets/js/profile.js?v=<?= $ver ?>"></script>
+<script src="records/assets/js/profile.js?v=<?= @filemtime(__DIR__ . '/records/assets/js/profile.js') ?: $ver ?>"></script>
 <?php if (!$searched): ?><script src="records/assets/js/directory.js?v=<?= $ver ?>"></script><?php endif; ?>
 </body>
 </html>
