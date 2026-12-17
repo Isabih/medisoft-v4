@@ -309,8 +309,8 @@ if (isset($_GET['get_order_details']) && $_GET['get_order_details'] == '1') {
     $detail_sql = "SELECT o.*, p.beneficiary,
                    CASE 
                      WHEN o.type IN ('soins', 'consultation', 'laboratoire', 'hospitalisation') THEN a.act
-                     WHEN o.type = 'med' THEN pr.prod_name
-                     WHEN o.type = 'consommable' THEN c.name
+                     WHEN o.type = 'med' THEN COALESCE(NULLIF(pr.description, ''), pr.full_desc) /* 17 Dec 2026: products has no prod_name */
+                     WHEN o.type = 'consommable' THEN COALESCE(NULLIF(c.name_consommable, ''), c.full_desc) /* consommables has no name */
                      ELSE o.item
                    END as item_name
                    FROM orders o
@@ -451,6 +451,23 @@ if ($month_filter) {
     $end_date = date('Y-m-t', strtotime($month_filter . '-01'));
 }
 
+// 17 Dec 2026: only accept real dates (they go into the SQL below) and keep start <= end
+$ms_valid_day = function ($d) { return is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false; };
+if (!$ms_valid_day($start_date)) $start_date = date('Y-m-01');
+if (!$ms_valid_day($end_date))   $end_date   = date('Y-m-d');
+if ($start_date > $end_date) { $tmp = $start_date; $start_date = $end_date; $end_date = $tmp; }
+if (!preg_match('/^\d{4}-\d{2}$/', (string)$month_filter)) $month_filter = '';
+
+// 17 Dec 2026: speed. With "insured = 1 AND deleted = 0" MySQL picks the insured/deleted index and
+// scans every insured order on record (~5 s per query). Use an index that starts with `date` instead.
+// The name is looked up because it can differ between installs.
+$ord_ix = '';
+if ($ixr = mysqli_query($link, "SHOW INDEX FROM orders WHERE Column_name = 'date' AND Seq_in_index = 1")) {
+    $best = '';
+    while ($ixrow = mysqli_fetch_assoc($ixr)) { if ($best === '' || $ixrow['Key_name'] === 'idx_order_date') $best = $ixrow['Key_name']; }
+    if ($best !== '') $ord_ix = ' FORCE INDEX (`' . str_replace('`', '', $best) . '`)';
+}
+
 $display_range = date('d M Y', strtotime($start_date)) . ' - ' . date('d M Y', strtotime($end_date));
 
 // Handle individual claim verification
@@ -556,6 +573,8 @@ if ($search != '') {
     $search_condition = "AND (o.voucher_rssb LIKE '%$search%' OR p.insurance_code LIKE '%$search%' OR p.insurance_code LIKE '%$search_clean%' OR o.client_id LIKE '%$search%' OR p.beneficiary LIKE '%$search%')";
     $date_condition = "1=1"; // Bypass date filter on quick search
 }
+// 17 Dec 2026: the date index only helps when the list is filtered by date (not on a quick search)
+$ord_main = ($search == '') ? $ord_ix : '';
 
 // Handle grouping by diagnostics
 $group_by_diagnostics = isset($_GET['group_by']) && $_GET['group_by'] == 'diagnostics';
@@ -588,7 +607,7 @@ if ($group_by_diagnostics) {
                         SUM(CASE WHEN o.type = 'soins' THEN o.quantity * o.unityp ELSE 0 END) as cat_soins,
                         SUM(CASE WHEN o.type = 'hospitalisation' THEN o.quantity * o.unityp ELSE 0 END) as cat_hosp,
                         SUM(o.quantity * o.unityp) as total_amount
-                     FROM orders o
+                     FROM orders o{$ord_main}
                      JOIN patients p ON o.client_id = p.patient_id
                      LEFT JOIN cbhi_verification_notes vn ON (o.client_id = vn.client_id AND o.date = vn.visit_date)
                      WHERE $date_condition AND o.deleted = 0 AND o.insured = 1 $search_condition
@@ -671,7 +690,7 @@ $sql_main = "SELECT
                 SUM(CASE WHEN o.type = 'ambulance' THEN o.quantity * o.unityp ELSE 0 END) as cat_amb,
                 SUM(CASE WHEN o.type = 'TM' THEN o.quantity * o.unityp ELSE 0 END) as cat_tm,
                 SUM(o.quantity * o.unityp) as total_amount
-             FROM orders o
+             FROM orders o{$ord_main}
              JOIN patients p ON o.client_id = p.patient_id
              LEFT JOIN cbhi_verification_notes vn ON (o.client_id = vn.client_id AND o.date = vn.visit_date)
              WHERE $date_condition AND o.deleted = 0 AND o.insured = 1 $search_condition
@@ -683,7 +702,7 @@ $res_main = mysqli_query($link, $sql_main);
 
 // Get total count for pagination
 $sql_count = "SELECT COUNT(DISTINCT CONCAT(o.client_id, '-', o.date)) as total
-              FROM orders o
+              FROM orders o{$ord_main}
               JOIN patients p ON o.client_id = p.patient_id
               LEFT JOIN cbhi_verification_notes vn ON (o.client_id = vn.client_id AND o.date = vn.visit_date)
               WHERE $date_condition AND o.deleted = 0 AND o.insured = 1 $search_condition
@@ -792,7 +811,7 @@ mysqli_data_seek($res_main, 0);
 $error_clients = [];
 $error_count = 0;
 $error_sql = "SELECT DISTINCT o.client_id 
-              FROM orders o 
+              FROM orders o{$ord_ix}
               WHERE o.date BETWEEN '$start_date' AND '$end_date' 
                 AND o.insured = 1 
                 AND o.deleted = 0
@@ -808,7 +827,7 @@ while ($row = mysqli_fetch_assoc($error_res)) {
 $lab_without_request_clients = [];
 $lab_without_request_count = 0;
 $lab_error_sql = "SELECT DISTINCT o.client_id 
-                  FROM orders o 
+                  FROM orders o{$ord_ix}
                   WHERE o.date BETWEEN '$start_date' AND '$end_date' 
                     AND o.type = 'laboratoire'
                     AND o.insured = 1 
@@ -825,7 +844,7 @@ while ($row = mysqli_fetch_assoc($lab_error_res)) {
 $duplicate_drug_clients = [];
 $duplicate_drug_count = 0;
 $duplicate_drug_sql = "SELECT DISTINCT o.client_id 
-                      FROM orders o 
+                      FROM orders o{$ord_ix}
                       WHERE o.date BETWEEN '$start_date' AND '$end_date' 
                         AND o.type = 'med'
                         AND o.insured = 1 
@@ -993,6 +1012,38 @@ if (empty($detail_orders)) {
         .btn-secondary:hover { background: #e2e8f0; }
 
         .error-tag { color: var(--danger); font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+    </style>
+    <style>
+        /* 17 Dec 2026: same chrome as the other Medisoft modules (navy sidebar, blue accents) and a more compact page */
+        body { background: #F3F6FB; font-size: 13.5px; }
+        .sidebar { width: 220px; padding: 18px 12px; background: linear-gradient(180deg, #1F3B70 0%, #172E57 100%); box-shadow: 2px 0 10px rgba(15, 32, 66, .12); }
+        .logo-area { margin-bottom: 22px; padding: 0 6px; gap: 10px; }
+        .logo-area img { height: 34px !important; border-radius: 6px !important; background: #fff; }
+        .logo-text { font-size: 16px; }
+        .nav-link { padding: 9px 12px; margin-bottom: 4px; border-radius: 8px; font-size: 13.5px; color: rgba(255,255,255,.78); }
+        .nav-link i { font-size: 15px; width: 20px; }
+        .nav-link:hover { background: rgba(255,255,255,.08); color: #fff; }
+        .nav-link.active { background: #2C7BE5; box-shadow: 0 3px 10px rgba(44, 123, 229, .35); }
+        .sidebar-footer { padding-top: 12px; border-top-color: rgba(255,255,255,.14); }
+        .main-wrapper { margin-left: 220px; padding: 18px 22px; }
+        .main-wrapper > .page-header { padding: 12px 16px !important; border-radius: 12px !important; margin-bottom: 14px !important; gap: 14px !important; flex-wrap: wrap;
+            background: linear-gradient(135deg, #1F3B70 0%, #1D5FC4 60%, #2C7BE5 100%) !important; border: 0 !important; box-shadow: 0 8px 20px rgba(27, 59, 111, .18) !important; }
+        .main-wrapper > .page-header > img { height: 40px !important; border-radius: 8px !important; background: #fff; box-shadow: none !important; }
+        .main-wrapper > .page-header h1 { font-size: 19px !important; color: #fff !important; }
+        .main-wrapper > .page-header p { font-size: 12px !important; color: rgba(255,255,255,.85) !important; margin-top: 2px !important; }
+        .main-wrapper > .page-header p span { color: #fff !important; }
+        .main-wrapper > .page-header form { padding: 6px 8px !important; border: 0 !important; border-radius: 10px !important; gap: 8px !important; }
+        .main-wrapper > .page-header form input, .main-wrapper > .page-header form select { padding: 5px 8px !important; font-size: 12.5px !important; }
+        .main-wrapper > .page-header form .btn-primary { background: #1D5FC4; border-radius: 8px; }
+        .metrics-grid { gap: 12px; margin-bottom: 12px; }
+        .metric-card { border-radius: 10px; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); }
+        .risk-alert { border-radius: 10px; margin-bottom: 10px; }
+        .data-panel { border-radius: 10px; }
+        .panel-header { padding: 10px 14px; }
+        .panel-title { font-size: 14.5px; }
+        .data-panel th { padding: 9px 12px; font-size: 11px; }
+        .data-panel td { padding: 8px 12px; font-size: 13px; }
+        @media (max-width: 1200px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
     </style>
 <?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>

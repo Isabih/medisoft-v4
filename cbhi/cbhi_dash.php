@@ -83,6 +83,13 @@ if (isset($_GET['trend_ajax'])) {
     $t_start = mysqli_real_escape_string($link, $t_start);
     $t_end   = mysqli_real_escape_string($link, $t_end);
 
+    /* 17 Dec 2026: the chart data is kept 10 minutes (it covers months; a few minutes old is fine) */
+    $cacheFile = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'medisoft_cbhi_trend_' . md5((defined('DB_NAME') ? DB_NAME : '') . '|' . $t_start . '|' . $t_end) . '.json';
+    if (is_file($cacheFile) && time() - (int) @filemtime($cacheFile) < 600 && ($cached = @file_get_contents($cacheFile)) !== false) {
+        header('Content-Type: application/json');
+        echo $cached;
+        exit;
+    }
     $ajax_sql = "SELECT DATE_FORMAT(o.date, '%b %Y') as month_name,
                         SUM(o.quantity * o.unityp) as total_amount,
                         SUM(CASE WHEN o.voucher_rssb > 0 THEN o.quantity * o.unityp ELSE 0 END) as submitted_amount,
@@ -97,8 +104,10 @@ if (isset($_GET['trend_ajax'])) {
     $ajax_res = mysqli_query($link, $ajax_sql);
     $ajax_data = [];
     while ($row = mysqli_fetch_assoc($ajax_res)) { $ajax_data[] = $row; }
+    $json = json_encode($ajax_data);
+    @file_put_contents($cacheFile, $json, LOCK_EX);
     header('Content-Type: application/json');
-    echo json_encode($ajax_data);
+    echo $json;
     exit;
 }
 // ─────────────────────────────────────────────────────────────────────────────
@@ -218,31 +227,8 @@ if (isset($_POST['quick_action'])) {
     exit;
 }
 
-// Debug: Check total orders in database
-$debug_total = mysqli_query($link, "SELECT COUNT(*) as cnt FROM orders");
-$debug_total_row = mysqli_fetch_assoc($debug_total);
-$debug_total_count = $debug_total_row['cnt'];
-
-// Debug: Check actual date range in database
-$debug_dates = mysqli_query($link, "SELECT MIN(date) as min_date, MAX(date) as max_date FROM orders WHERE insured = 1 AND deleted = 0");
-$debug_dates_row = mysqli_fetch_assoc($debug_dates);
-$debug_min_date = $debug_dates_row['min_date'];
-$debug_max_date = $debug_dates_row['max_date'];
-
-// Debug: Check orders in date range
-$debug_range = mysqli_query($link, "SELECT COUNT(*) as cnt FROM orders WHERE date BETWEEN '$start_date' AND '$end_date'");
-$debug_range_row = mysqli_fetch_assoc($debug_range);
-$debug_range_count = $debug_range_row['cnt'];
-
-// Debug: Check insured orders
-$debug_insured = mysqli_query($link, "SELECT COUNT(*) as cnt FROM orders WHERE insured = 1");
-$debug_insured_row = mysqli_fetch_assoc($debug_insured);
-$debug_insured_count = $debug_insured_row['cnt'];
-
-// Debug: Check matching criteria
-$debug_match = mysqli_query($link, "SELECT COUNT(*) as cnt FROM orders WHERE date BETWEEN '$start_date' AND '$end_date' AND insured = 1 AND deleted = 0");
-$debug_match_row = mysqli_fetch_assoc($debug_match);
-$debug_match_count = $debug_match_row['cnt'];
+/* 17 Dec 2026: five "debug" counts over the whole orders table were removed here (COUNT(*) of 1.1 million orders
+   took ~59 s, MIN/MAX date ~5 s); nothing on the page used them. */
 
 // Main query for CBHI patients
 $sql_main = "SELECT
@@ -345,21 +331,9 @@ $stats_sql = "SELECT
 $stats_res = mysqli_query($link, $stats_sql);
 $stats = mysqli_fetch_assoc($stats_res);
 
-// Monthly trends data for the chart (last 12 months, default)
-$trend_sql = "SELECT DATE_FORMAT(o.date, '%b %Y') as month_name,
-                     SUM(o.quantity * o.unityp) as total_amount,
-                     SUM(CASE WHEN o.voucher_rssb != 0 THEN o.quantity * o.unityp ELSE 0 END) as submitted_amount,
-                     COUNT(DISTINCT o.client_id) as total_vouchers,
-                     COUNT(DISTINCT CASE WHEN o.voucher_rssb != 0 THEN o.client_id ELSE NULL END) as submitted_vouchers
-              FROM orders o
-              WHERE o.date >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) AND o.deleted = 0 AND o.insured = 1
-              GROUP BY DATE_FORMAT(o.date, '%Y-%m'), month_name
-              ORDER BY MIN(o.date) ASC";
-$trend_res = mysqli_query($link, $trend_sql);
+/* 17 Dec 2026: the 12-month chart is no longer computed before the page shows (~7.6 s); the page asks for it just after
+   loading (?trend_ajax=1, kept 10 minutes on the server). */
 $trend_data = [];
-while ($row = mysqli_fetch_assoc($trend_res)) {
-    $trend_data[] = $row;
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -472,6 +446,52 @@ while ($row = mysqli_fetch_assoc($trend_res)) {
 
         /* Quick Action Modal-like handling */
         .qa-form { display: none; }
+    </style>
+
+    <style>
+        /* 17 Dec 2026: same chrome as the other Medisoft modules (navy sidebar, blue accents) and a more compact page */
+        body { background: #F3F6FB; font-size: 13.5px; }
+        .sidebar { width: 220px; padding: 18px 12px; background: linear-gradient(180deg, #1F3B70 0%, #172E57 100%); box-shadow: 2px 0 10px rgba(15, 32, 66, .12); }
+        .logo-area { margin-bottom: 22px; padding: 0 6px; gap: 10px; }
+        .logo-area img { height: 34px !important; border-radius: 6px !important; background: #fff; }
+        .logo-text { font-size: 16px; }
+        .nav-link { padding: 9px 12px; margin-bottom: 4px; border-radius: 8px; font-size: 13.5px; color: rgba(255,255,255,.78); }
+        .nav-link i { font-size: 15px; width: 20px; }
+        .nav-link:hover { background: rgba(255,255,255,.08); color: #fff; }
+        .nav-link.active { background: #2C7BE5; box-shadow: 0 3px 10px rgba(44, 123, 229, .35); }
+        .sidebar-footer { padding-top: 12px; border-top-color: rgba(255,255,255,.14); }
+        .main-wrapper { margin-left: 220px; padding: 18px 22px; gap: 14px; }
+        .dashboard-container > header { padding: 12px 16px !important; border-radius: 12px !important; margin-bottom: 14px !important; gap: 14px !important;
+            background: linear-gradient(135deg, #1F3B70 0%, #1D5FC4 60%, #2C7BE5 100%) !important; border: 0 !important; box-shadow: 0 8px 20px rgba(27, 59, 111, .18) !important; }
+        .dashboard-container > header > img { height: 40px !important; border-radius: 8px !important; background: #fff; box-shadow: none !important; }
+        .dashboard-container > header .page-title { font-size: 19px !important; color: #fff !important; }
+        .dashboard-container > header p { font-size: 12px !important; color: rgba(255,255,255,.85) !important; }
+        .search-container { width: 360px; }
+        .search-container input { padding: 8px 12px 8px 36px !important; font-size: 13px !important; border: 0 !important; }
+        .search-container button { padding: 8px 12px !important; background: #fff !important; color: #1D5FC4 !important; border-color: #fff !important; }
+        .search-container button i { position: static !important; transform: none !important; color: #1D5FC4 !important; }
+        .dashboard-container > div[style*="inline-block"] { margin-bottom: 12px !important; }
+        .dashboard-container > div[style*="inline-block"] > button { padding: 7px 12px !important; border-radius: 8px !important; font-size: 13px; }
+        .filter-bar { margin-bottom: 14px; gap: 8px; }
+        .filter-btn { padding: 7px 14px; font-size: 13px; }
+        .stats-grid { gap: 12px; margin-bottom: 14px; }
+        .stat-card { padding: 12px 14px; border-radius: 10px; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); }
+        .stat-label { font-size: 12px; margin-bottom: 6px; }
+        .stat-value { font-size: 22px; }
+        .stat-subvalue { font-size: 15px; }
+        .stat-progress { margin-top: 8px; }
+        .chart-card { padding: 14px 16px; border-radius: 10px; margin-bottom: 14px; }
+        .chart-card div[style*="height: 340px"] { height: 260px !important; }
+        .chart-header { margin-bottom: 10px; }
+        .chart-title { font-size: 14.5px; }
+        .table-card { border-radius: 10px; }
+        .table-tabs { padding: 0 14px; gap: 14px; }
+        .table-tab { padding: 10px 6px; font-size: 13px; }
+        th { padding: 9px 12px; font-size: 11px; }
+        td { padding: 8px 12px; font-size: 13px; }
+        .btn-view { padding: 4px 10px; }
+        .pagination { padding: 12px; }
+        @media (max-width: 1200px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .search-container { width: 260px; } }
     </style>
 <?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>
@@ -834,6 +854,8 @@ while ($row = mysqli_fetch_assoc($trend_res)) {
                     trendChart.destroy();
                     trendChart = null;
                 }
+                const onCanvas = (window.Chart && Chart.getChart) ? Chart.getChart(trendCtx.canvas) : null;   // 17 Dec 2026
+                if (onCanvas) onCanvas.destroy();
 
                 // Compute summary KPIs
                 
@@ -971,7 +993,7 @@ while ($row = mysqli_fetch_assoc($trend_res)) {
             showTrendLoader(false);
         }
 
-        renderTrendChart(initialTrendData);
+        loadTrendChart('12m', document.querySelector('.trend-range-btn:nth-child(3)'));   // 17 Dec 2026: was computed before the page showed
 
         // Default to 12 months — mark button active and set date pickers
         const twelveMonthBtn = document.querySelector('.trend-range-btn:nth-child(3)');

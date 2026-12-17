@@ -68,6 +68,23 @@ if ($month_filter) {
     $end_date = date('Y-m-t', strtotime($month_filter . '-01'));
 }
 
+// 17 Dec 2026: only accept real dates (they go into the SQL below) and keep start <= end
+$ms_valid_day = function ($d) { return is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false; };
+if (!$ms_valid_day($start_date)) $start_date = date('Y-m-01');
+if (!$ms_valid_day($end_date))   $end_date   = date('Y-m-d');
+if ($start_date > $end_date) { $tmp = $start_date; $start_date = $end_date; $end_date = $tmp; }
+if (!preg_match('/^\d{4}-\d{2}$/', (string)$month_filter)) $month_filter = '';
+
+// 17 Dec 2026: speed. With "insured = 1 AND deleted = 0" MySQL picks the insured/deleted index and
+// scans every insured order (~5 s per query for one month). Use an index that starts with `date`
+// instead (~0.5 s). The name is looked up because it can differ between installs.
+$ord_ix = '';
+if ($ixr = mysqli_query($link, "SHOW INDEX FROM orders WHERE Column_name = 'date' AND Seq_in_index = 1")) {
+    $best = '';
+    while ($ixrow = mysqli_fetch_assoc($ixr)) { if ($best === '' || $ixrow['Key_name'] === 'idx_order_date') $best = $ixrow['Key_name']; }
+    if ($best !== '') $ord_ix = ' FORCE INDEX (`' . str_replace('`', '', $best) . '`)';
+}
+
 $display_range = date('d M Y', strtotime($start_date)) . ' - ' . date('d M Y', strtotime($end_date));
 
 // Handle PDF export
@@ -94,7 +111,7 @@ if (isset($_GET['export']) && $_GET['export'] == 'pdf') {
                       SUM(CASE WHEN o.type = 'TM' THEN o.quantity * o.unityp ELSE 0 END) as cat_tm,
                       SUM(CASE WHEN o.type NOT IN ('consultation','laboratoire','med','consommable','soins','hospitalisation','ambulance','TM') THEN o.quantity * o.unityp ELSE 0 END) as cat_other,
                       SUM(o.quantity * o.unityp) as total_amount
-                   FROM orders o
+                   FROM orders o{$ord_ix}
                    JOIN patients p ON o.client_id = p.patient_id
                    LEFT JOIN users u ON o.user = u.id
                    LEFT JOIN cbhi_verification_notes vn ON (o.client_id = vn.client_id AND o.date = vn.visit_date)
@@ -189,7 +206,7 @@ $daily_summary_sql = "SELECT o.date,
                              SUM(o.quantity * o.unityp) as daily_amount,
                              SUM(CASE WHEN vn.ver_status = 1 THEN 1 ELSE 0 END) as approved,
                              SUM(CASE WHEN vn.ver_status = 2 THEN 1 ELSE 0 END) as rejected
-                      FROM orders o
+                      FROM orders o{$ord_ix}
                       LEFT JOIN cbhi_verification_notes vn ON (o.client_id = vn.client_id AND o.date = vn.visit_date)
                       WHERE o.date BETWEEN '$start_date' AND '$end_date' AND o.insured = 1 AND o.deleted = 0
                       GROUP BY o.date
@@ -201,7 +218,7 @@ $category_breakdown_sql = "SELECT
                                o.type,
                                SUM(o.quantity * o.unityp) as total_amount,
                                COUNT(*) as item_count
-                          FROM orders o
+                          FROM orders o{$ord_ix}
                           WHERE o.date BETWEEN '$start_date' AND '$end_date' 
                             AND o.insured = 1 
                             AND o.deleted = 0
@@ -260,7 +277,7 @@ $top_providers_sql = "SELECT
                          MAX(u.username) as provider_name,
                          COUNT(DISTINCT o.client_id) as patients_served,
                          SUM(o.quantity * o.unityp) as total_amount
-                      FROM orders o
+                      FROM orders o{$ord_ix}
                       LEFT JOIN users u ON o.user = u.id
                       WHERE o.date BETWEEN '$start_date' AND '$end_date' 
                         AND o.insured = 1 
@@ -344,6 +361,46 @@ $top_providers_res = mysqli_query($link, $top_providers_sql);
         .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
         .badge-success { background: #f0fdf4; color: #15803d; }
         .badge-danger { background: #fee2e2; color: #991b1b; }
+    </style>
+    <style>
+        /* 17 Dec 2026: same chrome as the other Medisoft modules (navy sidebar, blue accents) and a more compact page */
+        body { background: #F3F6FB; font-size: 13.5px; }
+        .sidebar { width: 220px; padding: 18px 12px; background: linear-gradient(180deg, #1F3B70 0%, #172E57 100%); box-shadow: 2px 0 10px rgba(15, 32, 66, .12); }
+        .logo-area { margin-bottom: 22px; padding: 0 6px; gap: 10px; }
+        .logo-area img { height: 34px !important; border-radius: 6px !important; background: #fff; }
+        .logo-text { font-size: 16px; }
+        .nav-link { padding: 9px 12px; margin-bottom: 4px; border-radius: 8px; font-size: 13.5px; color: rgba(255,255,255,.78); }
+        .nav-link i { font-size: 15px; width: 20px; }
+        .nav-link:hover { background: rgba(255,255,255,.08); color: #fff; }
+        .nav-link.active { background: #2C7BE5; box-shadow: 0 3px 10px rgba(44, 123, 229, .35); }
+        .sidebar-footer { padding-top: 12px; border-top-color: rgba(255,255,255,.14); }
+        .main-wrapper { margin-left: 220px; padding: 18px 22px; }
+        .main-wrapper > .page-header { padding: 12px 16px !important; border-radius: 12px !important; margin-bottom: 14px !important; gap: 14px; flex-wrap: wrap;
+            background: linear-gradient(135deg, #1F3B70 0%, #1D5FC4 60%, #2C7BE5 100%) !important; border: 0 !important; box-shadow: 0 8px 20px rgba(27, 59, 111, .18) !important; }
+        .main-wrapper > .page-header h1 { font-size: 19px !important; color: #fff !important; }
+        .main-wrapper > .page-header p { font-size: 12px !important; color: rgba(255,255,255,.85) !important; }
+        .main-wrapper > .page-header p span { color: #fff !important; }
+        .main-wrapper > .page-header form { padding: 6px 8px !important; border: 0 !important; border-radius: 10px !important; gap: 8px !important; }
+        .main-wrapper > .page-header form input, .main-wrapper > .page-header form select { padding: 5px 8px !important; font-size: 12.5px !important; }
+        .main-wrapper > .page-header .btn-action { padding: 6px 12px; border-radius: 8px; font-size: 12.5px; }
+        .main-wrapper > .page-header .btn-primary { background: #1D5FC4; }
+        .main-wrapper > .page-header > div > a.btn-action { background: #fff !important; color: #1D5FC4 !important; }
+        .metrics-grid { gap: 12px; margin-bottom: 14px; }
+        .metric-card { padding: 12px 14px; border-radius: 10px; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); }
+        .metric-card:hover { transform: none; }
+        .metric-title { font-size: 12px; margin-bottom: 6px; }
+        .metric-value { font-size: 22px; }
+        .metric-subtitle { margin-top: 4px; }
+        .charts-grid { gap: 14px; margin-bottom: 14px; }
+        .chart-card { padding: 14px 16px; border-radius: 10px; }
+        .chart-card div[style*="height: 300px"] { height: 240px !important; }
+        .chart-title { font-size: 14.5px; margin-bottom: 10px; }
+        .report-panel { border-radius: 10px; margin-bottom: 14px; }
+        .panel-header { padding: 10px 14px; }
+        .panel-title { font-size: 14.5px; }
+        th { padding: 9px 12px; font-size: 11px; }
+        td { padding: 8px 12px; font-size: 13px; }
+        @media (max-width: 1200px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
     </style>
 <?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>

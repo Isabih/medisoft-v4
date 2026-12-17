@@ -74,6 +74,23 @@ if ($month_filter) {
     $end_date = date('Y-m-t', strtotime($month_filter . '-01'));
 }
 
+// 17 Dec 2026: only accept real dates (they go into the SQL below) and keep start <= end
+$ms_valid_day = function ($d) { return is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false; };
+if (!$ms_valid_day($start_date)) $start_date = date('Y-m-01');
+if (!$ms_valid_day($end_date))   $end_date   = date('Y-m-d');
+if ($start_date > $end_date) { $tmp = $start_date; $start_date = $end_date; $end_date = $tmp; }
+if (!preg_match('/^\d{4}-\d{2}$/', (string)$month_filter)) $month_filter = '';
+
+// 17 Dec 2026: speed. With "insured = 1 AND deleted = 0" MySQL picks the insured/deleted index and
+// scans every insured order on record (~5 s per query). Use an index that starts with `date` instead.
+// The name is looked up because it can differ between installs.
+$ord_ix = '';
+if ($ixr = mysqli_query($link, "SHOW INDEX FROM orders WHERE Column_name = 'date' AND Seq_in_index = 1")) {
+    $best = '';
+    while ($ixrow = mysqli_fetch_assoc($ixr)) { if ($best === '' || $ixrow['Key_name'] === 'idx_order_date') $best = $ixrow['Key_name']; }
+    if ($best !== '') $ord_ix = ' FORCE INDEX (`' . str_replace('`', '', $best) . '`)';
+}
+
 $display_range = date('d M Y', strtotime($start_date)) . ' - ' . date('d M Y', strtotime($end_date));
 
 // Ensure cbhi_verification_notes table has error collection columns
@@ -127,6 +144,10 @@ if (mysqli_num_rows($notif_table_exists) == 0) {
 // Function to create notification for error
 function createErrorNotification($link, $patient_id, $visit_date, $error_type, $patient_name) {
     $message = "Please correct the $error_type for patient: $patient_name (Visit Date: " . date('d M Y', strtotime($visit_date)) . ")";
+    // 17 Dec 2026: escape the values (a name with an apostrophe broke the insert) and quote client_id (a text column)
+    $patient_id = "'" . mysqli_real_escape_string($link, (string)$patient_id) . "'";
+    $visit_date = mysqli_real_escape_string($link, (string)$visit_date);
+    $message    = mysqli_real_escape_string($link, $message);
     
     // Check if notification already exists for this patient and date
     $check_notif = "SELECT id FROM cbhi_notifications 
@@ -147,7 +168,7 @@ function createErrorNotification($link, $patient_id, $visit_date, $error_type, $
 // 1. Missing Consultations
 $missing_consult_sql = "SELECT DISTINCT o.client_id, o.date, MAX(p.beneficiary) as beneficiary, MAX(u.fullname) as provider_name,
                        CASE WHEN vn.error_collected = 1 THEN 1 ELSE 0 END as is_collected
-                        FROM orders o
+                        FROM orders o{$ord_ix}
                         JOIN patients p ON o.client_id = p.patient_id
                         LEFT JOIN users u ON o.user = u.id
                         LEFT JOIN cbhi_verification_notes vn ON (o.client_id = vn.client_id AND o.date = vn.visit_date)
@@ -171,7 +192,7 @@ mysqli_data_seek($missing_consult_res, 0);
 $lab_without_consult_sql = "SELECT DISTINCT o.client_id, o.date, o.item, o.quantity, o.unityp,
                                   MAX(p.beneficiary) as beneficiary,
                                   CASE WHEN vn.error_collected = 1 THEN 1 ELSE 0 END as is_collected
-                           FROM orders o
+                           FROM orders o{$ord_ix}
                            JOIN patients p ON o.client_id = p.patient_id
                            LEFT JOIN cbhi_verification_notes vn ON (o.client_id = vn.client_id AND o.date = vn.visit_date)
                            WHERE o.date BETWEEN '$start_date' AND '$end_date'
@@ -202,7 +223,7 @@ mysqli_data_seek($lab_without_consult_res, 0);
 // 3. Duplicate Drugs
 $duplicate_drugs_sql = "SELECT o.client_id, o.date, o.item, o.quantity, o.unityp,
                                MAX(p.beneficiary) as beneficiary, COUNT(*) as duplicate_count
-                        FROM orders o
+                        FROM orders o{$ord_ix}
                         JOIN patients p ON o.client_id = p.patient_id
                         WHERE o.date BETWEEN '$start_date' AND '$end_date'
                           AND o.type = 'med'
@@ -216,7 +237,7 @@ $duplicate_drugs_count = mysqli_num_rows($duplicate_drugs_res);
 
 // 4. Missing Voucher Numbers
 $missing_voucher_sql = "SELECT DISTINCT o.client_id, o.date, MAX(p.beneficiary) as beneficiary, MAX(p.insurance_code) as insurance_code
-                        FROM orders o
+                        FROM orders o{$ord_ix}
                         JOIN patients p ON o.client_id = p.patient_id
                         WHERE o.date BETWEEN '$start_date' AND '$end_date'
                           AND o.insured = 1
@@ -312,6 +333,44 @@ $total_errors = $missing_consult_count + $lab_without_consult_count + $duplicate
         .summary-item { flex: 1; }
         .summary-label { font-size: 14px; color: #94a3b8; margin-bottom: 8px; font-weight: 500; }
         .summary-value { font-size: 36px; font-weight: 800; }
+    </style>
+    <style>
+        /* 17 Dec 2026: same chrome as the other Medisoft modules (navy sidebar, blue accents) and a more compact page */
+        body { background: #F3F6FB; font-size: 13.5px; }
+        .sidebar { width: 220px; padding: 18px 12px; background: linear-gradient(180deg, #1F3B70 0%, #172E57 100%); box-shadow: 2px 0 10px rgba(15, 32, 66, .12); }
+        .logo-area { margin-bottom: 22px; padding: 0 6px; gap: 10px; }
+        .logo-area img { height: 34px !important; border-radius: 6px !important; background: #fff; }
+        .logo-text { font-size: 16px; }
+        .nav-link { padding: 9px 12px; margin-bottom: 4px; border-radius: 8px; font-size: 13.5px; color: rgba(255,255,255,.78); }
+        .nav-link i { font-size: 15px; width: 20px; }
+        .nav-link:hover { background: rgba(255,255,255,.08); color: #fff; }
+        .nav-link.active { background: #2C7BE5; box-shadow: 0 3px 10px rgba(44, 123, 229, .35); }
+        .sidebar-footer { padding-top: 12px; border-top-color: rgba(255,255,255,.14); }
+        .main-wrapper { margin-left: 220px; padding: 18px 22px; }
+        .main-wrapper > .page-header { padding: 12px 16px !important; border-radius: 12px !important; margin-bottom: 14px !important; gap: 14px !important; flex-wrap: wrap;
+            background: linear-gradient(135deg, #1F3B70 0%, #1D5FC4 60%, #2C7BE5 100%) !important; border: 0 !important; box-shadow: 0 8px 20px rgba(27, 59, 111, .18) !important; }
+        .main-wrapper > .page-header > img { height: 40px !important; border-radius: 8px !important; background: #fff; box-shadow: none !important; }
+        .main-wrapper > .page-header h1 { font-size: 19px !important; color: #fff !important; }
+        .main-wrapper > .page-header p { font-size: 12px !important; color: rgba(255,255,255,.85) !important; margin-top: 2px !important; }
+        .main-wrapper > .page-header p span { color: #fff !important; }
+        .main-wrapper > .page-header form { padding: 6px 8px !important; border: 0 !important; border-radius: 10px !important; gap: 8px !important; }
+        .main-wrapper > .page-header form input, .main-wrapper > .page-header form select { padding: 5px 8px !important; font-size: 12.5px !important; }
+        .main-wrapper > .page-header form .btn-primary { background: #1D5FC4; border-radius: 8px; }
+        .error-grid { gap: 12px; margin-bottom: 14px; }
+        .error-card { padding: 12px 14px; border-radius: 10px; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); }
+        .error-card:hover { transform: none; }
+        .error-title { font-size: 12px; margin-bottom: 6px; }
+        .error-value { font-size: 24px; }
+        .error-panel { border-radius: 10px; margin-bottom: 14px; }
+        .panel-icon { width: 30px; height: 30px; font-size: 14px; border-radius: 8px; }
+        .btn-action { padding: 5px 12px; border-radius: 8px; font-size: 12.5px; }
+        .summary-box { padding: 18px 22px; border-radius: 12px; margin-top: 18px; gap: 24px; background: linear-gradient(135deg, #1F3B70 0%, #1D5FC4 100%); }
+        .summary-value { font-size: 26px; }
+        .panel-header { padding: 10px 14px; }
+        .panel-title { font-size: 14.5px; }
+        .error-panel th { padding: 9px 12px; font-size: 11px; }
+        .error-panel td { padding: 8px 12px; font-size: 13px; }
+        @media (max-width: 1200px) { .error-grid { grid-template-columns: repeat(2, 1fr); } }
     </style>
 <?php require_once __DIR__ . '/../lang/i18n_tag.php'; ?>
 </head>

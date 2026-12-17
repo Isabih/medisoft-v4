@@ -115,6 +115,7 @@ function cbhi_nav_links($active = '')
         'dashboard' => ['href' => 'cbhi_dash.php', 'icon' => 'fas fa-chart-line', 'label' => 'Dashboard'],
         'verification' => ['href' => 'cbhi_verify.php', 'icon' => 'fas fa-check-double', 'label' => 'Verification'],
         'errors' => ['href' => 'cbhi_errors.php', 'icon' => 'fas fa-exclamation-circle', 'label' => 'Error Panel'],
+        'register' => ['href' => 'cbhi_register.php', 'icon' => 'fas fa-book-medical', 'label' => 'Register'], // 17 Dec 2026
         'reports' => ['href' => 'cbhi_reports.php', 'icon' => 'fas fa-chart-bar', 'label' => 'Reports'],
         'invoice' => ['href' => 'cbhi_invoice.php', 'icon' => 'fas fa-file-invoice-dollar', 'label' => 'Invoice'],
         'other' => ['href' => 'other_insurance.php', 'icon' => 'fas fa-shield-halved', 'label' => 'Other Insurance']
