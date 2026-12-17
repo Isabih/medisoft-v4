@@ -30,7 +30,6 @@ $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) $date = date('Y-m-d');
 
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
-$hz_page_code = $code;   // 1 Dec 2026: the patient of this page, kept apart from $code (an included section reused $code as a loop variable and the care modal then saved to patient 7)
 $service = isset($_GET['service']) ? intval($_GET['service']) : 0;
 error_reporting(1 | 0);
 include __DIR__ . '/../link.php';
@@ -226,14 +225,12 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
 	<link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
 	<link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-	<!-- 8 Dec 2026: Bootstrap, jQuery, Tom Select and SweetAlert2 are served from assets/vendor/ (same versions as the CDNs
-	     used before), so a computer opening a patient over the network never waits on the internet. -->
 	<!-- one Bootstrap bundle, not two: the old page loaded 5.3.3 here and 5.3.0 at the foot,
 	     so every data-API handler was bound twice -->
-	<script src="../assets/vendor/bootstrap/5.3.3/bootstrap.bundle.min.js?v=5.3.3"></script>
-	<script src="../assets/vendor/jquery/3.6.0/jquery.min.js?v=3.6.0"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<link rel="stylesheet" href="css/style.css">
-	<link rel="stylesheet" href="../assets/vendor/tom-select/2.7.0/tom-select.css?v=2.7.0">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="../css/consultation.css">
 	<link rel="stylesheet" href="../care/css/hearts.css?v=135">
@@ -242,11 +239,11 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<style>.hz-care { background: var(--hz-gray-bg, #eef2f8); backdrop-filter: none; }</style>
 	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=2"><?php endif; ?>
 	<?php if ($hz_nutrition_page): ?><link rel="stylesheet" href="../care/css/nut-modal.css?v=1"><?php endif; ?>
-	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=3"><?php endif; ?>
+	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=2"><?php endif; ?>
 	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=7"><?php endif; ?>
 	<?php if ($hz_ipd): ?><link rel="stylesheet" href="../care/css/ipd.css?v=2"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
-	<script src="../assets/vendor/sweetalert2/11.26.26/sweetalert2.all.min.js?v=11.26.26"></script>
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../transfert/js/referral.js"></script>
 	<title>Medisoft OPD</title>
 	<script>
@@ -775,7 +772,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<?php
 				$hz_care = [
 					'profile'     => $hz_ipd ? 'inpatient' : ($hz_eye_ui ? 'eye' : ($hz_mental ? 'mental' : ($hz_nutrition_page ? 'nutrition' : ($hz_dental ? 'dental' : 'adult')))),
-					'clientId'    => (int) $hz_page_code,
+					'clientId'    => (int) $code,
 					'service'     => (int) $service,
 					'serviceName' => $hz_svc_label !== '' ? $hz_svc_label : $service_name,
 					'date'        => $date,
@@ -786,7 +783,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 					'patientName' => $hz_name ?? '',
 					'band'        => '',                                          // no IMCI band pill on the adult page
 					// rulesLabel is left unset: sections/patient.php already prints the same badge in the header
-					'autoOpen'    => !empty($hz_page_code),
+					'autoOpen'    => !empty($code),
 					'imciFirst'   => 'v-GroupName0Div',
 					'assessTitle' => $hz_ipd ? 'Inpatient' : ($hz_mental ? 'Mental Health Records' : ($hz_dental ? 'Dental Records' : 'Screening')),
 					'ipdAdmission'=> $hz_ipd ? (int) $hz_ipd_row['id'] : null,
@@ -821,11 +818,11 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script src="../care/js/eye-modal.js?v=2"></script>
 				<?php endif; ?>
 				<?php if ($hz_ipd): ?>
-				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $hz_page_code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
+				<script>window.HZ_IPD = { admission: <?= (int) $hz_ipd_row['id'] ?>, patient: <?= (int) $code ?>, service: <?= (int) $hz_ipd_row['service_id'] ?>, catalogue: <?= json_encode($hz_ipd_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?> };</script>
 				<script src="../care/js/ipd-app.js?v=2"></script>
 				<script src="../care/js/ipd-modal.js?v=1"></script>
 				<?php endif; ?>
-				<script src="../care/js/care-modal.js?v=59"></script>
+				<script src="../care/js/care-modal.js?v=58"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->
@@ -835,7 +832,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	     as before, so the behaviour is the one the page has always had. -->
 	<script src="js/opd.js?v=3"></script>
 	<script src="js/consultation.js"></script>
-	<script src="../app/views/js/manage_orders.js?v=hzfr1"></script>
+	<script src="../app/views/js/manage_orders.js?v=ipd-admission-link-1"></script>
 	<script src="../care/js/ipd-entry.js?v=1"></script>
 </body>
 

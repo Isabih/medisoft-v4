@@ -18,7 +18,7 @@ try {
 require __DIR__ . '/sections/ipd-head.php';
 ?>
 <div id="hzIpdRoot">
-    <header class="hz-ipd-head"><div><h1>Ward census</h1><p class="hz-ipd-meta">Who is in a bed now. Recording a dose or a note is done on the patient’s own page.</p></div></header>
+    <header class="hz-ipd-head"><div><h1>Ward census</h1><p class="hz-ipd-meta">Current open admissions, bed occupancy, medication doses due today, and observation alerts.</p></div><div class="hz-ipd-head-actions"><a class="hz-btn" href="ipd-register.php">Inpatient register</a><a class="hz-btn hz-btn-primary" href="ipd-beds.php">Rooms &amp; beds</a></div></header>
     <?php if ($error): ?><p class="hz-ipd-bad"><?= ipd_h($error) ?></p><?php else: ?>
     <div class="hz-ipd-kpis">
         <span><?= (int) $data['counts']['beds'] ?> beds</span>
@@ -27,6 +27,25 @@ require __DIR__ . '/sections/ipd-head.php';
         <span><?= (int) $data['counts']['waiting'] ?> waiting</span>
         <span><?= (int) $data['counts']['open'] ?> open admissions</span>
     </div>
+    <?php if ((int) $data['counts']['open'] === 0): ?>
+        <section class="hz-ipd-empty" aria-live="polite">
+            <div class="hz-ipd-empty-mark" aria-hidden="true">i</div>
+            <div class="hz-ipd-empty-content">
+                <?php if ((int) $data['counts']['beds'] === 0): ?>
+                    <h2>Set up the ward before the first admission</h2>
+                    <p>No active rooms or beds are configured, so the census has nothing to show. Add rooms and beds, then create a hospitalisation from the patient’s consultation; the new stay will appear here automatically.</p>
+                    <div class="hz-ipd-empty-actions">
+                        <?php if ($hz_ipd_manage): ?><a class="hz-btn hz-btn-primary" href="ipd-beds.php">Configure rooms &amp; beds</a><?php else: ?><span class="hz-ipd-meta">Ask an administrator or titulaire to configure rooms and beds.</span><?php endif; ?>
+                        <a class="hz-btn" href="ipd-register.php">View inpatient register</a>
+                    </div>
+                <?php else: ?>
+                    <h2>No open admissions right now</h2>
+                    <p>The ward is configured. To admit a patient, open the patient’s consultation, choose Hospitalisation, and save the order. The linked inpatient stay will appear in this census.</p>
+                    <div class="hz-ipd-empty-actions"><a class="hz-btn" href="ipd-beds.php">Review rooms &amp; beds</a><a class="hz-btn" href="ipd-register.php">View inpatient register</a></div>
+                <?php endif; ?>
+            </div>
+        </section>
+    <?php endif; ?>
     <form method="get" class="hz-ipd-actions">
         <label>Room
             <select name="room_id">
@@ -55,9 +74,9 @@ require __DIR__ . '/sections/ipd-head.php';
                     <td><div class="hz-ipd-flags"><?php foreach ($row['flags'] as $flag): ?><span class="hz-badge hz-badge-info"><?= ipd_h($flag) ?></span><?php endforeach; ?></div></td>
                 </tr>
             <?php endforeach; ?>
+                <?php if (!$data['rows']): ?><tr><td class="hz-ipd-table-empty" colspan="8"><?= $q !== '' || $roomId ? 'No open admission matches these filters. Clear the filters to see the full census.' : 'No open admissions to display.' ?></td></tr><?php endif; ?>
             </tbody>
         </table>
-        <?php if (!$data['rows']): ?><p>No open admission matches this filter.</p><?php endif; ?>
     </div>
     <?php endif; ?>
 </div>

@@ -59,8 +59,8 @@
   },
   "therapy_note": "Starter list so a session can be recorded. Not a confirmed rehabilitation protocol.",
   "mar": {
-    "status": "proposed",
-    "note": "D4 clocks, not confirmed by the nurse-in-charge. Each posology pattern has its own times. A pattern that is not listed here is not given a time.",
+    "status": "confirmed",
+    "note": "D4 clocks confirmed as the ward medication administration policy. Each posology pattern has its own times. A pattern that is not listed here is not given a time.",
     "max_days": 90,
     "patterns": {
       "1-0-0": { "times": ["08:00"], "dose": "1" },

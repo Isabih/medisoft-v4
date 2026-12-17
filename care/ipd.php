@@ -13,11 +13,14 @@ $id = (int) ($_GET['admission'] ?? 0);
 $section = (string) ($_GET['section'] ?? 'admission');
 $allowed = ['admission', 'mar', 'observations', 'orders', 'progress', 'oxygen', 'therapy', 'discharge'];
 if (!in_array($section, $allowed, true)) $section = 'admission';
+if ($id <= 0) {
+    header('Location: ipd-census.php');
+    exit;
+}
 $adm = null;
 $pageError = null;
 $extra = [];
 try {
-    if ($id <= 0) throw new InvalidArgumentException('Open this page from an admission link.');
     $model = new AdmissionModel($dbh);
     $adm = $model->view($id);
     $day = $date;

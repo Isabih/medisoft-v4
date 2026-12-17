@@ -66,7 +66,15 @@ class IpdSelftestModel
         $line(($cat['mar']['status'] ?? '') === 'proposed' ? 'WARN' : 'PASS', 'administration clocks are still the proposed schedule (D4), not a confirmed ward policy');
         $oxy = $this->db->query("SELECT act_id, act FROM acts WHERE LOWER(act) LIKE '%oxygen%' AND (LOWER(act) LIKE '%per hour%' OR LOWER(act) LIKE '%par heure%') LIMIT 1")->fetch(PDO::FETCH_ASSOC);
         $line($oxy ? 'PASS' : 'WARN', $oxy ? 'oxygen per hour act: ' . $oxy['act'] : 'no oxygen-per-hour act in the catalogue; billing stays unavailable');
-        $line('WARN', 'no HMIS inpatient section was identified, so no HMIS report is produced');
+        $root = dirname(__DIR__, 3);
+        $hmisComponent = @file_get_contents($root . '/hmis/components/hospitalizations.php');
+        $hmisModel = @file_get_contents($root . '/app/models/hmis/HmisFormModel.php');
+        $hmisReady = is_string($hmisComponent) && is_string($hmisModel)
+            && strpos($hmisComponent, "hmis_section('hospitalizations')") !== false
+            && strpos($hmisModel, 'FROM ipd_admission') !== false;
+        $line($hmisReady ? 'PASS' : 'WARN', $hmisReady
+            ? 'IPD admissions are wired into HMIS Hospitalizations monthly counts'
+            : 'IPD admission counts are not connected to HMIS Hospitalizations');
         return $this->finish($out);
     }
 

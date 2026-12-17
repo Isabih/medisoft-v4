@@ -11,7 +11,7 @@ medisoft_require_admin();
 $hz_mod = [
     'id'      => 'ipd',
     'service' => null,
-    'open'    => 'care/ipd.php',
+    'open'    => 'care/ipd-census.php',
     'files'   => ['care/ipd.php', 'care/ipd-beds.php', 'care/ipd-census.php', 'care/ipd-register.php', 'care/ipd-boot.php', 'care/api/ipd_worklist_extra.php', 'app/models/ipd/IpdSelftestModel.php', 'db/migrations/ipd/001_ipd_stay.php', 'db/migrations/ipd/002_ipd_mar.php', 'db/migrations/ipd/003_ipd_monitoring.php'],
     'notes'   => ['The ward is set up in Beds (rooms and beds). Admissions, transfers between beds, medication administration (MAR), observations, oxygen and therapy are recorded per stay; the census shows who is in which bed.', 'It runs only after the Shared care record is complete.'],
 ];

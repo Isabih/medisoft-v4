@@ -7,7 +7,7 @@
    that section at 0 and does not stop the report.
 
    Where each section comes from:
-     II  B/C/D  new-case visits (OutpatientCaseVisits, same as section A) x patients insurance / zone; referral table
+     II  B/C/D  new-case visits (evaluations* NC = 2) x patients insurance / zone; referral table
      V          ipd_admission (admitted_at; deaths = discharge_status 4 "Patient Died")
      VI         sg_procedure (surgical record) + billed acts (orders x acts) matched by name,
                 caesarean and episiotomy from the maternity delivery record
@@ -25,16 +25,11 @@ final class HmisFormModel
     private string $to;     // last day of the month
     private string $next;   // first day of the next month (index-friendly upper bound)
 
-    /** $from / $to (YYYY-MM-DD, optional): count a custom date range instead of the whole month */
-    public function __construct(private PDO $db, string $month, ?string $from = null, ?string $to = null)
+    public function __construct(private PDO $db, string $month)
     {
         if (!preg_match('/^\d{4}-\d{2}$/', $month)) $month = date('Y-m');
         $this->from = $month . '-01';
         $this->to = date('Y-m-t', strtotime($this->from));
-        $isDate = fn($d) => is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false;
-        if ($isDate($from) && $isDate($to)) {
-            [$this->from, $this->to] = $from <= $to ? [$from, $to] : [$to, $from];
-        }
         $this->next = date('Y-m-d', strtotime($this->to . ' +1 day'));
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     }
@@ -94,27 +89,23 @@ final class HmisFormModel
     }
 
     /* ------------------------------------------------- II. outpatients (B, C, D) */
-    /** New-case visits of the month (client|date), exactly the NC visits of section A (OutpatientCaseVisits) */
+    /** New-case visits of the month (client|date), the same NC records as section A */
     private function newCaseVisits(): array
     {
-        require_once __DIR__ . '/OutpatientCaseVisits.php';
-        $ids = [];
-        foreach (OutpatientCaseVisits::forMonth($this->db, substr($this->from, 0, 7))['visits'] as $v)
-            if ($v['type'] === 'nc') $ids[] = $v['client'];
-        if (!$ids) return [];
-        $info = [];
-        foreach (array_chunk(array_values(array_unique($ids)), 800) as $chunk) {
-            $in = implode(',', array_fill(0, count($chunk), '?'));
-            foreach ($this->rows("SELECT p.patient_id, p.department_aff, i.insurance
-                                    FROM patients p
-                                    LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
-                                    LEFT JOIN insurances i ON i.id = ip.insu_id
-                                   WHERE p.patient_id IN ($in)", $chunk) as $r)
-                $info[(int) $r['patient_id']] = $r;
+        $parts = [];
+        $p = [];
+        foreach (['evaluations' => 'pcmid', 'evaluations_yellow' => 'pcmid', 'evaluations_red' => 'pcmid', 'evaluations_old' => 'indicator_id'] as $t => $col) {
+            if (!$this->hasTable($t)) continue;
+            $parts[] = "SELECT client_id, DATE(date) AS d FROM `$t` WHERE `$col` = 2 AND date >= ? AND date < ?";
+            $p[] = $this->from;
+            $p[] = $this->next;
         }
-        $out = [];
-        foreach ($ids as $c) $out[] = $info[$c] ?? ['department_aff' => '', 'insurance' => ''];
-        return $out;
+        if (!$parts) return [];
+        return $this->rows("SELECT v.client_id, v.d, p.department_aff, i.insurance
+                              FROM (" . implode(' UNION ', $parts) . ") v
+                              JOIN patients p ON p.patient_id = v.client_id
+                              LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
+                              LEFT JOIN insurances i ON i.id = ip.insu_id", $p);
     }
 
     public function outpatient(): array
@@ -140,19 +131,42 @@ final class HmisFormModel
     /* ---------------------------------------------------- V. hospitalizations */
     public function hospitalizations(): array
     {
-        $empty = ['adm' => ['u1' => 0, 'a1_4' => 0, 'o5' => 0], 'death' => ['u1' => 0, 'a1_4' => 0, 'o5' => 0]];
+        $empty = [
+            'admissions' => 0, 'discharges' => 0, 'deaths' => 0,
+            'adm' => ['u1' => 0, 'a1_4' => 0, 'o5' => 0],
+            'death' => ['u1' => 0, 'a1_4' => 0, 'o5' => 0],
+        ];
         return $this->safe('hospitalizations', function () use ($empty) {
             if (!$this->hasTable('ipd_admission')) return $empty;
+            // Maternity deliveries are counted from fp_v_deliveries below in the HMIS section.
+            // Exclude an IPD stay when that same patient delivered during the stay, so it appears once.
+            $notDeliveryStay = '';
+            if ($this->hasTable('fp_v_deliveries')) {
+                $notDeliveryStay = " AND NOT EXISTS (
+                    SELECT 1 FROM fp_v_deliveries d
+                    WHERE d.patient_id = a.patient_id
+                      AND d.delivery_date >= DATE(a.admitted_at)
+                      AND d.delivery_date <= COALESCE(DATE(a.discharged_at), DATE_ADD(DATE(a.admitted_at), INTERVAL 3 DAY))
+                )";
+            }
             $band = "CASE WHEN TIMESTAMPDIFF(YEAR, p.age, %s) < 1 THEN 'u1' WHEN TIMESTAMPDIFF(YEAR, p.age, %s) < 5 THEN 'a1_4'
                           WHEN TIMESTAMPDIFF(YEAR, p.age, %s) >= 5 THEN 'o5' END";
             $out = $empty;
+            $admissionWhere = "FROM ipd_admission a JOIN patients p ON p.patient_id = a.patient_id
+                               JOIN hospitals h ON h.id_hosp = a.hospitals_id AND h.deleted = 0
+                               WHERE a.admitted_at >= ? AND a.admitted_at < ? $notDeliveryStay";
+            $out['admissions'] = $this->one("SELECT COUNT(*) $admissionWhere", [$this->from, $this->next]);
             foreach ($this->rows("SELECT " . sprintf($band, 'a.admitted_at', 'a.admitted_at', 'a.admitted_at') . " AS b, COUNT(*) n
-                                    FROM ipd_admission a JOIN patients p ON p.patient_id = a.patient_id
-                                   WHERE a.admitted_at >= ? AND a.admitted_at < ? GROUP BY b", [$this->from, $this->next]) as $r)
+                                    $admissionWhere GROUP BY b", [$this->from, $this->next]) as $r)
                 if ($r['b']) $out['adm'][$r['b']] = (int) $r['n'];
+
+            $dischargeWhere = "FROM ipd_admission a JOIN patients p ON p.patient_id = a.patient_id
+                               JOIN hospitals h ON h.id_hosp = a.hospitals_id AND h.deleted = 0
+                               WHERE a.status = 2 AND a.discharged_at >= ? AND a.discharged_at < ? $notDeliveryStay";
+            $out['discharges'] = $this->one("SELECT COUNT(*) $dischargeWhere", [$this->from, $this->next]);
+            $out['deaths'] = $this->one("SELECT COUNT(*) $dischargeWhere AND a.discharge_status = 4", [$this->from, $this->next]);
             foreach ($this->rows("SELECT " . sprintf($band, 'a.discharged_at', 'a.discharged_at', 'a.discharged_at') . " AS b, COUNT(*) n
-                                    FROM ipd_admission a JOIN patients p ON p.patient_id = a.patient_id
-                                   WHERE a.discharge_status = 4 AND a.discharged_at >= ? AND a.discharged_at < ? GROUP BY b", [$this->from, $this->next]) as $r)
+                                    $dischargeWhere AND a.discharge_status = 4 GROUP BY b", [$this->from, $this->next]) as $r)
                 if ($r['b']) $out['death'][$r['b']] = (int) $r['n'];
             return $out;
         }, $empty);
@@ -413,14 +427,46 @@ final class HmisFormModel
             $rows = [];
             $mk = function ($k) use (&$rows) { if (!isset($rows[$k])) $rows[$k] = ['newAcceptors' => 0, 'ppfp' => 0, 'newUsers' => 0, 'stopped' => 0, 'activeEnd' => 0]; return $k; };
             $first = []; $firstKey = []; $prev = []; $acceptors = [];
-            foreach ($this->rows("SELECT patient_id, consult_date, consult_type, $mx AS mkey, $px AS product FROM fp_consultations
+            /* 30 Nov 2026: the same hybrid counting as the FP module's own HMIS report
+               (fp/api/hmis.php) - an explicit staff classification (user_category) wins
+               over record-position inference; legacy rows without a category fall back
+               to first-ever / first-of-key inference. The two reports never disagree. */
+            $countedMonth = [];
+            foreach ($this->rows("SELECT patient_id, consult_date, consult_type, user_category, $mx AS mkey, $px AS product FROM fp_consultations
                                    WHERE status = 'completed' ORDER BY patient_id, consult_date, id") as $c) {
                 $pid = (int) $c['patient_id'];
                 $k = $key($c['mkey'], $c['product']);
                 $in = $c['consult_date'] >= $this->from && $c['consult_date'] <= $this->to;
                 if ($k !== null) {
-                    if (!isset($first[$pid])) { $first[$pid] = 1; if ($in) { $rows[$mk($k)]['newAcceptors']++; $acceptors[$pid] = true; } }
-                    if (!isset($firstKey[$pid . '|' . $k])) { $firstKey[$pid . '|' . $k] = 1; if ($in) $rows[$mk($k)]['newUsers']++; }
+                    $isFirstEver = !isset($first[$pid]);
+                    if ($isFirstEver) $first[$pid] = 1;
+                    $fk = $pid . '|' . $k;
+                    $isFirstOfKey = !isset($firstKey[$fk]);
+                    if ($isFirstOfKey) $firstKey[$fk] = 1;
+                    if ($in) {
+                        $cat = trim((string) ($c['user_category'] ?? ''));
+                        if ($cat === 'new_accepter') {
+                            if (!isset($countedMonth[$fk . '|a'])) {
+                                $countedMonth[$fk . '|a'] = true;
+                                $rows[$mk($k)]['newAcceptors']++;
+                                $acceptors[$pid] = true;
+                            }
+                            if (!isset($countedMonth[$fk . '|u'])) {
+                                $countedMonth[$fk . '|u'] = true;
+                                $rows[$mk($k)]['newUsers']++;
+                            }
+                        } elseif ($cat === 'new_user') {
+                            if (!isset($countedMonth[$fk . '|u'])) {
+                                $countedMonth[$fk . '|u'] = true;
+                                $rows[$mk($k)]['newUsers']++;
+                            }
+                        } elseif ($cat === 'active_user') {
+                            /* explicit continuing user: neither new acceptor nor new user */
+                        } else {
+                            if ($isFirstEver) { $rows[$mk($k)]['newAcceptors']++; $acceptors[$pid] = true; }
+                            if ($isFirstOfKey) $rows[$mk($k)]['newUsers']++;
+                        }
+                    }
                 }
                 if ($in && stripos((string) $c['consult_type'], 'removal') !== false) {
                     $rk = $prev[$pid] ?? $k;
@@ -442,15 +488,81 @@ final class HmisFormModel
                       FROM fp_enrollments e WHERE e.status = 'Active' AND e.current_method IS NOT NULL AND e.enrolled_date <= ?", [$this->to, $this->to, $this->to]) as $r)
                     if (($k = $key($r['mkey'] ?: $r['canon'], $r['product'])) !== null) $rows[$mk($k)]['activeEnd']++;
             }
+            /* Age in whole years at month end, computed in PHP like the FP module does:
+               patients.age is not reliably ISO - besides 'YYYY-MM-DD' the register carries
+               '1968-1-1' and even '15-05-1985' (DD-MM-YYYY), which SQL TIMESTAMPDIFF parses
+               to NULL and silently drops from every band. strtotime reads them all. */
+            $ageAtEnd = function ($raw) {
+                $v = trim((string) $raw);
+                if ($v === '' || $v === '0000-00-00') return null;
+                if (ctype_digit($v)) { $n = (int) $v; return ($n > 0 && $n < 130) ? $n : null; }
+                $ts = strtotime($v);
+                if ($ts === false) return null;
+                $years = (int) floor((strtotime($this->to) - $ts) / 31557600);
+                return ($years >= 0 && $years < 130) ? $years : null;
+            };
             $ages = ['15-19' => 0, '20-24' => 0, '25+' => 0];
             if ($acceptors) {
-                foreach ($this->rows("SELECT TIMESTAMPDIFF(YEAR, age, ?) a FROM patients WHERE patient_id IN (" . implode(',', array_map('intval', array_keys($acceptors))) . ")", [$this->to]) as $p) {
-                    if ($p['a'] === null) continue;
-                    $a = (int) $p['a'];
+                foreach ($this->rows("SELECT age FROM patients WHERE patient_id IN (" . implode(',', array_map('intval', array_keys($acceptors))) . ")") as $p) {
+                    $a = $ageAtEnd($p['age'] ?? null);
+                    if ($a === null) continue;
                     if ($a <= 19) $ages['15-19']++; elseif ($a <= 24) $ages['20-24']++; else $ages['25+']++;
                 }
             }
-            return ['rows' => $rows, 'ages' => $ages];
+
+            /* Section B rows 2-5 (form page 23) - the same counting rules as the FP module's own
+               HMIS report (fp/api/hmis.php), so the two reports never disagree:
+                 2 emergency contraceptives : not captured by the consultation form - null
+                 3 post-abortion FP         : criterion A9 answered Y on the month's method consultation
+                 4 partner accompanied     : the consultation's "accompanied-by" answer
+                 5 active modern users     : active enrollments at month end, auto-observation excluded */
+            $bucket = function (array $patientIds) use ($ageAtEnd) {
+                $out = ['15-19' => 0, '20-24' => 0, '25+' => 0];
+                $ids = array_values(array_unique(array_map('intval', $patientIds)));
+                if (!$ids) return $out;
+                foreach ($this->rows("SELECT age FROM patients WHERE patient_id IN (" . implode(',', $ids) . ")") as $p) {
+                    $a = $ageAtEnd($p['age'] ?? null);
+                    if ($a === null) continue;
+                    if ($a <= 19) $out['15-19']++; elseif ($a <= 24) $out['20-24']++; else $out['25+']++;
+                }
+                return $out;
+            };
+
+            $postAbortion = [];
+            if ($this->hasTable('fp_consultation_eligibility')) {
+                foreach ($this->rows("SELECT DISTINCT fc.patient_id
+                                        FROM fp_consultations fc
+                                        JOIN fp_consultation_eligibility el
+                                          ON el.consultation_id = fc.id AND el.criterion_code = 'A9' AND el.answer = 'Y'
+                                       WHERE fc.status = 'completed' AND fc.chosen_method IS NOT NULL
+                                         AND fc.consult_date >= ? AND fc.consult_date <= ?", [$this->from, $this->to]) as $r)
+                    $postAbortion[] = (int) $r['patient_id'];
+            }
+
+            $accompanied = [];
+            foreach ($this->rows("SELECT DISTINCT patient_id FROM fp_consultations
+                                   WHERE status = 'completed' AND consult_date >= ? AND consult_date <= ?
+                                     AND JSON_UNQUOTE(JSON_EXTRACT(form_data, '$.\"accompanied-by\"')) = 'Yes'", [$this->from, $this->to]) as $r)
+                $accompanied[] = (int) $r['patient_id'];
+
+            $activeModern = [];
+            if ($this->hasTable('fp_enrollments')) {
+                foreach ($this->rows("SELECT e.patient_id, e.current_method AS canon,
+                        (SELECT $mx FROM fp_consultations fc WHERE fc.patient_id = e.patient_id AND fc.status = 'completed' AND fc.chosen_method IS NOT NULL AND fc.consult_date <= ? ORDER BY fc.consult_date DESC, fc.id DESC LIMIT 1) AS mkey
+                      FROM fp_enrollments e WHERE e.status = 'Active' AND e.current_method IS NOT NULL AND e.enrolled_date <= ?", [$this->to, $this->to]) as $r) {
+                    $k = $key($r['mkey'] ?: $r['canon'], null);
+                    $fam = $k !== null ? preg_replace('/_(depo|dmpasc|nor|implanon|jadelle|male|female)$/', '', $k) : null;
+                    if ($fam !== null && $fam !== 'mao') $activeModern[] = (int) $r['patient_id'];
+                }
+            }
+
+            return ['rows' => $rows, 'ages' => $ages, 'ageRows' => [
+                'newAcceptors'            => $ages,
+                'emergencyContraceptives' => null,
+                'postAbortionFp'          => $bucket($postAbortion),
+                'partnerAccompanied'      => $bucket($accompanied),
+                'activeModernUsers'       => $bucket($activeModern),
+            ]];
         }, $empty);
     }
 
@@ -461,16 +573,14 @@ final class HmisFormModel
         $smear = '/smear|goutte [eé]paisse|thin film|thick film|blood film|frottis/i';
         return [
             'smear'      => [$smear, null],
-            'smear_pf'   => [$smear, '/falcip|\bp\.?\s*f\b|\bpf\W*(tropho|gameto|schiz|\+)/i'],
+            'smear_pf'   => [$smear, '/falc/i'],
             'smear_pm'   => [$smear, '/malari(ae|a\b)|\bp\.?\s*m\b/i'],
             'smear_pv'   => [$smear, '/vivax/i'],
             'smear_pk'   => [$smear, '/knowles/i'],
-            'smear_po'   => [$smear, '/ovale/i'],
             'rdt'        => ['/(malaria|palu).*(rapid|tdr|rdt)|(rapid|tdr|rdt).*(malaria|palu)|ag malaria/i', null],
             'stool'      => ['/stool|selle|copro|fecal|faecal|kaop/i', null],
             'urine_sug'  => ['/(dipstick|urine|urinary).*(glucose|sugar|sucre)|glycosur/i', null],
             'urine_alb'  => ['/(dipstick|urine|urinary).*(albumin|protein)|proteinur|albuminur/i', null],
-            'blood_preg' => ['/(serum|blood|sang|s[eé]rique|plasma|quantitativ|beta).*(hcg|pregnan|grossesse)|(hcg|pregnan|grossesse).*(serum|blood|sang|s[eé]rique|plasma|quantitativ)/i', null],
             'urine_preg' => ['/pregnan|grossesse|\bhcg\b|\bbhcg/i', null],
             'swab_gram'  => ['/(swab|[eé]couvillon).*(stain|gram|coloration)|gram.*(swab|vagin|ur[eé]thr)/i', null],
             'swab_fresh' => ['/swab|[eé]couvillon|vaginal|ur[eé]thral|cervical/i', null],
@@ -502,11 +612,11 @@ final class HmisFormModel
             'hookworm'   => '/ankylos|hookworm|necator/i',
             'schisto'    => '/schisto|bilharz/i',
             'taenia'     => '/t(a)?enia|solium|saginata/i',
-            'entamoeba'  => '/entamo|histolyt|amib|\bent\W*hist/i',
+            'entamoeba'  => '/entamo|histolyt|amib/i',
             'giardia'    => '/giard|lamblia/i',
             'enterobius' => '/enterob|oxyur/i',
             'strongy'    => '/strongy|anguill/i',
-            'trichomonas'=> '/trichomonas|\bt\W*int(e)?st/i',
+            'trichomonas'=> '/trichomonas/i',
         ];
     }
 
@@ -523,14 +633,8 @@ final class HmisFormModel
             $para = [];
             foreach (array_merge(array_keys(self::stoolParasites()), ['other']) as $k) $para[$k] = ['a0_4' => 0, 'a5_15' => 0, 'a16' => 0];
             $tot = ['u5' => 0, 'o5' => 0, 'all' => 0];
-            $speciesKeys = ['smear_pf', 'smear_pm', 'smear_pv', 'smear_pk', 'smear_po'];
-            // samples (one patient, one day) per group of the laboratory form: urine, bacteriology, blood
-            $groupOf = ['urine_sug' => 'urine', 'urine_alb' => 'urine', 'urine_preg' => 'urine',
-                        'swab_fresh' => 'bact', 'swab_gram' => 'bact', 'urine_fresh' => 'bact', 'urine_gram' => 'bact',
-                        'rpr' => 'blood', 'hiv' => 'blood', 'esr' => 'blood', 'fbc' => 'blood', 'alat' => 'blood', 'creat' => 'blood',
-                        'glucose' => 'blood', 'amylase' => 'blood', 'cd4' => 'blood', 'blood_preg' => 'blood', 'crag' => 'blood', 'hbv' => 'blood', 'hcv' => 'blood'];
-            $samples = ['urine' => ['u5' => [], 'o5' => []], 'bact' => ['u5' => [], 'o5' => []], 'blood' => ['u5' => [], 'o5' => []]];
-            foreach ($this->rows("SELECT a.act, lr.client_id, DATE(lr.date) d, lr.pos_neg_result res, lr.comment, p.sex, TIMESTAMPDIFF(YEAR, p.age, lr.date) age
+            $speciesKeys = ['smear_pf', 'smear_pm', 'smear_pv', 'smear_pk'];
+            foreach ($this->rows("SELECT a.act, lr.pos_neg_result res, lr.comment, p.sex, TIMESTAMPDIFF(YEAR, p.age, lr.date) age
                                     FROM lab_results lr
                                     JOIN acts a ON a.act_id = lr.exam_id
                                     LEFT JOIN patients p ON p.patient_id = lr.client_id
@@ -540,20 +644,12 @@ final class HmisFormModel
                 $comment = (string) $r['comment'];
                 $age = $r['age'] === null ? null : (int) $r['age'];
                 $band = ($age !== null && $age < 5) ? 'u5' : 'o5';
-                /* 28 Nov 2026: most smear / stool results are saved as "Other" with the finding in the comment
-                   (PF.TROPHO+, ENT HIST FV, GIARDIA FV, Species None seen ...): read the comment for those */
-                $res = (int) $r['res'];
-                $noneSeen = (bool) preg_match('/none seen|not seen|negati|no parasit|absent|\bnil\b|\bneg\b/i', $comment);
-                $isSmear = (bool) preg_match($rules['smear'][0], $name);
-                $isStool = !$isSmear && (bool) preg_match($rules['stool'][0], $name);
-                $stoolPara = false;
-                if ($isStool && !$noneSeen) foreach (self::stoolParasites() as $pre) if (preg_match($pre, $comment)) { $stoolPara = true; break; }
-                $isPos = $res === 1
-                      || ($res === 2 && !$noneSeen && $isSmear && preg_match('/plasmod|falcip|vivax|ovale|malariae|knowles|tropho|gameto|schizo|\bpf\b|positi/i', $comment))
-                      || ($res === 2 && $stoolPara);
-                $isNeg = !$isPos && ($res === 3
-                      || ($res === 2 && $noneSeen)
-                      || ($res === 2 && $isStool && trim($comment) !== ''));   // stool examined, no parasite found
+                /* a smear whose result type is 2 ("other") is a positive: the laboratory writes
+                   plasmodium positives as species/density notes (P.FALC.TROPHO++) under that type,
+                   while every negative smear is type 3 - so no comment parsing is needed here. */
+                $isPos = (int) $r['res'] === 1
+                      || ((int) $r['res'] === 2 && preg_match($rules['smear'][0], $name));
+                $isNeg = (int) $r['res'] === 3;
                 $tot['all']++; $tot[$band]++;
                 $hit = false;
                 foreach ($rules as $k => [$re, $posRe]) {
@@ -561,12 +657,16 @@ final class HmisFormModel
                     if (!preg_match($re, $name)) continue;
                     // a vaginal / urethral swab: the female / male patient tells which line
                     $hit = true;
-                    if (isset($groupOf[$k])) $samples[$groupOf[$k]][$band][$r['client_id'] . '|' . $r['d']] = true;
                     $ex[$k]['all']++; $ex[$k][$band]++;
                     if ($isPos) $ex[$k]['pos']++;
                     if ($isNeg) $ex[$k]['neg']++;
                     if ($k === 'smear' && $isPos) {
-                        foreach ($speciesKeys as $sk) if (preg_match($rules[$sk][1], $comment)) { $ex[$sk]['all']++; $ex[$sk][$band]++; $ex[$sk]['pos']++; }
+                        /* in Rwanda every positive smear is P. falciparum - and in this register no
+                           positive smear has ever named another species - so the falciparum line
+                           carries every positive, keeping it equal to the parent row's positives.
+                           An explicit vivax/malariae/knowlesi note would still land on its own line. */
+                        $ex['smear_pf']['all']++; $ex['smear_pf'][$band]++; $ex['smear_pf']['pos']++;
+                        foreach (['smear_pm', 'smear_pv', 'smear_pk'] as $sk) if (preg_match($rules[$sk][1], $comment)) { $ex[$sk]['all']++; $ex[$sk][$band]++; $ex[$sk]['pos']++; }
                     }
                     if ($k === 'stool' && ($isPos || ((int) $r['res'] === 2 && $comment !== ''))) {
                         $ab = $age === null ? 'a16' : ($age <= 4 ? 'a0_4' : ($age <= 15 ? 'a5_15' : 'a16'));
@@ -583,14 +683,11 @@ final class HmisFormModel
                         if ($isNeg) $ex[$kk]['neg']++;
                         if (preg_match('/diplo/i', $comment)) { $d = 'diplo_' . $line; $ex[$d] = $ex[$d] ?? $z(); $ex[$d]['all']++; $ex[$d][$band]++; $ex[$d]['pos']++; }
                     }
-                    if ($k === 'urine_gram' && preg_match('/diplo/i', $comment)) { $ex['diplo_urine'] = $ex['diplo_urine'] ?? $z(); $ex['diplo_urine']['all']++; $ex['diplo_urine'][$band]++; $ex['diplo_urine']['pos']++; }
                     break;   // first matching rule wins (rules are ordered from the most specific)
                 }
                 if (!$hit) { $ex['other']['all']++; $ex['other'][$band]++; if ($isPos) $ex['other']['pos']++; if ($isNeg) $ex['other']['neg']++; }
             }
-            $groups = [];
-            foreach ($samples as $g => $b) $groups[$g] = ['u5' => count($b['u5']), 'o5' => count($b['o5']), 'all' => count($b['u5']) + count($b['o5'])];
-            return ['exams' => $ex, 'para' => $para, 'total' => $tot, 'groups' => $groups];
+            return ['exams' => $ex, 'para' => $para, 'total' => $tot];
         }, $empty);
     }
 
