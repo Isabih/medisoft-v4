@@ -17,7 +17,10 @@ if (empty($_SESSION['valid_user'])) {
     header("Location: ../login.php");
     exit;
 }
-$v = '20260926b';
+/* 15 Dec 2026: Register debt, Irembo invoice and Cancel receipt - accountant, titulaire, data manager (post "manager")
+   and admin only. The API checks the same list (app/api/cashier/analysis/invoice_finder_api.php). */
+$ifCanEdit = in_array(strtolower(trim((string) ($_SESSION['post'] ?? ''))), ['accountant', 'titulaire', 'manager', 'admin'], true);
+$v = '20260926b';   // 15 Dec 2026: Irembo invoice button added (no asset change)
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -79,6 +82,24 @@ $v = '20260926b';
   /* ---- Debt / cancel modals ---- */
   #debtModal .modal { max-width: 560px; }
   #cancelModal .modal { max-width: 460px; }
+  /* 15 Dec 2026: Irembo invoice number of the receipt */
+  #iremboModal .modal { max-width: 440px; }
+  #iremboModal .field input#iremboNo { font-family: var(--mono); font-size: 15px; letter-spacing: 1px; }
+  .rc-head .v.ire { font-family: var(--mono); }
+  .rc-head .v.ire.none { font-family: inherit; color: var(--muted); font-weight: 500; font-style: italic; }
+  .ire-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  /* 15 Dec 2026: coloured receipt actions - Print blue, Debt amber, Irembo green (Cancel stays red) */
+  .rc-actions #btnPrint, .rc-actions #btnDebt, .rc-actions #btnIrembo { font-weight: 600; border-width: 1px; border-style: solid; }
+  .rc-actions #btnPrint  { background: #E8F1FD; color: #1D5FC4; border-color: #B9D3F6; }
+  .rc-actions #btnPrint:hover  { background: #2C7BE5; color: #fff; border-color: #2C7BE5; }
+  .rc-actions #btnDebt   { background: #FFF4E0; color: #B26A00; border-color: #F5D49A; }
+  .rc-actions #btnDebt:hover   { background: #F59E0B; color: #fff; border-color: #F59E0B; }
+  .rc-actions #btnIrembo { background: #E6F6EE; color: #13804A; border-color: #A9DEC2; }
+  .rc-actions #btnIrembo:hover { background: #16A34A; color: #fff; border-color: #16A34A; }
+  .rc-actions #btnPrint .h-icon, .rc-actions #btnDebt .h-icon, .rc-actions #btnIrembo .h-icon { color: inherit; }
+  .rc-actions button:disabled { opacity: .55; cursor: not-allowed; }
+  .rc-actions .rc-locked { font-size: 11px; color: var(--muted); font-style: italic; align-self: center; }
+  .rc-actions button:disabled:hover { filter: none; }
   .form-grid.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
   .form-grid .span-2 { grid-column: span 2; }
   .field label { font-size: 11px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 3px; }
@@ -87,6 +108,7 @@ $v = '20260926b';
   .field input:focus, .field textarea:focus { outline: none; border-color: var(--primary); box-shadow: var(--focus-ring); }
   .field .error { color: var(--danger); font-size: 11px; margin-top: 3px; min-height: 0; }
   .field input.invalid { border-color: var(--danger); }
+  .field input.invalid ~ .error, .field textarea.invalid ~ .error { display: block; }   /* 15 Dec 2026: forms.css shows .error only for .field.is-invalid - this page marks the input */
   .reste { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 10px; border-radius: var(--r-md); background: var(--danger-bg); color: var(--danger); font-weight: 700; margin-top: 4px; }
   .reste.zero { background: var(--success-bg); color: var(--success); }
   .reste small { font-weight: 500; font-size: 11px; }
@@ -113,7 +135,7 @@ $v = '20260926b';
     </form>
     <div class="recent" id="recent" hidden></div>
     <div id="receiptCard">
-      <div class="state rc-empty" style="flex-direction:column"><span class="h-icon" data-icon="file"></span><div>Type a receipt number, or click a receipt in the list</div><p>You can then print a copy, register a debt, or cancel the receipt.</p></div>
+      <div class="state rc-empty" style="flex-direction:column"><span class="h-icon" data-icon="file"></span><div>Type a receipt number, or click a receipt in the list</div><p><?= $ifCanEdit ? 'You can then print a copy, register a debt, set the Irembo invoice, or cancel the receipt.' : 'You can then print a copy.' ?></p></div>
     </div>
   </section>
 
@@ -173,6 +195,31 @@ $v = '20260926b';
   </div>
 </div>
 
+<!-- ===== Irembo invoice number (15 Dec 2026) ===== -->
+<div class="modal-overlay" id="iremboModal" role="dialog" aria-modal="true" aria-labelledby="iremboTitle" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-header plain">
+      <div class="ava-lg" style="background:var(--info-bg);color:var(--info);width:40px;height:40px"><span class="h-icon" data-icon="globe" style="width:20px;height:20px"></span></div>
+      <div class="hd-body"><h2 id="iremboTitle" style="font-size:15px">Irembo invoice number</h2><div class="pat-sub" id="iremboSub"></div></div>
+      <button class="close-btn" type="button" data-close aria-label="Close"><span class="h-icon" data-icon="close"></span></button>
+    </div>
+    <form id="iremboForm" novalidate>
+      <div class="modal-body"><div class="modal-content" style="padding:14px 18px">
+        <div class="field"><label>Current number</label><input id="iremboOld" readonly></div>
+        <div class="field" style="margin-top:10px"><label for="iremboNo">New Irembo invoice number <span class="req">*</span></label>
+          <input id="iremboNo" type="text" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="88xxxxxxxxxx">
+          <div class="error"></div>
+          <div class="ire-hint">12 digits, starting with 88. Saving marks the receipt as paid through Irembo, so it is counted in the Irembo report. Leave it empty and save to remove the number (the receipt is then counted as cash).</div>
+        </div>
+      </div></div>
+      <div class="modal-footer">
+        <button class="btn small" type="button" data-close>Cancel</button>
+        <button class="btn small btn-primary" type="submit" id="iremboSave"><span class="h-icon" data-icon="save"></span> Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- ===== Cancel receipt ===== -->
 <div class="modal-overlay" id="cancelModal" role="dialog" aria-modal="true" aria-labelledby="cancelTitle" aria-hidden="true">
   <div class="modal confirm danger">
@@ -200,6 +247,7 @@ $v = '20260926b';
 (function () {
   'use strict';
   var API = '../app/api/cashier/analysis/invoice_finder_api.php';
+  var CAN_EDIT = <?= $ifCanEdit ? 'true' : 'false' ?>;   // 15 Dec 2026: accountant, titulaire, data manager, admin
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var ic = function (n) { return Icons.svg(n); };
@@ -369,7 +417,9 @@ $v = '20260926b';
       if (my !== rseq) return;
       if (!res || res.error || !res.header) { renderNotFound(id, (res && res.error) || 'Receipt not found'); return; }
       var h = res.header, lines = ((res.items && res.items.rows) || []).filter(function (l) { return l.desc !== null && l.desc !== ''; });
+      var ire = res.irembo || {};
       rec = { id: id, name: String(h.beneficiary || ''), client: String(h.patient_id || ''), date: String(h.receipt_date || ''),
+              irembo: String(ire.invoice || ''), cancelled: +ire.cancelled === 1,
               lines: lines.map(function (l) { return { desc: String(l.desc), qty: +l.qty || 0, unit: +l.unit || 0 }; }) };
       rec.total = rec.lines.reduce(function (s, l) { return s + l.qty * l.unit; }, 0);
       remember(id); renderReceipt();
@@ -390,6 +440,8 @@ $v = '20260926b';
         '<div><div class="k">Date</div><div class="v">' + esc(human(r.date) || '—') + '</div></div>' +
         '<div><div class="k">Patient</div><div class="v" title="' + esc(r.name) + '">' + esc(r.name || '—') + '</div></div>' +
         '<div><div class="k">Patient ID</div><div class="v">' + esc(r.client || '—') + '</div></div>' +
+        '<div><div class="k">Irembo invoice</div><div class="v ire' + (r.irembo ? '' : ' none') + '" id="rcIrembo">' + (r.irembo ? esc(r.irembo) : 'none') + '</div></div>' +
+        (r.cancelled ? '<div><div class="k">Status</div><div class="v" style="color:var(--danger)">Cancelled</div></div>' : '') +
       '</div>' +
       (r.lines.length
         ? '<div class="tbl-wrap" style="max-height:none"><table class="inc"><thead><tr><th class="nosort">#</th><th class="nosort">Item</th><th class="num nosort">Qty</th><th class="num nosort">Unit</th><th class="num nosort">Total</th></tr></thead><tbody>' +
@@ -398,16 +450,22 @@ $v = '20260926b';
         : '<div class="state">' + ic('inbox') + 'No lines found on this receipt</div>') +
       '<div class="rc-actions no-print">' +
         '<button class="btn small" type="button" id="btnPrint"><span class="h-icon" data-icon="print"></span> Print copy</button>' +
-        '<button class="btn small" type="button" id="btnDebt"' + (r.total > 0 ? '' : ' disabled') + '><span class="h-icon" data-icon="clock"></span> Register debt</button>' +
-        '<span class="spacer"></span>' +
-        '<button class="btn small btn-outline-danger" type="button" id="btnCancel"><span class="h-icon" data-icon="trash"></span> Cancel receipt</button>' +
+        (CAN_EDIT
+          ? '<button class="btn small" type="button" id="btnDebt"' + (r.total > 0 ? '' : ' disabled') + '><span class="h-icon" data-icon="clock"></span> Register debt</button>' +
+            '<button class="btn small" type="button" id="btnIrembo"' + (r.cancelled ? ' disabled title="Cancelled receipt"' : '') + '><span class="h-icon" data-icon="globe"></span> ' + (r.irembo ? 'Update Irembo invoice' : 'Add Irembo invoice') + '</button>' +
+            '<span class="spacer"></span>' +
+            '<button class="btn small btn-outline-danger" type="button" id="btnCancel"><span class="h-icon" data-icon="trash"></span> Cancel receipt</button>'
+          : '<span class="spacer"></span><span class="rc-locked">Debt, Irembo invoice and cancellation: accountant, titulaire, data manager or admin</span>') +
       '</div>';
     Icons.hydrate(el);
     $('btnPrint').addEventListener('click', function () {
       window.open('receipt_copy.php?receipt=' + encodeURIComponent(r.id) + '&client_id=' + encodeURIComponent(r.client) + '&cname=' + encodeURIComponent(r.name), 'receiptPrint', 'width=800,height=700,scrollbars=yes');
     });
-    $('btnDebt').addEventListener('click', openDebt);
-    $('btnCancel').addEventListener('click', openCancel);
+    if (CAN_EDIT) {
+      $('btnDebt').addEventListener('click', openDebt);
+      $('btnIrembo').addEventListener('click', openIrembo);
+      $('btnCancel').addEventListener('click', openCancel);
+    }
   }
 
   /* =====================================================================
@@ -458,6 +516,42 @@ $v = '20260926b';
       openReceipt(rec.id); if (day.date === fv('date').value) loadDay();
     }).catch(function (e) { busy(save, false); toast('Debt not saved', e.message, { type: 'danger' }); });
   });
+
+  /* =====================================================================
+     Irembo invoice number (15 Dec 2026)
+     ===================================================================== */
+  function openIrembo() {
+    if (!rec || rec.cancelled) return;
+    $('iremboForm').reset(); clearErr($('iremboNo'));
+    $('iremboOld').value = rec.irembo || 'none';
+    $('iremboNo').value = rec.irembo || '';
+    $('iremboSub').textContent = 'Receipt #' + rec.id + ' · ' + (rec.name || 'Patient ' + rec.client) + ' · ' + nf2.format(rec.total) + ' RWF';
+    RUI.modal.open($('iremboModal'), { focus: '#iremboNo' });
+    setTimeout(function () { try { $('iremboNo').select(); } catch (e) {} }, 60);
+  }
+  $('iremboNo').addEventListener('input', function () { this.value = this.value.replace(/\D+/g, '').slice(0, 12); clearErr(this); });
+  $('iremboForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('iremboNo').value.replace(/\D+/g, '');
+    if (v !== '' && !/^88\d{10}$/.test(v)) return err($('iremboNo'), 'An Irembo invoice number has 12 digits and starts with 88.');
+    if (v === (rec.irembo || '')) { RUI.modal.close($('iremboModal')); return; }
+    if (v === '' && !confirmRemove()) return;
+    var save = $('iremboSave'), id = rec.id; busy(save, true);
+    request({ action: 'setIrembo' }, { body: JSON.stringify({ receipt: id, invoice: v }), json: true }).then(function (res) {
+      busy(save, false);
+      if (!res || !res.success) throw new Error((res && res.message) || 'The server did not confirm the change');
+      RUI.modal.close($('iremboModal'));
+      toast(v ? 'Irembo invoice saved' : 'Irembo invoice removed', 'Receipt #' + id + (v ? ' · ' + v : ''), { type: 'success' });
+      openReceipt(id);
+    }).catch(function (e2) { busy(save, false); err($('iremboNo'), e2.message); });
+  });
+  var removeArmed = false;
+  function confirmRemove() {   // a second click on Save confirms removing the number
+    if (removeArmed) { removeArmed = false; return true; }
+    removeArmed = true; setTimeout(function () { removeArmed = false; }, 6000);
+    err($('iremboNo'), 'The number will be removed and the receipt counted as cash. Click Save again to confirm.');
+    return false;
+  }
 
   /* =====================================================================
      Cancel receipt

@@ -483,6 +483,10 @@ function discharge($link,$id, $date){
           lab_status_log($link, $code, (string) $_POST['date'], 'completed', '', '', (int) ($_SESSION['user_id'] ?? 0));
         }
         echo '<span class="badge b-neutral"><span class="h-icon" data-icon="check"></span> Visit completed</span>';
+        /* 17 Dec 2026: once the visit is completed the patient is closed: back to the queue of that day (replace, so
+           Back / refresh do not post "Complete visit" again) */
+        $back = 'laboratory.php?day=' . rawurlencode((string) $_POST['date']) . '&completed=' . $code;
+        echo '<script>location.replace(' . json_encode($back) . ');</script>';
       }
     }
   }

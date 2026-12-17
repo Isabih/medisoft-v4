@@ -56,6 +56,7 @@ if (!function_exists('tools_nav_items')) {
     </nav>
 
     <div class="sidebar-footer">
+      <?php require_once __DIR__ . '/../../config/facility_name.php'; $msFac = medisoft_facility_foot_html('inherit', false); if ($msFac !== '') echo '<div style="padding:4px 12px 8px;font-size:11px;opacity:.9">' . $msFac . '</div>'; /* 17 Dec 2026 */ ?>
       <a href="../homex.php" class="nav-item subtle">
         <span class="nav-icon"><?= tools_icon('home') ?></span>
         <span class="nav-text"><span class="nav-label">Back to Medisoft</span></span>

@@ -145,11 +145,28 @@ document.addEventListener("DOMContentLoaded", function () {
    * doesn't silently produce an empty dropdown if the `services` table uses
    * one spelling over the other.
    * ---------------------------------------------------------------------- */
-  /* 11 Nov 2026: besides PCIME KIDS, a patient under 5 can also be sent to Physiotherapy, Dentistry, Surgery and
-     Nutrition (matched by name, like the PCIME check). */
+  /* 17 Dec 2026: the PCIME age group is 5 years or less, counted from the birth date: a child is in it up to and
+     including the day of the 5th birthday; from 5 years and 1 day (5.1) it is not. Without a usable birth date the
+     whole-year age decides (5 or less). Returns true / false, or null when no age is known at all. */
+  function isPcimeAge(birthDate, wholeYears) {
+    const m = String(birthDate || "").trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m && +m[1] > 1900) {
+      const fifth = new Date(+m[1] + 5, +m[2] - 1, +m[3]);           // the 5th birthday, local date
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      return today <= fifth;
+    }
+    const y = parseFloat(wholeYears);
+    return isNaN(y) ? null : y <= 5;
+  }
+
   function isUnder5ExtraService(serviceName) {
-    const upper = String(serviceName || "").toUpperCase();
-    return upper.includes("PHYSIO") || upper.includes("DENTIST") || upper.includes("SURGERY") || upper.includes("NUTRITION");
+    /* 17 Dec 2026: the services a child under 5 may get besides PCIME KIDS (same list in registration.js and
+       list_patient.js). Adult-only services - OPD ADULTS, CPN, PF, MATERNITY, ASRH, NCDs, PrEP, PEP, Discordant,
+       KPOP, VMMC, CANCER SCREENING - are not offered. Matched by name, like the PCIME check. */
+    const upper = String(serviceName || "").toUpperCase().trim();
+    return upper === "ARV" || upper.includes("EMERGENCY") || upper.includes("NUTRITION") || upper.includes("EYE")
+      || upper.includes("DENTIST") || upper.includes("HIV TESTING") || upper.includes("SURGERY") || upper.includes("PHYSIO")
+      || upper.includes("ECHOGRAPH") || upper.includes("DOCTOR") || upper.includes("MENTAL");
   }
 
   function isPcimeService(serviceName) {
@@ -189,9 +206,10 @@ document.addEventListener("DOMContentLoaded", function () {
    * leaving the dropdown with nothing pickable - same fail-open fix applied
    * to list_patient.js after an empty-dropdown bug there.
    * ---------------------------------------------------------------------- */
-  function buildCardServiceOptions(age) {
+  function buildCardServiceOptions(age, birthDate) {
     const patientAge = parseFloat(age);
-    const isUnder5 = !isNaN(patientAge) && patientAge < 5;
+    const pcimeAge = isPcimeAge(birthDate, age);   // 17 Dec 2026: 5 years or less, from the birth date
+    const isUnder5 = pcimeAge === true;
     const hasPcimeService = cardServicesList.some((service) =>
       isPcimeService(service.service),
     );
@@ -202,6 +220,10 @@ document.addEventListener("DOMContentLoaded", function () {
       if (
         EXCLUDED_SERVICES.includes(String(service.service || "").toUpperCase())
       ) {
+        return;
+      }
+      /* 17 Dec 2026: PCIME KIDS is for children of 5 years or less: hidden from 5 years and 1 day (shown when the age is unknown) */
+      if (pcimeAge === false && isPcimeService(service.service)) {
         return;
       }
       if (restrictToPcime && !isPcimeService(service.service) && !isUnder5ExtraService(service.service)) {
@@ -1075,7 +1097,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // replaced by a Select Service dropdown + Ok button, same
       // BABYL/LABORATORY-excluded, under-5-gets-PCIME-KIDS-only rule used
       // on the reception list (list_patient.js).
-      const serviceOptions = buildCardServiceOptions(patient.age);
+      const serviceOptions = buildCardServiceOptions(patient.age, patient.birth_date || patient.dob);
       const card = `
         <div class="col-md-12 col-lg-12 mb-3">
           <div class="card patient-card shadow-sm border border-info h-100">

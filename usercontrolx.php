@@ -386,7 +386,17 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="users/js/user-control.js?v=20261209-no-service-btn"></script>
+<style>/* 17 Dec 2026: rename a user from the list - small pencil beside the name (as in Global tarification) */
+#usersTableBody .nm-edit { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-left: 4px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #6B7280; cursor: pointer; vertical-align: -2px; opacity: .45; transition: opacity .12s, background .12s, color .12s; }
+#usersTableBody tr:hover .nm-edit, #usersTableBody .nm-edit:focus-visible { opacity: 1; }
+#usersTableBody .nm-edit:hover { background: #E1ECF9; color: #1D5FC4; }
+#usersTableBody .nm-in { width: 210px; max-width: 100%; height: 30px; padding: 2px 8px; border: 1px solid #2C7BE5; border-radius: 4px; font-weight: 600; font-size: 13px; }
+#usersTableBody .nm-in.bad { border-color: #DC2626; background: #FEF2F2; }
+#usersTableBody .nm-ok, #usersTableBody .nm-cancel { width: 26px; height: 26px; margin-left: 3px; padding: 0; border: 1px solid #CFD8E3; border-radius: 4px; background: #fff; cursor: pointer; vertical-align: middle; }
+#usersTableBody .nm-ok { color: #16A34A; } #usersTableBody .nm-cancel { color: #DC2626; }
+#usersTableBody .nm-msg { display: block; font-size: 11px; color: #DC2626; margin-top: 2px; }
+</style>
+<script src="users/js/user-control.js?v=<?= @filemtime(__DIR__ . '/users/js/user-control.js') ?: '20261217' ?>"></script>
 <?php if (ms_can('users_manage')): ?><script src="users/js/user-privileges.js?v=<?= @filemtime(__DIR__ . '/users/js/user-privileges.js') ?: 1 ?>"></script><?php endif; ?>
 </body>
 </html>

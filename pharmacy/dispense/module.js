@@ -221,6 +221,8 @@
       var editable = pending && CAN && (paid || OVERRIDE) && !v.confirm_via_fiche;
       renderLines('dMeds', v.meds, editable, true);
       renderLines('dCons', v.cons, editable, false);
+      /* 16 Dec 2026: section 3 = the lines that are not medicines or consumables (those are in 1 and 2), insured first */
+      renderOthers(v.others || []);
       document.getElementById('dMedSub').textContent = v.meds.length ? v.meds.length + ' line' + (v.meds.length === 1 ? '' : 's') : 'none prescribed';
       document.getElementById('dConsSub').textContent = v.cons.length ? v.cons.length + ' line' + (v.cons.length === 1 ? '' : 's') : 'none prescribed';
 
@@ -242,17 +244,45 @@
       });
     });
   }
+  /* 16 Dec 2026: Insured / Not insured, from orders.insured (1 = the insurance covers the line, 0 = the patient pays) */
+  function insBadge(l) {
+    return l.insured === 1 ? ' <span class="badge b-done" title="Covered by the insurance">Insured</span>'
+                           : ' <span class="badge b-waiting" title="Paid by the patient">Not insured</span>';
+  }
+  /* 16 Dec 2026: in each table the insured lines come first; otherwise the order stays as it was */
+  function insuredFirst(rows) {
+    return rows.map(function (r, i) { return [r, i]; })
+      .sort(function (a, b) { return ((b[0].insured === 1) - (a[0].insured === 1)) || (a[1] - b[1]); })
+      .map(function (x) { return x[0]; });
+  }
+  function renderOthers(rows) {
+    rows = insuredFirst(rows);
+    var tb = document.querySelector('#dOther tbody');
+    var nIns = rows.filter(function (r) { return r.insured === 1; }).length;
+    document.getElementById('dOtherSub').textContent = rows.length ? rows.length + ' line' + (rows.length === 1 ? '' : 's') + ' · ' + nIns + ' insured, ' + (rows.length - nIns) + ' not insured' : 'none';
+    document.querySelector('#dOther').closest('.panel').classList.toggle('panel-collapsed', !rows.length);
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="5"><div class="table-empty">' + Icons.svg('inbox') + '<span>No other items on this visit</span></div></td></tr>'; return; }
+    var lastGroup = null;
+    tb.innerHTML = rows.map(function (r) {
+      var g = r.insured === 1 ? 'Insured' : 'Not insured', head = '';
+      if (g !== lastGroup) { lastGroup = g; head = '<tr><td colspan="5"><b>' + g + '</b> <span class="muted small">(' + rows.filter(function (x) { return (x.insured === 1) === (g === 'Insured'); }).length + ')</span></td></tr>'; }
+      return head + '<tr><td>' + esc(r.type_label) + '</td><td><b>' + esc(r.description) + '</b></td>' +
+        '<td class="num">' + fmt(r.quantity) + '</td><td class="num">' + fmt(r.unit_price) + '</td>' +
+        '<td>' + insBadge(r).trim() + (r.insured !== 1 ? (r.paid ? ' <span class="muted small">paid</span>' : ' <span class="text-danger small bold">not paid</span>') : '') + '</td></tr>';
+    }).join('');
+  }
   function renderLines(tableId, lines, editable, withPosology) {
     var tb = document.querySelector('#' + tableId + ' tbody');
     if (!lines.length) { tb.innerHTML = '<tr><td colspan="' + (withPosology ? 5 : 4) + '"><div class="table-empty">' + Icons.svg('inbox') + '<span>Nothing prescribed</span></div></td></tr>'; return; }
-    tb.innerHTML = lines.map(function (l) {
+    tb.innerHTML = insuredFirst(lines).map(function (l) {
       var done = l.done === 2, zero = l.quantity <= 0;
-      var give = done || !editable || zero
-        ? '<b>' + fmt(l.quantity) + '</b>'
+      /* 16 Dec 2026: a not-insured line cannot be changed here: it is handed over as prescribed */
+      var give = done || !editable || zero || l.insured !== 1
+        ? '<b' + (l.insured !== 1 && !done && !zero ? ' title="Not insured: handed over as prescribed"' : '') + '>' + fmt(l.quantity) + '</b>'
         : '<div class="stepper"><button type="button" class="step" data-step="-1" tabindex="-1" aria-label="Give one less">−</button><input class="give-qty" type="number" min="0" max="' + l.quantity + '" value="' + l.quantity + '" data-order="' + l.order_id + '" data-prescribed="' + l.quantity + '" inputmode="numeric"><button type="button" class="step" data-step="1" tabindex="-1" aria-label="Give one more">+</button></div>' +
           '<button type="button" class="link-btn give-all hidden" data-give-all>give all ' + fmt(l.quantity) + '</button>';
       var stock = l.stock <= 0 ? '<span class="text-danger bold" title="Nothing at the counter">' + fmt(l.stock) + '</span>' : l.stock < l.quantity ? '<span class="text-warning bold" title="Less at the counter than prescribed">' + fmt(l.stock) + ' <small>only</small></span>' : fmt(l.stock);
-      return '<tr class="' + (done ? 'is-muted' : '') + (zero && !done ? ' is-muted' : '') + '"><td><b>' + esc(l.description) + '</b>' + (done ? ' <span class="badge b-done">done</span>' : zero ? ' <span class="badge b-neutral">nothing to give</span>' : '') + (l.excluded ? ' <span class="badge b-neutral" title="Item 288 is left out of the queue by Medisoft">left out</span>' : '') + '</td>' +
+      return '<tr class="' + (done ? 'is-muted' : '') + (zero && !done ? ' is-muted' : '') + '"><td><b>' + esc(l.description) + '</b>' + (done ? ' <span class="badge b-done">done</span>' : zero ? ' <span class="badge b-neutral">nothing to give</span>' : '') + (l.excluded ? ' <span class="badge b-neutral" title="Item 288 is left out of the queue by Medisoft">left out</span>' : '') + insBadge(l) + '</td>' +
         (withPosology ? '<td>' + (l.posologie ? '<span class="poso">' + esc(l.posologie) + '</span>' + (l.duration ? ' <span class="muted small">' + esc(l.duration) + ' d</span>' : '') : '<span class="muted">not given</span>') + '</td>' : '') +
         '<td class="num">' + fmt(l.quantity) + '</td><td class="num">' + give + '</td><td class="num">' + stock + '</td></tr>';
     }).join('');
@@ -273,8 +303,7 @@
       '<div class="progress-row"><span>Units prescribed</span><b>' + fmt(units) + '</b></div>' +
       (reduced.length ? '<div class="progress-row"><span>Given less</span><b class="text-warning">' + reduced.length + ' line' + (reduced.length === 1 ? '' : 's') + ', ' + fmt(returned) + ' unit' + (returned === 1 ? '' : 's') + ' stay' + (returned === 1 ? 's' : '') + ' at the counter</b></div>' : '') +
       (v.state === 'dispensed' ? '<div class="progress-row"><span>State</span><b class="text-success">Dispensed</b></div>' : '');
-    var giving = lines.reduce(function (s, l) { return s + l.quantity; }, 0);
-    if (!lines.length) giving = units;
+    var giving = units - returned;   // 16 Dec 2026: every pending line, the locked (not insured) ones included
     document.getElementById('dConfirmLabel').textContent = giving ? 'Confirm and hand over ' + fmt(giving) + ' unit' + (giving === 1 ? '' : 's') : 'Confirm with nothing handed over';
     updateNextButton();
   }

@@ -33,20 +33,29 @@ if ($userId <= 0) {
 
 try {
     $model = new UserRhieModel();
-    $ok = $model->updateRhieProfile($userId, [
-        'contact'            => $_POST['contact'] ?? '',
-        'email'              => $_POST['email'] ?? '',
-        'gender'             => $_POST['gender'] ?? '',
-        'license_number'     => $_POST['license_number'] ?? '',
-        'qualification_code' => $_POST['qualification_code'] ?? '',
-        'specialty_code'     => $_POST['specialty_code'] ?? '',
-    ]);
+    /* 17 Dec 2026: only the fields that were sent are changed. The pencil beside a name in the list sends the
+       full name alone; before, a missing field was saved as empty, which would have wiped the RHIE details. */
+    $data = [];
+    foreach (['fullname', 'contact', 'email', 'gender', 'license_number', 'qualification_code', 'specialty_code'] as $k) {
+        if (array_key_exists($k, $_POST)) $data[$k] = $_POST[$k];
+    }
+    if (array_key_exists('fullname', $data) && trim(preg_replace('/\s+/u', ' ', (string) $data['fullname'])) === '') {
+        http_response_code(422);
+        echo json_encode(['status' => 'error', 'message' => 'The full name cannot be empty']);
+        exit;
+    }
+    $ok = $model->updateRhieProfile($userId, $data);
 
     if (!$ok) {
         echo json_encode(['status' => 'error', 'message' => 'Nothing to update or update failed']);
         exit;
     }
 
+    /* 17 Dec 2026: a user who renamed their own account sees the new name at once (top bar, signatures) */
+    $newName = trim(preg_replace('/\s+/u', ' ', (string) ($data['fullname'] ?? '')));
+    if ($newName !== '' && (int) ($_SESSION['user_id'] ?? 0) === $userId) {
+        $_SESSION['name'] = $newName;
+    }
     echo json_encode(['status' => 'success', 'message' => 'Profile updated']);
 } catch (Throwable $e) {
     http_response_code(500);

@@ -2439,6 +2439,7 @@
             </nav>
 
             <div class="sidebar-footer">
+                <span data-ms-facility hidden style="display:block;margin-bottom:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.2px"></span>
                 <button class="nav-btn" type="button" id="refreshAll"><i class="fas fa-rotate"></i><span>Refresh Data</span></button>
                 <a class="nav-btn" href="../logout.php"><i class="fas fa-right-from-bracket"></i><span>Logout</span></a>
             </div>
@@ -5174,5 +5175,9 @@
 
         initApp();
     </script>
-</body>
+<script>/* 17 Dec 2026: the health centre in the sidebar footer (app/api/facility_name.php) */
+(function () { var el = document.querySelector('[data-ms-facility]'); if (!el || !window.fetch) return;
+  fetch('../app/api/facility_name.php', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { if (j && j.label) { el.textContent = j.label; el.hidden = false; } }).catch(function () {}); })();</script>
+</body></body>
 </html>

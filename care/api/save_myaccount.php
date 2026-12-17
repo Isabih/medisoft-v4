@@ -70,6 +70,40 @@ if ($hz_action === 'profile') {
     hz_myaccount_back('ok=1');
 }
 
+/* 16 Dec 2026: the user fills in their own phone, email, gender, license number and qualification (My Account).
+   Only the signed-in user's own row; only the columns that exist on this facility database; name and role stay
+   admin-only (User Management). An empty field is saved as empty (the user cleared it). */
+if ($hz_action === 'details') {
+    $limits = ['contact' => 20, 'email' => 120, 'gender' => 20, 'license_number' => 64, 'qualification_code' => 32];
+    $vals = [];
+    foreach ($limits as $col => $max) {
+        if (!array_key_exists($col, $_POST)) continue;
+        $vals[$col] = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $_POST[$col])), 0, $max);
+    }
+    if (isset($vals['contact']) && $vals['contact'] !== '' && !preg_match('/^\+?[0-9 ]{7,20}$/', $vals['contact'])) {
+        hz_myaccount_back('err=phone');
+    }
+    if (isset($vals['email']) && $vals['email'] !== '' && !filter_var($vals['email'], FILTER_VALIDATE_EMAIL)) {
+        hz_myaccount_back('err=email');
+    }
+    if (isset($vals['gender']) && !in_array($vals['gender'], ['', 'M', 'F'], true)) {
+        hz_myaccount_back('err=bad');
+    }
+    $exists = $dbh->prepare('SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?');
+    $sets = []; $args = [];
+    foreach ($vals as $col => $v) {
+        $exists->execute(['users', $col]);
+        if ((int) $exists->fetchColumn() === 0) continue;   // this facility database has no such column yet
+        $sets[] = "`$col` = ?";
+        $args[] = $v === '' ? null : $v;
+    }
+    if ($sets) {
+        $args[] = $hz_uid;
+        $dbh->prepare('UPDATE users SET ' . implode(', ', $sets) . ' WHERE id = ?')->execute($args);
+    }
+    hz_myaccount_back('ok=1');
+}
+
 if ($hz_action === 'secret') {
     $q1 = trim((string) ($_POST['q1'] ?? ''));
     $q2 = trim((string) ($_POST['q2'] ?? ''));
