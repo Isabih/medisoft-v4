@@ -265,6 +265,20 @@ const EXCLUDED_SERVICES = ["BABYL", "LABORATORY"];
  * getServiceName() in vitals/js/triage.js - so this doesn't silently produce
  * an empty dropdown if the `services` table uses one spelling over the other.
  * -------------------------------------------------------------------------- */
+/* 17 Dec 2026: the PCIME age group is 5 years or less, counted from the birth date: a child is in it up to and
+   including the day of the 5th birthday; from 5 years and 1 day (5.1) it is not. Without a usable birth date the
+   whole-year age decides (5 or less). Returns true / false, or null when no age is known at all. */
+function isPcimeAge(birthDate, wholeYears) {
+  const m = String(birthDate || "").trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m && +m[1] > 1900) {
+    const fifth = new Date(+m[1] + 5, +m[2] - 1, +m[3]);           // the 5th birthday, local date
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    return today <= fifth;
+  }
+  const y = parseFloat(wholeYears);
+  return isNaN(y) ? null : y <= 5;
+}
+
 function isUnder5ExtraService(serviceName) {
   /* 17 Dec 2026: the services a child under 5 may get besides PCIME KIDS (same list in registration.js and
      list_patient.js). Adult-only services - OPD ADULTS, CPN, PF, MATERNITY, ASRH, NCDs, PrEP, PEP, Discordant,
@@ -330,7 +344,8 @@ function displayPatients(patients) {
     // see isPcimeService() above. `patient.age` is the whole-year count
     // already shown in the Age column, same source used for this check.
     const patientAge = parseFloat(patient.age);
-    const isUnder5 = !isNaN(patientAge) && patientAge < 5;
+    const pcimeAge = isPcimeAge(patient.birth_date || patient.dob, patient.age);   // 17 Dec 2026: 5 years or less, from the birth date
+    const isUnder5 = pcimeAge === true;
 
     // MODIFIED: check UP FRONT whether a PCIME-ish service actually exists
     // in servicesList, instead of finding out only after the filter had
@@ -353,6 +368,10 @@ function displayPatients(patients) {
 
       // ADDED: under 5 (and a PCIME service is actually available) -> PCIME
       // KIDS only.
+      /* 17 Dec 2026: PCIME KIDS is for children of 5 years or less: hidden from 5 years and 1 day (shown when the age is unknown) */
+      if (pcimeAge === false && isPcimeService(service.service)) {
+        return;
+      }
       if (restrictToPcime && !isPcimeService(service.service) && !isUnder5ExtraService(service.service)) {
         return;
       }
