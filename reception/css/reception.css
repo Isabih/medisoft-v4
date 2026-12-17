@@ -412,3 +412,11 @@ body.hz-recp-page .hz-rp-tabs button { padding: 5px 11px; font-size: 11.5px; }
 .hz-pg-size { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
 .hz-pg-size select { height: 32px; padding: 0 26px 0 10px; border: 1px solid var(--hz-border, #E4E7EC); border-radius: 8px; background-color: #fff; color: var(--hz-text, #1F2A37); font: inherit; font-weight: 600; }
 @media (max-width: 640px) { .hz-pg { justify-content: center; } .hz-pg-info { width: 100%; text-align: center; } }
+
+/* 17 Dec 2026: a narrower sidebar on Reception (was 220px from care/css/hearts.css) - only two menu items here */
+:root body .hz-app { --hz-sidebar-w: 170px; }
+.hz-app > .hz-sidebar { width: var(--hz-sidebar-w); flex-basis: var(--hz-sidebar-w); }
+.hz-app > .hz-sidebar .hz-brand img { height: 30px; }
+.hz-app > .hz-sidebar .hz-brand { gap: 6px; }
+.hz-app > .hz-sidebar .hz-brand span { font-size: 10.5px; letter-spacing: 0; overflow-wrap: normal; word-break: keep-all; }
+.hz-app > .hz-sidebar .hz-sidebar-foot .hz-foot-hc { display: inline-block; margin-top: 2px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: .2px; }

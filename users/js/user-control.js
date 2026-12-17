@@ -50,7 +50,9 @@
       const hasRhie = u.license_number || u.contact;
       tr.innerHTML =
         "<td>" + (index + 1) + "</td>" +
-        "<td><strong>" + esc(u.fullname) + "</strong></td>" +
+        // 17 Dec 2026: small pencil beside the name -> rename in place (as in Global tarification)
+        "<td class='nm-cell' data-id='" + u.id + "' data-name='" + esc(u.fullname) + "'><strong class='nm'>" + esc(u.fullname) + "</strong>" +
+          "<button type='button' class='nm-edit' title='Rename' aria-label='Rename " + esc(u.fullname) + "'><i class='bi bi-pencil'></i></button></td>" +
         "<td><span class='badge text-bg-light border'>" + esc(u.post) + "</span></td>" +
         "<td>" + esc(u.username) + "</td>" +
         "<td>" + esc(u.contact || "—") + "</td>" +
@@ -93,6 +95,48 @@
     document.querySelectorAll(".btn-module-access").forEach((btn) => {
       btn.addEventListener("click", () => openModuleAccess(JSON.parse(decodeURIComponent(btn.dataset.user))));
     });
+    document.querySelectorAll("#usersTableBody .nm-edit").forEach((btn) => {
+      btn.addEventListener("click", () => startRename(btn.closest("td")));
+    });
+  }
+
+  /* 17 Dec 2026: rename a user in place. Enter / check saves, Esc / cross cancels (users/api/update_rhie.php, fullname only). */
+  function startRename(td) {
+    if (!td || td.classList.contains("editing")) return;
+    const old = td.dataset.name || "";
+    td.classList.add("editing");
+    td.innerHTML = "<input class='nm-in' type='text' maxlength='100' autocomplete='off' aria-label='Full name' value='" + esc(old) + "'>" +
+      "<button type='button' class='nm-ok' title='Save (Enter)' aria-label='Save'><i class='bi bi-check-lg'></i></button>" +
+      "<button type='button' class='nm-cancel' title='Cancel (Esc)' aria-label='Cancel'><i class='bi bi-x-lg'></i></button>";
+    const inp = td.querySelector(".nm-in");
+    inp.focus(); inp.select();
+    const cancel = () => {
+      td.classList.remove("editing");
+      td.innerHTML = "<strong class='nm'>" + esc(old) + "</strong><button type='button' class='nm-edit' title='Rename' aria-label='Rename " + esc(old) + "'><i class='bi bi-pencil'></i></button>";
+      td.querySelector(".nm-edit").addEventListener("click", () => startRename(td));
+    };
+    const showMsg = (t) => { let m = td.querySelector(".nm-msg"); if (!m) { m = document.createElement("span"); m.className = "nm-msg"; td.appendChild(m); } m.textContent = t; };
+    const save = () => {
+      const name = inp.value.replace(/\s+/g, " ").trim();
+      if (name.length < 3) { inp.classList.add("bad"); showMsg("Enter the full name."); inp.focus(); return; }
+      if (name === old) { cancel(); return; }
+      const body = new FormData();
+      body.append("user_id", td.dataset.id);
+      body.append("fullname", name);
+      td.querySelectorAll("button, input").forEach((el) => { el.disabled = true; });
+      fetch(BASE + "update_rhie.php", { method: "POST", body })
+        .then((r) => r.json())
+        .then((res) => {
+          if (res.status !== "success") throw new Error(res.message || "Not saved");
+          td.dataset.name = name;
+          loadUsers();
+        })
+        .catch((e) => { td.querySelectorAll("button, input").forEach((el) => { el.disabled = false; }); inp.classList.add("bad"); showMsg(e.message || "Not saved"); });
+    };
+    inp.addEventListener("input", () => inp.classList.remove("bad"));
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); save(); } else if (e.key === "Escape") { e.preventDefault(); cancel(); } });
+    td.querySelector(".nm-ok").addEventListener("click", save);
+    td.querySelector(".nm-cancel").addEventListener("click", cancel);
   }
 
   function loadUsers() {

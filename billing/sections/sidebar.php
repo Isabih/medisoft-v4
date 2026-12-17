@@ -54,5 +54,5 @@ $hz_b_items = [
     <li><a href="<?= $hz_b_root ?>kwivuza.php" target="_blank"><?= $hz_b_icons['external'] ?> Kwivuza</a></li>
   </ul>
 
-  <div class="hz-sidebar-foot">Medisoft &middot; Billing</div>
+  <div class="hz-sidebar-foot">Medisoft &middot; Billing<?php require_once __DIR__ . '/../../config/facility_name.php'; echo medisoft_facility_foot_html('yellow'); /* 17 Dec 2026 */ ?></div>
 </aside>

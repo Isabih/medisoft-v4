@@ -124,7 +124,7 @@ if (!function_exists('reports_shell_head')) {
 <div class="shell">
   <aside class="sidebar">
     <?php reports_shell_nav($active); ?>
-    <div class="sidebar-foot"><b>Medisoft</b> · Reports</div>
+    <div class="sidebar-foot"><b>Medisoft</b> · Reports<?php require_once __DIR__ . '/../../config/facility_name.php'; echo medisoft_facility_foot_html(); /* 17 Dec 2026 */ ?></div>
   </aside>
 
   <main class="content">

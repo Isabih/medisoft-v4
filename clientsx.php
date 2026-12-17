@@ -348,7 +348,7 @@ if ($searched && isset($_POST['partial'])) {
     <a class="nav-item" href="applicationsx.php"><span class="nav-icon" data-icon="dashboard"></span><span class="nav-label">Applications</span></a>
     <div class="nav-section">Records</div>
     <a class="nav-item active" href="clientsx.php"><span class="nav-icon" data-icon="users"></span><span class="nav-label">Client directory</span></a>
-    <div class="sidebar-foot"><b>Medisoft</b> · Records</div>
+    <div class="sidebar-foot"><b>Medisoft</b> · Records<?php require_once __DIR__ . '/config/facility_name.php'; echo medisoft_facility_foot_html(); /* 17 Dec 2026 */ ?></div>
   </aside>
 
   <main class="content">

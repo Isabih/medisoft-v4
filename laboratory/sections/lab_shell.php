@@ -122,7 +122,7 @@ if (!function_exists('lab_shell_head')) {
 <div class="shell">
   <aside class="sidebar">
     <?php lab_shell_nav($base, $active, $count); ?>
-    <div class="sidebar-foot"><b>Medisoft</b> · Laboratory</div>
+    <div class="sidebar-foot"><b>Medisoft</b> · Laboratory<?php require_once __DIR__ . '/../../config/facility_name.php'; echo medisoft_facility_foot_html(); /* 17 Dec 2026 */ ?></div>
   </aside>
 
   <main class="content">

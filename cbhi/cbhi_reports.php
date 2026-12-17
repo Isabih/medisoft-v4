@@ -360,6 +360,7 @@ $top_providers_res = mysqli_query($link, $top_providers_sql);
             <?= cbhi_nav_links('reports') ?>
         </div>
         <div class="sidebar-footer">
+            <?php require_once __DIR__ . '/../config/facility_name.php'; $msFac = medisoft_facility_foot_html('inherit', false); if ($msFac !== '') echo '<div style="font-size:11px;opacity:.9;margin-bottom:8px">' . $msFac . '</div>'; /* 17 Dec 2026 */ ?>
             <span data-ms-lang-slot></span>
             <a href="../logout.php" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>

@@ -68,5 +68,8 @@
   </ul>
 
   <?php /* 29 Nov 2026: online support chat (messages e-mailed to the Medisoft support team) */ include __DIR__ . '/support-chat.php'; ?>
-  <div class="hz-sidebar-foot">Medisoft &middot; Reception</div>
+  <?php /* 17 Dec 2026: the health centre under the module name (address.hc and the facility code, as in the top bar) */
+  $hz_foot_hc  = isset($hz_hc) ? trim((string) $hz_hc) : '';
+  $hz_foot_fac = isset($section['fosaid']) ? trim((string) $section['fosaid']) : ''; ?>
+  <div class="hz-sidebar-foot">Medisoft &middot; Reception<?php if ($hz_foot_hc !== '' || $hz_foot_fac !== ''): ?><br><span class="hz-foot-hc"><?= htmlspecialchars($hz_foot_hc !== '' && $hz_foot_fac !== '' ? $hz_foot_hc . ' - ' . $hz_foot_fac : ($hz_foot_hc !== '' ? $hz_foot_hc : $hz_foot_fac)) ?></span><?php endif; ?></div>
 </aside>

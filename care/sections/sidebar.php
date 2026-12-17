@@ -172,5 +172,5 @@ $hz_sb_links = [   // the host pages every module links out to (paths are from t
 <?php endforeach; ?>
     </ul>
 
-    <div class="hz-sidebar-foot">Medisoft &middot; Dynasoft Ltd.</div>
+    <div class="hz-sidebar-foot">Medisoft &middot; Dynasoft Ltd.<?php require_once __DIR__ . '/../../config/facility_name.php'; echo medisoft_facility_foot_html('yellow'); /* 17 Dec 2026 */ ?></div>
 </aside>

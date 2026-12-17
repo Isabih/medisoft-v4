@@ -54,5 +54,5 @@ $hz_settings_page = $hz_settings_page ?? 'overview';
     </li>
   </ul>
 
-  <div class="hz-sidebar-foot">Medisoft &middot; Settings</div>
+  <div class="hz-sidebar-foot">Medisoft &middot; Settings<?php require_once __DIR__ . '/../../config/facility_name.php'; echo medisoft_facility_foot_html('yellow'); /* 17 Dec 2026 */ ?></div>
 </aside>

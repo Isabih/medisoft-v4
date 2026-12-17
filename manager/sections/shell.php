@@ -110,7 +110,7 @@ function ms_shell_open(array $o)
             <a class="nav-item<?= $it['href'] === $active ? ' active' : '' ?>" href="<?= $h($it['href']) ?>"><span class="nav-icon" data-icon="<?= $h($it['icon']) ?>"></span><span><?= $h($it['label']) ?></span></a>
 <?php endif; ?>
 <?php endforeach; ?>
-            <div class="sidebar-foot"><b>Medisoft</b> · Manager<br>Dynasoft Ltd.</div>
+            <div class="sidebar-foot"><b>Medisoft</b> · Manager<br>Dynasoft Ltd.<?php require_once __DIR__ . '/../../config/facility_name.php'; echo medisoft_facility_foot_html(); /* 17 Dec 2026 */ ?></div>
         </aside>
 
         <main class="content">

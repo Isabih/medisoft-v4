@@ -140,6 +140,15 @@ final class UserRhieModel
             $params[":{$key}"] = $val !== '' ? $val : null;
         }
 
+        /* 17 Dec 2026: the full name (required, so an empty value leaves it unchanged) */
+        if (array_key_exists('fullname', $data) && $data['fullname'] !== null) {
+            $name = trim(preg_replace('/\s+/u', ' ', (string) $data['fullname']));
+            if ($name !== '') {
+                $sets[] = 'fullname = :fullname';
+                $params[':fullname'] = mb_substr($name, 0, 100);
+            }
+        }
+
         if ($sets === []) {
             return false;
         }
