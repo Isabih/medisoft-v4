@@ -100,13 +100,20 @@
       dataUser: val('dataUser' + i) || val('dataUser'), dataService: val('dataService')
     };
     setState(row, 'is-saving');
+    /* 17 Dec 2026: the badge on the right changes at once (it used to wait for the save and then a second request, and
+       showed "Pending" meanwhile); the server's own badge replaces it when the save is confirmed, the previous one comes
+       back if the save fails. */
+    var cell = D.getElementById('cmt_result' + i), before = cell ? cell.innerHTML : null;
+    if (cell) { var qb = quickBadge(result, comment, payload.dataAct); if (qb !== null) cell.innerHTML = qb; }
+    var undo = function () { if (cell && before !== null) cell.innerHTML = before; };
     var mine = (seq[i] = (seq[i] || 0) + 1);
     request('POST', 'process.php', enc(payload)).then(function (r) {
       if (mine !== seq[i]) return;                                  // a newer save superseded this one
-      if (r.status === 403) { setState(row, 'is-error'); toast('Payment required', LOCK_MSG, { type: 'danger' }); return; }
-      if (r.status === 409) { setState(row, 'is-error'); var j = null; try { j = JSON.parse(r.text); } catch (e) {} toast('Not allowed yet', (j && j.message) || 'Receive the patient first.', { type: 'warning', ms: 3500 }); return; }
+      if (r.status === 403) { undo(); setState(row, 'is-error'); toast('Payment required', LOCK_MSG, { type: 'danger' }); return; }
+      if (r.status === 409) { undo(); setState(row, 'is-error'); var j = null; try { j = JSON.parse(r.text); } catch (e) {} toast('Not allowed yet', (j && j.message) || 'Receive the patient first.', { type: 'warning', ms: 3500 }); return; }
       var txt = strip(r.text);
       if (r.status !== 200 || /\bError\b|failed/i.test(txt)) {
+        undo();
         setState(row, 'is-error');
         toast('Result not saved', txt.slice(0, 180) || 'The server returned an error.', { type: 'danger' });
         return;
@@ -117,12 +124,26 @@
       refreshFooter(payload.dataId, payload.dataDate, payload.dataAct);
       if (visitRefresh) visitRefresh();
     }).catch(function () {
+      undo();
       setState(row, 'is-error');
       toast('Network error', 'The result could not reach the server. Check the connection and try again.', { type: 'danger' });
     });
   }
+  /* The same badge sections/manage_laboratory.php result() draws, built in the browser (1 Positif, 3 Negatif, 4 Not done,
+     a blood group, or the value typed for "Others"). null = leave the cell as it is. */
+  function quickBadge(result, comment, act) {
+    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    if (String(act) === '14' || String(act) === '241') return result ? '<span class="badge b-neutral">' + esc(result) + '</span>' : null;
+    if (result === '1') return '<span class="badge b-danger"><span class="dot"></span>Positif</span>';
+    if (result === '3') return '<span class="badge b-neutral"><span class="dot"></span>Negatif</span>';
+    if (result === '4') return '<span class="badge b-neutral">Not done</span>';
+    if (result === '2') return comment.trim() !== '' ? '<span class="lab-val">' + esc(comment) + '</span>' : null;
+    return null;
+  }
   function refreshCell(code, date, item, i) {
+    var mine = seq[i];   // 17 Dec 2026: an answer for an older save never replaces the badge of a newer one
     request('POST', 'php/manage_card_refresh.php', enc({ type: 'comment_result', code: code, date: date, item: item })).then(function (r) {
+      if (mine !== seq[i]) return;
       var el = D.getElementById('cmt_result' + i); if (el && r.status === 200) { el.innerHTML = r.text; hydrate(el); }
     });
   }

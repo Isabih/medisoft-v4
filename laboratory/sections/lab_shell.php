@@ -162,7 +162,7 @@ if (!function_exists('lab_shell_foot')) {
 
 <script src="<?= $base ?>assets/js/icons.js?v=<?= $ver ?>"></script>
 <script src="<?= $base ?>assets/js/ui.js?v=<?= $ver ?>"></script>
-<script src="<?= $base ?>assets/js/lab.js?v=<?= $ver ?>"></script>
+<script src="<?= $base ?>assets/js/lab.js?v=<?= @filemtime(__DIR__ . '/../assets/js/lab.js') ?: $ver ?>"></script><!-- 17 Dec 2026: the file date, so an update reaches the browser at once -->
 <?= $o['scripts'] ?? '' ?>
 </body>
 </html>
