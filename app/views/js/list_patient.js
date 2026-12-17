@@ -265,6 +265,16 @@ const EXCLUDED_SERVICES = ["BABYL", "LABORATORY"];
  * getServiceName() in vitals/js/triage.js - so this doesn't silently produce
  * an empty dropdown if the `services` table uses one spelling over the other.
  * -------------------------------------------------------------------------- */
+function isUnder5ExtraService(serviceName) {
+  /* 17 Dec 2026: the services a child under 5 may get besides PCIME KIDS (same list in registration.js and
+     list_patient.js). Adult-only services - OPD ADULTS, CPN, PF, MATERNITY, ASRH, NCDs, PrEP, PEP, Discordant,
+     KPOP, VMMC, CANCER SCREENING - are not offered. Matched by name, like the PCIME check. */
+  const upper = String(serviceName || "").toUpperCase().trim();
+  return upper === "ARV" || upper.includes("EMERGENCY") || upper.includes("NUTRITION") || upper.includes("EYE")
+    || upper.includes("DENTIST") || upper.includes("HIV TESTING") || upper.includes("SURGERY") || upper.includes("PHYSIO")
+    || upper.includes("ECHOGRAPH") || upper.includes("DOCTOR") || upper.includes("MENTAL");
+}
+
 function isPcimeService(serviceName) {
   const upper = String(serviceName || "").toUpperCase();
   return upper.includes("PCIME") || upper.includes("PCMIE");
@@ -343,7 +353,7 @@ function displayPatients(patients) {
 
       // ADDED: under 5 (and a PCIME service is actually available) -> PCIME
       // KIDS only.
-      if (restrictToPcime && !isPcimeService(service.service)) {
+      if (restrictToPcime && !isPcimeService(service.service) && !isUnder5ExtraService(service.service)) {
         return;
       }
 
