@@ -29,7 +29,7 @@ final class UserRhieModel
 
         $sql = "SELECT
                     COUNT(*) AS total_users,
-                    SUM(CASE WHEN post IN ('nurse','midwife') THEN 1 ELSE 0 END) AS nurses,
+                    SUM(CASE WHEN post IN ('nurse','midwife','paramedical','social') THEN 1 ELSE 0 END) AS nurses,
                     SUM(CASE WHEN post IN ('doctor','dentist') THEN 1 ELSE 0 END) AS doctors,
                     {$licenseExpr} AS with_license,
                     {$emailExpr} AS with_email,

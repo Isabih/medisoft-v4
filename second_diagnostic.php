@@ -14,19 +14,26 @@
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
     <script src="dist/js/jquery-ui.min.js"></script>
     <style>
-        body { background: #f4f6fb; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; }
+        /* 18 Dec 2026: bigger box (not the full page), larger text, input and list */
+        body { background: #f4f6fb; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; }
         .form-container {
-            max-width: 640px;
-            padding: 16px 20px;
+            max-width: 860px;
+            padding: 24px 28px;
             background: #fff;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
             box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
         }
-        .form-container h5 { color: #1B3B6F; font-weight: 700; }
+        .form-container h5 { color: #1B3B6F; font-weight: 700; font-size: 22px; }
+        .form-container .col-form-label { font-size: 17px; font-weight: 600; white-space: nowrap; }
+        #diagnostic { height: 48px; font-size: 17px; padding: 8px 14px; }
+        .form-container .btn-custom { min-width: 56px; height: 48px; justify-content: center; font-size: 22px; font-weight: 700; }
+        .ui-autocomplete { font-size: 16px; }
         .btn-success { background: #1B3B6F; border-color: #1B3B6F; }
         .btn-success:hover { background: #122C56; border-color: #122C56; }
-        #diagnostic-list .list-group-item { padding: .3rem .75rem; font-size: .85rem; }
+        #diagnostic-list { margin-top: 14px; }
+        #diagnostic-list .list-group { max-height: 420px; overflow-y: auto; }
+        #diagnostic-list .list-group-item { padding: 10px 16px; font-size: 16px; }
 
         .form-group {
             margin-bottom: 0;
@@ -46,7 +53,7 @@
             <h5 class="mb-3">Add New Diagnostic</h5>
             <form id="insertForm" action="insert_diagnostic.php" method="post">
                 <div class="form-group row">
-                    <div class="col-sm-8">
+                    <div class="col-12">
                         <div class="d-flex align-items-center">
                             <label for="diagnostic" class="col-form-label mr-2">Diagnostic:</label>
                             <input type="text" class="form-control flex-grow-1" id="diagnostic" name="diagnostic"

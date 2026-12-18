@@ -156,6 +156,9 @@ $userDisplayName = htmlspecialchars((string) ($_SESSION['name'] ?? 'User'), ENT_
                   <option value="dentist">Dentist</option>
                   <option value="midwife">Midwife</option>
                   <option value="nurse" selected>Nurse</option>
+                  <!-- 18 Dec 2026: saved as "paramedical" / "social"; at sign-in they get a nurse's access (authentificating.php) -->
+                  <option value="paramedical">Paramedical</option>
+                  <option value="social">Social worker</option>
                   <option value="manager">Data Manager</option>
                   <option value="other">Other</option>
                 </select>

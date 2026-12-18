@@ -77,6 +77,12 @@ if ($username != NULL && $password != NULL) {
 		$_SESSION['valid_user'] = $user2;
 		$_SESSION['name'] = $name;
 		$_SESSION['post'] = $post;
+		// 18 Dec 2026: Paramedical and Social worker work as nurses. users.post keeps what they are ("paramedical",
+		// "social"); the session gets "nurse" so every screen and privilege gives them a nurse's access.
+		$_SESSION['post_real'] = $post;
+		if (in_array($post, ['paramedical', 'social'], true)) {
+			$_SESSION['post'] = 'nurse';
+		}
 		$_SESSION['levels'] = $levels;
 
 

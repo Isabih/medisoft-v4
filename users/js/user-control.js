@@ -11,6 +11,12 @@
     inactive: document.getElementById("ucInactive"),
   };
 
+  // 18 Dec 2026: Paramedical and Social worker (saved as "paramedical" / "social")
+  function postLabel(u) {
+    if (u.post === "paramedical") return "Paramedical";
+    if (u.post === "social") return "Social worker";
+    return u.post || "";
+  }
   function esc(s) {
     const d = document.createElement("div");
     d.textContent = s ?? "";
@@ -53,7 +59,7 @@
         // 17 Dec 2026: small pencil beside the name -> rename in place (as in Global tarification)
         "<td class='nm-cell' data-id='" + u.id + "' data-name='" + esc(u.fullname) + "'><strong class='nm'>" + esc(u.fullname) + "</strong>" +
           "<button type='button' class='nm-edit' title='Rename' aria-label='Rename " + esc(u.fullname) + "'><i class='bi bi-pencil'></i></button></td>" +
-        "<td><span class='badge text-bg-light border'>" + esc(u.post) + "</span></td>" +
+        "<td><span class='badge text-bg-light border'>" + esc(postLabel(u)) + "</span></td>" +
         "<td>" + esc(u.username) + "</td>" +
         "<td>" + esc(u.contact || "—") + "</td>" +
         "<td>" + esc(u.email || "—") + "</td>" +
@@ -191,7 +197,7 @@
       tr.innerHTML =
         "<td>" + (index + 1) + "</td>" +
         "<td><strong>" + esc(u.fullname) + "</strong></td>" +
-        "<td><span class='badge text-bg-light border'>" + esc(u.post) + "</span></td>" +
+        "<td><span class='badge text-bg-light border'>" + esc(postLabel(u)) + "</span></td>" +
         "<td>" + esc(u.username) + "</td>" +
         "<td>" + esc(u.contact || "—") + "</td>" +
         "<td>" + esc(u.deactivated_at || "—") + "</td>" +
