@@ -365,6 +365,10 @@ class MigrationAdmin
             require_once __DIR__ . '/../surgery/SurgerySelftestModel.php';
             return self::normalizeSelftest((new SurgerySelftestModel($this->db))->run());
         }
+        if ($module === 'physio') {   // 18 Dec 2026
+            require_once __DIR__ . '/../physio/PhysioSelftestModel.php';
+            return self::normalizeSelftest((new PhysioSelftestModel($this->db))->run());
+        }
         throw new RuntimeException('This module has no self-test.');
     }
 
