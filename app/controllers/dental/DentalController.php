@@ -62,14 +62,24 @@ class DentalController
 
     private function run(callable $fn): array
     {
-        try { return $fn(); }
-        catch (InvalidArgumentException $e) { return self::fail($e->getMessage()); }
-        catch (DomainException $e) { return self::fail($e->getMessage(), 409, 'state'); }
-        catch (Throwable $e) {
-            error_log('[dental] ' . $e->getMessage());
-            return self::fail(stripos($e->getMessage(), "doesn't exist") !== false
-                ? 'The dental tables are not installed on this database (run app/api/dental/migrate.php)'
-                : 'Server error: nothing was saved', 500, 'server');
+        /* 18 Dec 2026: when the dental (dn_) or shared care (care_) tables are missing, install them by themselves
+           (ModuleAutoInstall: the modules' own migrations, CREATE / ADD only, backup first, as Settings > Database
+           Migrations) and run the request once more, instead of locking the Dental Records. Works on Windows and Ubuntu. */
+        for ($attempt = 0; ; $attempt++) {
+            try { return $fn(); }
+            catch (InvalidArgumentException $e) { return self::fail($e->getMessage()); }
+            catch (DomainException $e) { return self::fail($e->getMessage(), 409, 'state'); }
+            catch (Throwable $e) {
+                require_once __DIR__ . '/../../models/care/ModuleAutoInstall.php';
+                $missing = ModuleAutoInstall::isMissingTable($e);
+                if ($missing && $attempt === 0 && ModuleAutoInstall::ensure($this->db, ['care', 'dental'], 'auto-install (dental screen, user ' . $this->userId . ')')) {
+                    continue;   // tables installed: run the same request again
+                }
+                error_log('[dental] ' . $e->getMessage());
+                return self::fail($missing
+                    ? 'The dental tables could not be installed automatically. Open Settings > Database Migrations and run Dental (details are in the PHP error log)'
+                    : 'Server error: nothing was saved', 500, 'server');
+            }
         }
     }
 

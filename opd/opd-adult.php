@@ -237,7 +237,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<!-- Care modal backdrop is solid on this page: the consultation page behind the popup is not shown while it is open (2026-10-27, requested).
 	     Remove this block to get the translucent backdrop back. -->
 	<style>.hz-care { background: var(--hz-gray-bg, #eef2f8); backdrop-filter: none; }</style>
-	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=2"><?php endif; ?>
+	<?php if ($hz_dental): ?><link rel="stylesheet" href="../care/css/dental.css?v=12"><?php endif; ?>
 	<?php if ($hz_nutrition_page): ?><link rel="stylesheet" href="../care/css/nut-modal.css?v=1"><?php endif; ?>
 	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=2"><?php endif; ?>
 	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=7"><?php endif; ?>
@@ -807,7 +807,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<?php endif; ?>
 				<script src="../care/js/care-rules.js?v=3"></script>
 				<script src="../care/js/care-profiles.js?v=7"></script>
-				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=2"></script><?php endif; ?>
+				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=10"></script><?php endif; ?>
 				<?php if ($hz_nutrition_page): ?><script src="../care/js/nut-modal.js?v=2"></script><?php endif; ?>
 				<?php if ($hz_mental): ?>
 				<script>window.HZ_MH_CATALOGUE = <?= json_encode($hz_mh_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>

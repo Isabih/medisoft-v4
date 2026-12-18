@@ -78,7 +78,10 @@
             else el.value = v === null || v === undefined ? '' : v;
         });
         deps();
+        progress();
     }
+    /* 18 Dec 2026: the Dental Records sidebar shows which sections already have something recorded */
+    var progress = function () {};
     function deps() {
         document.querySelectorAll('[data-dn-show]').forEach(function (el) {
             var m = el.dataset.dnShow.match(/^(\w+)\.(\w+)=(.+)$/); if (!m) return;
@@ -139,7 +142,7 @@
     }
     function applyWrite() {
         if (S.canWrite) return;
-        document.querySelectorAll('[data-dn-field], #dnPxSearch').forEach(function (el) { el.disabled = true; });
+        document.querySelectorAll('[data-dn-field], #dnPxSearch, .hz-dn-pxsave').forEach(function (el) { el.disabled = true; });
         var f = document.getElementById('dnFollowSub');
         if (f && !document.getElementById('dnRoNote')) f.insertAdjacentHTML('afterend', '<div class="hz-dn-notice" id="dnRoNote">Read only: your role may not record dental data.</div>');
     }
@@ -180,6 +183,7 @@
     /* ---------------- presumptive diagnosis ---------------- */
     function renderPx() {
         var box = document.getElementById('dnPxChips'); if (!box) return;
+        progress();
         if (!S.presumptive.length) { box.innerHTML = '<span class="hz-dn-none">None noted.</span>'; return; }
         box.innerHTML = S.presumptive.map(function (p) {
             return '<span class="hz-chip hz-dn-pxchip"><span>' + esc(p.name || ('diagnosis #' + p.diag_id)) + '</span>' +
@@ -197,6 +201,45 @@
         var chips = document.getElementById('dnPxChips');
         if (!input) return;
         var t, seq = 0;
+        /* 18 Dec 2026: a Save button beside the search: saves the typed diagnosis when it matches one in the list
+           (same name, or the only result); otherwise the matching ones are shown to pick from. */
+        var save = document.createElement('button');
+        save.type = 'button';
+        save.className = 'btn hz-dn-pxsave';
+        save.innerHTML = '<i class="fas fa-plus"></i> Save';
+        var wrap = document.createElement('div');
+        wrap.className = 'hz-dn-pxrow';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        wrap.appendChild(save);
+        function search(q) {
+            return fetch(base_url + '../app/api/get_diagnostic.php?query=' + encodeURIComponent(q), { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (list) { return Array.isArray(list) ? list : []; });
+        }
+        function saveTyped() {
+            var q = input.value.trim();
+            if (q.length < 2) { setState(st, 'err', 'Type the diagnosis first (2 letters or more)'); input.focus(); return; }
+            save.disabled = true;
+            search(q).then(function (list) {
+                var low = q.toLowerCase();
+                var exact = list.filter(function (d) { return String(d.english || '').trim().toLowerCase() === low || String(d.french || '').trim().toLowerCase() === low; });
+                var pick = exact[0] || (list.length === 1 ? list[0] : null);
+                if (pick) {
+                    if (S.presumptive.some(function (p) { return Number(p.diag_id) === Number(pick.id); })) { setState(st, 'err', 'Already in the list'); return; }
+                    sug.hidden = true; input.value = '';
+                    pxSave('add', Number(pick.id), st);
+                } else if (list.length) {
+                    input.dispatchEvent(new Event('input'));
+                    setState(st, 'err', 'Several diagnoses match: choose one in the list');
+                } else {
+                    setState(st, 'err', 'No diagnosis named “' + q + '” in the list: check the spelling');
+                }
+            }).catch(function () { setState(st, 'err', 'The diagnosis list could not be searched'); })
+              .then(function () { save.disabled = !S.canWrite; });
+        }
+        save.addEventListener('click', saveTyped);
+        if (input.disabled || S.canWrite === false) save.disabled = true;
         input.addEventListener('input', function () {
             clearTimeout(t);
             var q = input.value.trim();
@@ -219,7 +262,7 @@
         });
         input.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') { input.value = ''; sug.hidden = true; }
-            if (e.key === 'Enter') { e.preventDefault(); var f = sug.querySelector('button[data-id]'); if (f && !sug.hidden) f.click(); }
+            if (e.key === 'Enter') { e.preventDefault(); var f = sug.querySelector('button[data-id]'); if (f && !sug.hidden) f.click(); else saveTyped(); }
         });
         sug.addEventListener('click', function (e) {
             var b = e.target.closest('button[data-id]'); if (!b) return;
@@ -451,36 +494,53 @@
         var screen = document.createElement('div');
         screen.id = 'dnScreen';
         screen.className = 'hz-dn-sec';
+        /* 18 Dec 2026: the screening step holds, one under the other: fever in the last 48 h, the HIV screening,
+           then the outcome with this visit's referrals (no separate strip above the stepper) */
+        var fever = keep.querySelector('#v-GroupName0Div'), outcome = keep.querySelector('#v-GroupNameOutcomeDiv');   // moved into keep just above
+        if (fever) { fever.classList.add('hz-dn-scrpart'); screen.appendChild(fever); }
         var hivPane = document.getElementById('v-GroupName2Div');
         if (hivPane) {
             hivPane.hidden = false;
             hivPane.classList.remove('hz-scr-retired', 'tab-pane', 'fade');
-            hivPane.classList.add('show');
+            hivPane.classList.add('show', 'hz-dn-scrpart');
             screen.appendChild(hivPane);
         }
+        if (outcome) { outcome.classList.add('hz-dn-scrpart'); screen.appendChild(outcome); }
         var hiv = document.getElementById('dnHiv');
         if (hiv) {
             var host = hivPane && hivPane.querySelector('.questions');
             if (host) host.appendChild(hiv); else screen.appendChild(hiv);
         }
 
+        /* 18 Dec 2026: a clearer Dental Records: numbered steps with a short hint and a "recorded" tick, a progress
+           line, Previous / Next under each section, and fever + outcome together in one compact "Visit" strip. */
         var secs = [
-            ['history', 'History', document.getElementById('dnHistory')],
-            ['oral', 'Oral Examination', document.getElementById('dnOral')],
-            ['px', 'Presumptive Diagnosis', document.getElementById('dnPresumptive')],
-            ['follow', 'Dental Follow-up', document.getElementById('dnFollow')],
-            ['screen', 'Dental Screening Details', screen]
+            ['screen', 'Screening', screen, 'Fever, HIV, outcome'],   // 18 Dec 2026: first step
+            ['history', 'History', document.getElementById('dnHistory'), 'Illness, medicines, allergy'],
+            ['oral', 'Oral Examination', document.getElementById('dnOral'), 'Normal / abnormal + note'],
+            ['px', 'Presumptive Diagnosis', document.getElementById('dnPresumptive'), 'What you suspect'],
+            ['follow', 'Dental Follow-up', document.getElementById('dnFollow'), 'Conclusion and next RDV']
         ];
         var side = document.createElement('nav');
         side.className = 'hz-dn-side';
         side.id = 'dnSide';
         side.setAttribute('role', 'tablist');
         side.setAttribute('aria-label', 'Dental records');
+        var sideHead = document.createElement('div');
+        sideHead.className = 'hz-dn-sidehead';
+        sideHead.innerHTML = '<b>Dental records</b><span id="dnProg">0 of ' + secs.length + ' recorded</span><i class="hz-dn-bar"><i id="dnProgBar"></i></i>';
+        side.appendChild(sideHead);
         var panel = document.createElement('div');
         panel.className = 'hz-dn-panel';
         panel.id = 'dnPanel';
+        var pager = document.createElement('div');
+        pager.className = 'hz-dn-pager';
+        pager.innerHTML = '<button type="button" class="hz-dn-pg" data-pg="-1">&larr; <span></span></button><span class="hz-dn-pgn"></span><button type="button" class="hz-dn-pg is-next" data-pg="1"><span></span> &rarr;</button>';
+        var current = secs[0][0];
 
+        function idx(key) { for (var i = 0; i < secs.length; i++) if (secs[i][0] === key) return i; return 0; }
         function show(key) {
+            current = key;
             secs.forEach(function (s) {
                 if (!s[2]) return;
                 s[2].hidden = s[0] !== key;
@@ -490,15 +550,24 @@
                 b.classList.toggle('is-on', on);
                 b.setAttribute('aria-selected', on ? 'true' : 'false');
             });
+            var i = idx(key), prev = secs[i - 1], next = secs[i + 1], pb = pager.querySelectorAll('.hz-dn-pg');
+            pb[0].hidden = !prev; if (prev) pb[0].querySelector('span').textContent = prev[1];
+            pb[1].hidden = !next; if (next) pb[1].querySelector('span').textContent = next[1];
+            pager.querySelector('.hz-dn-pgn').textContent = 'Step ' + (i + 1) + ' of ' + secs.length;
         }
-        secs.forEach(function (s) {
+        pager.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-pg]'); if (!b) return;
+            var s = secs[idx(current) + Number(b.getAttribute('data-pg'))];
+            if (s) { show(s[0]); panel.scrollIntoView({ block: 'nearest' }); }
+        });
+        secs.forEach(function (s, i) {
             var b = document.createElement('button');
             b.type = 'button';
             b.className = 'hz-dn-secbtn';
             b.id = s[0] === 'follow' ? 'nav-dn-follow-tab' : ('dn-sec-' + s[0]);
             b.setAttribute('data-dn-go', s[0]);
             b.setAttribute('role', 'tab');
-            b.textContent = s[1];
+            b.innerHTML = '<span class="hz-dn-num">' + (i + 1) + '</span><span class="hz-dn-sectxt"><b>' + esc(s[1]) + '</b><small>' + esc(s[3]) + '</small></span><span class="hz-dn-tick" aria-hidden="true">&#10003;</span>';
             b.addEventListener('click', function () {
                 var tab = document.getElementById('nav-imci-tab');
                 if (tab && !tab.classList.contains('active')) tab.click();
@@ -511,6 +580,27 @@
                 panel.appendChild(s[2]);
             }
         });
+        panel.appendChild(pager);
+
+        /* a section counts as recorded when one of its fields has a value (or a presumptive diagnosis is listed) */
+        progress = function () {
+            var done = 0;
+            secs.forEach(function (s) {
+                var has = false;
+                if (s[0] === 'px') has = !!(S.presumptive && S.presumptive.length);
+                else if (s[2]) s[2].querySelectorAll('input, textarea, select').forEach(function (el) {
+                    if (el.type === 'radio' || el.type === 'checkbox') { if (el.checked) has = true; }
+                    else if (el.type !== 'search' && String(el.value || '').trim() !== '') has = true;
+                });
+                var b = side.querySelector('[data-dn-go="' + s[0] + '"]');
+                if (b) b.classList.toggle('is-done', has);
+                if (has) done++;
+            });
+            var p = document.getElementById('dnProg'), bar = document.getElementById('dnProgBar');
+            if (p) p.textContent = done + ' of ' + secs.length + ' recorded';
+            if (bar) bar.style.width = Math.round(done / secs.length * 100) + '%';
+        };
+        panel.addEventListener('change', function () { setTimeout(progress, 0); });
 
         var layout = document.createElement('div');
         layout.className = 'hz-dn-records';
@@ -518,7 +608,6 @@
         layout.appendChild(side);
         layout.appendChild(panel);
         imci.insertBefore(layout, imci.firstChild);
-        if (keep.childNodes.length) imci.insertBefore(keep, layout);
 
         var stepper = imci.querySelector('.hz-stepper-wrap');
         var pills = document.getElementById('v-pills-tabContent');
@@ -526,7 +615,8 @@
         if (stepper) stepper.hidden = true;
         if (foot) foot.hidden = true;
         if (pills) pills.hidden = true;
-        show('history');
+        show(secs[0][0]);
+        progress();
     }
     function moveInto(id, target, where) {
         var n = document.getElementById(id), t = typeof target === 'string' ? document.getElementById(target) : target;
