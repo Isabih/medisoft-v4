@@ -3,6 +3,11 @@ require __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../link.php';
 require_once __DIR__ . '/../includes/ncd_orders_bridge.php';
 
+// 18 Dec 2026: acts and consultations ordered here are saved with the NCDs service (10), the service they come from,
+// like the medicines and lab tests that ncd_orders_bridge.php already saves with service 10. They used to be saved
+// with service 0, which is no service, so reports showed them as service "0". Old rows (service 0) are still listed.
+if (!defined('HEARTS360_MEDISOFT_SERVICE')) define('HEARTS360_MEDISOFT_SERVICE', 10);
+
 safe_endpoint(function (): void {
     require_method(['GET', 'POST', 'DELETE']);
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -21,13 +26,13 @@ safe_endpoint(function (): void {
         
         $date = clinical_date();   // the selected visit date
         $time = clinical_now();
-        // Today's nursing acts AND consultations for this patient (service = 0 = ordered from HEARTS360)
+        // Today's nursing acts AND consultations for this patient on the NCDs service (10; 0 = older HEARTS360 orders)
         // (2026-09-28) the old join on a table `insurance` that does not exist made this
         // list fail every time, so ordered acts vanished when the patient was reopened.
         $stmt = $mPdo->prepare("SELECT o.order_id, o.item as act_id, a.act as act_name, o.type, o.unityp as price
                               FROM orders o
                               LEFT JOIN acts a ON a.act_id = o.item
-                              WHERE o.client_id = ? AND o.date = ? AND o.type IN ('soins', 'consultation') AND o.service = 0 AND (o.deleted IS NULL OR o.deleted = 0)
+                              WHERE o.client_id = ? AND o.date = ? AND o.type IN ('soins', 'consultation') AND o.service IN (0, " . (int) HEARTS360_MEDISOFT_SERVICE . ") AND (o.deleted IS NULL OR o.deleted = 0)
                               ORDER BY o.order_id");
         $stmt->execute([(int) $medisoftId, $date]);
         $acts = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -95,9 +100,9 @@ safe_endpoint(function (): void {
     $period = clinical_period();
 
     // Ensure clientts (movement) exists for today to show up in billing
-    $ct_chk = $mPdo->query("SELECT client_id FROM clientts WHERE client_id = " . (int)$medisoftId . " AND date = '" . $date . "' AND service_id = 10 LIMIT 1")->fetchColumn();
+    $ct_chk = $mPdo->query("SELECT client_id FROM clientts WHERE client_id = " . (int)$medisoftId . " AND date = '" . $date . "' AND service_id = " . (int) HEARTS360_MEDISOFT_SERVICE . " LIMIT 1")->fetchColumn();
     if (!$ct_chk) {
-        $mPdo->exec("INSERT INTO clientts (client_id, service_id, token, date, user_id) VALUES (" . (int)$medisoftId . ", 10, 1, '" . $date . "', " . (int)$user . ")");
+        $mPdo->exec("INSERT INTO clientts (client_id, service_id, token, date, user_id) VALUES (" . (int)$medisoftId . ", " . (int) HEARTS360_MEDISOFT_SERVICE . ", 1, '" . $date . "', " . (int)$user . ")");
     }
 
     // A consultation is billed once per visit day: the same consultation twice is refused.
@@ -107,8 +112,8 @@ safe_endpoint(function (): void {
         if ($dup->fetchColumn()) { json_error('This consultation is already ordered for today', 409); }
     }
 
-    $stmt = $mPdo->prepare("INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user, discharge, done) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, 'finished', ?, ?, 0, 0)");
-    $stmt->execute([$medisoftId, $actId, $orderType, $quantity, $unitp, $period, $time, $date, $insured, $user]);
+    $stmt = $mPdo->prepare("INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user, discharge, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'finished', ?, ?, 0, 0)");
+    $stmt->execute([$medisoftId, $actId, $orderType, $quantity, $unitp, HEARTS360_MEDISOFT_SERVICE, $period, $time, $date, $insured, $user]);
     $orderId = (int) $mPdo->lastInsertId();
 
     json_response(['ok' => true, 'message' => ($orderType === 'consultation' ? 'Consultation' : 'Act') . ' ordered successfully', 'type' => $orderType, 'act' => (string) $actRow['act'], 'price' => $unitp, 'insurance_id' => $insuranceId, 'insurance' => $insuranceName, 'tariff_column' => $bill['tariff_column'], 'order_id' => $orderId]);

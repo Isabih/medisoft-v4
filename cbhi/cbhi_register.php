@@ -215,7 +215,7 @@ while ($rows_res && ($r = mysqli_fetch_assoc($rows_res))) $rows[$r['client_id'] 
    - temperature: vital sign 29 of the visit day (last one recorded). Only the rows shown are looked up. */
 $q_all = function ($sql) use ($link) { $out = []; if ($res = @mysqli_query($link, $sql)) while ($x = mysqli_fetch_assoc($res)) $out[] = $x; return $out; };
 $table_ok = function ($t) use ($link) { $r = @mysqli_query($link, "SHOW TABLES LIKE '" . mysqli_real_escape_string($link, $t) . "'"); return $r && mysqli_num_rows($r) > 0; };
-$service_names = []; $temp_of = []; $case_of = []; $ref_of = []; $seen_on = []; $nurse_of = []; $all_users = []; $user_name = []; $place = ['d' => [], 's' => [], 'c' => [], 'v' => []];
+$service_names = []; $temp_of = []; $complaint_of = []; $diagnosis_of = []; $case_of = []; $ref_of = []; $seen_on = []; $nurse_of = []; $all_users = []; $user_name = []; $place = ['d' => [], 's' => [], 'c' => [], 'v' => []];
 foreach ($q_all("SELECT id, service FROM services ORDER BY service") as $x) $service_names[(int) $x['id']] = $x['service'];
 if ($rows) {
     $ids = []; $dmin = null; $dmax = null; $codes = ['d' => [], 's' => [], 'c' => [], 'v' => []];
@@ -229,10 +229,44 @@ if ($rows) {
     $next = date('Y-m-d', strtotime($dmax . ' +1 day'));
 
 
-    foreach ($q_all("SELECT patient_id, `date` AS d, `value` FROM vital_sign
-                     WHERE patient_id IN ($in) AND vital_id = 29 AND `date` BETWEEN '$dmin' AND '$dmax'
+    /* temperature = vital sign 29; complaints = vital sign 9, whose value is the id of the complaint in `plaintes`
+       (18 Dec 2026, same source as care/api/plaintes_top.php) */
+    $complaint_ids = [];
+    foreach ($q_all("SELECT patient_id, `date` AS d, vital_id, `value` FROM vital_sign
+                     WHERE patient_id IN ($in) AND vital_id IN (9, 29) AND `date` BETWEEN '$dmin' AND '$dmax'
                      ORDER BY created_at ASC, vital_sign_id ASC") as $x) {
-        if (is_numeric($x['value']) && (float) $x['value'] > 0) $temp_of[$x['patient_id'] . '|' . $x['d']] = (float) $x['value'];
+        $k = $x['patient_id'] . '|' . $x['d'];
+        if ((int) $x['vital_id'] === 29) {
+            if (is_numeric($x['value']) && (float) $x['value'] > 0) $temp_of[$k] = (float) $x['value'];
+        } elseif ((int) $x['value'] > 0) {
+            $complaint_ids[$k][(int) $x['value']] = true;
+        }
+    }
+    if ($complaint_ids && $table_ok('plaintes')) {
+        $all = [];
+        foreach ($complaint_ids as $set) $all += $set;
+        $names = [];
+        foreach ($q_all("SELECT id, plainte FROM plaintes WHERE id IN (" . implode(',', array_keys($all)) . ")") as $x) $names[(int) $x['id']] = trim((string) $x['plainte']);
+        foreach ($complaint_ids as $k => $set) {
+            $list = [];
+            foreach (array_keys($set) as $cid_) { $nm = $names[$cid_] ?? ''; if ($nm !== '' && !in_array(mb_strtolower($nm), array_map('mb_strtolower', $list), true)) $list[] = $nm; }
+            if ($list) $complaint_of[$k] = $list;
+        }
+    }
+
+    /* diagnoses = diag_client (not deleted), main + secondary, names from `diags` (as care/api/report_register.php) */
+    if ($table_ok('diags')) {
+        foreach ($q_all("SELECT dc.client_id, dc.`date` AS d, d1.english AS n1, d2.english AS n2 FROM diag_client dc
+                         LEFT JOIN diags d1 ON d1.id = dc.diag_id
+                         LEFT JOIN diags d2 ON d2.id = dc.diag_id_sec AND dc.diag_id_sec > 0
+                         WHERE dc.client_id IN ($in) AND dc.`date` BETWEEN '$dmin' AND '$dmax' AND COALESCE(dc.deleted, 0) = 0
+                         ORDER BY dc.`time` ASC, dc.id ASC") as $x) {
+            $k = $x['client_id'] . '|' . $x['d'];
+            foreach ([$x['n1'], $x['n2']] as $nm) {
+                $nm = trim((string) $nm);
+                if ($nm !== '' && !in_array($nm, $diagnosis_of[$k] ?? [], true)) $diagnosis_of[$k][] = $nm;
+            }
+        }
     }
 
     if ($table_ok('evaluations_old')) {
@@ -344,6 +378,8 @@ $service_color = function ($id) use ($service_colors, $spare_colors) {
 };
 $service_of = function ($r) use ($service_names) { return $service_names[(int) $r['service_id']] ?? ''; };
 $temp_label = function ($r) use ($temp_of) { $t = $temp_of[$r['client_id'] . '|' . $r['date']] ?? null; return $t === null ? '' : rtrim(rtrim(number_format($t, 1, '.', ''), '0'), '.') . ' °C'; };
+$complaint_list = function ($r) use ($complaint_of) { return $complaint_of[$r['client_id'] . '|' . $r['date']] ?? []; };
+$diagnosis_list = function ($r) use ($diagnosis_of) { return $diagnosis_of[$r['client_id'] . '|' . $r['date']] ?? []; };
 $nurse_label = function ($r) use ($nurse_of) { return $nurse_of[$r['client_id'] . '|' . $r['date']] ?? ''; };
 $ref_label = function ($r) use ($ref_of) { return $ref_of[$r['client_id'] . '|' . $r['date']] ?? 'No'; };
 
@@ -366,14 +402,14 @@ if ($export) {
     header('Content-Disposition: attachment; filename="CBHI_Register_' . $start_date . '_' . $end_date . '.csv"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");
-    $head = ['No', 'Date', 'Patient ID', 'Beneficiary', 'Insurance', 'Sex', 'Age', 'Address', 'Insurance code', 'Head of household', 'Phone', 'Service', 'Temperature', 'New/Old case', 'Transferred', 'Voucher RSSB'];
+    $head = ['No', 'Date', 'Patient ID', 'Beneficiary', 'Insurance', 'Sex', 'Age', 'Address', 'Insurance code', 'Head of household', 'Phone', 'Service', 'Temperature', 'New/Old case', 'Transferred', 'Complaint', 'Diagnosis', 'Voucher RSSB'];
     foreach ($cats as $lbl) $head[] = $lbl;
     array_push($head, 'Other', 'Total (RWF)', 'Verification', 'Nurse');
     fputcsv($out, $head);
     $n = 0;
     foreach ($rows as $r) {
         $line = [++$n, $r['date'], $r['client_id'], $r['beneficiary'], $r['insurance_name'] ?: 'MUSA', $sex_label($r['sex']), $age_label($r['birth'], $r['date']), $address_of($r),
-                 $r['insurance_code'], $r['chef'], $r['tel'], $service_of($r), $temp_label($r), $case_label($r), $ref_label($r), $r['voucher'] ?: ''];
+                 $r['insurance_code'], $r['chef'], $r['tel'], $service_of($r), $temp_label($r), $case_label($r), $ref_label($r), implode('; ', $complaint_list($r)), implode('; ', $diagnosis_list($r)), $r['voucher'] ?: ''];
         foreach ($cats as $k => $lbl) $line[] = round((float) $r["c_$k"]);
         array_push($line, round((float) $r['c_other']), round((float) $r['total']), $status_label($r['ver_status'])[0], $nurse_label($r));
         fputcsv($out, $line);
@@ -511,7 +547,7 @@ $qs = function (array $over = []) use ($start_date, $end_date, $search, $status,
         .reg-tools input[type=text], .reg-tools select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; }
         .reg-tools input[type=text] { width: 260px; padding-right: 28px; }
         .reg-tools select[name=service] { width: 210px; }
-        .reg-table { min-width: 1900px; }
+        .reg-table { min-width: 2300px; }
         .reg-table th, .reg-table td { white-space: nowrap; }
         .reg-table td.num, .reg-table th.num { text-align: right; }
         .reg-table td.tot { font-weight: 700; color: #1D5FC4; }
@@ -575,6 +611,10 @@ $qs = function (array $over = []) use ($start_date, $end_date, $search, $status,
         .srch-spin { position: absolute; right: 9px; top: 50%; margin-top: -7px; color: #1D5FC4; font-size: 13px; display: none; }
         .searching .srch-spin { display: block; }
         .searching .table-container, .searching .metrics-grid { opacity: .55; transition: opacity .15s; }
+        .reg-table td.cd { white-space: normal; min-width: 170px; max-width: 230px; }
+        .cmp, .dgn { display: inline-block; margin: 1px 3px 1px 0; padding: 1px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 600; line-height: 1.5; }
+        .cmp { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+        .dgn { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
         .svc { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .2px; }
         .reg-table td.nurse { white-space: normal; min-width: 140px; font-size: 12.5px; }
         .reg-table td.fever { color: #b91c1c; font-weight: 700; }
@@ -695,7 +735,7 @@ $qs = function (array $over = []) use ($start_date, $end_date, $search, $status,
                 <table class="reg-table">
                     <thead>
                         <tr>
-                            <th>N&deg;</th><th>Date</th><th>Patient</th><th>Sex</th><th>Age</th><th>Address</th><th>Insurance code</th><th>Head of household</th><th>Service</th><th>Temp.</th><th>Case</th><th>Transferred</th><th>Voucher</th>
+                            <th>N&deg;</th><th>Date</th><th>Patient</th><th>Sex</th><th>Age</th><th>Address</th><th>Insurance code</th><th>Head of household</th><th>Service</th><th>Temp.</th><th>Case</th><th>Transferred</th><th>Complaint</th><th>Diagnosis</th><th>Voucher</th>
                             <?php foreach ($cats as $lbl): ?><th class="num"><?= $h($lbl) ?></th><?php endforeach; ?>
                             <th class="num">Other</th><th class="num">Total (RWF)</th><th>Verification</th><th>Nurse</th>
                         </tr>
@@ -715,6 +755,8 @@ $qs = function (array $over = []) use ($start_date, $end_date, $search, $status,
                             <td<?= ($tp !== '' && (float) $tp >= 37.5) ? ' class="fever"' : '' ?>><?= $tp !== '' ? $h($tp) : '<span class="sub">-</span>' ?></td>
                             <td><span class="pill <?= $cl === 'New' ? 'case-new' : 'case-old' ?>"><?= $cl ?></span></td>
                             <td><?= $rf === 'No' ? '<span class="sub">No</span>' : '<span class="pill st-3" title="' . $h($rf) . '">' . $h($rf) . '</span>' ?></td>
+                            <td class="cd"><?php $cl_ = $complaint_list($r); echo $cl_ ? implode('', array_map(function ($t) use ($h) { return '<span class="cmp">' . $h($t) . '</span>'; }, $cl_)) : '<span class="sub">-</span>'; ?></td>
+                            <td class="cd"><?php $dl_ = $diagnosis_list($r); echo $dl_ ? implode('', array_map(function ($t) use ($h) { return '<span class="dgn">' . $h($t) . '</span>'; }, $dl_)) : '<span class="sub">-</span>'; ?></td>
                             <td><?= $r['voucher'] ? $h($r['voucher']) : '<span class="sub">-</span>' ?></td>
                             <?php $dk = ' data-cid="' . $h($r['client_id']) . '" data-date="' . $h($r['date']) . '"'; ?>
                             <?php foreach ($cats as $k => $lbl): $v = (float) $r["c_$k"]; ?><td class="num"><?php if ($v != 0): ?><a href="#" class="amt"<?= $dk ?> data-cat="<?= $k ?>"><?= number_format($v) ?></a><?php else: ?><span class="zero">0</span><?php endif; ?></td><?php endforeach; ?>
@@ -725,13 +767,13 @@ $qs = function (array $over = []) use ($start_date, $end_date, $search, $status,
                         </tr>
                     <?php endforeach; ?>
                     <?php if (!$any): ?>
-                        <tr><td colspan="<?= 17 + count($cats) ?>" style="text-align:center; color: var(--text-muted); padding: 24px;">No CBHI visits found for this period.</td></tr>
+                        <tr><td colspan="<?= 19 + count($cats) ?>" style="text-align:center; color: var(--text-muted); padding: 24px;">No CBHI visits found for this period.</td></tr>
                     <?php endif; ?>
                     </tbody>
                     <?php if ($any): ?>
                     <tfoot>
                         <tr>
-                            <td colspan="13">Total for the period (<?= number_format($total_rows) ?> visits)</td>
+                            <td colspan="15">Total for the period (<?= number_format($total_rows) ?> visits)</td>
                             <?php foreach ($cats as $k => $lbl): ?><td class="num"><?= number_format((float) ($tot["c_$k"] ?? 0)) ?></td><?php endforeach; ?>
                             <td class="num"><?= number_format((float) ($tot['c_other'] ?? 0)) ?></td>
                             <td class="num tot"><?= number_format((float) ($tot['total'] ?? 0)) ?></td>

@@ -81,8 +81,28 @@ $tarif  = (float) $tarif;
 $status = 'finished';
 $period = date("F-Y", strtotime($date));
 
-$stmt = $link->prepare("INSERT INTO orders (client_id, item, type, unityp, period, date, status, insured, user) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-$stmt->bind_param('iisdssssi', $id, $prod, $type, $tarif, $period, $date, $status, $insured, $uid);
+/* 18 Dec 2026: every exam is saved with the service the patient comes from. When the lab page was opened without a
+   service (service 0 = no service), take the service of the patient's other orders that day, else the service of the
+   day's queue ticket (clientts). Only if none is found does it stay 0. */
+if ($service <= 0) {
+  $stmt = $link->prepare("SELECT service FROM orders WHERE client_id = ? AND date = ? AND service > 0 AND (deleted IS NULL OR deleted = 0) ORDER BY order_id DESC LIMIT 1");
+  $stmt->bind_param('is', $id, $date);
+  $stmt->execute();
+  $r = $stmt->get_result()->fetch_assoc();
+  if ($r) $service = (int) $r['service'];
+}
+if ($service <= 0) {
+  $stmt = $link->prepare("SELECT service_id FROM clientts WHERE client_id = ? AND date = ? AND service_id > 0 ORDER BY service_id LIMIT 1");
+  if ($stmt) {
+    $stmt->bind_param('is', $id, $date);
+    $stmt->execute();
+    $r = $stmt->get_result()->fetch_assoc();
+    if ($r) $service = (int) $r['service_id'];
+  }
+}
+
+$stmt = $link->prepare("INSERT INTO orders (client_id, item, type, unityp, service, period, date, status, insured, user) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+$stmt->bind_param('iisdissssi', $id, $prod, $type, $tarif, $service, $period, $date, $status, $insured, $uid);
 if (!$stmt->execute()) {
   echo 'Error: could not add the examination. ' . $stmt->error;
   exit;
