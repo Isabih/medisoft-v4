@@ -256,6 +256,22 @@
         return P;
     };
 
+    /* Physiotherapy (service 15, 18 Dec 2026): the adult profile plus its own "Physio exam" step, built by
+       care/js/physio-modal.js (window.HZ_PHYSIO_UI), right after Screening. */
+    PROFILES.physio = function (ctx) {
+        var P = PROFILES.adult(ctx);
+        var UI = window.HZ_PHYSIO_UI;
+        if (!UI) throw new Error('care-profiles.js: the physio profile needs js/physio-modal.js.');
+        var adultTodo = P.todo;
+        P.doneText = 'Vitals, complaint, fever history, diagnosis, outcome and the physiotherapy examination are recorded.';
+        P.todo = function (todo) { adultTodo(todo); UI.todo(todo); };
+        P.extend = function (x) { UI.extend(x, ctx); };
+        P.stepIcons = UI.stepIcons;
+        P.gateRange = function (total) { return [3, Math.max(3, total - 1)]; };
+        P.overviewRows = function (dl, none) { return UI.overviewRows(dl, none); };
+        return P;
+    };
+
     /* Inpatient is not a queue service. This profile is used only when opd-adult.php is opened
        for a linked admission (?ipd=). Step 4 is labelled Inpatient. Other services keep Screening. */
     PROFILES.inpatient = function (ctx) {

@@ -41,6 +41,7 @@ class ModuleMigrationModel
         'surgery'   => ['prefix' => 'sg_',   'dir' => 'surgery',   'label' => 'Surgery',       'requires' => ['care'], 'selftest' => true],         // 2 Nov 2026, PLANS/12-surgery
         'cancer'    => ['prefix' => 'cancer_', 'dir' => 'cancer',  'label' => 'Cancer Screening', 'selftest' => true],                            // 17 Nov 2026, Breast + Cervical
         'anc'       => ['prefix' => 'anc_',  'dir' => 'anc',       'label' => 'ANC (CPN)',     'selftest' => false],                           // 8 Dec 2026, the CPN record (service 2): db/migrations/anc
+        'physio'    => ['prefix' => 'phy_',  'dir' => 'physio',    'label' => 'Physiotherapy', 'selftest' => false],                       // 18 Dec 2026, service 15: Physio exam + settings (also in db/migrations/2026_12_18_phy_*.sql)
     ];
 
     private PDO $db;

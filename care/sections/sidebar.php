@@ -121,6 +121,18 @@ if ($hz_sb_asrh) {                // 29 Oct 2026: ASRH IEC group + individual co
         $hz_sb['sections'][1]['items'][] = ['href' => $hz_pcmi . 'dn-tarif-gap.php?service=' . (int) $service, 'icon' => 'report',
             'text' => 'Dental tariff gap', 'active' => $hz_page === 'dn-tarif-gap.php'];
     }
+    /* Physiotherapy (18 Dec 2026): its own pages under the worklist (care/physio.php ?tab=...) */
+    if ($hz_sb_adult && function_exists('hz_is_physio_service') && hz_is_physio_service($service)) {
+        $hz_sb_ptab = $hz_page === 'physio.php' ? ($_GET['tab'] ?? 'dashboard') : '';
+        /* Dashboard first, above the worklist */
+        array_unshift($hz_sb['sections'][0]['items'], ['href' => $hz_pcmi . 'physio.php?tab=dashboard&service=' . (int) $service, 'icon' => 'dashboard',
+            'text' => 'Dashboard', 'active' => $hz_sb_ptab === 'dashboard']);
+        foreach ([['calendar', 'calendar', 'Calendar'], ['followup', 'person', 'Follow-up'],
+                  ['appointments', 'report', 'Appointment report'], ['daily', 'report', 'Daily activity report'], ['settings', 'grid', 'Settings']] as $hz_sb_p) {
+            $hz_sb['sections'][0]['items'][] = ['href' => $hz_pcmi . 'physio.php?tab=' . $hz_sb_p[0] . '&service=' . (int) $service, 'icon' => $hz_sb_p[1],
+                'text' => $hz_sb_p[2], 'active' => $hz_sb_ptab === $hz_sb_p[0]];
+        }
+    }
 }
 
 if (empty($hz_ipd_nav)) {

@@ -1,0 +1,60 @@
+/* care/css/physio.css - Physiotherapy examination step (18 Dec 2026, care/js/physio-modal.js). Same tokens as the care modal. */
+.hz-phy { display: flex; flex-direction: column; gap: 14px; }
+.hz-phy-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--hz-navy, #1B3B6F); color: #fff; border-radius: 12px; padding: 12px 16px; }
+.hz-phy-top b { display: block; font-size: 15px; }
+.hz-phy-top span { font-size: 12px; color: rgba(255, 255, 255, .75); }
+.hz-phy-count { background: rgba(255, 255, 255, .15); border-radius: 999px; padding: 4px 12px; font-size: 12px !important; font-weight: 700; color: #fff !important; white-space: nowrap; }
+.hz-phy-msg { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+.hz-phy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.hz-phy-card { margin: 0; }
+.hz-phy-card.hz-phy-wide { grid-column: 1 / -1; }
+.hz-phy-card .hz-cs-sub { font-size: 12px; color: var(--hz-muted); margin-top: 2px; }
+.hz-phy-f { margin-bottom: 12px; }
+.hz-phy-f:last-child { margin-bottom: 0; }
+.hz-phy-f textarea.form-control { height: auto; min-height: 60px; resize: vertical; line-height: 1.45; padding: 9px 11px; }
+.hz-phy-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
+.hz-phy-three { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr) minmax(0, 200px); gap: 0 14px; }
+.hz-phy-seg .hz-seg-opt { padding: 8px 6px; }
+.hz-phy-seg .hz-seg-opt b { font-size: 13px; text-align: center; }
+.hz-phy-seg .hz-seg-opt span { font-size: 10.5px; text-align: center; }
+.hz-phy-mrc .hz-seg-opt b { font-size: 16px; }
+.hz-phy-pain { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; }
+.hz-phy-p { position: relative; margin: 0; cursor: pointer; }
+.hz-phy-p input { position: absolute; opacity: 0; pointer-events: none; }
+.hz-phy-p b { display: flex; align-items: center; justify-content: center; height: 38px; border-radius: 8px; font-size: 14px; border: 1px solid var(--hz-border); background: #fff; color: var(--hz-text); transition: background .15s, color .15s; }
+.hz-phy-p.lo b { border-color: #bbf7d0; }
+.hz-phy-p.mid b { border-color: #fde68a; }
+.hz-phy-p.hi b { border-color: #fecaca; }
+.hz-phy-p.lo:has(input:checked) b { background: #16a34a; color: #fff; border-color: #16a34a; }
+.hz-phy-p.mid:has(input:checked) b { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+.hz-phy-p.hi:has(input:checked) b { background: #dc2626; color: #fff; border-color: #dc2626; }
+.hz-phy-p:has(input:disabled) { cursor: default; opacity: .7; }
+.hz-phy-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--hz-muted); margin-top: 4px; }
+.hz-phy-mods { display: flex; flex-wrap: wrap; gap: 8px; }
+.hz-phy-mod { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 14px 7px 10px; border: 1px solid var(--hz-border); border-radius: 999px; background: #fff; cursor: pointer; font-size: 13px; font-weight: 600; text-transform: none !important; letter-spacing: 0 !important; color: var(--hz-text) !important; }
+.hz-phy-mod input { margin: 0; }
+.hz-phy-mod:has(input:checked) { background: var(--hz-primary-light, #e8f0fe); border-color: var(--hz-primary); color: var(--hz-primary-dark, #1e3a8a) !important; }
+.hz-phy-state { display: inline-flex; align-items: center; gap: 6px; min-height: 18px; margin-top: 4px; font-size: 11.5px; font-weight: 600; color: var(--hz-muted); }
+.hz-phy-state:empty { display: none; }
+.hz-phy-state.is-saving { color: var(--hz-primary-dark); }
+.hz-phy-state.is-saved { color: #1e7d38; }
+.hz-phy-state.is-err { color: #b91c1c; }
+.hz-phy-state .hz-btn { margin-left: 6px; }
+@media (max-width: 1000px) {
+    .hz-phy-grid, .hz-phy-two { grid-template-columns: 1fr; }
+    .hz-phy-three { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+    .hz-phy-pain { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .hz-phy-three { grid-template-columns: 1fr; }
+}
+/* the choice buttons are <label>s inside .hz-rx-f: undo the field-label style (uppercase, block) there */
+.hz-phy-f .hz-seg-opt { display: flex; flex-direction: column; align-items: center; justify-content: center; text-transform: none; letter-spacing: 0; margin: 0; font-size: 13px; color: var(--hz-text); }
+.hz-phy-f .hz-seg-opt span { display: block; text-transform: none; }
+.hz-phy-f .hz-phy-p { display: block; margin: 0; text-transform: none; letter-spacing: 0; }
+.hz-phy-f .hz-phy-mod { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; text-transform: none; letter-spacing: 0; }
+.hz-phy-f .hz-phy-mod input[type="checkbox"] { position: static; width: 16px; height: 16px; margin: 0; flex: 0 0 auto; }
+.hz-phy-wait { font-size: 12.5px; color: var(--hz-muted); }
+.hz-phy-defaults { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; padding: 8px 12px; background: #f8fafc; border: 1px dashed var(--hz-border); border-radius: 10px; font-size: 12.5px; color: var(--hz-muted); }
+.hz-phy-defaults[hidden] { display: none; }
+.hz-phy-defaults b { color: var(--hz-text); }

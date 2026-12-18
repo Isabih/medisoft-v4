@@ -188,6 +188,8 @@ if ($hz_ipd_id > 0 && !empty($code)) {
 $hz_ipd_catalogue = $hz_ipd ? json_decode((string) @file_get_contents(__DIR__ . '/../care/config/ipd-catalogue.json'), true) : null;
 if ($hz_ipd && !is_array($hz_ipd_catalogue)) $hz_ipd = false;
 $hz_eye_ui = $hz_eye && !$hz_ipd;
+/* Physiotherapy (service 15, 18 Dec 2026): profile 'physio' = adult + a "Physio exam" step (care/js/physio-modal.js). */
+$hz_physio = function_exists('hz_is_physio_service') && hz_is_physio_service($service) && !$hz_ipd;
 $hz_module = ($hz_svc_label !== '' ? str_replace('Opd', 'OPD', ucwords(strtolower($hz_svc_label))) : 'OPD') . ' Module';
 $hz_wl = ['title' => ($hz_svc_label !== '' ? preg_replace('/\bOpd\b/', 'OPD', ucwords(strtolower($hz_svc_label))) : 'OPD') . ' worklist'];
 $date_opd = $date;
@@ -241,6 +243,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 	<?php if ($hz_nutrition_page): ?><link rel="stylesheet" href="../care/css/nut-modal.css?v=1"><?php endif; ?>
 	<?php if ($hz_mental): ?><link rel="stylesheet" href="../care/css/mental.css?v=2"><?php endif; ?>
 	<?php if ($hz_eye_ui): ?><link rel="stylesheet" href="../care/css/eye.css?v=7"><?php endif; ?>
+	<?php if ($hz_physio): ?><link rel="stylesheet" href="../care/css/physio.css?v=4"><?php endif; ?>
 	<?php if ($hz_ipd): ?><link rel="stylesheet" href="../care/css/ipd.css?v=2"><?php endif; ?>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -771,7 +774,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				</div>
 				<?php
 				$hz_care = [
-					'profile'     => $hz_ipd ? 'inpatient' : ($hz_eye_ui ? 'eye' : ($hz_mental ? 'mental' : ($hz_nutrition_page ? 'nutrition' : ($hz_dental ? 'dental' : 'adult')))),
+					'profile'     => $hz_ipd ? 'inpatient' : ($hz_eye_ui ? 'eye' : ($hz_mental ? 'mental' : ($hz_nutrition_page ? 'nutrition' : ($hz_dental ? 'dental' : ($hz_physio ? 'physio' : 'adult'))))),
 					'clientId'    => (int) $code,
 					'service'     => (int) $service,
 					'serviceName' => $hz_svc_label !== '' ? $hz_svc_label : $service_name,
@@ -806,7 +809,8 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script>window.HZ_DN_CATALOGUE = <?= json_encode($hz_dn_catalogue, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 				<?php endif; ?>
 				<script src="../care/js/care-rules.js?v=3"></script>
-				<script src="../care/js/care-profiles.js?v=7"></script>
+				<script src="../care/js/care-profiles.js?v=8"></script>
+				<?php if ($hz_physio): ?><script src="../care/js/physio-modal.js?v=2"></script><?php endif; ?>
 				<?php if ($hz_dental): ?><script src="../care/js/dental-modal.js?v=10"></script><?php endif; ?>
 				<?php if ($hz_nutrition_page): ?><script src="../care/js/nut-modal.js?v=2"></script><?php endif; ?>
 				<?php if ($hz_mental): ?>
@@ -822,7 +826,7 @@ function hz_scr_group($title, $sub, $name, $fn, $opts, $detailId = null, $detail
 				<script src="../care/js/ipd-app.js?v=2"></script>
 				<script src="../care/js/ipd-modal.js?v=1"></script>
 				<?php endif; ?>
-				<script src="../care/js/care-modal.js?v=58"></script>
+				<script src="../care/js/care-modal.js?v=59"></script>
 				<script src="../care/js/host-outcome.js?v=1"></script>
 			</div><!-- /.hz-content -->
 		</div><!-- /.hz-main -->

@@ -305,6 +305,15 @@ function hz_is_mental_service($service)
     return in_array((int) $service, HZ_MENTAL_SERVICES, true);
 }
 
+/** Physiotherapy (service 15, 18 Dec 2026). Same adult page, care-modal profile 'physio': an extra
+    "Physio exam" step (care/js/physio-modal.js, table phy_exam). */
+const HZ_PHYSIO_SERVICES = [15];
+
+function hz_is_physio_service($service)
+{
+    return in_array((int) $service, HZ_PHYSIO_SERVICES, true);
+}
+
 /** Eye-care (service 3). The host names it OPHTALMOLOGY; screens say Eye-care. */
 const HZ_EYE_SERVICES = [3];
 

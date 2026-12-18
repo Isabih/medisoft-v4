@@ -37,6 +37,8 @@
     if (!HZ_RULES || !HZ_CARE_PROFILES) throw new Error('care-modal.js: load js/care-rules.js and js/care-profiles.js first.');
     if (!HZ_CARE_PROFILES[HZ.profile]) throw new Error('care-modal.js: no care profile "' + HZ.profile + '".');
     var HZ_BANDS = HZ_RULES.bands, hzBandForDays = HZ_RULES.bandForDays, HZ_VITAL_LIMITS = HZ_RULES.limits;
+    /* 18 Dec 2026: Physiotherapy (profile 'physio') keeps every OPD-adult rule (Diagnosis lock, zone, screening count) */
+    function hzAdultRules() { return HZ.profile === 'adult' || HZ.profile === 'physio'; }
     var P = HZ_CARE_PROFILES[HZ.profile]({ HZ: HZ, rules: HZ_RULES, esc: hzEsc, assessFromCounters: hzAssessFromCounters });
 
     /* MEDISOFT_SHARED_VITALS_ONLY */
@@ -373,7 +375,7 @@
         /* 7 Nov 2026 (OPD adults): Diagnosis (tab 7) stays shut until every Screening section has an entry
            and the patient has a complaint on the selected date. Only that one tab; it never opens a tab the other rules keep shut. */
         var dxb = document.getElementById('nav-diag-tab');
-        if (dxb && HZ.profile === 'adult') {
+        if (dxb && hzAdultRules()) {
             var why = hzDxWhy();
             if (why) { dxb.disabled = true; dxb.title = why; }
         }
@@ -413,7 +415,9 @@
         ];
         /* Eye assessment exists only when the eye profile added it. Other services have no such button. */
         if (document.getElementById('nav-eye-assess-tab')) order.push('nav-eye-assess-tab');
-        order.push('nav-imci-tab', 'nav-consult-tab', 'nav-exam-tab', 'nav-diag-tab', 'nav-treat-tab', 'nav-hospital-tab');
+        order.push('nav-imci-tab');
+        if (document.getElementById('nav-physio-tab')) order.push('nav-physio-tab');   /* 18 Dec 2026: Physiotherapy (service 15), right after Screening */
+        order.push('nav-consult-tab', 'nav-exam-tab', 'nav-diag-tab', 'nav-treat-tab', 'nav-hospital-tab');
         var keep = {};
         order.forEach(function (id) { keep[id] = 1; });
         keep['nav-notes-tab'] = 1;
@@ -723,7 +727,7 @@
         ['pcm2', 'pcm3'].forEach(function (id) { var r = document.getElementById(id); if (r) r.addEventListener('change', applyVitalsGate); });
         document.querySelectorAll('input[name="zone"]').forEach(function (r) { r.addEventListener('change', applyVitalsGate); });
         var zk = document.querySelector('.hz-kv-zone .hz-k');
-        if (zk && HZ.profile === 'adult' && !zk.querySelector('b')) zk.insertAdjacentHTML('beforeend', ' <b style="color:#ff8a80" title="Required to open Diagnosis">*</b>');
+        if (zk && hzAdultRules() && !zk.querySelector('b')) zk.insertAdjacentHTML('beforeend', ' <b style="color:#ff8a80" title="Required to open Diagnosis">*</b>');
         var plb = document.getElementById('plaintes-label');
         if (plb && window.MutationObserver) new MutationObserver(applyVitalsGate).observe(plb, { childList: true, subtree: true });   /* complaint added / removed */
         [800, 2500, 6000].forEach(function (ms) { setTimeout(applyVitalsGate, ms); });   /* the saved case type can be ticked a moment after the modal is built */
@@ -2698,13 +2702,13 @@
                 var hasField = n > 0 || [].some.call(pane.querySelectorAll('input:not([type=hidden]), select, textarea'), function (el) { return !el.closest('.modal'); });
                 if (hasField) { req++; if (n) reqDone++; }
             });
-            var d = document.getElementById('hzImciDone'); if (d) d.textContent = done + ' of ' + btns.length + ' sections have entries' + (HZ.profile === 'adult' ? ' · all required for Diagnosis' : '');
-            if (HZ.profile === 'adult') { window.hzScreen = { done: reqDone, req: req }; applyVitalsGate(); }
+            var d = document.getElementById('hzImciDone'); if (d) d.textContent = done + ' of ' + btns.length + ' sections have entries' + (hzAdultRules() ? ' · all required for Diagnosis' : '');
+            if (hzAdultRules()) { window.hzScreen = { done: reqDone, req: req }; applyVitalsGate(); }
         }
         content.addEventListener('change', refresh);
         content.addEventListener('input', refresh);
         var ticks = 0, tm = setInterval(function () { refresh(); if (++ticks > 12) clearInterval(tm); }, 700);
-        if (HZ.profile === 'adult') setInterval(refresh, 3000);   /* saved entries can arrive late: keep the Diagnosis lock in step with them */
+        if (hzAdultRules()) setInterval(refresh, 3000);   /* saved entries can arrive late: keep the Diagnosis lock in step with them */
         content.querySelectorAll('.tab-pane').forEach(function (pane) {
             if (pane.id !== 'v-pills-home' && pane.textContent.trim() === '...') {
                 pane.innerHTML = '<div class="hz-imci-empty"><b>Nothing to capture here yet.</b><br>This section has no fields in the current Medisoft form.</div>';
