@@ -46,25 +46,17 @@ Medisoft HIS is a modular Hospital Information System for outpatient and inpatie
 5. **Start** Apache and MySQL.
 6. **Access** the app via your browser, e.g., `http://localhost/hie/medisoft/`.
 
+## Central operations (70+ facilities)
+
+See **[ops/README.md](ops/README.md)** for facility inventory, secrets hardening, versioned releases, Ansible deploy over VPN, heartbeat reporting, and the MCOP dashboard (`mcop/`). Production sites should update from release artifacts (`ops/release/build-release.sh`), not ad-hoc `git pull`.
+
 ## Configuration
 
 Several modules have their own configuration files. Update these to match your environment.
 
-- **Database connection**: `../app/config/Database.php` includes `../app/link2.php` (relative path `__DIR__ . '/../../link2.php'`). Create `../app/link2.php` with your DB credentials, for example:
+- **Database connection (preferred)**: store credentials in `/etc/medisoft/db.env` (see `ops/secrets/db.env.example`). Copy `link.php.example` → `link.php` and `link2.php.example` → `link2.php`. Shared loader: `config/medisoft_db_bootstrap.php`. Do not commit real passwords.
+- **Legacy**: older setups hardcoded credentials in `link2.php`; that pattern is retired for security.
 
-```php
-<?php
-$db_server = '127.0.0.1';
-$db_user   = 'root';
-$db_pass   = '';
-$db_name   = 'medisoft';
-
-$mysqli = new mysqli($db_server, $db_user, $db_pass, $db_name);
-if ($mysqli->connect_errno) {
-    die('Failed to connect to MySQL: ' . $mysqli->connect_error);
-}
-?>
-```
 
 - **HIE Integration (App-level)**: `../app/config/hie_config.php`
 

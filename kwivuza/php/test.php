@@ -30,10 +30,8 @@
     // error_reporting(1|0);
     //  require "C:xampp/htdocs/medisoft/link.php";
 
-    define("DB_HOST", "192.168.8.123"); // set database host 
-    define("DB_USER", "reception1"); // set database user
-    define("DB_PASS", "raymond1"); // set database password
-    define("DB_NAME", "kibungo_435"); // set database name
+    require_once __DIR__ . '/../../config/medisoft_db_bootstrap.php';
+    medisoft_load_db_credentials(['define_constants' => true, 'require' => true]);
 
     $link = mysqli_connect(DB_HOST, DB_USER, DB_PASS) or die("Couldn't make connection." . mysqli_connect_error());
     $db = mysqli_select_db($link, DB_NAME) or die("Couldn't select database" . mysqli_error($link));
