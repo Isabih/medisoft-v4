@@ -35,7 +35,12 @@
         }
     }
 
-    // 1) load .env from project root
+    // 1) load host secrets first (preferred), then project .env for non-secret settings
+    $boot = __DIR__ . '/medisoft_db_bootstrap.php';
+    if (is_file($boot)) {
+        require_once $boot;
+        medisoft_load_db_credentials();
+    }
     loadDotEnv(__DIR__ . '/../.env');
 
     // 2) fetch our config values

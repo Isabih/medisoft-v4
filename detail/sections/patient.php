@@ -13,11 +13,17 @@ function fetchAPIOPDNew($url)
 
 if ($code):
   // echo $code;
-  $response = fetchAPIOPDNew(BASE_URL . "../app/api/all_patients.php?code=" . $code);
-  $data = json_decode($response, true);
+  // In-process load (no BASE_URL HTTP loopback — breaks on www/medisoft.rw vhosts).
+  $__ph = dirname(__DIR__, 2) . '/app/helpers/patient_header_fetch.php';
+  if (!is_file($__ph)) {
+    $__ph = dirname(__DIR__) . '/app/helpers/patient_header_fetch.php';
+  }
+  require_once $__ph;
+  $data = medisoft_patient_header_data($code, 'code');
+
   // echo $response;
   // Check if the response contains an error
-  if (isset($data['error']) && $data['error'] === "Client not found") :
+  if (!is_array($data) || (isset($data['error']) && $data['error'] === "Client not found")) :
     echo '<font size=+2 color=salmon>Client not found! Please check the patient come from reception.</font>';
     // exit; // Stop further execution
     $district = 'none';

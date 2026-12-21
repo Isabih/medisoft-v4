@@ -146,9 +146,17 @@ Thumbs.db
 
 # Medisoft private configuration
 !.env.example
+.env
 app/config/irembo.local.php
 app/config/private/
 app/config/irembo.central.php
+config/private/
+/etc/medisoft/
+ops/ansible/inventory/hosts.yml
+ops/release/dist/*
+!ops/release/dist/.gitkeep
+*.release.tar.gz
+*.release.sha256
 
 # Local backup files
 *.bak

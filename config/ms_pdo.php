@@ -25,17 +25,19 @@ if (!function_exists('ms_shared_pdo')) {
                                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);   // our own connection; a borrowed one is left as the page set it
             }
             if (!$pdo) {
-                /* Nothing on the page yet (the access check runs on a page's first line, before its own includes): read the
-                   connection settings from link2.php AS TEXT and connect. Including it would declare DBController / Database /
-                   the DB_* constants, and the page's own includes right after would then fail on them. */
-                $src = (string) @file_get_contents(__DIR__ . '/../link2.php');
-                $c = [];
-                foreach (['DB_HOST', 'DB_USER', 'DB_PASS', 'DB_NAME'] as $k) {
-                    if (preg_match('/define\(\s*["\']' . $k . '["\']\s*,\s*["\']([^"\']*)["\']\s*\)/', $src, $m)) $c[$k] = $m[1];
-                }
-                if (isset($c['DB_HOST'], $c['DB_USER'], $c['DB_NAME'])) {
-                    $pdo = new PDO('mysql:host=' . $c['DB_HOST'] . ';dbname=' . $c['DB_NAME'] . ';charset=utf8mb4', $c['DB_USER'], $c['DB_PASS'] ?? '',
-                                   [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+                /* Prefer host secrets / .env via bootstrap — do not scrape passwords from link2.php text. */
+                $boot = __DIR__ . '/medisoft_db_bootstrap.php';
+                if (is_file($boot)) {
+                    require_once $boot;
+                    $c = medisoft_load_db_credentials(['define_constants' => false]);
+                    if (($c['DB_NAME'] ?? '') !== '') {
+                        $pdo = new PDO(
+                            'mysql:host=' . $c['DB_HOST'] . ';dbname=' . $c['DB_NAME'] . ';charset=utf8mb4',
+                            $c['DB_USER'],
+                            $c['DB_PASS'] ?? '',
+                            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+                        );
+                    }
                 }
             }
         } catch (Throwable $e) {
