@@ -51,6 +51,9 @@ include_once('../app/api/get_one_client_info.php');
 require_once __DIR__ . '/../pcmi/api/hz_clinical.php';   // age parsing, same rule as the worklist
 
 $client = getClientInfo($code);
+$cpnGenderRaw = strtoupper(trim((string) ($client['sex'] ?? '')));
+$cpnGender = ($cpnGenderRaw === '1' || $cpnGenderRaw === 'M' || $cpnGenderRaw === 'MALE') ? 'M'
+    : (($cpnGenderRaw === '2' || $cpnGenderRaw === 'F' || $cpnGenderRaw === 'FEMALE') ? 'F' : '');
 
 // Children are seen on the PCIME pages, exactly as before.
 if ($client['age_group'] == 'White') {
@@ -165,6 +168,12 @@ $date_opd   = $date;
                     <?php
                     require_once __DIR__ . '/sections/patient-hearts.php';
                     $date_opd = $date;
+                    // The banner may use a different patient reader, so keep ANC rendering
+                    // authoritative from the CPN client record already loaded above.
+                    $genderRaw = strtoupper(trim((string) ($client['sex'] ?? '')));
+                    $cpnGender = ($genderRaw === '1' || $genderRaw === 'M' || $genderRaw === 'MALE') ? 'M'
+                        : (($genderRaw === '2' || $genderRaw === 'F' || $genderRaw === 'FEMALE') ? 'F' : '');
+                    if ($cpnGender !== '') $gender = $cpnGender;
 
                     // Transfer info (internal orientation) - unchanged query
                     if (!empty($code)) {
@@ -401,7 +410,7 @@ $date_opd   = $date;
                         <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
                             data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
                             aria-selected="true">Consultation (drugs,acts,diag,..)</button>
-                        <?php if ($gender == 'F'): ?>
+                        <?php if ($cpnGender === 'F'): ?>
                         <button class="nav-link mb-1" id="tab-patient-tab" data-bs-toggle="pill"
                             data-bs-target="#tab-patient" type="button" role="tab" aria-controls="tab-patient" aria-selected="false">Patient Details</button>
                         <button class="nav-link mb-1" id="tab-consultation-tab" data-bs-toggle="pill"
@@ -439,7 +448,7 @@ $date_opd   = $date;
                         </div>
                     </div>
 
-                    <?php if ($gender == 'F'): ?>
+                    <?php if ($cpnGender === 'F'): ?>
                     <!-- ANC forms, folded in unchanged (§2 items still to be settled) -->
                     <div class="tab-pane fade" id="tab-patient" role="tabpanel" aria-labelledby="tab-patient-tab">
                         <?php require_once '../anc/sections/patient_details.php'; ?>
@@ -470,7 +479,7 @@ $date_opd   = $date;
                         <div class="hz-imci-empty">
                             <b>The antenatal record is not shown for this patient.</b><br>
                             This queue is antenatal care, and this patient is recorded as
-                            &ldquo;<?= htmlspecialchars($gender) ?>&rdquo;. If that is wrong, correct the registration in Reception;
+                            <?= $cpnGender === 'M' ? '&ldquo;Male (1)&rdquo;' : ($cpnGender === 'F' ? '&ldquo;Female (2)&rdquo;' : '&ldquo;not recorded&rdquo;') ?>. If that is wrong, correct the registration in Reception;
                             the consultation, vitals and orders above still work as usual.
                         </div>
                     </div>
@@ -513,11 +522,11 @@ $date_opd   = $date;
                     'patientName'  => $hz_name ?? '',
                     'band'         => '',
                     'autoOpen'     => !empty($code),
-                    'imciFirst'    => ($gender == 'F') ? 'tab-patient' : 'tab-notwoman',
+                    'imciFirst'    => ($cpnGender === 'F') ? 'tab-patient' : 'tab-notwoman',
                     'assessTitle'  => 'ANC record',
                     'api'          => '../pcmi/api/',
                     'worklist'     => '../anc_worklist/',
-                    'imciSections' => ($gender == 'F') ? [
+                    'imciSections' => ($cpnGender === 'F') ? [
                         'tab-patient-tab'      => ['Patient details', 'Pregnant woman & partner'],
                         'tab-consultation-tab' => ['Consultation', 'ANC visit'],
                         'tab-investigation-tab'=> ['Investigation', 'Woman & partner'],

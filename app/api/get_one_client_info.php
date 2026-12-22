@@ -22,7 +22,7 @@ function getClientInfo($code)
       WHEN TIMESTAMPDIFF(YEAR, p.age, CURDATE()) < 5 THEN 'White'
       ELSE 'Adult'
     END AS age_group,
-    CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex,
+    CASE WHEN p.sex = 1 THEN 'M' WHEN p.sex = 2 THEN 'F' ELSE NULL END AS sex,
     p.tel,
     i.id AS insu_id,
     i.insurance,

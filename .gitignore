@@ -146,7 +146,6 @@ Thumbs.db
 
 # Medisoft private configuration
 !.env.example
-.env
 app/config/irembo.local.php
 app/config/private/
 app/config/irembo.central.php

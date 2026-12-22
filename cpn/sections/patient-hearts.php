@@ -39,7 +39,9 @@ if ($code):
     $years = $diff->y;
     $mons = $diff->m;
     $days = $diff->d;
-    $gender = htmlspecialchars($data['sex']);
+    $genderRaw = strtoupper(trim((string) ($data['sex'] ?? '')));
+    $gender = ($genderRaw === '1' || $genderRaw === 'M' || $genderRaw === 'MALE') ? 'M'
+      : (($genderRaw === '2' || $genderRaw === 'F' || $genderRaw === 'FEMALE') ? 'F' : '');
     $nida = htmlspecialchars($data['nida']);
     $upid = $data['upid'];
     $insu = $data['insurance'];
