@@ -20,10 +20,10 @@ function getCentralPDOConnection()
 	try {
 
 		$dsn = "mysql:host=" . MS_HOST . "; dbname=" . MS_DB . "; charset=utf8mb4";
-		return new PDO($dsn, MS_USER, MS_PASS, [ PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,	PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+		return new PDO($dsn, MS_USER, MS_PASS, [ PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,	PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_TIMEOUT => 5]);
 	} catch (Throwable $e) {
 
-		echo "Central DB Error: " . $e->getMessage() . PHP_EOL;
+		error_log("Central DB Error: " . $e->getMessage());
 		return null;
 	}
 }
@@ -53,7 +53,7 @@ function getAllFacilities()
 		return $stmt->fetchAll();
 	} catch (Throwable $e) {
 
-		echo "Failed fetching facilities: " . $e->getMessage() . PHP_EOL;
+		error_log("Failed fetching facilities: " . $e->getMessage());
 		return [];
 	}
 }
@@ -81,7 +81,7 @@ function getFacilityPDOConnection($facility_id)
 		$facility = $stmt->fetch();
 
 		if (!$facility) {
-			echo "Facility not found: {$facility_id}" . PHP_EOL;
+			error_log("Facility not found: {$facility_id}");
 			return null;
 		}
 
@@ -97,7 +97,7 @@ function getFacilityPDOConnection($facility_id)
 		]);
 	} catch (Throwable $e) {
 
-		echo "Facility Connection Error: " . $e->getMessage() . PHP_EOL;
+		error_log("Facility Connection Error: " . $e->getMessage());
 
 		return null;
 	}

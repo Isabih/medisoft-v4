@@ -1,5 +1,21 @@
 <?php
 
+// Stray echo/notices from included libraries must never corrupt the JSON body.
+ob_start();
+ini_set('display_errors', '0');
+register_shutdown_function(static function (): void {
+    $out = '';
+    while (ob_get_level() > 0) {
+        $out = ob_get_clean() . $out;
+    }
+    $start = strpos($out, '{');
+    if ($start !== false && $start > 0) {
+        error_log('push_all_transfers.php stray output: ' . substr($out, 0, $start));
+        $out = substr($out, $start);
+    }
+    echo $out;
+});
+
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../models/TransferDashboardModel.php';

@@ -877,7 +877,16 @@
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: form.toString(),
       });
-      const payload = await response.json();
+      const rawText = await response.text();
+      let payload;
+      try {
+        payload = JSON.parse(rawText);
+      } catch (parseErr) {
+        throw new Error(
+          "Server returned a non-JSON response (HTTP " + response.status + "): " +
+            rawText.slice(0, 1500)
+        );
+      }
 
       if (payload.status !== "success" || !payload.data) {
         throw new Error(payload.message || "Force transfer request failed.");
