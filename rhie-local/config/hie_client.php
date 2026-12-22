@@ -4,7 +4,10 @@
  * HIE connection settings for rhie-local upload pipeline.
  * Swagger server: {base}/clientregistry — POST /Patient
  */
-require_once dirname(__DIR__, 2) . '/config/hie.php';
+// Plain require (not require_once): this file is often re-required inside a
+// function, and hie.php only sets local variables — require_once would leave
+// $hie_url empty there ("<url> malformed").
+require dirname(__DIR__, 2) . '/config/hie.php';
 
 return [
     'base_url'   => rtrim($hie_url, '/'),
