@@ -229,12 +229,30 @@ if (preg_match('/\s([A-Za-z])/', trim($hzlUser), $hzlM)) $hzlInitials .= strtoup
             </div>
             <div class="modal-body" id="transferDetailBody"></div>
             <div class="modal-footer no-print">
+                <button type="button" class="btn btn-danger d-none" id="detailForceBtn">
+                    <i class="bi bi-send-exclamation me-1"></i>Force Transfer
+                </button>
                 <button type="button" class="btn btn-outline-info d-none" id="detailEditBtn">
                     <i class="bi bi-pencil-square me-1"></i>Edit transfer
                 </button>
                 <button type="button" class="btn btn-outline-primary d-none" id="detailPreviewBtn">
                     <i class="bi bi-eye me-1"></i>Preview form
                 </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="forceTransferModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="bi bi-send-exclamation me-2"></i>Force Transfer to HIE</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="forceTransferBody"></div>
+            <div class="modal-footer no-print">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>

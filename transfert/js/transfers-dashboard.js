@@ -43,6 +43,9 @@
     detailBody: document.getElementById("transferDetailBody"),
     detailPreviewBtn: document.getElementById("detailPreviewBtn"),
     detailEditBtn: document.getElementById("detailEditBtn"),
+    detailForceBtn: document.getElementById("detailForceBtn"),
+    forceModal: document.getElementById("forceTransferModal"),
+    forceBody: document.getElementById("forceTransferBody"),
     editModal: document.getElementById("transferEditModal"),
     editForm: document.getElementById("transferEditForm"),
     editAlert: document.getElementById("editFormAlert"),
@@ -193,6 +196,12 @@
           "data-upid='" + esc(row.upid || "") + "'>" +
           "<i class='bi bi-eye'></i> Preview</button>"
         : "";
+      const forceBtn = Number(row.referral_status) !== 3
+        ? " <button type='button' class='btn btn-sm btn-outline-danger btn-force-transfer' " +
+          "data-id='" + row.id + "' " +
+          "data-patient='" + esc(row.patient_name || "") + "'>" +
+          "<i class='bi bi-send-exclamation'></i> Force</button>"
+        : "";
       tr.innerHTML =
         "<td class='text-muted'>" + ((page - 1) * PAGE_SIZE + rowIdx + 1) + "</td>" +
         "<td>" + esc(row.referral_date_display) + "</td>" +
@@ -213,6 +222,7 @@
           row.id + "'>" + actionLabel + "</button> " +
           "<button type='button' class='btn btn-sm btn-outline-info btn-edit-transfer' data-id='" +
           row.id + "'><i class='bi bi-pencil-square'></i> Edit</button>" +
+          forceBtn +
           previewBtn + "</td>";
       els.tableBody.appendChild(tr);
     });
@@ -222,6 +232,9 @@
     });
     document.querySelectorAll(".btn-edit-transfer").forEach((btn) => {
       btn.addEventListener("click", () => openTransferEditor(btn.dataset.id));
+    });
+    document.querySelectorAll(".btn-force-transfer").forEach((btn) => {
+      btn.addEventListener("click", () => forceTransfer(btn.dataset.id, btn.dataset.patient || ""));
     });
     document.querySelectorAll(".btn-preview-transfer").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -241,6 +254,7 @@
     if (!els.detailBody) return;
     els.detailPreviewBtn?.classList.add("d-none");
     els.detailEditBtn?.classList.add("d-none");
+    els.detailForceBtn?.classList.add("d-none");
     els.detailBody.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
     const modal = bootstrap.Modal.getOrCreateInstance(els.detailModal);
     modal.show();
@@ -270,6 +284,15 @@
         if (els.detailEditBtn) {
           els.detailEditBtn.classList.remove("d-none");
           els.detailEditBtn.dataset.id = String(d.id || "");
+        }
+        if (els.detailForceBtn) {
+          if (Number(d.referral_status) !== 3) {
+            els.detailForceBtn.classList.remove("d-none");
+            els.detailForceBtn.dataset.id = String(d.id || "");
+            els.detailForceBtn.dataset.patient = String(d.patient_name || "");
+          } else {
+            els.detailForceBtn.classList.add("d-none");
+          }
         }
         const collectAlertHtml = showCollectBtn
           ? '<div class="alert alert-warning no-print mt-3">' +
@@ -829,6 +852,170 @@
       });
   }
 
+  /* ========== Force single transfer to HIE (with exact error details) ========== */
+  async function forceTransfer(referralId, patientLabel) {
+    if (!referralId) return;
+
+    const modal = els.forceModal ? bootstrap.Modal.getOrCreateInstance(els.forceModal) : null;
+    if (els.forceBody) {
+      els.forceBody.innerHTML =
+        '<div class="text-center py-4">' +
+          '<div class="spinner-border text-danger mb-2" role="status"></div>' +
+          '<div>Forcing transfer #' + esc(referralId) +
+            (patientLabel ? " (" + esc(patientLabel) + ")" : "") +
+            " to HIE…</div>" +
+        "</div>";
+    }
+    modal?.show();
+
+    try {
+      const form = new URLSearchParams();
+      form.set("referral_id", String(referralId));
+
+      const response = await fetch(BASE + "force_transfer.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: form.toString(),
+      });
+      const payload = await response.json();
+
+      if (payload.status !== "success" || !payload.data) {
+        throw new Error(payload.message || "Force transfer request failed.");
+      }
+
+      const d = payload.data;
+      const parts = [];
+
+      // Header summary
+      parts.push(
+        '<div class="mb-3 small text-muted">' +
+          '<strong>Patient:</strong> ' + esc(d.patient_name || "—") +
+          ' &nbsp;|&nbsp; <strong>UPID:</strong> ' + esc(d.upid || "—") +
+          ' &nbsp;|&nbsp; <strong>Transfer ID:</strong> ' + esc(d.transfer_id || "—") +
+        '</div>'
+      );
+
+      if (d.success) {
+        parts.push(
+          '<div class="alert alert-success">' +
+            '<i class="bi bi-check-circle me-1"></i><strong>Transfer sent to HIE.</strong> ' +
+            esc(d.message || "") +
+            (d.http_status ? ' <span class="badge text-bg-success ms-1">HTTP ' + esc(d.http_status) + "</span>" : "") +
+          "</div>"
+        );
+      } else {
+        parts.push(
+          '<div class="alert alert-danger">' +
+            '<i class="bi bi-x-octagon me-1"></i><strong>Transfer failed</strong>' +
+            (d.stage ? ' at stage <code>' + esc(d.stage) + "</code>" : "") +
+            (d.http_status ? ' <span class="badge text-bg-danger ms-1">HTTP ' + esc(d.http_status) + "</span>" : "") +
+            '<div class="mt-2">' + esc(d.message || "Unknown error") + "</div>" +
+          "</div>"
+        );
+      }
+
+      // Exact errors list
+      if (Array.isArray(d.errors) && d.errors.length) {
+        parts.push(
+          '<div class="mb-3">' +
+            '<div class="fw-semibold text-danger mb-1">Exact problem(s):</div>' +
+            '<ul class="mb-0 text-danger">' +
+              d.errors.map((e) => "<li>" + esc(e) + "</li>").join("") +
+            "</ul>" +
+          "</div>"
+        );
+      }
+
+      // Transport / cURL error
+      if (d.curl_error) {
+        parts.push(
+          '<div class="alert alert-danger py-2"><strong>Network / cURL error:</strong> ' +
+            esc(d.curl_error) +
+          "</div>"
+        );
+      }
+
+      // FHIR OperationOutcome issues
+      const oo = d.operation_outcome;
+      if (oo && (oo.summary || (Array.isArray(oo.issues) && oo.issues.length))) {
+        const issuesHtml = Array.isArray(oo.issues) && oo.issues.length
+          ? '<ul class="mb-0 mt-1">' + oo.issues.map((iss) =>
+              "<li><strong>" + esc(iss.severity || "error") +
+              (iss.code ? " (" + esc(iss.code) + ")" : "") + ":</strong> " +
+              esc(iss.diagnostics || iss.details || "") + "</li>"
+            ).join("") + "</ul>"
+          : "";
+        parts.push(
+          '<div class="alert alert-warning py-2">' +
+            '<strong>HIE OperationOutcome:</strong> ' + esc(oo.summary || "") +
+            issuesHtml +
+          "</div>"
+        );
+      }
+
+      // Warnings (e.g. patient registry pending)
+      if (Array.isArray(d.warnings) && d.warnings.length) {
+        parts.push(
+          '<div class="alert alert-warning py-2">' +
+            '<strong>Notes:</strong>' +
+            '<ul class="mb-0 mt-1">' +
+              d.warnings.map((w) => "<li>" + esc(w) + "</li>").join("") +
+            "</ul>" +
+          "</div>"
+        );
+      }
+
+      // Patient registration result
+      if (d.patient_registration && d.patient_registration.attempted) {
+        const pr = d.patient_registration;
+        const prOk = !!pr.success;
+        parts.push(
+          '<div class="alert alert-' + (prOk ? "info" : "warning") + ' py-2">' +
+            '<strong>Client Registry:</strong> ' +
+            (prOk
+              ? "Patient confirmed on HIE (status → 2)."
+              : "Pending — " + esc((pr.errors && pr.errors[0]) || pr.reason || "will retry automatically")) +
+          "</div>"
+        );
+      }
+
+      // Step-by-step trace
+      if (Array.isArray(d.steps) && d.steps.length) {
+        parts.push(
+          '<details class="mt-2"' + (d.success ? "" : " open") + '>' +
+            '<summary class="small fw-semibold text-secondary">Pipeline steps (' + d.steps.length + ")</summary>" +
+            '<table class="table table-sm table-bordered mt-2 mb-0 small">' +
+              '<thead><tr><th>Step</th><th>Result</th><th>Detail</th></tr></thead>' +
+              "<tbody>" +
+                d.steps.map((s) => {
+                  const badge = s.ok === true
+                    ? '<span class="badge text-bg-success">OK</span>'
+                    : (s.ok === false
+                      ? '<span class="badge text-bg-danger">FAIL</span>'
+                      : '<span class="badge text-bg-secondary">INFO</span>');
+                  return "<tr><td><code>" + esc(s.step) + "</code></td><td>" + badge + "</td><td>" + esc(s.note || "—") + "</td></tr>";
+                }).join("") +
+              "</tbody>" +
+            "</table>" +
+          "</details>"
+        );
+      }
+
+      if (els.forceBody) {
+        els.forceBody.innerHTML = parts.join("");
+      }
+    } catch (e) {
+      if (els.forceBody) {
+        els.forceBody.innerHTML =
+          '<div class="alert alert-danger"><strong>Force transfer error:</strong> ' +
+            esc(e.message || "Network or server error") +
+          "</div>";
+      }
+    } finally {
+      loadTransfers(true);
+    }
+  }
+
   /* ========== Push all ready transfers (bulk send to HIE) ========== */
   async function pushAllReady() {
     const from = els.from?.value || "";
@@ -1217,6 +1404,15 @@
   els.apply?.addEventListener("click", () => loadTransfers(true));
   els.collectAll?.addEventListener("click", collectAllMissing);
   els.pushAll?.addEventListener("click", pushAllReady);
+  els.detailForceBtn?.addEventListener("click", () => {
+    const id = els.detailForceBtn?.dataset.id;
+    const patient = els.detailForceBtn?.dataset.patient || "";
+    if (!id) return;
+    if (els.detailModal) {
+      bootstrap.Modal.getInstance(els.detailModal)?.hide();
+    }
+    forceTransfer(id, patient);
+  });
   els.upid?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       window.clearTimeout(upidTimer);
