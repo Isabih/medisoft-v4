@@ -946,7 +946,7 @@
 
       // FHIR OperationOutcome issues
       const oo = d.operation_outcome;
-      if (oo && (oo.summary || (Array.isArray(oo.issues) && oo.issues.length))) {
+      if (!d.success && oo && (oo.summary || (Array.isArray(oo.issues) && oo.issues.length))) {
         const issuesHtml = Array.isArray(oo.issues) && oo.issues.length
           ? '<ul class="mb-0 mt-1">' + oo.issues.map((iss) =>
               "<li><strong>" + esc(iss.severity || "error") +

@@ -58,6 +58,21 @@ final class RhieHieClient
      */
     public function getPatientByIdentifier(string $upid): array
     {
+        // Patients are stored with id = UPID. HIE's identifier search is
+        // unreliable (500 NullPointerException, or total=0 for a patient that
+        // exists), so read by id first and fall back to search only if needed.
+        // HIE occasionally fails a read transiently, so retry once (not on 404).
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $byId = $this->request('GET', '/clientregistry/Patient/' . rawurlencode($upid));
+            $json = $byId['response_json'] ?? null;
+            if (is_array($json) && ($json['resourceType'] ?? '') === 'Patient') {
+                return $byId;
+            }
+            if ((int) ($byId['http_status'] ?? 0) === 404) {
+                break;
+            }
+        }
+
         $path = '/clientregistry/Patient?identifier=' . rawurlencode($upid);
 
         return $this->request('GET', $path);

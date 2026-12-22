@@ -183,7 +183,7 @@ try {
             'warnings' => array_values(array_unique($warnings)),
             'http_status' => $httpStatus,
             'curl_error' => $curlError,
-            'operation_outcome' => $operationOutcome,
+            'operation_outcome' => $success ? null : $operationOutcome,
             'patient_registration' => $res['patient_registration'] ?? null,
             'steps' => $stepsSummary,
         ],
