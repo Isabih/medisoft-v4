@@ -10,10 +10,17 @@ require_once __DIR__ . '/../lib/RhieFullTransferValidator.php';
 require_once __DIR__ . '/../models/GetFullTransferEncounterModel.php';
 require_once __DIR__ . '/../models/FullTransferEncounterUploadModel.php';
 
+require_once __DIR__ . '/UploadPatientController.php';
+require_once __DIR__ . '/../models/GetPatientModel.php';
+require_once __DIR__ . '/../models/PatientRegistryModel.php';
+
 /**
  * Phase 10 FULL_E_TRANSFER upload — complete referral package Encounter.
  *
- * Flow: Aggregate → Patient HIE check → Visit HIE check → Payload → Validate → POST → GET reconcile → Status
+ * Flow (transfer-first): Aggregate → Payload → Validate → POST transfer →
+ * mark transfer uploaded → register patient on Client Registry → status 2
+ * only on registry confirmation. The patient registry is NOT a precondition
+ * (RhieTransferUploadPolicy::sendBeforeClientRegistry()).
  */
 final class UploadFullTransferEncounterController
 {
@@ -79,6 +86,7 @@ final class UploadFullTransferEncounterController
             'parent_visit_id' => null,
             'referral_id'     => null,
             'client_id'       => null,
+            'patient_registration' => null,
             'warnings'        => [],
             'steps'           => [],
         ];
@@ -96,9 +104,13 @@ final class UploadFullTransferEncounterController
         $result['parent_visit_id'] = $aggregate['parent_visit_id'] ?? null;
         $result['referral_id'] = $aggregate['referral']['referral_id'] ?? null;
 
+        // Transfer-first: a patient who is not on the Client Registry yet no
+        // longer blocks the transfer. It is registered right after the
+        // transfer POST succeeds (see registerPatientAfterTransfer() below)
+        // and marked uploaded only when the registry confirms.
         if ((int) ($aggregate['upid_status'] ?? 0) !== RhieStatus::UPID_UPLOADED) {
-            if ($this->dryRun) {
-                $result['warnings'][] = 'Patient client registry not uploaded yet (status != 2)';
+            if ($this->dryRun || RhieTransferUploadPolicy::sendBeforeClientRegistry()) {
+                $result['warnings'][] = 'Patient client registry not uploaded yet (status != 2) — transfer will be sent first, patient registered right after';
             } else {
                 $result['stage'] = 'patient_check';
                 $result['errors'] = ['Patient is not registered on HIE (upid_patients.status != 2)'];
@@ -181,14 +193,18 @@ final class UploadFullTransferEncounterController
         }
 
         if (!$this->dryRun) {
-            $patientCheck = $this->hieClient->getPatientByIdentifier((string) $result['patient_upid']);
-            if (!$this->patientExistsOnHie($patientCheck['response_json'])) {
-                $result['stage'] = 'patient_check';
-                $result['errors'] = ['Patient not found on HIE Client Registry'];
-                $result['patient_hie_status'] = $patientCheck['http_status'];
-                $this->logInfo('full_transfer_patient_hie_missing', $result, $started);
+            // Transfer-first: skip the pre-flight Client Registry GET entirely
+            // (one less round-trip before the transfer, and no longer a gate).
+            if (!RhieTransferUploadPolicy::sendBeforeClientRegistry()) {
+                $patientCheck = $this->hieClient->getPatientByIdentifier((string) $result['patient_upid']);
+                if (!$this->patientExistsOnHie($patientCheck['response_json'])) {
+                    $result['stage'] = 'patient_check';
+                    $result['errors'] = ['Patient not found on HIE Client Registry'];
+                    $result['patient_hie_status'] = $patientCheck['http_status'];
+                    $this->logInfo('full_transfer_patient_hie_missing', $result, $started);
 
-                return $result;
+                    return $result;
+                }
             }
 
             if (RhieTransferUploadPolicy::requireVisitForUpload()) {
@@ -287,6 +303,22 @@ final class UploadFullTransferEncounterController
         if ($result['success']) {
             $this->writeModel->markUploaded($encountId);
             $result['status_change'] = 'encounter_main.rhie_status → ' . RhieStatus::UPLOADED;
+
+            // Transfer is on HIE — now register the patient on the Client
+            // Registry. UploadPatientController marks upid_patients.status = 2
+            // only on confirmed registry success (incl. verified 409/empty 201).
+            // A registration failure never un-sends the transfer: the patient
+            // stays pending/error and the patient batch retries automatically.
+            if (RhieTransferUploadPolicy::registerPatientAfterTransfer()) {
+                $registration = $this->registerPatientAfterTransfer($result);
+                $result['patient_registration'] = $registration;
+                $result['steps'][] = ['step' => 'register_patient_after_transfer', 'response' => $registration];
+                if (empty($registration['success'])) {
+                    $reason = $registration['errors'][0] ?? $registration['reason'] ?? 'registry upload pending';
+                    $result['warnings'][] = 'Transfer sent; patient client-registry upload pending (' . $reason . ') — will retry automatically';
+                    $this->logInfo('full_transfer_patient_registration_pending', $result, $started);
+                }
+            }
         } else {
             $result['errors'][] = $this->formatHttpError($status, $http['operation_outcome'] ?? []);
             $classified = RhieUploadFailureClassifier::classify([
@@ -399,6 +431,67 @@ final class UploadFullTransferEncounterController
     }
 
     /**
+     * Post the patient to the Client Registry after the transfer succeeded.
+     * No-op (success) when the patient is already registered locally.
+     * PatientRegistryModel::markUploaded (status 2) happens inside
+     * UploadPatientController only on confirmed HIE success.
+     *
+     * @param array<string, mixed> $result
+     * @return array<string, mixed>
+     */
+    private function registerPatientAfterTransfer(array $result): array
+    {
+        $upid = trim((string) ($result['patient_upid'] ?? ''));
+        $clientId = (int) ($result['client_id'] ?? 0);
+        if ($upid === '' || $clientId <= 0) {
+            return ['attempted' => false, 'success' => false, 'reason' => 'Missing UPID/client for client registry', 'errors' => []];
+        }
+
+        try {
+            $pdo = $this->readModel->getPdo();
+            $stmt = $pdo->prepare('SELECT status FROM upid_patients WHERE upid = ? LIMIT 1');
+            $stmt->execute([$upid]);
+            $status = $stmt->fetchColumn();
+            if ($status !== false && (int) $status === RhieStatus::UPID_UPLOADED) {
+                return [
+                    'attempted' => false,
+                    'success' => true,
+                    'already_registered' => true,
+                    'upid' => $upid,
+                    'status_after' => RhieStatus::UPID_UPLOADED,
+                    'errors' => [],
+                ];
+            }
+
+            $patientController = new UploadPatientController(
+                new GetPatientModel($pdo),
+                new PatientRegistryModel($pdo),
+                $this->hieClient,
+                new RhieLogger('patient_registry_after_transfer'),
+                false
+            );
+            $upload = $patientController->processUpid($upid, $clientId);
+
+            return [
+                'attempted' => true,
+                'success' => !empty($upload['success']),
+                'upid' => $upid,
+                'status_after' => $upload['status_after'] ?? null,
+                'http_status' => $upload['http_status'] ?? null,
+                'errors' => $upload['errors'] ?? [],
+            ];
+        } catch (Throwable $e) {
+            return [
+                'attempted' => true,
+                'success' => false,
+                'upid' => $upid,
+                'reason' => $e->getMessage(),
+                'errors' => [$e->getMessage()],
+            ];
+        }
+    }
+
+    /**
      * Assign transfer_id + qr_code when missing so sync can send without a manual Collect click.
      *
      * @param array<string, mixed> $aggregate
@@ -456,6 +549,9 @@ final class UploadFullTransferEncounterController
             new VisitEncounterUploadModel($this->readModel->getPdo()),
             $this->hieClient,
             new RhieLogger('visit_encounter_autofix'),
+            false,
+            // Transfer-first: do not register the patient between visit and
+            // transfer — that happens right after the transfer POST succeeds.
             false
         );
 

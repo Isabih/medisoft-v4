@@ -23,6 +23,11 @@ final class GetVisitEncounterModel
         $this->db = $db;
     }
 
+    public function getPdo(): PDO
+    {
+        return $this->db;
+    }
+
     /**
      * Pending visit encounters eligible for upload.
      * Transfer-linked / hot visits are uploaded first so FULL_E_TRANSFER is not blocked
@@ -138,7 +143,8 @@ final class GetVisitEncounterModel
                 FROM encounter_main em
                 INNER JOIN upid_patients up
                     ON up.patient_id = em.client_id
-                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
+                   AND up.upid NOT LIKE 'UP%'
+                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
                 INNER JOIN clientts c
                     ON c.client_id = em.client_id
                    AND c.date = em.date

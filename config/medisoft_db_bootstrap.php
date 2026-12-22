@@ -39,7 +39,17 @@ if (!function_exists('medisoft_load_db_credentials')) {
     function medisoft_load_db_credentials(array $options = []): array
     {
         $root = dirname(__DIR__);
-        $c = medisoft_read_db_env('/etc/medisoft/db.env');
+        $c = [];
+        $envOverride = getenv('MEDISOFT_DB_ENV');
+        if (is_string($envOverride) && $envOverride !== '') {
+            $c = medisoft_read_db_env($envOverride);
+        }
+        if (($c['DB_NAME'] ?? '') === '') {
+            $c = medisoft_read_db_env('/etc/medisoft/db.env');
+        }
+        if (($c['DB_NAME'] ?? '') === '') {
+            $c = medisoft_read_db_env($root . '/config/private/db.env');
+        }
         if (($c['DB_NAME'] ?? '') !== '') {
             foreach ($c as $k => $v) { putenv("$k=$v"); $_ENV[$k] = $v; }   // config/db.php reads them with getenv()
         } else {

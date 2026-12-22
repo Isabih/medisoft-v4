@@ -45,14 +45,15 @@ final class GetFullTransferEncounterModel
                        . RhieStatus::UPLOADED . ', '
                        . RhieStatus::PENDING . ', '
                        . RhieStatus::ERROR . ")
-                INNER JOIN upid_patients up
-                    ON up.patient_id = ft.client_id
-                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 WHERE ft.type = 'FULL_E_TRANSFER'
                   AND ft.rhie_status IN (" . RhieStatus::PENDING . ', ' . RhieStatus::ERROR . ")
                   AND " . RhieReferralScope::existsReferral('ft.client_id') . "
-                  AND up.upid NOT LIKE 'UP%'
-                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  AND EXISTS (
+                    SELECT 1 FROM upid_patients upx
+                    WHERE upx.patient_id = ft.client_id
+                      AND upx.upid NOT LIKE 'UP%'
+                      AND upx.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  )
                   " . RhieProcessingBaseline::onOrAfter('ft.date') . "
                   " . ($hotOnly ? RhieSyncPriority::sqlHotDateFilter('ft.date') : '') . "
                 ORDER BY
@@ -982,14 +983,15 @@ final class GetFullTransferEncounterModel
                    AND ve.date = ft.date
                    AND ve.type = 'VISIT_ENCOUNTER'
                    AND ve.rhie_status = " . RhieStatus::UPLOADED . "
-                INNER JOIN upid_patients up
-                    ON up.patient_id = ft.client_id
-                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 WHERE ft.type = 'FULL_E_TRANSFER'
                   AND ft.rhie_status = " . RhieStatus::PENDING . "
                   AND " . RhieReferralScope::existsReferral('ft.client_id') . "
-                  AND up.upid NOT LIKE 'UP%'
-                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  AND EXISTS (
+                    SELECT 1 FROM upid_patients upx
+                    WHERE upx.patient_id = ft.client_id
+                      AND upx.upid NOT LIKE 'UP%'
+                      AND upx.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  )
                   " . RhieProcessingBaseline::onOrAfter('ft.date');
 
         return (int) $this->db->query($sql)->fetchColumn();
@@ -1007,14 +1009,15 @@ final class GetFullTransferEncounterModel
         }
         $sql = "SELECT COUNT(*)
                 FROM encounter_main ft
-                INNER JOIN upid_patients up
-                    ON up.patient_id = ft.client_id
-                   AND up.status = " . RhieStatus::UPID_UPLOADED . "
                 WHERE ft.type = 'FULL_E_TRANSFER'
                   AND ft.rhie_status IN (" . RhieStatus::PENDING . ', ' . RhieStatus::ERROR . ")
                   AND " . RhieReferralScope::existsReferral('ft.client_id') . "
-                  AND up.upid NOT LIKE 'UP%'
-                  AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  AND EXISTS (
+                    SELECT 1 FROM upid_patients upx
+                    WHERE upx.patient_id = ft.client_id
+                      AND upx.upid NOT LIKE 'UP%'
+                      AND upx.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                  )
                   " . RhieProcessingBaseline::onOrAfter('ft.date') . "
                   {$dateFloor}";
         return (int) $this->db->query($sql)->fetchColumn();

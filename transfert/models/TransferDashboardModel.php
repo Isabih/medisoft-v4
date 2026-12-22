@@ -267,6 +267,86 @@ final class TransferDashboardModel
         );
     }
 
+    public function getConnection(): PDO
+    {
+        return $this->conn;
+    }
+
+    /**
+     * Referrals in the range that still need to go to HIE and can be attempted
+     * by the bulk push: not cancelled, not already uploaded as
+     * FULL_E_TRANSFER, and with a valid UPID. Oldest first (FIFO) so the
+     * longest-waiting transfers leave first. Transfers that turn out to be
+     * missing diagnosis/vitals/etc. are attempted, fail staging locally
+     * (no HTTP), and are reported as skipped with the reason.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listPushCandidates(string $from, string $to, int $limit = 25, array $excludeIds = []): array
+    {
+        $limit = max(1, min(50, $limit));
+        $toExclusive = date('Y-m-d', strtotime($to . ' +1 day'));
+
+        // Bulk push passes IDs that were already attempted (and blocked) in
+        // this run so the next chunk moves on to other transfers.
+        $excludeSql = '';
+        $excludeInts = array_values(array_filter(array_map('intval', $excludeIds), static fn (int $id): bool => $id > 0));
+        if ($excludeInts !== []) {
+            $excludeSql = ' AND r.id NOT IN (' . implode(',', $excludeInts) . ')';
+        }
+
+        $sql = "SELECT
+                    r.id AS referral_id,
+                    r.client_id,
+                    DATE(r.referral_date) AS referral_date,
+                    p.beneficiary AS patient_name,
+                    up.upid,
+                    up.status AS upid_status,
+                    ft.encount_id AS ft_encount_id,
+                    ft.rhie_status AS ft_rhie_status
+                FROM referral r
+                INNER JOIN upid_patients up
+                    ON up.patient_id = r.client_id
+                   AND up.upid NOT LIKE 'UP%'
+                   AND up.upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+                LEFT JOIN patients p ON p.patient_id = r.client_id
+                LEFT JOIN encounter_main ft
+                    ON ft.client_id = r.client_id
+                   AND ft.date >= :ft_from AND ft.date <= :ft_to
+                   AND ft.type = 'FULL_E_TRANSFER'
+                WHERE r.deleted = 0
+                  AND r.referral_status <> 3
+                  AND r.referral_date >= :from_dt
+                  AND r.referral_date < :to_exclusive
+                  AND (ft.encount_id IS NULL OR ft.rhie_status IS NULL OR ft.rhie_status <> 1)
+                  {$excludeSql}
+                ORDER BY r.referral_date ASC, r.id ASC
+                LIMIT {$limit}";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([
+            ':ft_from' => $from,
+            ':ft_to' => $to,
+            ':from_dt' => $from . ' 00:00:00',
+            ':to_exclusive' => $toExclusive . ' 00:00:00',
+        ]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        // One row per referral (a patient could have >1 valid UPID row).
+        $seen = [];
+        $unique = [];
+        foreach ($rows as $row) {
+            $rid = (int) $row['referral_id'];
+            if (isset($seen[$rid])) {
+                continue;
+            }
+            $seen[$rid] = true;
+            $unique[] = $row;
+        }
+
+        return $unique;
+    }
+
     public function countTransfers(
         string $from,
         string $to,
@@ -511,9 +591,9 @@ final class TransferDashboardModel
         if ($upid === '' || !preg_match('/^[0-9]{6}-[0-9]{4}-[0-9]{4}$/', $upid)) {
             return $this->pendingCause($effectiveStatus, 'Patient UPID missing or invalid', 'missing_upid');
         }
-        if ($upidStatus !== null && $upidStatus !== 2) {
-            return $this->pendingCause($effectiveStatus, 'Patient not uploaded to HIE registry', 'patient_not_uploaded');
-        }
+        // Transfer-first: a patient who is not on the Client Registry yet is
+        // NOT a problem anymore — the transfer is sent first and the patient
+        // is registered right after. Do not block the status on upid_status.
 
         $requireVisit = RhieTransferUploadPolicy::requireVisitForUpload();
 
@@ -619,18 +699,20 @@ final class TransferDashboardModel
             $diagStmt->execute([$clientId, $date, $next]);
             $hasDiag = (int) $diagStmt->fetchColumn() > 0;
 
+            // Same vital set that staging requires (EncounterController).
+            // Complaint (id 9) alone does NOT pass staging.
             $vitalStmt = $this->conn->prepare(
                 "SELECT COUNT(*) FROM vital_sign
                  WHERE patient_id = ?
                    AND `date` >= ? AND `date` < ?
-                   AND vital_id IN (2, 3, 5, 8, 9, 11, 12, 20, 27, 29, 30)"
+                   AND vital_id IN (2, 3, 5, 11, 12, 20, 27, 29, 30)"
             );
             $vitalStmt->execute([$clientId, $date, $next]);
             $hasVitals = (int) $vitalStmt->fetchColumn() > 0;
 
             if (!$hasDiag && !$hasVitals) {
                 return [
-                    'cause' => 'Transfer not queued — add same-day diagnosis and vitals/complaint, then run generate',
+                    'cause' => 'Transfer not queued — add same-day diagnosis and vital signs, then run generate',
                     'code' => 'missing_diag_and_vitals',
                 ];
             }
@@ -642,7 +724,7 @@ final class TransferDashboardModel
             }
             if (!$hasVitals) {
                 return [
-                    'cause' => 'Transfer not queued — same-day vitals or complaint missing (required for Upload Manager staging)',
+                    'cause' => 'Transfer not queued — same-day vital signs missing (required for staging; complaint alone is not enough)',
                     'code' => 'missing_vitals',
                 ];
             }

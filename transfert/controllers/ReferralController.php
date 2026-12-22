@@ -131,6 +131,25 @@ class ReferralController
       exit;
     }
 
+    // Everything that would stop the transfer (or the patient registration
+    // right after it) at HIE must be present BEFORE the nurse saves — the
+    // transfer is sent immediately on save (transfer-first), so a missing
+    // item here would otherwise only surface as a failed send.
+    $sendBlockingErrors = $this->validateSendBlockingData(
+      $this->model->getConnection(),
+      $clientId,
+      $visitDate,
+      $data
+    );
+    if (!empty($sendBlockingErrors)) {
+      echo json_encode([
+        'status' => 'error',
+        'message' => $sendBlockingErrors[0],
+        'errors' => $sendBlockingErrors,
+      ]);
+      exit;
+    }
+
     $rawReceivingService = trim((string) ($_POST['receiving_service'] ?? ''));
     if ($rawReceivingService !== '' && !RhieReceivingServices::isAllowed($rawReceivingService)) {
       echo json_encode([
@@ -481,6 +500,157 @@ class ReferralController
     return $map[strtolower($raw)] ?? $raw;
   }
 
+  /**
+   * Data that blocks the HIE send if missing. Mirrors the gates in
+   * EncounterController staging, RhieFullTransferPayloadBuilder and the
+   * patient registry payload (GetPatientModel INNER JOINs):
+   * valid UPID, same-day vitals, payload-ready diagnosis, same-day visit
+   * with a service, receiving facility FOSA ID, referral reason name, and
+   * complete patient demographics/address for the client registry upload
+   * that runs right after the transfer.
+   *
+   * @param array<string, mixed> $data
+   * @return list<string>
+   */
+  private function validateSendBlockingData($db, int $clientId, string $visitDate, array $data): array
+  {
+    $errors = [];
+
+    // 1) Valid UPID (transfer subject Patient/{UPID} + UPI identifier).
+    try {
+      $stmt = $db->prepare(
+        "SELECT upid FROM upid_patients
+         WHERE patient_id = :cid
+           AND upid NOT LIKE 'UP%'
+           AND upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+         LIMIT 1"
+      );
+      $stmt->execute([':cid' => $clientId]);
+      if (!$stmt->fetchColumn()) {
+        $errors[] = 'Patient UPID is missing or invalid — register the patient at reception (client registry number) before transfer.';
+      }
+    } catch (Throwable $e) {
+      $errors[] = 'Patient UPID could not be verified — register the patient at reception before transfer.';
+    }
+
+    // 2) Same-day vital signs that staging accepts (complaint id 9 alone fails).
+    try {
+      $stmt = $db->prepare(
+        'SELECT COUNT(*) FROM vital_sign
+         WHERE patient_id = :cid AND date = :visit_date
+           AND vital_id IN (2, 3, 5, 11, 12, 20, 27, 29, 30)'
+      );
+      $stmt->execute([':cid' => $clientId, ':visit_date' => $visitDate]);
+      if ((int) $stmt->fetchColumn() === 0) {
+        $errors[] = 'Same-day vital signs are required before transfer (complaint alone is not enough) — record the patient vitals for this visit date.';
+      }
+    } catch (Throwable $ignored) {
+    }
+
+    // 3) Payload-ready diagnosis: same-day, not a referral reason, English text.
+    try {
+      $stmt = $db->prepare(
+        "SELECT COUNT(*) FROM diag_client dc
+         INNER JOIN diags d ON d.id = dc.diag_id
+         WHERE dc.client_id = :cid AND dc.date = :visit_date
+           AND dc.deleted = 0 AND dc.diag_id > 0
+           AND dc.reference_reason IS NULL
+           AND d.english IS NOT NULL AND TRIM(d.english) != ''"
+      );
+      $stmt->execute([':cid' => $clientId, ':visit_date' => $visitDate]);
+      if ((int) $stmt->fetchColumn() === 0) {
+        $errors[] = 'A same-day diagnosis is required before transfer — select a diagnostic (with English name) for this visit date.';
+      }
+    } catch (Throwable $ignored) {
+    }
+
+    // 4) Same-day clinic visit with a service (serviceType.display in payload).
+    try {
+      $stmt = $db->prepare(
+        "SELECT s.service FROM clientts c
+         INNER JOIN services s ON s.id = c.service_id
+         WHERE c.client_id = :cid AND c.date = :visit_date AND c.deleted = 0
+           AND s.service IS NOT NULL AND TRIM(s.service) != ''
+         LIMIT 1"
+      );
+      $stmt->execute([':cid' => $clientId, ':visit_date' => $visitDate]);
+      if (!$stmt->fetchColumn()) {
+        $errors[] = 'A clinic visit with a service is required for this date before transfer — open/record the visit (with service) for the referral date.';
+      }
+    } catch (Throwable $ignored) {
+    }
+
+    // 5) Receiving facility must have a HIE FOSA ID (destination location).
+    $receivingFacilityId = (int) ($data['receiving_facility_id'] ?? 0);
+    if ($receivingFacilityId > 0) {
+      try {
+        $stmt = $db->prepare('SELECT ref_fosaid FROM reference_hospital WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $receivingFacilityId]);
+        $fosaid = $stmt->fetchColumn();
+        if ($fosaid === false || trim((string) $fosaid) === '') {
+          $errors[] = 'Receiving facility has no FOSA ID — choose a facility registered on HIE (with ref_fosaid) before transfer.';
+        }
+      } catch (Throwable $ignored) {
+      }
+    }
+
+    // 6) Referral reason must have a real (non-numeric) name for the payload.
+    $reasonId = (int) ($data['referral_reason_id'] ?? 0);
+    if ($reasonId > 0) {
+      try {
+        $stmt = $db->prepare('SELECT name FROM reference_reasons WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $reasonId]);
+        $reasonName = trim((string) ($stmt->fetchColumn() ?: ''));
+        if ($reasonName === '' || is_numeric($reasonName)) {
+          $errors[] = 'Referral reason is invalid — choose a referral reason with a valid name.';
+        }
+      } catch (Throwable $ignored) {
+      }
+    }
+
+    // 7) Patient demographics/address needed for the Client Registry upload
+    //    that runs right after the transfer (GetPatientModel INNER JOINs,
+    //    birthDate YYYY-MM-DD, gender male/female/other/unknown).
+    try {
+      $stmt = $db->prepare(
+        'SELECT beneficiary, sex, age FROM patients WHERE patient_id = :cid LIMIT 1'
+      );
+      $stmt->execute([':cid' => $clientId]);
+      $patient = $stmt->fetch(PDO::FETCH_ASSOC);
+      if ($patient === false) {
+        $errors[] = 'Patient record not found — cannot send transfer.';
+      } else {
+        if (trim((string) ($patient['beneficiary'] ?? '')) === '') {
+          $errors[] = 'Patient name is missing — complete patient registration at reception before transfer.';
+        }
+        $birthdate = trim((string) ($patient['age'] ?? ''));
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $birthdate) || $birthdate > date('Y-m-d')) {
+          $errors[] = 'Patient birth date is missing/invalid (must be YYYY-MM-DD) — complete patient registration at reception before transfer.';
+        }
+        $gender = strtolower(trim((string) ($patient['sex'] ?? '')));
+        if (!in_array($gender, ['1', '2', 'm', 'f', 'male', 'female', 'other', 'unknown'], true)) {
+          $errors[] = 'Patient gender is missing/invalid — complete patient registration at reception before transfer.';
+        }
+      }
+
+      $stmt = $db->prepare(
+        'SELECT 1 FROM patients p
+         INNER JOIN districts_client d ON p.district = d.district_id
+         INNER JOIN provinces pr ON d.province_id = pr.province_id
+         INNER JOIN sectors_client s ON s.sector_id = p.sector AND s.district_id = d.district_id
+         INNER JOIN cells_client ce ON ce.cell_id = p.cellule AND ce.sector_id = s.sector_id
+         WHERE p.patient_id = :cid LIMIT 1'
+      );
+      $stmt->execute([':cid' => $clientId]);
+      if (!$stmt->fetchColumn()) {
+        $errors[] = 'Patient address is incomplete (province/district/sector/cell) — complete patient registration at reception before transfer.';
+      }
+    } catch (Throwable $ignored) {
+    }
+
+    return $errors;
+  }
+
   private function validateReferralData(array $data): array
   {
     $errors = [];
@@ -549,6 +719,9 @@ class ReferralController
       if ($data['ambulance_source'] === '3') {
         if ($data['private_provider_name'] === null || trim((string) $data['private_provider_name']) === '') {
           $errors[] = 'Private provider name is required for private ambulance transport';
+        }
+        if ($data['provider_phone'] === null || trim((string) $data['provider_phone']) === '') {
+          $errors[] = 'Provider phone is required for private ambulance transport';
         }
       }
     }

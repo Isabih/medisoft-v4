@@ -12,6 +12,8 @@ final class RhieHieClient
     private string $username;
     private string $password;
     private bool $verifySsl;
+    private int $connectTimeout;
+    private int $timeout;
 
     public function __construct(array $config)
     {
@@ -19,6 +21,12 @@ final class RhieHieClient
         $this->username  = (string) ($config['username'] ?? '');
         $this->password  = (string) ($config['password'] ?? '');
         $this->verifySsl = (bool) ($config['verify_ssl'] ?? false);
+        // Bounded timeouts: a hanging HIE endpoint must never stall a nurse save
+        // or a batch indefinitely. Defaults: 10s connect, 30s total per request.
+        // config/hie_client.php may override via 'connect_timeout' / 'timeout'
+        // (or the shared 'api_timeout' key used by rhie-local/config/services.php).
+        $this->timeout = max(5, (int) ($config['timeout'] ?? $config['api_timeout'] ?? 30));
+        $this->connectTimeout = max(2, min($this->timeout, (int) ($config['connect_timeout'] ?? 10)));
     }
 
     /**
@@ -366,6 +374,8 @@ final class RhieHieClient
             CURLOPT_USERPWD        => $this->username . ':' . $this->password,
             CURLOPT_SSL_VERIFYPEER => $this->verifySsl,
             CURLOPT_SSL_VERIFYHOST => $this->verifySsl ? 2 : 0,
+            CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
+            CURLOPT_TIMEOUT        => $this->timeout,
         ];
 
         if ($requestJson !== '') {

@@ -87,4 +87,16 @@ return [
     /* Independent FULL_E_TRANSFER: patient → transfer, same MoH preview. */
     'require_visit_for_upload' => false,
     'include_partof_in_payload' => true,
+
+    /*
+     * Transfer-first (1A): send the FULL_E_TRANSFER to HIE as soon as its own
+     * data is complete, WITHOUT waiting for the patient to be uploaded to the
+     * Client Registry. Immediately after the transfer is accepted, the patient
+     * is posted to /clientregistry/Patient; upid_patients.status is set to 2
+     * (uploaded) only when the registry confirms (see UploadPatientController).
+     * If that registration fails, the transfer stays sent and the patient
+     * stays pending/error for the normal patient batch to retry.
+     */
+    'send_before_client_registry' => true,
+    'register_patient_after_transfer' => true,
 ];

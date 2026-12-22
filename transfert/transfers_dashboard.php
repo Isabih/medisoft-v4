@@ -172,9 +172,16 @@ if (preg_match('/\s([A-Za-z])/', trim($hzlUser), $hzlM)) $hzlInitials .= strtoup
                     <span class="badge text-bg-dark ms-1" id="missingIdCount">0</span>
                 </button>
             </div>
+            <div>
+                <button type="button" id="pushAllReadyBtn" class="btn btn-success btn-sm">
+                    <i class="bi bi-cloud-upload"></i> Push ready transfers
+                    <span class="badge text-bg-dark ms-1" id="pushReadyCount">0</span>
+                </button>
+            </div>
         </div>
         <div class="td-updated no-print" id="tdUpdated" role="status">Auto-refresh every minute</div>
         <div id="collectAllStatus" class="alert d-none no-print py-2" role="status"></div>
+        <div id="pushAllStatus" class="alert d-none no-print py-2" role="status"></div>
 
         <div id="transfersLoading" class="text-center py-3 d-none no-print">
             <div class="spinner-border text-primary" role="status"></div>

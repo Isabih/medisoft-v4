@@ -171,6 +171,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const option = document.createElement("option");
         option.value = facility.id;
         option.textContent = facility.name;
+        option.dataset.fosaid = facility.ref_fosaid ?? "";
         receivingFacilitySelect.appendChild(option);
       });
 
@@ -181,6 +182,7 @@ document.addEventListener("DOMContentLoaded", function () {
           const option = document.createElement("option");
           option.value = facility.id;
           option.textContent = facility.name;
+          option.dataset.fosaid = facility.ref_fosaid ?? "";
           providerFacilitySelect.appendChild(option);
         });
       }
@@ -281,6 +283,39 @@ document.addEventListener("DOMContentLoaded", function () {
         alertBox.textContent = "Diagnostic is required before referral.";
       }
       return;
+    }
+
+    // Send-blocking data: the transfer is sent to HIE immediately on save, so
+    // anything HIE would reject must be complete before saving. The server
+    // (ReferralController::validateSendBlockingData) enforces the same list.
+    const sendBlockingGates = [
+      [
+        "vitalsReady",
+        "Same-day vital signs are required before transfer (complaint alone is not enough) — record the patient vitals for this visit date.",
+      ],
+      [
+        "upidReady",
+        "Patient UPID is missing or invalid — register the patient at reception (client registry number) before transfer.",
+      ],
+      [
+        "visitReady",
+        "A clinic visit with a service is required for this date before transfer — open/record the visit (with service) for the referral date.",
+      ],
+      [
+        "patientReady",
+        "Patient demographics/address are incomplete (name, birth date, gender, province/district/sector/cell) — complete patient registration at reception before transfer.",
+      ],
+    ];
+    for (const [datasetKey, message] of sendBlockingGates) {
+      if (referralModalEl.dataset[datasetKey] !== "1") {
+        const alertBox = document.getElementById("referralAlert");
+        if (alertBox) {
+          alertBox.className = "alert alert-warning";
+          alertBox.classList.remove("d-none");
+          alertBox.textContent = message;
+        }
+        return;
+      }
     }
 
     syncCaregiverContactUI();
@@ -1752,6 +1787,15 @@ function validateReferralForm(form) {
 
   if (receivingFacility === "") {
     errors.push("Receiving facility is required");
+  } else {
+    const selectedFacility = form.receiving_facility_id?.selectedOptions?.[0];
+    if (
+      selectedFacility &&
+      selectedFacility.dataset.fosaid !== undefined &&
+      String(selectedFacility.dataset.fosaid).trim() === ""
+    ) {
+      errors.push("Receiving facility has no FOSA ID — choose a facility registered on HIE (with ref_fosaid)");
+    }
   }
 
   if (referralReason === "") {
@@ -1810,6 +1854,9 @@ function validateReferralForm(form) {
     }
     if (ambulanceSource === "3" && (form.private_provider_name?.value?.trim() ?? "") === "") {
       errors.push("Private provider name is required for private ambulance transport");
+    }
+    if (ambulanceSource === "3" && (form.provider_phone?.value?.trim() ?? "") === "") {
+      errors.push("Provider phone is required for private ambulance transport");
     }
   }
 

@@ -11,6 +11,9 @@ return [
     'username'   => $hie_username,
     'password'   => $hie_password,
     'verify_ssl' => false,
+    // Bounded per-request timeouts so one slow HIE call cannot stall a save/batch.
+    'connect_timeout' => 10,
+    'timeout'         => 30,
     'patient'    => [
         'endpoint' => '/clientregistry/Patient',
         'method'   => 'POST',

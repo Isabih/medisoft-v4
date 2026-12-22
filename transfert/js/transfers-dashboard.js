@@ -12,6 +12,9 @@
     collectAll: document.getElementById("collectAllMissingBtn"),
     missingCount: document.getElementById("missingIdCount"),
     collectAllStatus: document.getElementById("collectAllStatus"),
+    pushAll: document.getElementById("pushAllReadyBtn"),
+    pushReadyCount: document.getElementById("pushReadyCount"),
+    pushAllStatus: document.getElementById("pushAllStatus"),
     tableBody: document.getElementById("transfersTableBody"),
     loading: document.getElementById("transfersLoading"),
     empty: document.getElementById("transfersEmpty"),
@@ -124,6 +127,23 @@
     if (els.collectAll) {
       els.collectAll.disabled = missing === 0;
     }
+  }
+
+  function setPushReadyCount(summary) {
+    // Estimate of transfers still to go to HIE in range (pending + error + not queued).
+    const ready = Number(summary?.rhie_pending || 0)
+      + Number(summary?.rhie_error || 0)
+      + Number(summary?.rhie_not_queued || 0);
+    if (els.pushReadyCount) {
+      els.pushReadyCount.textContent = String(ready);
+    }
+  }
+
+  function showPushStatus(type, message) {
+    if (!els.pushAllStatus) return;
+    els.pushAllStatus.className = "alert alert-" + type + " no-print py-2";
+    els.pushAllStatus.textContent = message;
+    els.pushAllStatus.classList.remove("d-none");
   }
 
   function showCollectStatus(type, message) {
@@ -744,6 +764,7 @@
         if (res.status === "success") {
           setCards(res.summary || {});
           setMissingCount(res.summary || {});
+          setPushReadyCount(res.summary || {});
           renderRows(res.items || []);
           renderPager(res);
           markRefreshed();
@@ -806,6 +827,110 @@
           els.collectAll.disabled = false;
         }
       });
+  }
+
+  /* ========== Push all ready transfers (bulk send to HIE) ========== */
+  async function pushAllReady() {
+    const from = els.from?.value || "";
+    const to = els.to?.value || "";
+    if (!from || !to) {
+      showPushStatus("danger", "Select a From and To date first.");
+      return;
+    }
+
+    if (!confirm("Push every ready transfer in this date range to HIE now? "
+      + "Each transfer is sent first, then its patient is registered. "
+      + "Transfers missing data (UPID, diagnosis, vitals, visit...) will be skipped and reported.")) {
+      return;
+    }
+
+    if (els.pushAll) {
+      els.pushAll.disabled = true;
+    }
+
+    const totals = { uploaded: 0, already: 0, skipped: 0, failed: 0 };
+    const problems = [];
+    const attemptedBlocked = new Set();
+    let cycles = 0;
+
+    try {
+      // Small chunks: each request finishes quickly, progress stays visible,
+      // and one slow HIE response cannot stall the whole range.
+      while (cycles < 40) {
+        cycles += 1;
+        showPushStatus(
+          "info",
+          "Pushing transfers to HIE… uploaded " + totals.uploaded
+            + ", skipped " + totals.skipped + ", failed " + totals.failed
+        );
+
+        const form = new URLSearchParams();
+        form.set("from", from);
+        form.set("to", to);
+        form.set("limit", "10");
+        if (attemptedBlocked.size) {
+          form.set("exclude", Array.from(attemptedBlocked).join(","));
+        }
+
+        const response = await fetch(BASE + "push_all_transfers.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form.toString(),
+        });
+        const payload = await response.json();
+        if (payload.status !== "success") {
+          throw new Error(payload.message || "Push failed.");
+        }
+
+        const d = payload.data || {};
+        totals.uploaded += Number(d.uploaded || 0);
+        totals.already += Number(d.already_on_hie || 0);
+        totals.skipped += Number(d.skipped || 0);
+        totals.failed += Number(d.failed || 0);
+
+        (d.results || []).forEach((r) => {
+          if (!r.success) {
+            // Exclude blocked rows from later chunks of this run so the push
+            // moves on to other transfers instead of retrying the same ones.
+            if (r.referral_id) {
+              attemptedBlocked.add(r.referral_id);
+            }
+            if (r.message) {
+              problems.push((r.patient_name || r.upid || ("Ref #" + r.referral_id)) + " — " + r.message);
+            }
+          }
+        });
+
+        if (Number(d.attempted || 0) === 0) {
+          break;
+        }
+      }
+
+      const type = totals.failed > 0 ? "warning" : "success";
+      let message = "Done — uploaded " + totals.uploaded
+        + (totals.already ? ", already on HIE " + totals.already : "")
+        + ", skipped " + totals.skipped
+        + ", failed " + totals.failed + ".";
+      if (problems.length) {
+        message += " Not sent: " + problems.slice(0, 5).join(" | ");
+        if (problems.length > 5) {
+          message += " | …and " + (problems.length - 5) + " more (see RHIE status).";
+        }
+      }
+      showPushStatus(type, message);
+    } catch (e) {
+      showPushStatus(
+        "danger",
+        "Push stopped: " + (e.message || "network error")
+          + " Uploaded so far: " + totals.uploaded
+          + ", skipped " + totals.skipped + ", failed " + totals.failed + "."
+      );
+    } finally {
+      if (els.pushAll) {
+        els.pushAll.disabled = false;
+      }
+      loadTransfers(true);
+    }
   }
 
   /* ========== MoH transfer form preview (Upload Manager style) ========== */
@@ -1091,6 +1216,7 @@
 
   els.apply?.addEventListener("click", () => loadTransfers(true));
   els.collectAll?.addEventListener("click", collectAllMissing);
+  els.pushAll?.addEventListener("click", pushAllReady);
   els.upid?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       window.clearTimeout(upidTimer);

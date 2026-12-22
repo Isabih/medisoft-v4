@@ -44,12 +44,17 @@ if (is_readable($policyFile)) {
     }
 }
 
-// Express: patient → generate → [visit] → transfer. Skip visit step in independent mode.
-$transferExpressPipeline = ['patient_registry_hot', 'generate_encounters'];
+// Express (transfer-first): generate → [visit] → transfer → patient registry.
+// The transfer leaves as soon as it is staged; the patient Client Registry
+// upload runs right after it in the same cycle (and is also done inline by
+// UploadFullTransferEncounterController after each successful transfer).
+// Skip visit step in independent mode.
+$transferExpressPipeline = ['generate_encounters'];
 if ($requireVisitForTransfer) {
     $transferExpressPipeline[] = 'visit_encounter_hot';
 }
 $transferExpressPipeline[] = 'full_transfer_hot';
+$transferExpressPipeline[] = 'patient_registry_hot';
 
 return [
     'project_root' => $projectRoot,
@@ -58,7 +63,7 @@ return [
 
     // Operational settings (env overrides)
     'process_start_date' => getenv('RHIE_PROCESSING_START_DATE') ?: getenv('PROCESS_START_DATE') ?: null,
-    'sync_interval_seconds' => max(30, (int) (getenv('RHIE_SYNC_INTERVAL_SECONDS') ?: getenv('SYNC_INTERVAL_SECONDS') ?: 120)),
+    'sync_interval_seconds' => max(30, (int) (getenv('RHIE_SYNC_INTERVAL_SECONDS') ?: getenv('SYNC_INTERVAL_SECONDS') ?: 60)),
     'max_batch_size' => max(1, (int) (getenv('RHIE_MAX_BATCH_SIZE') ?: getenv('MAX_BATCH_SIZE') ?: 25)),
     'max_retries' => max(0, (int) (getenv('RHIE_MAX_RETRIES') ?: getenv('MAX_RETRIES') ?: 3)),
     'api_timeout' => max(10, (int) (getenv('RHIE_API_TIMEOUT') ?: getenv('API_TIMEOUT') ?: 60)),

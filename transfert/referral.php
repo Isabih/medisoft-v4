@@ -73,7 +73,89 @@ if ($referralClientId > 0 && $referralVisitDate !== '') {
         }
     }
 }
-$referralReady = $referralHasPlainte && $referralHasDiagnostic;
+// Send-blocking readiness (mirrors ReferralController::validateSendBlockingData):
+// the transfer is sent immediately on save, so these must be complete first.
+$referralHasVitals = false;
+$referralHasValidUpid = false;
+$referralHasVisitService = false;
+$referralPatientComplete = false;
+if (isset($plaintePdo) && $plaintePdo instanceof PDO && $referralClientId > 0 && $referralVisitDate !== '') {
+    try {
+        $vitalsStmt = $plaintePdo->prepare(
+            'SELECT 1 FROM vital_sign
+             WHERE patient_id = :client_id
+               AND vital_id IN (2, 3, 5, 11, 12, 20, 27, 29, 30)
+               AND date = :date
+             LIMIT 1'
+        );
+        $vitalsStmt->execute([':client_id' => $referralClientId, ':date' => $referralVisitDate]);
+        $referralHasVitals = (bool) $vitalsStmt->fetch(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        $referralHasVitals = false;
+    }
+
+    try {
+        $upidStmt = $plaintePdo->prepare(
+            "SELECT 1 FROM upid_patients
+             WHERE patient_id = :client_id
+               AND upid NOT LIKE 'UP%'
+               AND upid REGEXP '^[0-9]{6}-[0-9]{4}-[0-9]{4}$'
+             LIMIT 1"
+        );
+        $upidStmt->execute([':client_id' => $referralClientId]);
+        $referralHasValidUpid = (bool) $upidStmt->fetch(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        $referralHasValidUpid = false;
+    }
+
+    try {
+        $visitServiceStmt = $plaintePdo->prepare(
+            "SELECT 1 FROM clientts c
+             INNER JOIN services s ON s.id = c.service_id
+             WHERE c.client_id = :client_id
+               AND c.date = :date
+               AND c.deleted = 0
+               AND s.service IS NOT NULL AND TRIM(s.service) != ''
+             LIMIT 1"
+        );
+        $visitServiceStmt->execute([':client_id' => $referralClientId, ':date' => $referralVisitDate]);
+        $referralHasVisitService = (bool) $visitServiceStmt->fetch(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        $referralHasVisitService = false;
+    }
+
+    try {
+        $patientStmt = $plaintePdo->prepare(
+            'SELECT beneficiary, sex, age FROM patients WHERE patient_id = :client_id LIMIT 1'
+        );
+        $patientStmt->execute([':client_id' => $referralClientId]);
+        $patientRow = $patientStmt->fetch(PDO::FETCH_ASSOC);
+        $addressStmt = $plaintePdo->prepare(
+            'SELECT 1 FROM patients p
+             INNER JOIN districts_client d ON p.district = d.district_id
+             INNER JOIN provinces pr ON d.province_id = pr.province_id
+             INNER JOIN sectors_client s ON s.sector_id = p.sector AND s.district_id = d.district_id
+             INNER JOIN cells_client ce ON ce.cell_id = p.cellule AND ce.sector_id = s.sector_id
+             WHERE p.patient_id = :client_id LIMIT 1'
+        );
+        $addressStmt->execute([':client_id' => $referralClientId]);
+        $hasAddress = (bool) $addressStmt->fetch(PDO::FETCH_ASSOC);
+
+        $birthdate = trim((string) ($patientRow['age'] ?? ''));
+        $gender = strtolower(trim((string) ($patientRow['sex'] ?? '')));
+        $referralPatientComplete = $patientRow !== false
+            && trim((string) ($patientRow['beneficiary'] ?? '')) !== ''
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $birthdate)
+            && $birthdate <= date('Y-m-d')
+            && in_array($gender, ['1', '2', 'm', 'f', 'male', 'female', 'other', 'unknown'], true)
+            && $hasAddress;
+    } catch (Throwable $e) {
+        $referralPatientComplete = false;
+    }
+}
+
+$referralReady = $referralHasPlainte && $referralHasDiagnostic && $referralHasVitals
+    && $referralHasValidUpid && $referralHasVisitService && $referralPatientComplete;
 
 $loggedInProvider = null;
 if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -95,7 +177,11 @@ if ($loggedInUserId > 0) {
 
 <div class="modal fade rounded referral-modal<?= $referralReady ? '' : ' referral-modal--requirements' ?>" id="referralModal" tabindex="-1" data-bs-focus="false" data-bs-backdrop="true" data-bs-keyboard="true"
     data-plainte-ready="<?= $referralHasPlainte ? '1' : '0' ?>"
-    data-diagnostic-ready="<?= $referralHasDiagnostic ? '1' : '0' ?>">
+    data-diagnostic-ready="<?= $referralHasDiagnostic ? '1' : '0' ?>"
+    data-vitals-ready="<?= $referralHasVitals ? '1' : '0' ?>"
+    data-upid-ready="<?= $referralHasValidUpid ? '1' : '0' ?>"
+    data-visit-ready="<?= $referralHasVisitService ? '1' : '0' ?>"
+    data-patient-ready="<?= $referralPatientComplete ? '1' : '0' ?>">
 
     <div class="modal-dialog modal-xl modal-dialog-scrollable" >
 

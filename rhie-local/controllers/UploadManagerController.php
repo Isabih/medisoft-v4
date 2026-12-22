@@ -7,6 +7,7 @@ require_once __DIR__ . '/../controllers/UploadFullTransferEncounterController.ph
 require_once __DIR__ . '/../lib/RhieHieClient.php';
 require_once __DIR__ . '/../lib/RhieLogger.php';
 require_once __DIR__ . '/../lib/RhieStatus.php';
+require_once __DIR__ . '/../lib/RhieTransferUploadPolicy.php';
 require_once __DIR__ . '/../lib/RhieServiceStatus.php';
 require_once __DIR__ . '/../lib/RhieLiveExecutionReader.php';
 require_once __DIR__ . '/../lib/DashboardHealthChecker.php';
@@ -203,19 +204,21 @@ final class UploadManagerController
     }
 
     /**
-     * Upload chain for one transfer:
-     * client registry → visit → FULL_E_TRANSFER → same-day clinical encounters.
+     * Upload chain for one transfer (transfer-first):
+     * FULL_E_TRANSFER → patient client registry → same-day clinical encounters.
+     * $withClinical=false defers the clinical encounters to the sync daemon
+     * (used by the dashboard bulk push so each transfer leaves immediately).
      *
      * @return array<string, mixed>
      */
-    public function uploadOne(string $encountId, bool $dryRun = false): array
+    public function uploadOne(string $encountId, bool $dryRun = false, bool $withClinical = true): array
     {
         if ($dryRun) {
             $controller = $this->makeUploadController(true);
             return $controller->processFullTransfer($encountId);
         }
 
-        $chain = $this->runUploadChain($encountId);
+        $chain = $this->runUploadChain($encountId, $withClinical);
         if (isset($chain['payload'])) {
             $chain['payload_preview'] = $chain['payload_summary'] ?? null;
             unset($chain['payload']);
@@ -227,7 +230,7 @@ final class UploadManagerController
     /**
      * @return array<string, mixed>
      */
-    private function runUploadChain(string $encountId): array
+    private function runUploadChain(string $encountId, bool $withClinical = true): array
     {
         require_once __DIR__ . '/../services/RealtimeTransferService.php';
         require_once dirname(__DIR__, 2) . '/config/hie_link.php';
@@ -306,19 +309,45 @@ final class UploadManagerController
                     $visitOk = true;
                 }
             }
-            if ($patientOk && $visitOk) {
+            // In independent (transfer-first) mode there is no visit gate, so a
+            // direct transfer attempt is allowed without a visit status step.
+            $visitRequired = RhieTransferUploadPolicy::requireVisitForUpload();
+            if ($patientOk && ($visitOk || !$visitRequired)) {
                 $direct = $this->makeUploadController(false)->processFullTransfer($encountId);
                 $steps[] = ['step' => 'upload_full_transfer_direct', 'response' => $direct];
                 $ok = !empty($direct['success']);
                 $hieResult['message'] = $direct['errors'][0] ?? $hieResult['message'] ?? null;
                 if ($ok) {
-                    $hieResult['message'] = 'Patient, visit and transfer sent to HIE.';
+                    $hieResult['message'] = 'Transfer sent to HIE.';
                 }
             }
         }
 
-        $clinical = $this->uploadSameDayClinicalEncounters($clientId, $date);
-        $steps[] = ['step' => 'upload_other_encounters', 'response' => $clinical];
+        // RealtimeTransferService already uploads same-day clinical encounters
+        // on its non-immediate path — never run them twice for one transfer.
+        $clinicalAlreadyDone = false;
+        foreach ($steps as $step) {
+            if (($step['step'] ?? '') === 'upload_other_encounters') {
+                $clinicalAlreadyDone = true;
+                break;
+            }
+        }
+        if ($withClinical && !$clinicalAlreadyDone) {
+            $clinical = $this->uploadSameDayClinicalEncounters($clientId, $date);
+            $steps[] = ['step' => 'upload_other_encounters', 'response' => $clinical];
+        } else {
+            $clinical = [
+                'attempted' => 0,
+                'uploaded' => 0,
+                'failed' => 0,
+                'details' => [],
+                'deferred' => true,
+                'note' => $clinicalAlreadyDone
+                    ? 'already uploaded by realtime service'
+                    : 'deferred to sync hot cycle (bulk push)',
+            ];
+            $steps[] = ['step' => 'defer_other_encounters', 'response' => $clinical];
+        }
 
         return [
             'encount_id' => $encountId,

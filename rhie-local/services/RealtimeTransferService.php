@@ -4,10 +4,13 @@
  * Realtime RHIE push after referral save (and retries).
  *
  * Priority path (ambulance / same-day transfer):
- *   1) Client register (patient UPID) uploaded to HIE if needed
- *   2) Same-day visit staged + uploaded
- *   3) FULL_E_TRANSFER staged (diagnosis + vitals already required by referral UI)
- *   4) FULL_E_TRANSFER create or update on HIE immediately
+ *   1) FULL_E_TRANSFER staged (diagnosis + vitals already required by referral UI)
+ *   2) FULL_E_TRANSFER create or update on HIE immediately (transfer-first:
+ *      the patient Client Registry upload no longer blocks or precedes it)
+ *   3) Patient registered on Client Registry right after the transfer;
+ *      upid_patients.status = 2 only when the registry confirms
+ *   4) Same-day visit / other clinical encounters (visit-first mode only
+ *      gates the transfer; otherwise they follow in parallel via sync)
  *
  * Nurse updates reuse the same referral row + Encounter UUID → HIE PUT.
  *
@@ -94,17 +97,48 @@ class RealtimeTransferService
         $result['steps'][] = ['step' => 'reset_chain_pending', 'immediate' => $immediate];
       }
 
-      // 1) Client register first — transfer cannot land on HIE without patient.
-      $patientStep = $this->ensurePatientUploaded($db, $hieClient, $clientId, $restartChain);
-      $result['steps'][] = array_merge(['step' => 'ensure_patient'], $patientStep);
-      if (empty($patientStep['ok'])) {
-        $result['message'] = $patientStep['reason']
-          ?? ($immediate
-            ? 'Patient (client register) was not uploaded to HIE.'
-            : 'Patient (client register) must upload to HIE before transfer. Will retry automatically.');
-        $this->maybeEnqueue($db, $clientId, $date, $referralId, $result['message'], $fromRetry, $immediate);
-        $this->noteImmediateFailure($db, $clientId, $date, (string) $result['message'], $immediate);
-        return $result;
+      // Transfer-first: only a valid UPID is needed to build/send the transfer.
+      // The patient is posted to the Client Registry right AFTER the transfer
+      // succeeds (UploadFullTransferEncounterController) and marked uploaded
+      // (status 2) only on registry confirmation — no patient HTTP call here,
+      // so the transfer leaves immediately. Set
+      // RHIE_TRANSFER_SEND_BEFORE_REGISTRY=0 to restore the old blocking order.
+      if (RhieTransferUploadPolicy::sendBeforeClientRegistry()) {
+        $upidRow = $this->getPrimaryUpidRow($db, $clientId);
+        if ($upidRow === null) {
+          $patientStep = [
+            'ok' => false,
+            'reason' => 'Patient has no valid UPID — register client before transfer.',
+          ];
+          $result['steps'][] = array_merge(['step' => 'ensure_patient'], $patientStep);
+          $result['message'] = $patientStep['reason'];
+          $this->maybeEnqueue($db, $clientId, $date, $referralId, $result['message'], $fromRetry, $immediate);
+          $this->noteImmediateFailure($db, $clientId, $date, (string) $result['message'], $immediate);
+          return $result;
+        }
+        $result['steps'][] = [
+          'step' => 'ensure_patient',
+          'ok' => true,
+          'upid' => $upidRow['upid'],
+          'status' => $upidRow['status'],
+          'note' => (int) $upidRow['status'] === RhieStatus::UPID_UPLOADED
+            ? 'already_registered'
+            : 'deferred_until_after_transfer',
+        ];
+        $result['patient_upid'] = $upidRow['upid'];
+      } else {
+        // Legacy order: client register must upload before the transfer.
+        $patientStep = $this->ensurePatientUploaded($db, $hieClient, $clientId, $restartChain);
+        $result['steps'][] = array_merge(['step' => 'ensure_patient'], $patientStep);
+        if (empty($patientStep['ok'])) {
+          $result['message'] = $patientStep['reason']
+            ?? ($immediate
+              ? 'Patient (client register) was not uploaded to HIE.'
+              : 'Patient (client register) must upload to HIE before transfer. Will retry automatically.');
+          $this->maybeEnqueue($db, $clientId, $date, $referralId, $result['message'], $fromRetry, $immediate);
+          $this->noteImmediateFailure($db, $clientId, $date, (string) $result['message'], $immediate);
+          return $result;
+        }
       }
 
       $generateController = new EncounterController($db);
@@ -138,6 +172,8 @@ class RealtimeTransferService
           $visitWrite,
           $hieClient,
           new RhieLogger('visit_encounter_realtime'),
+          false,
+          // Transfer-first: patient registers after the transfer, not after its visit.
           false
         );
 
@@ -238,20 +274,34 @@ class RealtimeTransferService
       $transferUpload = $transferController->processFullTransfer($transferEncountId);
       $result['steps'][] = ['step' => 'upload_full_transfer', 'response' => $transferUpload];
       $result['success'] = ($transferUpload['success'] ?? false) === true;
+      $result['patient_registration'] = $transferUpload['patient_registration'] ?? null;
       $syncAction = (string) ($transferUpload['sync_action'] ?? '');
       if ($result['success']) {
         $result['message'] = $syncAction === 'update' || $forceResync
           ? 'Transfer updated on HIE (receiving hospital can see latest).'
-          : 'Patient, visit and transfer sent to HIE (receiving hospital can see it).';
+          : 'Transfer sent to HIE (receiving hospital can see it).';
+        $registration = $result['patient_registration'];
+        if (is_array($registration) && !empty($registration['attempted']) && empty($registration['success'])) {
+          $result['message'] .= ' Patient client-registry upload pending — will retry automatically.';
+        }
       } else {
         $result['message'] = $transferUpload['errors'][0] ?? 'Transfer upload failed — will retry.';
       }
 
       if (!$result['success']) {
         $this->maybeEnqueue($db, $clientId, $date, $referralId, $result['message'], $fromRetry, $immediate);
-      } elseif ($restartChain) {
+      } elseif ($restartChain && !$immediate) {
         $clinical = $this->uploadSameDayClinical($db, $hieConfig, $clientId, $date);
         $result['steps'][] = ['step' => 'upload_other_encounters', 'response' => $clinical];
+      } elseif ($restartChain) {
+        // Immediate save: the transfer is already on HIE. Same-day clinical
+        // encounters follow via the sync daemon's hot cycle instead of
+        // delaying this response (and they were uploaded twice previously).
+        $result['steps'][] = [
+          'step' => 'defer_other_encounters',
+          'ok' => true,
+          'note' => 'same-day clinical encounters deferred to sync hot cycle',
+        ];
       }
 
       return $result;
